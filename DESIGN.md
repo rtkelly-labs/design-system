@@ -51,6 +51,18 @@ Quiet is the default. A heavy frame, an offset shadow, capitals, large mono and 
 marks, and each is spent rarely: one primary action and one title in capitals to a page, one live mark
 to a region. When a page looks plain, make the one thing that matters louder and leave the rest alone.
 
+### Capitals are signposts
+
+Text appears as its author typed it. The system adds capitals in three places only:
+
+1. **The page title**, once to a page. A title that is a name or somebody's own words, such as a
+   repository or a pull request, stays as it was typed.
+2. **A status**: one or two words from a fixed list, drawn small as a mark.
+3. **A group label on a page you work in**, such as settings, a form or a dashboard. On a page you
+   read, such as docs, an article or a report, it stays as typed.
+
+If anything else does not stand out, change its size, weight, colour or spacing, never its case.
+
 ### Colour is a job
 
 A component asks for `intent.danger` or `surface.raised`, never for red or grey. Emphasis and meaning
@@ -61,6 +73,18 @@ the check fails, the colour is wrong.
 
 Use plain words in sentence case. A button names what it does. A state is a word and a shape before it
 is a colour, so it survives greyscale, print and a reader who cannot tell the hues apart.
+
+### The design leads, and the reader can change it
+
+The standard look is chosen for how it reads and feels. It is not toned down to suit every reader at
+once.
+
+Every page has accessibility settings beside the theme: colours, contrast and motion. Each is
+designed and tested as carefully as the standard look, and the choice is remembered.
+
+Some things are never left to a setting: text meets the contrast floor, everything works from a
+keyboard and a screen reader, and colour is never the only sign of a state. If a reader's device
+already asks for less motion or more contrast, the page follows it.
 
 **What it is not.** Soft shadows, gradients, rounded cards, glass, Inter on white with an indigo
 accent, emoji as section markers, or terminal marks on a page that is not a terminal. A design that
@@ -264,17 +288,21 @@ emphasis only while they are rare. When every card was framed and lifted, nothin
 **quiet is the default everywhere** (`DEFAULT_WEIGHT`): with no `data-weight` declared, nothing is
 strong, the primary button and the status marks included.
 
-Three things may be strong, each by explicit opt-in:
+Four things may be strong, each by explicit opt-in:
 
 | | Strong drawing | How it is asked for |
 |---|---|---|
 | the page's **one primary action** | keeps its frame and gains the offset shadow at rest | `<Button variant="primary" weight="strong">` |
 | a **warning or danger** mark | framed in `border.strong`, with the offset shadow | a strong molecule around it, or `data-weight="strong"` on a container |
 | the **one card that needs attention** | the 2px `border.strong` frame and the offset shadow | `<Card weight="strong">` |
+| the **one figure or procedure the page is about** | 2px lines in `border.strong`, the title in a bar, a solid reference, and each step in a box with a tick in what is done. No shadow | `weight="strong"` on `FigureFrame`, `DrawingSheet`, `IndexedSection` or `Steps` |
 
 - **Weight belongs to the molecule.** It declares `data-weight="strong"` and the atoms inside follow it
   through the `strong:` variant, because a badge does not know whether its card is the one that
-  matters. Each `Card` declares its own weight, so a strong region does not make every card in it strong.
+  matters. Each `Card` and `FigureFrame` declares its own weight, so a strong region does not make
+  every card or figure in it strong. The sections of a strong `DrawingSheet` are part of it, and are strong.
+- **A quiet figure never puts a box in a box.** It is a thin box with its title inside; inside
+  something already framed (`data-framed`), it is a line. A strong one keeps its box anywhere.
 - **There is no strong mode for an application.** If everything is louder, the one card that needs
   attention cannot stand out.
 - **Table headers are never strong**: no capitals, no accent, at any weight. There is one on every table.
@@ -372,7 +400,7 @@ size per line, to half a pixel.
 |---|---|
 | Display | Barlow → symbols → sans-serif |
 | Body | Barlow → symbols → system sans |
-| Mono | IBM Plex Mono → symbols → Courier New |
+| Mono | JetBrains Mono → symbols → Courier New |
 
 "Symbols" is the same pair of shipped faces in every stack: Symbols Nerd Font Mono (icons, the
 private-use area) then DS Symbols (arrows, box drawing, blocks, geometric shapes, dingbats, `⌘`,
@@ -382,14 +410,23 @@ what the text face lacks.
 Fallback chains are load-bearing: when the web font has not loaded, the next entry decides the
 metrics, and a different fallback reflows the page.
 
-**The text faces are latin-only, and no symbol reaches the operating system.** IBM Plex Mono has
-no box drawing and Nerd Fonts' symbol set has none either, so every ASCII-art rule, `✓` and `⌘`
-used to be drawn by whatever font the machine had — Courier New on the CI runner, no glyph at all
-for `⌘` there. DS Symbols draws them now, at the same 600/1000 advance as IBM Plex Mono so box
-drawing keeps the mono column width. `pnpm check:fonts` fails when a character rendered in `src/`
+**No symbol reaches the operating system.** Barlow has no box drawing and Nerd Fonts' symbol set has
+none either, so every ASCII-art rule, `✓` and `⌘` used to be drawn by whatever font the machine had —
+Courier New on the CI runner, no glyph at all for `⌘` there. DS Symbols draws them now, cut from
+JetBrains Mono at the same 600/1000 advance, so box drawing keeps the mono column width. In the mono
+stack JetBrains Mono draws the ones it has itself, and DS Symbols the rest; a report embeds only the
+latin cuts, so there DS Symbols draws all but `↑` and `↓`. `pnpm check:fonts` fails when a character rendered in `src/`
 has no shipped glyph in any of the three stacks, and when a component writes a font stack of its
 own instead of using one of the three, since that skips the symbol faces entirely. `--list` prints
 the census.
+
+**Code ligatures are off.** JetBrains Mono joins `!==`, `=>` and `<>` into one sign, which a reader who is learning
+cannot type and a terminal does not print. `styles.css` sets `font-variant-ligatures: no-contextual` on the root,
+which leaves Barlow's own `fi` alone. To have them in one block, set `font-variant-ligatures: normal` there.
+
+**Inline code is part of its sentence.** The mono face and a light `surface.sunken` tint mark it: no border, no colour
+of its own, at 0.9em and medium weight. A code block and `TerminalOutput` are the framed ones. In high contrast,
+where there are no tints, it takes a thin outline.
 
 ### The type budget — where each face goes
 
@@ -401,7 +438,7 @@ Dashboards are where this fails first, because they are mostly small, dense, sca
 |---|---|---|
 | **Body** (Barlow) | Everything people read or scan: running text, labels, descriptions, table headers and cells, captions, notes, buttons, nav | — it is the default; reach for it first |
 | **Display** (Barlow, bold) | Headings. Uppercase only at title scale | small labels, body copy |
-| **Mono** (IBM Plex Mono) | Large and bold: stat values, a hero label, step numbers. And real code, paths, hashes and commands, inline or in blocks | running text, captions, table cells, kickers, form controls, anything small and dense |
+| **Mono** (JetBrains Mono) | Large and bold: stat values, a hero label, step numbers. And real code, paths, hashes and commands, inline or in blocks | running text, captions, table cells, kickers, form controls, anything small and dense |
 
 **No terminal marks.** Components do not draw `[ ]`, `>` or `//` round their own text. The marks
 were the voice of a terminal, and on a page that is not one they read as a costume. A terminal is
@@ -411,22 +448,30 @@ terminal as their subject (`Terminal`, `AsciiGauge`, `AsciiDivider`) may.
 When a design feels too plain, the fix is the form on the one element that earns it: `weight="strong"`
 on that card, or a sunken well. It is not another mono label, and not a shadow on everything.
 
-### Capitals are a statement or a stamp
+### Which kind of label it is
 
-Text is in sentence case unless it is one of two things:
+§1 says where capitals go. This says which text is which:
 
-1. **A statement: the one title of a page, large.** `PageTitle`, `PageHeader`, a report's or a slide's
-   title, the `h1` of an article. One to a page. In a bar the same title is small and says where you
-   are, so it is a label and in sentence case.
-2. **A stamp: a short fixed word that is recognised, not read.** A status, a tag, the small label over a
-   group, a wordmark. Never a sentence. Table headers are the exception: sentence case, because they
-   are never strong (§6).
+| Text | What it does | Example | Capitals |
+|---|---|---|---|
+| Page title | Names the page, once, large | `PageTitle`, a report's title | unless it is a name or somebody's own words |
+| Status | Gives a state, from a fixed list | failed, needs you | always |
+| Group label | Names the set of controls or links under it | Repository, Getting started | only on a page you work in |
+| Field label | Names one control | Repository name | never |
+| Line above a title | Says where you are | Actions & forms | never |
+| Caption | Names a figure, a table or a block of code | Cache incident | never |
+| Tag | A name somebody chose | `#api` | never |
 
-Everything that is read, scanned or chosen is in sentence case: section headings, card and dialog
-titles, buttons, tabs, links, field labels, tooltips. So is anything that comes from data, because
-capitals destroy a name: `media-transcoder` and `Button` are spelled one way. Write copy in sentence
-case and let the component decide; `<Button>SAVE</Button>` is a mistake. `src/caps.test.ts` lists
-every place that uses capitals and which of the two it is.
+Section headings, card and dialog titles, buttons, tabs, links, table headers and the site's own name are
+not in the table, so they are as typed too: capitals destroy a name such as `media-transcoder`.
+
+**A page says once what it is for.** `data-type-set="dense"` is a page you work in, and `AppShell` sets
+it; `page` is one you read, and the default. The group labels follow (`type-group`), so nobody decides
+label by label.
+
+**Type the word normally and let the component draw the capitals.** `<Badge>FAILED</Badge>` is a
+mistake: some screen readers spell a typed capital out. `src/caps.test.ts` lists every use in a component
+and which of the three it is.
 
 ### Geometry and time
 
@@ -598,6 +643,8 @@ always be visible.
   because a page was added.
 - **A section is stepped into**, as deep as it goes, and never folded out in place: that moves the list under
   the reader. The index opens in the section you are in.
+- **A list that goes on says so.** Where the index is longer than the window, a line at its end names the groups
+  still below. A short list comes first: past about six entries, group them or make a section.
 - **The keys are the same in every form.** Up and down walk a list, right goes further in, left comes back out.
 - **The footer is for the application, the index for its pages.** Theme, density and who is signed in are
   not places. The shell shows them as a status bar with a mouse on a wide screen, and behind one

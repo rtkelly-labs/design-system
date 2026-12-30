@@ -7,7 +7,7 @@ import { STATUS_APPEARANCE } from './vocabulary';
 describe('StatusMark', () => {
   it('prints the word and hides the glyph from assistive technology', () => {
     render(<StatusMark vocabulary="outcome" status="needs-review" />);
-    const mark = screen.getByText('needs review').parentElement!;
+    const mark = screen.getByText('Needs review').parentElement!;
     expect(mark.getAttribute('data-status')).toBe('needs-review');
     expect(mark.querySelector('[aria-hidden="true"]')?.textContent).toBe('?');
     expect(mark.className).toContain('text-intent-info');
@@ -15,13 +15,13 @@ describe('StatusMark', () => {
 
   it('never colours a comparison result as a verdict', () => {
     render(<StatusMark vocabulary="delta" status="changed" />);
-    const mark = screen.getByText('changed').parentElement!;
+    const mark = screen.getByText('Changed').parentElement!;
     expect(mark.className).not.toMatch(/text-intent-/);
   });
 
   it('draws could-not-tell states dashed and muted', () => {
     render(<StatusMark vocabulary="trust" status="missing" />);
-    const mark = screen.getByText('missing').parentElement!;
+    const mark = screen.getByText('Missing').parentElement!;
     expect(mark.className).toContain('border-dashed');
     expect(mark.className).toContain('text-content-muted');
   });
