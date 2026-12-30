@@ -114,7 +114,8 @@ export function Window({ window: win, title, Icon, active, tile, away, transform
 
   const onKeyDown = (event: KeyboardEvent) => {
     const arrow = ARROWS[event.key];
-    if (!arrow) return;
+    // With Alt it is one of the desktop's own keys.
+    if (!arrow || event.altKey) return;
     event.preventDefault();
     const [dx, dy] = arrow;
     const rect = drawn();
