@@ -95,8 +95,9 @@ function useFooter(own: IndexShellSetting | null): { settings: IndexShellSetting
  * and prints as the sample alone. In a blind trial both panes would otherwise
  * carry the same chrome, with the sample's title in it.
  *
- * The shortcut works on the index only. A sample owns its own keyboard: the
- * IDE searches its project on the same keys.
+ * The shortcut works on the index, and on the desktop, whose Start screen the
+ * index is. Any other sample owns its own keyboard: the IDE searches its
+ * project on the same keys.
  */
 export function SamplesShell({ children }: { children: ReactNode }) {
   const slug = usePathname().split('/').find(Boolean) ?? HOME;
@@ -109,12 +110,14 @@ export function SamplesShell({ children }: { children: ReactNode }) {
         label="Samples menu"
         groups={GROUPS}
         activeId={slug}
-        shortcut={slug === HOME && !embedded}
+        shortcut={(slug === HOME || slug === 'desktop') && !embedded}
         {...useFooter(own)}
         className={
           '[[data-embed]_&]:contents [[data-embed]_&]:[&>[data-slot=index-shell-sheet]]:contents '
           + '[[data-embed]_&]:[&>[data-slot=index-shell-corner]]:hidden [[data-embed]_&]:[&>[data-slot=index-shell-index]]:hidden '
-          + '[[data-embed]_&]:[&>[data-slot=index-shell-bar]]:hidden!'
+          + '[[data-embed]_&]:[&>[data-slot=index-shell-bar]]:hidden! '
+          // A page's own content gets the index's width, as the desktop's tiles need.
+          + '[&_[data-slot=index-shell-nav]>section:has([data-slot=shell-panel])]:col-span-full'
         }
       >
         {/* The samples' own links stay plain anchors: most lead nowhere, and Next would prefetch them. */}

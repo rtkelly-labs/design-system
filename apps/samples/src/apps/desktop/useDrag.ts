@@ -7,7 +7,9 @@ interface Drag {
   /** Called once, when the pointer has moved far enough to mean it. */
   onStart: (event: PointerEvent<HTMLElement>) => void;
   /** Called with how far the pointer is from where it went down. */
-  onMove: (dx: number, dy: number) => void;
+  onMove: (dx: number, dy: number, event: PointerEvent<HTMLElement>) => void;
+  /** Taken away before it was let go, by the system or another gesture. */
+  onCancel?: () => void;
   onEnd?: (event: PointerEvent<HTMLElement>) => void;
 }
 
@@ -19,7 +21,7 @@ const THRESHOLD = 4;
  * when it is faster than the element, and over an iframe, which would
  * otherwise take the events for its own page.
  */
-export function useDrag({ onStart, onMove, onEnd }: Drag) {
+export function useDrag({ onStart, onMove, onEnd, onCancel }: Drag) {
   // One pointer's at a time: a second finger neither moves it nor ends it.
   const from = useRef<{ id: number; x: number; y: number; dragging: boolean } | null>(null);
   return {
@@ -38,7 +40,7 @@ export function useDrag({ onStart, onMove, onEnd }: Drag) {
         start.dragging = true;
         onStart(event);
       }
-      onMove(dx, dy);
+      onMove(dx, dy, event);
     },
     onPointerUp: (event: PointerEvent<HTMLElement>) => {
       const start = from.current;
@@ -49,6 +51,7 @@ export function useDrag({ onStart, onMove, onEnd }: Drag) {
     onPointerCancel: (event: PointerEvent<HTMLElement>) => {
       if (from.current?.id !== event.pointerId) return;
       from.current = null;
+      onCancel?.();
     },
   };
 }

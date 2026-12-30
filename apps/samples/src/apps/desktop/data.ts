@@ -1,5 +1,7 @@
 import { CalendarIcon, CodeIcon, DashboardIcon, EditIcon, FileIcon, GitBranchIcon, InboxIcon, LineChartIcon, SettingsIcon } from '@rtkelly-labs/design-system';
 import type { Icon as IconType } from '@rtkelly-labs/design-system';
+import { MIN_DAY, NOW_MIN, TODAY, hhmm } from '../calendar/model';
+import type { Notification } from './notifications';
 
 export interface DesktopApp {
   /** The sample it opens, by its slug in `src/samples/registry.ts`. */
@@ -18,6 +20,16 @@ export const APPS: readonly DesktopApp[] = [
   { id: 'review-report', name: 'Report', Icon: FileIcon },
   { id: 'blog-post', name: 'Writing', Icon: EditIcon },
   { id: 'settings', name: 'Settings', Icon: SettingsIcon },
+];
+
+/** The time on the desktop: the calendar's, which stands still so that every render is the same. */
+export const CLOCK = hhmm(NOW_MIN - TODAY * MIN_DAY);
+
+/** Said before the desktop was opened. */
+export const EARLIER: readonly Notification[] = [
+  { key: 3, app: 'calendar', title: '1:1 / ALEX in 3 minutes', detail: '10:45, walk', intent: 'info', at: '10:42', unread: true },
+  { key: 2, app: 'observability', title: 'Inventory sync lag > 10m', detail: 'Firing for 14 minutes', intent: 'warning', at: '10:28', unread: true },
+  { key: 1, app: 'pull-request', title: 'kestrel asked for changes', detail: 'FieldId and AdjustedToUtc on column attributes', intent: 'info', at: '09:51', unread: false },
 ];
 
 export const APP_IDS = APPS.map((app) => app.id);

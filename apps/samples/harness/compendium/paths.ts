@@ -409,6 +409,28 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
           await page.getByRole('region', { name: 'Editor' }).waitFor({ state: 'hidden' });
         },
       },
+      {
+        id: 'overview',
+        label: 'Every window at once',
+        description: 'The open windows made small and set side by side, each with its name.',
+        kind: 'view',
+        drive: async (page) => {
+          await framesReady(page);
+          await page.getByRole('button', { name: 'Show all windows' }).click();
+          await page.getByRole('list', { name: 'All windows' }).waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'notifications',
+        label: 'Notifications',
+        description: 'What the apps have said, with the theme and the weight under it.',
+        kind: 'overlay',
+        drive: async (page) => {
+          await framesReady(page);
+          await page.getByRole('button', { name: /^Notifications/ }).click();
+          await page.getByRole('dialog', { name: 'Notifications' }).waitFor({ state: 'visible' });
+        },
+      },
     ],
   },
   {

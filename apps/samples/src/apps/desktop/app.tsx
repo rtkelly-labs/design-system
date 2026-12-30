@@ -1,30 +1,34 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react';
+import type { SyntheticEvent } from 'react';
 import { flushSync } from 'react-dom';
 import {
+  AppsIcon,
   Button,
   DesktopIcon,
   GeneratedBackground,
-  LEVELS,
   Menu,
   MenuItem,
-  MenuRadioGroup,
-  MenuRadioItem,
   MenuSeparator,
   ShellPage,
+  cn,
   terrainMeshBackground,
-  useTheme,
 } from '@rtkelly-labs/design-system';
-import type { ThemeLevel } from '@rtkelly-labs/design-system';
-import { APPS, APP_IDS, FIRST_OPEN } from './data';
+import { ActionCentre } from './ActionCentre';
+import { APPS, APP_IDS, CLOCK, EARLIER, FIRST_OPEN } from './data';
+import { Overview } from './Overview';
+import { listenForToasts, reduceNotifications } from './notifications';
+import type { Said } from './notifications';
+import { Start } from './Start';
 import { Window, titleId } from './Window';
-import { frontWindow, openAll, readOpen, reduceWindows, writeOpen } from './windows';
-import type { Snap, WindowAction } from './windows';
+import { frontWindow, openAll, readOpen, reduceWindows, spreadOut, writeOpen } from './windows';
+import type { Snap, Spread, WindowAction } from './windows';
 
 const never = () => () => {};
 const taskId = (id: string) => `task-${id}`;
 const iconId = (id: string) => `icon-${id}`;
+const SHOW_ALL = 'show-all';
 const focus = (id: string) => document.getElementById(id)?.focus();
 
 /**
@@ -46,31 +50,49 @@ export default function DesktopSample() {
 }
 
 function Desktop({ hydrated }: { hydrated: boolean }) {
-  const theme = useTheme();
   const area = useRef<HTMLDivElement>(null);
   const [windows, send] = useWindows(hydrated);
+  const [notifications, notify] = useReducer(reduceNotifications, EARLIER);
+  // Every window at once, or `null`.
+  const [spread, setSpread] = useState<readonly Spread[] | null>(null);
+  // Left with nothing picked, so focus goes back to what opened it and not to the page.
+  const leaveSpread = useCallback(() => {
+    setSpread(null);
+    focus(SHOW_ALL);
+  }, []);
   const front = frontWindow(windows);
 
   // Focus follows what the person did, and goes nowhere when a link opens the windows.
-  const open = (id: string) => {
-    flushSync(() => send({ type: 'open', id }));
+  const open = useCallback((id: string) => {
+    flushSync(() => {
+      setSpread(null);
+      send({ type: 'open', id });
+    });
     focus(titleId(id));
-  };
+  }, [send]);
   const minimise = (id: string) => {
     flushSync(() => send({ type: 'minimise', id }));
     focus(taskId(id));
   };
   const close = (id: string) => {
     const next = frontWindow(windows.filter((w) => w.id !== id));
-    flushSync(() => send({ type: 'close', id }));
+    flushSync(() => {
+      // It was laid out with this window in it.
+      setSpread(null);
+      send({ type: 'close', id });
+    });
     focus(next ? titleId(next.id) : iconId(id));
   };
-  const tile = () => {
-    const { clientWidth: width, clientHeight: height } = area.current!;
-    send({ type: 'tile', area: { width, height } });
+  const measure = () => ({ width: area.current!.clientWidth, height: area.current!.clientHeight });
+  /** The overview shows the windows as they were placed when it was opened, so it goes first. */
+  const arrange = (action: WindowAction) => {
+    setSpread(null);
+    send(action);
   };
+  const tile = () => arrange({ type: 'tile', area: measure() });
+  const toggleSpread = () => setSpread(spread ? null : spreadOut(windows, measure(), !matchMedia('(min-width: 48rem)').matches));
   const snapItem = (label: string, snap: Snap | null) => (
-    <MenuItem disabled={!front} onClick={() => front && send({ type: 'snap', id: front.id, snap })}>{label}</MenuItem>
+    <MenuItem disabled={!front} onClick={() => front && arrange({ type: 'snap', id: front.id, snap })}>{label}</MenuItem>
   );
 
   return (
@@ -78,35 +100,56 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
       title="Desktop"
       layout="panes"
       context={(
-        <div className="flex gap-2">
-          <Menu trigger={<Button size="sm" variant="quiet">Open</Button>}>
-            {APPS.map((app) => <MenuItem key={app.id} onClick={() => open(app.id)}>{app.name}</MenuItem>)}
-          </Menu>
-          <Menu trigger={<Button size="sm" variant="quiet" className="max-md:hidden">Window</Button>}>
-            {snapItem('Left half', 'left')}
-            {snapItem('Right half', 'right')}
-            {snapItem('Full size', 'full')}
-            {snapItem('Own size', null)}
-            <MenuSeparator />
-            <MenuItem disabled={!front} onClick={tile}>Tile all</MenuItem>
-          </Menu>
-        </div>
+        <nav aria-label="Open windows" data-control-size="sm" className="flex items-center gap-control">
+          <Button size="icon" variant="quiet" aria-label="Show the desktop" disabled={!front} onClick={() => {
+            setSpread(null);
+            send({ type: 'show-desktop' });
+          }}>
+            <DesktopIcon size="sm" />
+          </Button>
+          <Button id={SHOW_ALL} size="icon" variant="quiet" aria-label="Show all windows" aria-pressed={spread !== null} disabled={windows.length === 0} onClick={toggleSpread}>
+            <AppsIcon size="sm" />
+          </Button>
+          {windows.map((w) => {
+            const { name, Icon } = APPS.find((one) => one.id === w.id)!;
+            return (
+              <Button
+                key={w.id}
+                id={taskId(w.id)}
+                size="sm"
+                variant={w === front ? 'primary' : 'quiet'}
+                aria-pressed={w === front}
+                onClick={() => (w === front && !spread ? minimise(w.id) : open(w.id))}
+              >
+                <Icon size="sm" />
+                {name}
+              </Button>
+            );
+          })}
+        </nav>
       )}
       actions={(
-        <Menu align="end" trigger={<Button size="sm" variant="quiet">Theme</Button>}>
-          <MenuRadioGroup value={theme.level} onValueChange={(next) => theme.setLevel(next as ThemeLevel)}>
-            {theme.levels.map((level) => <MenuRadioItem key={level} value={level} closeOnClick>{LEVELS[level].label}</MenuRadioItem>)}
-          </MenuRadioGroup>
+        <>
+        <Menu align="end" trigger={<Button size="sm" variant="quiet" className="max-md:hidden">Window</Button>}>
+          {snapItem('Left half', 'left')}
+          {snapItem('Right half', 'right')}
+          {snapItem('Full size', 'full')}
+          {snapItem('Own size', null)}
+          <MenuSeparator />
+          <MenuItem disabled={!front} onClick={tile}>Tile all</MenuItem>
         </Menu>
+        <ActionCentre notifications={notifications} onAction={notify} onOpenApp={open} />
+        </>
       )}
       // With no site around it there is no corner control to leave room for.
       className="bg-surface-base [[data-embed]_&]:[&>header]:pl-4 [&>header]:pr-4"
     >
+      <Start running={windows.map((w) => w.id)} onOpen={open} />
       <div className="flex min-w-0 flex-1 flex-col">
         {/* `isolate`: however many windows have been raised, a menu opened over them is still on top. */}
         <div ref={area} className="relative isolate min-h-0 flex-1 overflow-clip">
           <GeneratedBackground background={terrainMeshBackground} />
-          <nav aria-label="Apps" className="relative h-full overflow-y-auto p-3">
+          <nav aria-label="Apps" className={cn('relative h-full overflow-y-auto p-3', spread && 'invisible')}>
             <ul className="m-0 grid list-none grid-cols-3 gap-1 p-0 md:w-24 md:grid-cols-1">
               {APPS.map(({ id, name, Icon }) => (
                 <li key={id}>
@@ -125,6 +168,7 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
               ))}
             </ul>
           </nav>
+          {spread && <div aria-hidden="true" className="absolute inset-0 bg-surface-sunken opacity-90" />}
           {windows.map((w) => {
             const app = APPS.find((one) => one.id === w.id)!;
             return (
@@ -134,32 +178,17 @@ function Desktop({ hydrated }: { hydrated: boolean }) {
                 title={app.name}
                 Icon={app.Icon}
                 active={w === front}
+                transform={spread?.find((one) => one.id === w.id)?.transform}
                 onAction={send}
                 onMinimise={() => minimise(w.id)}
                 onClose={() => close(w.id)}
               >
-                <Sample slug={w.id} title={app.name} />
+                <Sample slug={w.id} title={app.name} onToast={(said) => notify({ type: 'add', app: w.id, at: CLOCK, ...said })} />
               </Window>
             );
           })}
+          {spread && <Overview spread={spread} frontId={front?.id} onPick={open} onLeave={leaveSpread} />}
         </div>
-        <nav aria-label="Open windows" data-control-size="xs" className="flex h-11 shrink-0 items-center gap-control overflow-x-auto border-t-2 border-edge-strong bg-surface-base px-3">
-          <Button size="icon-xs" variant="quiet" aria-label="Show the desktop" disabled={!front} onClick={() => send({ type: 'show-desktop' })}>
-            <DesktopIcon size="sm" />
-          </Button>
-          {windows.map((w) => (
-            <Button
-              key={w.id}
-              id={taskId(w.id)}
-              size="xs"
-              variant={w === front ? 'primary' : 'quiet'}
-              aria-pressed={w === front}
-              onClick={() => (w === front ? minimise(w.id) : open(w.id))}
-            >
-              {APPS.find((one) => one.id === w.id)!.name}
-            </Button>
-          ))}
-        </nav>
       </div>
     </ShellPage>
   );
@@ -199,12 +228,19 @@ function useWindows(hydrated: boolean) {
 const fromAddress = () => readOpen(new URLSearchParams(location.search).get('open'), APP_IDS) ?? openAll(FIRST_OPEN);
 
 /** One sample, on its own. */
-function Sample({ slug, title }: { slug: string; title: string }) {
+function Sample({ slug, title, onToast }: { slug: string; title: string; onToast: (said: Said) => void }) {
+  const stop = useRef<() => void>(undefined);
+  useEffect(() => () => stop.current?.(), []);
   // Kept from the first render: a new `src` would load the app again and lose what is in it.
   const [src] = useState(() => {
     const { theme, weight } = document.documentElement.dataset;
     const query = new URLSearchParams({ embed: '1', ...(theme && { level: theme }), ...(weight && { weight }) });
     return `/${slug}/?${query}`;
   });
-  return <iframe src={src} title={title} className="block size-full border-0" />;
+  // On every load, because an app that is reloaded is a new page.
+  const listen = (event: SyntheticEvent<HTMLIFrameElement>) => {
+    stop.current?.();
+    stop.current = listenForToasts(event.currentTarget.contentDocument!, onToast);
+  };
+  return <iframe src={src} title={title} onLoad={listen} className="block size-full border-0" />;
 }
