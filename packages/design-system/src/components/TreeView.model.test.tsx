@@ -261,8 +261,8 @@ describe.each([['checkable', true], ['one chosen', false]] as const)('TreeView m
     ['uniform', 'uncontrolled', uniform],
     ['swarm', 'uncontrolled', swarm],
     ['swarm', 'controlled', swarm],
-  ] as const)('agrees with the model under %s steps, %s', (_mix, owned, sequence) => {
-    fc.assert(
+  ] as const)('agrees with the model under %s steps, %s', async (_mix, owned, sequence) => {
+    await fc.assert(
       fc.property(forest, fc.subarray([0, 1, 2, 3, 4, 5]), sequence, (shapes, openAtFirst, all) => run(shapes, openAtFirst, all, checkable, owned)),
       { numRuns: NUM_RUNS, verbose: true },
     );
