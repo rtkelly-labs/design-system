@@ -192,6 +192,18 @@ function innerOf(item: ShellPanelItem, via: readonly string[] = []): Inner[] {
   ];
 }
 
+const isUrgent = (item: ShellPanelItem) => item.noteIntent === 'danger' || item.noteIntent === 'warning';
+
+/** The most pressing of some entries, danger first. */
+const mostUrgent = (items: readonly ShellPanelItem[]) => items.find((item) => item.noteIntent === 'danger') ?? items.find(isUrgent);
+
+/** An entry with the note it shows. What needs acting on inside a section shows on the section, or stepping past it would hide it. */
+function told<Item extends ShellPanelItem>(item: Item): Item {
+  if (!isSection(item) || item.note !== undefined) return item;
+  const urgent = innerOf(item).map((one) => one.item).find(isUrgent);
+  return urgent ? { ...item, note: urgent.note, noteIntent: urgent.noteIntent } : item;
+}
+
 const has = (item: ShellPanelItem, id?: string) => id !== undefined && (item.id === id || innerOf(item).some((one) => one.item.id === id));
 
 /** The sections to step through to be where `id` is listed. A section that is the current page is stepped into. */
@@ -550,13 +562,15 @@ function Count({ item }: { item: Pick<IndexShellPage, 'note' | 'noteIntent'> }) 
 interface DockProps {
   label: string;
   pages: readonly { item: IndexShellPage; accent: IndexShellAccent }[];
+  /** The most pressing thing in the pages that are not here. It shows on the last button. */
+  elsewhere?: ShellPanelItem;
   activeId?: string;
   onMenu: () => void;
   menuRef: Ref<HTMLButtonElement>;
 }
 
 /** The pages gone between all day, under the bottom edge until they are reached for. */
-function Dock({ label, pages, activeId, onMenu, menuRef }: DockProps) {
+function Dock({ label, pages, elsewhere, activeId, onMenu, menuRef }: DockProps) {
   const styles = shell();
   // Escape puts it away under a pointer that is still on it, until the pointer or the focus comes back.
   const [dismissed, setDismissed] = useState(false);
@@ -584,13 +598,13 @@ function Dock({ label, pages, activeId, onMenu, menuRef }: DockProps) {
       window.removeEventListener('keydown', onTab);
     };
   }, [dismissed]);
-  const urgent = pages.find(({ item }) => item.noteIntent === 'danger') ?? pages.find(({ item }) => item.noteIntent === 'warning');
+  const urgent = mostUrgent([...pages.map(({ item }) => item), ...(elsewhere ? [elsewhere] : [])]);
   return (
     <nav ref={nav} data-slot="index-shell-dock" data-dismissed={dismissed ? '' : undefined} aria-label={`${label}, main pages`} className={styles.dock()}>
       {/* What needs acting on shows on the handle too, or hiding the dock would hide it. */}
       <span aria-hidden="true" data-slot="index-shell-handle" className={styles.handle()}>
         <span className="h-px w-10 bg-content-secondary" />
-        {urgent && <Count item={urgent.item} />}
+        {urgent && <Count item={urgent} />}
       </span>
       <div className={styles.raise()}>
         <ul className={styles.docked()}>
@@ -604,9 +618,10 @@ function Dock({ label, pages, activeId, onMenu, menuRef }: DockProps) {
             </li>
           ))}
           <li className="border-l border-edge-default">
-            <button ref={menuRef} type="button" aria-label={label} aria-expanded={false} className={styles.dockEntry()} onClick={onMenu}>
+            <button ref={menuRef} type="button" aria-label={elsewhere ? `${label}. ${elsewhere.label}: ${elsewhere.note ?? 'needs a look'}` : label} aria-expanded={false} className={styles.dockEntry()} onClick={onMenu}>
               <AppsIcon className="size-6" />
               <span aria-hidden="true">All</span>
+              {elsewhere && <span className="absolute top-1 right-3" aria-hidden="true"><Count item={elsewhere} /></span>}
             </button>
           </li>
         </ul>
@@ -1260,9 +1275,13 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
   const docked = (dock ?? []).flatMap((wanted) => {
     const at = coloured.find((group) => group.items.some((item) => has(item, wanted)));
     const item = at?.items.flatMap((one): IndexShellItem[] => [one as IndexShellItem, ...innerOf(one).map((inner) => inner.item)]).find((one) => one.id === wanted);
-    return at && item?.href !== undefined ? [{ item: item as IndexShellPage, accent: at.accent }] : [];
+    return at && item?.href !== undefined ? [{ item: told(item) as IndexShellPage, accent: at.accent }] : [];
   });
   const hasDock = docked.length > 0;
+  // What needs acting on somewhere the dock does not lead.
+  const elsewhere = mostUrgent(coloured
+    .flatMap((group) => group.items.flatMap((item): IndexShellItem[] => [item as IndexShellItem, ...innerOf(item).map((one) => one.item)]))
+    .filter((item) => !docked.some((one) => has(one.item, item.id))));
   const styles = shell({ open, accent, menu, docked: hasDock, previewed: looked !== undefined });
   const previews = previewsOf(looked);
   const at = looked?.id === look.id && look.at < previews.length ? look.at : 0;
@@ -1390,17 +1409,13 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
   const renderEntry = (group: DrawnGroup, item: ShellPanelItem, siblings: DrawnGroup['items'], { small = false, via = '', tile = false } = {}) => {
     const found = foundState(item);
     const section = isSection(item);
-    // What needs acting on inside a section shows on the section, or stepping past it would hide it.
-    const urgent = section && item.note === undefined
-      ? innerOf(item).map((one) => one.item).find((one) => one.noteIntent === 'danger' || one.noteIntent === 'warning')
-      : undefined;
-    const told = urgent ? { ...item, note: urgent.note, noteIntent: urgent.noteIntent } : item;
+    const shownItem = told(item);
     const content = tile ? (
       <>
         {item.icon ? <item.icon className={styles.tileIcon()} /> : <span aria-hidden="true" className={styles.letter()}>{item.label.charAt(0)}</span>}
         <span data-shape="label" className={cn('max-w-full truncate', shapeClass('label'))}>{item.label}</span>
         {/* Only what needs acting on: the rest does not fit a tile, and is in the page. */}
-        {told.noteIntent && <span className={styles.tileDetail()}><Count item={told} /></span>}
+        {shownItem.noteIntent && <span className={styles.tileDetail()}><Count item={shownItem} /></span>}
       </>
     ) : (
       <>
@@ -1413,7 +1428,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         <span className={styles.body()}>
           <span data-shape="label" className={styles.label({ class: shapeClass('label') })}>{item.label}</span>
           {via && <span className={styles.via()}>{via}</span>}
-          {detailOf(told)}
+          {detailOf(shownItem)}
           {show.includes('description') && item.description && (
             <span className={styles.description()}>{item.description}</span>
           )}
@@ -1647,7 +1662,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         {hasFooter && <FooterCorner settings={settings} facts={facts} a11y={a11y} always={footer === 'corner'} />}
       </div>
       {hasDock && !open && (
-        <Dock label={label} pages={docked} activeId={activeId} onMenu={() => setOpen(true)} menuRef={all} />
+        <Dock label={label} pages={docked} elsewhere={elsewhere} activeId={activeId} onMenu={() => setOpen(true)} menuRef={all} />
       )}
       {hasFooter && footer === 'bar' && <FooterBar settings={settings} facts={facts} a11y={a11y} open={open} />}
 

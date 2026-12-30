@@ -1076,6 +1076,20 @@ describe('ShellPanel', () => {
       expect(slot('index-shell-handle').textContent).toBe('2');
     });
 
+    it('shows a problem inside a section it holds, and one in a page it does not', () => {
+      const groups: IndexShellGroup[] = [{
+        label: 'Work',
+        items: [
+          { id: 'machine', label: 'Machine', href: '/machine', items: [{ id: 'estate', label: 'Estate', href: '/estate', note: 2, noteIntent: 'warning' }] },
+          { id: 'office', label: 'Office', items: [{ id: 'jobs', label: 'Jobs', href: '/jobs', note: 5, noteIntent: 'danger' }, { id: 'post', label: 'Post', href: '/post' }] },
+        ],
+      }];
+      renderShell({ groups, dock: ['machine', 'post'] });
+      expect(within(dock()!).getByRole('link', { name: /Machine/ }).textContent).toContain('2');
+      expect(within(dock()!).getByRole('button', { name: 'Menu. Jobs: 5' }).textContent).toContain('5');
+      expect(slot('index-shell-handle').textContent).toBe('5');
+    });
+
     it('goes away on Escape while it is reached for, and comes back to Tab', () => {
       renderShell({ dock: ['jobs'] });
       act(() => within(dock()!).getByRole('link').focus());
