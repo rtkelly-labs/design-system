@@ -11,6 +11,10 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**A set for inspecting code is new.** Nothing to do. These are first versions, and nothing outside this repository has used them yet: tell us what does not fit.
+- `DependencyCircle`: what uses what, on a circle, with the things that use each other in the danger role.
+- `CodeView`: a file's lines under their own numbers, with some of them picked out and what was found said underneath. It brings no highlighter; give it `tokens`.
+
 **`AppsIcon`, `ClipboardIcon` and `DesktopIcon` are new.** Nothing to do.
 
 **`ColorField` is new.** A colour to type, to choose in the browser's picker, or to pick off the screen where the browser can. `toHex` says whether what was typed is a colour, and `nearestColors(value, LEVELS.sketch.accent)` finds the tokens that look most like one. `PipetteIcon` is new too. Nothing to do.
