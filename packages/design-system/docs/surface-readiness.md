@@ -79,8 +79,8 @@ have survived a story. Retag each one when something depends on it.
   `KeyedDiff` and `ComparisonPoint`. Their callers are the review pages in this repository; no PR-review tool renders
   them yet.
 - The controls built for the readiness audit rather than for a caller: under
-  `Components/Actions & Forms`, `Slider`, `Combobox`, `DatePicker` and `DateRangePicker`;
-  `Components/Content/Accordion`; `Components/Data/TreeView`; and `Components/Overlays/CommandPalette`.
+  `Components/Actions & Forms`, `Slider`, `Combobox`, `DatePicker` and `DateRangePicker`; `Components/Content/Accordion`;
+  `Components/Data/TreeView`; and `Components/Overlays/CommandPalette`.
 - The set for inspecting code: `Components/Data/DependencyCircle`, `ScatterChart`; and under
   `Components/Code`, `CodeView`, `ReferenceList`, `DependencyLink`, `SymbolCard`, `SymbolPopover`,
   `DependencyNeighbours`, `FileStrips`, `DependencyLayers`. No tool draws a codebase with them yet.
