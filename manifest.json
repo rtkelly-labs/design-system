@@ -1,0 +1,17 @@
+{
+  "pr": "764",
+  "head": "681bf0d73f287cf8b5ae69814cbaad1fc2cbd80b",
+  "base": "06e2dbbb54f7a56a03c6d06915444dc544ae0511",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 414,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "splitpane-horizontal",
+    "splitpane-stacked",
+    "splitpane-vertical"
+  ],
+  "unavailable": [],
+  "failures": []
+}
