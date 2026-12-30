@@ -24,7 +24,7 @@ describe('TypeSpecimen', () => {
   });
 
   it('takes your own words for a role, and keeps the rest', () => {
-    render(<TypeSpecimen samples={{ heading: 'Auszahlungen in Bearbeitung' }} />);
+    render(<TypeSpecimen samples={{ 'heading-3': 'Auszahlungen in Bearbeitung' }} />);
     expect(screen.getByText('Auszahlungen in Bearbeitung')).toBeTruthy();
     expect(screen.getByText('Paid this month')).toBeTruthy();
   });

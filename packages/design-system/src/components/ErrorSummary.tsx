@@ -20,7 +20,7 @@ const errorSummary = recipe({
       'flex flex-col gap-3 border-2 border-intent-danger bg-surface-base p-5 ' +
       'strong:shadow-hard-intent-danger ' +
       '[--ds-focus-color:var(--ds-intent-danger)] focus-visible:[--ds-focus-offset:0px]',
-    title: 'm-0 type-heading text-content-primary',
+    title: 'm-0 type-heading-3 text-content-primary',
     description: 'max-w-prose type-body text-control-sm text-content-secondary',
     list: 'm-0 flex list-none flex-col gap-2 p-0',
     item: 'flex gap-2 type-body text-control-sm',
