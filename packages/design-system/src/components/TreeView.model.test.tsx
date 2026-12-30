@@ -71,15 +71,17 @@ const steps: { weight: number; arbitrary: fc.Arbitrary<Step> }[] = [
 const uniform = fc.array(fc.oneof(...steps), { minLength: 3, maxLength: 25 });
 const swarm = fc.subarray(steps, { minLength: 2 }).chain((subset) => fc.array(fc.oneof(...subset), { minLength: 3, maxLength: 25 }));
 
-function run(shapes: readonly Shape[], sequence: readonly Step[], checkable: boolean, owned: 'uncontrolled' | 'controlled') {
+function run(shapes: readonly Shape[], openAtFirst: readonly number[], sequence: readonly Step[], checkable: boolean, owned: 'uncontrolled' | 'controlled') {
   const first = build(shapes);
+  const branches = every(first).filter((item) => item.children ?? item.hasChildren);
+  const opened = branches.filter((_, index) => openAtFirst.includes(index)).map((item) => item.id);
   const calls = { checked: [] as string[][], asked: [] as string[] };
   let setItems: (items: TreeViewItem[]) => void = () => {};
 
   function Harness() {
     const [items, set] = useState(first);
     const [checkedIds, setCheckedIds] = useState<readonly string[]>([]);
-    const [expandedIds, setExpandedIds] = useState<readonly string[]>([]);
+    const [expandedIds, setExpandedIds] = useState<readonly string[]>(opened);
     setItems = set;
     return (
       <TreeView
@@ -87,6 +89,7 @@ function run(shapes: readonly Shape[], sequence: readonly Step[], checkable: boo
         items={items}
         checkable={checkable}
         onLoadChildren={(id) => calls.asked.push(id)}
+        defaultExpandedIds={opened}
         {...(owned === 'controlled' && { checkedIds, expandedIds, onExpandedChange: setExpandedIds })}
         onCheckedChange={(ids) => { calls.checked.push(ids); setCheckedIds(ids); }}
       />
@@ -97,7 +100,7 @@ function run(shapes: readonly Shape[], sequence: readonly Step[], checkable: boo
 
   const model = {
     items: first,
-    open: new Set<string>(),
+    open: new Set(opened),
     focused: undefined as string | undefined,
     chosen: null as string | null,
     ticked: new Set<string>(),
@@ -105,6 +108,8 @@ function run(shapes: readonly Shape[], sequence: readonly Step[], checkable: boo
     typed: '',
     checked: 0,
     asked: [] as string[],
+    /** The branches on show that say they are waiting. */
+    waiting: [] as string[],
   };
   /** What is on show, in order. A branch that is open and not fetched has a line for that in it. */
   const rows = (items = model.items): { id: string; label: string; item?: TreeViewItem }[] =>
@@ -115,9 +120,7 @@ function run(shapes: readonly Shape[], sequence: readonly Step[], checkable: boo
   const isBranch = (item?: TreeViewItem) => Boolean(item?.children ?? item?.hasChildren);
 
   const toggle = (item: TreeViewItem) => {
-    if (model.open.delete(item.id)) return;
-    model.open.add(item.id);
-    if (item.hasChildren && !item.children) model.asked.push(item.id);
+    if (!model.open.delete(item.id)) model.open.add(item.id);
   };
   const activate = (item?: TreeViewItem) => {
     if (!item) return;
@@ -126,7 +129,9 @@ function run(shapes: readonly Shape[], sequence: readonly Step[], checkable: boo
       if (isBranch(item)) toggle(item);
       return;
     }
-    const able = leaves(item).filter((leaf) => !leaf.disabled);
+    // What is disabled keeps its tick, and so does everything in it.
+    const held = every([item]).filter((one) => one.disabled).map((one) => one.id);
+    const able = leaves(item).filter((leaf) => !held.some((id) => leaf.id === id || leaf.id.startsWith(`${id}.`)));
     if (item.disabled || able.length === 0) return;
     const all = able.every((leaf) => model.ticked.has(leaf.id));
     for (const leaf of able) {
@@ -237,6 +242,10 @@ function run(shapes: readonly Shape[], sequence: readonly Step[], checkable: boo
         expect(now[elements.indexOf(document.activeElement as HTMLElement)]?.id ?? 'nothing in the tree', 'focus').toBe(model.focused);
         expect(stops[0]).toBe(document.activeElement);
       }
+      // Asked for once each time it comes on show without its children, whoever opened it.
+      const waiting = now.filter(({ id }) => id.endsWith('.note')).map(({ id }) => id.slice(0, -'.note'.length));
+      model.asked.push(...waiting.filter((id) => !model.waiting.includes(id)));
+      model.waiting = waiting;
       expect(calls.asked).toEqual(model.asked);
       expect(calls.checked).toHaveLength(model.checked);
       if (model.checked > told) expect([...calls.checked.at(-1)!].sort(), 'what the caller is given').toEqual([...model.ticked].sort());
@@ -254,7 +263,7 @@ describe.each([['checkable', true], ['one chosen', false]] as const)('TreeView m
     ['swarm', 'controlled', swarm],
   ] as const)('agrees with the model under %s steps, %s', (_mix, owned, sequence) => {
     fc.assert(
-      fc.property(forest, sequence, (shapes, all) => run(shapes, all, checkable, owned)),
+      fc.property(forest, fc.subarray([0, 1, 2, 3, 4, 5]), sequence, (shapes, openAtFirst, all) => run(shapes, openAtFirst, all, checkable, owned)),
       { numRuns: NUM_RUNS, verbose: true },
     );
   }, TIMEOUT);

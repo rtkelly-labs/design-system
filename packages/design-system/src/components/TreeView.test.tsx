@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { TreeView } from './TreeView';
@@ -151,6 +152,16 @@ describe('TreeView, with any number ticked', () => {
     expect(tick('a')).toBe('false');
   });
 
+  it('leaves everything in a disabled branch as it was', () => {
+    const onCheckedChange = vi.fn();
+    const items = [{ id: 'all', label: 'all', children: [{ id: 'free', label: 'free' }, { id: 'held', label: 'held', disabled: true, children: [{ id: 'in', label: 'in' }] }] }];
+    render(<Files items={items} checkable defaultExpandedIds={['all', 'held']} onCheckedChange={onCheckedChange} />);
+    fireEvent.click(row('all'));
+    expect(onCheckedChange).toHaveBeenLastCalledWith(['free']);
+    fireEvent.click(row('in'));
+    expect(onCheckedChange).toHaveBeenLastCalledWith(['free', 'in']);
+  });
+
   it('reads the id of a branch as all of it, and keeps an id it has not got', () => {
     const onCheckedChange = vi.fn();
     render(<Tree checkedIds={['src', 'elsewhere']} onCheckedChange={onCheckedChange} />);
@@ -178,6 +189,18 @@ describe('TreeView, with children fetched on opening', () => {
     expect(row('far').getAttribute('aria-busy')).toBeNull();
     press('ArrowLeft');
     press('ArrowRight');
+    expect(onLoadChildren).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks, once, for a branch that is open from the start or that the page opens', () => {
+    const onLoadChildren = vi.fn();
+    const tree = (ids: string[]) => <StrictMode><Files items={[far, near]} expandedIds={ids} onLoadChildren={(id) => onLoadChildren(id)} /></StrictMode>;
+    const { rerender } = render(tree(['far']));
+    rerender(tree(['far']));
+    expect(onLoadChildren.mock.calls).toEqual([['far']]);
+    rerender(tree([]));
+    expect(onLoadChildren).toHaveBeenCalledTimes(1);
+    rerender(tree(['far']));
     expect(onLoadChildren).toHaveBeenCalledTimes(2);
   });
 
