@@ -1,7 +1,12 @@
-import { MARKS, type CatalogueEntry } from '@/lib/docs-data';
+import data from '@/generated/drawings.json';
+import type { Drawing, Mark } from '../../../../../packages/design-system/src/lib/preview';
+
+/** The kinds of mark in a drawing, in the order they are painted. */
+const MARKS = data.marks as readonly Mark[];
+const DRAWINGS = data.drawings as Readonly<Record<string, Drawing | undefined>>;
 
 /** How each kind of mark is painted: in the system's own roles, so a drawing follows the theme. */
-const PAINT: Record<(typeof MARKS)[number], string> = {
+const PAINT: Record<Mark, string> = {
   fill: 'fill-edge-default stroke-none',
   tint: 'fill-edge-default stroke-none opacity-40',
   dashed: 'fill-none stroke-edge-default [stroke-width:1.5] [stroke-dasharray:3_3]',
@@ -33,9 +38,11 @@ const PAINT: Record<(typeof MARKS)[number], string> = {
  * It is a drawing and not a render: at this size a real component is unreadable, and what tells two
  * apart is their shape.
  */
-export function Thumbnail({ drawing }: { drawing: NonNullable<CatalogueEntry['drawing']> }) {
+export function Thumbnail({ name, className = '' }: { name: string; className?: string }) {
+  const drawing = DRAWINGS[name];
+  if (!drawing) return null;
   return (
-    <svg viewBox="0 0 104 78" width={104} height={78} aria-hidden="true" className="shrink-0 border border-edge-subtle bg-surface-base">
+    <svg viewBox="0 0 104 78" width={104} height={78} aria-hidden="true" className={`bg-surface-base ${className}`}>
       {MARKS.map((mark) => (drawing[mark] ? <path key={mark} d={drawing[mark]} className={PAINT[mark]} /> : null))}
     </svg>
   );
