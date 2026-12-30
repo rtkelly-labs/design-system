@@ -69,3 +69,6 @@ export const IntentAccents: Story = {
     </div>
   ),
 };
+
+/** `brackets` puts a character at each end, to match what a program prints. */
+export const Bracketed: Story = { args: { value: 65, length: 12, brackets: ['[', ']'], showValue: true } };
