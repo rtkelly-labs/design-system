@@ -35,6 +35,8 @@ pnpm report experiments/<id>.json  # win rates, position bias, ranking
 pnpm compendium                    # A4 summary + detail compendia + summary.json (compendium/; --edition summary|detail|both)
 pnpm test                          # harness unit tests (node --test)
 pnpm cards                         # every design-choice card as PNGs in temp/cards/ (needs pnpm start running)
+pnpm storybook                 # the samples as stories, http://localhost:8139
+pnpm build-storybook && pnpm check:stories   # every sample has a story, and each draws on both levels
 pnpm check:parity            # the latest release built from git packs to the registry's tarball, byte for byte
 pnpm lint && pnpm typecheck && pnpm check:tokens
 ```
@@ -44,7 +46,8 @@ to move to another design-system source. Every source is installed as a packed t
 (`temp/design-system.tgz`), exactly as npm consumers get the package. `local` includes uncommitted
 edits to `packages/design-system`.
 
-CI is `.github/workflows/samples.yml` (these checks, then the compendium as evidence) and
+CI is `.github/workflows/samples.yml` (these checks, then the compendium as evidence),
+`samples-storybook.yml` (`pnpm check:stories`, on its own and not required) and
 `samples-parity.yml` (`pnpm check:parity`, weekly).
 
 ## Rules that are not discoverable
@@ -65,13 +68,14 @@ CI is `.github/workflows/samples.yml` (these checks, then the compendium as evid
    render can reach: each is a hydration mismatch, and in a blind trial a difference between panes
    that is not the design. Randomness belongs to the harness (`harness/schedule.ts`).
 4. **A sample is registered in two places, one file each.** Metadata in `src/samples/registry.ts`,
-   the renderer in `src/samples/index.tsx`, keyed by the same slug. `local` samples live under
+   the renderer in `src/samples/index.tsx`, keyed by the same slug. Give it a story too (see Storybook below). `local` samples live under
    `src/apps/<slug>/`; `package` samples render a composition the package exports and are changed in
    `packages/design-system`, not here. Every sample has a `group`, which is how the menu and the front page sort it.
    A page goes in `work`, `operate` or `publish` by what someone goes there to do; `fronts` (first screens led by one picture)
    and `blog` (one site) are a single line each in the menu; `system` is the design system on its own, `cards` is `src/cards/`, and `proposals` is
    `src/proposals/`, empty unless an A/B comparison is open. Past about six in a group, make a section of the
-   pages that belong together rather than a longer list.
+   pages that belong together rather than a longer list, and past that give them a `part` each, as `fronts` has
+   (`Shapes`, `Hills`, `Light`): the menu and the Storybook both read it.
 5. **Colour by role, budget zero.** `pnpm check:tokens` runs the package's own `scanTokenRules` over
    `src/`. No hex, no hue classes, no `dark:` for a level. An open proposal may hold the colours
    under comparison in `src/proposals/candidates.ts`, applied as custom properties on an element
@@ -86,7 +90,7 @@ CI is `.github/workflows/samples.yml` (these checks, then the compendium as evid
    generated build artifacts (CI keeps them as the `evidence-samples-compendium-<sha>` artifact).
    Commit only the generator (`harness/compendium/`), its tests and docs.
 8. **Ports 8130–8139 are this app's** (rig `managed-projects.json`): 8130 judge, 8131 dev, 8132
-   start, 8133–8138 ref variants, 8139 the harness tests. The rest of the monorepo is on 8100–8104. Do not start anything on
+   start, 8133–8138 ref variants, 8139 the harness tests and Storybook. The rest of the monorepo is on 8100–8104. Do not start anything on
    a framework default.
 9. **Build caches live outside the checkout**, in `~/.cache/design-system-samples` (or
    `DS_SAMPLES_CACHE`): a blobless clone of the monorepo for `git:` sources, one worktree and tarball
@@ -118,8 +122,11 @@ CI is `.github/workflows/samples.yml` (these checks, then the compendium as evid
 
 ## Front pages
 
-Five pages are led by one large picture: `docs-home`, `three-sides`, `spiral`, `ridgeline` and `peaks`. What they share is in
-`src/apps/front/`: the header, the three places and their accents, a hero with its words on the left, and the title.
+Ten pages are led by one large picture: `docs-home`, `three-sides`, `spiral`, `ridgeline`, `peaks`, `eclipse`, `horizon`,
+`still-water`, `moonrise` and `lines`. `horizon` and `moonrise` use the ring in
+`src/apps/blog/Horizon.tsx`, and `moonrise` is `still-water` with it and rougher water. What the pages share is in
+`src/apps/front/`: the header, the three places and their accents, the title, a hero with its words on the left, and
+a row above the picture for the pages that centre their title (`horizon`, `still-water` and `moonrise`).
 Each takes a `title`, and `?title=<text>` in the address stands in for it, to try one. `src/apps/front/Title.tsx` sets it
 as large as its box allows, in the statement face, from letter widths kept in `src/apps/front/statement.ts`. That face is
 for the title and nothing else. Try a new layout with one short word, one long word, three words and an accent.
@@ -127,6 +134,21 @@ for the title and nothing else. Try a new layout with one short word, one long w
 (`left` or `right`). Each works in the address too, as `?seed=20261230&sun=1.2`. The seed walks at random towards what
 `src/apps/peaks/appeal.ts` marks highly, and arranges the rest round what was asked for. Change a mark only after
 looking at a sheet of pictures from many seeds: a high mark on a poor picture is a fault in the mark.
+
+`landing-verdict` follows the same rules and is under Publish, because it sells a product and its title is a result: the
+number and the picture both come from `src/apps/landing-verdict/pull-request.ts`, so it takes no `title`.
+
+## Storybook
+
+`.storybook/` shows the samples as stories, and the package's Storybook shows them in its sidebar under **Samples**. Both
+are deployed together (`packages/design-system/docs/hosting.md`, "Composition").
+
+- **A sample is one line in `src/stories/`**, in the file for its group, and a front page's file gives it a `title` to
+  change. The export is the slug in PascalCase, and the name is the one in the menu. `src/stories/names.ts` says which id
+  that has to come to, and `pnpm check:stories` says what is missing.
+- **`desktop` has no story.** Its windows open the other samples by address, and a Storybook has none of those.
+- **A story is the page as `?embed=1` shows it.** The level comes from the toolbar, not the address, and a link from one
+  sample to another opens its story, with the query and fragment it had (`.storybook/links.ts`).
 
 ## Tiers, cards and proposals
 
