@@ -105,6 +105,9 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-layout-indexshell--index-with-everything', snapshot: 'indexshell-index-with-everything.png' },
   // Longer than its window, so the line that says there is more is showing.
   { id: 'components-layout-indexshell--more-below', snapshot: 'indexshell-more-below.png' },
+  { id: 'components-layout-indexshell--launcher', snapshot: 'indexshell-launcher.png' },
+  { id: 'components-layout-indexshell--dock', snapshot: 'indexshell-dock.png' },
+  { id: 'components-layout-indexshell--dock-raised', snapshot: 'indexshell-dock-raised.png' },
   { id: 'components-layout-indexshell--sections', snapshot: 'indexshell-sections.png' },
   { id: 'components-layout-indexshell--stepped-in', snapshot: 'indexshell-stepped-in.png' },
   { id: 'components-layout-indexshell--footer-with-options', snapshot: 'indexshell-footer-with-options.png' },
@@ -643,6 +646,7 @@ const MOBILE_CASES: readonly VisualCase[] = [
   // one column with the page's edge still in view.
   { id: 'components-layout-indexshell--default', snapshot: 'indexshell-default-mobile.png' },
   { id: 'components-layout-indexshell--index-open', snapshot: 'indexshell-index-open-mobile.png' },
+  { id: 'components-layout-indexshell--launcher', snapshot: 'indexshell-launcher-mobile.png' },
   { id: 'components-layout-indexshell--stepped-in', snapshot: 'indexshell-stepped-in-mobile.png' },
   { id: 'components-layout-indexshell--footer-with-options', snapshot: 'indexshell-footer-with-options-mobile.png' },
   // Pagination's degraded form. At this width the seven-slot page list gives
@@ -1249,6 +1253,39 @@ test.describe('Page shells', () => {
       return 0;
     });
     expect(moved).toBe(0);
+  });
+});
+
+/** The dock of an `IndexShell` is under the edge until it is reached for, which only a browser can tell. */
+test.describe('Dock', () => {
+  const id = 'components-layout-indexshell--dock';
+
+  test('rises to the pointer and to Tab, goes on Escape, and gives focus back', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium', 'Only a wide screen with a mouse has a dock');
+    await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+    await waitForStoryReady(page, id);
+    const link = page.locator('[data-slot="index-shell-dock"] a').first();
+    const inView = () => link.evaluate((one) => one.getBoundingClientRect().bottom <= window.innerHeight);
+    const { width, height } = page.viewportSize()!;
+    await expect(page.locator('[data-slot="index-shell-corner"]')).toBeHidden();
+    expect(await inView()).toBe(false);
+    await page.mouse.move(width / 2, height - 4);
+    await expect.poll(inView).toBe(true);
+    // Off the handle and along the gap under the dock, it stays.
+    const at = (await link.boundingBox())!;
+    await page.mouse.move(at.x + 10, height - 4, { steps: 8 });
+    await page.mouse.move(at.x + 10, at.y + 10, { steps: 4 });
+    expect(await inView()).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(link).toBeHidden();
+    await page.mouse.move(20, 20);
+    await expect.poll(inView).toBe(false);
+    await link.focus();
+    await expect.poll(inView).toBe(true);
+    await page.getByRole('button', { name: 'Works menu' }).last().press('Enter');
+    await expect(page.locator('[data-slot="index-shell-corner"]')).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-slot="index-shell-dock"] button')).toBeFocused();
   });
 });
 
