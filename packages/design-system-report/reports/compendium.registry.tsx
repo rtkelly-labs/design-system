@@ -50,6 +50,7 @@ import * as NerdIconStories from '../../design-system/src/stories/NerdIcon.stori
 import * as SocialIconStories from '../../design-system/src/stories/SocialIcon.stories';
 import * as BreadcrumbsStories from '../../design-system/src/stories/Breadcrumbs.stories';
 import * as PaginationStories from '../../design-system/src/stories/Pagination.stories';
+import * as TablePaginationStories from '../../design-system/src/stories/TablePagination.stories';
 import * as SiteNavStories from '../../design-system/src/stories/SiteNav.stories';
 import * as SiteFooterStories from '../../design-system/src/stories/SiteFooter.stories';
 import * as SiteHeaderStories from '../../design-system/src/stories/SiteHeader.stories';
@@ -431,7 +432,8 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'NerdIcon', group: 'Icons', height: 88, layout: 'side', states: fromStories(NerdIconStories, ['DeveloperGlyphs']) },
   { component: 'SocialIcon', group: 'Icons', height: 33, layout: 'side', states: fromStories(SocialIconStories, ['ExternalLinks']) },
   { component: 'Breadcrumbs', group: 'Navigation', height: 22, layout: 'side', states: fromStories(BreadcrumbsStories, ['WithUnlinkedGroup']) },
-  { component: 'Pagination', group: 'Navigation', height: 63, layout: 'stack', states: fromStories(PaginationStories, ['ManyPages']) },
+  { component: 'Pagination', group: 'Navigation', height: 45, layout: 'stack', states: fromStories(PaginationStories, ['ManyPages']) },
+  { component: 'TablePagination', group: 'Navigation', height: 45, layout: 'stack', states: fromStories(TablePaginationStories, ['PageSizes']) },
   { component: 'SiteNav', group: 'Navigation', height: 32, layout: 'side', states: fromStories(SiteNavStories, ['Default']) },
   { component: 'SiteFooter', group: 'Navigation', height: 111, layout: 'stack', states: fromStories(SiteFooterStories, ['Columns']) },
   { component: 'SiteHeader', group: 'Navigation', height: 127, layout: 'stack', states: fromStories(SiteHeaderStories, ['Portfolio']) },

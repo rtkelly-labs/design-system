@@ -72,6 +72,8 @@ have survived a story. Retag each one when something depends on it.
   `IdChip`, and under `Components/Feedback`, `SeverityBadge` and `FreshnessIndicator`. Their only
   caller is the `SaaS/ObservabilityConsole` sample, and the chart props are still being evaluated
   in the chart lab (#418), so their shape is expected to move.
+- `Components/Navigation/TablePagination`: `DataTable` draws it, but nothing yet uses its page sizes
+  or its uncounted totals.
 - `Docs/Figures/CommitGraph`: drawn by its stories alone so far.
 - `Components/Layout/GeneratedBackground`: brought over from the blog, which still draws its own.
 - The review family under `Components/Reports` (#423): `StatusMark`, `VerdictBand`,
