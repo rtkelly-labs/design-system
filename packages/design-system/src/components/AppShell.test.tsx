@@ -1,11 +1,11 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { createRef, useEffect, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { IndexShell, ShellPage, ShellPageTitle, ShellPanel, useIndexShell } from './IndexShell';
-import type { IndexShellGroup, IndexShellProps } from './IndexShell';
+import { AppShell, ShellPage, ShellPageTitle, ShellPanel, useAppShell } from './AppShell';
+import type { AppShellGroup, AppShellProps } from './AppShell';
 import { LinkProvider } from './LinkProvider';
 
-const GROUPS: IndexShellGroup[] = [
+const GROUPS: AppShellGroup[] = [
   {
     label: 'Work',
     items: [
@@ -39,21 +39,21 @@ afterEach(() => {
   else Reflect.deleteProperty(window, 'matchMedia');
 });
 
-function renderShell(props: Partial<IndexShellProps> = {}) {
+function renderShell(props: Partial<AppShellProps> = {}) {
   return render(
-    <IndexShell label="Menu" groups={GROUPS} activeId="jobs" {...props}>
+    <AppShell label="Menu" groups={GROUPS} activeId="jobs" {...props}>
       {props.children ?? <ShellPage title="Jobs">Page body</ShellPage>}
-    </IndexShell>,
+    </AppShell>,
   );
 }
 
 const corner = () => screen.getByRole('button', { name: /^Menu/ });
 const mark = () => corner().firstElementChild!;
-const searchRow = () => slot('index-shell-search').parentElement!;
+const searchRow = () => slot('app-shell-search').parentElement!;
 const field = () => screen.getByRole('textbox', { name: 'Search Menu' });
 const slot = (name: string) => document.querySelector(`[data-slot="${name}"]`) as HTMLElement;
 const entry = (label: string) =>
-  [...document.querySelectorAll<HTMLElement>('[data-slot="index-shell-item"]')].find((el) => el.textContent?.startsWith(label));
+  [...document.querySelectorAll<HTMLElement>('[data-slot="app-shell-item"]')].find((el) => el.textContent?.startsWith(label));
 
 /** Gives the element that scrolls a window shorter than its content, and puts each group's heading at a height in it. */
 function cutAt(scroller: HTMLElement, { window: room, content, headings }: { window: number; content: number; headings: readonly number[] }) {
@@ -62,38 +62,38 @@ function cutAt(scroller: HTMLElement, { window: room, content, headings }: { win
     scrollHeight: { configurable: true, value: content },
   });
   scroller.getBoundingClientRect = () => new DOMRect(0, 0, 300, room);
-  scroller.querySelectorAll<HTMLElement>('[data-slot="index-shell-group"]').forEach((one, i) => {
+  scroller.querySelectorAll<HTMLElement>('[data-slot="app-shell-group"]').forEach((one, i) => {
     one.getBoundingClientRect = () => new DOMRect(0, headings[i]! - scroller.scrollTop, 100, 20);
   });
   fireEvent.scroll(scroller);
 }
 
 describe('an index longer than its window', () => {
-  const more = () => slot('index-shell-more');
+  const more = () => slot('app-shell-more');
 
   it('says there is more, and names the groups that are out of view', () => {
     renderShell({ defaultOpen: true });
     expect(more()).toBeNull();
-    cutAt(slot('index-shell-nav'), { window: 200, content: 400, headings: [30, 230] });
+    cutAt(slot('app-shell-nav'), { window: 200, content: 400, headings: [30, 230] });
     expect(more().getAttribute('aria-label')).toBe('More below: Machine');
     expect(more().textContent).toBe('Machine');
   });
 
   it('says only that there is more when the last group is the one that is cut', () => {
     renderShell({ defaultOpen: true });
-    cutAt(slot('index-shell-nav'), { window: 200, content: 400, headings: [30, 90] });
+    cutAt(slot('app-shell-nav'), { window: 200, content: 400, headings: [30, 90] });
     expect(more().getAttribute('aria-label')).toBe('More below');
   });
 
   it('does not name a group whose heading is still partly in view', () => {
     renderShell({ defaultOpen: true });
-    cutAt(slot('index-shell-nav'), { window: 200, content: 400, headings: [30, 190] });
+    cutAt(slot('app-shell-nav'), { window: 200, content: 400, headings: [30, 190] });
     expect(more().getAttribute('aria-label')).toBe('More below');
   });
 
   it('is gone at the end, with only the padding out of view', () => {
     renderShell({ defaultOpen: true });
-    const nav = slot('index-shell-nav');
+    const nav = slot('app-shell-nav');
     cutAt(nav, { window: 200, content: 400, headings: [30, 230] });
     nav.scrollTop = 180;
     fireEvent.scroll(nav);
@@ -102,7 +102,7 @@ describe('an index longer than its window', () => {
 
   it('moves on when it is pressed, and is not on the way of the Tab key', () => {
     renderShell({ defaultOpen: true });
-    const nav = slot('index-shell-nav');
+    const nav = slot('app-shell-nav');
     nav.scrollBy = vi.fn();
     cutAt(nav, { window: 200, content: 400, headings: [30, 230] });
     expect(more().tabIndex).toBe(-1);
@@ -116,39 +116,39 @@ describe('an index longer than its window', () => {
       activeId: 'one',
       groups: [{ label: 'Work', items: [{ id: 'queue', label: 'Queue', items: [{ id: 'one', label: 'One', href: '/one' }] }] }],
     });
-    cutAt(slot('index-shell-landing'), { window: 200, content: 400, headings: [] });
+    cutAt(slot('app-shell-landing'), { window: 200, content: 400, headings: [] });
     expect(more().getAttribute('aria-label')).toBe('More below');
   });
 });
 
-describe('IndexShell', () => {
+describe('AppShell', () => {
   it('names the corner for the index and the page being shown', () => {
     renderShell();
     expect(corner().getAttribute('aria-label')).toBe('Menu, Jobs');
     expect(corner().getAttribute('aria-expanded')).toBe('false');
-    expect(document.getElementById(corner().getAttribute('aria-controls')!)).toBe(slot('index-shell-index'));
+    expect(document.getElementById(corner().getAttribute('aria-controls')!)).toBe(slot('app-shell-index'));
   });
 
   it('opens from the corner: the page goes inert, the field takes focus, and closing gives it back', () => {
     const onOpenChange = vi.fn();
     renderShell({ onOpenChange });
-    expect(slot('index-shell-sheet').hasAttribute('inert')).toBe(false);
+    expect(slot('app-shell-sheet').hasAttribute('inert')).toBe(false);
 
     fireEvent.click(corner());
     expect(onOpenChange).toHaveBeenLastCalledWith(true);
-    expect(slot('index-shell-sheet').hasAttribute('inert')).toBe(true);
+    expect(slot('app-shell-sheet').hasAttribute('inert')).toBe(true);
     expect(document.activeElement).toBe(field());
 
     fireEvent.keyDown(field(), { key: 'Escape' });
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
-    expect(slot('index-shell-sheet').hasAttribute('inert')).toBe(false);
+    expect(slot('app-shell-sheet').hasAttribute('inert')).toBe(false);
     expect(document.activeElement).toBe(corner());
   });
 
   // It stays visible while it slides shut, and focus given to it then is lost when it hides.
   it('is inert whenever it is closed, so Tab cannot follow it as it closes', () => {
     renderShell();
-    const index = slot('index-shell-index');
+    const index = slot('app-shell-index');
     expect(index.hasAttribute('inert')).toBe(true);
     fireEvent.click(corner());
     expect(index.hasAttribute('inert')).toBe(false);
@@ -171,10 +171,10 @@ describe('IndexShell', () => {
 
   it('closes on a press on the page, which is out of the tab order', () => {
     renderShell({ defaultOpen: true });
-    const back = slot('index-shell-back');
+    const back = slot('app-shell-back');
     expect(back.tabIndex).toBe(-1);
     fireEvent.click(back);
-    expect(slot('index-shell-back')).toBeNull();
+    expect(slot('app-shell-back')).toBeNull();
     expect(corner().getAttribute('aria-expanded')).toBe('false');
   });
 
@@ -198,13 +198,13 @@ describe('IndexShell', () => {
   it('does not open from the shortcut behind a dialog', () => {
     render(
       <div aria-hidden="true">
-        <IndexShell label="Menu" groups={GROUPS}>
+        <AppShell label="Menu" groups={GROUPS}>
           <ShellPage title="Jobs">Body</ShellPage>
-        </IndexShell>
+        </AppShell>
       </div>,
     );
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
-    expect(slot('index-shell-corner').getAttribute('aria-expanded')).toBe('false');
+    expect(slot('app-shell-corner').getAttribute('aria-expanded')).toBe('false');
   });
 
   it('does what it is told when controlled', () => {
@@ -226,7 +226,7 @@ describe('IndexShell', () => {
 
   it('finds by label anywhere, and by the start of a word in the group or keywords', () => {
     renderShell({ defaultOpen: true });
-    const found = () => [...document.querySelectorAll('[data-slot="index-shell-item"]:not([tabindex="-1"])')]
+    const found = () => [...document.querySelectorAll('[data-slot="app-shell-item"]:not([tabindex="-1"])')]
       .map((el) => el.querySelector('[data-shape]')?.textContent);
     const type = (value: string) => fireEvent.change(field(), { target: { value } });
 
@@ -262,9 +262,9 @@ describe('IndexShell', () => {
           <a href={href} {...rest} onClick={(event) => { event.preventDefault(); visited.push(href); onClick?.(event); }} />
         )}
       >
-        <IndexShell label="Menu" groups={GROUPS} defaultOpen>
+        <AppShell label="Menu" groups={GROUPS} defaultOpen>
           <ShellPage title="Jobs">Body</ShellPage>
-        </IndexShell>
+        </AppShell>
       </LinkProvider>,
     );
     fireEvent.change(field(), { target: { value: 'estate' } });
@@ -302,9 +302,9 @@ describe('IndexShell', () => {
     fireEvent.click(entry('Inbox')!, { ctrlKey: true });
     expect(corner().getAttribute('aria-expanded')).toBe('true');
     act(() => rerender(
-      <IndexShell label="Menu" groups={GROUPS} activeId="inbox" defaultOpen>
+      <AppShell label="Menu" groups={GROUPS} activeId="inbox" defaultOpen>
         <ShellPage title="Inbox">Body</ShellPage>
-      </IndexShell>,
+      </AppShell>,
     ));
     expect(corner().getAttribute('aria-expanded')).toBe('false');
   });
@@ -336,11 +336,11 @@ describe('IndexShell', () => {
   it('rings what has focus in the colour of its group, and never in another', () => {
     renderShell({ defaultOpen: true, activeId: 'estate' });
     const rings = (el: Element) => [...(el.getAttribute('class') ?? '').matchAll(/(?:^|\s)outline-accent-(\w+)!/g)].map((found) => found[1]);
-    const all = [...document.querySelectorAll('[data-slot="index-shell-item"]')];
+    const all = [...document.querySelectorAll('[data-slot="app-shell-item"]')];
     expect(rings(corner())).toEqual(['secondary']);
     expect([...new Set(all.map((el) => rings(el).join()))]).toEqual(['primary', 'secondary']);
     // The field has the row's line in place of a ring. A forced palette draws the clear outline.
-    expect(slot('index-shell-search').className).toContain('focus-visible:outline-transparent!');
+    expect(slot('app-shell-search').className).toContain('focus-visible:outline-transparent!');
     expect(searchRow().className).toContain('has-focus-visible:border-accent-secondary');
   });
 
@@ -357,11 +357,11 @@ describe('IndexShell', () => {
   describe('what every entry shows', () => {
     const Icon = ({ className }: { className?: string }) => <svg data-testid="icon" className={className} />;
     const [work, machine] = GROUPS;
-    const groups: IndexShellGroup[] = [
+    const groups: AppShellGroup[] = [
       { ...work, items: [{ ...work.items[0], icon: Icon, description: 'What came in' }, work.items[1]] },
       machine,
     ];
-    const details = () => [...document.querySelectorAll('[data-slot="index-shell-detail"]')].map((el) => el.textContent);
+    const details = () => [...document.querySelectorAll('[data-slot="app-shell-detail"]')].map((el) => el.textContent);
 
     it('is the status alone unless the shell says otherwise', () => {
       renderShell({ defaultOpen: true, groups });
@@ -393,7 +393,7 @@ describe('IndexShell', () => {
 
   describe('sections', () => {
     const [work, machine] = GROUPS;
-    const groups: IndexShellGroup[] = [
+    const groups: AppShellGroup[] = [
       work,
       {
         ...machine,
@@ -462,7 +462,7 @@ describe('IndexShell', () => {
 
     it('gives up its pages to a search, from inside it as well', () => {
       renderShell({ defaultOpen: true, groups });
-      const found = () => [...document.querySelectorAll('[data-slot="index-shell-item"]:not([tabindex="-1"])')]
+      const found = () => [...document.querySelectorAll('[data-slot="app-shell-item"]:not([tabindex="-1"])')]
         .map((el) => el.querySelector('[data-shape]')?.textContent);
       const type = (value: string) => fireEvent.change(field(), { target: { value } });
       step();
@@ -508,7 +508,7 @@ describe('IndexShell', () => {
       label,
       items: [{ id: `${region} ${label} logs`, label: 'Logs', href: '#' }, { id: `${region} ${label} alerts`, label: 'Alerts', href: '#' }],
     });
-    const deep: IndexShellGroup[] = [{
+    const deep: AppShellGroup[] = [{
       label: 'Estate',
       items: [
         page('Map'),
@@ -516,7 +516,7 @@ describe('IndexShell', () => {
         { id: 'east', label: 'East', items: [service('east', 'Checkout')] },
       ],
     }];
-    const big: IndexShellGroup[] = [{
+    const big: AppShellGroup[] = [{
       label: 'Kit',
       items: [
         page('Overview'),
@@ -533,7 +533,7 @@ describe('IndexShell', () => {
     }];
     const key = (name: string) => fireEvent.keyDown(document.activeElement!, { key: name });
     const focused = () => document.activeElement?.querySelector('[data-shape]')?.textContent ?? document.activeElement?.getAttribute('data-part');
-    const preview = () => document.querySelector('[data-slot="index-shell-preview"]');
+    const preview = () => document.querySelector('[data-slot="app-shell-preview"]');
     const heading = () => screen.getByRole('heading', { level: 2 }).textContent;
     afterEach(() => vi.useRealTimers());
 
@@ -565,7 +565,7 @@ describe('IndexShell', () => {
 
     it('finds a page by the names it is under, and says which one it is', () => {
       renderShell({ defaultOpen: true, groups: deep });
-      const found = () => [...document.querySelectorAll('[data-slot="index-shell-item"]:not([tabindex="-1"])')].map((el) => el.textContent);
+      const found = () => [...document.querySelectorAll('[data-slot="app-shell-item"]:not([tabindex="-1"])')].map((el) => el.textContent);
       fireEvent.change(field(), { target: { value: 'logs' } });
       expect(found()).toEqual(['LogsCheckout', 'LogsSearch', 'LogsCheckout']);
       fireEvent.change(field(), { target: { value: 'west checkout logs' } });
@@ -707,7 +707,7 @@ describe('IndexShell', () => {
     });
 
     describe('where a panel has no room', () => {
-      const tiles = () => [...document.querySelectorAll<HTMLElement>('[data-slot="index-shell-picture"]')];
+      const tiles = () => [...document.querySelectorAll<HTMLElement>('[data-slot="app-shell-picture"]')];
       const touch = (where: string) => vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes(where) }));
       afterEach(() => vi.unstubAllGlobals());
 
@@ -824,7 +824,7 @@ describe('IndexShell', () => {
 
     it('is the same for what a page adds', () => {
       const items = [{ id: 'tree', label: 'Tree', groups: big[0].items.flatMap((item) => ('groups' in item && item.groups) || []) }];
-      render(<IndexShell label="Menu" groups={GROUPS} defaultOpen><ShellPage title="Kit"><ShellPanel label="This page" items={items}>{null}</ShellPanel></ShellPage></IndexShell>);
+      render(<AppShell label="Menu" groups={GROUPS} defaultOpen><ShellPage title="Kit"><ShellPanel label="This page" items={items}>{null}</ShellPanel></ShellPage></AppShell>);
       fireEvent.click(entry('Tree')!);
       expect(screen.getAllByRole('tab')).toHaveLength(2);
       expect(preview()).toBeTruthy();
@@ -837,8 +837,8 @@ describe('IndexShell', () => {
       settings: [{ label: 'Theme', value: 'night', choices: [{ value: 'day', label: 'Day' }, { value: 'night', label: 'Night' }], onValueChange }],
       facts: [{ label: 'Build', value: '0.21.0', detail: <p>Released on Tuesday</p> }, { label: 'User', value: 'Ada' }],
     });
-    const bar = () => document.querySelector<HTMLElement>('[data-slot="index-shell-bar"]')!;
-    const options = () => document.querySelector<HTMLElement>('[data-slot="index-shell-options"]')!;
+    const bar = () => document.querySelector<HTMLElement>('[data-slot="app-shell-bar"]')!;
+    const options = () => document.querySelector<HTMLElement>('[data-slot="app-shell-options"]')!;
 
     it('has none unless there is something to put in it', () => {
       renderShell({ defaultOpen: true });
@@ -904,7 +904,7 @@ describe('IndexShell', () => {
       id: 'app',
       className: 'h-full',
       children: <ShellPage ref={page} title="Jobs" id="page" className="p-0">Body</ShellPage>,
-    } as Partial<IndexShellProps>);
+    } as Partial<AppShellProps>);
     expect(ref.current?.id).toBe('app');
     expect(ref.current?.className).toContain('h-full');
     expect(ref.current?.className).not.toContain('h-dvh');
@@ -970,22 +970,22 @@ describe('ShellPage', () => {
 });
 
 describe('ShellPanel', () => {
-  const headings = () => [...document.querySelectorAll('[data-slot="index-shell-group"]')].map((el) => el.textContent);
+  const headings = () => [...document.querySelectorAll('[data-slot="app-shell-group"]')].map((el) => el.textContent);
 
   it('adds what the page gives it to the top of the index, for as long as the page is there', () => {
     const page = (panel: boolean) => (
-      <IndexShell label="Menu" groups={GROUPS} activeId="estate" defaultOpen>
+      <AppShell label="Menu" groups={GROUPS} activeId="estate" defaultOpen>
         <ShellPage title="Estate">
           {panel && <ShellPanel label="This machine" items={[{ id: 'logs', label: 'Logs', href: '#logs' }]} />}
           Page body
         </ShellPage>
-      </IndexShell>
+      </AppShell>
     );
     const { rerender } = render(page(true));
     expect(headings()).toEqual(['This machine', 'Work', 'Machine']);
     expect(entry('Logs')?.getAttribute('href')).toBe('#logs');
     // The current group's colour, which here is not the first's.
-    expect(slot('index-shell-group').className).toContain('border-accent-secondary');
+    expect(slot('app-shell-group').className).toContain('border-accent-secondary');
     rerender(page(false));
     expect(headings()).toEqual(['Work', 'Machine']);
   });
@@ -997,7 +997,7 @@ describe('ShellPanel', () => {
         <ShellPage title="Jobs">
           <button type="button" id="run">Run</button>
           <ShellPanel label="This job" items={[{ id: 'go', label: 'Go to run', onSelect: () => {
-            expect(slot('index-shell-sheet').hasAttribute('inert')).toBe(false);
+            expect(slot('app-shell-sheet').hasAttribute('inert')).toBe(false);
             document.getElementById('run')?.focus();
           } }]} />
         </ShellPage>
@@ -1012,9 +1012,9 @@ describe('ShellPanel', () => {
     // It returns a promise, which React must not be handed as a cleanup.
     const onSelect = vi.fn(async () => {});
     const shell = (open: boolean) => (
-      <IndexShell label="Menu" groups={GROUPS} activeId="jobs" open={open}>
+      <AppShell label="Menu" groups={GROUPS} activeId="jobs" open={open}>
         <ShellPage title="Jobs"><ShellPanel label="This job" items={[{ id: 'again', label: 'Run again', onSelect }]} /></ShellPage>
-      </IndexShell>
+      </AppShell>
     );
     const { rerender, unmount } = render(shell(true));
     fireEvent.click(entry('Run again') as HTMLElement);
@@ -1056,12 +1056,12 @@ describe('ShellPanel', () => {
 
   it('draws content in the index that can put the index away', () => {
     function Close() {
-      const shell = useIndexShell();
+      const shell = useAppShell();
       return <button type="button" onClick={() => shell?.setOpen(false)}>{`Done, ${shell?.accent}`}</button>;
     }
     renderShell({ defaultOpen: true, children: <ShellPage title="Jobs"><ShellPanel label="This job"><Close /></ShellPanel></ShellPage> });
     const button = screen.getByRole('button', { name: 'Done, primary' });
-    expect(slot('index-shell-nav').contains(button)).toBe(true);
+    expect(slot('app-shell-nav').contains(button)).toBe(true);
     fireEvent.click(button);
     expect(corner().getAttribute('aria-expanded')).toBe('false');
   });
@@ -1070,7 +1070,7 @@ describe('ShellPanel', () => {
     let drawn = 0;
     function Page() {
       drawn += 1;
-      useIndexShell();
+      useAppShell();
       return <ShellPage title="Jobs"><ShellPanel label="This job" items={[{ id: 'log', label: 'Log', href: '#log' }]} /></ShellPage>;
     }
     renderShell({ defaultOpen: true, children: <Page /> });
@@ -1084,7 +1084,7 @@ describe('ShellPanel', () => {
   });
 
   describe('launcher', () => {
-    const PICTURES: IndexShellGroup[] = [{
+    const PICTURES: AppShellGroup[] = [{
       label: 'Work',
       items: [
         { id: 'inbox', label: 'Inbox', href: '/inbox', icon: () => <svg data-testid="icon" />, note: 3, noteIntent: 'danger' },
@@ -1148,7 +1148,7 @@ describe('ShellPanel', () => {
     });
 
     it('fills one tile: the most pressing, or the current page', () => {
-      const groups: IndexShellGroup[] = [{
+      const groups: AppShellGroup[] = [{
         label: 'Work',
         items: [
           { id: 'post', label: 'Post', href: '/post', note: 1, noteIntent: 'warning' },
@@ -1199,7 +1199,7 @@ describe('ShellPanel', () => {
       const onNavigate = vi.fn();
       renderShell({ onNavigate, dock: ['jobs'], defaultOpen: true });
       expect(fireEvent.click(entry('Jobs')!)).toBe(false);
-      expect(slot('index-shell-corner').getAttribute('aria-expanded')).toBe('false');
+      expect(slot('app-shell-corner').getAttribute('aria-expanded')).toBe('false');
       const dock = screen.getByRole('navigation', { name: 'Menu, main pages' });
       expect(fireEvent.click(within(dock).getByRole('link', { name: /^Jobs/ }))).toBe(false);
       expect(onNavigate.mock.calls).toEqual([['jobs'], ['jobs']]);
@@ -1231,25 +1231,25 @@ describe('ShellPanel', () => {
     it('is not there without pages, or while the menu is open', () => {
       const { rerender } = renderShell({ dock: ['nowhere'] });
       expect(dock()).toBeNull();
-      rerender(<IndexShell label="Menu" groups={GROUPS} dock={['jobs']} defaultOpen><ShellPage title="Jobs">Page</ShellPage></IndexShell>);
+      rerender(<AppShell label="Menu" groups={GROUPS} dock={['jobs']} defaultOpen><ShellPage title="Jobs">Page</ShellPage></AppShell>);
       expect(dock()).not.toBeNull();
     });
 
     it('opens the menu from its last button', () => {
       renderShell({ dock: ['jobs'] });
       fireEvent.click(within(dock()!).getByRole('button', { name: 'Menu' }));
-      expect(slot('index-shell-corner').getAttribute('aria-expanded')).toBe('true');
+      expect(slot('app-shell-corner').getAttribute('aria-expanded')).toBe('true');
       expect(dock()).toBeNull();
     });
 
     it('keeps on its handle the count of what needs acting on', () => {
       const [work] = GROUPS;
       renderShell({ groups: [{ ...work!, items: [{ id: 'jobs', label: 'Jobs', href: '/jobs', note: 2, noteIntent: 'danger' }] }], dock: ['jobs'] });
-      expect(slot('index-shell-handle').textContent).toBe('2');
+      expect(slot('app-shell-handle').textContent).toBe('2');
     });
 
     it('shows a problem inside a section it holds, and one in a page it does not', () => {
-      const groups: IndexShellGroup[] = [{
+      const groups: AppShellGroup[] = [{
         label: 'Work',
         items: [
           { id: 'machine', label: 'Machine', href: '/machine', items: [{ id: 'estate', label: 'Estate', href: '/estate', note: 2, noteIntent: 'warning' }] },
@@ -1259,7 +1259,7 @@ describe('ShellPanel', () => {
       renderShell({ groups, dock: ['machine', 'post'] });
       expect(within(dock()!).getByRole('link', { name: /Machine/ }).textContent).toContain('2');
       expect(within(dock()!).getByRole('button', { name: 'Menu. Jobs: 5' }).textContent).toContain('5');
-      expect(slot('index-shell-handle').textContent).toBe('5');
+      expect(slot('app-shell-handle').textContent).toBe('5');
     });
 
     it('fills the same one as the launcher', () => {
@@ -1271,9 +1271,9 @@ describe('ShellPanel', () => {
       renderShell({ dock: ['jobs'] });
       act(() => within(dock()!).getByRole('link').focus());
       fireEvent.keyDown(window, { key: 'Escape' });
-      expect(slot('index-shell-dock').dataset.dismissed).toBe('');
+      expect(slot('app-shell-dock').dataset.dismissed).toBe('');
       fireEvent.keyDown(window, { key: 'Tab' });
-      expect(slot('index-shell-dock').dataset.dismissed).toBeUndefined();
+      expect(slot('app-shell-dock').dataset.dismissed).toBeUndefined();
     });
   });
 });

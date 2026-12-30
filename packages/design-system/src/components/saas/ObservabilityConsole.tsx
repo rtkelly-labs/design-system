@@ -7,7 +7,7 @@ import { FilterBar } from '../FilterBar';
 import { FreshnessIndicator } from '../FreshnessIndicator';
 import { IdChip } from '../IdChip';
 import { IncidentTimeline } from '../IncidentTimeline';
-import { IndexShell, ShellPage, type IndexShellPage } from '../IndexShell';
+import { AppShell, ShellPage, type AppShellPage } from '../AppShell';
 import { LatencyHeatmap } from '../LatencyHeatmap';
 import { LatencyHistogram } from '../LatencyHistogram';
 import { LogViewer } from '../LogViewer';
@@ -35,7 +35,7 @@ import {
 
 type View = 'overview' | 'logs' | 'traces' | 'services' | 'alerts';
 
-const PAGES: IndexShellPage[] = [
+const PAGES: AppShellPage[] = [
   { id: 'alerts', label: 'Alerts', href: '#alerts', icon: BellIcon, note: 1, noteIntent: 'warning', live: { figure: '1 firing', text: OBSERVABILITY_ALERTS.find((alert) => alert.state === 'firing')?.name } },
   { id: 'traces', label: 'Traces', href: '#traces', icon: GitBranchIcon, live: { text: `${OBSERVABILITY_TRACES.filter((trace) => trace.failed).length} failed in the sample` } },
   { id: 'overview', label: 'Overview', href: '#overview', icon: DashboardIcon },
@@ -202,7 +202,7 @@ export const ObservabilityConsole = forwardRef<HTMLDivElement, ObservabilityCons
 
   return (
     <TimeRangeProvider now={OBSERVABILITY_NOW} defaultPresetId="1h">
-      <IndexShell
+      <AppShell
         ref={ref}
         data-slot="observability-console"
         data-type-set="dense"
@@ -239,7 +239,7 @@ export const ObservabilityConsole = forwardRef<HTMLDivElement, ObservabilityCons
               </div>
             ) : null}
         </ShellPage>
-      </IndexShell>
+      </AppShell>
     </TimeRangeProvider>
   );
 });

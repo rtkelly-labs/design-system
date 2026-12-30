@@ -37,8 +37,8 @@ const STORIES = [
   'components-data-tracewaterfall--replay',
   'saas-observabilityconsole--service-map-view',
   'saas-observabilityconsole--traces',
-  'components-layout-indexshell--default',
-  'components-layout-indexshell--dock',
+  'components-layout-appshell--default',
+  'components-layout-appshell--dock',
 ];
 
 /** Controls that are typed in and picked from, which have an answer to keep as well as focus. */

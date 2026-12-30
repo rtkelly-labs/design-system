@@ -25,6 +25,9 @@
     "./terminal/sketch.alacritty.toml": "./terminal/sketch.alacritty.toml",
     "./terminal/sketch.ghostty.conf": "./terminal/sketch.ghostty.conf"
   },
+  "bin": {
+    "ds-lint": "./dist/cli/dsLint.js"
+  },
   "files": [
     "dist",
     "tokens",
