@@ -69,7 +69,7 @@ export const ChangeIndex = React.forwardRef<HTMLElement, ChangeIndexProps>(funct
           const removed = group.files.reduce((sum, file) => sum + file.removed, 0);
           return (
             <section key={group.title} data-slot="change-index-group" aria-label={group.title} className="border-b border-dashed border-edge-subtle pb-2 last:border-b-0">
-              <h3 className="m-0 flex items-center gap-3 px-0 pb-1 pt-2.5 text-xs font-bold uppercase tracking-wider text-content-primary">
+              <h3 className="m-0 flex items-center gap-3 px-0 pb-1 pt-2.5 type-group text-content-primary">
                 <span className="flex-1">{group.title}</span>
                 <ChangeCount added={added} removed={removed} noun={LINES} className="text-xs" />
               </h3>

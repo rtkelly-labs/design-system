@@ -14,6 +14,7 @@
  *   pnpm compendium --variant a=git:origin/main --variant b=local
  *   pnpm compendium --samples kanban,inbox --levels sketch,slate --widths desktop,phone --weights strong,quiet
  *   pnpm compendium --out compendium --no-build
+ *   pnpm compendium --workers 4                                  # four pages at once; one by default, or $COMPENDIUM_WORKERS
  */
 
 import { execFileSync } from 'node:child_process';
@@ -64,6 +65,8 @@ export interface CompendiumCliOptions {
   weights: WeightValue[] | null;
   edition: CompendiumEdition;
   outDir: string;
+  /** Pages captured at once. */
+  workers: number;
   noBuild: boolean;
   ref: string;
   /** Rebuild review.html from `<out>/review/manifest.json` without capturing. */
@@ -150,6 +153,11 @@ export function staleExport(repo: string, outDir: string): string | null {
   return key(installed) === key(built) ? null : `out/ was built against ${key(built)}, but ${key(installed)} is installed`;
 }
 
+function parseWorkers(value: string, from: string): number {
+  if (!/^[1-9]\d?$/.test(value)) throw new Error(`${from}: ${JSON.stringify(value)} is not a number of pages (1–99)`);
+  return Number(value);
+}
+
 export function parseCompendiumArgs(argv: readonly string[], repo: string): CompendiumCliOptions {
   const variants: ParsedVariantArg[] = [];
   let samples: string[] | null = null;
@@ -158,6 +166,7 @@ export function parseCompendiumArgs(argv: readonly string[], repo: string): Comp
   let weights: WeightValue[] | null = null;
   let edition: CompendiumEdition = 'both';
   let outDir = path.join(repo, 'compendium');
+  let workers = parseWorkers(process.env.COMPENDIUM_WORKERS ?? '1', 'COMPENDIUM_WORKERS');
   let noBuild = false;
   let renderOnly = false;
   let ref = 'HEAD';
@@ -208,6 +217,9 @@ export function parseCompendiumArgs(argv: readonly string[], repo: string): Comp
     } else if (arg === '--out') {
       outDir = path.resolve(repo, nextValue(i, arg));
       i += 1;
+    } else if (arg === '--workers') {
+      workers = parseWorkers(nextValue(i, arg), arg);
+      i += 1;
     } else if (arg === '--base') {
       base = nextValue(i, arg);
       i += 1;
@@ -235,7 +247,7 @@ export function parseCompendiumArgs(argv: readonly string[], repo: string): Comp
     throw new Error(`At most ${VARIANT_PORTS.length} --variant sources are supported per run (ports 8133–8138).`);
   }
 
-  return { variants, samples, levels, widths, weights, edition, outDir, noBuild, ref, renderOnly };
+  return { variants, samples, levels, widths, weights, edition, outDir, workers, noBuild, ref, renderOnly };
 }
 
 function toVariantMetadata(id: string, label: string, info: BuildInfo, outDir: string): VariantMetadata {
@@ -383,6 +395,7 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
         edition: opts.edition,
         outDir: opts.outDir,
         otherSamples,
+        workers: opts.workers,
       });
 
       const failures = plates.filter((p) => Boolean(p.error));

@@ -125,7 +125,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
  * is why a card conveys category rather than status.
  *
  * ```tsx
- * <Card variant="panel" accent="info" badge="DRAFT">
+ * <Card variant="panel" accent="info" badge="Draft">
  *   <p>Anything.</p>
  * </Card>
  *
@@ -186,6 +186,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
     return (
       <div data-slot="card"
         data-weight={weight}
+        data-framed=""
         ref={ref}
         className={cn(className)}
         style={{ ...baseCardStyle, padding: '1.5rem' }}
@@ -199,7 +200,6 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
               fontSize: 'var(--ds-type-caption)',
               fontFamily: semanticTokens.font.body,
               fontWeight: 700,
-              textTransform: 'uppercase',
               color: 'var(--ds-text-inverse)',
               backgroundColor: accentColor ?? semanticTokens.accent.tertiary,
               marginBottom: '0.75rem',
@@ -237,6 +237,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
   return (
     <div data-slot="card" data-weight={weight} ref={ref} className={cn('p-4 md:w-1/2', className)} style={{ maxWidth: '544px' }} {...props}>
       <div
+        data-framed=""
         style={{
           height: '100%',
           ...baseCardStyle,

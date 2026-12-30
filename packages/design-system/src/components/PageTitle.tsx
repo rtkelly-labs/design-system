@@ -5,9 +5,8 @@ export interface PageTitleProps extends HTMLAttributes<HTMLHeadingElement> {
   children: ReactNode;
   subtitle?: string;
   /**
-   * Draw the title in its double-ruled box. `true` by default. Set `false` where something else
-   * on the page is the heavy object — a hero whose demo leads, for instance — so the title does
-   * not compete with it. See `docs/edge-hierarchy.md`.
+   * Draw the title in a double-ruled box and not over a line. For a page whose headline is its one
+   * heavy object: see `docs/edge-hierarchy.md`.
    */
   framed?: boolean;
   className?: string;
@@ -16,13 +15,13 @@ export interface PageTitleProps extends HTMLAttributes<HTMLHeadingElement> {
 export function PageTitle({
   children,
   subtitle,
-  framed = true,
+  framed = false,
   className = '',
   ...props
 }: PageTitleProps) {
   const baseClasses = cn(
     'text-3xl font-display font-bold leading-tight tracking-tight text-[var(--ds-text-primary)] uppercase text-balance sm:text-4xl md:text-5xl inline-block',
-    framed ? 'border-4 border-double border-[var(--ds-border-strong)] px-6 py-4' : 'py-2',
+    framed ? 'border-4 border-double border-[var(--ds-border-strong)] px-6 py-4' : 'border-b-2 border-[var(--ds-border-strong)] py-2',
   );
 
   return (

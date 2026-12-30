@@ -42,7 +42,7 @@ export interface TrackCardProps extends HTMLAttributes<HTMLDivElement> {
  * ```tsx
  * <TrackCard
  *   trackNumber="01"
- *   title="MINI-KAFKA ENGINE"
+ *   title="Mini-Kafka engine"
  *   description="A comprehensive deep-dive into append-only commit logs."
  *   items={[
  *     { id: '1', number: '01', title: 'Segment Storage', status: 'completed' },
@@ -133,7 +133,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
                 style={progressStyle}
               />
             </div>
-            <div className="flex justify-between text-[length:var(--ds-type-caption)] text-content-muted font-bold uppercase">
+            <div className="flex justify-between text-[length:var(--ds-type-caption)] text-content-muted font-bold">
               <span>0% start</span>
               <span>Target: complete {totalCount} units</span>
               <span>100% ready</span>
@@ -201,7 +201,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
                         {item.title}
                       </span>
                       {isCurrent && (
-                        <span className="px-1.5 py-0.5 text-[length:var(--ds-type-caption)] font-black bg-accent-secondary text-content-inverse uppercase tracking-wider">
+                        <span className="px-1.5 py-0.5 type-status bg-accent-secondary text-content-inverse">
                           Active
                         </span>
                       )}

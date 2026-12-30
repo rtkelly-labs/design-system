@@ -67,7 +67,7 @@ function Account() {
 
 function Sidebar({ activeId, onNavigate }: { activeId: string; onNavigate?: (id: string) => void }) {
   return (
-    <AppSidebar label="Workspace" header={<Badge accent="secondary">OPS CONSOLE</Badge>} footer={<Account />}>
+    <AppSidebar label="Workspace" header={<Badge accent="secondary">Ops console</Badge>} footer={<Account />}>
       <AppSidebarNav label="Primary" items={NAV} activeId={activeId} onNavigate={onNavigate} />
     </AppSidebar>
   );
@@ -82,7 +82,7 @@ function Topbar() {
         </Button>
       }
     >
-      <Badge accent="success">ALL SYSTEMS NORMAL</Badge>
+      <Badge accent="success">All systems normal</Badge>
     </AppTopbar>
   );
 }
@@ -166,7 +166,7 @@ function NavigatingExample() {
   return (
     <AppShell
       sidebar={
-        <AppSidebar label="Workspace" header={<Badge accent="secondary">OPS CONSOLE</Badge>} footer={<Account />}>
+        <AppSidebar label="Workspace" header={<Badge accent="secondary">Ops console</Badge>} footer={<Account />}>
           <AppSidebarNav label="Primary" items={VIEWS} activeId={activeId} onNavigate={setActiveId} />
         </AppSidebar>
       }

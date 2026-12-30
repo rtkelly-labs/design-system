@@ -22,7 +22,7 @@ type Story = StoryObj<typeof Card>;
 export const Default: Story = {
   render: () => (
     <Card style={{ maxWidth: '400px' }}>
-      <Badge accent="primary">v1.1.0 ACTIVE</Badge>
+      <Badge accent="primary">v1.1.0</Badge>
       <h3 style={{ fontFamily: 'var(--ds-font-display)', fontSize: '1.25rem', margin: '0.75rem 0' }}>
         Container
       </h3>
@@ -46,8 +46,8 @@ export const Default: Story = {
 export const Panel: Story = {
   render: () => (
     <div style={{ display: 'grid', gap: '1rem', maxWidth: '420px' }}>
-      <Card variant="panel" accent="info" badge="DRAFT" title="Scoped themes" description="A panel is a box with a stripe." />
-      <Card variant="panel" accent="success" badge="SHIPPED" title="Contrast gate" description="The stripe is the whole colour budget." />
+      <Card variant="panel" accent="info" badge="Draft" title="Scoped themes" description="A panel is a box with a stripe." />
+      <Card variant="panel" accent="success" badge="Shipped" title="Contrast gate" description="The stripe is the whole colour budget." />
     </div>
   ),
 };
@@ -121,21 +121,21 @@ export const EmphasisBudget: Story = {
       <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
         <Card variant="panel" weight="strong" title="Needs you" description="prod-eu is waiting for approval.">
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginTop: '1rem', flexWrap: 'wrap' }}>
-            <Badge accent="warning">AWAITING APPROVAL</Badge>
+            <Badge accent="warning">Awaiting approval</Badge>
             <Button size="sm" variant="secondary">Review</Button>
           </div>
         </Card>
         <Card variant="panel" title="prod-us" description="Rolled out 14 minutes ago.">
-          <div style={{ marginTop: '1rem' }}><Badge accent="success">HEALTHY</Badge></div>
+          <div style={{ marginTop: '1rem' }}><Badge accent="success">Healthy</Badge></div>
         </Card>
         <Card variant="panel" title="staging" description="Build 4127 failed at step 3.">
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginTop: '1rem', flexWrap: 'wrap' }}>
-            <Badge accent="danger">FAILED</Badge>
+            <Badge accent="danger">Failed</Badge>
             <Button size="sm">Logs</Button>
           </div>
         </Card>
         <Card variant="panel" title="preview-482" description="Idle since Tuesday.">
-          <div style={{ marginTop: '1rem' }}><Badge accent="quiet">IDLE</Badge></div>
+          <div style={{ marginTop: '1rem' }}><Badge status accent="quiet">Idle</Badge></div>
         </Card>
       </div>
     </div>

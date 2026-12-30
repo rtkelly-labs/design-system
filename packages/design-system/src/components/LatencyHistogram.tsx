@@ -26,8 +26,8 @@ const FALLBACK_WIDTH = 640;
 /** A module constant, so omitting `percentiles` keeps the markers memo stable across renders. */
 const DEFAULT_PERCENTILES: readonly number[] = [50, 90, 99];
 const LAYOUT = {
-  regular: { margin: { top: 51, right: 22, bottom: 26, left: 52 }, font: 13, line: 15, height: 189, tickGap: 18 },
-  compact: { margin: { top: 47, right: 22, bottom: 21, left: 46 }, font: 13, line: 15, height: 138, tickGap: 16 },
+  regular: { margin: { top: 51, right: 22, bottom: 26, left: 52 }, line: 15, height: 189, tickGap: 18 },
+  compact: { margin: { top: 47, right: 22, bottom: 21, left: 46 }, line: 15, height: 138, tickGap: 16 },
 } as const;
 
 /** Every value each enumerable prop accepts, first the default — for stories and evaluation grids to iterate. */
@@ -54,8 +54,8 @@ function cumulativePath(buckets: readonly LatencyBucket[], total: number, x: (va
 
 const latencyHistogram = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col gap-1 font-sans tabular-nums text-xs text-content-primary',
-    title: 'text-xs text-content-secondary',
+    root: 'flex min-w-0 flex-col gap-1 type-note tabular-nums text-content-primary',
+    title: 'type-label text-content-secondary',
     frame: 'w-full min-w-0',
     chart: 'block max-w-full cursor-crosshair overflow-visible focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
     readout: 'min-h-[1.5em] tabular-nums text-content-secondary',
@@ -268,13 +268,13 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
             {yTicks.map((tick) => (
               <g key={tick}>
                 <line x1={0} x2={innerWidth} y1={yScale(tick)} y2={yScale(tick)} className="stroke-edge-subtle" strokeDasharray={tick === 0 ? undefined : '2 3'} />
-                <text x={-6} y={yScale(tick)} textAnchor="end" dominantBaseline="central" fontSize={layout.font} className="fill-content-muted">{formatCount(tick)}</text>
+                <text x={-6} y={yScale(tick)} textAnchor="end" dominantBaseline="central" className="fill-content-muted">{formatCount(tick)}</text>
               </g>
             ))}
             {xTicks.map((tick) => (
               <g key={tick} transform={`translate(${xScale(tick)},${innerHeight})`}>
                 <line y1={0} y2={4} className="stroke-edge-default" />
-                <text y={layout.tickGap} textAnchor="middle" fontSize={layout.font} className="fill-content-muted">{formatValue(tick)}</text>
+                <text y={layout.tickGap} textAnchor="middle" className="fill-content-muted">{formatValue(tick)}</text>
               </g>
             ))}
           </g>
@@ -327,7 +327,7 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
             <g aria-hidden="true" data-part="cumulative" transform={`translate(${MARGIN.left},${MARGIN.top})`}>
               <path d={cdfPath} fill="none" strokeWidth={1.5} strokeLinejoin="round" className="stroke-accent-secondary" />
               {[0, 0.5, 1].map((share) => (
-                <text key={share} x={innerWidth + 6} y={innerHeight * (1 - share)} dominantBaseline="central" fontSize={layout.font} className="fill-accent-secondary">{`${share * 100}%`}</text>
+                <text key={share} x={innerWidth + 6} y={innerHeight * (1 - share)} dominantBaseline="central" className="fill-accent-secondary">{`${share * 100}%`}</text>
               ))}
             </g>
           ) : null}
@@ -339,7 +339,7 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
               return (
                 <g key={marker.p} data-part="percentile" data-percentile={marker.p}>
                   <line x1={x} x2={x} y1={top} y2={markerStyle === 'labels' ? MARGIN.top : MARGIN.top + innerHeight} className="stroke-content-primary" strokeWidth={1} />
-                  <text x={flip ? x - 4 : x + 4} y={top} dominantBaseline="hanging" textAnchor={flip ? 'end' : 'start'} fontSize={layout.font} className="fill-content-primary">
+                  <text x={flip ? x - 4 : x + 4} y={top} dominantBaseline="hanging" textAnchor={flip ? 'end' : 'start'} className="fill-content-primary">
                     {`p${marker.p} ${formatValue(marker.value)}`}
                   </text>
                 </g>
@@ -348,7 +348,7 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
             {slo && sloX !== null ? (
               <g data-part="slo">
                 <line x1={sloX} x2={sloX} y1={MARGIN.top} y2={MARGIN.top + innerHeight} className="stroke-intent-danger" strokeWidth={1.5} strokeDasharray="4 3" />
-                <text x={sloX > innerWidth - 72 ? sloX - 4 : sloX + 4} y={MARGIN.top + innerHeight - 4} textAnchor={sloX > innerWidth - 72 ? 'end' : 'start'} fontSize={layout.font} className="fill-intent-danger">
+                <text x={sloX > innerWidth - 72 ? sloX - 4 : sloX + 4} y={MARGIN.top + innerHeight - 4} textAnchor={sloX > innerWidth - 72 ? 'end' : 'start'} className="fill-intent-danger">
                   {slo.label ?? `SLO ${formatValue(slo.value)}`}
                 </text>
               </g>
