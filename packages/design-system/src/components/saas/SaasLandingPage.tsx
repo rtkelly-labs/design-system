@@ -197,12 +197,11 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
       }}
     >
       <Hero
-        eyebrow={<Badge accent="primary">⚡ Next-gen SaaS infrastructure</Badge>}
+        eyebrow={<Badge accent="primary">SaaS infrastructure</Badge>}
         title={title}
         subtitle={subtitle}
         // A marketing page is bold by design: the root declares strong, so both actions keep the
         // press shadow and the terminal lifts.
-        framed={false}
         actions={
           <>
             <Button variant="tertiary" weight="strong" size="lg">

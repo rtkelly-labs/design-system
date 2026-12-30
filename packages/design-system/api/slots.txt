@@ -348,6 +348,7 @@ status-mark	StatusMark
 status-page	StatusPage
 status-page-code	StatusPage
 steps	Steps
+steps-marker	Steps
 swatch	Swatch
 swatch-compare	SwatchCompare
 swatch-group	SwatchGroup

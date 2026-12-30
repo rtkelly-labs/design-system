@@ -213,7 +213,7 @@ export const DesignSandbox: React.FC = () => {
                 {
                   header: 'Status',
                   accessor: (r) => (
-                    <Badge accent={r.status === 'active' ? 'success' : r.status === 'pending' ? 'secondary' : 'tertiary'}>
+                    <Badge status accent={r.status === 'active' ? 'success' : r.status === 'pending' ? 'secondary' : 'tertiary'}>
                       {STATUS_LABEL[r.status]}
                     </Badge>
                   ),

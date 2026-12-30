@@ -83,24 +83,20 @@ function narrowViewportComponents(): Set<string> {
  * keeps. The rest are the same DOM laid out wider. Mobile went from 233 scans
  * to 58.
  *
- * The claim is kept honest rather than trusted, by `A11Y_NARROW`. `ci.yml` sets
- * `all` on every push to `main`, which restores every story in both projects.
- * `regression.yml` sets `rest` on a pull request labelled ready to merge, which
- * scans at the narrow viewport exactly the components the default leaves out, so
- * that it adds to the pull request's own run and repeats none of its scans.
- * A story that starts differing at the narrow viewport fails there, the run
- * after it merges, and the fix is adding its component to `MOBILE_CASES` —
- * which it then needs anyway, since a layout that breaks narrow wants a
- * narrow baseline.
+ * The claim is kept honest rather than trusted, by `A11Y_NARROW`.
+ * `a11y-daily.yml` sets `all` on `main` once a day, which scans every story at
+ * this viewport. A story that starts differing at the narrow viewport fails
+ * there, up to a day after it merged, and the fix is adding its component to `MOBILE_CASES` — which it
+ * then needs anyway, since a layout that breaks narrow wants a narrow case.
  */
-const NARROW_SCOPES = ['cases', 'rest', 'all'] as const;
+const NARROW_SCOPES = ['cases', 'all'] as const;
 const NARROW_SCOPE = NARROW_SCOPES.find((scope) => scope === (process.env.A11Y_NARROW ?? 'cases'));
 // A misspelt scope would scan the default and report the rest as passed.
 if (!NARROW_SCOPE) throw new Error(`A11Y_NARROW must be one of ${NARROW_SCOPES.join(', ')}, got "${process.env.A11Y_NARROW}"`);
 const NARROW = narrowViewportComponents();
 function scannedIn(project: string, id: string): boolean {
   if (project !== 'mobile' || NARROW_SCOPE === 'all') return true;
-  return NARROW.has(id.split('--')[0]) === (NARROW_SCOPE === 'cases');
+  return NARROW.has(id.split('--')[0]);
 }
 
 /**

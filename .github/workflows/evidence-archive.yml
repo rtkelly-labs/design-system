@@ -1,8 +1,8 @@
 name: Evidence Archive
 
 # The durable tier (docs/evidence-pipeline.md § Release assets). Actions
-# artifacts expire; release assets do not. After every `main` run of `ci.yml`,
-# `reports.yml` and `storybook-walkthrough.yml`, this publishes the parts that
+# artifacts expire; release assets do not. After every `main` run of `ci.yml`
+# and `reports.yml`, and the daily one of `storybook-walkthrough.yml`, this publishes the parts that
 # run *stored* — never the ones its manifest marks `same-as` — to the week's
 # rolling prerelease `evidence-<ISO week>` (`evidence-2026-W49`):
 #
@@ -23,7 +23,7 @@ name: Evidence Archive
 #
 # The only job in the evidence pipeline with `contents: write`. It runs on
 # `workflow_run`, so it executes this file as it is on the default branch —
-# never a pull request's copy — and only for runs a push to `main` started.
+# never a pull request's copy — and only for runs a push to `main` or a schedule started.
 # No `concurrency` group: GitHub keeps one *pending* run per group and cancels
 # the rest, which would drop commits. Runs for different commits write
 # different asset names; release creation tolerates a race.
@@ -43,7 +43,7 @@ jobs:
   archive:
     name: archive
     # A red run's evidence is kept; a cancelled one has nothing worth keeping.
-    if: github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion != 'cancelled'
+    if: contains(fromJSON('["push", "schedule"]'), github.event.workflow_run.event) && github.event.workflow_run.conclusion != 'cancelled'
     runs-on: ubuntu-latest
     # Downloads up to ~50 MB of artifacts, packs them, one upload.
     timeout-minutes: 15
