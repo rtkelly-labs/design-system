@@ -30,7 +30,7 @@ Name a renderer for its data and meaning. Make the frame optional and separate.
 | --- | --- | --- | --- |
 | Wrapper | `FigureFrame` | One caption, border, and figure landmark around one or more renderers |
 | Dated visual | `ActivityGrid`, `UptimeStrip`, `GanttChart` | Activity counts, service status, or dated work intervals |
-| Relationship visual | `FlowDiagram`, `Timeline`, `TreeDiagram` | Paths, ordered events, or hierarchy |
+| Relationship visual | `FlowDiagram`, `Timeline`, `TreeDiagram`, `CommitGraph` | Paths, ordered events, hierarchy, or history that branches and merges |
 | Comparison visual | `ChangeSummary`, `BeforeAfter` | Signed changes or paired measurements |
 | Specimen | `TypeSpecimen` | Every type role as it is drawn where the figure is placed |
 | Measured comparison | `SwatchCompare`, `TokenTable`, `MetricStrip` | Colours, token values, or headline figures read side by side |

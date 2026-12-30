@@ -415,6 +415,9 @@ const CASES: readonly VisualCase[] = [
   { id: 'docs-figures-activitygrid--sketch-theme', snapshot: 'activitygrid-sketch.png' },
   { id: 'docs-figures-ganttchart--editorial-calendar', snapshot: 'ganttchart-editorial.png' },
   { id: 'docs-figures-ganttchart--sketch-theme', snapshot: 'ganttchart-sketch.png' },
+  { id: 'docs-figures-commitgraph--branches-and-merges', snapshot: 'commitgraph-branches.png' },
+  { id: 'docs-figures-commitgraph--pull-request-stack', snapshot: 'commitgraph-stack.png' },
+  { id: 'docs-figures-commitgraph--sketch-theme', snapshot: 'commitgraph-sketch.png' },
   { id: 'docs-figures-swatchcompare--default', snapshot: 'swatchcompare-default.png' },
   { id: 'docs-figures-swatchcompare--sketch-theme', snapshot: 'swatchcompare-sketch.png' },
   { id: 'docs-figures-metricstrip--default', snapshot: 'metricstrip-default.png' },
@@ -864,6 +867,29 @@ test.describe('UptimeStrip', () => {
     });
     expect(filled).toEqual([{ mark: '✕', fill: danger }]);
   });
+});
+
+test.describe('CommitGraph', () => {
+  for (const [part, story, selector] of [
+    ['branch name', 'branches-and-merges', '[data-slot="commit-graph-ref"]'],
+    ['id', 'branches-and-merges', '[data-slot="commit-graph-commit"] p > span:last-child'],
+    ['note', 'sketch-theme', '[data-slot="commit-graph-note"]'],
+  ] as const) {
+    test(`a long ${part} wraps inside a narrow figure`, { tag: '@chromium-only' }, async ({ page }) => {
+      const id = `docs-figures-commitgraph--${story}`;
+      await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+      await waitForStoryReady(page, id);
+      const past = await page.locator('[data-slot="commit-graph"]').evaluate((figure, selector) => {
+        figure.style.width = '240px';
+        const element = figure.querySelector(selector)!;
+        element.textContent = 'x'.repeat(80);
+        const text = document.createRange();
+        text.selectNodeContents(element);
+        return Math.max(0, Math.round(text.getBoundingClientRect().right - figure.getBoundingClientRect().right));
+      }, selector);
+      expect(past).toBe(0);
+    });
+  }
 });
 
 // A half-width panel on a desktop still gets a desktop viewport. Constrain

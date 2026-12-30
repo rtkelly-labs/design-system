@@ -27,6 +27,8 @@ export interface CommitGraphRow<T extends CommitGraphInput> {
   into: CommitGraphLine[];
   /** Lines that pass it without touching it. */
   through: CommitGraphLine[];
+  /** Ids of the parents it has a line to, first parent first. One that a cycle puts above it has none. */
+  parents: string[];
   /** Lines that leave it for its parents. One can share a lane with a line in `through`. */
   out: CommitGraphLine[];
 }
@@ -146,7 +148,7 @@ export function layoutCommitGraph<T extends CommitGraphInput>(commits: readonly 
     while (lanes.length > 0 && !lanes[lanes.length - 1]) lanes.pop();
 
     width = Math.max(width, lane + 1, ...[...into, ...through, ...out].map((each) => each.lane + 1));
-    return { commit, lane, into, through, out };
+    return { commit, lane, parents, into, through, out };
   });
 
   return { rows, lanes: width };
