@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { File, Folder } from 'lucide-react';
+import { FileIcon, FolderIcon } from '../icons';
 import { TreeView } from '../components/TreeView';
 import type { TreeViewItem, TreeViewProps } from '../components/TreeView';
 
-const file = (id: string): TreeViewItem => ({ id, label: id.split('/').at(-1)!, icon: <File size={14} /> });
+const file = (id: string): TreeViewItem => ({ id, label: id.split('/').at(-1)!, icon: <FileIcon size="sm" /> });
 const folder = (id: string, children: TreeViewItem[]): TreeViewItem => ({
   id,
   label: id.split('/').at(-1)!,
-  icon: <Folder size={14} />,
+  icon: <FolderIcon size="sm" />,
   children,
 });
 

@@ -12,7 +12,7 @@ function toTime(year: number, month: number, day: number): number {
 }
 
 function fromTime(time: number): string {
-  return new Date(time).toISOString().slice(0, 10);
+  return new Date(time).toISOString().split('T')[0]!;
 }
 
 function parts(day: string): [year: number, month: number, day: number] {
@@ -51,19 +51,28 @@ export function startOfWeek(day: string, weekStartsOn: number): string {
 /** The weeks a month is drawn in, whole, so the first and last hold days of the months beside it. */
 export function monthWeeks(day: string, weekStartsOn: number): string[][] {
   const first = `${day.slice(0, 7)}-01`;
-  const after = addMonths(first, 1);
+  const after = timeOf(addMonths(first, 1));
   const weeks: string[][] = [];
-  for (let start = startOfWeek(first, weekStartsOn); start < after; start = addDays(start, 7)) {
+  for (let start = startOfWeek(first, weekStartsOn); timeOf(start) < after; start = addDays(start, 7)) {
     weeks.push(Array.from({ length: 7 }, (_, index) => addDays(start, index)));
   }
   return weeks;
 }
 
-/** The nearest day inside the limits. Days in this form sort as text. */
+/** The last day of four digits. The calendar draws the first of year 10000 beside it, which no field can hold. */
+const LAST = '9999-12-31';
+
+/** The nearest day inside the limits. Days in this form sort as text, up to that last one. */
 export function clampDate(day: string, min?: string, max?: string): string {
+  if (day.length > LAST.length) return clampDate(LAST, min, max);
   if (min && day < min) return min;
   if (max && day > max) return max;
   return day;
+}
+
+/** Its number in the month. */
+export function dayOfMonth(day: string): number {
+  return parts(day)[2];
 }
 
 export function formatDate(day: string, options: Intl.DateTimeFormatOptions, locale?: string): string {

@@ -1,10 +1,10 @@
 'use client';
 
-import { forwardRef, useMemo } from 'react';
+import { forwardRef, useMemo, useState } from 'react';
 import type { InputHTMLAttributes, RefObject } from 'react';
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox';
 import { mergeProps } from '@base-ui/react/merge-props';
-import { ChevronDown, X } from 'lucide-react';
+import { CheckIcon, ChevronDownIcon, CloseIcon } from '../icons';
 import { usePopupRef } from './dialogPopupRef';
 import { FieldFrame, accentStyle } from './fieldFrame';
 import { fieldControl } from './Input';
@@ -84,7 +84,9 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   const styles = optionList();
   const byValue = useMemo(() => new Map(options.map((option) => [option.value, option])), [options]);
   // `''` is "nothing chosen", as on `Select`.
-  const find = (chosen: string) => byValue.get(chosen) ?? null;
+  const find = (one: string) => byValue.get(one) ?? null;
+  // Held here and not by Base UI, which looks for the default once: the options may not have arrived yet.
+  const [chosen, setChosen] = useState(defaultValue ?? '');
 
   return (
     <FieldFrame label={label} error={error} helperText={helperText} disabled={disabled} labelPlacement={labelPlacement}>
@@ -95,15 +97,17 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
         disabled={disabled}
         readOnly={readOnly}
         required={required}
-        value={value === undefined ? undefined : find(value)}
-        defaultValue={value === undefined ? find(defaultValue ?? '') : undefined}
+        value={find(value ?? chosen)}
         // A caller that builds its options as it renders gives new objects each time.
         isItemEqualToValue={(option, chosen) => option.value === chosen.value}
         autoHighlight
         onOpenChange={(open) => {
           if (open) sync();
         }}
-        onValueChange={(next) => onValueChange?.(next?.value ?? '')}
+        onValueChange={(next) => {
+          setChosen(next?.value ?? '');
+          onValueChange?.(next?.value ?? '');
+        }}
       >
         <BaseCombobox.InputGroup ref={trigger as RefObject<HTMLDivElement | null>} data-slot="combobox" className={field.group()}>
           <BaseCombobox.Input
@@ -112,13 +116,18 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
             style={accentStyle(accent, style)}
             className={fieldControl({ invalid: Boolean(error), size: step }).control({ class: [field.input(), className] })}
             {...mergeProps<'input'>({ autoComplete: 'off', spellCheck: false }, props)}
+            // Base UI clears the field on Escape once the list is closed, and keeps the key from the dialog round it.
+            onKeyDown={(event) => {
+              props.onKeyDown?.(event);
+              if (event.key === 'Escape' && event.currentTarget.getAttribute('aria-expanded') !== 'true') event.preventBaseUIHandler();
+            }}
           />
           <div className={field.buttons()}>
             <BaseCombobox.Clear data-slot="combobox-clear" aria-label="Clear" className={field.button()}>
-              <X aria-hidden="true" strokeWidth={2.5} className={GLYPH[step]} />
+              <CloseIcon className={GLYPH[step]} />
             </BaseCombobox.Clear>
             <BaseCombobox.Trigger data-slot="combobox-trigger" aria-label="Show options" className={field.button()}>
-              <ChevronDown aria-hidden="true" strokeWidth={2.5} className={GLYPH[step]} />
+              <ChevronDownIcon className={GLYPH[step]} />
             </BaseCombobox.Trigger>
           </div>
         </BaseCombobox.InputGroup>
@@ -146,7 +155,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
                     className={styles.item()}
                   >
                     <span aria-hidden="true" className={styles.mark()}>
-                      <BaseCombobox.ItemIndicator>&gt;</BaseCombobox.ItemIndicator>
+                      <BaseCombobox.ItemIndicator><CheckIcon /></BaseCombobox.ItemIndicator>
                     </span>
                     {option.label}
                   </BaseCombobox.Item>

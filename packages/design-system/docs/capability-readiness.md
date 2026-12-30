@@ -80,7 +80,7 @@ column is as good as its date.
 | Documentation | the docs system (`DocsLayout`, `CodeTabs`, …) | `ready` | `docs` | |
 | Marketing | `Hero`, `FeatureGrid` + `Feature`, `PricingGrid` + `PricingTier`, `CTASection` — `SaasLandingPage` is one composition of them | `ready` | no one yet | |
 | Application layout | `AppShell` + `AppSidebar` / `AppSidebarNav` / `AppTopbar` / `AppMain` — sidebar off-canvas in a `Drawer` below desktop width; `SaaS/AdminDashboard` composes two unrelated admins on it | `ready` | no one yet | |
-| Application layout, navigation hidden | `IndexShell` + `ShellPage` / `ShellPageTitle` / `ShellPanel` — one corner control opens an index of every destination; at desktop width a page gets a bar only when it passes `context` to keep on screen, and below it always; a page adds its own entries, actions and content to the index with a `ShellPanel` ([ADR 0014](./adr/0014-a-page-declares-its-chrome.md)) | `ready` | no one yet | |
+| Application layout, navigation hidden | `IndexShell` + `ShellPage` / `ShellPageTitle` / `ShellPanel` — one corner control opens an index of every destination; at desktop width a page gets a bar only when it passes `context` to keep on screen, and below it always; a page adds its own entries, actions and content to the index with a `ShellPanel` ([`DESIGN.md` §10](../../../DESIGN.md)) | `ready` | no one yet | |
 | General site layout | `SiteHeader` (skip link, breakpoint swap to `MobileNav`) / `SiteFooter` | `ready` | no one yet | |
 | Find one of many | `Combobox` — typing narrows the list; holds only one of its options. **Missing:** choosing several, groups, options fetched as you type | `partial` | no one yet | none filed |
 | Pick a day | `DatePicker` — typed in the browser's date field or picked from a calendar; `min`, `max` and days ruled out. **Missing:** a range of days, a time | `partial` | no one yet | none filed |
@@ -245,7 +245,7 @@ Nothing below blocks 1.0 unless it has a row above. Where the answer is a stand-
 | Find and run a command | #158 |
 | Give files | #680 is open |
 | Pick a colour | #690 is open |
-| Choose several of many | a `Combobox` that holds more than one |
+| Choose several of many | `Checkbox`es, while they fit on the page |
 | Pick a range of days | two `DatePicker`s; `TimeRangePicker` is for a span that ends now |
 | Pick a time of day | `Input` with `type="time"` |
 | Work through a list from the keyboard, as in an inbox | #432 |

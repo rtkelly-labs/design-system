@@ -32,7 +32,7 @@ import type { ControlSize } from '../theme/media';
  * every label, badge or toggle beside them must sit on that centre line, to
  * half a pixel. `aligned` rows must pass. `flagged` rows are the sample
  * applications' rows exactly as they are written today, and must be caught —
- * the proof the check is not passing by measuring nothing.
+ * the proof the check is not passing by measuring nothing. They sit in `WrongOnPurpose`.
  *
  * Both Levels render side by side: a Level varies colour, never geometry
  * (ADR 0004), and a row that aligns on one and not the other would say it does.
@@ -45,7 +45,7 @@ const meta: Meta = {
     docs: {
       description: {
         component:
-          'Controls composed on one line, at every step of the control scale (`xs` 28px, `sm` 32px, `md` 40px, `lg` 48px) and on both Levels. Every control in a row is one border-box height with one centre line, and a label, badge or toggle beside them sits on that line — measured in a browser by the `Control rows` check (ADR 0011). A row picks one step: the sample rows written with two steps on one line are reproduced as they are, and the check flags them.',
+          'Controls composed on one line, at every step of the control scale (`xs` 28px, `sm` 32px, `md` 40px, `lg` 48px) and on both Levels. Every control in a row is one border-box height with one centre line, and a label, badge or toggle beside them sits on that line — measured in a browser by the `Control rows` check (ADR 0011). A row picks one step: rows that break the rule are kept in a section marked "Wrong on purpose", and the check must flag them.',
       },
     },
   },
@@ -86,10 +86,7 @@ function Row({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="m-0 text-xs text-content-muted">
-        {name}
-        {expect === 'flagged' ? ' — as the sample writes it; the check must flag it' : ''}
-      </p>
+      <p className="m-0 text-xs text-content-muted">{name}</p>
       <div
         data-control-row={expect}
         data-row-name={name}
@@ -107,6 +104,22 @@ function Row({
  */
 function Slot({ wide = false, children }: { wide?: boolean; children: ReactNode }) {
   return <div className={wide ? 'w-72' : 'w-48'}>{children}</div>;
+}
+
+/**
+ * The rows that are out of line, kept apart from the ones to copy. They are here because the check has
+ * to catch them: without a row that fails, a check that measured nothing would pass.
+ */
+function WrongOnPurpose({ children }: { children: ReactNode }) {
+  return (
+    <section aria-label="Wrong on purpose" className="mt-4 flex flex-col gap-5 border-l-4 border-dashed border-intent-danger pl-4">
+      <div className="flex flex-col gap-1">
+        <h4 className="m-0 type-heading text-intent-danger">Wrong on purpose</h4>
+        <p className="m-0 type-note text-content-secondary">Do not copy these. They show that the alignment check catches a row that is out of line.</p>
+      </div>
+      {children}
+    </section>
+  );
 }
 
 /** The same rows on both Levels. */
@@ -142,7 +155,7 @@ function RowsAt({ size }: { size: ControlSize }) {
         <Button size={size} variant="primary">
           Search
         </Button>
-        <Badge accent="quiet">12 RESULTS</Badge>
+        <Badge accent="quiet">12 results</Badge>
       </Row>
       <Row name={`${size} · filter bar`}>
         <Slot>
@@ -163,7 +176,7 @@ function RowsAt({ size }: { size: ControlSize }) {
         <Slot wide>
           <Input size={size} label="Email" labelPlacement="beside" placeholder="you@example.com" />
         </Slot>
-        <Button size={size} variant="primary" bracketed>
+        <Button size={size} variant="primary">
           Subscribe
         </Button>
       </Row>
@@ -262,27 +275,13 @@ export const PaginationRow: Story = {
  * the same components and the same props (`design-system-samples`,
  * `src/apps/kanban/board.tsx` and `src/apps/editor/workbench.tsx`).
  *
- * Each appears twice. As the sample writes it, it is `flagged`: the sample puts
- * two sizes on one line, which no scale can align, and the check must say so.
- * Its twin gives every control in the line one size, which is the sample-side
- * fix, and must pass.
+ * Here every control in a line has one size. The rows as the samples wrote them,
+ * with two sizes on one line that no scale can align, are at the end, and the
+ * check must flag them.
  */
 export const SampleRows: Story = {
   render: () => (
     <OnBothLevels>
-      <Row name="kanban · filter row" expect="flagged" align="end">
-        <div className="w-64">
-          <Input label="Filter" type="search" placeholder="id or title" />
-        </div>
-        <div className="w-52">
-          <Select label="Assignee" options={ASSIGNEES} defaultValue="all" />
-        </div>
-        <Button variant="primary" bracketed>
-          New card
-        </Button>
-        <Button size="xs">Stress +20</Button>
-        <Button size="xs">Clear filter</Button>
-      </Row>
       <Row name="kanban · filter row, one size" align="end">
         <div className="w-64">
           <Input label="Filter" type="search" placeholder="id or title" />
@@ -290,7 +289,7 @@ export const SampleRows: Story = {
         <div className="w-52">
           <Select label="Assignee" options={ASSIGNEES} defaultValue="all" />
         </div>
-        <Button variant="primary" bracketed>
+        <Button variant="primary">
           New card
         </Button>
         <Button>Stress +20</Button>
@@ -306,56 +305,71 @@ export const SampleRows: Story = {
           </Button>
         </ButtonGroup>
       </Row>
-      <Row name="editor · title bar" expect="flagged">
-        <Button size="icon" aria-label="Open file explorer">
-          <NerdIcon name="folder" size="sm" />
-        </Button>
-        <span className="font-display text-base font-bold uppercase tracking-wider text-accent-primary">
-          [ rtk.edit ]
-        </span>
-        <ButtonGroup aria-label="Editor view" className="flex-nowrap gap-2">
-          <Button size="xs" variant="primary" bracketed aria-pressed>
-            wrap
-          </Button>
-          <Button size="xs" bracketed>
-            slate
-          </Button>
-        </ButtonGroup>
-      </Row>
-      <Tabs defaultValue="problems" variant="underline">
-        <Row name="editor · panel tabs and close" expect="flagged" align="stretch">
-          <TabsList label="Panel views" className="min-w-0 flex-1">
-            <TabsTab value="problems">
-              Problems <Badge accent="tertiary">3</Badge>
-            </TabsTab>
-            <TabsTab value="terminal">Terminal</TabsTab>
-          </TabsList>
-          <Button size="icon" aria-label="Close panel">
-            <NerdIcon name="close" size="xs" />
-          </Button>
-        </Row>
-        <TabsPanel value="problems">3 problems</TabsPanel>
-        <TabsPanel value="terminal">$</TabsPanel>
-      </Tabs>
       <Row name="editor · title bar, one size">
         <Button size="icon" aria-label="Open file explorer">
           <NerdIcon name="folder" size="sm" />
         </Button>
-        <span className="font-display text-base font-bold uppercase tracking-wider text-accent-primary">
-          [ rtk.edit ]
+        <span className="font-display text-base font-bold text-accent-primary">
+          Editor
         </span>
         <Slot wide>
           <Input size="sm" type="search" aria-label="Search commands" placeholder="Search commands" />
         </Slot>
         <ButtonGroup aria-label="Editor view" className="flex-nowrap gap-2">
-          <Button size="sm" variant="primary" bracketed aria-pressed>
+          <Button size="sm" variant="primary" aria-pressed>
             wrap
           </Button>
-          <Button size="sm" bracketed>
+          <Button size="sm">
             slate
           </Button>
         </ButtonGroup>
       </Row>
+      <WrongOnPurpose>
+        <Row name="kanban · filter row" expect="flagged" align="end">
+          <div className="w-64">
+            <Input label="Filter" type="search" placeholder="id or title" />
+          </div>
+          <div className="w-52">
+            <Select label="Assignee" options={ASSIGNEES} defaultValue="all" />
+          </div>
+          <Button variant="primary">
+            New card
+          </Button>
+          <Button size="xs">Stress +20</Button>
+          <Button size="xs">Clear filter</Button>
+        </Row>
+        <Row name="editor · title bar" expect="flagged">
+          <Button size="icon" aria-label="Open file explorer">
+            <NerdIcon name="folder" size="sm" />
+          </Button>
+          <span className="font-display text-base font-bold text-accent-primary">
+            Editor
+          </span>
+          <ButtonGroup aria-label="Editor view" className="flex-nowrap gap-2">
+            <Button size="xs" variant="primary" aria-pressed>
+              wrap
+            </Button>
+            <Button size="xs">
+              slate
+            </Button>
+          </ButtonGroup>
+        </Row>
+        <Tabs defaultValue="problems" variant="underline">
+          <Row name="editor · panel tabs and close" expect="flagged" align="stretch">
+            <TabsList label="Panel views" className="min-w-0 flex-1">
+              <TabsTab value="problems">
+                Problems <Badge accent="tertiary">3</Badge>
+              </TabsTab>
+              <TabsTab value="terminal">Terminal</TabsTab>
+            </TabsList>
+            <Button size="icon" aria-label="Close panel">
+              <NerdIcon name="close" size="xs" />
+            </Button>
+          </Row>
+          <TabsPanel value="problems">3 problems</TabsPanel>
+          <TabsPanel value="terminal">$</TabsPanel>
+        </Tabs>
+      </WrongOnPurpose>
     </OnBothLevels>
   ),
 };
@@ -386,14 +400,9 @@ function measured(
 /** A field label's type, larger than the system sets it. */
 const LARGE_LABELS = { '--ds-role-label-size': '1.25rem' } as CSSProperties;
 
-/** A caption above a measured container, saying what the check requires of it. */
-function Caption({ children, flagged = false }: { children: ReactNode; flagged?: boolean }) {
-  return (
-    <p className="m-0 text-xs text-content-muted">
-      {children}
-      {flagged ? ' — a known misalignment; the check must flag it' : ''}
-    </p>
-  );
+/** A caption above a measured container, saying what it is. */
+function Caption({ children }: { children: ReactNode }) {
+  return <p className="m-0 text-xs text-content-muted">{children}</p>;
 }
 
 /**
@@ -403,7 +412,7 @@ function Caption({ children, flagged = false }: { children: ReactNode; flagged?:
  * fails here even though every control would still agree. `sm` inside `lg`
  * shows the nearest declaration winning; a field row keeps its controls level
  * past helper and error text; badges in running text share the sentence's
- * baseline. Each has a flagged twin, the same row composed the wrong way.
+ * baseline. The same rows composed the wrong way are at the end.
  */
 export const Composition: Story = {
   render: () => (
@@ -429,11 +438,6 @@ export const Composition: Story = {
           </Inline>
         </Stack>
       ))}
-      <Caption flagged>declared lg, checked as sm</Caption>
-      <Inline controlSize="lg" {...measured('declared lg, checked as sm', { expect: 'flagged', step: 'sm' })}>
-        <Button>One</Button>
-        <Button>Two</Button>
-      </Inline>
       <Caption>sm row inside an lg column: the nearest declaration wins</Caption>
       <Stack controlSize="lg" gap="sm">
         <Inline {...measured('lg column, its own row', { step: 'lg' })}>
@@ -450,11 +454,6 @@ export const Composition: Story = {
           </Button>
         </Inline>
       </Stack>
-      <Caption>a size prop overrides the row: one lg button in an sm row</Caption>
-      <Inline controlSize="sm" {...measured('an override breaks the row', { expect: 'flagged' })}>
-        <Button>Keep</Button>
-        <Button size="lg">Override</Button>
-      </Inline>
       <Caption>field row: labels above, helper and error text under two fields, submit level with the controls</Caption>
       <Inline align="field" {...measured('field row, helper and error text')}>
         <Slot>
@@ -470,13 +469,6 @@ export const Composition: Story = {
           <Button variant="primary">Add</Button>
         </FieldAction>
       </Inline>
-      <Caption flagged>the same row with a bare button, which has no label line above it</Caption>
-      <Inline align="field" {...measured('field row, bare button', { expect: 'flagged' })}>
-        <Slot>
-          <Input label="Title" placeholder="card title" />
-        </Slot>
-        <Button variant="primary">Add</Button>
-      </Inline>
       <Caption>field row with labels set larger: the empty label grows with them</Caption>
       <Inline align="field" style={LARGE_LABELS} {...measured('field row, larger labels')}>
         <Slot>
@@ -485,28 +477,6 @@ export const Composition: Story = {
         <FieldAction>
           <Button variant="primary">Add</Button>
         </FieldAction>
-      </Inline>
-      <Caption flagged>larger labels on the field only</Caption>
-      <Inline align="field" {...measured('field row, larger labels on the field only', { expect: 'flagged' })}>
-        <div className="w-48" style={LARGE_LABELS}>
-          <Input label="Title" placeholder="card title" />
-        </div>
-        <FieldAction>
-          <Button variant="primary">Add</Button>
-        </FieldAction>
-      </Inline>
-      <Caption flagged>the same row bottom-aligned</Caption>
-      <Inline align="end" {...measured('field row bottom-aligned', { expect: 'flagged' })}>
-        <Slot>
-          <Input label="Title" placeholder="card title" helperText="Shown on the board" />
-        </Slot>
-        <Slot>
-          <Select label="Assignee" options={ASSIGNEES} defaultValue="all" error="Pick a person" />
-        </Slot>
-        <Slot>
-          <Input label="Estimate" placeholder="points" />
-        </Slot>
-        <Button variant="primary">Add</Button>
       </Inline>
       <Caption>marks in running text, on the baseline</Caption>
       <Inline
@@ -519,22 +489,63 @@ export const Composition: Story = {
         <span>Deployed to</span>
         <Tag text="production" />
         <span>with</span>
-        <Badge accent="quiet">3 WARNINGS</Badge>
+        <Badge accent="quiet">3 warnings</Badge>
         <span>and no failed checks.</span>
       </Inline>
-      <Caption flagged>the same sentence centred</Caption>
-      <Inline
-        as="p"
-        gap="sm"
-        className="m-0 text-base"
-        {...measured('badges in running text, centred', { expect: 'flagged', baseline: true })}
-      >
-        <span>Deployed to</span>
-        <Tag text="production" />
-        <span>with</span>
-        <Badge accent="quiet">3 WARNINGS</Badge>
-        <span>and no failed checks.</span>
-      </Inline>
+      <WrongOnPurpose>
+        <Caption>a row declared lg, held to the height of sm</Caption>
+        <Inline controlSize="lg" {...measured('declared lg, checked as sm', { expect: 'flagged', step: 'sm' })}>
+          <Button>One</Button>
+          <Button>Two</Button>
+        </Inline>
+        <Caption>one lg button in an sm row</Caption>
+        <Inline controlSize="sm" {...measured('an override breaks the row', { expect: 'flagged' })}>
+          <Button>Keep</Button>
+          <Button size="lg">Override</Button>
+        </Inline>
+        <Caption>a field row whose button has no FieldAction round it, so no label line above it</Caption>
+        <Inline align="field" {...measured('field row, bare button', { expect: 'flagged' })}>
+          <Slot>
+            <Input label="Title" placeholder="card title" />
+          </Slot>
+          <Button variant="primary">Add</Button>
+        </Inline>
+        <Caption>larger labels on one field, not on the whole row</Caption>
+        <Inline align="field" {...measured('field row, larger labels on the field only', { expect: 'flagged' })}>
+          <div className="w-48" style={LARGE_LABELS}>
+            <Input label="Title" placeholder="card title" />
+          </div>
+          <FieldAction>
+            <Button variant="primary">Add</Button>
+          </FieldAction>
+        </Inline>
+        <Caption>a field row lined up along the bottom, where help text pushes two fields up</Caption>
+        <Inline align="end" {...measured('field row bottom-aligned', { expect: 'flagged' })}>
+          <Slot>
+            <Input label="Title" placeholder="card title" helperText="Shown on the board" />
+          </Slot>
+          <Slot>
+            <Select label="Assignee" options={ASSIGNEES} defaultValue="all" error="Pick a person" />
+          </Slot>
+          <Slot>
+            <Input label="Estimate" placeholder="points" />
+          </Slot>
+          <Button variant="primary">Add</Button>
+        </Inline>
+        <Caption>badges in a sentence, centred and not on its baseline</Caption>
+        <Inline
+          as="p"
+          gap="sm"
+          className="m-0 text-base"
+          {...measured('badges in running text, centred', { expect: 'flagged', baseline: true })}
+        >
+          <span>Deployed to</span>
+          <Tag text="production" />
+          <span>with</span>
+          <Badge accent="quiet">3 warnings</Badge>
+          <span>and no failed checks.</span>
+        </Inline>
+      </WrongOnPurpose>
     </OnBothLevels>
   ),
 };
@@ -588,7 +599,7 @@ export const InContext: Story = {
       <ButtonGroup controlSize="sm" aria-label="Dialog actions" {...measured('dialog footer with caller buttons', { step: 'sm' })}>
         <Button>Cancel</Button>
         <Button variant="secondary">Save draft</Button>
-        <Button variant="primary" bracketed>
+        <Button variant="primary">
           Publish
         </Button>
       </ButtonGroup>
@@ -606,7 +617,7 @@ export const InContext: Story = {
           <TableRow {...measured('table row of xs controls', { step: 'xs' })}>
             <TableCell>api</TableCell>
             <TableCell>
-              <Badge accent="quiet">LIVE</Badge>
+              <Badge status accent="quiet">Live</Badge>
             </TableCell>
             <TableCell>
               <Select aria-label="Target" options={STATUSES} defaultValue="open" />
@@ -620,32 +631,39 @@ export const InContext: Story = {
               </Inline>
             </TableCell>
           </TableRow>
-          <TableRow {...measured('table row with one control told md', { expect: 'flagged' })}>
-            <TableCell>web</TableCell>
-            <TableCell>
-              <Badge accent="quiet">LIVE</Badge>
-            </TableCell>
-            <TableCell>
-              <Select aria-label="Target" options={STATUSES} defaultValue="open" />
-            </TableCell>
-            <TableCell>
-              <Button size="md">Roll back</Button>
-            </TableCell>
-          </TableRow>
         </TableBody>
       </Table>
-      <Caption flagged>segmented tabs beside a button (tabs are not on the scale yet)</Caption>
-      <Tabs defaultValue="list" variant="segmented">
-        <Inline {...measured('segmented tabs beside a button', { expect: 'flagged' })}>
-          <TabsList label="View">
-            <TabsTab value="list">List</TabsTab>
-            <TabsTab value="board">Board</TabsTab>
-          </TabsList>
-          <Button>Refresh</Button>
-        </Inline>
-        <TabsPanel value="list">list</TabsPanel>
-        <TabsPanel value="board">board</TabsPanel>
-      </Tabs>
+      <WrongOnPurpose>
+        <Caption>one control in a table row told md, the table declared xs</Caption>
+        <Table label="Deploys, mixed" data-control-size="xs">
+          <TableBody>
+            <TableRow {...measured('table row with one control told md', { expect: 'flagged' })}>
+              <TableCell>web</TableCell>
+              <TableCell>
+                <Badge status accent="quiet">Live</Badge>
+              </TableCell>
+              <TableCell>
+                <Select aria-label="Target" options={STATUSES} defaultValue="open" />
+              </TableCell>
+              <TableCell>
+                <Button size="md">Roll back</Button>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+        <Caption>segmented tabs beside a button (tabs are not on the scale yet)</Caption>
+        <Tabs defaultValue="list" variant="segmented">
+          <Inline {...measured('segmented tabs beside a button', { expect: 'flagged' })}>
+            <TabsList label="View">
+              <TabsTab value="list">List</TabsTab>
+              <TabsTab value="board">Board</TabsTab>
+            </TabsList>
+            <Button>Refresh</Button>
+          </Inline>
+          <TabsPanel value="list">list</TabsPanel>
+          <TabsPanel value="board">board</TabsPanel>
+        </Tabs>
+      </WrongOnPurpose>
     </OnBothLevels>
   ),
 };
@@ -667,7 +685,7 @@ export const Phone: Story = {
         actions={
           <>
             <Button>Clear</Button>
-            <Button variant="primary" bracketed>
+            <Button variant="primary">
               New card
             </Button>
           </>
@@ -683,27 +701,29 @@ export const Phone: Story = {
           <NerdIcon name="settings" />
         </Button>
       </Toolbar>
-      <Caption flagged>the same toolbar with one button told xs</Caption>
-      <Toolbar
-        label="Board, mixed"
-        controlSize="sm"
-        {...measured('toolbar wrapped, one control xs', { expect: 'flagged', wraps: true })}
-        actions={
-          <>
-            <Button size="xs">Clear</Button>
-            <Button variant="primary" bracketed>
-              New card
-            </Button>
-          </>
-        }
-      >
-        <Slot>
-          <Input aria-label="Filter" type="search" placeholder="id or title" />
-        </Slot>
-        <Slot>
-          <Select aria-label="Assignee" options={ASSIGNEES} defaultValue="all" />
-        </Slot>
-      </Toolbar>
+      <WrongOnPurpose>
+        <Caption>the toolbar above with one button told xs</Caption>
+        <Toolbar
+          label="Board, mixed"
+          controlSize="sm"
+          {...measured('toolbar wrapped, one control xs', { expect: 'flagged', wraps: true })}
+          actions={
+            <>
+              <Button size="xs">Clear</Button>
+              <Button variant="primary">
+                New card
+              </Button>
+            </>
+          }
+        >
+          <Slot>
+            <Input aria-label="Filter" type="search" placeholder="id or title" />
+          </Slot>
+          <Slot>
+            <Select aria-label="Assignee" options={ASSIGNEES} defaultValue="all" />
+          </Slot>
+        </Toolbar>
+      </WrongOnPurpose>
     </OnBothLevels>
   ),
 };

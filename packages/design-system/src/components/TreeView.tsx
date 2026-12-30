@@ -2,7 +2,7 @@
 
 import { forwardRef, useMemo, useRef } from 'react';
 import type { HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDownIcon, ChevronRightIcon } from '../icons';
 import { useControllableState } from '../hooks/useControllableState';
 import { nearestShown, useRovingFocus } from '../hooks/useRovingFocus';
 import { recipe } from '../lib/recipe';
@@ -212,7 +212,7 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeV
               <span key={depth} aria-hidden="true" data-slot="tree-view-guide" className={styles.guide()} />
             ))}
             <span aria-hidden="true" data-slot="tree-view-toggle" className={styles.toggle()}>
-              {item.children ? open.has(item.id) ? <ChevronDown size={14} /> : <ChevronRight size={14} /> : null}
+              {item.children ? open.has(item.id) ? <ChevronDownIcon size="sm" /> : <ChevronRightIcon size="sm" /> : null}
             </span>
             {item.icon ? <span aria-hidden="true" data-slot="tree-view-icon" className={styles.icon()}>{item.icon}</span> : null}
             <span data-slot="tree-view-label" className={styles.label()}>{item.label}</span>

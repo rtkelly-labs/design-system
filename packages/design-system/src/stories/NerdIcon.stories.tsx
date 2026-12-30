@@ -52,7 +52,7 @@ export const DeveloperGlyphs: Story = {
   },
 };
 
-export const BracketedInUI: Story = {
+export const InUI: Story = {
   render: () => (
     <div className="p-8 space-y-6 max-w-2xl font-mono">
       <h3 className="font-display text-sm font-bold text-accent-primary">
@@ -60,11 +60,11 @@ export const BracketedInUI: Story = {
       </h3>
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button bracketed>
+        <Button>
           <NerdIcon name="terminal" accent="primary" className="mr-1.5" />
           Deploy replica
         </Button>
-        <Button variant="tertiary" bracketed>
+        <Button variant="tertiary">
           <NerdIcon name="trash" accent="danger" className="mr-1.5" />
           Purge pod
         </Button>
@@ -133,14 +133,14 @@ export const TypographicAsciiMix: Story = {
         Icons and typed glyphs
       </h3>
       <div className="flex flex-wrap items-center gap-3">
-        <Glyph bracketed accent="primary">-&gt;</Glyph>
-        <Glyph bracketed accent="secondary">&lt;=</Glyph>
-        <Glyph bracketed accent="tertiary">::</Glyph>
-        <Glyph bracketed accent="success">[+]</Glyph>
-        <Glyph bracketed accent="danger">[x]</Glyph>
-        <Glyph name="git-branch" bracketed accent="primary" />
-        <Glyph name="terminal" bracketed accent="secondary" />
-        <Glyph name="database" bracketed accent="info" />
+        <Glyph accent="primary">-&gt;</Glyph>
+        <Glyph accent="secondary">&lt;=</Glyph>
+        <Glyph accent="tertiary">::</Glyph>
+        <Glyph accent="success">+</Glyph>
+        <Glyph accent="danger">x</Glyph>
+        <Glyph name="git-branch" accent="primary" />
+        <Glyph name="terminal" accent="secondary" />
+        <Glyph name="database" accent="info" />
       </div>
     </div>
   ),
