@@ -1,0 +1,18 @@
+{
+  "pr": "680",
+  "head": "43ea7a2feedd9de5a2b02685055ed53740d1058c",
+  "base": "5ac4c30b2d7e9b936a7cd1c46c6c5aedd5669d73",
+  "baseRef": "claude/context-menu",
+  "status": "rendered",
+  "total": 329,
+  "baseStatus": "rendered",
+  "changed": [
+    "icons-all"
+  ],
+  "added": [
+    "filedrop-with-an-error",
+    "filedrop-with-staged-files"
+  ],
+  "unavailable": [],
+  "failures": []
+}
