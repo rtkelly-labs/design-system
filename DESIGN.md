@@ -491,7 +491,7 @@ not in the table, so they are as typed too: capitals destroy a name such as `med
 where the heading sits.
 
 **A page says once what it is for.** `data-type-set="dense"` is a page you work in, set on the
-`IndexShell` round it; `page` is one you read, and the default. The group labels follow (`type-group`), so nobody decides
+`AppShell` round it; `page` is one you read, and the default. The group labels follow (`type-group`), so nobody decides
 label by label.
 
 **Type the word normally and let the component draw the capitals.** `<Badge>FAILED</Badge>` is a
@@ -676,10 +676,10 @@ keeps the `delta` roles. `DeltaValue` is the one implementation.
 
 ### A page declares its chrome
 
-A permanent sidebar and top bar are two bands of navigation round the work, all day. `IndexShell` has
+A permanent sidebar and top bar are two bands of navigation round the work, all day. `AppShell` has
 neither: the content comes first, and the menu is one press away.
 
-- **`IndexShell` has no setting for its chrome.** Each `ShellPage` decides, by whether it has something to
+- **`AppShell` has no setting for its chrome.** Each `ShellPage` decides, by whether it has something to
   keep on screen. With no `context` the page has only a floating icon, and the title scrolls away with
   it. With `context` it has a bar holding the title, that context and the page's actions. Below desktop
   width there is always a bar. So a bar with nothing in it cannot be asked for.

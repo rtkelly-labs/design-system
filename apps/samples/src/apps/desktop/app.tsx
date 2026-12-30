@@ -20,7 +20,7 @@ import {
   ShellPage,
   cn,
   useFileDrop,
-  useIndexShell,
+  useAppShell,
   useTheme,
 } from '@rtkelly-labs/design-system';
 import type { Command, ThemeLevel } from '@rtkelly-labs/design-system';
@@ -102,7 +102,7 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
   const tiled = isTiled(desktop);
   // With no site around it there is no index to open.
   const embedded = useEmbedded();
-  const site = useIndexShell();
+  const site = useAppShell();
   const shell = embedded ? null : site;
   const theme = useTheme();
   const [palette, setPalette] = useState(false);

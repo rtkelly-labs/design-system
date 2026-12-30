@@ -9,7 +9,7 @@ import {
   KeyIcon,
   ErrorSummary,
   Fieldset,
-  IndexShell,
+  AppShell,
   Input,
   NoteBlock,
   Radio,
@@ -21,7 +21,7 @@ import {
   WarningIcon,
   useOptionalToast,
 } from '@rtkelly-labs/design-system';
-import type { ErrorSummaryError, IndexShellPage } from '@rtkelly-labs/design-system';
+import type { ErrorSummaryError, AppShellPage } from '@rtkelly-labs/design-system';
 import { ApiKeys } from './api-keys';
 import { DangerZone } from './danger-zone';
 import { SaveBar, SectionHead, SettingRow } from './parts';
@@ -58,7 +58,7 @@ const SAVED: Values = {
   autoDelete: true,
 };
 
-const SECTIONS: IndexShellPage[] = [
+const SECTIONS: AppShellPage[] = [
   { id: 'general', label: 'General', href: '#general', icon: SlidersIcon },
   { id: 'features', label: 'Features', href: '#features', icon: GitBranchIcon },
   { id: 'keys', label: 'Keys', href: '#keys', icon: KeyIcon, description: 'Developer keys and webhooks' },
@@ -149,7 +149,7 @@ export default function RepositorySettings() {
 
   return (
     <div className="w-full overflow-hidden border-2 border-edge-strong">
-      <IndexShell
+      <AppShell
         className="h-[min(48rem,90dvh)]"
         label="Repository settings"
         data-type-set="dense"
@@ -218,7 +218,7 @@ export default function RepositorySettings() {
             ) : null}
           </div>
         </ShellPage>
-      </IndexShell>
+      </AppShell>
     </div>
   );
 }

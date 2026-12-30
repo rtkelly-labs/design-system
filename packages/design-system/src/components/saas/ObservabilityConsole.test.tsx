@@ -15,7 +15,7 @@ describe('ObservabilityConsole', () => {
   it('navigates between views from the menu, and the time range stays', () => {
     render(<ObservabilityConsole />);
     const choose = (name: RegExp) => {
-      fireEvent.click(document.querySelector('[data-slot="index-shell-corner"]')!);
+      fireEvent.click(document.querySelector('[data-slot="app-shell-corner"]')!);
       fireEvent.click(screen.getByRole('link', { name }));
     };
     choose(/^Service map/);

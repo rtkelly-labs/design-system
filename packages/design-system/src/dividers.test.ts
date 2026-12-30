@@ -21,7 +21,7 @@ type Reason =
 const ONE_SIDED: Readonly<Record<string, Reason>> = {
   'FilterBar.tsx': 'segment of a control',
   'IdChip.tsx': 'segment of a control',
-  'IndexShell.tsx': 'heading rule',
+  'AppShell.tsx': 'heading rule',
   'LogViewer.tsx': 'table rule',
   'Pagination.tsx': 'segment of a control',
   'ReportDocument.tsx': 'heading rule',

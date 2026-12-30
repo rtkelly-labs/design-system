@@ -1,14 +1,14 @@
 (root)
-  index-shell
-    index-shell-corner
+  app-shell
+    app-shell-corner
       icon
-    index-shell-index
-      index-shell-search
-      index-shell-nav
-        index-shell-group
-        index-shell-item ×5
+    app-shell-index
+      app-shell-search
+      app-shell-nav
+        app-shell-group
+        app-shell-item ×5
           [label]
-    index-shell-sheet
+    app-shell-sheet
       shell-page
         shell-page-header
           [title]

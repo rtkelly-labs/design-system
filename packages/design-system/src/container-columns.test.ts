@@ -13,8 +13,8 @@ type Reason = 'fills the window' | 'measures its own room';
  */
 const ASKS_THE_WINDOW: Readonly<Record<string, Reason>> = {
   'AlertList.tsx': 'measures its own room',
+  'AppShell.tsx': 'fills the window',
   'IncidentTimeline.tsx': 'measures its own room',
-  'IndexShell.tsx': 'fills the window',
   'SiteFooter.tsx': 'fills the window',
   'experiments/DesignSandbox.tsx': 'fills the window',
   'marketing/SectionGrid.tsx': 'fills the window',

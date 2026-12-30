@@ -3,8 +3,8 @@
 import { usePathname } from 'next/navigation';
 import { lazy, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { DocsHeader, IndexShell, ShellPanel, SocialIcon, TableOfContents, useIndexShell } from '@rtkelly-labs/design-system';
-import type { IndexShellGroup, ShellPanelItem, TocEntry } from '@rtkelly-labs/design-system';
+import { DocsHeader, AppShell, ShellPanel, SocialIcon, TableOfContents, useAppShell } from '@rtkelly-labs/design-system';
+import type { AppShellGroup, ShellPanelItem, TocEntry } from '@rtkelly-labs/design-system';
 import { isTypingTarget } from '@/components/chrome/Search';
 import { CATALOGUE_HREF, REPO_URL, STORYBOOK_URL, isStorybookHref } from '@/lib/links';
 
@@ -12,7 +12,7 @@ import { CATALOGUE_HREF, REPO_URL, STORYBOOK_URL, isStorybookHref } from '@/lib/
 const Thumbnail = lazy(async () => ({ default: (await import('@/components/docs/Thumbnail')).Thumbnail }));
 
 /** The index with each component's drawing beside it: the one on its tile, as large as the panel takes. */
-const withDrawings = (groups: readonly IndexShellGroup[]): IndexShellGroup[] =>
+const withDrawings = (groups: readonly AppShellGroup[]): AppShellGroup[] =>
   groups.map((group) => ({
     ...group,
     items: group.items.map((item) =>
@@ -34,7 +34,7 @@ function detail(item: ShellPanelItem) {
 }
 
 /**
- * The docs chrome: every page is a sheet over one `IndexShell`, with
+ * The docs chrome: every page is a sheet over one `AppShell`, with
  * `DocsHeader` as its bar and `TableOfContents` beside the text where there is
  * room for it. The index is the navigation and the search, so there is no
  * sidebar, and the text has the width. The header has the accessibility settings.
@@ -44,23 +44,23 @@ export function DocsShell({
   tocByPath,
   children,
 }: {
-  groups: readonly IndexShellGroup[];
+  groups: readonly AppShellGroup[];
   tocByPath: Record<string, TocEntry[]>;
   children: ReactNode;
 }) {
   const pathname = usePathname().replace(/\/$/, '') || '/';
   const drawn = useMemo(() => withDrawings(groups), [groups]);
   return (
-    <IndexShell label="Docs index" searchPlaceholder="Find a page…" groups={drawn} activeId={pathname} renderDetail={detail} accessibility={false}>
+    <AppShell label="Docs index" searchPlaceholder="Find a page…" groups={drawn} activeId={pathname} renderDetail={detail} accessibility={false}>
       <DocsPage pathname={pathname} toc={tocByPath[pathname] ?? []}>
         {children}
       </DocsPage>
-    </IndexShell>
+    </AppShell>
   );
 }
 
 function DocsPage({ pathname, toc, children }: { pathname: string; toc: TocEntry[]; children: ReactNode }) {
-  const shell = useIndexShell();
+  const shell = useAppShell();
   const setOpen = shell?.setOpen;
   const scroller = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLElement>(null);

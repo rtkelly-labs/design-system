@@ -303,39 +303,39 @@
     "heavyPanels": 0,
     "maxDepth": 0
   },
-  "components-layout-indexshell--default": {
+  "components-layout-appshell--default": {
     "heavyPanels": 0,
     "maxDepth": 0
   },
-  "components-layout-indexshell--footer-in-the-corner": {
+  "components-layout-appshell--footer-in-the-corner": {
     "heavyPanels": 0,
     "maxDepth": 0
   },
-  "components-layout-indexshell--footer-with-options": {
+  "components-layout-appshell--footer-with-options": {
     "heavyPanels": 0,
     "maxDepth": 0
   },
-  "components-layout-indexshell--index-open": {
+  "components-layout-appshell--index-open": {
     "heavyPanels": 0,
     "maxDepth": 0
   },
-  "components-layout-indexshell--index-with-everything": {
+  "components-layout-appshell--index-with-everything": {
     "heavyPanels": 0,
     "maxDepth": 0
   },
-  "components-layout-indexshell--panes": {
+  "components-layout-appshell--panes": {
     "heavyPanels": 1,
     "maxDepth": 0
   },
-  "components-layout-indexshell--sections": {
+  "components-layout-appshell--sections": {
     "heavyPanels": 0,
     "maxDepth": 0
   },
-  "components-layout-indexshell--stepped-in": {
+  "components-layout-appshell--stepped-in": {
     "heavyPanels": 0,
     "maxDepth": 0
   },
-  "components-layout-indexshell--with-context": {
+  "components-layout-appshell--with-context": {
     "heavyPanels": 0,
     "maxDepth": 0
   },

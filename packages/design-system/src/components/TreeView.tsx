@@ -178,7 +178,7 @@ function boxes(items: readonly TreeViewItem[], ticked: ReadonlySet<string>, into
  * says when to fetch what is inside it.
  *
  * For two fixed levels an `Accordion` or a grouped list is easier to read, for a
- * site's navigation use `DocsSidebar` or `IndexShell`, and for the agents of
+ * site's navigation use `DocsSidebar` or `AppShell`, and for the agents of
  * a run `RunTree`.
  *
  * It is one stop in the tab order. The up and down arrows move, right opens a
