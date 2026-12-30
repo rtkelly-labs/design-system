@@ -356,6 +356,10 @@ const CASES: readonly VisualCase[] = [
   { id: 'saas-reviewreport--sketch-theme', snapshot: 'review-report-sketch.png', fullPage: true },
   { id: 'saas-pullrequest--default', snapshot: 'pull-request-default.png', fullPage: true },
   { id: 'saas-pullrequest--sketch-theme', snapshot: 'pull-request-sketch.png', fullPage: true },
+  // The parts for inspecting code, on one selection.
+  { id: 'saas-code-inspector--circular-use', snapshot: 'code-inspector-circular-use.png', fullPage: true },
+  { id: 'saas-code-inspector--circle', snapshot: 'code-inspector-circle.png', fullPage: true },
+  { id: 'saas-code-inspector--hotspots', snapshot: 'code-inspector-hotspots.png', fullPage: true },
   { id: 'saas-admindashboard--content-studio', snapshot: 'admin-content-studio.png', fullPage: true },
   // The first application shape (docs/adr/0008-application-shapes.md): a record-list page with its
   // content, and the same page as its shape. The shape's render changes only when the page's
@@ -699,6 +703,8 @@ const MOBILE_CASES: readonly VisualCase[] = [
   { id: 'components-layout-indexshell--launcher-long-text', snapshot: 'indexshell-launcher-long-text-mobile.png' },
   { id: 'components-layout-indexshell--stepped-in', snapshot: 'indexshell-stepped-in-mobile.png' },
   { id: 'components-layout-indexshell--footer-with-options', snapshot: 'indexshell-footer-with-options-mobile.png' },
+  // No room for the panel, so the pictures are on the entries.
+  { id: 'components-layout-indexshell--with-previews', snapshot: 'indexshell-with-previews-mobile.png' },
   // Pagination's degraded form. At this width the seven-slot page list gives
   // way to `7 of 20` instead of wrapping onto a second line —
   // behaviour that exists only in a narrow container, so asserting it anywhere else

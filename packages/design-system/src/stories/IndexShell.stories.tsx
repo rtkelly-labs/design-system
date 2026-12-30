@@ -481,7 +481,8 @@ export const SectionInParts: Story = {
 /**
  * The same section with a `preview` on its pages, which is all that adds the
  * panel. It shows the page you are on, then whatever the pointer rests on or
- * the keyboard reaches. An entry can have several: right steps through them.
+ * the keyboard reaches. An entry can have several: right steps through them. On a
+ * phone or a touch screen the pages are tiles instead, two or more to a row.
  */
 export const WithPreviews: Story = {
   args: { ...SectionInParts.args, groups: [GROUPS[0]!, { label: 'Library', items: [DESIGNS] }], activeId: 'Calling card' },

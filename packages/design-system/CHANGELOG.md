@@ -13,6 +13,15 @@ in [`docs/adr/`](./docs/adr/).
 
 **Charts and backgrounds can be drawn at any moment**, for a video frame or a scroll position. Nothing to do. `barsBetween(from, to, moment)` and `seriesBetween` give a chart's data part of the way to its values. `BarChart` takes `valueDomain`, which holds its axis while the bars move, and `formatValue`. `GeneratedBackground` takes `moment`, from 0 to 1, for the still. `animated` still runs on a clock, so do not capture it.
 
+**React 19 is required.** `react` and `react-dom` 18 are no longer allowed: nothing tested them, and `CodeTabs` crashed there. Upgrade React first.
+
+**Five faults are fixed.**
+- A `Tag` with an `onClick` and no `href` is a `<button>`, not a `<span>`, so the keyboard can press it. Do not put one inside a link or another button, and give its ref the type `HTMLButtonElement`.
+- `ExperimentsView` has a button in each card when it has an `onSelectExperiment`, and the whole card still presses.
+- `DataTable` keeps what was typed in a cell when its simple `columns` are written inline. TanStack `ColumnDef`s still have to be defined outside the component, or memoised.
+- `SlideDeck` goes back to its own size when Escape leaves fullscreen.
+- `useCopyToClipboard` gives keyboard focus back when it has to use the older way of copying.
+
 **`Pagination` is a strip on a rule, with no boxes.** The current page is a thicker piece of the rule, and the ends are arrows. Three things to check:
 - It has no padding of its own (it had 24px above and 32px below), so space it from outside. If you passed `className="p-0"`, drop it.
 - It starts at the left and no longer spreads to both edges. `className="text-center"` or `text-end` moves it.
@@ -144,7 +153,7 @@ in [`docs/adr/`](./docs/adr/).
 **`IndexShell` shows one colour at a time.** Open, its close mark is no longer filled and its search field has no outline: one line under the row takes the colour of the group you are in while you type, and is the page's own line otherwise. Every focus ring in the index is in its group's colour.
 
 **`IndexShell`'s index takes its form from its data.** Nothing to do unless you test it. New, on any entry and at any depth, in `groups` and in a `ShellPanel`:
-- `preview` shows what an entry looks like, beside the list, on hover and on focus. Give it several, each named, and they can be stepped through.
+- `preview` shows what an entry looks like, beside the list, on hover and on focus. Give it several, each named, and they can be stepped through. On a phone or a touch screen the list is tiles with the previews on them, all drawn at once, so keep them light.
 - `groups` in a section lists its parts, with the pages of one beside them. `items` can hold sections.
 - Right and left go in and out of a section, and Enter goes to the entry called what was typed before one that only mentions it.
 - An index longer than its window says so on a line at its end, naming the groups that are out of view. Nothing to do.
@@ -209,6 +218,8 @@ in [`docs/adr/`](./docs/adr/).
 **Labels on code are plain.** A `CodeBlock`'s file name is `text.primary` and the language is `text.muted`; inline code in `Prose` takes the colour of its sentence. They were accents. Nothing to do unless you matched those colours.
 
 **A button in a field row goes in a `FieldAction`.** `<Inline align="field">` no longer moves items that have no label. Wrap the submit button, `<FieldAction><Button>Add</Button></FieldAction>`, or it sits level with the labels instead of the controls. In development, a `Button` there without one is warned about once.
+
+**`DESIGN.md` says how parts go together.** §6 and §10 have six new rules: a field on a line has a width, a line of words may wrap, a button is about twenty characters, an inner `Stack` is tighter, one frame deep, and columns fit their container. The examples of `Inline`, `Toolbar` and `FieldAction` put a bare `Input` on a line, where it takes all of it. If you copied one, give the field a box with a width.
 
 **`Modal`, `AlertDialog` and `Drawer` take `open` and `onOpenChange`.** They replace `isOpen` and `onClose`, and match `Popover`, `Menu` and `Tooltip`. Write `<Modal open={open} onOpenChange={setOpen}>`. `onOpenChange` is given `false` on every dismissal, so a handler that clears something else is `(next) => { if (!next) clear(); }`.
 
@@ -366,6 +377,8 @@ On `sketch`, `accent.secondary` is violet (`#7d00f4`, was success green), `accen
 
 Square brackets in the display face are centred on its capitals, by a face of two glyphs (`DS Brackets`) at the head of
 `--ds-font-display`. An application that sets that variable itself should add it there.
+
+**The sizes for each Medium are no longer exported.** `MEDIA`, `MEDIA_DEFINITIONS`, `CSS_MEDIUM`, `isMedium` and the types `Medium`, `MediumDefinition`, `TypeStep`, `TypeStepName`, `Motion` and `ControlStep` are gone. Nothing outside this package drew with the `video` and `graphic` sizes. What to do: for the web's sizes use the `--ds-*` variables, such as `--ds-type-title`, and for its contrast floors `WEB_FLOOR`. For video, lay the page out at 960×540 and render it at twice the size ([`deterministic-rendering.md`](./docs/deterministic-rendering.md)).
 
 ## 0.20.0
 
