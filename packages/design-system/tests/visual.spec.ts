@@ -649,6 +649,8 @@ const MOBILE_CASES: readonly VisualCase[] = [
   { id: 'saas-admindashboard--finance-console', snapshot: 'admin-finance-console-mobile.png', fullPage: true },
   { id: 'saas-admindashboard--content-studio', snapshot: 'admin-content-studio-mobile.png', fullPage: true },
   { id: 'saas-landingpage--dark-mode', snapshot: 'saas-landing-mobile.png', fullPage: true },
+  // Its title bar holds more than a phone is wide, so the bar scrolls and has to take focus.
+  { id: 'saas-recordlist--shape', snapshot: 'recordlist-shape-mobile.png', fullPage: true },
   { id: 'components-layout-pageheader--default', snapshot: 'pageheader-mobile.png' },
   { id: 'components-content-card--default', snapshot: 'card-mobile.png' },
   // The drawer, at the width it exists for. The desktop row above captures a

@@ -875,6 +875,19 @@ describe('ShellPage', () => {
     expect(slot('shell-page-header').contains(slot('shell-page-context'))).toBe(true);
   });
 
+  it('can be reached by keyboard when its bar scrolls, and is no tab stop when it does not', () => {
+    const wide = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(300);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300);
+    const { rerender } = render(<ShellPage title="Trim" context="3 selected">Body</ShellPage>);
+    expect(slot('shell-page-context').hasAttribute('tabindex')).toBe(false);
+    expect(screen.queryByRole('region')).toBeNull();
+
+    wide.mockReturnValue(500);
+    rerender(<ShellPage title="Trim" context="3 selected, from two presses">Body</ShellPage>);
+    expect(screen.getByRole('region', { name: 'Trim bar' })).toBe(slot('shell-page-context'));
+    expect(slot('shell-page-context').tabIndex).toBe(0);
+  });
+
   const panes = (context?: string) => (
     <ShellPage title="Proofs" count={5} layout="panes" titlePlacement="content" context={context}>
       <ShellPageTitle />
