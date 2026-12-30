@@ -99,7 +99,7 @@ jobs:
     defaults:
       run:
         working-directory: packages/design-system
-    # About a minute at 1000 runs; the ceiling leaves room for more models.
+    # About ten minutes at 1000 runs, most of it in the models that wait for a popup.
     timeout-minutes: 30
 
     steps:
@@ -131,7 +131,8 @@ jobs:
     defaults:
       run:
         working-directory: packages/design-system
-    timeout-minutes: 20
+    # Thirteen stories, two at a time, is thirteen minutes after the build.
+    timeout-minutes: 30
 
     steps:
       - name: Checkout Repository

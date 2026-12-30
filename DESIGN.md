@@ -504,7 +504,8 @@ and which of the three it is.
 picked at runtime; a **Medium** varies geometry and time and is picked at build time by which
 artifact is being emitted. There are three — `web` (CSS pixels, wall clock), `video` (a fixed
 1920×1080 frame, frame clock) and `graphic` (a fixed `viewBox`, no time base) — and no token
-varies on both axes.
+varies on both axes. The package publishes only the web's: the other two are working numbers until
+something is drawn with them.
 
 `theme.css` carries exactly one, the web Medium: `--ds-space-*`, `--ds-type-*`,
 `--ds-leading-*`, `--ds-weight-*`, `--ds-stroke-*`, `--ds-elev-*`, `--ds-radius-*`,
@@ -707,6 +708,8 @@ neither: the content comes first, and the menu is one press away.
   in an entry make a section, `groups` in a section list its parts with the pages of one beside them, and a
   `preview` gives the list a panel that shows what an entry looks like. An index does not rearrange itself
   because a page was added.
+- **By touch the pictures are on the entries.** On a phone or a touch screen there is no pointer to rest on a name and
+  no room for a panel, so a list with previews is tiles, two or more to a row, each with its picture over its name.
 - **A section is stepped into**, as deep as it goes, and never folded out in place: that moves the list under
   the reader. The index opens in the section you are in.
 - **A list that goes on says so.** Where the index is longer than the window, a line at its end names the groups
