@@ -49,3 +49,20 @@ test('--base compares the merge base with the current commit, and cannot be mixe
   assert.deepEqual(opts.variants.map((v) => [v.label, v.designSystem, Boolean(v.ref)]), [['base', 'local', true], ['head', 'local', true]]);
   assert.throws(() => parseCompendiumArgs(['--base', 'HEAD', '--variant', 'local'], process.cwd()), /cannot be combined/);
 });
+
+test('one page is captured at a time unless --workers or COMPENDIUM_WORKERS says otherwise', (t) => {
+  const inherited = process.env.COMPENDIUM_WORKERS;
+  t.after(() => {
+    if (inherited === undefined) delete process.env.COMPENDIUM_WORKERS;
+    else process.env.COMPENDIUM_WORKERS = inherited;
+  });
+  delete process.env.COMPENDIUM_WORKERS;
+  assert.equal(parseCompendiumArgs([], process.cwd()).workers, 1);
+  assert.equal(parseCompendiumArgs(['--workers', '4'], process.cwd()).workers, 4);
+  for (const bad of ['0', '-1', '1.5', 'many']) {
+    assert.throws(() => parseCompendiumArgs(['--workers', bad], process.cwd()), /--workers/);
+  }
+  process.env.COMPENDIUM_WORKERS = '3';
+  assert.equal(parseCompendiumArgs([], process.cwd()).workers, 3);
+  assert.equal(parseCompendiumArgs(['--workers', '2'], process.cwd()).workers, 2);
+});

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { StatCard } from '../components/StatCard';
-import { Activity, Cpu, ShieldCheck, DollarSign } from 'lucide-react';
+import { ActivityIcon, CpuIcon, DollarIcon, ShieldCheckIcon } from '../icons';
 
 const meta: Meta<typeof StatCard> = {
   title: 'Components/Data/StatCard',
@@ -18,9 +18,24 @@ export const SystemHealth: Story = {
     change: '+0.04%',
     changeType: 'positive',
     subtitle: '42 nodes healthy',
-    icon: Activity,
+    icon: ActivityIcon,
     accent: 'primary',
   },
+};
+
+/**
+ * In a flex row, where nothing gives a card a width: each takes 14rem and its inset, and the row wraps. In a grid,
+ * or with a width of its own, it fills what it is given.
+ */
+export const InAFlexRow: Story = {
+  args: { title: 'System health', value: '99.98%' },
+  render: () => (
+    <div className="flex flex-wrap gap-4">
+      <StatCard title="System health" value="99.98%" change="+0.04%" subtitle="42 nodes healthy" />
+      <StatCard title="Compute latency" value="14.2 ms" change="-3.1 ms" subtitle="Under the 20 ms target" />
+      <StatCard title="Security audit" value="100%" change="Passed" subtitle="No critical alerts" />
+    </div>
+  ),
 };
 
 export const ComputeLatency: Story = {
@@ -30,7 +45,7 @@ export const ComputeLatency: Story = {
     change: '-3.1 ms',
     changeType: 'positive',
     subtitle: 'Under the 20 ms target',
-    icon: Cpu,
+    icon: CpuIcon,
     accent: 'tertiary',
   },
 };
@@ -41,7 +56,7 @@ export const SecurityAudit: Story = {
     value: '100%',
     change: 'Passed',
     changeType: 'positive',
-    icon: ShieldCheck,
+    icon: ShieldCheckIcon,
     accent: 'success',
     subtitle: 'No critical alerts',
   },

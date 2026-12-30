@@ -101,7 +101,7 @@ function TypeCard({ format }: { format: CardFormat }) {
           </p>
         </div>
         <div>
-          <Label>Mono · IBM Plex Mono</Label>
+          <Label>Mono · JetBrains Mono</Label>
           <p className="m-0 font-mono text-[12px]">pnpm add @rtkelly-labs/design-system</p>
         </div>
       </div>

@@ -7,7 +7,7 @@ import { isStorybookHref } from '@/lib/links';
 
 /**
  * `next/link`, in the shape the package's `LinkProvider` asks for. Every
- * internal link the design system renders — sidebar, pager, header brand, nav
+ * internal link the design system renders — index, pager, header brand, nav
  * items — goes through this, so navigation is client-side and prefetched, and
  * `next/link` adds the `/site` basePath.
  *

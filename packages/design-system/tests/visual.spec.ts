@@ -65,9 +65,8 @@ interface VisualCase {
  */
 const CASES: readonly VisualCase[] = [
   { id: 'components-actions-forms-button--default', snapshot: 'button-default.png' },
-  { id: 'components-actions-forms-button--bracketed', snapshot: 'button-bracketed.png' },
   { id: 'components-content-card--default', snapshot: 'card-default.png' },
-  // ADR 0010: a quiet page with one strong card and one primary action.
+  // DESIGN.md §6: a quiet page with one strong card and one primary action.
   { id: 'components-content-card--emphasis-budget', snapshot: 'card-emphasis-budget.png' },
   { id: 'presentation-slidedeck--default-deck', snapshot: 'slidedeck-default.png' },
   { id: 'blog-loremipsumpost--foundational-blog-post', snapshot: 'blog-post-foundational.png', fullPage: true },
@@ -76,7 +75,6 @@ const CASES: readonly VisualCase[] = [
   { id: 'foundations-swatch--group', snapshot: 'swatch-group.png' },
   { id: 'components-content-badge--intent', snapshot: 'badge-intent.png' },
   { id: 'components-content-tag--row', snapshot: 'tag-row.png' },
-  { id: 'components-content-brackettext--emphasis', snapshot: 'brackettext-emphasis.png' },
   { id: 'components-layout-divider--patterns', snapshot: 'divider-patterns.png' },
   // Generated backgrounds: one behind text, and a gallery of a family. Stills, so
   // the pictures are the same every time.
@@ -95,7 +93,7 @@ const CASES: readonly VisualCase[] = [
   // is in `MOBILE_CASES` below with the drawer open, so the pair asserts the
   // desktop and off-canvas layouts as one component.
   { id: 'components-layout-appshell--sidebar-open', snapshot: 'appshell-sidebar-open.png' },
-  // The shell with no permanent chrome (ADR 0014): a page with nothing to keep
+  // The shell with no permanent chrome (DESIGN.md §10): a page with nothing to keep
   // on screen, one with a bar for what it does, one that fills the window, and
   // the index itself.
   { id: 'components-layout-indexshell--default', snapshot: 'indexshell-default.png' },
@@ -103,6 +101,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-layout-indexshell--panes', snapshot: 'indexshell-panes.png' },
   { id: 'components-layout-indexshell--index-open', snapshot: 'indexshell-index-open.png' },
   { id: 'components-layout-indexshell--index-with-everything', snapshot: 'indexshell-index-with-everything.png' },
+  // Longer than its window, so the line that says there is more is showing.
+  { id: 'components-layout-indexshell--more-below', snapshot: 'indexshell-more-below.png' },
   { id: 'components-layout-indexshell--sections', snapshot: 'indexshell-sections.png' },
   { id: 'components-layout-indexshell--stepped-in', snapshot: 'indexshell-stepped-in.png' },
   { id: 'components-layout-indexshell--footer-with-options', snapshot: 'indexshell-footer-with-options.png' },
@@ -111,6 +111,7 @@ const CASES: readonly VisualCase[] = [
   // asserted closed asserts nothing — the trap #132 names for press states.
   { id: 'components-overlays-tooltip--on-an-icon-button', snapshot: 'tooltip-on-an-icon-button.png' },
   { id: 'components-overlays-popover--open', snapshot: 'popover-open.png' },
+  { id: 'components-overlays-a11ymenu--open', snapshot: 'a11ymenu-open.png' },
   { id: 'components-overlays-menu--actions', snapshot: 'menu-actions.png' },
   // `fullPage`: the report frame is a page, and the part most likely to drift
   // — the header strip against the body rhythm — is only visible whole.
@@ -189,6 +190,7 @@ const CASES: readonly VisualCase[] = [
   // mark, track, thumb travel, disabled treatment and error border in a
   // single reviewed PNG rather than eight almost-identical ones.
   { id: 'components-actions-forms-checkbox--all-states', snapshot: 'checkbox-all-states.png' },
+  { id: 'components-actions-forms-a11ysettings--changed', snapshot: 'a11ysettings-changed.png' },
   { id: 'components-actions-forms-segmentedcontrol--default', snapshot: 'segmentedcontrol-default.png' },
   { id: 'components-actions-forms-switch--all-states', snapshot: 'switch-all-states.png' },
   // The groups (#239), on their `AllStates` stories for the same reason: the
@@ -323,6 +325,8 @@ const CASES: readonly VisualCase[] = [
   // Chart Primitives
   { id: 'components-data-barchart--vertical', snapshot: 'barchart-vertical.png' },
   { id: 'components-data-barchart--responsive', snapshot: 'barchart-responsive.png' },
+  { id: 'components-data-barchart--negative-values', snapshot: 'barchart-negative.png' },
+  { id: 'components-data-barchart--negative-values-horizontal', snapshot: 'barchart-negative-horizontal.png' },
   { id: 'components-data-sparkline--primary-trend', snapshot: 'sparkline-primary-trend.png' },
   { id: 'components-data-bulletchart--primary-benchmark', snapshot: 'bulletchart-primary-benchmark.png' },
   { id: 'components-data-charttooltip--primary', snapshot: 'charttooltip-primary.png' },
@@ -355,6 +359,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-feedback-freshnessindicator--fresh', snapshot: 'freshnessindicator-fresh.png' },
   { id: 'components-data-idchip--in-table', snapshot: 'idchip-in-table.png' },
   { id: 'saas-observabilityconsole--checkout-incident', snapshot: 'observabilityconsole-checkout-incident.png', fullPage: true },
+  { id: 'components-icons-icons--all', snapshot: 'icons-all.png' },
   { id: 'components-icons-socialicon--brand-marks', snapshot: 'socialicon-brand-marks.png' },
 
   // System feedback. Each row is the state that rots unseen — a loading card
@@ -582,7 +587,7 @@ const MOBILE_CASES: readonly VisualCase[] = [
     snapshot: 'appshell-sidebar-open-mobile.png',
     onScreen: '[data-slot="drawer"]',
   },
-  // The index shell where every page has the bar (ADR 0014), and its index in
+  // The index shell where every page has the bar (DESIGN.md §10), and its index in
   // one column with the page's edge still in view.
   { id: 'components-layout-indexshell--default', snapshot: 'indexshell-default-mobile.png' },
   { id: 'components-layout-indexshell--index-open', snapshot: 'indexshell-index-open-mobile.png' },
@@ -590,7 +595,7 @@ const MOBILE_CASES: readonly VisualCase[] = [
   { id: 'components-layout-indexshell--footer-with-options', snapshot: 'indexshell-footer-with-options-mobile.png' },
   // Pagination's degraded form. At this width the seven-slot page list gives
   // way to the `[ 7 / 20 ]` status instead of wrapping onto a second line —
-  // behaviour that exists only below `md`, so asserting it anywhere else
+  // behaviour that exists only in a narrow container, so asserting it anywhere else
   // would be assuming it.
   { id: 'components-navigation-pagination--many-pages', snapshot: 'pagination-many-pages-mobile.png' },
   // Collision (#166). Each trigger sits hard against the right edge asking to
@@ -879,7 +884,32 @@ const NARROW_CASES: NarrowCase[] = [
     required: '[data-slot="trace-waterfall"] [role="treeitem"] > svg',
     minWidth: 80,
   },
+  {
+    // The pane's width decides, not the window's: here the page list would run out of it.
+    story: 'components-navigation-pagination--in-a-narrow-pane',
+    root: '[data-slot="pagination"]',
+    width: 326,
+    required: '[data-slot="pagination-status"], [data-slot="pagination-end"]',
+    minWidth: 56,
+  },
 ];
+
+test('Card keeps its size and its text keeps its place at any weight or accent', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-content-card--same-size-at-any-weight';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  for (const variant of ['panel', 'card']) {
+    // Height, then where the description starts from the card's own corner.
+    const measure = () => page.getByTestId(variant).evaluate((row) => [...row.children].map((card) => {
+      const box = card.getBoundingClientRect();
+      const text = card.querySelector('p')!.getBoundingClientRect();
+      return [box.height, text.left - box.left, text.top - box.top].map((value) => Math.round(value * 10) / 10);
+    }));
+    await expect.poll(async () => new Set((await measure()).map(String)).size, variant).toBe(1);
+    expect(await measure()).toHaveLength(4);
+  }
+});
 
 test.describe('Narrow containers', () => {
   for (const entry of NARROW_CASES) {
@@ -939,6 +969,27 @@ test.describe('Narrow containers', () => {
         }
         return issues;
       }, entry)).toEqual([]);
+    });
+  }
+
+  // A query container has no width from its content, so in a flex row it fell to its padding. The least
+  // is the content's own width and, for StatCard, its inset and edge.
+  for (const [story, slot, least] of [
+    ['components-data-statcard--in-a-flex-row', 'stat-card', 274],
+    ['blog-metadatagrid--in-a-flex-row', 'metadata-grid', 448],
+  ] as const) {
+    test(`${story} — keeps a width, and stays inside a narrow parent`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'chromium', 'Container checks run in the chromium project');
+      await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+      await waitForStoryReady(page, story);
+      const root = page.locator(`[data-slot="${slot}"]`).first();
+      const width = () => root.evaluate((el) => Math.round(el.getBoundingClientRect().width));
+      await expect.poll(width).toBe(least);
+      // Narrower than the width it asks for: the parent's wins, in a flex row and in a grid.
+      for (const display of ['flex', 'grid']) {
+        await root.evaluate((el, value) => { el.parentElement!.style.cssText = `display: ${value}; width: 180px`; }, display);
+        await expect.poll(width).toBe(180);
+      }
     });
   }
 

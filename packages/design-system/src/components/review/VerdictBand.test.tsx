@@ -7,14 +7,14 @@ describe('VerdictBand', () => {
     render(<VerdictBand outcome="fail" title="Two budgets exceeded.">Complexity policy v3.</VerdictBand>);
     const band = screen.getByRole('status');
     expect(band.getAttribute('data-outcome')).toBe('fail');
-    expect(band.textContent).toContain('fail');
+    expect(band.textContent).toContain('Fail');
     expect(band.textContent).toContain('Two budgets exceeded.');
-    expect(screen.getByText('fail').parentElement!.className).toContain('text-intent-danger');
+    expect(screen.getByText('Fail').parentElement!.className).toContain('text-intent-danger');
   });
 
   it('states the absence of a verdict instead of omitting the band', () => {
     render(<VerdictBand outcome="none" title="Delta only. No Assessment was supplied." />);
-    const word = screen.getByText('no verdict').parentElement!;
+    const word = screen.getByText('No verdict').parentElement!;
     expect(word.className).toContain('border-dashed');
     expect(word.className).not.toMatch(/text-intent-/);
   });

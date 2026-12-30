@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { MessageSquare } from 'lucide-react';
+import { MessageIcon } from '../icons';
 import { DrawingSheet } from '../components/docs/figures/DrawingSheet';
 import { IndexedSection } from '../components/docs/figures/IndexedSection';
 import { FileChangeTree } from '../components/docs/figures/FileChangeTree';
@@ -11,7 +11,7 @@ const meta: Meta<typeof DrawingSheet> = {
   subcomponents: { IndexedSection },
   tags: ['autodocs', 'stable'],
   args: { columns: 4, rows: 3 },
-  parameters: { docs: { description: { component: 'An engineering drawing sheet — a hard border with numbered columns and lettered rows — holding `IndexedSection`s, each a boxed section with a solid index tab, a heading and an actions slot. Use it for review write-ups where readers need to point at a part of the page ("see B2"). The grid references are decorative and hidden from assistive technology; sections are navigated by their headings.' } } },
+  parameters: { docs: { description: { component: 'An engineering drawing sheet — a border with numbered columns and lettered rows — holding `IndexedSection`s, each with a reference, a heading and an actions slot. `weight="strong"` draws the sheet and every section in it in 2px lines. Use it for review write-ups where readers need to point at a part of the page ("see B2"). The grid references are decorative and hidden from assistive technology; sections are navigated by their headings.' } } },
 };
 
 export default meta;
@@ -19,7 +19,7 @@ type Story = StoryObj<typeof DrawingSheet>;
 
 const commentButton = (
   <button type="button" aria-label="Comment on this section" className="flex size-8 items-center justify-center border-2 border-edge-default text-content-secondary hover:bg-surface-raised">
-    <MessageSquare aria-hidden="true" className="size-4" />
+    <MessageIcon size="sm" />
   </button>
 );
 
@@ -46,7 +46,7 @@ export const StandaloneSection: Story = {
   ),
 };
 
-/** Rulers and tabs hold their contrast on the sketch surface. */
+/** Rulers and references hold their contrast on the sketch surface. */
 export const SketchTheme: Story = {
   render: (args) => (
     <DrawingSheet {...args}>
@@ -57,3 +57,6 @@ export const SketchTheme: Story = {
   ),
   globals: { level: 'sketch' },
 };
+
+/** `weight="strong"` on the sheet is enough: its sections and the tree inside follow it. */
+export const Strong: Story = { ...ChangeReview, args: { weight: 'strong' } };

@@ -62,13 +62,13 @@ export interface SiteHeaderProps
 // `${at}:flex` would generate no CSS at all.
 const siteHeader = recipe({
   slots: {
-    root: 'relative border-b-4 border-edge-strong bg-surface-raised font-sans text-content-primary print:hidden',
+    root: 'relative border-b-2 border-edge-strong bg-surface-raised font-sans text-content-primary print:hidden',
     skip: 'sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-top '
       + 'focus:border-2 focus:border-edge-strong focus:bg-surface-base focus:px-4 focus:py-2 '
       + 'focus:font-bold focus:text-content-primary',
     bar: 'mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 md:px-6',
-    brand: 'mr-auto inline-flex items-center gap-2 font-display text-lg font-bold uppercase '
-      + 'tracking-wider text-content-primary no-underline hover:text-accent-primary',
+    brand: 'mr-auto inline-flex items-center gap-2 font-display text-lg font-bold '
+      + 'text-content-primary no-underline hover:text-accent-primary',
     nav: 'hidden',
     mobile: '',
     actions: 'flex items-center gap-2',

@@ -48,7 +48,7 @@ export interface ComponentPageDef {
 export interface ArticleDef {
   href: string;
   title: string;
-  /** Group label in the sidebar and search trail. */
+  /** Group label in the index and search trail. */
   group: string;
   lede: string;
   sections: readonly Section[];

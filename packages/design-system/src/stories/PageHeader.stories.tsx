@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Terminal } from 'lucide-react';
+import { TerminalIcon } from '../icons';
 import { PageHeader } from '../components/PageHeader';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
@@ -33,7 +33,7 @@ export const WithIcon: Story = {
   args: {
     title: 'Console',
     subtitle: 'Streaming build output',
-    icon: Terminal,
+    icon: TerminalIcon,
     accent: 'info',
   },
 };
@@ -43,8 +43,8 @@ export const WithChildren: Story = {
   render: () => (
     <PageHeader title="Deployments" subtitle="Every build, newest first" accent="primary">
       <div style={{ display: 'flex', gap: '0.5rem' }}>
-        <Badge accent="success">14 PASSING</Badge>
-        <Badge accent="warning">1 SKIPPED</Badge>
+        <Badge accent="success">14 passing</Badge>
+        <Badge accent="warning">1 skipped</Badge>
       </div>
     </PageHeader>
   ),

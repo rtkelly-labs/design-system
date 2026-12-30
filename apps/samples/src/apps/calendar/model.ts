@@ -46,8 +46,8 @@ import { addDays, differenceInCalendarDays, format, getDate, getISODay, getMonth
 
 export const MIN_DAY = 1440;
 
-export const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-export const WEEKDAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 // Days are whole days since the epoch, so the layouts can add and compare them as numbers.
 // date-fns does the calendar arithmetic, in UTC, on the edges.
@@ -92,10 +92,10 @@ export function parseHhmm(s: string): number | null {
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 }
 export function dayLabel(day: number): string {
-  return format(dateOf(day), 'EEE d MMM').toUpperCase();
+  return format(dateOf(day), 'EEE d MMM');
 }
 export function monthLabel(day: number): string {
-  return format(dateOf(day), 'MMM yyyy').toUpperCase();
+  return format(dateOf(day), 'MMM yyyy');
 }
 export function rangeLabel(first: number, last: number): string {
   const a = dateOf(first);
@@ -106,7 +106,7 @@ export function rangeLabel(first: number, last: number): string {
       : isSameMonth(a, b)
         ? `${format(a, 'd')} - ${format(b, 'd MMM yyyy')}`
         : `${format(a, 'd MMM')} - ${format(b, 'd MMM yyyy')}`;
-  return label.toUpperCase();
+  return label;
 }
 export function whenLabel(ev: CalEvent): string {
   const d0 = Math.floor(ev.s / MIN_DAY);
@@ -143,63 +143,63 @@ function buildSeed(): CalEvent[] {
   const out: CalEvent[] = [];
   // Daily stand-up across three weeks: many identical short events.
   for (let d = parseIsoDay('2026-10-05') as number; d <= (parseIsoDay('2026-10-23') as number); d++) {
-    if (weekdayOf(d) < 5) out.push(timed('STAND-UP', 'team', isoDay(d), '09:30', '09:45', 'ROOM 2 / MEET', 'Blockers only.'));
+    if (weekdayOf(d) < 5) out.push(timed('Stand-up', 'team', isoDay(d), '09:30', '09:45', 'Room 2 and Meet', 'Blockers only.'));
   }
   out.push(
     // Overlap cluster on Wednesday (today): 4 events, 3 columns.
-    timed('DESIGN REVIEW', 'work', '2026-10-14', '10:00', '11:00', 'ROOM 4', 'Calendar grid, final pass.'),
-    timed('VENDOR CALL', 'work', '2026-10-14', '10:30', '11:30', 'MEET', 'Renewal terms.'),
-    timed('1:1 / ALEX', 'team', '2026-10-14', '10:45', '12:00', 'WALK', 'Quarter goals.'),
-    timed('SHIP NOTES', 'work', '2026-10-14', '11:45', '12:15', undefined, 'Draft in the release doc.'),
-    timed('LUNCH', 'personal', '2026-10-14', '12:30', '13:15'),
-    timed('PAIR / TOKENS', 'team', '2026-10-14', '14:00', '16:00', 'ROOM 2'),
-    timed('PHYSIO', 'health', '2026-10-14', '17:15', '18:00', 'CLINIC 9', 'Bring the band.'),
-    timed('QUICK SYNC', 'work', '2026-10-14', '15:00', '15:15'),
+    timed('Design review', 'work', '2026-10-14', '10:00', '11:00', 'Room 4', 'Calendar grid, final pass.'),
+    timed('Vendor call', 'work', '2026-10-14', '10:30', '11:30', 'Meet', 'Renewal terms.'),
+    timed('1:1 Alex', 'team', '2026-10-14', '10:45', '12:00', 'Walk', 'Quarter goals.'),
+    timed('Ship notes', 'work', '2026-10-14', '11:45', '12:15', undefined, 'Draft in the release doc.'),
+    timed('Lunch', 'personal', '2026-10-14', '12:30', '13:15'),
+    timed('Pairing on tokens', 'team', '2026-10-14', '14:00', '16:00', 'Room 2'),
+    timed('Physio', 'health', '2026-10-14', '17:15', '18:00', 'Clinic 9', 'Bring the band.'),
+    timed('Quick sync', 'work', '2026-10-14', '15:00', '15:15'),
     // Monday
-    timed('PLANNING', 'work', '2026-10-12', '11:00', '12:30', 'ROOM 4'),
-    timed('RUN', 'health', '2026-10-12', '07:00', '07:45'),
-    timed('DENTIST', 'health', '2026-10-12', '16:30', '17:30', 'CLINIC 2'),
+    timed('Planning', 'work', '2026-10-12', '11:00', '12:30', 'Room 4'),
+    timed('Run', 'health', '2026-10-12', '07:00', '07:45'),
+    timed('Dentist', 'health', '2026-10-12', '16:30', '17:30', 'Clinic 2'),
     // Tuesday
-    timed('RETRO', 'team', '2026-10-13', '13:00', '14:00', 'ROOM 2'),
-    timed('GROCERIES', 'personal', '2026-10-13', '18:00', '18:45'),
-    timed('INTERVIEW', 'work', '2026-10-13', '14:00', '15:00', 'MEET'),
+    timed('Retro', 'team', '2026-10-13', '13:00', '14:00', 'Room 2'),
+    timed('Groceries', 'personal', '2026-10-13', '18:00', '18:45'),
+    timed('Interview', 'work', '2026-10-13', '14:00', '15:00', 'Meet'),
     // Thursday, including an overnight on-call that crosses midnight.
-    timed('ON-CALL HANDOVER', 'work', '2026-10-15', '09:00', '09:30'),
-    timed('ARCH SYNC', 'work', '2026-10-15', '13:30', '15:30', 'ROOM 1'),
-    timed('ON-CALL', 'team', '2026-10-15', '22:00', '25:30', undefined, 'Primary. Pager on.'),
+    timed('On-call handover', 'work', '2026-10-15', '09:00', '09:30'),
+    timed('Arch sync', 'work', '2026-10-15', '13:30', '15:30', 'Room 1'),
+    timed('On-call', 'team', '2026-10-15', '22:00', '25:30', undefined, 'Primary. Pager on.'),
     // Friday
-    timed('DEMO DAY', 'work', '2026-10-16', '15:00', '16:30', 'ATRIUM'),
-    timed('YOGA', 'health', '2026-10-16', '07:30', '08:15'),
-    timed('DINNER / MARA', 'personal', '2026-10-16', '19:00', '21:30', 'KILN'),
+    timed('Demo day', 'work', '2026-10-16', '15:00', '16:30', 'Atrium'),
+    timed('Yoga', 'health', '2026-10-16', '07:30', '08:15'),
+    timed('Dinner with Mara', 'personal', '2026-10-16', '19:00', '21:30', 'Kiln'),
     // Weekend
-    timed('LONG RUN', 'health', '2026-10-17', '08:00', '10:00'),
-    timed('MARKET', 'personal', '2026-10-17', '10:30', '12:00'),
-    timed('FAMILY CALL', 'personal', '2026-10-18', '11:00', '12:00'),
+    timed('Long run', 'health', '2026-10-17', '08:00', '10:00'),
+    timed('Market', 'personal', '2026-10-17', '10:30', '12:00'),
+    timed('Family call', 'personal', '2026-10-18', '11:00', '12:00'),
     // All-day and multi-day
-    whole('OFFSITE', 'work', '2026-10-13', '2026-10-15', 'HARBOUR HOUSE', 'Three days, no laptops in sessions.'),
-    whole('RELEASE FREEZE', 'team', '2026-10-14', '2026-10-16'),
-    whole('PLANT SWAP', 'personal', '2026-10-17', '2026-10-17'),
-    whole('LABOUR DAY (OBSERVED)', 'holiday', '2026-10-12', '2026-10-12'),
-    whole('SCHOOL BREAK', 'holiday', '2026-10-19', '2026-10-23'),
-    whole('SPRINT 41', 'team', '2026-10-05', '2026-10-16'),
-    whole('SPRINT 42', 'team', '2026-10-19', '2026-10-30'),
+    whole('Offsite', 'work', '2026-10-13', '2026-10-15', 'Harbour House', 'Three days, no laptops in sessions.'),
+    whole('Release freeze', 'team', '2026-10-14', '2026-10-16'),
+    whole('Plant swap', 'personal', '2026-10-17', '2026-10-17'),
+    whole('Labour Day (observed)', 'holiday', '2026-10-12', '2026-10-12'),
+    whole('School break', 'holiday', '2026-10-19', '2026-10-23'),
+    whole('Sprint 41', 'team', '2026-10-05', '2026-10-16'),
+    whole('Sprint 42', 'team', '2026-10-19', '2026-10-30'),
     // Other weeks, for month and agenda.
-    timed('QUARTER REVIEW', 'work', '2026-10-06', '13:00', '15:00', 'ROOM 4'),
-    timed('DENTAL FLOSS CLUB', 'health', '2026-10-07', '08:00', '08:30'),
-    timed('BOARD PREP', 'work', '2026-10-08', '10:00', '11:30'),
-    timed('PIZZA FRIDAY', 'personal', '2026-10-09', '12:30', '13:30'),
-    timed('ALL HANDS', 'work', '2026-10-20', '16:00', '17:00', 'ATRIUM'),
-    timed('ONBOARDING', 'work', '2026-10-21', '10:00', '12:00', 'ROOM 1'),
-    timed('PRESENTATION', 'work', '2026-10-21', '11:00', '12:30', 'ROOM 4'),
-    timed('1:1 / SAM', 'team', '2026-10-21', '11:30', '12:00'),
-    timed('PHYSIO', 'health', '2026-10-21', '17:15', '18:00', 'CLINIC 9'),
-    timed('HALLOWEEN PARTY', 'personal', '2026-10-31', '19:00', '23:00'),
-    timed('PLANNING', 'work', '2026-10-26', '11:00', '12:30', 'ROOM 4'),
-    timed('PLANNING', 'work', '2026-11-02', '11:00', '12:30', 'ROOM 4'),
-    whole('DAYLIGHT SAVING ENDS', 'holiday', '2026-11-01', '2026-11-01'),
-    whole('ANNIVERSARY', 'personal', '2026-10-28', '2026-10-28'),
+    timed('Quarter review', 'work', '2026-10-06', '13:00', '15:00', 'Room 4'),
+    timed('Dental floss club', 'health', '2026-10-07', '08:00', '08:30'),
+    timed('Board prep', 'work', '2026-10-08', '10:00', '11:30'),
+    timed('Pizza Friday', 'personal', '2026-10-09', '12:30', '13:30'),
+    timed('All hands', 'work', '2026-10-20', '16:00', '17:00', 'Atrium'),
+    timed('Onboarding', 'work', '2026-10-21', '10:00', '12:00', 'Room 1'),
+    timed('Presentation', 'work', '2026-10-21', '11:00', '12:30', 'Room 4'),
+    timed('1:1 / sam', 'team', '2026-10-21', '11:30', '12:00'),
+    timed('Physio', 'health', '2026-10-21', '17:15', '18:00', 'Clinic 9'),
+    timed('Halloween party', 'personal', '2026-10-31', '19:00', '23:00'),
+    timed('Planning', 'work', '2026-10-26', '11:00', '12:30', 'Room 4'),
+    timed('Planning', 'work', '2026-11-02', '11:00', '12:30', 'Room 4'),
+    whole('Daylight saving ends', 'holiday', '2026-11-01', '2026-11-01'),
+    whole('Anniversary', 'personal', '2026-10-28', '2026-10-28'),
   );
-  for (const d of [1, 2, 3]) out.push(timed('PHYSIO', 'health', `2026-10-${p2(d)}`, '17:15', '18:00'));
+  for (const d of [1, 2, 3]) out.push(timed('Physio', 'health', `2026-10-${p2(d)}`, '17:15', '18:00'));
   return out;
 }
 export const SEED_EVENTS: CalEvent[] = buildSeed();
