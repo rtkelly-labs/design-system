@@ -1,14 +1,13 @@
 'use client';
 
-import { ActivityIcon, BellIcon, DashboardIcon, FileIcon, GitBranchIcon, NetworkIcon } from '../../icons';
+import { BellIcon, DashboardIcon, FileIcon, GitBranchIcon, NetworkIcon } from '../../icons';
 import { forwardRef, useMemo, useState, type HTMLAttributes } from 'react';
 import { AlertList } from '../AlertList';
-import { AppMain, AppShell, AppSidebar, AppSidebarNav, AppTopbar, type AppNavItem } from '../AppShell';
-import { Badge } from '../Badge';
 import { FilterBar } from '../FilterBar';
 import { FreshnessIndicator } from '../FreshnessIndicator';
 import { IdChip } from '../IdChip';
 import { IncidentTimeline } from '../IncidentTimeline';
+import { IndexShell, ShellPage, type IndexShellPage } from '../IndexShell';
 import { LatencyHeatmap } from '../LatencyHeatmap';
 import { LatencyHistogram } from '../LatencyHistogram';
 import { LogViewer } from '../LogViewer';
@@ -36,12 +35,12 @@ import {
 
 type View = 'overview' | 'logs' | 'traces' | 'services' | 'alerts';
 
-const NAV: AppNavItem[] = [
-  { id: 'overview', label: 'Overview', icon: DashboardIcon },
-  { id: 'logs', label: 'Logs', icon: FileIcon },
-  { id: 'traces', label: 'Traces', icon: GitBranchIcon },
-  { id: 'services', label: 'Service map', icon: NetworkIcon },
-  { id: 'alerts', label: 'Alerts', icon: BellIcon, badge: <Badge accent="danger">1</Badge> },
+const PAGES: IndexShellPage[] = [
+  { id: 'alerts', label: 'Alerts', href: '#alerts', icon: BellIcon, note: 1, noteIntent: 'warning', live: { figure: '1 firing', text: OBSERVABILITY_ALERTS.find((alert) => alert.state === 'firing')?.name } },
+  { id: 'traces', label: 'Traces', href: '#traces', icon: GitBranchIcon, live: { text: `${OBSERVABILITY_TRACES.filter((trace) => trace.failed).length} failed in the sample` } },
+  { id: 'overview', label: 'Overview', href: '#overview', icon: DashboardIcon },
+  { id: 'logs', label: 'Logs', href: '#logs', icon: FileIcon },
+  { id: 'services', label: 'Service map', href: '#services', icon: NetworkIcon },
 ];
 
 const DEPLOY_ANNOTATION = { time: OBSERVABILITY_INCIDENT.events.find((event) => event.kind === 'deploy')!.time, label: 'rollback payments v2.13.2', intent: 'info' as const };
@@ -186,36 +185,29 @@ export const ObservabilityConsole = forwardRef<HTMLDivElement, ObservabilityCons
   const [view, setView] = useState<View>(defaultView);
   const [traceId, setTraceId] = useState<string | null>(null);
   const openTrace = (id: string) => { setTraceId(id); setView('traces'); };
-  const current = NAV.find((item) => item.id === view)!;
+  const current = PAGES.find((item) => item.id === view)!;
 
   return (
     <TimeRangeProvider now={OBSERVABILITY_NOW} defaultPresetId="1h">
-      <AppShell
+      <IndexShell
         ref={ref}
         data-slot="observability-console"
+        data-type-set="dense"
         {...props}
-        sidebar={
-          <AppSidebar
-            label="Observability"
-            header={
-              <div className="flex flex-col gap-1">
-                <span className="flex items-center gap-2 font-display text-lg font-black text-accent-primary"><ActivityIcon size="md" /> Observe</span>
-                <span className="font-sans text-xs text-content-muted">checkout · eu-west-1 · prod</span>
-              </div>
-            }
-          >
-            <AppSidebarNav label="Observability" items={NAV} activeId={view} onNavigate={(id) => setView(id as View)} />
-          </AppSidebar>
-        }
-        topbar={
-          <AppTopbar label="Time range" actions={<FreshnessIndicator updatedAt={OBSERVABILITY_NOW - 8_000} now={OBSERVABILITY_NOW} live />}>
-            <TimeRangePicker />
-          </AppTopbar>
-        }
+        label="Observability"
+        groups={[{ label: 'Checkout', items: PAGES }]}
+        activeId={view}
+        onNavigate={(id) => setView(id as View)}
+        menu="launcher"
+        dock={['overview', 'logs', 'traces', 'alerts']}
+        facts={[{ label: 'Service', value: 'checkout' }, { label: 'Region', value: 'eu-west-1' }, { label: 'Environment', value: 'prod' }]}
       >
-        <AppMain label={String(current.label)}>
-          <div className="flex flex-col gap-4 p-4 lg:p-6">
-            <h1 className="font-display text-2xl font-black uppercase">{String(current.label)}</h1>
+        {/* The range stays on screen: it is what every chart on the page is read against. */}
+        <ShellPage
+          key={view}
+          title={current.label}
+          context={<><TimeRangePicker /><FreshnessIndicator updatedAt={OBSERVABILITY_NOW - 8_000} now={OBSERVABILITY_NOW} live /></>}
+        >
             {view === 'overview' ? <Overview onOpenTrace={openTrace} onOpenAlerts={() => setView('alerts')} /> : null}
             {view === 'logs' ? <Logs onOpenTrace={openTrace} /> : null}
             {view === 'traces' ? <Traces traceId={traceId} onOpenTrace={openTrace} /> : null}
@@ -233,9 +225,8 @@ export const ObservabilityConsole = forwardRef<HTMLDivElement, ObservabilityCons
                 </section>
               </div>
             ) : null}
-          </div>
-        </AppMain>
-      </AppShell>
+        </ShellPage>
+      </IndexShell>
     </TimeRangeProvider>
   );
 });

@@ -24,9 +24,12 @@ import { A11Y_PANEL, A11ySettings, a11yChanged, describeA11y } from './A11ySetti
 import { useOptionalA11y } from './A11yProvider';
 import type { A11yContextValue } from './A11yProvider';
 import { MEDIA_DEFINITIONS } from '../theme/media';
+import { TYPE_SET_ATTRIBUTE } from '../theme/type';
+import type { TypeSet } from '../theme/type';
 import { SiteLink } from './LinkProvider';
 import { Menu, MenuRadioGroup, MenuRadioItem } from './Menu';
 import { Popover } from './Popover';
+import { PortalTypeSetContext } from './portalTheme';
 import { SegmentedControl } from './SegmentedControl';
 import type { SegmentedControlChoice } from './SegmentedControl';
 
@@ -624,12 +627,13 @@ interface DockProps {
   elsewhere?: ShellPanelItem;
   activeId?: string;
   highlight: IndexShellHighlight;
+  onChoose: (id: string) => (event: MouseEvent) => void;
   onMenu: () => void;
   menuRef: Ref<HTMLButtonElement>;
 }
 
 /** The pages gone between all day, under the bottom edge until they are reached for. */
-function Dock({ label, pages, elsewhere, activeId, highlight, onMenu, menuRef }: DockProps) {
+function Dock({ label, pages, elsewhere, activeId, highlight, onChoose, onMenu, menuRef }: DockProps) {
   const styles = shell();
   // Escape puts it away under a pointer that is still on it, until the pointer or the focus comes back.
   const [dismissed, setDismissed] = useState(false);
@@ -676,6 +680,7 @@ function Dock({ label, pages, elsewhere, activeId, highlight, onMenu, menuRef }:
                 <SiteLink
                   href={item.href}
                   current={current}
+                  onClick={onChoose(item.id)}
                   data-id={item.id}
                   data-filled={filled ? '' : undefined}
                   className={shell(filled ? {} : { accent }).dockEntry({ class: fill })}
@@ -789,10 +794,19 @@ export interface IndexShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
   defaultOpen?: boolean;
   /** Called with the next state: the corner control, the shortcut, Escape, a press on the page, a choice. */
   onOpenChange?: (open: boolean) => void;
+  /**
+   * Called with a page's `id` when it is chosen, here or in the dock, and its
+   * link is then not followed. For an application that changes view without a
+   * router. A click that opens another tab still follows the link, and a
+   * `LinkProvider` is the way to give every link to a router.
+   */
+  onNavigate?: (id: string) => void;
   /** Open and close on Ctrl+K, or Command+K on an Apple device. On by default; turn it off if the application uses it. */
   shortcut?: boolean;
   /** Merged into the root's classes. */
   className?: string;
+  /** `dense` for an application people work in all day: its titles are smaller. See `docs/adr/0017-type-is-asked-for-by-role.md`. */
+  'data-type-set'?: TypeSet;
 }
 
 /*
@@ -1156,12 +1170,15 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     open: controlledOpen,
     defaultOpen = false,
     onOpenChange,
+    onNavigate,
     shortcut = true,
     className,
+    [TYPE_SET_ATTRIBUTE]: typeSet,
     ...props
   },
   ref,
 ) {
+  const inheritedTypeSet = useContext(PortalTypeSetContext);
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const open = controlledOpen ?? ownOpen;
   const [text, setText] = useState('');
@@ -1333,9 +1350,13 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     const chip = !renderDetail && item.noteIntent && [styles.chip(), accentFillClass(item.noteIntent)];
     return <span data-slot="index-shell-detail" className={styles.detail({ class: chip })}>{content}</span>;
   };
-  const choose = (event: MouseEvent) => {
+  const choose = (id: string) => (event: MouseEvent) => {
     // A modified click opens another tab; this one stays as it is.
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (onNavigate) {
+      event.preventDefault();
+      onNavigate(id);
+    }
     setOpen(false);
   };
   const landing = searching ? undefined : listed
@@ -1564,14 +1585,15 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         {content}
       </button>
     ) : (
-      <SiteLink href={item.href} current={item.id === activeId} onClick={choose} {...shared}>
+      <SiteLink href={item.href} current={item.id === activeId} onClick={choose(item.id)} {...shared}>
         {content}
       </SiteLink>
     );
   };
 
   return (
-    <div ref={ref} data-slot="index-shell" data-docked={hasDock ? '' : undefined} className={styles.root({ class: className })} {...props}>
+    <PortalTypeSetContext.Provider value={typeSet ?? inheritedTypeSet}>
+    <div ref={ref} data-slot="index-shell" {...{ [TYPE_SET_ATTRIBUTE]: typeSet }} data-docked={hasDock ? '' : undefined} className={styles.root({ class: className })} {...props}>
       <button
         ref={corner}
         type="button"
@@ -1636,7 +1658,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
                     current={landing.section.id === activeId}
                     data-slot="index-shell-item"
                     className={shell({ open, accent: landing.group.accent }).landingLink()}
-                    onClick={choose}
+                    onClick={choose(landing.section.id)}
                   >
                     {landingLabel}
                     <ArrowRightIcon size="lg" />
@@ -1757,7 +1779,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         {hasFooter && <FooterCorner settings={settings} facts={facts} a11y={a11y} always={footer === 'corner'} />}
       </div>
       {hasDock && !open && (
-        <Dock label={label} pages={docked} elsewhere={elsewhere} activeId={activeId} highlight={highlight} onMenu={() => setOpen(true)} menuRef={all} />
+        <Dock label={label} pages={docked} elsewhere={elsewhere} activeId={activeId} highlight={highlight} onChoose={choose} onMenu={() => setOpen(true)} menuRef={all} />
       )}
       {hasFooter && footer === 'bar' && <FooterBar settings={settings} facts={facts} a11y={a11y} open={open} />}
 
@@ -1779,6 +1801,7 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
         />
       )}
     </div>
+    </PortalTypeSetContext.Provider>
   );
 });
 
@@ -1795,7 +1818,9 @@ const ShellPageContext = createContext<ShellPageContextValue | null>(null);
 const page = recipe({
   slots: {
     root: 'h-full print:h-auto print:overflow-visible',
-    header: 'z-raised flex h-14 shrink-0 items-center gap-4 border-b strong:border-b-2 border-edge-default strong:border-edge-strong bg-surface-base pr-6 pl-18 print:static print:pl-6',
+    header: 'z-raised flex h-14 shrink-0 items-center gap-4 border-b strong:border-b-2 border-edge-default strong:border-edge-strong bg-surface-base pr-6 pl-18 print:static print:pl-6 '
+      // With a dock there is no corner to leave room for.
+      + 'group-data-docked/shell:lg:[@media(hover:hover)]:pl-6',
     title: 'min-w-0 truncate type-heading-3 text-content-primary',
     count: 'ml-2 type-body text-content-muted tabular-nums',
     // One line, scrolled sideways when it does not fit: a second line would cover the page.
@@ -1828,7 +1853,7 @@ const page = recipe({
         header: 'lg:static lg:pl-20',
         // Large, it is the page's one statement, so it is in capitals (DESIGN.md §7). In a bar it is a label.
         title: 'lg:type-heading-1',
-        body: 'lg:ml-14',
+        body: 'lg:ml-14 group-data-docked/shell:lg:[@media(hover:hover)]:ml-0',
       },
     },
     { chrome: 'icon', layout: 'panes', class: { title: 'lg:type-heading-3' } },

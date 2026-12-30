@@ -41,7 +41,7 @@ const ALLOWED: Record<string, readonly Use[]> = {
   'review/PullRequestPage.tsx': ['status', 'status'],
   'review/StatusMark.tsx': ['status'],
   'review/VerdictBand.tsx': ['status'],
-  'saas/ObservabilityConsole.tsx': ['group', 'title'],
+  'saas/ObservabilityConsole.tsx': ['group'],
   'slides/Slide.tsx': ['title'],
 };
 

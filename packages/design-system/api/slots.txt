@@ -105,6 +105,9 @@ dependency-circle-link	DependencyCircle
 dependency-circle-link-lines	DependencyCircle
 dependency-link	DependencyLink
 dependency-link-way	DependencyLink
+dependency-neighbours	DependencyNeighbours
+dependency-neighbours-centre	DependencyNeighbours
+dependency-neighbours-item	DependencyNeighbours
 design-sandbox	DesignSandbox
 diff-view	DiffView
 diff-view-comment	DiffView
