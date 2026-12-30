@@ -111,7 +111,7 @@ const DRAW: Record<PartName, (props: Props) => ReactNode> = {
   avatar: ({ get }) => <Avatar fallback="RK" size={get('size') as 'sm' | 'md' | 'lg'} />,
   spinner: () => <Spinner still />,
   text: ({ get }) => <span className="type-body text-content-secondary">{said('text', get)}</span>,
-  heading: ({ get }) => <h2 className="type-heading">{said('heading', get)}</h2>,
+  heading: ({ get }) => <h2 className="type-heading-3">{said('heading', get)}</h2>,
 
   'stat-card': ({ get }) => (
     <StatCard title={said('figure', get)} value={get('value')} change="+12.4%" changeType="positive" subtitle="Since last quarter" appearance={get('appearance') as 'boxed' | 'quiet'} />
