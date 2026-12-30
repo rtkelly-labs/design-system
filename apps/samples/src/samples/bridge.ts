@@ -29,6 +29,8 @@ export type FromApp =
   | ({ type: 'notify' } & Said)
   /** Where files would go in it as it is now, such as "DS-0871", or `null` when it has no use for any. */
   | { type: 'takes'; into: string | null }
+  /** Text somebody copied in it, and never a secret, with what it was showing then as `at` has it. */
+  | { type: 'copied'; text: string; item?: string; title?: string }
   /** Files that were dropped on it and that it did nothing with. */
   | { type: 'files'; files: File[] };
 
@@ -45,9 +47,12 @@ export type FromDesktop =
 const MARK = 'desktop-app';
 /** Longer than any title or address here, and short enough that nothing can be flooded. */
 const LONGEST = 2000;
+/** What somebody copies can be a whole file of code. */
+const LONGEST_COPY = 1_000_000;
 
 const INTENTS: readonly unknown[] = ['info', 'success', 'warning', 'danger'] satisfies Intent[];
-const text = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length <= LONGEST;
+const upTo = (value: unknown, longest: number): value is string => typeof value === 'string' && value.length > 0 && value.length <= longest;
+const text = (value: unknown): value is string => upTo(value, LONGEST);
 /** Somebody's own words, which are cut when they are too long. An id or an address that was cut would be of something else. */
 const words = (value: unknown): value is string => typeof value === 'string' && value.length > 0;
 const cut = (value: string) => value.slice(0, LONGEST);
@@ -62,11 +67,12 @@ const fields = (data: unknown): Fields => (typeof data === 'object' && data !== 
 
 /** What an app said, with nothing in it that was not checked, or `null`. */
 export function readFromApp(data: unknown): FromApp | null {
-  const { type, href, item, title, detail, intent, into, files: given } = fields(data);
+  const { type, href, item, title, detail, intent, into, text: copy, files: given } = fields(data);
   if (type === 'ready') return { type };
   if (type === 'open') return text(href) ? { type, href } : null;
   if (type === 'refused' || type === 'done') return text(item) ? { type, item } : null;
   if (type === 'at') return text(item) && words(title) ? { type, item, title: cut(title) } : null;
+  if (type === 'copied') return upTo(copy, LONGEST_COPY) ? { type, text: copy, ...(text(item) && words(title) && { item, title: cut(title) }) } : null;
   if (type === 'takes') return into === null || text(into) ? { type, into } : null;
   if (type === 'files') return files(given) ? { type, files: given } : null;
   if (type === 'notify' && words(title) && INTENTS.includes(intent)) {
