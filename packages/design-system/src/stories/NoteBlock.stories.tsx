@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { NoteBlock } from '../components/NoteBlock';
+import { ResourceState } from '../components/ResourceState';
 
 const meta: Meta<typeof NoteBlock> = {
   title: 'Components/Content/NoteBlock',
@@ -38,6 +39,17 @@ export const Important: Story = {
     title: 'Read before applying',
     children: 'Existing resources must be imported first — declaring them makes the provider try to create them.',
   },
+};
+
+/** An address has no space in it. It breaks inside the frame, also where a column could be made wider by it. */
+export const LongAddress: Story = {
+  args: { type: 'warning', title: 'Could not load', children: 'https://api.example.com/v1/statements/publishing_statements_eu_west_2 answered 503' },
+  render: (args) => (
+    <div className="grid w-60">
+      <NoteBlock {...args} />
+      <ResourceState state={{ data: undefined, error: String(args.children) }}>{() => null}</ResourceState>
+    </div>
+  ),
 };
 
 /** All four together, which is how the severity ramp is actually judged. */
