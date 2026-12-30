@@ -65,7 +65,7 @@ export const dialogSurface = recipe({
       'flex items-center justify-between border-b-2 border-edge-strong bg-surface-base',
     // The title holds the header's padding, so the close button beside it meets the header's edges.
     title:
-      'px-6 py-4 font-display text-xl font-bold text-content-primary',
+      'px-6 py-4 type-heading-3 text-content-primary',
     // The header's whole corner, as on `floatingSurface`.
     close:
       'flex w-15 shrink-0 cursor-pointer items-center justify-center self-stretch border-0 border-l-2 border-edge-strong bg-transparent '
