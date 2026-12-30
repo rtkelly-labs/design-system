@@ -450,7 +450,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'RadioGroup', group: 'Forms', height: 69, layout: 'side', states: radioGroupStates() },
   { component: 'Select', group: 'Forms', height: 71, layout: 'side', states: selectStates() },
   { component: 'Slider', group: 'Forms', height: 56, layout: 'side', states: fromStories(SliderStories, ['Default', 'Range']) },
-  { component: 'Combobox', group: 'Forms', height: 29, layout: 'side', states: fromStories(ComboboxStories, ['Chosen']) },
+  { component: 'Combobox', group: 'Forms', height: 62, layout: 'side', states: fromStories(ComboboxStories, ['Chosen', 'Several']) },
   { component: 'DatePicker', group: 'Forms', height: 33, layout: 'side', states: fromStories(DatePickerStories, ['Default']) },
   { component: 'Fieldset', group: 'Forms', height: 44, layout: 'side', states: fromStories(FieldsetStories, ['CheckboxSet']) },
   { component: 'ErrorSummary', group: 'Forms', height: 98, layout: 'side', states: fromStories(ErrorSummaryStories, ['Default']) },

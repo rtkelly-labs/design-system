@@ -70,8 +70,9 @@ in [`docs/adr/`](./docs/adr/).
 
 **Violet is purpler, and calmer on paper.** `violet`, and so `accent.secondary`, is `#ca95fe` on `slate` and `#7719b6` on `sketch`. On `slate`, `orange` is `#fe9b45`, `blue` is `#47c5ff` and `pink` is `#ff8bbf`. Nothing to do unless you copied the values; reinstall the `slate` terminal scheme for its new blue.
 
-**Six controls are new.** Nothing to do. They are first versions, and nothing outside this repository has used them yet: tell us what does not fit.
-- `Combobox`: one of a long list, found by typing. It takes the `options` `Select` does.
+**Seven controls are new.** Nothing to do. They are first versions, and nothing outside this repository has used them yet: tell us what does not fit.
+- `Combobox`: one of a long list, found by typing. It takes the `options` `Select` does, and an option can name a `group`. For a list too long to send, `onSearch` says what was typed and `loading` says you are fetching.
+- `MultiCombobox`: the same for several answers, listed under the field with a button to take each away.
 - `DatePicker`: a day, typed in the browser's own date field or picked from a calendar. The value is `YYYY-MM-DD` text. `min`, `max` and `isDateDisabled` rule days out.
 - `Slider`, and `RangeSlider` with two ends. `onValueCommit` is for work too slow to do on every step.
 - `CommandPalette`: `commands`, grouped and found by typing. It binds no key, so open it from your own `⌘K` handler and from a button.
@@ -213,7 +214,7 @@ in [`docs/adr/`](./docs/adr/).
 
 **Code is set in JetBrains Mono**, which replaces IBM Plex Mono. Both are 600/1000 wide, so columns keep their width. What to do:
 - If you import `theme.css` and bring your own fonts, load JetBrains Mono or set `--font-jetbrains-mono`; `--font-ibm-plex-mono` is no longer read.
-- Its code ligatures are off: `styles.css` sets `font-variant-ligatures: no-contextual` on `html`. With `theme.css` alone, add that rule yourself. For one block that should have them, set `font-variant-ligatures: normal`.
+- Its code ligatures are on, so `!==` and `=>` are drawn as one sign. Columns do not change, nor does text copied from a page. `styles.css` turns them off in print, because the PDF viewers in Chrome, Edge and Firefox copy the wrong characters for a joined sign; with `theme.css` alone, add `@media print { html { font-variant-ligatures: no-contextual; } }`. To see each character on screen, set the same property on `html` or on one block.
 
 **Inline code in `Prose` is quieter**: a `surface.sunken` tint at 0.9em and medium weight, in the colour of its sentence. It was a bordered `surface.raised` chip in `accent.secondary`, semibold. Nothing to do; `--tw-prose-code` is now `currentColor`.
 

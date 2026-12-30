@@ -60,6 +60,10 @@ colophon-card-watermark	ColophonCard
 color-field	ColorField
 color-field-well	ColorField
 combobox	Combobox
+combobox-chip	Combobox
+combobox-chip-remove	Combobox
+combobox-chips	Combobox
+combobox-chosen	Combobox
 combobox-clear	Combobox
 combobox-input	Combobox
 combobox-trigger	Combobox
@@ -233,6 +237,7 @@ metadata-grid-label	MetadataGrid
 metadata-grid-value	MetadataGrid
 metric-strip	MetricStrip
 mobile-nav-trigger	MobileNav
+multi-combobox	MultiCombobox
 nerd-icon	NerdIcon
 note-block	NoteBlock
 observability-console	ObservabilityConsole

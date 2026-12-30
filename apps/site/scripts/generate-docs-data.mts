@@ -35,7 +35,7 @@ import docgen from 'react-docgen-typescript';
 
 import { slugify } from '@rtkelly-labs/design-system';
 import { CATALOGUED, CATEGORIES, GROUPS } from '../../../packages/design-system/.storybook/sidebar.ts';
-import { MARKS, type Drawing, type Preview } from '../../../packages/design-system/src/lib/preview.ts';
+import { MARKS, type Preview } from '../../../packages/design-system/src/lib/preview.ts';
 import { parseManifesto } from '../../../packages/design-system/src/stories/manifesto/parse.ts';
 import { POSTS } from '../src/content/posts.ts';
 
@@ -72,11 +72,10 @@ interface CatalogueEntry {
   storyId: string;
   /** Null for an entry with no preview, which is only ever one the catalogue does not list. */
   summary: string | null;
-  drawing: Drawing | null;
 }
 
 const stories = walk(path.join(PKG, 'src'), /\.stories\.tsx$/);
-const titled: Omit<CatalogueEntry, 'summary' | 'drawing'>[] = [];
+const titled: Omit<CatalogueEntry, 'summary'>[] = [];
 for (const file of stories) {
   const source = readFileSync(file, 'utf8');
   // The meta object's title is the first `title:` naming a declared group.
@@ -206,7 +205,6 @@ const previews: Preview['entries'] = Object.assign(
 const catalogue: CatalogueEntry[] = titled.map((entry) => ({
   ...entry,
   summary: previews[entry.name]?.summary ?? null,
-  drawing: previews[entry.name]?.drawing ?? null,
 }));
 
 /* ------------------------------------------------------------------ */
@@ -289,7 +287,6 @@ writeFileSync(
     {
       groups: GROUPS,
       catalogued: CATALOGUED,
-      marks: MARKS,
       categories: CATEGORIES,
       catalogue,
       manifesto: parseManifesto(readFileSync(path.join(PKG, '../../DESIGN.md'), 'utf8')),
@@ -300,6 +297,10 @@ writeFileSync(
     2,
   )}\n`,
 );
+
+// Apart from the rest, because the index fetches them in the browser.
+const drawings = Object.fromEntries(Object.entries(previews).map(([name, { drawing }]) => [name, drawing]));
+writeFileSync(path.join(SITE, 'src/generated/drawings.json'), `${JSON.stringify({ marks: MARKS, drawings })}\n`);
 
 console.log(
   `docs-data: ${catalogue.length} catalogue entries, ${Object.keys(docs).length} components with props ` +
