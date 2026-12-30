@@ -98,6 +98,9 @@ dependency-circle-item	DependencyCircle
 dependency-circle-key	DependencyCircle
 dependency-circle-link	DependencyCircle
 dependency-circle-link-lines	DependencyCircle
+dependency-layers	DependencyLayers
+dependency-layers-break	DependencyLayers
+dependency-layers-layer	DependencyLayers
 dependency-link	DependencyLink
 dependency-link-way	DependencyLink
 dependency-neighbours	DependencyNeighbours
