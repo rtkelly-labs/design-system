@@ -215,8 +215,8 @@ code, pre {
 @media print {
   @page { margin: 16mm 14mm; }
 
-  /* Code ligatures are for the screen. A PDF records the wrong characters for a
-   * joined sign: `///` copies out as `<</` and `->` as `<>`. */
+  /* Code ligatures are for the screen. Copied from a PDF in Chrome, Edge or
+   * Firefox, a joined sign gives other characters: `!==` came out as `=`. */
   html { font-variant-ligatures: no-contextual; }
 
   *,

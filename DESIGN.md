@@ -430,8 +430,8 @@ the census.
 
 **Code ligatures are on, except in print.** JetBrains Mono joins `!==`, `=>` and `<>` into one sign, as it does in an
 editor. That is how the font works by default, so nothing turns it on. A joined sign keeps the width of its characters,
-so columns hold, and text copied from a page is what was typed. A PDF records the wrong characters for a joined sign
-(`///` copies out as `<</`), so the print block in `styles.css` turns them off. Where a reader has to see each
+so columns hold, and text copied from a page is what was typed. The PDF viewers in Chrome, Edge and Firefox
+copy other characters for a joined sign (`!==` came out as `=`), so the print block in `styles.css` turns them off. Where a reader has to see each
 character on screen, set `font-variant-ligatures: no-contextual`.
 
 **Inline code is part of its sentence.** The mono face and a light `surface.sunken` tint mark it: no border, no colour
