@@ -40,7 +40,7 @@ trigger is the post-merge signal for the default branch specifically.
 | `queue` | nothing — on a push to `main`, asks whether the merge queue passed this commit (see *`main` does not repeat the queue*); skipped on every other event | 10s | 5m |
 | `scope` | nothing — on a pull request, says which suites wait for the merge queue (see *Most suites wait for the queue*); skipped on every other event | 10s | 5m |
 | `unit` | `typecheck`, `test:coverage` | 95s | 10m |
-| `package` | `build`, `check:import-graph`, `check:doc-snippets` (reads the built `dist/index.d.ts`), the byte and API evidence, and the report generator | 85s | 10m |
+| `package` | `build`, `check:import-graph`, `test:types`, `check:doc-snippets` (reads the built `dist/index.d.ts`), the byte and API evidence, and the report generator | 85s | 10m |
 | `visual` | `build-storybook`, `check:visual-coverage`, `check:docgen-props`, `check:story-conventions`, `test:visual`, `test:a11y`, `test:edges`, `test:backgrounds` | 430s | 25m |
 | `record` | nothing — saves the verdict key once every `visual` shard passed; not in `verify`'s `needs` | 30s | 10m |
 | `site` | builds this package, then the applied site in `apps/site` against its `dist/`: docgen, lint and the published colour scanner at zero, a typecheck and the static Next.js export | 90s | 15m |

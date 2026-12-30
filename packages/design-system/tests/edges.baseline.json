@@ -29,7 +29,7 @@
   },
   "blog-trackcard--default": {
     "heavyPanels": 0,
-    "maxDepth": 2
+    "maxDepth": 1
   },
   "components-actions-forms-button--default": {
     "heavyPanels": 0,
@@ -525,7 +525,7 @@
   },
   "components-reports-reportdocument--quality-gate": {
     "heavyPanels": 0,
-    "maxDepth": 1
+    "maxDepth": 0
   },
   "components-reports-statusmark--all-vocabularies": {
     "heavyPanels": 0,
@@ -881,7 +881,7 @@
   },
   "saas-observabilityconsole--checkout-incident": {
     "heavyPanels": 0,
-    "maxDepth": 2
+    "maxDepth": 1
   },
   "saas-pullrequest--default": {
     "heavyPanels": 0,

@@ -579,7 +579,7 @@ export default function KanbanBoard() {
               data-col={col.id}
               className={[
                 'w-[85vw] shrink-0 snap-start border-2 bg-surface-sunken sm:w-72 print:w-[48%] print:break-inside-avoid',
-                over ? 'border-accent-primary' : wipOver ? 'border-intent-danger' : 'border-edge-default',
+                over ? 'border-accent-primary' : wipOver ? 'border-intent-danger' : 'border-transparent',
               ].join(' ')}
             >
               <div className="flex items-center justify-between gap-2 border-b-2 border-edge-subtle px-3 py-2">

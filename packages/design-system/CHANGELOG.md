@@ -11,6 +11,14 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**One frame deep, and columns that fit where they are.** The older components now follow the composition rules in
+`DESIGN.md` §10. Nothing to do unless a page restyles their inside. `TrackCard` rows, `ToolCall` payloads, the details of
+`TraceViewer`, the comments in `DiffView` and the signature in `SymbolCard` no longer have a box of their own.
+`ReportDetails` is a fold between two rules, not a box. `Swatch` groups, `Decision`, `TermGrid`, `MetricStrip`,
+`FileChangeTree`, `ServiceMap`, `ToolCall`, `DiffView`, `ChangeIndex`, `VerdictBand` and `ColophonCard` take their columns
+from the space they are in, not from the window. The root of `VerdictBand` and of `ServiceMap` is no longer the grid or
+the row itself, so a `className` that changed either has to go.
+
 **Charts and backgrounds can be drawn at any moment**, for a video frame or a scroll position. Nothing to do. `barsBetween(from, to, moment)` and `seriesBetween` give a chart's data part of the way to its values. `BarChart` takes `valueDomain`, which holds its axis while the bars move, and `formatValue`. `GeneratedBackground` takes `moment`, from 0 to 1, for the still. `animated` still runs on a clock, so do not capture it.
 
 **React 19 is required.** `react` and `react-dom` 18 are no longer allowed: nothing tested them, and `CodeTabs` crashed there. Upgrade React first.

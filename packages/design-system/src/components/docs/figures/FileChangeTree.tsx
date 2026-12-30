@@ -151,8 +151,8 @@ export const FileChangeTree = React.forwardRef<HTMLDivElement, FileChangeTreePro
   const connected = columns.length > 1;
 
   return (
-    <FigureBody ref={ref} {...rest} data-slot="file-change-tree" className={cn('flex flex-col gap-6 font-mono text-sm', className)}>
-      <div role="list" aria-label={label} className="flex flex-col gap-8 sm:flex-row sm:gap-6">
+    <FigureBody ref={ref} {...rest} data-slot="file-change-tree" className={cn('@container min-w-0 max-w-full [contain-intrinsic-inline-size:36rem] flex flex-col gap-6 font-mono text-sm', className)}>
+      <div role="list" aria-label={label} className="flex flex-col gap-8 @xl:flex-row @xl:gap-6">
         {columns.map((column, index) => {
           const first = index === 0;
           const last = index === columns.length - 1;
@@ -160,7 +160,7 @@ export const FileChangeTree = React.forwardRef<HTMLDivElement, FileChangeTreePro
           return (
             <div role="listitem" key={`${column.name}-${index}`} className="relative flex min-w-0 flex-1 flex-col" data-slot="file-change-tree-column">
               {connected ? (
-                <span aria-hidden="true" className="relative hidden h-6 sm:block">
+                <span aria-hidden="true" className="relative hidden h-6 @xl:block">
                   {/* The shared bar, carried half a gap past each side so neighbours meet; the ends stop at the drop. */}
                   <span className={cn('absolute top-0 border-t strong:border-t-2 border-edge-default strong:border-edge-strong', first ? 'left-1/2' : '-left-3', last ? 'right-1/2' : '-right-3')} />
                   <span className="absolute left-1/2 top-0 h-full border-l strong:border-l-2 border-edge-default strong:border-edge-strong" />
