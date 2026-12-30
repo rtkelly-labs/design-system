@@ -52,6 +52,8 @@ in [`docs/adr/`](./docs/adr/).
 
 **Violet is purpler, and calmer on paper.** `violet`, and so `accent.secondary`, is `#ca95fe` on `slate` and `#7719b6` on `sketch`. On `slate`, `orange` is `#fe9b45`, `blue` is `#47c5ff` and `pink` is `#ff8bbf`. Nothing to do unless you copied the values; reinstall the `slate` terminal scheme for its new blue.
 
+**A long name stays inside a `StatCard`.** A label or value with no space to break at, such as a resource name, ran past the card's edge. It now breaks. Nothing to do.
+
 **Six controls are new.** Nothing to do. They are first versions, and nothing outside this repository has used them yet: tell us what does not fit.
 - `Combobox`: one of a long list, found by typing. It takes the `options` `Select` does.
 - `DatePicker`: a day, typed in the browser's own date field or picked from a calendar. The value is `YYYY-MM-DD` text. `min`, `max` and `isDateDisabled` rule days out.

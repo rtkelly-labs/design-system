@@ -1307,6 +1307,19 @@ test.describe('Dock', () => {
  * one outline, not a blue ring round a red border. Reached with `Tab`, and read
  * from the resolved style, so an override that brings the blue back is caught.
  */
+test('StatCard keeps a long name inside its edge', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-data-statcard--long-name';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const past = await page.locator('[data-slot="stat-card"]').evaluate((card) => {
+    const text = document.createRange();
+    text.selectNodeContents(card.querySelector('[data-slot="statcard-label"]')!);
+    return Math.max(0, Math.round(text.getBoundingClientRect().right - card.getBoundingClientRect().right));
+  });
+  expect(past).toBe(0);
+});
+
 test.describe('Focus on a control in error', () => {
   for (const story of [
     'components-actions-forms-input--input-with-error',
