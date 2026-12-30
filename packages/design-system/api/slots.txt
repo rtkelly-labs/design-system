@@ -86,6 +86,9 @@ cta-section-body	CTASection
 datatable-paginated	(shared)
 datatable-select	(shared)
 datatable-select-all	(shared)
+date-picker	DatePicker
+date-picker-input	DatePicker
+date-picker-trigger	DatePicker
 decision	Decision
 decision-option	Decision
 delta-value	DeltaValue

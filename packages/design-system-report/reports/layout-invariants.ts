@@ -386,6 +386,7 @@ export const ALLOWLIST: readonly Allow[] = [
   { inv: 'spill', component: 'AnchorHeading', where: 'anchor-heading', reason: 'a heading box at tight leading: the descender of the last line sits 2px past the line box, painted and unclipped' },
   { inv: 'overlap', component: 'IndexShell', where: 'index-shell-corner > span', reason: "the corner's mark, open: its first and last bars cross to make the close mark" },
   { inv: 'overlap', component: 'Combobox', where: 'combobox-input', reason: "the field's buttons are drawn over the padding its input keeps for them, so the whole box is the input" },
+  { inv: 'overlap', component: 'DatePicker', where: 'date-picker-input', reason: "the calendar button is drawn over the padding its input keeps for it, as Combobox's are" },
 ];
 
 // Filtered in the page, not here (each is a general rule, not a finding to list):

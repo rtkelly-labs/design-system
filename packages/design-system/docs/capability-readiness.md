@@ -11,7 +11,7 @@ This is the current source of truth for readiness, and the file 1.0 is measured 
 [`surface-readiness.md`](./surface-readiness.md) is the earlier, surface-by-surface assessment. It is
 kept as history, apart from its status-tag table, which is still live.
 
-**52 capabilities: 45 `ready`, 6 `partial`, 1 `absent`. An app outside this repository uses 19 of them.**
+**53 capabilities: 45 `ready`, 7 `partial`, 1 `absent`. An app outside this repository uses 19 of them.**
 
 Read both halves of that. `ready` is a claim about the component: it is built, tested and gated. It
 is not a claim that anyone has built with it, and for most rows nobody has. Two more things this
@@ -85,6 +85,7 @@ column is as good as its date.
 | Application layout, navigation hidden | `IndexShell` + `ShellPage` / `ShellPageTitle` / `ShellPanel` — one corner control opens an index of every destination; at desktop width a page gets a bar only when it passes `context` to keep on screen, and below it always; a page adds its own entries, actions and content to the index with a `ShellPanel` ([`DESIGN.md` §10](../../../DESIGN.md)) | `ready` | no one yet | |
 | General site layout | `SiteHeader` (skip link, breakpoint swap to `MobileNav`) / `SiteFooter` | `ready` | no one yet | |
 | Find one of many | `Combobox` — typing narrows the list; holds only one of its options. **Missing:** choosing several, groups, options fetched as you type | `partial` | no one yet | none filed |
+| Pick a day | `DatePicker` — typed in the browser's date field or picked from a calendar; `min`, `max` and days ruled out. **Missing:** a range of days, a time | `partial` | no one yet | none filed |
 | Set a number by feel | `Slider` / `RangeSlider` | `ready` | no one yet | |
 | Open and close sections | `Accordion` + `AccordionItem` — closed text stays findable in the page | `ready` | no one yet | |
 | Choose a theme | `DocsHeader` has it built in. **Missing:** one for any other header (#310) | `partial` | `docs` (inside `DocsHeader`) | #310 |
@@ -243,10 +244,9 @@ Nothing below blocks 1.0 unless it has a row above. Where the answer is a stand-
 
 | To | Instead |
 |---|---|
-| Pick a day | `Input` with `type="date"` |
 | Find and run a command | #158 |
 | Choose several of many | `Checkbox`es, while they fit on the page |
-| Pick a range of days | two `Input`s with `type="date"`; `TimeRangePicker` is for a span that ends now |
+| Pick a range of days | two `DatePicker`s; `TimeRangePicker` is for a span that ends now |
 | Pick a time of day | `Input` with `type="time"` |
 | Work through a list from the keyboard, as in an inbox | #432 |
 | Rich text | bring an editor |
