@@ -93,11 +93,15 @@ export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function Spl
   const styles = splitPane({ direction, dragging });
   const across = direction === 'across';
 
+  /** Right to left, the first pane is on the right. Read when it is needed, because it can come from any ancestor. */
+  const mirrored = () => across && panesRef.current !== null && getComputedStyle(panesRef.current).direction === 'rtl';
+
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = event.shiftKey ? 10 : 2;
+    const [less, more] = !across ? ['ArrowUp', 'ArrowDown'] : mirrored() ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight'];
     switch (event.key) {
-      case across ? 'ArrowLeft' : 'ArrowUp': set(size - step); break;
-      case across ? 'ArrowRight' : 'ArrowDown': set(size + step); break;
+      case less: set(size - step); break;
+      case more: set(size + step); break;
       case 'Home': set(minSize); break;
       case 'End': set(maxSize); break;
       default: return;
@@ -114,7 +118,8 @@ export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function Spl
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const box = dragging ? panesRef.current?.getBoundingClientRect() : undefined;
     if (!box || !box.width || !box.height) return;
-    set((across ? (event.clientX - box.left) / box.width : (event.clientY - box.top) / box.height) * 100);
+    const along = across ? (event.clientX - box.left) / box.width : (event.clientY - box.top) / box.height;
+    set((mirrored() ? 1 - along : along) * 100);
   };
 
   return (

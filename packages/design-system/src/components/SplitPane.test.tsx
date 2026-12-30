@@ -58,4 +58,16 @@ describe('SplitPane', () => {
     expect(onSizeChange.mock.calls).toEqual([[42]]);
     expect(now()).toBe(40);
   });
+
+  it('measures from the right where the text runs right to left', () => {
+    render(<div dir="rtl">{view({ defaultSize: 30 })}</div>);
+    // jsdom does not take `direction` from `dir`.
+    divider().parentElement!.style.direction = 'rtl';
+    layOut(400, 100);
+    press('ArrowLeft');
+    expect(now()).toBe(32);
+    fireEvent.pointerDown(divider(), { button: 0 });
+    fireEvent.pointerMove(divider(), { clientX: 400 });
+    expect(now()).toBe(25);
+  });
 });
