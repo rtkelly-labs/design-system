@@ -104,6 +104,14 @@ export const MANIFEST = {
     kind: 'dev',
     why: 'Validator and publisher for the skills/ tree (#206 spike). No runtime surface: it generates, validates and staleness-checks SKILL.md files at build time, and its edit-package-json wiring (files + keywords) is committed, not re-run. Its own dependencies (@clack, cac, yaml…) never ship.',
   },
+  '@tanstack/oracles': {
+    kind: 'dev',
+    why: 'Laws of a pure function checked against a model of the answer (`*.oracle.test.ts`), over fast-check and in the unit suite. What it adds to them is `pnpm test:oracles`, which changes the owned code and lists what no law notices. A preview release, and only tests import it.',
+  },
+  '@tanstack/eslint-plugin-oracles': {
+    kind: 'dev',
+    why: 'Keeps an oracle file honest: no skipped law, no plain test in one, no inline way to switch a rule off. Covers `*.oracle.test.ts` only.',
+  },
   '@tailwindcss/vite': { kind: 'dev', why: 'Compiles Tailwind inside the Storybook build.' },
   '@types/react': { kind: 'dev', why: 'Types for the react peer.' },
   '@types/react-dom': { kind: 'dev', why: 'Types for the react-dom peer.' },
