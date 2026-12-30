@@ -111,4 +111,11 @@ describe('timeSeries', () => {
   it('alternates label rows on collision', () => {
     expect(labelRows([[0, 50], [20, 50], [40, 50], [200, 50]])).toEqual([0, 1, 0, 0]);
   });
+
+  it('puts a label on the row that has room for it', () => {
+    // The third still meets the long first one, and is clear of the short second.
+    expect(labelRows([[0, 100], [10, 20], [40, 50]])).toEqual([0, 1, 1]);
+    // With no room on either, it goes where it covers least.
+    expect(labelRows([[0, 100], [10, 40], [40, 50]])).toEqual([0, 1, 1]);
+  });
 });

@@ -64,7 +64,7 @@ function FinanceAccount() {
     <div className="flex flex-col gap-3">
       {theme && (
         <Button size="sm" onClick={theme.cycleLevel}>
-          Level: {LEVELS[theme.level].label.toUpperCase()}
+          Level: {LEVELS[theme.level].label}
         </Button>
       )}
       <div className="flex items-center gap-3">
@@ -159,8 +159,8 @@ export function FinanceConsole({ onSync }: FinanceConsoleProps) {
           label="Admin console"
           header={
             <div className="flex flex-col gap-1">
-              <span className="font-display text-lg font-black uppercase text-accent-primary">Admin console</span>
-              <span className="font-mono text-xs text-content-muted">v1.2.0 • SINGLE-PLAYER</span>
+              <span className="font-display text-lg font-black text-accent-primary">Admin console</span>
+              <span className="font-mono text-xs text-content-muted">v1.2.0 • Single player</span>
             </div>
           }
           footer={<FinanceAccount />}
@@ -308,9 +308,9 @@ export function ContentStudio() {
             </>
           }
         >
-          <span className="font-mono text-sm font-bold uppercase">fieldnotes.example</span>
+          <span className="font-mono text-sm font-bold">fieldnotes.example</span>
           <Badge accent="tertiary" className="whitespace-nowrap">
-            3 DRAFTS
+            3 drafts
           </Badge>
         </AppTopbar>
       }

@@ -9,8 +9,8 @@ import type { ReactNode } from 'react';
 import * as React from 'react';
 import {
   childItems,
-  defineAsciiItem,
-  AsciiFrameBody,
+  defineFigureItem,
+  FigureBody,
   hasHost,
   itemText,
   listItems,
@@ -46,7 +46,7 @@ export interface TreeDiagramProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /** MDX-only tree item, for example `<Node meta="ui">graph-frame.tsx</Node>`. */
-export const Node = defineAsciiItem<NodeProps>('Node');
+export const Node = defineFigureItem<NodeProps>('Node');
 
 function directTextOf(children: ReactNode): string {
   return React.Children.toArray(children)
@@ -103,17 +103,17 @@ export const TreeDiagram = React.forwardRef<HTMLDivElement, TreeDiagramProps>(fu
   const hasAccent = rows.some((row) => row.accent);
 
   return (
-      <AsciiFrameBody data-slot="tree-diagram" ref={ref} {...rest} className={cn('overflow-x-auto', className)}>
+      <FigureBody data-slot="tree-diagram" ref={ref} {...rest} className={cn('overflow-x-auto', className)}>
         <ul className="flex min-w-max flex-col gap-1" aria-label={label}>
           {rows.map((row) => {
             const emphasized = hasAccent && row.accent;
             return <li className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6" key={row.key}>
-              <span className="whitespace-nowrap"><span aria-hidden="true" className="select-none text-content-muted">{row.branch}</span><span className={cn(emphasized ? 'text-accent-primary' : 'text-content-primary')}>{row.label}</span></span>
+              <span className="whitespace-nowrap"><span aria-hidden="true" className="select-none whitespace-pre font-mono text-content-muted">{row.branch}</span><span className={cn(emphasized ? 'text-accent-primary' : 'text-content-primary')}>{row.label}</span></span>
               {row.meta ? <span className={cn('tabular-nums', emphasized ? 'text-accent-secondary' : 'text-content-secondary')}>{row.meta}</span> : <span />}
             </li>;
           })}
         </ul>
         <span className="sr-only">Tree with {rows.length} nodes.</span>
-      </AsciiFrameBody>
+      </FigureBody>
   );
 });

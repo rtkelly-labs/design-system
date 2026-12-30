@@ -16,7 +16,7 @@ const SIZES = [
 export function ButtonPlayground() {
   const [variant, setVariant] = useState<ButtonVariant>('quiet');
   const [size, setSize] = useState<'xs' | 'sm' | 'md' | 'lg'>('md');
-  const [label, setLabel] = useState('DEPLOY');
+  const [label, setLabel] = useState('Deploy');
 
   const attrs = [
     variant !== 'quiet' ? `variant="${variant}"` : null,
@@ -35,7 +35,7 @@ export function ButtonPlayground() {
         <Select label="Size" options={SIZES} value={size} onValueChange={(v) => setSize(v as 'xs' | 'sm' | 'md' | 'lg')} />
         <Select
           label="Label"
-          options={['DEPLOY', 'ROLL BACK', 'PUBLISH', 'REVOKE TOKEN'].map((l) => ({ value: l, label: l }))}
+          options={['Deploy', 'Roll back', 'Publish', 'Revoke token'].map((l) => ({ value: l, label: l }))}
           value={label}
           onValueChange={setLabel}
         />

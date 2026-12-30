@@ -18,7 +18,7 @@ export interface CardDef {
 }
 
 function Label({ children }: { children: ReactNode }) {
-  return <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-content-muted">{children}</span>;
+  return <span className="font-mono text-[10px] font-bold text-content-muted">{children}</span>;
 }
 
 /** A filled block of one role's colour, with the role and the value it resolves to on this Level. */
