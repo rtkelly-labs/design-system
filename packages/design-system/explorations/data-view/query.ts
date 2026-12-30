@@ -92,6 +92,9 @@ const COMPARE: ReadonlyArray<[string, Operator]> = [
   ['less than', 'lt'], ['at most', 'lte'], ['under', 'lt'], ['below', 'lt'],
   ['>=', 'gte'], ['<=', 'lte'], ['>', 'gt'], ['<', 'lt'],
 ];
+/** The same clause turned round: `not over 5` is `at most 5`. */
+const OPPOSITE: Record<Operator, Operator> = { is: 'not', not: 'is', in: 'not', has: 'lacks', lacks: 'has', gt: 'lte', lte: 'gt', gte: 'lt', lt: 'gte' };
+export const negate = (clause: Clause, date = false): Clause => ({ ...clause, op: date && clause.op === 'not' ? 'in' : OPPOSITE[clause.op] });
 const SYMBOL: Partial<Record<Operator, string>> = { gt: '>', gte: '>=', lt: '<', lte: '<=' };
 
 interface Word {
@@ -193,13 +196,14 @@ function readExact(fields: readonly Field[], text: string): Part | null {
       ? { kind: 'sort', text, sort: { field: target.key, dir: rest.startsWith('-') ? 'desc' : 'asc' } }
       : { kind: 'refused', text, why: `There is no field called ${rest.replace(/^-/, '') || '…'} to sort by.` };
   }
-  let op: Operator = field.type === 'text' ? (minus ? 'lacks' : 'has') : minus ? 'not' : 'is';
+  let op: Operator = field.type === 'text' ? 'has' : field.type === 'date' ? 'in' : 'is';
   let raw = rest;
   const symbol = sign === ':' ? /^(>=|<=|>|<)/.exec(rest)?.[1] : sign;
   if (symbol) {
     op = COMPARE.find(([s]) => s === symbol)![1];
     if (sign === ':') raw = rest.slice(symbol.length);
   }
+  if (minus) op = OPPOSITE[op];
   if (!raw) return { kind: 'refused', text, why: `Add a value after ${name}${sign}` };
   const values = (raw.match(/"[^"]*"|[^,]+/g) ?? []).map((v) => v.replace(/^"|"$/g, ''));
   if (field.type === 'number') {
@@ -211,7 +215,7 @@ function readExact(fields: readonly Field[], text: string): Part | null {
   if (field.type === 'date') {
     const read = values.map((v) => readDate(v));
     if (read.some((v) => !v)) return { kind: 'refused', text, why: `${field.label} needs a date, such as 2026-12-01 or last-week.` };
-    return { kind: 'clause', text, clause: { field: field.key, op: symbol ? op : 'in', values: read as string[] } };
+    return { kind: 'clause', text, clause: { field: field.key, op, values: read as string[] } };
   }
   if (field.choices) {
     const read = values.map((v) => field.choices!.find((c) => choiceNames(c).some((n) => n.toLowerCase() === v.toLowerCase()))?.value);
@@ -249,7 +253,11 @@ export function read(input: string, fields: readonly Field[]): Part[] {
     if (word.quoted) { add(1, (t) => ({ kind: 'text', text: t, clause: text(word.text, not >= 0 ? 'lacks' : 'has') })); continue; }
 
     const exact = readExact(fields, word.text);
-    if (exact) { add(1, () => exact); continue; }
+    if (exact) {
+      const turned = not >= 0 && exact.kind === 'clause' ? { ...exact, clause: negate(exact.clause, dates.some((f) => f.key === exact.clause.field)) } : exact;
+      add(1, (t) => ({ ...turned, text: t }));
+      continue;
+    }
 
     if (NOT.has(word.low) && i + 1 < list.length) { if (not < 0) not = hint ? hint.at : i; i++; continue; }
 
@@ -284,7 +292,8 @@ export function read(input: string, fields: readonly Field[]): Part[] {
     const plain = byField ? null : longest(list, i, COMPARE);
     if (byField || plain) {
       const size = (byField ?? plain)!.size;
-      const op = byField ? byField.value.op : plain!.value;
+      const asked = byField ? byField.value.op : plain!.value;
+      const op = not >= 0 ? OPPOSITE[asked] : asked;
       const amount = list[i + size]?.text ?? '';
       const after = list[i + size + 1]?.text;
       const candidates = byField ? [byField.value.field] : hint?.field.type === 'number' ? [hint.field] : numbers;
@@ -303,7 +312,9 @@ export function read(input: string, fields: readonly Field[]): Part[] {
     const day = preset ?? (list[at] && /^\d{4}-\d{2}(-\d{2})?$/.test(list[at]!.low) ? { size: 1, value: list[at]!.low } : null);
     if (day && dates.length > 0) {
       const field = hint?.field.type === 'date' ? hint.field : dates[0]!;
-      add((edge?.size ?? 0) + day.size, (t) => ({ kind: 'clause', text: t, clause: { field: field.key, op: edge?.value ?? 'in', values: [day.value] } }));
+      const asked = edge?.value ?? 'in';
+      const op = not >= 0 ? OPPOSITE[asked] : asked;
+      add((edge?.size ?? 0) + day.size, (t) => ({ kind: 'clause', text: t, clause: { field: field.key, op, values: [day.value] } }));
       continue;
     }
 
@@ -419,10 +430,11 @@ export function describe(clause: Clause, fields: readonly Field[]): { field: str
   });
   const date = field.type === 'date';
   const op: Record<Operator, string> = {
-    is: 'is', not: 'is not', has: 'has', lacks: 'lacks', in: 'in',
+    is: 'is', not: date ? 'not in' : 'is not', has: 'has', lacks: 'lacks', in: 'in',
     gt: date ? 'after' : 'over', gte: date ? 'since' : 'at least', lt: date ? 'before' : 'under', lte: date ? 'until' : 'at most',
   };
-  const said = date && clause.op === 'in' && /^(today|yesterday)$/.test(clause.values[0]!) ? '' : op[clause.op];
+  const day = date && /^(today|yesterday)$/.test(clause.values[0]!);
+  const said = day && clause.op === 'in' ? '' : day && clause.op === 'not' ? 'not' : op[clause.op];
   const joined = many ? `${names.slice(0, -1).join(', ')} ${clause.op === 'not' ? 'nor' : 'or'} ${names[names.length - 1]}` : names[0]!;
   return { field: field.label, op: said, value: joined };
 }

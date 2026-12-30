@@ -78,7 +78,7 @@ function ClauseEditor({ clause, field, rows, query, fields, now, onChange }: {
   if (field?.type === 'date') {
     return (
       <div className="flex flex-col gap-3">
-        {ways([['in', 'In'], ['gte', 'Since'], ['lt', 'Before']])}
+        {ways([['in', 'In'], ['not', 'Not in'], ['gte', 'Since'], ['lt', 'Before']])}
         <div className="grid grid-cols-2 gap-1" data-control-size="sm">
           {DATE_PRESETS.map((p) => (
             <button

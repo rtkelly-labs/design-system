@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent, ReactNode } from 'react';
 import { cn } from '../../src/lib/recipe';
 import type { Weight } from '../../src/lib/theme';
@@ -78,11 +78,12 @@ export function valueText(strip: Strip, bin: Bin, index: number): string {
  * Several measures drawn along one axis, so a place on one is the same place on all of them. Point at it to
  * read every row there. It can also move something along the axis, mark a stretch, or both.
  *
- * One slider covers all of it from the keyboard: it moves the mover, or else the place being read. The
- * ends of a stretch are sliders too.
+ * One slider covers all of it from the keyboard: it moves the mover, or else the place being read. Enter
+ * marks a stretch where it is, and the ends of a stretch are sliders too. Escape takes the stretch away.
  */
 export function Strips({ label, bins, strips, ticks = [], marks = [], scale = 'own', mover, stretch, onStretch, reading, onReading, weight = 'quiet' }: StripsProps) {
   const strong = weight === 'strong';
+  const help = useId();
   const plot = useRef<HTMLDivElement>(null);
   const [draft, setDraftState] = useState<number | null>(null);
   const [over, setOverState] = useState<number | null>(null);
@@ -128,13 +129,21 @@ export function Strips({ label, bins, strips, ticks = [], marks = [], scale = 'o
   const watch = { onPointerMove: move, onPointerUp: drop, onPointerCancel: cancel, onPointerLeave: () => setOver(null) };
 
   const nudge = (edge: 'from' | 'to') => (e: KeyboardEvent) => {
-    if (e.key === 'Escape') { onStretch?.(null); return; }
+    // The end being held goes away with the stretch, so focus goes back to the slider that marked it.
+    if (e.key === 'Escape') { onStretch?.(null); plot.current?.querySelector('input')?.focus(); return; }
     const by = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
     if (!stretch || by === undefined) return;
     e.preventDefault();
     const to = stretch[edge] + by;
     if (edge === 'from' ? to < 0 || to > stretch.to : to >= bins.length || to < stretch.from) return;
     onStretch?.({ ...stretch, [edge]: to });
+  };
+  const press = (e: KeyboardEvent) => {
+    if (!onStretch) return;
+    if (e.key === 'Escape' && stretch) { e.preventDefault(); onStretch(null); return; }
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    onStretch({ from: lit ?? 0, to: lit ?? 0 });
   };
   const drags = (i: number) => (mover && i === 0 ? 'move' : onStretch ? 'stretch' : mover ? 'move' : undefined);
   const firstMarked = strips.findIndex((_, i) => drags(i) === 'stretch');
@@ -210,14 +219,13 @@ export function Strips({ label, bins, strips, ticks = [], marks = [], scale = 'o
                     <>
                       <span className="pointer-events-none absolute inset-y-0 left-0 bg-surface-base/75" style={{ width: at(bins[stretch.from]!.x0) }} />
                       <span className="pointer-events-none absolute inset-y-0 right-0 bg-surface-base/75" style={{ width: at(1 - bins[stretch.to]!.x1) }} />
-                      {drag === 'stretch' && <>{edge('from', i === firstMarked)}{edge('to', i === firstMarked)}</>}
                     </>
                   )}
                   {over !== null && <span className="pointer-events-none absolute inset-y-0 w-px bg-content-primary" style={{ left: at(over) }} />}
                   {first && mover && (
                     <input
                       type="range" min={1} max={mover.max} value={shown} aria-label={label} aria-valuetext={mover.text(shown)}
-                      onChange={(e) => setDraft(Number(e.target.value))} onKeyUp={() => settle()} onBlur={() => settle()}
+                      onChange={(e) => setDraft(Number(e.target.value))} onKeyDown={press} onKeyUp={() => settle()} onBlur={() => settle()} aria-describedby={onStretch && help}
                       className="pointer-events-none absolute inset-0 m-0 size-full appearance-none opacity-0"
                     />
                   )}
@@ -225,10 +233,12 @@ export function Strips({ label, bins, strips, ticks = [], marks = [], scale = 'o
                     <input
                       type="range" min={0} max={bins.length - 1} value={read ?? 0} aria-label={`Read ${label}`} aria-valuetext={told(read ?? 0)}
                       onChange={(e) => { const to = Number(e.target.value); setKeyed(to); onReading?.(to, (bins[to]!.x0 + bins[to]!.x1) / 2); }}
-                      onFocus={() => setKeyed(read ?? 0)} onBlur={() => { setKeyed(null); onReading?.(null, null); }}
+                      onFocus={() => setKeyed(read ?? 0)} onBlur={() => { setKeyed(null); onReading?.(null, null); }} onKeyDown={press} aria-describedby={onStretch && help}
                       className="pointer-events-none absolute inset-0 m-0 size-full appearance-none opacity-0"
                     />
                   )}
+                  {/* After the sliders above, so Tab goes on from marking a stretch to its ends. */}
+                  {stretch && drag === 'stretch' && <>{edge('from', i === firstMarked)}{edge('to', i === firstMarked)}</>}
                 </div>
                 {first && ticks.length > 0 && (
                   <div aria-hidden="true" className={cn('relative h-5 text-xs leading-5 whitespace-nowrap text-content-secondary tabular-nums', strips.length > 1 && 'mb-2')}>
@@ -240,6 +250,7 @@ export function Strips({ label, bins, strips, ticks = [], marks = [], scale = 'o
           );
         })}
       </div>
+      {onStretch && <p id={help} hidden>Press Enter to mark a stretch here, then Tab to move its ends. Escape clears it.</p>}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { describe as group, expect, it } from 'vitest';
 import { addClause, apply, dateRange, describe as say, format, isFiller, nearly, read, run } from './query';
 import type { Part, Query } from './query';
 import { FIELDS, NOW, RUNS } from './rows';
+import { complete } from './suggest';
 
 const ask = (text: string): Query => apply({ clauses: [] }, read(text, FIELDS));
 const typed = (text: string) => format(ask(text), FIELDS);
@@ -26,6 +27,14 @@ group('read', () => {
     ['duration>5m', 'duration:>5'],
     ['-repo:rig,blog', '-repo:rig,blog'],
     ['sorted by cost', 'sort:-cost'],
+    ['-started:last-week', '-started:last-week'],
+    ['not last week', '-started:last-week'],
+    ['not since yesterday', 'started:<yesterday'],
+    ['-started:>=yesterday', 'started:<yesterday'],
+    ['not over 5m', 'duration:<=5'],
+    ['-duration:>5m', 'duration:<=5'],
+    ['not status:failed', '-status:failed'],
+    ['not -status:failed', 'status:failed'],
   ])('%s', (text, expected) => expect(typed(text)).toBe(expected));
 
   it('corrects one wrong letter, and says so', () => {
@@ -55,6 +64,14 @@ group('read', () => {
   });
 });
 
+group('complete', () => {
+  it('turns round what it offers after a minus', () => {
+    const offered = (text: string) => complete(text, { clauses: [] }, FIELDS, RUNS, NOW);
+    expect(offered('-started:last-w')[0]).toMatchObject({ text: '-started:last-week', label: 'Started not in last week' });
+    expect(offered('-duration:')[0]!.text).toMatch(/^duration:<=/);
+  });
+});
+
 group('format', () => {
   it('comes back as the same query', () => {
     for (const text of ['slowest failed regression runs on oxbow last week', 'over $1.50 not cancelled flaky', 'took over 90s', 'not "main branch"', 'branch pager before 2026-11']) {
@@ -70,6 +87,13 @@ group('apply and run', () => {
     expect(both).toEqual([{ field: 'status', op: 'is', values: ['failed', 'cancelled'] }]);
     const count = (text: string) => run(RUNS, ask(text), FIELDS, NOW).length;
     expect(count('failed cancelled')).toBe(count('failed') + count('cancelled'));
+  });
+  it('gives the other rows when a clause is turned round', () => {
+    const count = (text: string) => run(RUNS, ask(text), FIELDS, NOW).length;
+    for (const text of ['last week', 'since last week', 'before last week', 'over 5m', 'status:failed']) {
+      expect(count(text)).toBeGreaterThan(0);
+      expect(count(`not ${text}`)).toBe(RUNS.length - count(text));
+    }
   });
   it('replaces a limit rather than adding a second', () => expect(typed('duration>5m duration>9m')).toBe('duration:>9'));
   it('sorts and filters', () => {

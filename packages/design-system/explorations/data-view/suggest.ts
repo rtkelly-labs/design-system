@@ -1,4 +1,4 @@
-import { ANYWHERE, DATE_PRESETS, addClause, apply, describe, formatClause, read, run } from './query';
+import { addClause, ANYWHERE, apply, DATE_PRESETS, describe, formatClause, negate, read, run } from './query';
 import type { Clause, Field, Part, Query, Row } from './query';
 
 /** One line of the list. `text` is what the box holds once it is taken. */
@@ -55,8 +55,7 @@ export function complete(input: string, query: Query, fields: readonly Field[], 
       .filter((c) => c.values[0] !== typed.slice(cut))
       .slice(0, 8)
       .map((c) => {
-        const op = minus ? (c.op === 'has' ? 'lacks' : 'not') : c.op;
-        const out = value(field, { ...c, op }, before);
+        const out = value(field, minus ? negate(c) : c, before);
         return taken ? { ...out, id: `${taken}${out.id}`, text: `${before}${minus}${field.key}:${taken}${c.values[0]}` } : out;
       });
   }
