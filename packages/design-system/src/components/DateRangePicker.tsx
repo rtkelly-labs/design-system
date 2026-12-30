@@ -134,7 +134,14 @@ export const DateRangePicker = forwardRef<HTMLFieldSetElement, DateRangePickerPr
 
   return (
     <Fieldset ref={ref} legend={label} error={error} helperText={helperText} disabled={disabled} style={accentStyle(accent, style)} {...props}>
-      <BasePopover.Root open={open && !locked} onOpenChange={onOpenChange}>
+      <BasePopover.Root
+        open={open && !locked}
+        // Locking the field takes the calendar away, and unlocking it does not bring it back.
+        onOpenChangeComplete={(now) => {
+          if (!now && open) onOpenChange(false);
+        }}
+        onOpenChange={onOpenChange}
+      >
         <div ref={trigger as RefObject<HTMLDivElement | null>} data-slot="date-range-picker" className="-mt-1.5 flex w-full flex-wrap items-center gap-2">
           {day(0)}
           {/* One unit, so a narrow field breaks between the two days. */}

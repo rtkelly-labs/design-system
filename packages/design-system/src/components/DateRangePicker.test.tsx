@@ -73,6 +73,18 @@ describe('DateRangePicker', () => {
     expect(day(/2 March 2026, first day/)).toBeDefined();
   });
 
+  it.each([{ disabled: true }, { readOnly: true }])('closes the calendar when it is locked, and forgets a first press: %o', async (lock) => {
+    const { rerender } = render(<Away />);
+    await open();
+    await click(day(/18 March 2026/));
+    await act(async () => { rerender(<Away {...lock} />); await settle(); });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await act(async () => { rerender(<Away />); await settle(); });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await open();
+    expect(selected()).toEqual([]);
+  });
+
   it('opens nothing when it is disabled', () => {
     render(<Away disabled />);
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Choose the days' }).disabled).toBe(true);
