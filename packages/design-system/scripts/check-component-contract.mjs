@@ -29,10 +29,9 @@
  * ## What is deliberately not here
  *
  * - **`data-slot`.** Once a judgement call; now a contract of its own, with its
- *   own gate: `scripts/check-slots.mjs` and `src/slots/slots.test.tsx`. See
- *   `docs/styling.md`.
+ *   own gate: `scripts/check-slots.mjs` and `src/slots/slots.test.tsx`.
  * - **`id` on the control, not the wrapper.** Real, and cost a debugging session
- *   in #159, but not decidable by reading source. It is in the styling docs.
+ *   in #159, but not decidable by reading source.
  *
  * A gate that claims more than it checks is worse than none.
  *

@@ -255,8 +255,7 @@ export const MEDIA_DEFINITIONS: Readonly<Record<Medium, MediumDefinition>> = {
     radius: { none: 0, soft: 0 },
     // Frames, not milliseconds. At 30fps `quick` is 5 frames. Durations must be
     // whole frames or a render lands mid-transition and the still is a smear —
-    // which is the failure `remotion-evaluation.md` measured for the web's
-    // wall-clock transitions.
+    // which is what the web's wall-clock transitions do in a video.
     motion: { instant: 0, quick: 5, considered: 12, easing: 'easeInOutCubic' },
     layer: { base: 0, raised: 10, overlay: 100, top: 1000 },
     focusRing: { width: 4, offset: 4 },

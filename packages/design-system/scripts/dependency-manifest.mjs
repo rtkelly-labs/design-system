@@ -41,7 +41,7 @@ export const MANIFEST = {
   },
   '@base-ui/react': {
     kind: 'runtime',
-    why: 'The primitive layer — the one permitted focus-management implementation, per rule 4 in AGENTS.md. Chosen over Radix on maintenance rather than API; the measured comparison is docs/radix-vs-base-ui.md and the staged adoption is issue #105. Runtime rather than peer because a consumer should get working components without opting in. Brings 9 packages, all MIT (verified at 1.8.0, not just the 1.7.0 the evaluation measured).',
+    why: 'The primitive layer — the one permitted focus-management implementation, and why it is this one: docs/adr/0021-one-interaction-library.md. Runtime rather than peer because a consumer should get working components without opting in. Brings 9 packages, all MIT (verified at 1.8.0, not just the 1.7.0 the evaluation measured).',
   },
   '@visx/axis': {
     kind: 'runtime',
@@ -145,8 +145,8 @@ export const MANIFEST = {
     why: 'Detects unused and unlisted dependencies, files and exports. The usage half of this check; the reason half is this script.',
   },
   storybook: { kind: 'dev', why: 'The docs and review surface, and what both visual suites screenshot.' },
-  tsup: { kind: 'dev', why: 'Bundles ESM, CJS and types. Read the TypeScript 7 note in AGENTS.md before changing it.' },
-  typescript: { kind: 'dev', why: 'Declaration output, and the compiler API that `tsup`, ESLint and the scripts read. Held on 6 — see docs/dependencies.md, "The TypeScript 7 blocker".' },
+  tsup: { kind: 'dev', why: 'Bundles ESM, CJS and types. Its declaration output needs TypeScript 6; see `typescript`.' },
+  typescript: { kind: 'dev', why: 'Declaration output, and the compiler API that `tsup`, ESLint and the scripts read. Held on 6: version 7 has no compiler API for them to read. `pnpm typecheck` runs 7, so it passes on an upgrade that breaks the build; `pnpm build` is what proves one.' },
   '@typescript/native': {
     kind: 'dev',
     why: 'TypeScript 7 (`npm:typescript@7`), for `pnpm typecheck` and nothing else: the same check in about a seventh of the time. Goes away when `typescript` itself moves to 7.',

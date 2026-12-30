@@ -73,8 +73,7 @@ the table is a table of — it becomes the table's accessible name.
 
 `onSelectionChange` with `selectedKeys` adds a column of checkboxes. Pass a
 `keyExtractor`, or the selection follows a row's position and not the row.
-`isRowSelectable` can refuse a row and give the reason. A sticky header is not
-built (#347).
+`isRowSelectable` can refuse a row and give the reason.
 
 ## SlideDeck keyboard
 

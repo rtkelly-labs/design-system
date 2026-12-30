@@ -1,6 +1,6 @@
 /**
  * Storybook and the site are one deployment: Storybook at `/`, this site under
- * the `/site` basePath (docs/hosting.md, "The applied site, embedded"). So a
+ * the `/site` basePath (packages/design-system/docs/operations.md). So a
  * Storybook link is root-relative and works unchanged on the production domain,
  * `preview`, every `slot/N` domain and a local serve of the assembled output.
  *

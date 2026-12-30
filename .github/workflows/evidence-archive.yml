@@ -1,6 +1,6 @@
 name: Evidence Archive
 
-# The durable tier (docs/evidence-pipeline.md § Release assets). Actions
+# The durable tier (docs/operations.md). Actions
 # artifacts expire; release assets do not. After every `main` run of `ci.yml`
 # and `reports.yml`, and the daily one of `storybook-walkthrough.yml`, this publishes the parts that
 # run *stored* — never the ones its manifest marks `same-as` — to the week's

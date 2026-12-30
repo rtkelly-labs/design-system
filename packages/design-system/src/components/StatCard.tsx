@@ -15,7 +15,7 @@ export type StatCardAccent = AccentToken;
 /**
  * `boxed` is the framed panel, for a figure that stands alone. `quiet` drops the box: a
  * figure in a row of figures, separated from its neighbour by a dashed hairline, so the row reads
- * as one strip rather than as one heavy object per number — see `docs/edge-hierarchy.md`.
+ * as one strip rather than as one heavy object per number (DESIGN.md §10).
  */
 export type StatCardAppearance = 'boxed' | 'quiet';
 

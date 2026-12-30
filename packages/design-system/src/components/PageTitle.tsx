@@ -6,7 +6,7 @@ export interface PageTitleProps extends HTMLAttributes<HTMLHeadingElement> {
   subtitle?: string;
   /**
    * Draw the title in a double-ruled box and not over a line. For a page whose headline is its one
-   * heavy object: see `docs/edge-hierarchy.md`.
+   * heavy object (DESIGN.md §6).
    */
   framed?: boolean;
   className?: string;

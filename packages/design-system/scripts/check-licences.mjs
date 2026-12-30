@@ -22,7 +22,7 @@
  *
  * `--prod` only: `dependencies` and what they pull in. A devDependency is not
  * redistributed, and the rule that matters is depend-versus-vendor — see
- * `docs/reference-material.md`, which covers the other half, the artwork that is
+ * `reference/bookofshapes/README.md`, which covers the other half, the artwork that is
  * deliberately kept out of the tree.
  *
  * And this package only, by `--filter`. Run bare from a workspace member,

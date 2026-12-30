@@ -90,7 +90,6 @@ describe('hue separation', () => {
   // Luma cannot do this job. Solving a set of hues to the same contrast against
   // one ground equalises their luma by construction — the measured spread across
   // these ten is 1.000-1.009, so a luma test rates the whole palette identical.
-  // See `docs/palette-provenance.md`.
   it('keeps every pair perceptually distinct', () => {
     for (const level of THEME_LEVELS) {
       const pal = LEVELS[level].palette;

@@ -100,8 +100,7 @@ const config: StorybookConfig = {
    * surfaces a consumer adopts, then the docs chrome built on them, then the
    * product mockups that only demonstrate. Left to the alphabet, `Blog/`
    * landed first — so a consumer's first impression of a token system was a
-   * lorem-ipsum blog post, and two mockups at ~20-25% readiness sat at the
-   * same visual weight as `Docs/*` at ~90% (`docs/surface-readiness.md`).
+   * lorem-ipsum blog post, and two mockups sat at the same visual weight as `Docs/*`.
    *
    * The vocabulary lives in `sidebar.ts`, which `check:story-conventions`
    * also reads, so a group or category cannot arrive here without a decision

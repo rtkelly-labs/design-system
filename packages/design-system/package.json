@@ -32,6 +32,7 @@
     "README.md",
     "LICENSE",
     "LICENSE-material-symbols",
+    "LICENSE-mdxcn",
     "skills",
     "!skills/_artifacts"
   ],
@@ -103,6 +104,9 @@
     "test:a11y": "playwright test tests/a11y.spec.ts",
     "test:backgrounds": "playwright test tests/backgrounds.spec.ts",
     "test:edges": "playwright test tests/edges.spec.ts",
+    "edges:baseline": "node scripts/edges-baseline.mjs",
+    "edges:benchmark": "node scripts/benchmark-edges.mjs",
+    "client-boundary": "node scripts/client-boundary.mjs",
     "edges:census": "node -e \"require('node:fs').rmSync('../../temp/edges',{recursive:true,force:true})\" && EDGES_CENSUS=1 playwright test tests/edges.spec.ts",
     "test:visual": "playwright test tests/visual.spec.ts",
     "evidence:render": "DS_EVIDENCE=1 playwright test tests/visual.spec.ts --update-snapshots=all",

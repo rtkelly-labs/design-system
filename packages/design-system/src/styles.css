@@ -214,7 +214,7 @@ code, pre {
  *
  * The margin is declared once, on `@page`, and `ds-report --pdf` reads it with
  * `preferCSSPageSize` rather than restating it at the driver. The motion kill
- * is switch 3 of `docs/deterministic-rendering.md` applied to the one
+ * is switch 3 of `docs/testing.md` applied to the one
  * consumer that has no capture harness: the browser's own print pipeline. A
  * stylesheet is where it belongs because it is wrong on screen and right
  * exactly once — on paper. Colour-exact is what keeps a border that took the

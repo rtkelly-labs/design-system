@@ -67,7 +67,7 @@ permissions:
 # tagged commit, which is what `publish` downloads by.
 env:
   EVIDENCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-  # Two tiers (docs/evidence-pipeline.md): a pull request's or the merge
+  # Two tiers (docs/operations.md): a pull request's or the merge
   # queue's artifacts are the only copy, kept 14 days; main's are a convenience
   # on the run page for 7, because `evidence-archive.yml` publishes them as
   # release assets that do not expire.
@@ -133,7 +133,7 @@ jobs:
           pnpm typecheck
           pnpm test
 
-      # The `reports` evidence part (docs/evidence-pipeline.md). Hashed on the
+      # The `reports` evidence part (docs/operations.md). Hashed on the
       # two HTML files' bytes, which are deterministic, and on which PDFs
       # exist but not their bytes, which carry a CreationDate: a set whose
       # print failed is a different set from the complete one, so a later run

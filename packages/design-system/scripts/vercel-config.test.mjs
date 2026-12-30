@@ -84,8 +84,7 @@ describe('the evidence branches', () => {
 });
 
 // The deployment is Storybook at `/` and the applied site under `/site`,
-// assembled by `scripts/assemble-deploy.mjs` (docs/hosting.md, "The applied
-// site, embedded"). The header rules are read through the same matcher the
+// assembled by `scripts/assemble-deploy.mjs` (docs/operations.md). The header rules are read through the same matcher the
 // local server uses, so a rule that works here serves the same way there.
 describe('vercel.json — the embedded site', () => {
   const cache = (pathname) => headersFor(config, pathname)['cache-control'];

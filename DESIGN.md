@@ -4,10 +4,9 @@
 engineering tooling (`oxbow`, `rig`, `Diffra`), documentation portals (`docs.ryankelly.dev`),
 technical publications (`ryankelly.dev`), terminal interfaces, and agent-generated presentation layers.
 
-This file is the portable form of the brand. It is written for an autonomous coding agent or engineer arriving
-with no context and asked to make something that looks like the rest of it. Everything here is
-generated from or verified against `src/theme/levels.ts`, which is the only place a colour
-originates — see [`docs/adr/0002`](./packages/design-system/docs/adr/0002-one-source-many-emitted-surfaces.md).
+This file is the portable form of the brand, written for a person or an agent arriving with no context and asked to
+make something that looks like the rest. It holds decisions, not values: colours, sizes and counts are in
+`src/theme/`, the only place they are written, and in the token files generated from it.
 
 **This is the only place a design rule is written.** Everything else points here:
 
@@ -23,8 +22,8 @@ A rule found anywhere else is a mistake: move it here and leave a link.
 
 Paths in this file, such as `src/theme/levels.ts`, are inside [`packages/design-system/`](./packages/design-system).
 
-Machine-readable form: [`tokens/palette.<level>.tokens.json`](./packages/design-system/tokens), Design Tokens Format
-Module 2025.10, installable as `@rtkelly-labs/design-system/tokens/slate.tokens.json`.
+The values, in the Design Tokens format: [`tokens/`](./packages/design-system/tokens), installable as
+`@rtkelly-labs/design-system/tokens/slate.tokens.json`.
 
 ---
 
@@ -97,23 +96,14 @@ There are exactly two, and **neither is derived from the other** — see
 
 | Level | `data-theme` | Character |
 |---|---|---|
-| **Slate** | `slate` | Coloured chalk on slate `#1e2428`: one lightness band, so hue carries the meaning. The dark half of the pair. |
-| **Sketch** | `sketch` | Warm paper `#f5f3ec`, near-black ink, blue-grey pencil, pen-coloured accents. Not the dark theme lightened; a different drawing. |
+| **Slate** | `slate` | Coloured chalk on slate: one lightness band, so hue carries the meaning. The dark one. |
+| **Sketch** | `sketch` | Warm paper, near-black ink, blue-grey pencil, pen-coloured accents. Not the dark theme lightened; a different drawing. |
 
-Print `LEVELS[level].label`, never the id. `slate` was called `midnight` up to 0.20.
+They are named for what they are, not `dark` and `light`, so a third could be added without either name becoming wrong.
+Which of them is dark is a declared property, `polarity`.
 
-The levels are deliberately **not** named `dark` and `light`. `slate` names a ground and
-`sketch` names a surface and a way of drawing on it; neither is a synonym for its polarity. That
-keeps `polarity` a real declared property rather than collapsing into the level name — which is
-what keeps a third level cheap to add — and it means both the `dark:` and `light:` variants
-survive alongside `slate:` and `sketch:`.
-
-`sketch` is also the name `rtkelly13/blog` has used for its light theme since 2026-07-14, so the
-consumer's existing `.sketch` rules keep their selector.
-
-Chalk on slate, inverted, is pale colour on white, which is a third thing nobody wants. The two
-themes also have opposite tightest grounds — dark's is its `raised` surface, light's is its
-`sunken` — so no single transform produces one from the other.
+Neither can be worked out from the other. Chalk on slate, inverted, is pale colour on white, which is a third thing
+nobody wants, and the ground that is hardest to read on is a different one in each.
 
 **Each surface has its own hand.** On `slate` a shape is filled solid, as with the side of a stick of
 chalk. On `sketch` an ink pen draws the edge that matters, a hard pencil draws construction lines and
@@ -136,10 +126,7 @@ Components  ──►  Roles  ──►  Hues
 Components  ──✗──►  Hues        a Hue in component code is a defect
 ```
 
-The lookup is a real map in `levels.ts`, not a coincidence of shared hex. `check:contrast`
-asserts every Role holds its declared Hue's value, so the two vocabularies cannot drift — and
-a Role declared `neutral` (only `accent.quiet`) is checked to measurably *be* neutral rather
-than skipped.
+The lookup is declared, and `check:contrast` asserts that every Role holds its Hue's value, so the two cannot drift.
 
 ### Roles — what a component may address
 
@@ -187,41 +174,19 @@ A terminal has sixteen positions named by colour and no concept of a keyword. So
 vocabulary is declared *underneath* the Roles, referenced by them, and **never addressed by a
 component**.
 
-| Hue | Slate | Slate bright | Sketch | Sketch bright | Angle | Note |
-|---|---|---|---|---|---|---|
-| `red` | `#ff8585` | `#ff939b` | `#bd0010` | `#8f002a` | 17° | Danger and ANSI red.
-| `orange` | `#fe9b45` | `#ffba85` | `#974503` | `#6c3700` | 58° | The ANSI slot between red and yellow.
-| `yellow` | `#dcb548` | `#ffeaab` | `#705a00` | `#534200` | 92° | Brand. Attention without alarm.
-| `green` | `#68da78` | `#c0ffb8` | `#006b2e` | `#024f00` | 142° | Brand. Success and ANSI green.
-| `teal` | `#34d399` | `#00f7ae` | `#006859` | `#004d34` | 163° | The cool half of green; ANSI has no slot for it.
-| `cyan` | `#38c8e0` | `#88ebff` | `#006675` | `#004b56` | 212° | Brand, and the most-used hue in the estate.
-| `blue` | `#47c5ff` | `#8cd7ff` | `#1450d7` | `#004e6d` | 233° | Information. A sky blue at 233 degrees by heritage rather than a true blue.
-| `violet` | `#ca95fe` | `#ddd4ff` | `#7719b6` | `#5b0a8a` | 306° | Added by this work — no canonical violet existed. Fills ANSI magenta-adjacent space.
-| `magenta` | `#ee92ea` | `#ff88fd` | `#a300ad` | `#7f0080` | 328° | ANSI magenta, which no Role previously reached.
-| `pink` | `#ff8bbf` | `#ff8ebe` | `#b4006c` | `#8a0052` | 354° | Brand. Emphasis.
-Ten is the **ceiling**, not a comfortable middle: the tightest pair already sits at ΔE 0.049,
-and an eleventh candidate was dropped during derivation for landing 13° from the measured blue
-at ΔE 0.024. Adding one means re-running the separation gate, not just extending the list.
+Ten Hues, each with a bright half that fills ANSI's upper eight, are **the ceiling**. The closest pair is already near the
+limit at which two colours can be told apart. Adding one means solving the whole set again, not extending a list.
 
-The `bright` half fills ANSI's upper eight. It carries emphasis rather than body text, so it is
-held to 4.5:1 where the base hues are held to 5.5:1.
+### Fixed colours
 
-### Fixed colours — the three that do not vary
-
-| | | |
-|---|---|---|
-| `fixed.black` | `#000000` | when true black is meant — a print surface, an SVG fill |
-| `fixed.white` | `#ffffff` | referenced by the light theme's `surface.raised` |
-| `fixed.transparent` | — | the explicit absence of a ground |
-
-**Do not use `--color-black` or `--color-white` for this.** This package no longer sets them. They
-were aliases of `surface.base` and `text.primary`, so on `sketch` a token named black held warm
-paper, and they were removed in 0.6.0.
+`fixed.black` is for when true black is meant, such as a print surface or an SVG fill. `fixed.white` is true white, and
+`fixed.transparent` is the explicit absence of a ground. They are the same on both themes, so never use one as a
+surface or an ink.
 
 ## 4. Contrast is arithmetic, and it is a gate
 
-Colour is the one axis with a machine-checkable definition of correct, so it is checked.
-`pnpm check:contrast` audits **386 pairs — 193 per theme** on every build and fails CI, plus 24 selection devices and 36 Role→Hue agreement checks. The per-theme figure is the one to reason from: it is what a third theme would add.
+Colour has a definition of correct that a machine can check, so it is checked: `pnpm check:contrast` measures every
+pair, on both themes and under every reader setting, and fails the build.
 
 | | Floor | Why |
 |---|---|---|
@@ -231,9 +196,10 @@ Colour is the one axis with a machine-checkable definition of correct, so it is 
 | `border.strong`, `border.default` | 3:1 | non-text UI, WCAG 1.4.11 |
 | `border.subtle` | 1.4:1 | decorative hairline — must be visible, not accessible |
 
-**Separation is measured in OKLab ΔE, not luma.** Solving a set of hues to the same contrast
-against one ground equalises their luma by construction: on `sketch` the ten sit within 1.22:1
-of each other, so a luma test rates the entire palette as nearly the same. Minimum ΔE is 0.04.
+A projected or compressed frame reads worse than a browser, so `video` and `graphic` have stricter floors.
+
+**Whether two colours can be told apart is measured in OKLab ΔE, not luma.** Colours solved to the same contrast on one
+ground have nearly the same luma by construction, so luma would rate a whole palette as one colour.
 
 ## 5. Background hierarchy
 
@@ -253,17 +219,12 @@ terminal all sit on `codeGround`, and what is around them takes the page.
 
 Two things that are not obvious:
 
-**Elevation is carried differently on each Level.** On `sketch` it is the shadow, not the
-background: the `base → raised` step is ΔE 0.037, barely visible on its own, and a `6px 6px 0`
-offset shadow with a 2px border does the work a subtle fill does in a soft design. On `slate`
-it is the tone first: `raised` is visibly lighter than the page (1.20:1), and the offset shadow is
-kept but is darker than the surface that casts it. A shadow is never lighter than what casts it;
-`pnpm check:contrast` asserts that on both Levels. Do not widen `sketch`'s ramp or invent a fourth
-surface.
+**Elevation is carried differently on each theme.** On `sketch` the shadow carries it, because the step in tone from
+`base` to `raised` is barely visible. On `slate` the tone carries it, and the shadow is darker than the surface that
+casts it. A shadow is never lighter than what casts it. Do not widen `sketch`'s ramp or invent a fourth surface.
 
-**The light scrim inverts which ink applies.** `surface.overlay` composited over `sketch`'s page becomes a mid-grey, on which `text.primary` scores 2.3–2.5:1 and *fails*, while
-`text.inverse` scores 5.4–5.9:1. So anything painted on `sketch`'s scrim uses `text.inverse` —
-the opposite of `slate`. No gate can currently see this; it is tracked in #81.
+**The light scrim inverts which ink applies.** `surface.overlay` over `sketch`'s page becomes a mid-grey on which
+`text.primary` fails, so anything painted on it uses `text.inverse`, the opposite of `slate`. No gate sees this.
 
 ### Selection is a fill or an edge, never a ground
 
@@ -277,8 +238,8 @@ fill and edge to 3:1 against `base` and `raised`.
 
 | | |
 |---|---|
-| **Radius** | Zero. Everywhere. Non-negotiable — it is the most recognisable single property. A *token* on the Medium axis, not a reset: `theme.css` redefines Tailwind's whole radius scale to it, so `rounded-lg` is square without this package reaching into your document. |
-| **Shadows** | Only on what is strong or floating. Hard offsets, never blurred: `2px 2px 0`, `4px 4px 0`, `6px 6px 0`, in `--ds-shadow-color`. Per-role variants exist so a card can lift in its own accent without naming a hue. |
+| **Radius** | Zero. Everywhere. Non-negotiable: it is the most recognisable single property. |
+| **Shadows** | Only on what is strong or floating. Hard offsets, never blurred. |
 | **Borders** | A quiet frame is 1px `border.default`: cards, fields, tables, panels. The strong frame is 2px `border.strong`. Buttons keep 2px at every weight, because the edge is what says they can be pressed. Edges are drawn, not implied by a change of ground. |
 
 ### Weight: the budget for frames and shadows
@@ -315,12 +276,11 @@ Four things may be strong, each by explicit opt-in:
 
 ### Icons
 
-- **One set.** Every interface icon comes from Material Symbols, in its **Sharp** style at weight **400**:
-  square corners, and a line of 1.5px on a 24px icon. Nothing else is imported, and no component draws its
-  own. `src/icons/material.json` lists the ones that ship; add a line and run `pnpm icons:build`.
-- **One weight, a few sizes.** With no `size` an icon is a quarter larger than the text it is in. On its
-  own it is `sm` 16, `md` 20, `lg` 24, `xl` 32 or `2xl` 40. The line thickens with the icon, as letters
-  do, so nothing sets a stroke width.
+- **One set.** Every interface icon comes from Material Symbols, in its **Sharp** style at weight **400**. Nothing else is
+  imported, and no component draws its own. To add one, add a line to `src/icons/material.json` and run
+  `pnpm icons:build`.
+- **One weight, a few sizes.** With no `size` an icon is a little larger than the text it is in. The line thickens with
+  the icon, as letters do, so nothing sets a stroke width.
 - **One meaning each.** `CloseIcon` closes or removes. `CheckIcon` is chosen, passed or done. `FailedIcon`,
   the solid octagon, is a thing that failed: it is the one solid status, so it is found first in a list.
   `HandIcon` is waiting on a person. `WarningIcon`, the triangle, is a warning and `ErrorIcon`, the circle,
@@ -342,34 +302,23 @@ draw it with `drawIcon` in `src/icons/drawn.ts`, by hand or with an agent:
 
 ### Composing controls on a line
 
-Controls that share a line share a height and a centre line. There is one control-height scale,
-and every inline control takes a step of it — see
-[`docs/adr/0011`](./packages/design-system/docs/adr/0011-one-control-height-scale.md).
+Controls that share a line share a height and a centre line. There is one scale, `xs` to `lg`, and every inline control
+takes a step of it ([ADR 0011](./packages/design-system/docs/adr/0011-one-control-height-scale.md)). `md` is the
+default.
 
-| Step | Height | Type | Inset | Icon square |
-|---|---|---|---|---|
-| `xs` | 28px | 13px | 8px | `icon-xs` |
-| `sm` | 32px | 14px | 12px | `icon` |
-| `md` | 40px | 16px | 16px | `icon-touch` |
-| `lg` | 48px | 18px | 20px | `icon-lg` |
-
-- **A height is the border box.** The 2px edge is inside it, and the content is centred in it.
-  Nothing is sized by vertical padding: padding, line height and border are three numbers a control
-  picks for itself, and two controls only agree by coincidence.
-- **`md` is every control's default**, so a `Button`, an `Input` and a `Select` given no size are
-  one height. `Button`, `Input`, `Select` and `TimeRangePicker` take any step; `FilterBar` and
-  `Pagination` take their container's.
+- **A height is the border box**, with the content centred in it. Nothing is sized by vertical padding, or two controls
+  agree only by coincidence.
 - **A row picks one step.** Two steps on one line cannot align, and the check says so.
 - **A label beside a control sits on its centre line** — `labelPlacement="beside"` on `Input` and
   `Select`. In a stacked form the label stays above, the row bottom-aligns, and the controls, being
   one height, share a centre anyway.
 - **Marks keep their own size and centre on the line**: a `Badge`, a `Tag`, a `Checkbox` or a
   `Switch` beside controls is not stretched to their height.
-- `md` is 40px, under WCAG 2.5.5's 44px. A surface a finger uses takes `lg` or `icon-lg`.
+- A surface a finger uses takes `lg`.
 
-**The container owns the row, not the controls in it** — see
-[`docs/adr/0012`](./packages/design-system/docs/adr/0012-the-container-owns-composition.md). Declare the step once, on
-the row, and tell no control its size; a control's `size` is an override.
+**The container owns the row, not the controls in it**
+([ADR 0012](./packages/design-system/docs/adr/0012-the-container-owns-composition.md)). Declare the step once, on the
+row. A control's own `size` is an override.
 
 | Primitive | Owns | Reach for it for |
 |---|---|---|
@@ -380,8 +329,7 @@ the row, and tell no control its size; a control's `size` is an override.
 
 - `controlSize` on a primitive (or `data-control-size` on any element) sets the step for
   everything inside, down to the nearest container that declares another.
-- **Gaps are the step's**: `xs` 4px, `sm` 8px, `md` 12px, `lg` 16px. A row of `sm` controls is 8px
-  apart unless it says another step.
+- **The gap is the step's**, so a row of small controls is closer together.
 - **Align on what lines up**: `center` for controls (the default), `baseline` for a badge or tag in
   running text, `field` for a form row whose labels sit above (an unlabelled submit goes in a
   `FieldAction`, and helper or error text never moves a neighbour).
@@ -390,39 +338,14 @@ the row, and tell no control its size; a control's `size` is an override.
 - Layout only: a primitive draws no frame, ground, shadow or weight. The molecule still decides
   how loud it is.
 
-`Foundations/Control Rows` renders every step in the rows controls most often share, on both
-Levels, and the `Control rows` check measures each in a browser: one height, one centre, one type
-size per line, to half a pixel.
-
 ## 7. Type
 
-| Role | Stack |
-|---|---|
-| Display | Barlow → symbols → sans-serif |
-| Body | Barlow → symbols → system sans |
-| Mono | JetBrains Mono → symbols → Courier New |
+Barlow for headings and reading, JetBrains Mono for code. Both ship with the package, and so do the symbols they lack:
+**no character is ever left to the reader's operating system**, because it would draw a different one, or none.
+`pnpm check:fonts` holds that. A component uses one of the three stacks and never writes its own.
 
-"Symbols" is the same pair of shipped faces in every stack: Symbols Nerd Font Mono (icons, the
-private-use area) then DS Symbols (arrows, box drawing, blocks, geometric shapes, dingbats, `⌘`,
-Greek; a subset of JetBrains Mono, OFL-1.1). Both are `unicode-range` bounded, so they draw only
-what the text face lacks.
-
-Fallback chains are load-bearing: when the web font has not loaded, the next entry decides the
-metrics, and a different fallback reflows the page.
-
-**No symbol reaches the operating system.** Barlow has no box drawing and Nerd Fonts' symbol set has
-none either, so every ASCII-art rule, `✓` and `⌘` used to be drawn by whatever font the machine had —
-Courier New on the CI runner, no glyph at all for `⌘` there. DS Symbols draws them now, cut from
-JetBrains Mono at the same 600/1000 advance, so box drawing keeps the mono column width. In the mono
-stack JetBrains Mono draws the ones it has itself, and DS Symbols the rest; a report embeds only the
-latin cuts, so there DS Symbols draws all but `↑` and `↓`. `pnpm check:fonts` fails when a character rendered in `src/`
-has no shipped glyph in any of the three stacks, and when a component writes a font stack of its
-own instead of using one of the three, since that skips the symbol faces entirely. `--list` prints
-the census.
-
-**Code ligatures are off.** JetBrains Mono joins `!==`, `=>` and `<>` into one sign, which a reader who is learning
-cannot type and a terminal does not print. `styles.css` sets `font-variant-ligatures: no-contextual` on the root,
-which leaves Barlow's own `fi` alone. To have them in one block, set `font-variant-ligatures: normal` there.
+**Code ligatures are off.** JetBrains Mono joins `!==` and `=>` into one sign, which a reader who is learning cannot type
+and a terminal does not print.
 
 **Inline code is part of its sentence.** The mono face and a light `surface.sunken` tint mark it: no border, no colour
 of its own, at 0.9em and medium weight. A code block and `TerminalOutput` are the framed ones. In high contrast,
@@ -475,27 +398,11 @@ and which of the three it is.
 
 ### Geometry and time
 
-**They are the second axis, and they are declared.** A Level varies colour and is
-picked at runtime; a **Medium** varies geometry and time and is picked at build time by which
-artifact is being emitted. There are three — `web` (CSS pixels, wall clock), `video` (a fixed
-1920×1080 frame, frame clock) and `graphic` (a fixed `viewBox`, no time base) — and no token
-varies on both axes.
+A theme varies colour and is picked at runtime. A **Medium** varies geometry and time and is picked at build time, by what
+is being made: `web`, `video` or `graphic`. No token varies on both
+([ADR 0004](./packages/design-system/docs/adr/0004-two-axes-level-and-medium.md)).
 
-`theme.css` carries exactly one, the web Medium: `--ds-space-*`, `--ds-type-*`,
-`--ds-leading-*`, `--ds-weight-*`, `--ds-stroke-*`, `--ds-elev-*`, `--ds-radius-*`,
-`--ds-duration-*`, `--ds-ease`, `--ds-layer-*`, `--ds-focus-*` and `--ds-control-*`. The prefixes deliberately
-do not collide with the colour ones: `--ds-text-primary` is an ink, `--ds-type-body` is a size.
-
-`video` is **not** the web scaled — its type steps are its own, and its motion is measured in
-whole frames because a fractional frame lands a render mid-transition. See
-[`docs/adr/0004`](./packages/design-system/docs/adr/0004-two-axes-level-and-medium.md).
-
-**The contrast floor is Medium-keyed too**, which is the part most easily got wrong: colour
-values do not vary by Medium, but the floors they must clear do. `pnpm check:contrast` defaults
-to the web floors; `--medium=video` and `--medium=graphic` enforce the stricter 7:1 frame floors
-and report **56 of 386 pairs below minimum**. That is deliberate, not a regression — no video or
-graphic artifact is emitted yet, and only the `web` run gates CI. If palette values ever move,
-those 56 are the number that moves first.
+`video` is **not** the web scaled. Its type steps are its own, and its motion is measured in whole frames.
 
 ## 8. Motion
 
@@ -524,17 +431,11 @@ information is removed outright.
 **Text is swapped, never animated.** A phase label is replaced. It does not type itself out,
 shimmer or cross-fade.
 
-**The other loops follow the same clock.** Indeterminate `Progress` marches: a cell a third
-of the track wide, through the track's three cells, one per `considered`:
-`[■  ] [ ■ ] [  ■]` (`ds-march`; a third of the speed under reduced motion, never stopped).
-`Skeleton`, and `FreshnessIndicator`'s live dot, blink: lit for two `considered`, dimmed for two
-(`ds-blink`; removed under reduced motion, because a placeholder's geometry
-already says what is coming). `ds-spin`, `ds-pulse` and `ds-track`, the rotation and the two eased
-loops these used to wear, no longer draw any component; their tokens stay only because `theme.css`
-is a consumer contract.
+**The other loops follow the same clock.** Indeterminate `Progress` marches one cell at a time through three, and slows
+under reduced motion. `Skeleton` and a live dot blink, and hold still under it, because a placeholder's shape already says
+what is coming.
 
-**A tape of items holds, then replaces.** `TickerTape` shows one item for sixteen `considered`, then
-swaps in the next. It is one live mark, so one to a page. Anything that advances on its own can be
+**A tape of items holds, then replaces.** `TickerTape` shows one item, then swaps in the next. It is one live mark, so one to a page. Anything that advances on its own can be
 paused by keyboard and by touch, not only by hovering, and starts paused under reduced motion.
 
 ## 9. Agent surfaces
@@ -549,7 +450,6 @@ every view.
 | `ToolCall`, `ToolCallGroup` | What did it just call, and what came back? |
 | `RunTree` | Who delegated to whom, and what is each branch costing? |
 | `WorkingLine` | Is it still working, and on what? |
-| `ContextBudget` | What is filling its context window? |
 | A run board (an example, not a component) | What needs me, across every run? |
 
 - **One run, one model, many views.** The span tree in `lib/trace.ts` holds model calls, tool
@@ -573,8 +473,8 @@ every view.
 - **A payload lives behind a disclosure, in a `surface.sunken` well**, capped with a plain
   "Show all (N lines)" and never faded out.
 - **Bars are painted by outcome**, never by service or agent.
-- **Parts of a whole have no colour role yet.** A context window needs categorical colours, and
-  which ones is an open decision (#471). Until it is made, `ContextBudget` is not built.
+- **Parts of a whole have no colour role yet**, so nothing that needs one, such as a context window, is drawn with borrowed
+  accents.
 
 ## 10. Pages
 
@@ -610,8 +510,9 @@ screen starts in the work: no hero, no welcome, and no sentence describing itsel
 - **One reading line.** A short list is one column. Use two only when both fill, or hold different things.
 - **Tie far things together.** A value at the far end of a wide row needs a rule under the row, or to move
   closer.
-- **Evidence gets the width.** Tables and diffs span their container, with tabular figures. Figures go in
-  a `StatCard` or a dense grid, not a hero.
+- **Evidence gets the width.** Tables and diffs span their container, with tabular figures.
+- **A row of figures is one strip**, not a row of boxes, and never a hero.
+- **Nothing to show is a result.** An empty list says what was looked for and that none was found.
 
 ### Change is coloured by direction and sized by how much
 

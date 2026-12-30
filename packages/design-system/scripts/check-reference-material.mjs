@@ -2,7 +2,7 @@
 /**
  * Unlicensed reference artwork stays out of the tree, and its catalogue stays in it.
  *
- * `docs/reference-material.md` states the position plainly: the 57 Book of Shapes
+ * `reference/bookofshapes/README.md` states the position plainly: the 57 Book of Shapes
  * SVGs are published under no licence at all, so they are all rights reserved,
  * and nothing in `reference/bookofshapes/svg/` may be committed, bundled or
  * shipped. `.gitignore` carries the rule. That doc also says what this script
@@ -109,7 +109,7 @@ for (const [pattern, entry] of Object.entries(BARRED)) {
   if (!ignoreRules.includes(pattern)) {
     problems.push(
       `\`.gitignore\` no longer lists \`${pattern}\`. That rule is what keeps the ` +
-        'artwork out by default — see rule 2 in docs/reference-material.md.',
+        'artwork out by default — see reference/bookofshapes/README.md.',
     );
   }
 }

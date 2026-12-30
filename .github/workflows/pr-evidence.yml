@@ -1,7 +1,7 @@
 name: PR Evidence
 
-# Before and after, as images, on the pull request itself — Piece 2 of
-# `packages/design-system/docs/evidence-pipeline.md`, built as stills.
+# Before and after, as images, on the pull request itself
+# (`packages/design-system/docs/operations.md`).
 #
 # Renders the PR's merge base in a worktree, uses those renders as "before",
 # and runs the visual suite's screenshot cases against the PR head in the same
@@ -156,7 +156,7 @@ jobs:
           echo "sha=$(git merge-base HEAD FETCH_HEAD)" >> "$GITHUB_OUTPUT"
 
       # `main` already drew every case at the merge base, in this same image, and
-      # keeps the set (`snapshots-<shard>`, docs/evidence-pipeline.md). Two runs of
+      # keeps the set (`snapshots-<shard>`, docs/operations.md). Two runs of
       # one tree draw the same bytes, so that set is the "before". `found` is set
       # only for a complete set from this image: a stacked pull request, a base
       # still being archived or a new image renders its own below, as before.

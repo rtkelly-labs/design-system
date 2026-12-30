@@ -1,188 +1,42 @@
-# Design System
+# The vocabulary
 
-The visual language for ryankelly.dev and its sibling applications: a set of colour and
-type decisions held in one TypeScript module, from which every consumable form — a
-stylesheet, an editor theme, a terminal scheme — is generated rather than written.
+What a word means in this repository, so that the code, the documents and a conversation use the same one. Why each thing
+exists is in [`docs/adr/`](./docs/adr/).
 
-This file defines each term in the vocabulary it defines, which is what a glossary is for and
-not much use as an introduction. If these read as jargon, start with
-[`docs/orientation.md`](./docs/orientation.md) — the same concepts in plain terms, with what
-each one is *for* — and come back here for the precise wording.
+## Colour
 
-## Language
+- **Level**: one complete set of colours, chosen at runtime by `data-theme`. Readers call it a theme. _Not_: mode, variant.
+- **Polarity**: whether a Level is dark or light. A property of a Level, not its name.
+- **Group**: a set of colours in a Level that answer one question, such as `surface` or `intent`.
+- **Role**: a colour named for its job, such as `intent.danger`. What a component uses.
+- **Hue**: a colour named for its appearance, such as `cyan`. Roles refer to it, and a component never does.
+- **Ground**: what something is drawn on. **Ink**: what it is drawn with.
+- **Contrast**: the ratio between an ink and its ground.
+- **Separation**: how far apart two colours look, measured as OKLab ΔE. Two colours can both have good contrast and still
+  look the same as each other.
+- **Categorical scale**: an ordered list of colours of which the first N always differ from each other. What a chart of
+  many series needs, and not the same as emphasis.
 
-### Structure
+## Geometry, time and output
 
-**Level**:
-One complete set of colour decisions, selected at runtime by a `data-theme` attribute.
-`slate` and `sketch` are the two. Deliberately not named for their Polarity — see
-[`docs/adr/0003`](./docs/adr/0003-two-levels-independently-authored.md).
-_Avoid_: rung, tier, mode, variant
+- **Medium**: the kind of surface a size or a duration is meant for: `web`, `video` or `graphic`. Chosen when building.
+- **Step**: one size on the scale that controls share.
+- **Target**: a format another tool reads, such as an editor theme. Not a Medium: a Target has a file format, a Medium has
+  units and a clock.
+- **Slot**: a named position. In a Target, one that must be filled, such as a terminal's sixteen colours. In a component,
+  the public `data-slot` name of a part.
+- **Declared**: written by hand, once. **Derived**: generated from what was declared, and never edited.
 
-**Medium**:
-The class of surface a token is measured *for*. It fixes the unit system and the time base:
-`web` (CSS pixels, wall clock), `video` (a fixed 1920×1080 frame, frame clock) and `graphic`
-(a fixed `viewBox`, no time base). Orthogonal to both Level and Polarity: a Level is selected
-at runtime and carries colour, a Medium is selected at build time, by which artifact is being
-emitted, and carries geometry and time. Developer themes are not a Medium — the host owns
-their geometry and their clock, so they consume colour only. See
-[`docs/adr/0004`](./docs/adr/0004-two-axes-level-and-medium.md).
-_Avoid_: platform (that is a Target), surface (that is a Group), format, context, output mode
+## Drawing
 
-**Axis**:
-Which of the two orthogonal things a token varies on. A Level varies colour; a Medium varies
-geometry and time; **no token varies on both**, and one that varies on neither is _invariant_.
-The distinction is load-bearing: it is why `--ds-text-primary` (a colour, Level axis) and
-`--ds-type-body` (a size, Medium axis) do not share a prefix.
+- **Weight**: `quiet` or `strong`, how loud something is drawn. A container declares it for what is inside.
+- **Selection device**: how a chosen item is marked, by a fill or an edge.
+- **Shape**: a page with its content taken out. **Outline**: that shape written as indented text.
+- **Documentation figure**: a static visual that sits beside prose. **Interactive chart**: one inside an application.
+- **Type set**: `page` for reading or `dense` for working in. It decides the size of every type role.
 
-**Polarity**:
-Whether a Level is fundamentally dark or light — a declared property *of* a Level, not the
-axis Levels hang off. `slate` has Polarity `dark`; `sketch` has `light`. The two
-vocabularies stay separate because neither Level is named for its Polarity, which is what
-makes a third Level cheap and what keeps the `dark:`/`light:` variants meaningful alongside
-`slate:`/`sketch:`.
-_Avoid_: mode, scheme
+## Checking
 
-**Group**:
-A named record of colours inside a Level, gathering the ones that answer the same
-question — `surface` for elevation, `intent` for meaning, `syntax` for code tokens.
-_Avoid_: family (that is the CSS-side term), section, category
-
-**Family**:
-The prefix shared by a set of emitted CSS custom properties — the `accent` in
-`--color-accent-primary`. A Group's name usually becomes a Family's name, but the two are
-different things: one is a TypeScript record, the other a string in a generated file.
-
-### Vocabulary
-
-**Role**:
-A name for a colour's job, not its appearance — `accent.primary`, `intent.danger`,
-`syntax.keyword`. What a component addresses.
-_Avoid_: semantic token, purpose
-
-**Hue**:
-A name for a colour's appearance, independent of any job — `cyan`, `violet`. What a
-target addresses when it has no notion of jobs. Declared once per Level and referenced by
-Roles; never addressed by a component.
-_Avoid_: palette name, colour name, raw colour
-
-**Categorical scale**:
-An *ordered sequence* of Hues, of which a caller takes the first N, chosen so that any two
-members read as different from each other rather than as steps of one hierarchy. What a chart,
-a diagram or an ASCII panel addresses. Ordered because the guarantee has to survive
-truncation: dropping members must not create a collision among the ones that remain. No Level
-declares one yet (#471). Unlike every Group, it would be a sequence and not a record.
-_Avoid_: chart palette, series colours, qualitative palette
-
-**Documentation figure**:
-A static data or relationship visual intended to sit beside prose. A figure owns its semantic
-data shape and its readable summary; it does not own application interaction or a chart engine.
-
-**Figure frame**:
-The optional `FigureFrame` wrapper. It provides one border, caption, and figure landmark for one or
-more documentation visuals. Renderers do not create the frame.
-
-**ASCII rendering**:
-A visual representation built from character cells. A documentation figure can use ASCII rendering
-without requiring `Ascii` in its name; the data meaning determines the public name.
-
-**Documentation block**:
-A semantic prose or command block such as `Steps` or `TerminalOutput`. It can appear inside a
-`FigureFrame`, but its public name describes the content.
-
-**Interactive chart**:
-An application-facing chart with responsive geometry, chart-engine integration, or interaction
-contracts. `BarChart`, `Sparkline`, and `BulletChart` are Interactive charts, not Documentation
-figures, even when both display numeric data.
-
-**Slot**:
-A fixed, named position in a Target's format that must be filled for the output to be
-valid — one of a terminal's sixteen ANSI positions, one of VS Code's workbench keys.
-Belongs to the Target, not to the Level.
-
-**Shape**:
-A page or component with its content taken out: the structure that is left. Drawn by
-`data-render="shape"` on an ancestor, read back by `captureShape`. See
-[`docs/adr/0008`](./docs/adr/0008-application-shapes.md).
-_Avoid_: skeleton (that is the loading component), wireframe, mockup
-
-**Shape kind**:
-What a placeholder stands in for — `label`, `title`, `phrase`, `figure`, `line`, `cell` — and so
-its fixed size. Declared on the element holding the content as `data-shape`.
-_Avoid_: placeholder type, size
-
-**Outline**:
-A shape written as indented text, one slot or placeholder a line, with runs of identical siblings
-counted. What `formatShape` emits, and what an application shape commits.
-
-**Application shape**:
-A page archetype — a record list, a dashboard — whose Outline is committed beside it and holds for
-any content of the same structure.
-
-### Output
-
-**Target**:
-A format some other tool consumes — Tailwind CSS, a Shiki theme, a VS Code colour theme,
-an iTerm2 scheme, a Neovim colorscheme. Distinct from a Medium and not a synonym for it: four
-Targets (VS Code, Zed, Shiki, a terminal) share one host geometry and declare no scale at all,
-while one Medium (`graphic`) is emitted to several formats.
-_Avoid_: platform, consumer, integration, medium
-
-**Emitter**:
-The script that writes one or more Targets from the Levels. `build-tokens.mjs` is the
-first one.
-_Avoid_: builder, compiler, exporter
-
-**Fan-out map**:
-The data an Emitter uses to fill many Slots from fewer Roles or Hues — on `slate`, a
-terminal's `brightBlack` and its selection both resolving to `surface.raised`. Lives with the
-Emitter, never in a Level, so that adding a Target cannot change a colour.
-_Avoid_: adapter, translation table, alias map
-
-**Declared**:
-Written as a literal in the Levels module. The only place a colour originates.
-
-**Derived**:
-Computed by an Emitter from Declared values. Every Derived form is a cache that can be
-regenerated and is verified against its source in CI, never edited by hand.
-_Avoid_: generated (ambiguous — a Derived file is generated, but so is a story's markup)
-
-### Verification
-
-**Gate**:
-A check that fails CI. A rule that is not a Gate is a convention, and the distinction is
-load-bearing here: colours are chosen by arithmetic, so most rules about them can be
-Gates.
-
-**Contrast**:
-The ratio between a foreground colour and a Declared background it is painted on. What
-`check:contrast` measures.
-
-**Separation**:
-The perceptual distance between two foreground colours that appear next to each other in
-real output, measured as OKLab ΔE. Distinct from Contrast because two colours can each read
-well against the ground and still be indistinguishable from one another.
-_Not luma_: solving a set of hues to the same Contrast against the same ground equalises
-their luma by construction, so a luma test rates an entire palette as identical. See
-`docs/palette-provenance.md`.
-
-**Pairwise separation**:
-Separation measured across *every* pair of a set rather than across pairs someone has judged
-adjacent, and re-measured at every length the set may be truncated to. What a Categorical
-scale needs. `palette.test.ts` measures every pair of the ten Hues, but no Gate measures a set at
-its shorter lengths.
-
-**Composited contrast**:
-The ratio between a foreground and a background that is itself translucent over another
-background — a keyword over a selection band over a code well. Neither Contrast nor
-Separation can express it.
-
-**Selection device**:
-The visual means by which a chosen item is marked — an accent fill or a 4px accent edge.
-Never one surface against another, which is the failure `auditSelectionDevices` exists to
-catch.
-
-**Headroom**:
-How far a translucent Group may shift a background before the tightest foreground painted
-on it falls below its Contrast floor, counted in equal sRGB steps. The measure of whether
-a Level can express editor chrome at all.
+- **Gate**: a check that fails the build. A rule that is not a gate is a convention.
+- **Ratchet**: a gate whose limit may only go down.
+- **Evidence**: what CI recorded so that two commits can be compared. Never a gate.

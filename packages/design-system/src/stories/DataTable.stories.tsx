@@ -96,7 +96,7 @@ export const Empty: Story = {
 /**
  * Ten thousand deployments — the dataset size where the issue #204 said
  * pagination stops being an answer. The data is generated deterministically
- * (no `Math.random`, no clock) per docs/deterministic-rendering.md, because
+ * (no `Math.random`, no clock) per docs/testing.md, because
  * this story carries a snapshot.
  */
 const bigRows: Deployment[] = Array.from({ length: 10_000 }, (_, i) => ({
