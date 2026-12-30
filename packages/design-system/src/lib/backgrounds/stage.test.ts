@@ -27,7 +27,7 @@ function setUp(budget: Budget = { framesPerSecond: 20, stirredFramesPerSecond: 6
     const context = { canvas: element, setTransform() {}, clearRect() {}, beginPath() {}, stroke() {}, fill() {} };
     return Object.assign(element, { getContext: () => context }) as unknown as HTMLCanvasElement;
   };
-  const show = { name: 'plain', options: sceneOptions(plain), roles: { from: 'a', to: 'a', ground: 'b', ceiling: 1 }, duration: 1000, loops: true, fluid: null };
+  const show = { name: 'plain', options: sceneOptions(plain), roles: { from: 'a', to: 'a', ground: 'b', ceiling: 1 }, duration: 1000, loops: true, moment: 0, fluid: null };
   return {
     stage,
     show,
@@ -53,6 +53,18 @@ describe('Stage', () => {
     expect(seen).toEqual([0]);
     send({ type: 'size', id: 1, width: 500, height: 200 });
     expect(reports).toEqual([{ id: 1, news: 'drawn' }]);
+  });
+
+  it('draws the moment it is given, follows it while the loop is off, and starts the loop from it', () => {
+    const { send, canvas, show, frame } = setUp();
+    const held = { ...show, loops: false, fluid: FLUID, moment: 0.25 };
+    send({ type: 'open', id: 1, canvas: canvas(), show: held }, { type: 'size', id: 1, width: 400, height: 200 });
+    send({ type: 'show', id: 1, show: { ...held, moment: 0.5 } });
+    expect(seen).toEqual([0.25, 0.5]);
+    send({ type: 'show', id: 1, show: { ...show, moment: 0.75 } });
+    expect(seen.at(-1)).toBe(0.5);
+    frame(1000);
+    expect(seen.at(-1)).toBeCloseTo(0.6);
   });
 
   it('draws at its own rate and not at the screen’s', () => {

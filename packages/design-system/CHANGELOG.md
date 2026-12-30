@@ -11,6 +11,8 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
+**Charts and backgrounds can be drawn at any moment**, for a video frame or a scroll position. Nothing to do. `barsBetween(from, to, moment)` and `seriesBetween` give a chart's data part of the way to its values. `BarChart` takes `valueDomain`, which holds its axis while the bars move, and `formatValue`. `GeneratedBackground` takes `moment`, from 0 to 1, for the still. `animated` still runs on a clock, so do not capture it.
+
 **`AppShell` is removed, and `IndexShell` replaces it.** It has no sidebar and no top bar: the menu is one press away and the page has the whole window. `AppSidebar`, `AppSidebarNav`, `AppTopbar`, `AppMain` and `AppNavItem` are gone. To move an application:
 
 | Was | Now |
@@ -36,16 +38,23 @@ in [`docs/adr/`](./docs/adr/).
 - `DependencyNeighbours`: one item, what uses it on the left and what it uses on the right. Press a neighbour to put it in the middle. It takes the graph `DependencyCircle` takes.
 - `FileStrips`: files as bars, each as long as its code, marked where something is.
 - `DependencyLayers`: layers in order, counted between, with only the links that break the rule drawn and named.
+- `ScatterChart`: things measured two ways, to find the ones that are high on both. For code, size against how often a file changes.
 
 **`AppsIcon`, `ClipboardIcon` and `DesktopIcon` are new.** Nothing to do.
+
+**A stale `FreshnessIndicator` says less.** It reads `Stale · 5m ago`, not `Stale · updated 5m ago`, so it takes no more room than when it was fresh, and does not wrap and move the page when the data goes stale. Update a test that looks for the old words.
 
 **Heading anchors are the ones `github-slugger` makes.** `slugify` and `Slugger` promised that and missed it three ways, so a link built from one could go nowhere on a page built by `rehype-slug`. Emoji, symbols and punctuation outside ASCII are dropped (`🚀 Getting started` is `-getting-started`). A space at an end is a hyphen, and a tab or line break is dropped: the text is no longer trimmed. A repeated heading skips a number another heading has (`Example`, `Example`, `Example 1` ends in `example-1-1`). Check links you have written by hand to such headings.
 
 **`ColorField` is new.** A colour to type, to choose in the browser's picker, or to pick off the screen where the browser can. `toHex` says whether what was typed is a colour, and `nearestColors(value, LEVELS.sketch.accent)` finds the tokens that look most like one. `PipetteIcon` is new too. Nothing to do.
 
+**A narrow `Pagination` stays on one line.** With less than 24rem of room `Previous` reads `Prev`, and the `7 / 12` between the ends is always as wide as on the last page, so paging moves nothing. Its accessible name is still `Previous Page`. Nothing to do, unless a test looks for the word.
+
 **A moved change is neutral, not violet.** `--ds-delta-moved` is the colour of `text.secondary` on both themes, so a moved line no longer looks like a keyword. Nothing to do if you show a mark beside it, as `ChangeCount` does; if you told a move apart by colour alone, add one.
 
 **A plain divider is lighter.** The rules inside `TrackCard`, `Accordion`, `AlertList`, `RunTree`, `TickerTape`, `DiffView`, `CodeView`, `ReferenceList` and `DrawingSheet` are drawn in `border.subtle`, as `Divider` is. Outlines, table rules and the rule under a heading stay in `border.default`. Nothing to do.
+
+**`Select` is as wide as its longest option.** In a row it was as wide as the option chosen, so choosing another moved everything beside it. It now takes the width of its longest option, up to 20rem, as a native `<select>` does. A row of them may be wider than it was and wrap sooner: give one a width with `className` where that matters. A `Select` that fills its column is unchanged.
 
 **`FileDrop` and `StagedFiles` are new.** `FileDrop` is a field to choose files in or drop them on; it holds a drop to `accept` and `maxBytes` and names what it did not take. `StagedFiles` lists what was given while it waits, is sent or fails. `useFileDrop` makes anything else, such as a whole page, somewhere to drop files. Neither sends anything. `UploadIcon` is new too. Nothing to do.
 
@@ -55,6 +64,8 @@ in [`docs/adr/`](./docs/adr/).
 
 **Segmented `Tabs` scroll when they do not fit.** The strip scrolls, as the other three variants did, and no longer widens the page on a phone. Nothing to do.
 
+**A `Stack` is never wider than what it is in.** Nor is an `EmptyState`, or its action. In a column that does not stretch its items (`align="start"`), a wide table or a `Tabs` strip inside pushed them past the edge; they now stay inside, and scroll. Nothing to do.
+
 **`IndexShell` cannot be scrolled out of place.** Its footer waits below its edge, and a page that scrolled something into view, or a page in a frame that did, could move the whole shell up by the footer's height. It now clips. Nothing to do.
 
 **The theme is chosen with the reader's accessibility settings, and the panel of them is called Display.** Under both providers the theme is the first of them, in `IndexShell`, `DocsHeader` and `A11yMenu`, and `DocsHeader` no longer has a menu for it as well. What to do once you mount `A11yProvider`:
@@ -62,6 +73,8 @@ in [`docs/adr/`](./docs/adr/).
 - If you built a theme menu for a header, put `<A11yMenu />` in its place.
 
 **Readers have accessibility settings.** Colours (Red-green, Blue-yellow, No colour), contrast and motion. High contrast makes every surface pure white or black. Wrap the application in `<A11yProvider>` inside `ThemeProvider`, and add `getA11yInitScript()` to the script in the head. `IndexShell` and `DocsHeader` then show the settings; in a header of your own, place `<A11yMenu />`. Where a page has both, pass `accessibility={false}` to `IndexShell`. A state you show only by changing a surface needs a `high-contrast:` outline, unless it is a `hover:bg-surface-*` or `aria-*:bg-surface-*` utility, which gets one. `motion-reduce:` now follows the setting too. A script that reads `prefers-reduced-motion` itself does not. The standard code colours change with it, to violet, green, orange, blue and pink. See ADR 0018.
+
+**`TimeRangePicker` fits a narrower pane.** Below about 255px its presets ran past the edge. They now close up first, to about 135px. Nothing to do.
 
 **`ThemeProvider` stores a level only when the reader picks it.** It also stored the one it took from the OS or the page, so a site stopped following the OS after the first visit. Nothing to do. A level that is already stored still counts as a choice.
 
