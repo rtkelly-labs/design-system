@@ -1,0 +1,98 @@
+'use client';
+
+import { useEffect, useEffectEvent } from 'react';
+import { THEME_ATTRIBUTE, WEIGHT_ATTRIBUTE, isThemeLevel, useTheme } from '@rtkelly-labs/design-system';
+import { joinDesktop } from './bridge';
+import type { Desktop } from './bridge';
+import { listenForCopies } from './copies';
+import { aboutFolders, listenForFiles } from './files';
+import { listenForLinks } from './links';
+import { listenForToasts } from './toasts';
+import { linkTo } from './useLinkedItem';
+
+/** The desktop this page is in a window of, and there is only ever one. */
+let desktop: Desktop | null = null;
+/** What was opened last on this page. */
+let here: { item: string; title: string } | null = null;
+/** What this page would do with files, for as long as it would. */
+let taker: { into: string; take: (files: File[]) => void } | null = null;
+
+/**
+ * Makes a sample an app of the desktop when it is in a window of one: it keeps
+ * the desktop's theme and weight, opens what it is asked to, and passes on its
+ * toasts and its links to other apps. The samples themselves know none of this.
+ *
+ * Only for a desktop on this site. In a blind trial's panes a sample keeps what its address pins.
+ */
+export function useDesktop(): void {
+  const { setLevel } = useTheme();
+  useEffect(() => {
+    let apps: readonly string[] = [];
+    const joined = joinDesktop([location.origin], (message) => {
+      const root = document.documentElement;
+      switch (message.type) {
+        case 'apps':
+          apps = message.hrefs;
+          break;
+        case 'item':
+          linkTo(message.item, () => desktop?.tell({ type: 'done', item: message.item }));
+          break;
+        case 'files':
+          taker?.take(message.files);
+          break;
+        case 'look':
+          root.setAttribute(WEIGHT_ATTRIBUTE, message.weight);
+          if (!isThemeLevel(message.theme)) break;
+          // The attribute as well: `ThemeProvider` starts from it, and starts after this.
+          root.setAttribute(THEME_ATTRIBUTE, message.theme);
+          setLevel(message.theme);
+      }
+    });
+    if (!joined) return;
+    desktop = joined;
+    if (taker) joined.tell({ type: 'takes', into: taker.into });
+    const stops = [
+      joined.leave,
+      listenForToasts(document, (said) => joined.tell({ type: 'notify', ...said })),
+      listenForLinks(document, () => apps, (href) => joined.tell({ type: 'open', href })),
+      listenForCopies(document, () => {
+        const from = here;
+        return (text) => joined.tell({ type: 'copied', text, ...from });
+      }),
+      listenForFiles(document, (files, folders) => {
+        if (files.length > 0) joined.tell({ type: 'files', files });
+        const detail = aboutFolders(folders);
+        if (detail) joined.tell({ type: 'notify', title: 'Not taken', detail, intent: 'warning' });
+      }),
+    ];
+    return () => {
+      desktop = null;
+      stops.forEach((stop) => stop());
+    };
+  }, [setLevel]);
+}
+
+/** Lets the desktop send files here for as long as there is somewhere `into` which they would go. */
+export function useTakesFiles(into: string | null, onFiles: (files: File[]) => void): void {
+  const give = useEffectEvent(onFiles);
+  useEffect(() => {
+    if (!into) return;
+    taker = { into, take: (files) => give(files) };
+    desktop?.tell({ type: 'takes', into });
+    return () => {
+      taker = null;
+      desktop?.tell({ type: 'takes', into: null });
+    };
+  }, [into]);
+}
+
+/** Tells the desktop that this sample is staying where it is, though it was asked for `item`. */
+export function refused(item: string): void {
+  desktop?.tell({ type: 'refused', item });
+}
+
+/** Tells the desktop what somebody has opened in a sample, so that it can lead back there. Nothing, in a page of its own. */
+export function shown(item: string, title: string): void {
+  here = { item, title: title || item };
+  desktop?.tell({ type: 'at', ...here });
+}

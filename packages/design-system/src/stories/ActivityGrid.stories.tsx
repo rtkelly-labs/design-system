@@ -26,7 +26,7 @@ export const BlogPostingCadence: Story = {
 
 /** A denser activity record uses the full intensity scale. */
 export const Commits: Story = {
-  render: () => <FigureFrame title="Commits"><ActivityGrid data={commits} legend glyphs="ascii" palette="multi" /></FigureFrame>,
+  render: () => <FigureFrame title="Commits"><ActivityGrid data={commits} legend palette="multi" /></FigureFrame>,
   parameters: { docs: { description: { story: 'A longer commit history demonstrates sparse days, varied intensity, and month transitions.' } } },
 };
 
