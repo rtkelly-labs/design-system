@@ -167,6 +167,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'docs-content-codeblock--with-title-and-language', snapshot: 'codeblock-with-title-and-language.png' },
   { id: 'docs-content-codetabs--merged', snapshot: 'codetabs-merged.png' },
   { id: 'docs-content-prose--default', snapshot: 'prose-default.png', fullPage: true },
+  { id: 'docs-content-prose--whole-article', snapshot: 'prose-whole-article.png', fullPage: true },
+  { id: 'docs-content-prose--dense-page', snapshot: 'prose-dense-page.png', fullPage: true },
   { id: 'docs-content-anchorheading--levels', snapshot: 'anchorheading-levels.png' },
   { id: 'docs-layout-tableofcontents--default', snapshot: 'tableofcontents-default.png' },
   { id: 'docs-layout-docpager--both', snapshot: 'docpager-both.png' },
