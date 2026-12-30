@@ -1,7 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { createRef } from 'react';
-import { BarChart, type BarChartDatum } from './BarChart';
+import { BarChart, type BarChartDatum, type BarChartProps } from './BarChart';
 
 const SAMPLE_DATA: BarChartDatum[] = [
   { label: 'ALPHA', value: 45, accent: 'primary' },
@@ -10,6 +9,37 @@ const SAMPLE_DATA: BarChartDatum[] = [
 ];
 
 describe('BarChart', () => {
+  const heights = (container: HTMLElement) => [...container.querySelectorAll('rect')].map((bar) => Number(bar.getAttribute('height')));
+
+  it('keeps its axis when the data moves, given a valueDomain', () => {
+    const half = SAMPLE_DATA.map((bar) => ({ ...bar, value: bar.value / 2 }));
+    const at = (data: BarChartDatum[], valueDomain?: [number, number]) => heights(render(<BarChart data={data} valueDomain={valueDomain} />).container);
+    const whole = at(SAMPLE_DATA, [0, 100]);
+    at(half, [0, 100]).forEach((height, i) => expect(height).toBeCloseTo(whole[i]! / 2));
+    // Without one the axis fits the data, and half as much is drawn nearly as tall.
+    expect(at(half)[1]!).toBeGreaterThan(at(SAMPLE_DATA)[1]! * 0.8);
+  });
+
+  it('keeps zero on the axis, and the plot where it is, while no label is longer than the ends', () => {
+    const zeroAt = (value: number) => render(<BarChart orientation="horizontal" data={[{ label: 'A', value }]} valueDomain={[-200, -50]} />).container.querySelector('line[stroke-width="2"]')?.getAttribute('x1');
+    expect(zeroAt(-7)).toBe(zeroAt(-150));
+    expect(Number(zeroAt(-7))).toBeGreaterThan(0);
+  });
+
+  it('keeps a long label inside the plot, given a valueDomain with short ends', () => {
+    const { container } = render(<BarChart orientation="horizontal" data={[{ label: 'A', value: -99.123456789 }]} valueDomain={[-100, 0]} />);
+    const label = screen.getByText('−99.123456789');
+    // 8px a character, which is what the chart allows for.
+    expect(Number(label.getAttribute('x')) - 8 * label.textContent!.length).toBeGreaterThanOrEqual(0);
+    expect(container.querySelector('rect')).not.toBeNull();
+  });
+
+  it('prints and reads out values as formatValue gives them', () => {
+    render(<BarChart data={[{ label: 'A', value: -36.700000001 }]} formatValue={(value) => value.toFixed(1)} onBarClick={() => {}} />);
+    expect(screen.getByText('−36.7')).toBeDefined();
+    expect(screen.getByRole('button', { name: 'A: -36.7' })).toBeDefined();
+  });
+
   it('renders SVG with bars and categorical labels', () => {
     const { container } = render(<BarChart data={SAMPLE_DATA} />);
 
@@ -31,23 +61,7 @@ describe('BarChart', () => {
   it('renders empty fallback message when dataset is empty', () => {
     render(<BarChart data={[]} emptyMessage="NO METRICS" />);
 
-    expect(screen.getByText('[ NO METRICS ]')).toBeDefined();
-  });
-
-  it('forwards ref to the root SVG element', () => {
-    const ref = createRef<SVGSVGElement>();
-    render(<BarChart ref={ref} data={SAMPLE_DATA} />);
-
-    expect(ref.current).toBeInstanceOf(SVGSVGElement);
-    expect(ref.current?.getAttribute('data-slot')).toBe('barchart');
-  });
-
-  it('merges custom className onto root SVG', () => {
-    const { container } = render(
-      <BarChart data={SAMPLE_DATA} className="mt-4" />,
-    );
-
-    expect(container.querySelector('svg')?.getAttribute('class')).toContain('mt-4');
+    expect(screen.getByText('NO METRICS')).toBeDefined();
   });
 
   it('triggers onBarClick callback when clicking a bar', () => {
@@ -71,6 +85,72 @@ describe('BarChart', () => {
     const bars = container.querySelectorAll('rect.visx-bar');
     expect(bars.length).toBe(3);
     expect(bars[1].getAttribute('width')).toBeDefined();
+  });
+
+  it('draws a negative bar from zero, away from the positive ones', () => {
+    const data = [{ label: 'up', value: 10 }, { label: 'down', value: -10 }];
+    const box = (bar: Element, at: string) => Number(bar.getAttribute(at));
+
+    const vertical = render(<BarChart data={data} />).container.querySelectorAll('rect.visx-bar');
+    expect(box(vertical[1], 'height')).toBeGreaterThan(0);
+    expect(box(vertical[1], 'height')).toBeCloseTo(box(vertical[0], 'height'));
+    expect(box(vertical[1], 'y')).toBeCloseTo(box(vertical[0], 'y') + box(vertical[0], 'height'));
+
+    const horizontal = render(<BarChart data={data} orientation="horizontal" />).container.querySelectorAll('rect.visx-bar');
+    expect(box(horizontal[1], 'width')).toBeGreaterThan(0);
+    expect(box(horizontal[0], 'x')).toBeCloseTo(box(horizontal[1], 'x') + box(horizontal[1], 'width'));
+  });
+
+  it('keeps negative bars on their own side when there is hardly room to draw', () => {
+    const data = [{ label: 'up', value: 10 }, { label: 'down', value: -10 }];
+    for (const size of [{ height: 80 }, { orientation: 'horizontal', width: 170 }] as const) {
+      const [up, down] = render(<BarChart data={data} {...size} />).container.querySelectorAll('rect.visx-bar');
+      const horizontal = 'width' in size;
+      const at = (bar: Element) => Number(bar.getAttribute(horizontal ? 'x' : 'y'));
+      expect(Number(down.getAttribute(horizontal ? 'width' : 'height'))).toBeGreaterThan(0);
+      if (horizontal) expect(at(down)).toBeLessThan(at(up));
+      else expect(at(down)).toBeGreaterThan(at(up));
+    }
+  });
+
+  it('prints a negative value clear of the category names', () => {
+    const label = (value: number, props: Partial<BarChartProps>) => {
+      const { container } = render(<BarChart data={[{ label: 'up', value: -value }, { label: 'down', value }]} {...props} />);
+      // The value is the text beside its bar; the axes print theirs elsewhere.
+      const bar = container.querySelectorAll('rect.visx-bar')[1];
+      const text = bar.parentElement!.querySelector('text')!;
+      return { bar, text, x: Number(text.getAttribute('x')), y: Number(text.getAttribute('y')) };
+    };
+
+    // Beyond its bar, with the room its own digits take: about 8px each.
+    for (const value of [-10, -1500, -1234567]) {
+      const { bar, text, x } = label(value, { orientation: 'horizontal' });
+      expect(text.getAttribute('text-anchor')).toBe('end');
+      expect(x).toBeLessThan(Number(bar.getAttribute('x')));
+      expect(x - text.textContent!.length * 8).toBeGreaterThanOrEqual(0);
+    }
+
+    // Too narrow, or too short, for that: across the zero line, where a negative bar leaves its row empty.
+    const narrow = label(-10, { orientation: 'horizontal', width: 170 });
+    expect(narrow.text.getAttribute('text-anchor')).toBeNull();
+    expect(narrow.x).toBeGreaterThan(Number(narrow.bar.getAttribute('x')) + Number(narrow.bar.getAttribute('width')));
+    const short = label(-10, { height: 80 });
+    expect(short.text.getAttribute('dominant-baseline')).toBeNull();
+    expect(short.y).toBeLessThan(Number(short.bar.getAttribute('y')));
+
+    // With a true minus (U+2212), as the axis prints it.
+    expect(narrow.text.textContent).toBe('\u221210');
+    expect(short.text.textContent).toBe('\u221210');
+  });
+
+  it('scales a chart whose values are all negative, or all zero', () => {
+    const heights = (values: number[]) =>
+      [...render(<BarChart data={values.map((value, i) => ({ label: `c${i}`, value }))} />).container.querySelectorAll('rect.visx-bar')]
+        .map((bar) => Number(bar.getAttribute('height')));
+    const [small, large] = heights([-2, -8]);
+    expect(small).toBeGreaterThan(0);
+    expect(large).toBeCloseTo(small * 4);
+    expect(heights([0, 0])).toEqual([0, 0]);
   });
 
   it('leaves bars as a picture without onBarClick', () => {

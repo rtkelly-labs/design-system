@@ -7,6 +7,7 @@ export * from './diff';
 export * from './StatusMark';
 export * from './VerdictBand';
 export * from './ProvenanceStrip';
+export * from './ComparisonPoint';
 export * from './DeltaValue';
 export * from './ChangeCount';
 export * from './ChangeBar';

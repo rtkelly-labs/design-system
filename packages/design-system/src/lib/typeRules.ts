@@ -1,19 +1,14 @@
 /**
- * The rules that say type must be addressed by a step of the scale.
+ * The rules that say type is asked for by role, for code outside this package.
  *
- * The type counterpart of `tokenRules.ts`, and published for the same reason
- * (ADR 0008): two different things enforce them, and a copy of a rule is a rule
- * that silently stops matching the original.
+ * The type counterpart of `tokenRules.ts` (ADR 0017), and here for the same
+ * reason: a copy of a rule is a rule that silently stops matching the original.
+ * A consumer runs them at **budget zero**, with the `ds-lint` command.
  *
- *   - `scripts/check-type.mjs` runs them over `src/` as a **ratchet**. The
- *     components carry several hundred `text-sm`-shaped sites from before the
- *     scale existed, so each rule has a budget and CI fails only when one rises.
- *   - A consumer runs them over its own stylesheets and components at **budget
- *     zero**, through `scanTypeRules`. Its code is not this repository's debt.
- *
- * What passes: `text-caption` … `text-hero`, `font-regular` … `font-black`,
- * `var(--ds-type-*)`, `var(--ds-weight-*)`, `inherit`, and `0` (the hidden-text
- * idiom). What fails is a size or weight written as a value.
+ * What passes: the roles (`type-label`, `type-strong`), the scale ADR 0017
+ * leaves for a consumer's own use (`text-caption` … `text-hero`, `font-bold`),
+ * any `var(--ds-*)`, `inherit`, and `0` (the hidden-text idiom). What fails is a
+ * size or weight written as a value.
  */
 
 import { scanRules, type Finding } from './tokenRules.ts';
@@ -31,43 +26,43 @@ export const TYPE_RULES: readonly TypeRule[] = [
     id: 'tailwindSize',
     label: "Tailwind's default type sizes",
     pattern: /\btext-(?:xs|sm|base|lg|xl|[2-9]xl)\b(?![\w-])/g,
-    fix: 'Use a step: text-caption, text-ui, text-body, text-lead, text-heading, text-title, text-display, text-hero.',
+    fix: 'Use a role: type-heading-1 to type-heading-4, type-body, type-label, type-note, type-data, type-stat, type-code, type-status, type-group.',
   },
   {
     id: 'tailwindWeight',
     label: "Tailwind's weights outside the scale",
-    pattern: /\bfont-(?:thin|extralight|light|normal|medium|extrabold)\b(?![\w-])/g,
-    fix: 'Use font-regular, font-semibold, font-bold or font-black. An 800 is drawn as 700 by most of our faces anyway.',
+    pattern: /\bfont-(?:thin|extralight|light|normal|medium|semibold|extrabold)\b(?![\w-])/g,
+    fix: 'Use type-strong or type-normal beside a role, or font-regular, font-bold or font-black.',
   },
   {
     id: 'arbitraryType',
     label: 'Arbitrary type sizes and weights',
     pattern: /\b(?:text-\[(?:\d|\.\d|length:|calc|clamp|min\(|max\()[^\]]*\]|font-\[\d[^\]]*\]|leading-\[[^\]]+\])/g,
-    fix: 'Use a step of the scale. If none fits the job, that is a design-system change, not a local value.',
+    fix: 'Use a role, such as type-label. If none fits, that is a design-system change, not a local value.',
   },
   {
     id: 'cssSize',
     label: 'font-size written as a value',
     pattern: /\bfont-size:(?!\s*(?:var\(--ds-|inherit\b|0\s*(?:!important\s*)?(?:[;}]|$)))\s*[^;}]+/g,
-    fix: 'Use font-size: var(--ds-type-<step>) with line-height: var(--ds-leading-<step>).',
+    fix: 'Put a role on the element, such as type-label. In a stylesheet, use font-size: var(--ds-type-body) with line-height: var(--ds-leading-body).',
   },
   {
     id: 'cssWeight',
     label: 'font-weight written as a value',
     pattern: /\bfont-weight:(?!\s*(?:var\(--ds-|inherit\b))\s*[^;}]+/g,
-    fix: 'Use font-weight: var(--ds-weight-<regular|semibold|bold|black>).',
+    fix: 'Use font-weight: var(--ds-weight-regular), var(--ds-weight-bold) or var(--ds-weight-black).',
   },
   {
     id: 'cssShorthand',
     label: 'font shorthand with a written size or weight',
     pattern: /\bfont:\s*(?:[^;}]*?\d(?:\.\d+)?(?:px|rem|em|pt|%)|\s*\d{3}\b|\s*(?:bold|bolder|lighter)\b)[^;}]*/g,
-    fix: 'Write font: var(--ds-weight-*) var(--ds-type-*)/var(--ds-leading-*) var(--ds-font-*).',
+    fix: 'Write font: var(--ds-weight-bold) var(--ds-type-body)/var(--ds-leading-body) var(--ds-font-body).',
   },
   {
     id: 'inlineStyle',
     label: 'Inline fontSize or fontWeight',
     pattern: /\bfont(?:Size|Weight)\s*[:=]\s*\{?\s*['"`]?\d[\w.%]*/g,
-    fix: "Use a class from the scale, or 'var(--ds-type-<step>)' when the value must be inline.",
+    fix: "Use a role, such as type-label, or 'var(--ds-type-body)' when the value must be inline.",
   },
 ];
 

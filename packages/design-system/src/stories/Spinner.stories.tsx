@@ -53,15 +53,15 @@ export const Accents: Story = {
     <div className="flex flex-col gap-4 font-mono text-sm text-content-primary">
       <span className="flex items-center gap-3">
         <Spinner size="sm" accent="primary" label="Fetching rules" />
-        FETCHING RULES
+        Fetching rules
       </span>
       <span className="flex items-center gap-3">
         <Spinner size="sm" accent="warning" label="Retrying upload" />
-        RETRYING UPLOAD
+        Retrying upload
       </span>
       <span className="flex items-center gap-3">
         <Spinner size="sm" accent="danger" label="Failing over" />
-        FAILING OVER
+        Failing over
       </span>
     </div>
   ),
@@ -83,8 +83,8 @@ export const InAPanel: Story = {
         className="flex min-h-32 flex-col items-center justify-center gap-4"
       >
         <Spinner size="lg" label="Loading rules" />
-        <p className="font-mono text-xs uppercase tracking-wider text-content-muted">
-          &gt; contacting the engine
+        <p className="text-xs text-content-muted">
+          Contacting the engine
         </p>
       </div>
     </Card>

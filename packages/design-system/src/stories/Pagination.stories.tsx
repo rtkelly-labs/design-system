@@ -23,7 +23,7 @@ export const Default: Story = {
 /**
  * Both ends live, and every page listed: at seven pages or fewer there is no
  * ellipsis, because the whole run is shorter to read than any abbreviation of
- * it. The current page is bracketed and pressed in, not just recoloured.
+ * it. The current page is filled and pressed in, not just recoloured.
  */
 export const MiddlePage: Story = {
   args: { totalPages: 5, currentPage: 3 },
@@ -38,11 +38,38 @@ export const LastPage: Story = {
  * Twenty pages, on page 7: first, last, the current page with a neighbour
  * either side, and an ellipsis for each run in between. Seven slots wherever the
  * current page is, so the strip does not change width as a reader clicks along
- * it. Below the `md` breakpoint the list gives way to the `[ 7 / 20 ]` status
+ * it. In a container under 38rem the list gives way to the `7 / 20` status
  * instead of wrapping onto a second line.
  */
 export const ManyPages: Story = {
   args: { totalPages: 20, currentPage: 7 },
+};
+
+/**
+ * The same twenty pages in a 360px pane on a wide window. The strip measures the pane, not the
+ * window, so it shows the `7 / 20` status here too.
+ */
+export const InANarrowPane: Story = {
+  args: { totalPages: 20, currentPage: 7 },
+  render: (args) => (
+    <div className="w-[360px] border border-edge-default p-4">
+      <Pagination {...args} />
+    </div>
+  ),
+};
+
+/**
+ * The first and the last page in a 240px pane. The row is one line on both, and
+ * the same height, so going to the last page moves nothing under it.
+ */
+export const FirstAndLastInASidebar: Story = {
+  args: { totalPages: 12, currentPage: 1 },
+  render: (args) => (
+    <div className="flex w-60 flex-col">
+      <Pagination {...args} currentPage={1} aria-label="First page" />
+      <Pagination {...args} currentPage={12} aria-label="Last page" />
+    </div>
+  ),
 };
 
 /**

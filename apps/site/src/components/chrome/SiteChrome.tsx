@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { MobileNav, SiteFooter, SiteHeader, SiteNav, SiteNavItem } from '@rtkelly-labs/design-system';
+import { A11yMenu, MobileNav, SiteFooter, SiteHeader, SiteNav, SiteNavItem } from '@rtkelly-labs/design-system';
 import { REPO_URL, STORYBOOK_URL } from '@/lib/links';
 import { SearchButton } from './SearchButton';
 import { ThemeMenu } from './ThemeMenu';
@@ -26,13 +26,14 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     <>
       <SiteHeader
         sticky
-        brand={<span>[ RTK / DS ]</span>}
+        brand={<span>Design System</span>}
         nav={<SiteNav label="Primary">{items}</SiteNav>}
         mobileNav={<MobileNav label="Primary">{items}</MobileNav>}
         actions={
           <>
             <SearchButton />
             <ThemeMenu />
+            <A11yMenu />
           </>
         }
       />
@@ -56,9 +57,9 @@ export function SiteChrome({ children }: { children: ReactNode }) {
         }
         meta="MIT · built with @rtkelly-labs/design-system · every page static"
       >
-        <p className="m-0 font-display text-lg font-bold uppercase">[ RTK / DS ]</p>
+        <p className="m-0 font-display text-lg font-bold">Design System</p>
         <p className="mt-2 mb-0 text-content-secondary">
-          The visual language of ryankelly.dev. Zero radius, hard shadows, colour by role.
+          The visual language of ryankelly.dev. Chalk on slate, ink on paper.
         </p>
       </SiteFooter>
     </>

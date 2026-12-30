@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { TreeDiagram } from '../components/docs/figures/TreeDiagram';
+import { Node, TreeDiagram } from '../components/docs/figures/TreeDiagram';
 import { FigureFrame } from '../components/docs/figures/FigureFrame';
 
 const meta: Meta<typeof TreeDiagram> = {
@@ -12,11 +12,14 @@ const meta: Meta<typeof TreeDiagram> = {
 export default meta;
 type Story = StoryObj<typeof TreeDiagram>;
 
-/** Nested Markdown lists are rendered as a readable file tree. */
-export const Default: Story = { render: () => <FigureFrame title="FILES"><TreeDiagram><ul><li><strong>src</strong><ul><li>FlowDiagram.tsx — 8 KB</li><li>TreeDiagram.tsx — 7 KB</li></ul></li></ul></TreeDiagram></FigureFrame> };
+/** Nested `<Node>` items are a readable file tree. */
+export const Default: Story = { render: () => <FigureFrame title="Files"><TreeDiagram><Node label="src" accent><Node meta="8 KB">FlowDiagram.tsx</Node><Node meta="7 KB">TreeDiagram.tsx</Node></Node></TreeDiagram></FigureFrame> };
 
 /** Typed nodes are useful for generated trees with metadata. */
-export const ExplicitNodes: Story = { args: { nodes: [{ label: 'platform', children: [{ label: 'api', meta: 'stable', accent: true }, { label: 'worker', meta: 'preview' }] }] }, render: (args) => <FigureFrame title="MODULES"><TreeDiagram {...args} /></FigureFrame> };
+export const ExplicitNodes: Story = { args: { nodes: [{ label: 'platform', children: [{ label: 'api', meta: 'stable', accent: true }, { label: 'worker', meta: 'preview' }] }] }, render: (args) => <FigureFrame title="Modules"><TreeDiagram {...args} /></FigureFrame> };
 
-/** The tree keeps its branch structure against the sketch surface. */
-export const SketchTheme: Story = { args: { nodes: [{ label: 'docs', children: [{ label: 'index.mdx' }] }] }, render: (args) => <FigureFrame title="SKETCH"><TreeDiagram {...args} /></FigureFrame>, globals: { level: 'sketch' } };
+/** A nested Markdown list draws the same branches, here on sketch. */
+export const SketchTheme: Story = { render: () => <FigureFrame title="Sketch"><TreeDiagram><ul><li>docs<ul><li>index.mdx</li></ul></li></ul></TreeDiagram></FigureFrame>, globals: { level: 'sketch' } };
+
+/** Branches line up at any depth. */
+export const Nested: Story = { render: () => <FigureFrame title="Source"><TreeDiagram nodes={[{ label: 'src', children: [{ label: 'components', children: [{ label: 'docs', children: [{ label: 'Prose.tsx' }] }, { label: 'Card.tsx' }] }, { label: 'theme' }] }]} /></FigureFrame> };

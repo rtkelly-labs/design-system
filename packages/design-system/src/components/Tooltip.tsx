@@ -63,7 +63,7 @@ const tooltip = recipe({
   extend: floatingSurface,
   slots: {
     popup:
-      'max-w-[min(20rem,var(--available-width))] px-2 py-1 text-xs font-bold uppercase tracking-wider '
+      'max-w-[min(20rem,var(--available-width))] px-2 py-1 text-xs font-bold '
       + 'shadow-hard-sm data-[instant]:transition-none',
   },
 });
@@ -87,7 +87,7 @@ const tooltip = recipe({
  * @example
  * ```tsx
  * <Tooltip content="Speaker notes (N)">
- *   <Button aria-label="Show speaker notes"><FileText /></Button>
+ *   <Button aria-label="Show speaker notes"><FileIcon /></Button>
  * </Tooltip>
  * ```
  */

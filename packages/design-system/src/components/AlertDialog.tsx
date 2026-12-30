@@ -11,10 +11,14 @@ import { ButtonGroup } from './ButtonGroup';
 
 export interface AlertDialogProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'className'> {
-  isOpen: boolean;
-  /** Dismissal — Escape, or the cancel control. Never a backdrop click. */
-  onClose: () => void;
-  /** The destructive action. Called instead of, not as well as, `onClose`. */
+  /** Whether the dialog is open. Controlled: the caller owns the state. */
+  open: boolean;
+  /**
+   * Called with `false` on dismissal: Escape, or the cancel control. Never a
+   * backdrop click. A state setter fits as it is.
+   */
+  onOpenChange: (open: boolean) => void;
+  /** The destructive action. Called instead of, not as well as, `onOpenChange`. */
   onConfirm: () => void;
   title: string;
   /**
@@ -64,13 +68,13 @@ export interface AlertDialogProps
  */
 export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function AlertDialog(
   {
-    isOpen,
-    onClose,
+    open,
+    onOpenChange,
     onConfirm,
     title,
     children,
-    confirmLabel = 'CONFIRM',
-    cancelLabel = 'CANCEL',
+    confirmLabel = 'Confirm',
+    cancelLabel = 'Cancel',
     footer,
     className,
     ...props
@@ -82,10 +86,8 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
   const portalTheme = usePortalThemeAttribute();
   return (
     <BaseAlertDialog.Root
-      open={isOpen}
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
+      open={open}
+      onOpenChange={(next) => onOpenChange(next)}
     >
       <BaseAlertDialog.Portal {...portalTheme}>
         <BaseAlertDialog.Backdrop
@@ -99,6 +101,7 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
           <BaseAlertDialog.Popup
             ref={ref}
             data-slot="alert-dialog"
+            data-framed=""
             // Narrower than `Modal`'s `max-w-lg`: a confirmation is one
             // sentence and two buttons, and a wide one reads as a workflow the
             // reader is expected to study rather than a question to answer.
@@ -109,7 +112,7 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
               <BaseAlertDialog.Title
                 data-slot="alert-dialog-title"
                 className={slots.title()}
-                render={<h3>[ {title} ]</h3>}
+                render={<h3>{title}</h3>}
               />
             </div>
 
@@ -125,7 +128,7 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
               {children}
             </BaseAlertDialog.Description>
 
-            <ButtonGroup data-slot="alert-dialog-footer" className={slots.footer()}>
+            <ButtonGroup data-slot="alert-dialog-footer" controlSize="sm" className={slots.footer()}>
               {footer || (
                 <>
                   {/*
@@ -136,12 +139,12 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
                     */}
                   <BaseAlertDialog.Close
                     render={
-                      <Button variant="quiet" size="sm">
+                      <Button variant="quiet">
                         {cancelLabel}
                       </Button>
                     }
                   />
-                  <Button onClick={onConfirm} variant="danger" bracketed size="sm">
+                  <Button onClick={onConfirm} variant="danger">
                     {confirmLabel}
                   </Button>
                 </>

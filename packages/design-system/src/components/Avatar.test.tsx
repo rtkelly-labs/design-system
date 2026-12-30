@@ -21,10 +21,4 @@ describe('Avatar', () => {
     render(<Avatar src="https://example.invalid/missing.png" fallback="RK" />);
     expect(screen.getByText('RK')).toBeDefined();
   });
-
-  it('forwards its ref', () => {
-    let node: HTMLDivElement | null = null;
-    render(<Avatar ref={(n) => { node = n; }} fallback="RK" />);
-    expect(node).not.toBeNull();
-  });
 });

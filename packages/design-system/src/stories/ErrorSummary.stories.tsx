@@ -105,8 +105,8 @@ function SubmitDemo() {
           error={errors[0]?.message}
         />
         <div>
-          <Button type="submit" variant="primary" bracketed>
-            SEND
+          <Button type="submit" variant="primary">
+            Send
           </Button>
         </div>
       </form>

@@ -1,9 +1,9 @@
 import type React from 'react';
-import { Calendar, Clock, User, Tag as TagIcon } from 'lucide-react';
+import { CalendarIcon, ClockIcon, PersonIcon, TagIcon } from '../../icons';
 import { PageTitle } from '../PageTitle';
 import { Card } from '../Card';
 import { Badge } from '../Badge';
-import { AsciiDivider } from '../AsciiDivider';
+import { Divider } from '../Divider';
 import { SiteLink } from '../LinkProvider';
 import { deriveInitials, resolveAuthor } from './author';
 import type { BlogAuthor } from './author';
@@ -11,7 +11,7 @@ import type { BlogAuthor } from './author';
 export type { BlogAuthor } from './author';
 
 export interface BlogPostProps {
-  /** The post's title, set as a bracketed `PageTitle`. */
+  /** The post's title, set as a `PageTitle`. */
   title: string;
   /** A line under the title — the standfirst. Omitted when not supplied. */
   subtitle?: string;
@@ -100,7 +100,7 @@ export const BlogPost: React.FC<BlogPostProps> = ({
     >
       {/* Blog Post Header */}
       <header style={{ marginBottom: '2.5rem' }}>
-        <PageTitle subtitle={subtitle} bracketed>
+        <PageTitle subtitle={subtitle}>
           {title}
         </PageTitle>
 
@@ -113,25 +113,25 @@ export const BlogPost: React.FC<BlogPostProps> = ({
             padding: '1rem 0',
             borderTop: '2px solid var(--ds-border-strong)',
             borderBottom: '2px solid var(--ds-border-strong)',
-            fontFamily: 'var(--ds-font-mono)',
+            fontFamily: 'var(--ds-font-body)',
             fontSize: '0.85rem',
             color: 'var(--ds-accent-primary)',
             alignItems: 'center',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <User size={15} />
+            <PersonIcon size="sm" />
             <span>{author.name}</span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <Calendar size={15} />
+            <CalendarIcon size="sm" />
             <span>{date}</span>
           </div>
 
           {readingTime && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-              <Clock size={15} />
+              <ClockIcon size="sm" />
               <span>{readingTime}</span>
             </div>
           )}
@@ -159,7 +159,7 @@ export const BlogPost: React.FC<BlogPostProps> = ({
         {children}
       </div>
 
-      <AsciiDivider />
+      <Divider />
 
       {/* Author Bio Footer */}
       {authorCard !== null && authorCard !== false && (
@@ -185,7 +185,7 @@ export const BlogPost: React.FC<BlogPostProps> = ({
                   </div>
                 )}
                 <div>
-                  <h4 style={{ fontFamily: 'var(--ds-font-display)', margin: 0, fontSize: '1.1rem', fontWeight: 800, textTransform: 'uppercase' }}>
+                  <h4 style={{ fontFamily: 'var(--ds-font-display)', margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>
                     Written by {author.url ? (
                       <SiteLink href={author.url} className="text-inherit underline decoration-2 underline-offset-4">
                         {author.name}
@@ -195,7 +195,7 @@ export const BlogPost: React.FC<BlogPostProps> = ({
                     )}
                   </h4>
                   {author.description ? (
-                    <span style={{ fontFamily: 'var(--ds-font-mono)', fontSize: '0.8rem', color: 'var(--ds-accent-secondary)' }}>
+                    <span style={{ fontFamily: 'var(--ds-font-body)', fontSize: 'var(--ds-type-caption)', color: 'var(--ds-accent-secondary)' }}>
                       {author.description}
                     </span>
                   ) : null}

@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
+import { flushSync } from 'react-dom';
 import {
   Avatar,
   cn,
   Badge,
   Button,
   ButtonGroup,
+  DragIcon,
   EmptyState,
   Input,
   Menu,
@@ -16,6 +18,7 @@ import {
   MenuRadioItem,
   MenuSeparator,
   Modal,
+  MoreIcon,
   Progress,
   Select,
   Tag,
@@ -94,7 +97,7 @@ function CardFace({ task, overdueLabel = true }: { task: Task; overdueLabel?: bo
           </Badge>
           {task.due && (
             <span className={overdue ? 'font-bold text-intent-danger' : 'text-content-secondary'}>
-              {overdue && overdueLabel ? '[LATE] ' : ''}
+              {overdue && overdueLabel ? 'Late: ' : ''}
               {formatDue(task.due)}
             </span>
           )}
@@ -194,9 +197,11 @@ export default function KanbanBoard() {
     focusId.current = null;
   }, [focusTick]);
 
-  useEffect(() => {
-    if (adding) document.querySelector<HTMLElement>(`[data-col="${adding}"] form input`)?.focus();
-  }, [adding]);
+  const startAdding = (col: ColumnId) => {
+    // The field has to be there before it can have focus.
+    flushSync(() => setAdding(col));
+    document.querySelector<HTMLElement>(`[data-col="${col}"] form input`)?.focus();
+  };
 
   const describe = (s: BoardState, id: string) => {
     const col = columnOf(s, id);
@@ -437,7 +442,7 @@ export default function KanbanBoard() {
       title: `${id} deleted`,
       description: title,
       intent: 'warning',
-      action: { label: 'UNDO', onClick: () => setState((current) => {
+      action: { label: 'Undo', onClick: () => setState((current) => {
         if (COLUMNS.some((col) => current.order[col.id].includes(id))) return current;
         const col = columnOf(before, id);
         const following = before.order[col].slice(before.order[col].indexOf(id) + 1);
@@ -485,20 +490,20 @@ export default function KanbanBoard() {
   const draggedTask = drag ? state.tasks[drag.id] : null;
   const assigneeOptions = useMemo(
     () => [
-      { label: 'ALL ASSIGNEES', value: 'all' },
-      { label: 'UNASSIGNED', value: 'none' },
+      { label: 'All assignees', value: 'all' },
+      { label: 'Unassigned', value: 'none' },
       ...ASSIGNEES.map((a) => ({ label: a, value: a })),
     ],
     [],
   );
 
   return (
-    <main className="min-h-screen bg-surface-base p-4 font-mono text-content-primary sm:p-6 print:p-0">
+    <main data-type-set="dense" className="min-h-screen bg-surface-base p-4 font-mono text-content-primary sm:p-6 print:p-0">
       <header className="mb-4 flex flex-col gap-4 print:mb-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="m-0 text-xs font-bold tracking-widest text-accent-primary uppercase">&gt; PROJECT / DS-CORE</p>
-            <h1 className="m-0 font-display text-3xl font-bold uppercase tracking-tight">[ SPRINT_42 BOARD ]</h1>
+            <p className="m-0 font-sans text-sm font-bold text-content-secondary">DS Core</p>
+            <h1 className="m-0 font-display text-3xl font-bold uppercase tracking-tight">Sprint 42 board</h1>
           </div>
           <div className="w-full max-w-xs print:max-w-[16rem]">
             <Progress
@@ -523,11 +528,11 @@ export default function KanbanBoard() {
           <div className="w-full sm:w-52">
             <Select label="Assignee" options={assigneeOptions} value={who} onValueChange={setWho} />
           </div>
-          <Button variant="primary" bracketed onClick={() => openDraft('new')}>
-            NEW CARD
+          <Button variant="primary" onClick={() => openDraft('new')}>
+            New card
           </Button>
           <Button size="xs" onClick={stress}>
-            STRESS +20
+            Stress +20
           </Button>
           {filtering && (
             <Button
@@ -537,7 +542,7 @@ export default function KanbanBoard() {
                 setWho('all');
               }}
             >
-              CLEAR FILTER
+              Clear filter
             </Button>
           )}
         </div>
@@ -577,9 +582,9 @@ export default function KanbanBoard() {
                 over ? 'border-accent-primary' : wipOver ? 'border-intent-danger' : 'border-edge-default',
               ].join(' ')}
             >
-              <div className="flex items-center justify-between gap-2 border-b-2 border-edge-default px-3 py-2">
-                <h2 id={headId} className="m-0 font-display text-sm font-bold tracking-wider uppercase">
-                  [ {col.title} ]
+              <div className="flex items-center justify-between gap-2 border-b-2 border-edge-subtle px-3 py-2">
+                <h2 id={headId} className="m-0 font-display text-sm font-bold">
+                  {col.title}
                 </h2>
                 <span
                   className={['text-xs font-bold', wipOver ? 'text-intent-danger' : 'text-content-secondary'].join(' ')}
@@ -589,7 +594,7 @@ export default function KanbanBoard() {
                       : `${ids.length} cards`
                   }
                 >
-                  {col.wip !== undefined ? `${ids.length}/${col.wip}${wipOver ? ' OVER' : ''}` : ids.length}
+                  {col.wip !== undefined ? `${ids.length}/${col.wip}${wipOver ? ' over' : ''}` : ids.length}
                 </span>
               </div>
               <ul
@@ -601,7 +606,7 @@ export default function KanbanBoard() {
                     {filtering && ids.length > 0 ? (
                       <p className="m-0 text-xs text-content-muted">{ids.length} hidden by filter</p>
                     ) : (
-                      <EmptyState title="NO CARDS" description="Drop a card here or add one." headingLevel={3} />
+                      <EmptyState title="No cards" description="Drop a card here or add one." headingLevel={3} />
                     )}
                   </li>
                 )}
@@ -639,7 +644,7 @@ export default function KanbanBoard() {
                   ),
                 )}
               </ul>
-              <div className="border-t-2 border-edge-default p-3 print:hidden">
+              <div className="border-t-2 border-edge-subtle p-3 print:hidden">
                 {adding === col.id ? (
                   <form
                     className="flex flex-col gap-2"
@@ -661,7 +666,7 @@ export default function KanbanBoard() {
                     />
                     <ButtonGroup className="gap-2">
                       <Button type="submit" size="sm" variant="primary">
-                        ADD
+                        Add
                       </Button>
                       <Button
                         type="button"
@@ -671,13 +676,13 @@ export default function KanbanBoard() {
                           setAddTitle('');
                         }}
                       >
-                        DONE
+                        Done
                       </Button>
                     </ButtonGroup>
                   </form>
                 ) : (
-                  <Button size="xs" bracketed onClick={() => setAdding(col.id)}>
-                    + ADD CARD
+                  <Button size="xs" onClick={() => startAdding(col.id)}>
+                    Add card
                   </Button>
                 )}
               </div>
@@ -701,8 +706,8 @@ export default function KanbanBoard() {
       </div>
 
       <Modal
-        isOpen={draft !== null}
-        onClose={() => setDraft(null)}
+        open={draft !== null}
+        onOpenChange={(next) => { if (!next) setDraft(null); }}
         title={draft?.id === 'new' ? 'New card' : `Edit ${draft?.id ?? ''}`}
         footer={
           <div className="flex w-full flex-wrap justify-between gap-2">
@@ -714,17 +719,17 @@ export default function KanbanBoard() {
                   setDraft(null);
                 }}
               >
-                DELETE
+                Delete
               </Button>
             ) : (
               <span />
             )}
             <span className="flex gap-2">
               <Button onClick={() => setDraft(null)}>
-                CANCEL
+                Cancel
               </Button>
               <Button variant="primary" onClick={saveDraft} disabled={!draft || draft.title.trim() === ''}>
-                SAVE
+                Save
               </Button>
             </span>
           </div>
@@ -765,7 +770,7 @@ export default function KanbanBoard() {
               />
               <Select
                 label="Assignee"
-                options={[{ label: 'NONE', value: 'none' }, ...ASSIGNEES.map((a) => ({ label: a, value: a }))]}
+                options={[{ label: 'None', value: 'none' }, ...ASSIGNEES.map((a) => ({ label: a, value: a }))]}
                 value={draft.assignee}
                 onValueChange={(v) => setDraft({ ...draft, assignee: v })}
               />
@@ -810,7 +815,7 @@ function CardItem({ task, column, lifted, helpId, onPointerDown, onKeyDown, onBl
         <div className="mb-1 flex items-center justify-between gap-2">
           <span className="flex items-center gap-2 text-xs text-content-muted">
             <span data-handle="" className="cursor-grab touch-none px-1 font-bold" aria-hidden="true">
-              ::
+              <DragIcon />
             </span>
             {task.id}
           </span>
@@ -819,13 +824,13 @@ function CardItem({ task, column, lifted, helpId, onPointerDown, onKeyDown, onBl
               align="end"
               trigger={
                 <Button size="icon" aria-label={`Actions for ${task.id}`}>
-                  ...
+                  <MoreIcon />
                 </Button>
               }
             >
-              <MenuItem onClick={onOpen}>EDIT</MenuItem>
+              <MenuItem onClick={onOpen}>Edit</MenuItem>
               <MenuSeparator />
-              <MenuRadioGroup label="MOVE TO" value={column} onValueChange={(v) => onMove(v as ColumnId)}>
+              <MenuRadioGroup label="Move to" value={column} onValueChange={(v) => onMove(v as ColumnId)}>
                 {COLUMNS.map((c) => (
                   <MenuRadioItem key={c.id} value={c.id}>
                     {c.title}
@@ -834,7 +839,7 @@ function CardItem({ task, column, lifted, helpId, onPointerDown, onKeyDown, onBl
               </MenuRadioGroup>
               <MenuSeparator />
               <MenuItem intent="danger" onClick={onDelete}>
-                DELETE
+                Delete
               </MenuItem>
             </Menu>
           </span>

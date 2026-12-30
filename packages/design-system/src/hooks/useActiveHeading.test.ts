@@ -72,6 +72,26 @@ describe('useActiveHeading', () => {
     expect(result.current).toBe('intro');
   });
 
+  it('follows the element that scrolls when the window does not', () => {
+    // The page is exactly the window's height, as it is inside IndexShell.
+    mountHeadings({ intro: 90, usage: 900 }, 800);
+    const page = document.createElement('main');
+    page.style.overflowY = 'auto';
+    page.append(...document.body.children);
+    document.body.append(page);
+    page.getBoundingClientRect = () => ({ top: 80 }) as DOMRect;
+    Object.defineProperties(page, { clientHeight: { value: 720 }, scrollHeight: { value: 3000 } });
+
+    const { result } = renderHook(() => useActiveHeading(['intro', 'usage'], { offset: 0 }));
+    expect(result.current).toBe('intro');
+
+    act(() => {
+      page.scrollTop = 2280;
+      page.dispatchEvent(new Event('scroll'));
+    });
+    expect(result.current).toBe('usage');
+  });
+
   it('reports the last heading above the line, not the first', () => {
     mountHeadings({ intro: -400, usage: -100, api: 600 });
 
@@ -246,6 +266,6 @@ describe('useActiveHeading', () => {
     renderHook(() => useActiveHeading(['intro'], { offset: 0 }));
 
     const scrollCall = addSpy.mock.calls.find(([event]) => event === 'scroll');
-    expect(scrollCall?.[2]).toEqual({ passive: true });
+    expect(scrollCall?.[2]).toEqual({ passive: true, capture: true });
   });
 });

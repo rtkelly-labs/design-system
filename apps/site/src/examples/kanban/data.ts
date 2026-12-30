@@ -28,11 +28,11 @@ export interface Task {
 export const TODAY = '2026-10-14';
 
 export const COLUMNS: Column[] = [
-  { id: 'backlog', title: 'BACKLOG' },
-  { id: 'doing', title: 'IN_PROGRESS', wip: 3 },
-  { id: 'review', title: 'REVIEW', wip: 4 },
-  { id: 'done', title: 'DONE' },
-  { id: 'blocked', title: 'BLOCKED' },
+  { id: 'backlog', title: 'Backlog' },
+  { id: 'doing', title: 'In progress', wip: 3 },
+  { id: 'review', title: 'Review', wip: 4 },
+  { id: 'done', title: 'Done' },
+  { id: 'blocked', title: 'Blocked' },
 ];
 
 export const ASSIGNEES = ['AK', 'MR', 'JT', 'SO', 'PL'] as const;
@@ -46,7 +46,7 @@ export const LABELS: Record<LabelId, { text: string; accent: 'primary' | 'second
   perf: { text: 'perf', accent: 'warning' },
 };
 
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export function formatDue(iso: string): string {
   const [, m, d] = iso.split('-').map(Number);

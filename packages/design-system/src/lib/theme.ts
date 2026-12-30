@@ -37,6 +37,20 @@ export type Delta = 'added' | 'removed' | 'moved';
 export type DeltaGround = 'added' | 'removed' | 'hunk';
 
 /**
+ * The intents drawn as a ground rather than an ink (DESIGN.md §6): a
+ * warning or danger mark is a fill with its word on it, so neither reads as
+ * lesser. Success and info stay inks.
+ */
+export type FilledIntent = Extract<Intent, 'warning' | 'danger'>;
+
+/**
+ * Source code, by what each token is. Its own group: code used to borrow the
+ * accents and `intent.success`, so moving one moved the other, and a string was
+ * drawn as something that worked. `type` includes a language's built-in types.
+ */
+export type Syntax = 'keyword' | 'string' | 'constant' | 'function' | 'type' | 'comment' | 'punctuation';
+
+/**
  * Background elevation. `base` is the page, `raised` sits above it (cards,
  * header, drawers), `sunken` is inset (code wells), `overlay` is modal.
  */
@@ -98,6 +112,51 @@ export type AnsiHue = Extract<Hue, 'red' | 'green' | 'yellow' | 'blue' | 'magent
  */
 export type HueRef = Hue | 'neutral';
 
+/** A {@link Syntax} Role may also point at a `bright` Hue: code needs more colours apart than a page does. */
+export type SyntaxHueRef = HueRef | `bright.${Hue}`;
+
+
+/**
+ * How heavily something is drawn.
+ *
+ * DECISION (owner, 2026-12): every atom and molecule has a `strong` drawing and
+ * a `quiet` one. The strong drawing is the brand's device: the 2px
+ * `border.strong` frame, the hard offset shadow, the filled mark. It reads as
+ * emphasis only while it is rare (`docs/edge-hierarchy.md`), so it is spent
+ * sparingly on a page: the one primary action, warning and danger (which
+ * always share one treatment), and the one surface that needs attention.
+ *
+ * The choice is made **on the molecule**, not on each atom and not on the
+ * application. A molecule writes `data-weight` on its root and the atoms inside
+ * follow it through the `strong:` and `quiet:` variants, which match the
+ * nearest declaration the way `slate:` and `sketch:` match a Level. An atom
+ * has no context of its own and does not decide how important it is.
+ *
+ * Weight changes colour, shadow and a frame's width: a quiet frame is 1px
+ * `border.default` and a strong one 2px `border.strong` (4px for the shell and
+ * report header rules), so a strong region is slightly larger (owner's
+ * decision, December 2026, #529). Everything else about the box is the same.
+ *
+ * DECISION (owner, 2026-12, DESIGN.md §6): **quiet is the default everywhere** —
+ * {@link DEFAULT_WEIGHT}. Nothing is strong unless asked: not the primary
+ * Button, not a Card, not a status mark. The `quiet:` variant matches where the
+ * nearest declaration is `quiet` or where there is none; `strong:` only where
+ * the nearest declaration is `strong`. The set that may be opted in is fixed:
+ * the page's one primary action (`<Button weight="strong">`), a warning or
+ * danger mark, and the one card that needs attention (`<Card weight="strong">`).
+ * Table headers are never strong.
+ */
+export type Weight = 'strong' | 'quiet';
+
+/**
+ * The weight of anything that declares none. A component's `weight` prop
+ * defaults to this, and the generated `quiet:` variant matches where no
+ * {@link WEIGHT_ATTRIBUTE} is declared, so the CSS and the props agree.
+ */
+export const DEFAULT_WEIGHT: Weight = 'quiet';
+
+/** The attribute a molecule declares its {@link Weight} with. */
+export const WEIGHT_ATTRIBUTE = 'data-weight';
 
 /** Anything a component's `accent`-style prop will take. */
 export type AccentToken = Emphasis | Intent;
@@ -126,6 +185,26 @@ const DELTA_GROUND_VARS: Record<DeltaGround, string> = {
   added: 'var(--ds-delta-ground-added)',
   removed: 'var(--ds-delta-ground-removed)',
   hunk: 'var(--ds-delta-ground-hunk)',
+};
+
+const STATUS_GROUND_VARS: Record<FilledIntent, string> = {
+  warning: 'var(--ds-status-ground-warning)',
+  danger: 'var(--ds-status-ground-danger)',
+};
+
+const STATUS_INK_VARS: Record<FilledIntent, string> = {
+  warning: 'var(--ds-status-ink-warning)',
+  danger: 'var(--ds-status-ink-danger)',
+};
+
+const SYNTAX_VARS: Record<Syntax, string> = {
+  keyword: 'var(--ds-syntax-keyword)',
+  string: 'var(--ds-syntax-string)',
+  constant: 'var(--ds-syntax-constant)',
+  function: 'var(--ds-syntax-function)',
+  type: 'var(--ds-syntax-type)',
+  comment: 'var(--ds-syntax-comment)',
+  punctuation: 'var(--ds-syntax-punctuation)',
 };
 
 const SURFACE_VARS: Record<Surface, string> = {
@@ -181,7 +260,6 @@ export const fontVar = {
   display: 'var(--ds-font-display)',
   body: 'var(--ds-font-body)',
   mono: 'var(--ds-font-mono)',
-  pixel: 'var(--ds-font-pixel)',
 } as const;
 
 /**
@@ -206,6 +284,10 @@ export const semanticTokens = {
   intent: INTENT_VARS,
   delta: DELTA_VARS,
   deltaGround: DELTA_GROUND_VARS,
+  statusGround: STATUS_GROUND_VARS,
+  statusInk: STATUS_INK_VARS,
+  syntax: SYNTAX_VARS,
+  codeGround: 'var(--ds-code-ground)',
   surface: SURFACE_VARS,
   text: TEXT_VARS,
   border: BORDER_VARS,

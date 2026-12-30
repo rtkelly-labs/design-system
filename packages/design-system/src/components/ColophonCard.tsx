@@ -1,4 +1,4 @@
-import { ArrowUpRight, Code2, Globe, Rss, Share2 } from 'lucide-react';
+import { ArrowUpRightIcon, CodeIcon, GlobeIcon, RssIcon, ShareIcon } from '../icons';
 import { forwardRef, type HTMLAttributes } from 'react';
 import { cn } from '../lib/recipe';
 
@@ -25,11 +25,11 @@ export interface ColophonCardProps extends HTMLAttributes<HTMLElement> {
 }
 
 const ICON_MAP = {
-  code: Code2,
-  globe: Globe,
-  share: Share2,
-  rss: Rss,
-  external: ArrowUpRight,
+  code: CodeIcon,
+  globe: GlobeIcon,
+  share: ShareIcon,
+  rss: RssIcon,
+  external: ArrowUpRightIcon,
 };
 
 /**
@@ -37,30 +37,30 @@ const ICON_MAP = {
  *
  * Implements a literary and technical signoff block placed at the end of essays
  * and articles. Features a prominent section mark (§), monospace bio block,
- * and brutalist action chips with hover lift.
+ * and action chips with hover lift.
  *
  * @example
  * ```tsx
  * <ColophonCard
  *   authorName="RYAN KELLY"
  *   authorRole="STAFF ENGINEER"
- *   bio="Distributed systems engineer building retro-brutalist tooling."
- *   links={[{ label: 'GITHUB', href: 'https://github.com/rtkelly13', icon: 'code' }]}
+ *   bio="Distributed systems engineer building tooling."
+ *   links={[{ label: 'GitHub', href: 'https://github.com/rtkelly13', icon: 'code' }]}
  * />
  * ```
  */
 export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
   function ColophonCard(
     {
-      authorName = 'RYAN KELLY',
+      authorName = 'Ryan Kelly',
       authorRole = 'STAFF ENGINEER // DISTRIBUTED SYSTEMS & TOOLING',
-      bio = 'I build high-throughput data engines, compiler extensions, and retro-brutalist developer tooling.',
+      bio = 'I build high-throughput data engines, compiler extensions, and developer tooling.',
       sectionMarker = '§',
       links = [
-        { label: 'GITHUB', href: 'https://github.com/rtkelly13', icon: 'code' },
-        { label: 'BLOG', href: 'https://ryankelly.dev', icon: 'globe' },
-        { label: 'SHARE', href: 'https://twitter.com', icon: 'share' },
-        { label: 'RSS FEED', href: '/feed.xml', icon: 'rss' },
+        { label: 'GitHub', href: 'https://github.com/rtkelly13', icon: 'code' },
+        { label: 'Blog', href: 'https://ryankelly.dev', icon: 'globe' },
+        { label: 'Share', href: 'https://twitter.com', icon: 'share' },
+        { label: 'RSS feed', href: '/feed.xml', icon: 'rss' },
       ],
       className,
       ...props
@@ -72,7 +72,7 @@ export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
         ref={ref}
         data-slot="colophon-card"
         className={cn(
-          'border-2 border-edge-strong bg-surface-base font-mono text-content-primary p-6 shadow-hard-md relative overflow-hidden',
+          'border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base text-content-primary p-6 strong:shadow-hard-md relative overflow-hidden',
           className,
         )}
         {...props}
@@ -80,7 +80,7 @@ export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
         {/* Background oversized section watermark */}
         <div
           data-slot="colophon-card-watermark"
-          className="absolute -right-2 -bottom-6 text-9xl font-black text-content-primary/5 select-none pointer-events-none font-serif"
+          className="absolute -right-2 -bottom-6 type-stat text-9xl leading-none text-content-primary/5 select-none pointer-events-none"
           aria-hidden="true"
         >
           {sectionMarker}
@@ -90,7 +90,7 @@ export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
           {/* Section glyph marker box */}
           <div
             data-slot="colophon-card-marker"
-            className="w-12 h-12 shrink-0 border-2 border-accent-primary bg-surface-raised flex items-center justify-center text-accent-primary font-black text-2xl shadow-hard-sm"
+            className="w-12 h-12 shrink-0 border-2 border-accent-primary bg-surface-raised flex items-center justify-center type-heading-3 text-accent-primary strong:shadow-hard-sm"
           >
             {sectionMarker}
           </div>
@@ -101,15 +101,15 @@ export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
               <div className="flex items-center gap-2">
                 <h4
                   data-slot="colophon-card-name"
-                  className="text-sm font-black tracking-widest text-content-primary uppercase"
+                  className="type-heading-4 text-content-primary"
                 >
                   {authorName}
                 </h4>
-                <span className="w-1.5 h-3 bg-accent-primary animate-pulse" />
+                <span className="w-1.5 h-3 bg-accent-primary animate-pulse motion-reduce:animate-none" />
               </div>
               <div
                 data-slot="colophon-card-role"
-                className="text-xs font-bold text-accent-secondary"
+                className="type-label text-accent-secondary"
               >
                 {authorRole}
               </div>
@@ -117,7 +117,7 @@ export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
 
             <p
               data-slot="colophon-card-bio"
-              className="font-sans text-sm text-content-secondary leading-relaxed max-w-2xl"
+              className="type-body text-content-secondary max-w-2xl"
             >
               {bio}
             </p>
@@ -129,16 +129,16 @@ export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
                 className="flex flex-wrap gap-2 pt-2"
               >
                 {links.map((link) => {
-                  const Icon = link.icon ? ICON_MAP[link.icon] : ArrowUpRight;
+                  const Icon = link.icon ? ICON_MAP[link.icon] : ArrowUpRightIcon;
                   return (
                     <a
                       key={link.label}
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group inline-flex items-center gap-1.5 px-3 py-1.5 border border-edge-default bg-surface-raised text-xs font-bold text-content-primary hover:bg-surface-overlay hover:text-content-inverse hover:border-edge-strong transition-all shadow-hard-sm hover:-translate-x-0.5 hover:-translate-y-0.5"
+                      className="group inline-flex items-center gap-1.5 px-3 py-1.5 border border-edge-default bg-surface-raised type-label text-control-xs text-content-primary hover:bg-surface-overlay hover:text-content-inverse hover:border-edge-strong transition-all strong:shadow-hard-sm hover:-translate-x-0.5 hover:-translate-y-0.5 motion-reduce:duration-0 motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0"
                     >
-                      <Icon size={12} className="group-hover:stroke-[2.5]" />
+                      <Icon />
                       <span>{link.label}</span>
                     </a>
                   );

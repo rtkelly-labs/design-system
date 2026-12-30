@@ -9,6 +9,8 @@ export {
   MEDIA,
   CSS_MEDIUM,
   MEDIA_DEFINITIONS,
+  CONTROL_SIZES,
+  CONTROL_SIZE_ATTRIBUTE,
   isMedium,
 } from './theme/media';
 export type {
@@ -17,7 +19,11 @@ export type {
   TypeStep,
   TypeStepName,
   Motion,
+  ControlSize,
+  ControlStep,
 } from './theme/media';
+export { TYPE_ROLES, TYPE_ROLE_FIELDS, TYPE_SETS, TYPE_SET_ATTRIBUTE } from './theme/type';
+export type { TypeFace, TypeRole, TypeRoleDefinition, TypeSet, TypeSize, TypeStrength } from './theme/type';
 export * from './theme/contrast';
 export { ANSI_SLOTS, SLOTS, ansiScheme } from './theme/ansi';
 export type { AnsiSlot, AnsiScheme, AnsiChrome } from './theme/ansi';
@@ -32,9 +38,15 @@ export { cn } from './lib/recipe';
 export type { ClassInput } from './lib/recipe';
 export * from './lib/slug';
 export * from './lib/units';
+// Shapes: the render mode that draws a page without its content, and the capture that reads
+// the structure left behind (docs/adr/0008-application-shapes.md).
+export * from './lib/shape';
 
 // Hooks
 export * from './hooks/useCopyToClipboard';
+export { useFileDrop } from './hooks/useFileDrop';
+export type { UseFileDropOptions } from './hooks/useFileDrop';
+export type { FileRules, RefusedFile } from './lib/files';
 export * from './hooks/useActiveHeading';
 export * from './hooks/useTraceClock';
 export * from './hooks/useTraceReplay';
@@ -63,8 +75,7 @@ export * from './components/review';
 // lints at budget zero with exactly these.
 export { TOKEN_RULES, scanRules, scanTokenRules } from './lib/tokenRules';
 export type { Finding, TokenRule } from './lib/tokenRules';
-// The type rules (ADR 0008), published for the same reason. A consumer runs
-// them at budget zero, through `ds-lint` or `scanTypeRules`, and never copies them.
+// The type rules, for the same reason. `ds-lint` runs both over a consumer's files.
 export { TYPE_RULES, TYPE_EXCEPTION_MARKER, scanTypeRules, typeExceptions } from './lib/typeRules';
 export type { TypeRule } from './lib/typeRules';
 export * from './components/Avatar';
@@ -77,34 +88,50 @@ export * from './components/Pagination';
 // why it is first-party rather than a wrapper over Base UI.
 export * from './components/Tabs';
 export * from './components/SectionContainer';
+// The composition layer (ADR 0012): the container owns the step, the gap and the line.
+export * from './components/Inline';
+export * from './components/Stack';
+export * from './components/Toolbar';
+export * from './components/FieldAction';
 export * from './components/Divider';
-export * from './components/AsciiDivider';
 export * from './components/ThemeProvider';
 // Server-safe: a root layout calls `getThemeInitScript`, and that layout is a
 // server component under the Next App Router. See the module's header.
 export * from './components/themeInitScript';
-export * from './components/BracketText';
+export * from './components/a11yInitScript';
+export * from './components/A11yProvider';
+export { A11yMenu, A11ySettings } from './components/A11ySettings';
+export type { A11yMenuProps, A11ySettingsProps } from './components/A11ySettings';
 export * from './components/NoteBlock';
 export * from './components/TLDR';
 // Named rather than `export *`: `Input.tsx` also exports the field recipe
 // `Select` draws its trigger with, and a recipe's type is `tailwind-variants`'.
 export { Input, TextArea } from './components/Input';
-export type { InputProps, TextAreaProps } from './components/Input';
+export type { InputProps, TextAreaProps, LineFieldProps } from './components/Input';
 // The props every field control shares. `InputProps`, `CheckboxProps` and the rest
 // extend them, so a wrapper that takes "any field" needs to name them.
 export type { BooleanFieldProps, FieldProps } from './components/fieldFrame';
 // One of a fixed set (#164): the same field as `Input`, with a listbox this
 // system paints instead of the operating system's, and `native` for the
 // platform picker when that is the better phone experience.
+export * from './components/SegmentedControl';
 export * from './components/Select';
+// `Select` with a text field in it, for a list too long to read.
+export * from './components/Combobox';
+// A day, typed or picked. Days are `YYYY-MM-DD` text, never a `Date`.
+export * from './components/DatePicker';
+export * from './components/Slider';
 // The booleans, added together: one capability in two presentations,
 // composing the same Field as the text controls above.
 export * from './components/Checkbox';
+export * from './components/ColorField';
 export * from './components/Switch';
 // The groups (#239): `Fieldset` and `Legend` are the set's label, description
 // and error on the same Field contract, and `RadioGroup` / `Radio` are the
 // choose-one control built on that frame rather than beside it.
 export * from './components/Fieldset';
+export * from './components/FileDrop';
+export * from './components/StagedFiles';
 export * from './components/RadioGroup';
 // The form-level half of validation (issue 50): the field errors above,
 // gathered at the top of the form as links that move focus to each field.
@@ -116,10 +143,14 @@ export * from './components/DataTable';
 export * from './components/Modal';
 export * from './components/AlertDialog';
 export * from './components/Drawer';
+// Everything the reader can do, found by typing: a `Modal` round one list (#158).
+export * from './components/CommandPalette';
 
 // The application layout (#247): sidebar, topbar and main as five composable
 // pieces, with the sidebar off-canvas in a `Drawer` below desktop width.
-export * from './components/AppShell';
+// The shell with no permanent chrome: one floating icon, and a bar only on a
+// page that has something to keep on screen (DESIGN.md §10).
+export * from './components/IndexShell';
 
 // System feedback — the three states an application has besides "loaded".
 // One vocabulary on purpose: the same motion tokens, the same reduced-motion
@@ -135,10 +166,16 @@ export * from './components/StatusPage';
 
 // The floating set (#166): anchored to a trigger, positioned by the same
 // engine, dismissed by the same stack as the dialogs above. `Tooltip` labels,
-// `Popover` shows content, `Menu` offers actions.
+// `Popover` shows content, `Menu` offers actions, and
+// `ContextMenu` offers them where the pointer is.
 export * from './components/Tooltip';
 export * from './components/Popover';
 export * from './components/Menu';
+export * from './components/ContextMenu';
+
+// Content opened a section at a time, and things inside things.
+export * from './components/Accordion';
+export * from './components/TreeView';
 
 // Site chrome (issue 246): the banner, the navigation in its two widths, and
 // the footer — layouts and landmarks that hold no items of their own. The
@@ -174,12 +211,14 @@ export * from './components/marketing/CTASection';
 // a live region and a lifetime (#243).
 export * from './components/Toast';
 
+// Every interface icon, and the way to draw one Material does not have (DESIGN.md §6).
+export * from './icons';
 export * from './components/NerdIcon';
 export * from './components/SocialIcon';
 export * from './components/Glyph';
 
 // Terminal & Monospace Telemetry Primitives
-export * from './components/AsciiGauge';
+export * from './components/Gauge';
 export * from './components/TelemetryGauge';
 export * from './components/TickerTape';
 
@@ -208,16 +247,33 @@ export * from './lib/severity';
 export * from './components/SeverityBadge';
 export * from './components/TimeSeriesChart';
 export * from './lib/latency';
+export * from './lib/between';
 export * from './components/LatencyHistogram';
 export * from './components/LatencyHeatmap';
 export * from './lib/logs';
 export * from './components/LogViewer';
+export * from './components/Terminal';
 export * from './lib/filters';
 export * from './components/FilterBar';
+export * from './lib/commitGraph';
 export * from './lib/serviceGraph';
 export * from './components/ServiceMap';
+export * from './lib/dependencyGraph';
+export * from './components/DependencyCircle';
+export * from './lib/code';
+export * from './components/code/CodeView';
+export * from './components/code/ReferenceList';
+export * from './components/code/DependencyLink';
+export * from './components/code/SymbolCard';
+export * from './components/code/SymbolPopover';
+export * from './components/code/DependencyNeighbours';
+export * from './components/code/FileStrips';
+export * from './components/code/DependencyLayers';
+export * from './components/ScatterChart';
 export * from './components/AlertList';
 export * from './components/IncidentTimeline';
+export * from './lib/pipeline';
+export * from './components/Pipeline';
 export * from './components/FreshnessIndicator';
 export * from './components/ResourceState';
 export * from './lib/ids';
@@ -237,6 +293,62 @@ export * from './components/ColophonCard';
 // Experiments Page & Design System Sandbox
 export * from './components/experiments/ExperimentsView';
 export * from './components/experiments/DesignSandbox';
+
+// Generated backgrounds. A page imports the one it shows; `BACKGROUNDS` is all
+// of them, for a gallery.
+export * from './components/GeneratedBackground';
+export { BACKGROUNDS } from './lib/backgrounds/registry';
+export type { FluidOptions } from './lib/backgrounds/fluid';
+export { BACKGROUND_FAMILIES, defineBackground, sceneOptions } from './lib/backgrounds/types';
+export type {
+  Background,
+  BackgroundFamily,
+  BackgroundWeights,
+  Pen,
+  PolarityWeight,
+  SceneOptions,
+  Trace,
+} from './lib/backgrounds/types';
+export { brockmannArcsBackground } from './lib/backgrounds/generators/brockmann-arcs';
+export { brokenRingBackground } from './lib/backgrounds/generators/broken-ring';
+export { cellMaskBackground } from './lib/backgrounds/generators/cell-mask';
+export { contourBackground } from './lib/backgrounds/generators/contour';
+export { cubeHelixBackground } from './lib/backgrounds/generators/cube-helix';
+export { diagonalHatchBackground } from './lib/backgrounds/generators/diagonal-hatch';
+export { dotGridBackground } from './lib/backgrounds/generators/dot-grid';
+export { flowFieldBackground } from './lib/backgrounds/generators/flow-field';
+export { flowLinesBackground } from './lib/backgrounds/generators/flow-lines';
+export { hexGridBackground } from './lib/backgrounds/generators/hex-grid';
+export { interferenceBackground } from './lib/backgrounds/generators/interference';
+export { isoBlocksBackground } from './lib/backgrounds/generators/iso-blocks';
+export { isoCubesBackground } from './lib/backgrounds/generators/iso-cubes';
+export { isoGridBackground } from './lib/backgrounds/generators/iso-grid';
+export { isoTerrainBackground } from './lib/backgrounds/generators/iso-terrain';
+export { kaleidoscopeBackground } from './lib/backgrounds/generators/kaleidoscope';
+export { lineCirclesBackground } from './lib/backgrounds/generators/line-circles';
+export { nodeNetworkBackground } from './lib/backgrounds/generators/node-network';
+export { orbitRingsBackground } from './lib/backgrounds/generators/orbit-rings';
+export { phyllotaxisBackground } from './lib/backgrounds/generators/phyllotaxis';
+export { polarMeshBackground } from './lib/backgrounds/generators/polar-mesh';
+export { radialDashesBackground } from './lib/backgrounds/generators/radial-dashes';
+export { radialSpokesBackground } from './lib/backgrounds/generators/radial-spokes';
+export { resonanceBackground } from './lib/backgrounds/generators/resonance';
+export { ribbonGridBackground } from './lib/backgrounds/generators/ribbon-grid';
+export { ridgelineBackground } from './lib/backgrounds/generators/ridgeline';
+export { rippleBackground } from './lib/backgrounds/generators/ripple';
+export { roseCurveBackground } from './lib/backgrounds/generators/rose-curve';
+export { scatterBlocksBackground } from './lib/backgrounds/generators/scatter-blocks';
+export { signalDecayBackground } from './lib/backgrounds/generators/signal-decay';
+export { spiralMeshBackground } from './lib/backgrounds/generators/spiral-mesh';
+export { spiralWarpBackground } from './lib/backgrounds/generators/spiral-warp';
+export { sweptPolygonsBackground } from './lib/backgrounds/generators/swept-polygons';
+export { terrainMeshBackground } from './lib/backgrounds/generators/terrain-mesh';
+export { triangleGridBackground } from './lib/backgrounds/generators/triangle-grid';
+export { truchetArcsBackground } from './lib/backgrounds/generators/truchet-arcs';
+export { truchetMirrorBackground } from './lib/backgrounds/generators/truchet-mirror';
+export { truchetSingleBackground } from './lib/backgrounds/generators/truchet-single';
+export { voidFieldBackground } from './lib/backgrounds/generators/void-field';
+export { weaveBackground } from './lib/backgrounds/generators/weave';
 
 // SaaS Landing Pages
 export * from './components/saas/SaasLandingPage';

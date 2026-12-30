@@ -1,7 +1,9 @@
 'use client';
 
 import { forwardRef, useMemo, type HTMLAttributes, type ReactNode } from 'react';
+import { useRoom } from '../hooks/useRoom';
 import { cn, recipe } from '../lib/recipe';
+import { sentence } from '../lib/sentence';
 import { formatRangeDuration, formatTimestamp } from '../lib/timeRange';
 import type { AlertSeverity } from '../lib/severity';
 import { SeverityBadge } from './SeverityBadge';
@@ -79,27 +81,27 @@ const MARKER: Record<IncidentEventKind, string> = {
 
 const incidentTimeline = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col gap-4 font-mono text-sm text-content-primary',
+    root: 'flex min-w-0 flex-col gap-4 type-data text-content-primary',
     header: 'flex flex-wrap items-center gap-2',
-    title: 'mr-auto text-base font-bold',
-    summary: 'grid grid-cols-2 gap-px border-2 border-edge-strong bg-edge-strong sm:grid-cols-5',
+    title: 'mr-auto type-heading-3',
+    summary: 'grid grid-cols-2 gap-px border strong:border-2 border-edge-default strong:border-edge-strong bg-edge-default strong:bg-edge-strong sm:grid-cols-5',
     stat: 'flex flex-col gap-0.5 bg-surface-raised px-3 py-2',
-    statLabel: 'text-xs uppercase tracking-wider text-content-muted',
-    statValue: 'font-bold tabular-nums',
+    statLabel: 'type-note text-content-muted wrap-anywhere',
+    statValue: 'type-strong',
     list: 'flex flex-col',
     item: 'grid grid-cols-[minmax(0,9.5rem)_1rem_minmax(0,1fr)] gap-x-3',
     gapRow: 'col-span-3 grid grid-cols-subgrid',
-    gapLabel: 'col-start-3 py-1 text-xs tabular-nums text-content-muted',
-    time: 'pt-0.5 text-right text-xs tabular-nums text-content-secondary',
+    gapLabel: 'col-start-3 py-1 type-note tabular-nums text-content-muted',
+    time: 'pt-0.5 text-right type-note tabular-nums text-content-secondary',
     rail: 'flex flex-col items-center',
     railLine: 'w-0.5 flex-1 bg-edge-subtle',
     marker: 'mt-1 size-3 shrink-0 border-2 border-edge-strong',
     body: 'flex min-w-0 flex-col gap-0.5 pb-3',
-    kind: 'text-xs font-bold uppercase text-content-muted',
-    eventTitle: 'font-bold',
-    eventButton: 'text-left font-bold underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
+    kind: 'type-label text-content-muted',
+    eventTitle: 'type-strong',
+    eventButton: 'text-left type-strong underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
     detail: 'text-content-secondary',
-    author: 'text-xs text-content-muted',
+    author: 'type-note text-content-muted',
     empty: 'text-content-muted',
   },
 });
@@ -140,11 +142,14 @@ export const IncidentTimeline = forwardRef<HTMLDivElement, IncidentTimelineProps
   const summary = useMemo(() => summariseIncident(events, now), [events, now]);
   const chronological = useMemo(() => [...events].sort((a, b) => a.time - b.time), [events]);
   const shown = order === 'newest-first' ? [...chronological].reverse() : chronological;
+  // Five cells need 74px each for “acknowledge” plus 24px padding, gaps
+  // and borders: just under the 31.25rem (500px) the probe looks for.
+  const [probe, wide] = useRoom();
   const styles = incidentTimeline();
 
   const status = summary.status === 'resolved'
-    ? 'RESOLVED'
-    : `ONGOING${summary.duration === null ? '' : ` · ${formatRangeDuration(summary.duration)}`}`;
+    ? 'Resolved'
+    : `Ongoing${summary.duration === null ? '' : ` · ${formatRangeDuration(summary.duration)}`}`;
 
   const stats: Array<[string, string]> = [
     ['Status', summary.status === 'ongoing' && summary.duration !== null ? `ongoing · ${formatRangeDuration(summary.duration)}` : summary.status],
@@ -163,16 +168,19 @@ export const IncidentTimeline = forwardRef<HTMLDivElement, IncidentTimelineProps
           <SeverityBadge severity={summary.status === 'resolved' ? 'resolved' : 'firing'}>{status}</SeverityBadge>
         </div>
       ) : null}
-      <dl data-slot="incident-timeline-summary" className={styles.summary()}>
-        {stats.map(([name, value]) => (
-          <div key={name} className={styles.stat()}>
-            <dt className={styles.statLabel()}>{name}</dt>
-            <dd className={cn(styles.statValue(), name === 'Status' && (summary.status === 'resolved' ? 'text-intent-success' : 'text-intent-danger'))}>
-              {value}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <div>
+        {probe}
+        <dl data-slot="incident-timeline-summary" className={styles.summary({ class: !wide && 'sm:grid-cols-2' })}>
+          {stats.map(([name, value]) => (
+            <div key={name} className={styles.stat()}>
+              <dt className={styles.statLabel()}>{name}</dt>
+              <dd className={cn(styles.statValue(), name === 'Status' && (summary.status === 'resolved' ? 'text-intent-success' : 'text-intent-danger'))}>
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
       {shown.length === 0 ? (
         <p className={styles.empty()}>No events yet.</p>
       ) : (
@@ -196,7 +204,7 @@ export const IncidentTimeline = forwardRef<HTMLDivElement, IncidentTimelineProps
                   {isLast ? null : <span className={styles.railLine()} />}
                 </span>
                 <div className={styles.body()}>
-                  <span className={styles.kind()}>{event.kind}</span>
+                  <span className={styles.kind()}>{sentence(event.kind)}</span>
                   {onEventSelect ? (
                     <button type="button" className={styles.eventButton()} onClick={() => onEventSelect(event)}>{event.title}</button>
                   ) : (

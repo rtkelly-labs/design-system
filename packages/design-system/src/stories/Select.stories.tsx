@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Inline } from '../components/Inline';
 import { Select } from '../components/Select';
 import type { SelectOption, SelectProps } from '../components/Select';
 
@@ -101,7 +102,7 @@ function ControlledExample() {
   return (
     <div className="flex max-w-sm flex-col gap-3 font-mono text-sm text-content-primary">
       <Select label="Deployment region" name="region" options={REGIONS} value={value} onValueChange={setValue} />
-      <span>&gt; region: {value}</span>
+      <span>Region: {value}</span>
     </div>
   );
 }
@@ -129,6 +130,38 @@ export const AllStates: Story = {
       <Select label="Disabled" name="disabled" options={REGIONS} disabled />
       <Select label="Native" name="native" options={REGIONS} native />
       <Select label="Accent" name="accent" options={REGIONS} accent="tertiary" defaultValue="ap-south-1" />
+    </div>
+  ),
+};
+
+/** The widest is one of the shortest: `W` is about four times the width of `i`. */
+const TEAMS: SelectOption[] = [
+  { label: 'WWWWWWWWWW', value: 'wide' },
+  { label: 'All', value: 'all' },
+  { label: 'iiiiiiiiiiiiiii 1', value: 'narrow-1' },
+  { label: 'iiiiiiiiiiiiiii 2', value: 'narrow-2' },
+  { label: 'iiiiiiiiiiiiiii 3', value: 'narrow-3' },
+  { label: 'iiiiiiiiiiiiiii 4', value: 'narrow-4' },
+];
+
+/**
+ * In a row the control is as wide as its longest option, whichever is chosen,
+ * as a native `<select>` is. Choosing another never moves what is beside it.
+ */
+export const SameWidthWhateverIsChosen: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      {['all', 'wide'].map((value) => (
+        <Inline key={value}>
+          <Select
+            label="Team"
+            labelPlacement="beside"
+            defaultValue={value}
+            options={TEAMS}
+          />
+          <span className="type-body text-content-secondary">12 statements</span>
+        </Inline>
+      ))}
     </div>
   ),
 };

@@ -11,27 +11,347 @@ in [`docs/adr/`](./docs/adr/).
 
 ## Unreleased
 
-The type scale gains `ui` (0.875rem) and `heading` (1.25rem), and the weights gain `semibold`
-(600): `text-ui`, `text-heading`, `font-semibold`, `--ds-type-ui`, `--ds-type-heading`,
-`--ds-weight-semibold`. Nothing renders differently. Prefer them to `text-sm`, `text-xl` and
-Tailwind's own weights; [ADR 0008](./docs/adr/0008-type-is-addressed-by-step.md) says why.
+**Charts and backgrounds can be drawn at any moment**, for a video frame or a scroll position. Nothing to do. `barsBetween(from, to, moment)` and `seriesBetween` give a chart's data part of the way to its values. `BarChart` takes `valueDomain`, which holds its axis while the bars move, and `formatValue`. `GeneratedBackground` takes `moment`, from 0 to 1, for the still. `animated` still runs on a clock, so do not capture it.
 
-New: the type rules are published (`TYPE_RULES`, `scanTypeRules`, `typeExceptions`) beside the
-colour rules, and the package ships a `ds-lint` command that runs both over a consumer's own
-files at budget zero: `pnpm exec ds-lint web`. Wire it into CI rather than copying the rules.
-An exception is written at the site as `ds-allow-type: <reason>`, or, with
-`--no-inline-exceptions --exceptions-file <json>`, only in one reviewed file, where an entry that
-excuses nothing fails. A later release closes
-Tailwind's default type scale, so `text-sm` stops compiling; running `ds-lint` now is the warning.
+**`AppShell` is removed, and `IndexShell` replaces it.** It has no sidebar and no top bar: the menu is one press away and the page has the whole window. `AppSidebar`, `AppSidebarNav`, `AppTopbar`, `AppMain` and `AppNavItem` are gone. To move an application:
+
+| Was | Now |
+|---|---|
+| `<AppSidebarNav items>` | `groups` on `IndexShell`: `[{ label, items }]`. Every page has an `href`; a `badge` is a `note`, with a `noteIntent` if it needs acting on |
+| `activeId` | the same name, on `IndexShell` |
+| `onNavigate` | the same name, but **the link is no longer followed**: with it set, changing the page is yours to do. If you only listened to it, leave it out and use a `LinkProvider` |
+| `<AppMain label>` | `<ShellPage title>`, which draws the `<h1>`, so drop the page's own |
+| `<AppTopbar actions>` | `actions` on `ShellPage` |
+| what was in the top bar | `context` on `ShellPage` if it must stay on screen, or else `facts` on `IndexShell` |
+| the sidebar's `footer` | `settings` and `facts` on `IndexShell` |
+| `sidebarOpen`, `defaultSidebarOpen`, `onSidebarOpenChange` | `open`, `defaultOpen`, `onOpenChange` |
+| smaller titles by default | `data-type-set="dense"` on `IndexShell` |
+
+**`IndexShell` has a dock and a launcher, and is quieter.** `dock={['orders', 'proofs']}` puts the few pages people go between all day under the bottom edge, where they rise to the pointer or to Tab; it takes the corner control's place on a wide screen with a mouse. `menu="launcher"` draws the index as flat tiles, so give the entries an `icon`. An entry's `live` puts a figure or a few words on its tile and makes it bigger, and `highlight` says what the one coloured tile means: the most pressing thing (`urgent`, the default) or the page you are on (`current`). Without them the shell works as before, but looks calmer: hairlines and not heavy ones, entries in body text (16px, were 24px bold), no filled corner or footer bar, and a `ShellPage` title in the `heading-1` role (36px, was 48px, or 24px under `data-type-set="dense"`). For the heavier lines set `data-weight="strong"` on it. An application that changes view without a router passes `onNavigate`, which is given the page's `id`.
+
+**A set for inspecting code is new.** Nothing to do. These are first versions, and nothing outside this repository has used them yet: tell us what does not fit.
+- `DependencyCircle`: what uses what, on a circle, with the things that use each other in the danger role.
+- `CodeView`: a file's lines under their own numbers, with some of them picked out and what was found said underneath. It brings no highlighter; give it `tokens`.
+- `ReferenceList`: every place a name is used, as its line of code, grouped by file. Give it the places; it searches nothing.
+- `DependencyLink`: one link of a drawing, and the lines that make it. `DependencyCircle` takes `onLinkSelect`, which adds a Lines button to each neighbour of the selection.
+- `SymbolCard`: what a name in code is, how it is declared, where, and how much uses it. `SymbolPopover` opens the same from the name, in text or in a line of `CodeView`.
+- `DependencyNeighbours`: one item, what uses it on the left and what it uses on the right. Press a neighbour to put it in the middle. It takes the graph `DependencyCircle` takes.
+- `FileStrips`: files as bars, each as long as its code, marked where something is.
+- `DependencyLayers`: layers in order, counted between, with only the links that break the rule drawn and named.
+- `ScatterChart`: things measured two ways, to find the ones that are high on both. For code, size against how often a file changes.
+
+**`AppsIcon`, `ClipboardIcon` and `DesktopIcon` are new.** Nothing to do.
+
+**A stale `FreshnessIndicator` says less.** It reads `Stale · 5m ago`, not `Stale · updated 5m ago`, so it takes no more room than when it was fresh, and does not wrap and move the page when the data goes stale. Update a test that looks for the old words.
+
+**Heading anchors are the ones `github-slugger` makes.** `slugify` and `Slugger` promised that and missed it three ways, so a link built from one could go nowhere on a page built by `rehype-slug`. Emoji, symbols and punctuation outside ASCII are dropped (`🚀 Getting started` is `-getting-started`). A space at an end is a hyphen, and a tab or line break is dropped: the text is no longer trimmed. A repeated heading skips a number another heading has (`Example`, `Example`, `Example 1` ends in `example-1-1`). Check links you have written by hand to such headings.
+
+**`ColorField` is new.** A colour to type, to choose in the browser's picker, or to pick off the screen where the browser can. `toHex` says whether what was typed is a colour, and `nearestColors(value, LEVELS.sketch.accent)` finds the tokens that look most like one. `PipetteIcon` is new too. Nothing to do.
+
+**A narrow `Pagination` stays on one line.** With less than 24rem of room `Previous` reads `Prev`, and the `7 / 12` between the ends is always as wide as on the last page, so paging moves nothing. Its accessible name is still `Previous Page`. Nothing to do, unless a test looks for the word.
+
+**A moved change is neutral, not violet.** `--ds-delta-moved` is the colour of `text.secondary` on both themes, so a moved line no longer looks like a keyword. Nothing to do if you show a mark beside it, as `ChangeCount` does; if you told a move apart by colour alone, add one.
+
+**A plain divider is lighter.** The rules inside `TrackCard`, `Accordion`, `AlertList`, `RunTree`, `TickerTape`, `DiffView`, `CodeView`, `ReferenceList` and `DrawingSheet` are drawn in `border.subtle`, as `Divider` is. Outlines, table rules and the rule under a heading stay in `border.default`. Nothing to do.
+
+**`Select` is as wide as its longest option.** In a row it was as wide as the option chosen, so choosing another moved everything beside it. It now takes the width of its longest option, up to 20rem, as a native `<select>` does. A row of them may be wider than it was and wrap sooner: give one a width with `className` where that matters. A `Select` that fills its column is unchanged.
+
+**`FileDrop` and `StagedFiles` are new.** `FileDrop` is a field to choose files in or drop them on; it holds a drop to `accept` and `maxBytes` and names what it did not take. `StagedFiles` lists what was given while it waits, is sent or fails. `useFileDrop` makes anything else, such as a whole page, somewhere to drop files. Neither sends anything. `UploadIcon` is new too. Nothing to do.
+
+**`ContextMenu` is new.** A `Menu` for the thing under the pointer, on a right click, a long press or the keyboard's menu key: `<ContextMenu label="Actions for billing" trigger={<TableRow>…</TableRow>}>` with `MenuItem`s inside. Keep each action somewhere visible as well. A field inside keeps the browser's menu, and so does an area with `disabled`. `TableRow` now takes a ref, which React 18 needs for this. Nothing to do.
+
+**`SegmentedControl` takes its size from its row.** It was 36px high everywhere, so it stood level with no button or field. In an `Inline`, a `Toolbar` or anything with `data-control-size` it is now that step, and `md` (40px, 16px text) in none. Put it in `<Inline controlSize="sm">` for about the size it was. On a touch screen each choice is still at least 44px high, so there it can be taller than its row.
+
+**Segmented `Tabs` scroll when they do not fit.** The strip scrolls, as the other three variants did, and no longer widens the page on a phone. Nothing to do.
+
+**A `Stack` is never wider than what it is in.** Nor is an `EmptyState`, or its action. In a column that does not stretch its items (`align="start"`), a wide table or a `Tabs` strip inside pushed them past the edge; they now stay inside, and scroll. Nothing to do.
+
+**`IndexShell` cannot be scrolled out of place.** Its footer waits below its edge, and a page that scrolled something into view, or a page in a frame that did, could move the whole shell up by the footer's height. It now clips. Nothing to do.
+
+**Readers have accessibility settings.** Colours (Red-green, Blue-yellow, No colour), contrast and motion. High contrast makes every surface pure white or black. Wrap the application in `<A11yProvider>` inside `ThemeProvider`, and add `getA11yInitScript()` to the script in the head. `IndexShell` and `DocsHeader` then show the settings; in a header of your own, place `<A11yMenu />`. Where a page has both, pass `accessibility={false}` to `IndexShell`. A state you show only by changing a surface needs a `high-contrast:` outline, unless it is a `hover:bg-surface-*` or `aria-*:bg-surface-*` utility, which gets one. `motion-reduce:` now follows the setting too. A script that reads `prefers-reduced-motion` itself does not. The standard code colours change with it, to violet, green, orange, blue and pink. See ADR 0018.
+
+**`TimeRangePicker` fits a narrower pane.** Below about 255px its presets ran past the edge. They now close up first, to about 135px. Nothing to do.
+
+**`ThemeProvider` stores a level only when the reader picks it.** It also stored the one it took from the OS or the page, so a site stopped following the OS after the first visit. Nothing to do. A level that is already stored still counts as a choice.
+
+**Code and terminals share one ground.** `DiffView`, `Terminal` and `TerminalOutput` now sit on `codeGround`, as `CodeBlock` does: white on `sketch`, the darkest slate on `slate`. Give an editor or a terminal of your own `bg-code-ground`, and leave what is around it on the page.
+
+**An address stays inside a `NoteBlock`.** A web address or a path in a note, or in the error a `ResourceState` shows, ran past the frame. It now breaks. Nothing to do.
+
+**Open tabs follow a theme picked in another.** So do a page and its iframes on the same site. Nothing to do. A provider that must keep its own level takes `persist={false}` or `scoped`.
+
+**Violet is purpler, and calmer on paper.** `violet`, and so `accent.secondary`, is `#ca95fe` on `slate` and `#7719b6` on `sketch`. On `slate`, `orange` is `#fe9b45`, `blue` is `#47c5ff` and `pink` is `#ff8bbf`. Nothing to do unless you copied the values; reinstall the `slate` terminal scheme for its new blue.
+
+**A long name stays inside a `StatCard`.** A label or value with no space to break at, such as a resource name, ran past the card's edge. It now breaks. Nothing to do.
+
+**Seven controls are new.** Nothing to do. They are first versions, and nothing outside this repository has used them yet: tell us what does not fit.
+- `Combobox`: one of a long list, found by typing. It takes the `options` `Select` does, and an option can name a `group`. For a list too long to send, `onSearch` says what was typed and `loading` says you are fetching.
+- `MultiCombobox`: the same for several answers, listed under the field with a button to take each away.
+- `DatePicker`: a day, typed in the browser's own date field or picked from a calendar. The value is `YYYY-MM-DD` text. `min`, `max` and `isDateDisabled` rule days out.
+- `Slider`, and `RangeSlider` with two ends. `onValueCommit` is for work too slow to do on every step.
+- `CommandPalette`: `commands`, grouped and found by typing. It binds no key, so open it from your own `⌘K` handler and from a button.
+- `Accordion` and `AccordionItem`: sections that open and close. Closed text stays in the page, where the browser can find it.
+- `TreeView`: nested `items`, opened a branch at a time, with one that can be chosen.
+
+**`Modal` takes `initialFocus`.** A ref to the element to focus as it opens, such as a search field. Without it, focus goes where it did. Nothing to do.
+
+**`Select` shows the highlighted option in forced colours.** In Windows high contrast nothing said which option the arrows were on. Nothing to do.
+
+**Icons are Material Symbols, Sharp, at weight 400**, and `lucide-react` is no longer a dependency. Square corners and slimmer lines, one meaning for each icon. What to do:
+- If you import from `lucide-react` and relied on this package to install it, install it yourself, or use the icons exported here: `CloseIcon`, `CheckIcon`, `SearchIcon` and 88 more. An application loads the ones it uses.
+- An icon takes `size` (`sm` to `2xl`) or follows the text it is in. It hides itself from assistive technology unless it is given a `label`.
+- `Checkbox` is ticked with a tick, not an `X`, and a chosen `Select` option has a tick, not `>`. A test that looks for those characters looks for `[data-slot="icon"]`.
+- `Toast` draws a triangle for a warning and a circle for danger, as `NoteBlock` does. They were the other way round.
+- A status has an icon and not a character: `CheckIcon` for done, `FailedIcon` for failed, `HandIcon` for waiting on a person, `WarningIcon` for a warning. A test that looks for `✓`, `✕` or `!` looks for the word.
+- New: `MoreIcon` for a menu of actions and `DragIcon` for a handle, in place of typed `...` and `::`.
+- New: `drawIcon` draws an icon Material does not have, and `iconProblems` says what in it does not match ([`DESIGN.md` §6](../../DESIGN.md)).
+
+**A figure is quiet or strong**, like a card. `FigureFrame`, `DrawingSheet`, `IndexedSection` and `Steps` take `weight`; quiet is a thin box with the title inside it, and numbered steps; strong is 2px, with the title in a bar, and a tick in each step that is done. The dashed frame with a mark at each corner is gone. What to do:
+- Remove `corner` from `FigureFrame` and `surface` from `IndexedSection`. The type `FigureSurface` is gone.
+- For the heavier drawing you had in `DrawingSheet` and `IndexedSection`, pass `weight="strong"`, on the sheet if you have one.
+- A `FigureFrame` inside something strong stays quiet. Pass it `weight="strong"` too if you want it strong.
+- A quiet figure inside something framed is a line, not a box. If your own container has a frame, put `data-framed` on it. To choose, pass `form="box"` or `form="line"`.
+
+**Arrows, joining lines and fold marks are drawn, not typed.** `FlowDiagram`'s arrows and the lines that join `Timeline` entries are lines, and `ReportDetails` and `DiffView` open with a chevron, not `[+]`. Nothing to do.
+
+**`Steps` shows progress only when a step has a `state`.** Without one it is plain instructions; before, a step with no state counted as done. New: `marker` on a `Step`, and `stateLabels`.
+
+**Capitals are signposts** ([`DESIGN.md` §1](../../DESIGN.md)): the page title, a status, and a group label on a page you work in. Everything else is as you typed it. What to do:
+- A page you work in says so: `data-type-set="dense"` on it, or on `<body>` so that menus and dialogs have it too. Put it on your `IndexShell`. Without it, the group labels of `Fieldset`, `FilterBar`, `AlertList`, `ServiceMap` and menus are as typed.
+- `Badge` draws its label in capitals when `accent` is an intent. For a state in another accent add `status`; for something that is not a state, such as a version, use an emphasis accent or `status={false}`. Type the label normally: `Failed`, not `FAILED`.
+- `Card` draws its `badge` as a `Badge`, where it had a look of its own: info and success are framed and not filled, and warning is yellow on paper. For a label that is not a state, pass one: `badge={<Badge status={false}>v2</Badge>}`.
+- `Tag`, `MetadataGrid`'s tags, `Tabs` captions, `SiteHeader`'s brand, `TLDR`, `Avatar`'s initials, table heads and captions are no longer changed to capitals.
+- `SeverityBadge`, `StatusMark`, `DeltaValue`, `TelemetryGauge` and `NoteBlock` hold their words in sentence case and draw the capitals. A test that looks for `WARN` looks for `Warn`.
+
+**A page title stands on a 2px line, not in a double-ruled box.** `PageTitle`, `Hero` and the `h1` of `Prose`. For the box, pass `framed`; `framed={false}` can go.
+
+**The lines of `SiteHeader` and `SiteFooter` are 2px**, not 4px. Nothing to do.
+
+**`IndexShell` shows one colour at a time.** Open, its close mark is no longer filled and its search field has no outline: one line under the row takes the colour of the group you are in while you type, and is the page's own line otherwise. Every focus ring in the index is in its group's colour.
+
+**`IndexShell`'s index takes its form from its data.** Nothing to do unless you test it. New, on any entry and at any depth, in `groups` and in a `ShellPanel`:
+- `preview` shows what an entry looks like, beside the list, on hover and on focus. Give it several, each named, and they can be stepped through.
+- `groups` in a section lists its parts, with the pages of one beside them. `items` can hold sections.
+- Right and left go in and out of a section, and Enter goes to the entry called what was typed before one that only mentions it.
+- An index longer than its window says so on a line at its end, naming the groups that are out of view. Nothing to do.
+- Changed: the index opens in the section that holds the current page, not at the top. A test that opens it and looks for a top-level entry goes back out first.
+
+**The headings of `TableOfContents` and `DocsSidebar` are quiet**: as written, in the text colour, and not in spaced capitals in the accent. Nothing to do.
+
+**`TickerTape` shows one item at a time** in place of a scrolling line, with pause and next buttons. What to do:
+- Delete `pixelsPerSecond`, `brakeDuration`, `spoolDuration` and `onVelocityChange`: there is no velocity.
+- Rename `paused` to `defaultPaused`. It sets how the tape starts and is read once: the reader plays and pauses it from there.
+- `title` defaults to `Latest`. The tape no longer draws `>` or `/`, so write items in sentence case.
+- `endAddon` is not drawn where the tape is under 56rem wide.
+
+**Glow, the pixel font and brackets are removed.** What to do:
+- `shadow-glow-*` is gone, with no replacement: use `shadow-hard-*`, or no shadow.
+- `font-pixel`, `--ds-font-pixel`, `fontVar.pixel` and the `@fontsource/vt323` dependency are gone. Use `font-mono`, or load the face yourself.
+- `BracketText` is gone, and so is the `bracketed` prop of `Button`, `PageTitle`, `Hero`, `NerdIcon` and `Glyph`. Delete the prop.
+
+**`theme.strict.css` is new, and optional.** Import it in place of `theme.css` and Tailwind's own colours, font families, corners and shadows do nothing: `bg-slate-500`, `font-serif` and `shadow-lg` draw nothing. `styles.css` bundles the regular theme, so import `prose.css` and the fonts yourself with it. [What it removes](./docs/agent-guardrails.md). Nothing to do.
+
+**The terminal schemes are named `Slate` and `Sketch`**, not `RTK Midnight` and `RTK Sketch`. If you copied one into Windows Terminal, update `colorScheme` when you copy it again.
+
+**A card keeps its size when its weight or accent changes.** `Card` takes the width of a strong frame or an accent stripe out of its padding, so nothing around it moves. A quiet card with no accent is unchanged. A strong one is a few pixels shorter, and the text of an accented one starts 3px further left, in line with the cards beside it. Remove any padding you added to even them out.
+
+**Every quiet frame is 1px, and small prose is in Barlow.** `StatCard`, `RunTree`, `AlertList`, `ColophonCard`, `TrackCard`, `BarChart`, `IncidentTimeline`, `VerdictBand`, `MetadataGrid`, `ReportDocument`, `ServiceMap`, `TraceViewer`, `LogViewer`, `ToolCall`, `EmptyState`, `NoteBlock`, `ExperimentsView`, `ObservabilityConsole`, `TLDR`, `CodeBlock` and `Prose` tables drew a 2px frame at the default weight; those with a strong drawing keep 2px there. `Card` and `NoteBlock` body text leaves mono, and `Prose` table headers are no longer upper-case or in the accent. Nothing to do unless you compare screenshots; each boxed component is 2px smaller in both directions.
+
+**`sketch`'s greys are blue-grey, not brown.** `text.muted`, `border.default`, `border.subtle`, `accent.quiet` and `syntax.comment` change, at about the same lightness. The paper, the ink and the pen colours do not. Nothing to do unless you copied a value: `#5c5546` is `#4b5767`, `#8f8672` is `#778495`, `#c8c3b4` is `#bdc4cc` and `#6a6252` is `#576475`.
+
+**The dark theme is called Slate, and its id is `slate`.** It was `midnight`, and nothing answers to that name now. What to do:
+- Replace `midnight` with `slate` wherever you name the level: `data-theme="slate"`, `defaultLevel="slate"`, `LEVELS.slate`, `ds-report --theme slate`. A `data-theme="midnight"` left in your HTML is not an error, and leaves the page on the default theme.
+- Rename the `midnight:` variant in your classes to `slate:`. Tailwind drops a variant it does not know without a word, so search for it.
+- Import `tokens/slate.tokens.json` and `terminal/slate.*`. The terminal theme is now `Slate`: install it again and pick it by that name.
+- A reader's saved `midnight` is ignored, so they get their system's light or dark theme until they choose again (your `defaultLevel`, with `followSystem={false}`). To keep their choice, rewrite the stored value before the theme script runs.
+- Change a test that looks for "Midnight".
+
+**`Pipeline` is new.** Work moving through stages, and where it has stopped. Give it `stages`, each `done`, `running`, `blocked`, `waiting` or `skipped`; a stage can have `steps`, an item with `branches` is a fork, and a stage or a step takes a `detail` and any `content`. `density="compact"` is one line a stage, with the rest in a preview on hover or press. `orientation="horizontal"` runs left to right where there is room, up to seven stops. Nothing to do.
+
+**`StatCard` and `MetadataGrid` keep a width in a flex row.** Both collapsed to their padding where nothing gave them a width. `StatCard` now asks for 14rem inside its padding and `MetadataGrid` for 28rem, and both still shrink to a narrower parent. In a grid, or with a width of their own, nothing changes. Remove a `min-w-*` you added for this, or keep it: yours wins.
+
+**Several `=` filters on one field match any of them.** `matchFilters` with `status=failed` and `status=cancelled` used to match nothing. Every other pair still narrows. If you relied on two `=` on a field that holds a list to require both, call `matchFilters` once for each; two `~` also require both, but match part of a word.
+
+**Filters compare numbers.** `FilterBar` and `parseFilter` read `duration>5`, `>=`, `<` and `<=`, which were a text search, or a field named `duration>`. `FilterOperator` has four more members: a `switch` or a `Record` over it needs them. `<` and `>` in other text, such as `List<string>`, are still text.
+
+**`Pagination` measures its container, not the window.** The page list shows from 38rem of room, and the `7 / 20` status below it, so a pager in a narrow pane on a wide window no longer runs out of it. Outside a pane, the list now also shows on windows of 640px to 767px. In a flex row the pager asks for 38rem; give it a width to change that.
+
+**`DataTable` keeps your place when `pageSize` changes.** It turns to the page that holds the first row on screen, not to page one. Nothing to do.
+
+**`AsciiGauge` is `Gauge`.** No component is named for being drawn in characters. Rename the import, and `AsciiGaugeProps` and `AsciiGaugeVariant` with it. CSS or tests that select `[data-slot^="ascii-gauge"]` select `gauge`, and the slots inside figures are `figure-*`, not `ascii-frame-*`. The `ascii` option is gone too, from `variant` on `Gauge`, `gaugeVariant` on `TelemetryGauge`, and `glyphs` on `UptimeStrip` and `ActivityGrid`: use another, or pass `glyphs` your own list of characters.
+
+**`Card`'s `asciiArt` is `art`.** Rename the prop.
+
+**A gauge has no brackets unless you ask.** For the old look of `Gauge`, pass `brackets={['[', ']']}`. `TelemetryGauge` has none. `UptimeStrip` and `ActivityGrid` no longer take `glyphs="hash"`: use the default shading, or pass your own list of characters.
+
+**A divider is a line, not characters.** `Divider` and `---` in `Prose` are one hairline, dashed on `sketch`. What to do:
+- Remove `variant` and `pattern` from `Divider`. `DIVIDER_PATTERNS`, `DIVIDER_MARKS` and `DividerVariant` are gone.
+- `AsciiDivider` is gone, from MDX too. Write `<Divider />`, and `DividerProps` for `AsciiDividerProps`.
+
+**The focus ring's colour is a setting.** Set `--ds-focus-color` on an element or a container; unset, it is `accent.primary` as before. `ErrorSummary` uses it: a focused summary has one red edge, not a blue ring round a red border. So does a field with an `error`. Nothing to do.
+
+**Code has its own colours.** `syntax` (`keyword`, `string`, `constant`, `function`, `type`, `comment`, `punctuation`) and `codeGround` are new: `--ds-syntax-*`, `--ds-code-ground`, `text-syntax-*` and `bg-code-ground`. Point your highlighter's theme at them instead of at `accent` and `intent`. `CodeBlock` draws on `codeGround`, which is recessed on `slate` and white on `sketch`. A `LevelDefinition` of your own needs `syntax`, `syntaxHue` and `codeGround`.
+
+**Labels on code are plain.** A `CodeBlock`'s file name is `text.primary` and the language is `text.muted`; inline code in `Prose` takes the colour of its sentence. They were accents. Nothing to do unless you matched those colours.
+
+**A button in a field row goes in a `FieldAction`.** `<Inline align="field">` no longer moves items that have no label. Wrap the submit button, `<FieldAction><Button>Add</Button></FieldAction>`, or it sits level with the labels instead of the controls. In development, a `Button` there without one is warned about once.
+
+**`Modal`, `AlertDialog` and `Drawer` take `open` and `onOpenChange`.** They replace `isOpen` and `onClose`, and match `Popover`, `Menu` and `Tooltip`. Write `<Modal open={open} onOpenChange={setOpen}>`. `onOpenChange` is given `false` on every dismissal, so a handler that clears something else is `(next) => { if (!next) clear(); }`.
+
+**Interface text is set in Barlow, not in mono.** Buttons, fields, labels, messages, badges, navigation, tables and chart labels move to the text face, with tabular figures where numbers line up. Code, paths, ids, tokens, logs and span names stay in the mono face. If a table cell or a badge of yours holds code, wrap it in `<code>` or give it `font-mono`.
+
+**Components no longer draw terminal marks.** `[ ]`, `>` and `//` are gone from titles, labels, field messages, tooltips and empty states. What to do:
+- `Slide`'s footer no longer says `BRUTALIST PRESENTATION ENGINE`.
+- A test that finds a dialog, tooltip or field message by `'[ Title ]'` or `'> Message'` finds it by its own text.
+
+**Type roles.** `type-heading-1` to `type-heading-4`, `type-body`, `type-label`, `type-note`, `type-data`, `type-stat`, `type-code`, `type-status` and `type-group` set the font, size, weight and case of a piece of text by what it is. `data-type-set="dense"` on a container draws them smaller, and group labels in capitals, on a page you work in, and overriding a setting such as `--ds-font-mono`, or one role such as `--ds-role-label-strength`, swaps it for everything inside. Every field of every role is yours to change, and a set of your own is one `[data-type-set="yours"]` rule. `TypeSpecimen` shows them all. A heading's number is how large it is drawn, and not its tag: 36, 28, 20 and 16px on a page you read, and 24, 20, 18 and 14px on one you work in. Buttons and form controls use them for their font and strength, and keep the control scale's sizes, so text areas and a `Select`'s options now match the field at every `size` (16px at `md`, were 14px). `SegmentedControl`'s label is strong and its choices are not, and `ErrorSummary`'s title is 20px (was 18px) ([ADR 0017](./docs/adr/0017-type-is-asked-for-by-role.md)).
+
+**Dialog titles use the type roles.** The title of a `Modal`, a `Drawer` and an `AlertDialog` is `heading-3`: still 20px, or 18px where `data-type-set="dense"` is on `<body>`.
+
+**Tables, lists and records use the type roles.** They follow a set or a swapped setting like everything else. What moves by default: `IncidentTimeline` and `TraceViewer` titles are 20px (were 16px); the main figures in `TraceViewer` for an agent run and `RunTree` are 20px (were 18px); `MetadataGrid` values, a `TableFooter` and the code values in a trace's details are 14px (were 13px); a `RunTree` name is 14px (it took the page's size). Table headings are bold, not semibold.
+
+**Cards, notes and marketing sections use the type roles.** `Card`, `NoteBlock`, `TLDR`, `TrackCard`, `ColophonCard`, `FeatureGrid`, `PricingGrid` and `CTASection`. What moves by default: a section's heading is `heading-2`, 28px (was 32px); a `PricingTier`'s price is `stat`, 30px (was 48px); a full `Card`'s title is `heading-3`, 20px (was 24px), and the title of a panel, a note or a tier is `heading-4`, 16px (was 14px to 18px). Sentences are `body`, 16px (were 14px). To have larger ones, set `--ds-role-heading-2-size` or `--ds-role-stat-size` on the page or the section.
+
+**Titles, headers, footers and navigation use the type roles.** `PageTitle`, `PageHeader` and `StatusPage` titles are the `heading-1` role: 36px, or 24px on a dense page. They grew with the window, to 48px, 60px and 30px. Set `--ds-role-heading-1-size` on the page to have them larger. Their subtitles, and the text of an `EmptyState`, are the `body` role (16px, or 14px on a dense page), and an `EmptyState`'s title is `heading-3`. A long word in a title breaks, where it ran off a phone.
+
+**`LatencyHistogram`'s `slo` label is above the bars**, in a row of its own with the percentiles, and no line runs through a label that fits. A chart with more than three labels is one line taller for each extra one; with a `height` of your own, the plot gives up that room.
+
+**Charts use the type roles.** Axis and value text is `type-note`, and a chart's title and marks are `type-label`, so a swapped font or strength reaches the text inside a drawing. The titles of `LatencyHistogram` and `LatencyHeatmap` are now strong, as `TimeSeriesChart`'s is, and `BarChart`'s figures line up. The room round a plot is fixed: check a chart if you make `note` or `label` much larger.
+
+**`DocsLayout`'s `sidebarOpen` needs `onCloseSidebar`.** An open drawer holds focus, so one that could not be closed trapped the reader. If you pass `sidebarOpen`, pass both; `DocsLayoutProps` is now a type, not an interface, so extend it with `&`.
+
+**`Slide` no longer prints `RYANKELLY.DEV`.** It has no footer unless you give it one: pass `footer="your-site.dev"` to keep the line.
+
+**Severity and state words are in sentence case.** The label of a `LogViewer` row reads `Warn`, not `WARN`, and `IncidentTimeline`'s status is `Resolved`. A test that looks for the capitals looks for the word.
+
+**Text and headings are set in Barlow**, which replaces Inter and Space Grotesk. If you import `theme.css` and bring your own fonts, load Barlow or set `--font-barlow`; `--font-inter` and `--font-space-grotesk` are no longer read. `styles.css` widens the space between words by 0.06em on `body`, because Barlow's is narrow; if you import only `theme.css`, set it yourself. The smallest text is now 13px (was 12px, and 9 to 11px in chart ticks and small marks): `--ds-type-caption` and `text-xs` are `0.8125rem`, because Barlow is as tall at 13px as Inter was at 12px. Your own `text-xs` moves with it, and the time charts, `ServiceMap` and `BarChart` give their labels more room. `DS Brackets` is gone: Barlow's own brackets sit level with its capitals. On `sketch`, running text resolves to the 500 cut, because Barlow has no variable build.
+
+**Code is set in JetBrains Mono**, which replaces IBM Plex Mono. Both are 600/1000 wide, so columns keep their width. What to do:
+- If you import `theme.css` and bring your own fonts, load JetBrains Mono or set `--font-jetbrains-mono`; `--font-ibm-plex-mono` is no longer read.
+- Its code ligatures are on, so `!==` and `=>` are drawn as one sign. Columns do not change, nor does text copied from a page. `styles.css` turns them off in print, because the PDF viewers in Chrome, Edge and Firefox copy the wrong characters for a joined sign; with `theme.css` alone, add `@media print { html { font-variant-ligatures: no-contextual; } }`. To see each character on screen, set the same property on `html` or on one block.
+
+**Inline code in `Prose` is quieter**: a `surface.sunken` tint at 0.9em and medium weight, in the colour of its sentence. It was a bordered `surface.raised` chip in `accent.secondary`, semibold. Nothing to do; `--tw-prose-code` is now `currentColor`.
+
+**`slate`'s ground is slate, not indigo.** `surface.base` is `#1e2428` (was `#12121f`), `raised` `#2a3237`, `sunken` `#171c20`; borders are the same grey, and `text.muted` and `accent.quiet` are lifted to hold 4.5:1 on `raised`. Accents and intents did not move; `palette.pink` did, by one step. Nothing to do if you address colours by role. Reinstall the terminal themes, and replace any copied hex.
+
+**Quiet is the default weight everywhere** ([`DESIGN.md` §6](../../DESIGN.md)). Nothing draws the strong drawing (`border.strong` frame plus hard offset shadow) unless asked. What to do:
+- Give the page's one primary action `weight="strong"` (`<Button variant="primary" weight="strong">`); a button, `primary` and `secondary` included, has a shadow at rest only when it is given `weight="strong"` itself or sits unweighted inside a strong molecule (a `<Card weight="strong">`), whose weight it inherits. Set `weight="quiet"` on a button there that must stay quiet. `quiet` and `danger` buttons have no rest shadow at either weight.
+- `Card` defaults to `weight="quiet"` (was `strong`). Set `weight="strong"` on the one card that needs attention; it now also carries the offset shadow. `PricingTier` and `Feature` follow `Card`.
+- A region written `data-weight="strong"` draws the atoms and class-drawn molecules inside it strong again; each `Card` still declares its own weight. The `quiet:` variant now matches where no weight is declared; `strong:` only inside a strong declaration. `DEFAULT_WEIGHT` is exported.
+- Table headers are no longer upper-case or in `accent.primary`, and `DataTable`'s sortable headers lose their brackets. The `grid` table draws in `border.default` unless strong.
+- Warning and danger marks (`Badge`, `SeverityBadge`, `StatusMark`, a warning or danger `Toast`'s title, a warning `NoteBlock`'s label) are filled: the word on the new `statusGround` role in `statusInk`. Sketch's warning ground is a highlighter amber `#f2c94c`. New roles `statusGround`/`statusInk` (`bg-status-ground-*`, `text-status-ink-*`, `--ds-status-*`), keyed `warning` and `danger`.
+- Panel frames on `AlertList`, `LogViewer`, `RunTree`, `TraceViewer`, `StatCard` (boxed), `BarChart`, `ReportDocument`, `ServiceMap`, `IncidentTimeline`'s summary, `MetadataGrid`, `ColophonCard`, `TrackCard`, `VerdictBand`, `CTASection` and `ExperimentsView` draw in `border.default` unless strong. Controls keep `border.strong`.
+- `StatCard` sizes its type by its own width: a card narrower than 14rem takes a `3xl` figure and plain letter-spacing on its label, a figure that still cannot fit wraps between words, balanced, rather than overflowing the card, and the change wraps under it. Four across a page no longer wrap the label's bracket, split `363 req/s`, or squeeze `+1.9s vs 6h` against the edge.
+- `Tag` and `Avatar` draw a 1px `border.default` edge at every weight: no 2px `border.strong` frame, no hover or rest shadow, even inside a strong molecule. They are many per screen and tell items apart; a heavy frame on each made a board noisy.
+- Rest shadows on `ErrorSummary`, `NoteBlock`, `TLDR`, `ColophonCard`, `TrackCard`, `VerdictBand`, `MetadataGrid`, `CTASection`, `Pagination` and `TelemetryGauge` now apply only inside a strong molecule. Floating layers keep theirs.
+- Quiet frames are 1px, like a quiet `Card`: fields (`Input`, `TextArea`, `Select`'s trigger, `FilterBar`), the `Progress` track, the `Tabs` strip and `segmented` list, the `ReportDocument` and `PullRequestPage` header rules, the `grid` `Table`'s frame and cell rules, and the `Checkbox`, `Radio` and `Switch` frames draw 1px `border.default` unless strong, where they return to 2px (4px for the shell and header rules) `border.strong`. `border.default` keeps 3:1 against every surface on both Levels, so control boundaries still meet WCAG 1.4.11. States keep their fill at every weight, as a selected tab does. Nothing to do unless you relied on the strong edge at the default weight: write `data-weight="strong"` on the region.
+- `Tabs` sit on the control scale (ADR 0011): each tab is `h-control` tall with `px-control` inset, so a tab bar inside `data-control-size="sm"` (or a `Toolbar controlSize="sm"`) is 32px. At the default `md` an `underline` tab is unchanged at 40px; a `merged` tab grows from 36px to 40px.
+- `Table` rows sit on the control scale (ADR 0011): `comfortable` rows and the header row are 40px (`md`), `compact` 32px (`sm`), measured with the 1px rule. The table writes `data-control-size` for its subtree, so a control in a cell matches its row. A comfortable row shrinks from 44px to 40px, a compact one from 36px or more (a checkbox made it 37px) to 32px; a cell's height is a minimum, so wrapped content still grows it. `DataTable`'s default virtualised `rowHeight` follows: 40, or 32 when compact (was 44 and 36).
+- A selected `Table` or `DataTable` row (`data-state="selected"`) is marked by a 4px `accent.primary` edge on its leading cell, not the `surface.raised` fill, which was under 1.1:1 against the page and broke the selection rule in docs/theming.md. Hover keeps its fill.
+- New: `Button variant="bare"`, no edge or fill until hovered at any weight, for a toolbar's icon action. `TabsList` takes `actions`, shown at the strip's trailing end and centred on the tab row. The `underline` strip is one rule under the row, not a frame, with no top padding: put space above it in its container.
+- New: `Tabs variant="editor"`, a tool's tab bar. The selected tab takes `surface.base` and a 1px accent top line (2px when strong), with regular-weight labels and one `border.subtle` rule under the strip. `TabsTab` takes `onClose` (a close button inside the tab's trailing edge, shown on the selected tab and on hover or focus, out of the tab order; a screen reader or voice control finds the selected tab's close beside the `tablist`, named by `closeLabel` or after the tab; `Delete` on the focused tab closes it and moves focus to the next tab, or the previous one at the end), `closeLabel`, and `dirty` (a square mark in the close slot and ", unsaved changes" in the tab's name, an `aria-label` included). New slots `tabs-tab-frame`, `tabs-close`, `tabs-close-action`, `tabs-dirty`. Nothing to do for existing variants.
+- **Renamed:** `Terminal` is now `TerminalOutput`, with `TerminalOutputProps` and the slot `terminal-output`: the documentation block that prints a transcript. Rename it in TSX and in MDX. The name `Terminal` belongs to a new component, below, which takes no children.
+- `TerminalOutput` says how a line went: a failure (`✕`, `FAIL`, `error:`, `1 failed`) is in `intent.danger`, a warning in `intent.warning`, and a passing line is quiet but for a tick in `intent.success`. It was the other way round, with passes in the accent and failures muted. Ordinary output is `text.secondary`, commands are bold with space above, and the type is `text-sm` mono wherever it is put. ANSI colours in the text are drawn as roles rather than printed as codes. New prop: `wrap`.
+- New: `Terminal`, a tool's terminal pane. It takes `runs`, each a command, what it printed and its exit code, fills its container and scrolls inside it, staying at the latest line until the reader scrolls back. A run without an exit code is still going. `onCommand` adds a prompt to type at, with the arrow keys for earlier commands. It runs nothing itself. Slots `terminal`, `terminal-run`, `terminal-input`, `terminal-cursor`.
+
+The container owns composition (ADR 0012). New: `Inline` (a row), `Stack` (a column) and `Toolbar`
+(leading and trailing clusters), layout-only server components; `controlSize` on each (and on
+`ButtonGroup`, `PageHeader`) writes `data-control-size`, which any element may also carry
+(`CONTROL_SIZE_ATTRIBUTE`). **A control's `size` is now an override:** `Button`, `Input`, `Select`
+and `TimeRangePicker` given no `size` take their nearest container's step, and `FilterBar` and
+`Pagination` always do; outside any container that is `md`, so an undeclared page does not move.
+Each step gains a gap (`xs` 4px, `sm` 8px, `md` 12px, `lg` 16px) and the `gap-control*` utilities;
+the current step is `h-control`, `px-control`, `text-control`, `size-control-glyph`, `gap-control`.
+`Button` gains `square`, the icon square of the current step. `PageHeader` gains `actions`.
+**Moves:** a `Modal` or `AlertDialog` `footer` and a `Drawer` footer declare `sm`, so a caller's
+footer buttons are 32px (were 40px) — pass `size` to keep them larger. `min-w-control-*` now
+compiles (it emitted nothing). Replace hand-written `flex items-center gap-…` rows of controls with
+`Inline` or `Toolbar` and declare the step on it, not on each control.
+
+Every inline control takes a step of one control-height scale (ADR 0011): `xs` 28px, `sm` 32px,
+`md` 40px, `lg` 48px, border included, label centred. **Heights change:** `Button` `sm` 40 → 32px,
+`md` 52 → 40px, `lg` 64 → 48px (`xs` and the icon squares are unchanged); `Input` and `Select`
+44 → 40px with 16px type (was 14px); `Pagination` 52 → 40px; `TimeRangePicker`'s presets 26 → 40px
+by default; `FilterBar` is at least 40px. New: `size` on `Input`, `Select` and `TimeRangePicker`;
+`Button` sizes `icon-xs` and `icon-lg`; `labelPlacement="beside"` on `Input` and `Select`; the
+`--ds-control-*` tokens and `h-`/`min-h-`/`w-`/`min-w-`/`px-`/`text-control-*` and
+`size-control-*-glyph` utilities; `CONTROL_SIZES` and the `ControlSize` type. `Input`'s native
+`size` attribute (a width in characters) is replaced by the scale step; size a field with a width
+class. Put controls that share a line on one step, and drop any `h-*`/`py-*` override that aligned
+them by hand. `cn` now merges with the same config as the recipes.
+`Input` and `TextArea` take a `ref`, which reaches the control. A `TextArea` given `onChange`, `onBlur` or `onFocus` keeps
+its field's state (`data-dirty`, `data-filled`, `data-touched`, `data-focused`), which the handler used to replace.
+
+**A `DataTable` column drawn by a function has a sort control only when it can sort.** It now reads the text of a cell
+through any depth of elements. A cell drawn by a component that takes its text as a prop, `<Status value="ok" />`, cannot
+be read: it used to show a control that did nothing. Give that column a `sortValue`.
+
+`ServiceMap`, `RunTree`, `TraceWaterfall` and `AlertList` no longer take focus back from another control when they redraw,
+nor lose it when the focused item is removed or folded away: it goes to the item that takes its place.
+
+New: `GeneratedBackground`, and 40 generated drawings to put in it (`contourBackground`, `flowFieldBackground` and so
+on; `BACKGROUNDS` is all of them). It fills the nearest positioned ancestor, is coloured by Roles and is a plain SVG
+until you ask for `animated`, which plays it from a worker so the page's own thread does no drawing. Each has its own
+default brightness behind text, for dark and for light; `brightness` scales it and `use="art"` is full strength.
+**A page that animates one needs a control that sets `paused`**, and a content policy must allow
+`worker-src 'self'`, or the page draws it itself. `fluid` lets the pointer stir it, with or without `animated`.
+`SlideDeck` and `Slide` take a `background`, which a deck moves slowly behind every slide. See
+[ADR 0016](./docs/adr/0016-generated-backgrounds.md).
+
+New: `IndexShell`, `ShellPage`, `ShellPageTitle` and `ShellPanel`, an application layout with no permanent
+navigation. One control in the top left corner moves the page aside to show an index of every
+destination, with search. On a wide window a page floats that control on its own, and
+gets a bar only when it passes `context`: what must stay on screen while it scrolls. Below desktop
+width every page has the bar. Each group of destinations has an accent, worn by the control on its
+pages. `show` picks what every entry carries (icon, description, status) and `renderDetail` replaces
+the status with something of the application's own. An item with `items` or an `overview` is a section:
+choosing it steps into a landing page holding its pages and whatever the application adds. `settings` and `facts`
+about the application are its footer: a status bar with a mouse on a wide screen, one control in the
+bottom left for touch or with `footer="corner"`. A page adds to the index with a `ShellPanel`: its own links,
+actions and content, for as long as it is mounted. `useIndexShell` opens and closes the index from inside.
+
+`TableOfContents` and `useActiveHeading` follow the page when an element scrolls and not the window, as in
+`IndexShell`. Before, the last heading was always marked.
+
+**Capitals are now a statement or a stamp**, and everything else is in sentence case
+([`DESIGN.md` §7](../../DESIGN.md)). Page titles, tags, statuses, column headings outside `Table` and
+`DataTable`, and the small label over a group keep them. Section headings, card and dialog titles, buttons, tabs, navigation, field labels, figure
+labels and tooltips do not. Default copy changes with it: `Close`, `Confirm`, `Cancel`, `Go home`, `Menu`, `No data`,
+`On this page`, `Docs`. **A test that finds a control by its old default name needs the new one**, and labels an
+application typed in capitals stay in capitals until it edits them.
+
+The close control of `Popover`, `Modal`, `Drawer` and `Toast` is an icon that fills the corner of the header, not a boxed
+`×`, and is at least 44px on touch.
+
+New: `SegmentedControl`, one of a few ways to look at the same thing, in one frame.
+
+`CodeBlock` under `CodeTabs` has no bar of its own when all it would say is the language.
+
+In an article: a table's outer cells have their padding, a `Terminal` and the other figures no longer take the
+article's own code and caption styles, `TLDR` and `NoteBlock` have even space round their text, and on a narrow screen a
+heading's copy link is an icon at the end of the line and never a line of its own.
+
+New agent skill, `skills/design-taste`: how to compose a screen with the system and critique it from pictures.
 
 `Button` defaults to the new `quiet` variant (it was `tertiary`), and `secondary` is now an
 outline with a hard shadow rather than an accent fill. Add `variant="tertiary"` where the old
 default was wanted, and re-baseline anything showing a button. New: `variant="danger"`, sizes
 `xs`, `icon` and `icon-touch` (icon sizes require `aria-label`), and `ButtonGroup`, which warns
 in development when a danger button sits beside a same-hue one. Modal and AlertDialog footers
-are ButtonGroups. `sm` is 40px tall, as measured.
+are ButtonGroups. Its sizes are steps of the control scale, below.
+
+`NoteBlock` `type="warning"` draws in `intent.warning`, not `intent.danger`, and `type="important"` draws in `accent.secondary`, not `intent.warning`. Re-baseline any warning or important note.
+
+New: `auditRestraint`, run by `pnpm check:contrast` beside the contrast floors. It checks the other direction, six ways: text no brighter than 16:1, dividers well below muted text, every accent at least 0.1 from every status, accents and intents in one lightness band on a dark Level, a shadow darker than what casts it, and a visible elevation step where tone carries it. Midnight as shipped in 0.20 fails all six; a test keeps it that way.
+
+`slate` is re-authored as levelled colour on lifted indigo. The page is `#12121f` (was `#0a0a1a`), text is off-white `#e4e4e7` (was white), `border.strong` is grey `#7d7d84` (was white), `border.default` is `#6f6f77` and the offset shadow is near-black `#040408` (was white). Accents are cyan `#38c8e0`, violet `#b9a6ff` and magenta `#ee92ea`; intents are green `#68da78`, yellow `#dcb548` and red `#ff8585`, on one lightness band. Aliases now match on both Levels: `intent.info` is `accent.primary`, `delta.added` is `intent.success`, `delta.removed` is `intent.danger`, and no accent shares a colour with success, warning or danger. The `ButtonGroup` story `HueCollision` is now `DangerBesideAccent`; the danger-hue rule stays as a guard. Terminal schemes for midnight are regenerated. Re-baseline everything on `midnight`.
+
+On `sketch`, `accent.secondary` is violet (`#7d00f4`, was success green), `accent.tertiary` is pink (`#b4006c`, was danger red) and `intent.warning` is the palette yellow (`#705a00`, was orange). No accent on `sketch` shares a colour with a status any more, so a default `tertiary` Button no longer reads as destructive. Re-baseline anything on `sketch` showing a secondary or tertiary accent or a warning.
 
 `BarChart` with `onBarClick` renders `role="group"` with bar buttons named "LABEL: VALUE" instead of `role="img"`. Update any test that finds that chart by `img` role. Without `onBarClick` the bars no longer show a pointer cursor or hover fade.
+
+Square brackets in the display face are centred on its capitals, by a face of two glyphs (`DS Brackets`) at the head of
+`--ds-font-display`. An application that sets that variable itself should add it there.
 
 ## 0.20.0
 

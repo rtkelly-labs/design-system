@@ -188,8 +188,8 @@ export function SignInForm({
           onCheckedChange={(remember) => setValues({ ...values, remember })}
         />
         <div className="flex">
-          <Button type="submit" variant="primary" bracketed pending={pending} pendingLabel="Signing in">
-            SIGN IN
+          <Button type="submit" variant="primary" pending={pending} pendingLabel="Signing in">
+            Sign in
           </Button>
         </div>
       </form>

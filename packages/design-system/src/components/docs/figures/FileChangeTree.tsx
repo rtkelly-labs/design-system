@@ -2,7 +2,8 @@
 
 import type { ReactNode } from 'react';
 import * as React from 'react';
-import { AsciiFrameBody } from './FigureFrame';
+import { useControllableState } from '../../../hooks/useControllableState';
+import { FigureBody } from './FigureFrame';
 import { cn } from '../../../lib/recipe';
 
 export type FileChange = 'add' | 'modify' | 'remove' | 'rename';
@@ -54,7 +55,8 @@ const GLYPH: Record<FileChange, string> = { add: '+', modify: '~', rename: '→'
  * A change is a change, so it is addressed through the `delta` roles — not `intent`, which would
  * call an added file a success and a removed one a danger, and not accents, which carry nothing.
  * A modification has no delta role of its own: it is neither an addition nor a removal, so it
- * takes the secondary ink and is told apart by its `~` mark.
+ * takes the secondary ink and is told apart by its `~` mark. `delta.moved` is the same ink, so a
+ * rename and a modification differ by mark alone, and the mark is never optional.
  */
 const TONE: Record<FileChange, { text: string; fill: string }> = {
   add: { text: 'text-delta-added', fill: 'bg-delta-added' },
@@ -91,7 +93,7 @@ function ChangeMark({ change }: { change: FileChange }) {
     <span
       aria-hidden="true"
       data-slot="file-change-tree-mark"
-      className={cn('inline-flex size-4 shrink-0 select-none items-center justify-center text-[0.7rem] font-bold leading-none text-content-inverse', TONE[change].fill)}
+      className={cn('inline-flex size-4 shrink-0 select-none items-center justify-center text-[length:var(--ds-type-caption)] font-bold leading-none text-content-inverse', TONE[change].fill)}
     >
       {GLYPH[change]}
     </span>
@@ -108,8 +110,8 @@ function Entries({ nodes, view, changeLabels }: { nodes: FileChangeNode[]; view:
         return (
           <li key={`${node.name}-${index}`} className="relative pl-6" data-slot="file-change-tree-entry">
             {/* The elbow: a stem down to this row, then a tick across to it. The last row's stem stops at its tick. */}
-            <span aria-hidden="true" className={cn('absolute left-0 top-0 border-l-2 border-edge-subtle', last ? 'h-[0.8em]' : '-bottom-3')} />
-            <span aria-hidden="true" className="absolute left-0 top-[0.8em] w-4 border-t-2 border-edge-subtle" />
+            <span aria-hidden="true" className={cn('absolute left-0 top-0 border-l strong:border-l-2 border-edge-default strong:border-edge-strong', last ? 'h-[0.8em]' : '-bottom-3')} />
+            <span aria-hidden="true" className="absolute left-0 top-[0.8em] w-4 border-t strong:border-t-2 border-edge-default strong:border-edge-strong" />
             <div className="flex items-center gap-2">
               {change ? <ChangeMark change={change} /> : null}
               <span data-slot="file-change-tree-name" className={cn('min-w-0 break-all font-mono', change ? TONE[change].text : 'text-content-primary', change === 'remove' && 'line-through')}>
@@ -141,21 +143,15 @@ export const FileChangeTree = React.forwardRef<HTMLDivElement, FileChangeTreePro
   { label = 'File changes', nodes, view: viewProp, defaultView = 'changes', onViewChange, hideFooter = false, viewGroupLabel, viewLabels, changeLabels, className, ...rest },
   ref,
 ) {
-  const [uncontrolled, setUncontrolled] = React.useState<FileChangeView>(defaultView);
-  const view = viewProp ?? uncontrolled;
+  const [view, pick] = useControllableState<FileChangeView>(viewProp, defaultView, onViewChange);
   const views = { ...DEFAULT_VIEW_LABELS, ...viewLabels };
   const changes = { ...DEFAULT_CHANGE_LABELS, ...changeLabels };
   const columns = visible(nodes, view);
   const counts = tally(nodes);
   const connected = columns.length > 1;
 
-  const pick = (next: FileChangeView) => {
-    if (viewProp == null) setUncontrolled(next);
-    onViewChange?.(next);
-  };
-
   return (
-    <AsciiFrameBody ref={ref} {...rest} data-slot="file-change-tree" className={cn('flex flex-col gap-6 font-mono text-sm', className)}>
+    <FigureBody ref={ref} {...rest} data-slot="file-change-tree" className={cn('flex flex-col gap-6 font-mono text-sm', className)}>
       <div role="list" aria-label={label} className="flex flex-col gap-8 sm:flex-row sm:gap-6">
         {columns.map((column, index) => {
           const first = index === 0;
@@ -166,11 +162,11 @@ export const FileChangeTree = React.forwardRef<HTMLDivElement, FileChangeTreePro
               {connected ? (
                 <span aria-hidden="true" className="relative hidden h-6 sm:block">
                   {/* The shared bar, carried half a gap past each side so neighbours meet; the ends stop at the drop. */}
-                  <span className={cn('absolute top-0 border-t-2 border-edge-strong', first ? 'left-1/2' : '-left-3', last ? 'right-1/2' : '-right-3')} />
-                  <span className="absolute left-1/2 top-0 h-full border-l-2 border-edge-strong" />
+                  <span className={cn('absolute top-0 border-t strong:border-t-2 border-edge-default strong:border-edge-strong', first ? 'left-1/2' : '-left-3', last ? 'right-1/2' : '-right-3')} />
+                  <span className="absolute left-1/2 top-0 h-full border-l strong:border-l-2 border-edge-default strong:border-edge-strong" />
                 </span>
               ) : null}
-              <div className="flex items-center justify-center gap-2 border-2 border-edge-strong bg-surface-base px-3 py-3 font-semibold text-content-primary" data-slot="file-change-tree-root">
+              <div className="flex items-center justify-center gap-2 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base px-3 py-2 font-semibold text-content-primary" data-slot="file-change-tree-root">
                 {marked && column.change ? <ChangeMark change={column.change} /> : null}
                 <span className={cn('break-all', marked && column.change ? TONE[column.change].text : undefined)}>{column.name}</span>
                 {marked && column.change ? <span className="sr-only">({changes[column.change]})</span> : null}
@@ -214,6 +210,6 @@ export const FileChangeTree = React.forwardRef<HTMLDivElement, FileChangeTreePro
           </div>
         </div>
       )}
-    </AsciiFrameBody>
+    </FigureBody>
   );
 });

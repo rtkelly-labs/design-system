@@ -87,6 +87,10 @@ describe('timeSeries', () => {
     expect(withUnit('42', undefined)).toBe('42');
   });
 
+  it('moves a value to the next unit when it rounds up to 1000', () => {
+    expect([999.4, 999.5, 999_499, 999_500, -999_500, 999.6e6].map(formatMetric)).toEqual(['999', '1k', '999k', '1M', '-1M', '1G']);
+  });
+
   it('builds paths per run and curve', () => {
     const run = [{ x: 0, y: 0 }, { x: 10, y: 10 }, { x: 20, y: 0 }];
     expect(linePath([run])).toBe('M0,0L10,10L20,0');
@@ -110,5 +114,12 @@ describe('timeSeries', () => {
 
   it('alternates label rows on collision', () => {
     expect(labelRows([[0, 50], [20, 50], [40, 50], [200, 50]])).toEqual([0, 1, 0, 0]);
+  });
+
+  it('puts a label on the row that has room for it', () => {
+    // The third still meets the long first one, and is clear of the short second.
+    expect(labelRows([[0, 100], [10, 20], [40, 50]])).toEqual([0, 1, 1]);
+    // With no room on either, it goes where it covers least.
+    expect(labelRows([[0, 100], [10, 40], [40, 50]])).toEqual([0, 1, 1]);
   });
 });

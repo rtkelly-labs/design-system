@@ -1,14 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import { scanTypeRules, typeExceptions } from './typeRules';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { TYPE_ROLES } from '../theme/type';
+import { TYPE_RULES, scanTypeRules, typeExceptions } from './typeRules';
 
 const ids = (source: string) => scanTypeRules(source).map((finding) => finding.ruleId);
 
 describe('scanTypeRules', () => {
-  it('passes every step and weight of the scale', () => {
-    const steps = ['caption', 'ui', 'body', 'lead', 'heading', 'title', 'display', 'hero'];
-    const weights = ['regular', 'semibold', 'bold', 'black'];
-    const classes = [...steps.map((s) => `text-${s}`), ...weights.map((w) => `font-${w}`)].join(' ');
+  it('passes every role, and every step and weight of the scale', () => {
+    const roles = [...Object.keys(TYPE_ROLES), 'strong', 'normal'];
+    const steps = ['caption', 'body', 'lead', 'title', 'display', 'hero'];
+    const weights = ['regular', 'bold', 'black'];
+    const classes = [...roles.map((r) => `type-${r}`), ...steps.map((s) => `text-${s}`), ...weights.map((w) => `font-${w}`)].join(' ');
     expect(ids(`<p className="${classes}" />`)).toEqual([]);
+  });
+
+  it('suggests only names the stylesheet has', () => {
+    const theme = readFileSync(path.resolve(import.meta.dirname, '../theme.css'), 'utf8');
+    const named = TYPE_RULES.flatMap(({ fix }) => fix.match(/--ds-[\w-]+|(?<![\w-])(?:type|font)-(?!size|weight)[\w-]+/g) ?? []);
+    expect(named.length).toBeGreaterThan(20);
+    const missing = named.filter((name) =>
+      name.startsWith('--') ? !theme.includes(`${name}:`)
+      : name.startsWith('type-') ? !theme.includes(`@utility ${name} `)
+      : !theme.includes(`--font-weight-${name.slice('font-'.length)}:`));
+    expect(missing).toEqual([]);
   });
 
   it("finds Tailwind's default sizes, and only as whole utilities", () => {
@@ -18,7 +33,8 @@ describe('scanTypeRules', () => {
   });
 
   it('finds the weights the scale does not carry', () => {
-    expect(ids('<b className="font-medium font-extrabold font-semibold" />')).toEqual([
+    expect(ids('<b className="font-medium font-extrabold font-semibold font-bold" />')).toEqual([
+      'tailwindWeight',
       'tailwindWeight',
       'tailwindWeight',
     ]);
@@ -36,7 +52,7 @@ describe('scanTypeRules', () => {
 
   it('finds a size or weight written as a CSS value, and passes the tokens', () => {
     expect(ids('.a { font-size: 13px; font-weight: 650; }')).toEqual(['cssSize', 'cssWeight']);
-    expect(ids('.a { font-size: var(--ds-type-ui); font-weight: var(--ds-weight-semibold); }')).toEqual([]);
+    expect(ids('.a { font-size: var(--ds-type-body); font-weight: var(--ds-weight-bold); }')).toEqual([]);
     expect(ids('.a { font-size: inherit; font-weight: inherit; }')).toEqual([]);
   });
 
@@ -47,8 +63,8 @@ describe('scanTypeRules', () => {
 
   it('finds a font shorthand that writes its size or weight', () => {
     expect(ids('.a { font: 10px var(--ds-font-mono); }')).toEqual(['cssShorthand']);
-    expect(ids('.a { font: 600 var(--ds-type-ui) var(--ds-font-sans); }')).toEqual(['cssShorthand']);
-    expect(ids('.a { font: var(--ds-weight-bold) var(--ds-type-ui)/var(--ds-leading-ui) var(--ds-font-sans); }')).toEqual(
+    expect(ids('.a { font: 600 var(--ds-type-body) var(--ds-font-body); }')).toEqual(['cssShorthand']);
+    expect(ids('.a { font: var(--ds-weight-bold) var(--ds-type-body)/var(--ds-leading-body) var(--ds-font-body); }')).toEqual(
       [],
     );
     expect(ids('.a { font: inherit; }')).toEqual([]);
@@ -60,7 +76,7 @@ describe('scanTypeRules', () => {
       ['inlineStyle', "fontSize: '0.7rem"],
       ['inlineStyle', 'fontWeight: 800'],
     ]);
-    expect(ids("<p style={{ fontSize: 'var(--ds-type-ui)' }} />")).toEqual([]);
+    expect(ids("<p style={{ fontSize: 'var(--ds-type-body)' }} />")).toEqual([]);
   });
 
   it('ignores @font-face, and keeps line numbers pointing at the source', () => {

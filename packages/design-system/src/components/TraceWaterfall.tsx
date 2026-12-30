@@ -1,7 +1,9 @@
 'use client';
 
-import { ChevronDown, ChevronRight, Diamond, Hand, MessageSquareText, Workflow, Wrench, type LucideIcon } from 'lucide-react';
-import { forwardRef, useCallback, useEffect, useId, useMemo, useRef, useState, type HTMLAttributes, type KeyboardEvent } from 'react';
+import { ChevronDownIcon, ChevronRightIcon, DiamondIcon, HandIcon, type Icon, MessageTextIcon, WorkflowIcon, WrenchIcon } from '../icons';
+import { forwardRef, useId, useMemo, type HTMLAttributes, type KeyboardEvent } from 'react';
+import { useControllableState } from '../hooks/useControllableState';
+import { nearestShown, useRovingFocus } from '../hooks/useRovingFocus';
 import { cn, recipe } from '../lib/recipe';
 import {
   buildTrace,
@@ -22,39 +24,39 @@ const SCALE = 1000;
 
 const traceWaterfall = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col font-mono text-sm text-content-primary',
-    axis: 'grid grid-cols-[minmax(8rem,16rem)_minmax(0,1fr)_4.5rem] gap-3 border-b border-edge-subtle pb-1 text-xs text-content-muted',
+    root: '@container flex min-w-0 flex-col type-data text-content-primary',
+    axis: 'grid grid-cols-[minmax(3rem,16rem)_minmax(6rem,1fr)_4.5rem] gap-2 @[28rem]:grid-cols-[minmax(5rem,16rem)_minmax(8rem,1fr)_4.5rem] @[28rem]:gap-3 border-b border-edge-subtle pb-1 type-note tabular-nums text-content-muted',
     tree: 'flex flex-col py-1',
-    row: 'grid cursor-pointer grid-cols-[minmax(8rem,16rem)_minmax(0,1fr)_4.5rem] items-center gap-3 border-l-2 border-transparent px-1 py-0.5 hover:bg-surface-sunken',
+    row: 'grid cursor-pointer grid-cols-[minmax(3rem,16rem)_minmax(6rem,1fr)_4.5rem] gap-2 @[28rem]:grid-cols-[minmax(5rem,16rem)_minmax(8rem,1fr)_4.5rem] @[28rem]:gap-3 items-center border-l-2 border-transparent px-1 py-0.5 hover:bg-surface-sunken',
     label: 'flex min-w-0 items-center gap-1',
     guide: 'h-[1.5em] w-3 shrink-0 border-l border-edge-subtle',
-    toggle: 'w-3 shrink-0 select-none text-center text-content-muted',
-    name: 'truncate',
+    toggle: 'w-[1.25em] shrink-0 select-none text-center text-content-muted',
+    name: 'truncate type-code',
     bar: 'h-3 w-full overflow-visible',
-    duration: 'text-right tabular-nums text-content-secondary',
+    duration: 'text-right text-content-secondary',
     empty: 'text-content-muted',
     kind: 'shrink-0 text-content-muted',
-    mark: 'shrink-0 border border-current px-1 text-[0.625rem] font-bold uppercase leading-4 tracking-wide text-intent-warning',
+    mark: 'hidden @[28rem]:inline shrink-0 border border-current px-1 type-status leading-4 text-intent-warning',
   },
   variants: {
     // An agent run's right-hand cell carries `duration · cost`, so it is wider.
     agentic: {
       true: {
-        axis: 'grid-cols-[minmax(8rem,16rem)_minmax(0,1fr)_8.5rem]',
-        row: 'grid-cols-[minmax(8rem,16rem)_minmax(0,1fr)_8.5rem]',
+        axis: 'grid-cols-[minmax(1.5rem,16rem)_minmax(5.5rem,1fr)_7rem] @[28rem]:grid-cols-[minmax(5rem,16rem)_minmax(8rem,1fr)_8.5rem]',
+        row: 'grid-cols-[minmax(1.5rem,16rem)_minmax(5.5rem,1fr)_7rem] @[28rem]:grid-cols-[minmax(5rem,16rem)_minmax(8rem,1fr)_8.5rem]',
       },
     },
     selected: { true: { row: 'border-accent-primary bg-surface-raised' } },
     // A row fades in from the left as it mounts — `@starting-style`, so no
     // keyframes and no timer. Off by default: a static trace should not move.
     animate: { true: { row: 'transition-[opacity,translate] duration-300 ease-out starting:-translate-x-2 starting:opacity-0 motion-reduce:transition-none' } },
-    critical: { true: { name: 'font-bold' } },
+    critical: { true: { name: 'type-strong' } },
     error: { true: { duration: 'text-intent-danger' } },
   },
 });
 
 /**
- * Bars are painted by outcome, never by service: on midnight a secondary
+ * Bars are painted by outcome, never by service: on slate a secondary
  * accent sits too close to the danger role, and an error has to read as one at
  * a glance. The service is in the row's title and in the details.
  */
@@ -73,17 +75,17 @@ function waitingOnPerson(span: TraceSpan): boolean {
   return span.agentKind === 'decision' && span.inFlight;
 }
 
-const AGENT_KIND: Record<TraceAgentKind, { icon: LucideIcon; word: string }> = {
-  agent: { icon: Workflow, word: 'agent' },
-  llm: { icon: MessageSquareText, word: 'model call' },
-  tool: { icon: Wrench, word: 'tool call' },
-  decision: { icon: Hand, word: 'decision' },
+const AGENT_KIND: Record<TraceAgentKind, { icon: Icon; word: string }> = {
+  agent: { icon: WorkflowIcon, word: 'agent' },
+  llm: { icon: MessageTextIcon, word: 'model call' },
+  tool: { icon: WrenchIcon, word: 'tool call' },
+  decision: { icon: HandIcon, word: 'decision' },
 };
 
 /** The glyph for what a span is. Decorative: the row's name says it in words. */
 function AgentKindIcon({ kind, className }: { kind: TraceAgentKind; className: string }) {
   const Icon = AGENT_KIND[kind].icon;
-  return <Icon aria-hidden="true" size={12} data-part="agent-kind" className={className} />;
+  return <Icon data-part="agent-kind" className={className} />;
 }
 
 /** What a screen reader hears for one row — the bar's geometry, said in words. */
@@ -104,17 +106,6 @@ export function describeTraceSpan(span: TraceSpan, currency?: string): string {
     ...(span.slowest ? ['slowest'] : []),
     ...(span.costliest ? ['costliest'] : []),
   ].join(', ');
-}
-
-/** A value that is controlled when the prop is defined, and owned here otherwise. */
-function useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void): [T, (next: T) => void] {
-  const [owned, setOwned] = useState(initial);
-  const current = value === undefined ? owned : value;
-  const set = useCallback((next: T) => {
-    if (value === undefined) setOwned(next);
-    onChange?.(next);
-  }, [value, onChange]);
-  return [current, set];
 }
 
 export interface TraceWaterfallProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSelect'> {
@@ -203,8 +194,8 @@ export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(fu
   const model = useMemo(() => buildTrace(spans, { now, price, costAttribute }), [spans, now, price, costAttribute]);
   const hatchId = `${useId()}hatch`;
   const agentic = model.agentic;
-  const [selectedId, setSelectedId] = useControllable<string | null>(selectedProp, defaultSelectedId, onSelectedChange);
-  const [collapsedList, setCollapsedList] = useControllable<readonly string[]>(collapsedProp, defaultCollapsed, onCollapsedChange as ((ids: readonly string[]) => void) | undefined);
+  const [selectedId, setSelectedId] = useControllableState<string | null>(selectedProp, defaultSelectedId, onSelectedChange);
+  const [collapsedList, setCollapsedList] = useControllableState<readonly string[], string[]>(collapsedProp, defaultCollapsed, onCollapsedChange);
   const collapsed = useMemo(() => new Set(collapsedList), [collapsedList]);
   const rows = useMemo(
     () => visibleTraceSpans(model, collapsed, filter?.trim() ? (span) => matchTraceSpan(span, filter) : undefined),
@@ -217,26 +208,12 @@ export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(fu
   const axis = useMemo(() => Array.from({ length: intervals }, (_, index) => (extent * index) / intervals), [extent, intervals]);
   const playheadX = playhead !== undefined && Number.isFinite(playhead) && extent > 0 ? Math.max(0, Math.min(SCALE, (playhead / extent) * SCALE)) : null;
 
-  // Roving tabindex: one row is in the tab order, and arrow keys move it.
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const focusId = rows.some((row) => row.id === activeId) ? activeId : (rows.find((row) => row.id === selectedId) ?? rows[0])?.id ?? null;
-  const rowRefs = useRef(new Map<string, HTMLDivElement>());
-  const pendingFocus = useRef(false);
-  useEffect(() => {
-    if (!pendingFocus.current || !focusId) return;
-    pendingFocus.current = false;
-    rowRefs.current.get(focusId)?.focus();
-  }, [focusId]);
-  const moveTo = (id: string | undefined) => {
-    if (!id) return;
-    setActiveId(id);
-    // Focus a rendered row now. Only a row that is not rendered yet waits for
-    // the effect: a flag left set by a key press that did not move would fire
-    // on the next unrelated change of `focusId` and pull focus from elsewhere.
-    const node = rowRefs.current.get(id);
-    if (node) node.focus();
-    else pendingFocus.current = true;
-  };
+  // One row is in the tab order, and arrow keys move it. A row hidden by a fold,
+  // controlled or not, hands the tab stop to its nearest visible ancestor.
+  const { tabStop, moveTo, itemProps } = useRovingFocus<HTMLDivElement>((activeId) =>
+    nearestShown(activeId, (id) => rows.some((row) => row.id === id), (id) => model.byId.get(id)?.parentId)
+    ?? (rows.find((row) => row.id === selectedId) ?? rows[0])?.id
+    ?? null);
 
   const toggle = (span: TraceSpan, open?: boolean) => {
     if (!span.children.length) return;
@@ -310,19 +287,18 @@ export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(fu
           return (
             <div
               key={span.id}
-              ref={(node) => { if (node) rowRefs.current.set(span.id, node); else rowRefs.current.delete(span.id); }}
+              {...itemProps(span.id)}
+              tabIndex={span.id === tabStop ? 0 : -1}
               role="treeitem"
               aria-level={span.depth + 1}
               aria-expanded={hasChildren ? open : undefined}
               aria-selected={selected}
               aria-label={describeTraceSpan(span, currency)}
-              tabIndex={span.id === focusId ? 0 : -1}
               data-span-id={span.id}
               data-status={span.status}
               data-critical={span.critical || undefined}
               data-in-flight={span.inFlight || undefined}
               className={styles.row({ selected, animate })}
-              onFocus={() => setActiveId(span.id)}
               onClick={(event) => {
                 if ((event.target as HTMLElement).closest('[data-part="toggle"]')) toggle(span);
                 else setSelectedId(span.id);
@@ -331,8 +307,8 @@ export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(fu
             >
               <span className={styles.label()}>
                 {Array.from({ length: span.depth }, (_, index) => <span key={index} aria-hidden="true" className={styles.guide()} />)}
-                <span aria-hidden="true" data-part="toggle" className={styles.toggle()}>{hasChildren ? (open ? <ChevronDown size={12} className="inline-block" /> : <ChevronRight size={12} className="inline-block" />) : null}</span>
-                {span.critical ? <Diamond aria-hidden="true" size={10} className="shrink-0 fill-current text-accent-primary" /> : null}
+                <span aria-hidden="true" data-part="toggle" className={styles.toggle()}>{hasChildren ? (open ? <ChevronDownIcon /> : <ChevronRightIcon />) : null}</span>
+                {span.critical ? <DiamondIcon className="fill-current text-accent-primary" /> : null}
                 {agentic && span.agentKind ? <AgentKindIcon kind={span.agentKind} className={styles.kind()} /> : null}
                 <span className={styles.name({ critical: span.critical })} title={`${span.name} · ${span.model ?? span.service}`}>{span.name}</span>
                 {span.slowest ? <span aria-hidden="true" data-part="mark" className={styles.mark()}>slowest</span> : null}

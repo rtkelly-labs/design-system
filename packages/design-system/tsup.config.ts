@@ -52,10 +52,9 @@ export default defineConfig({
    * package, and with them Base UI, visx and d3: 515 KB minified for any
    * subset at all. Per module, a bundler drops every file the consumer's
    * imports do not reach without having to prove a single statement pure.
-   * `check:import-cost` holds the result.
+   * `check:import-graph` holds the result.
    */
-  // The consumer command is not reachable from the index, and is its own entry.
-  entry: [...reachableModules(), path.join(SRC, 'cli', 'dsLint.ts')],
+  entry: reachableModules(),
   /*
    * ESM only. `"type": "module"` makes `.js` an ES module, so that is the
    * extension written. There is no CommonJS build: it was every module a
@@ -66,7 +65,7 @@ export default defineConfig({
   format: ['esm'],
   outExtension: () => ({ js: '.js' }),
   // One declaration file for the public entry point, exactly as before, so the
-  // type surface `check:api` reviews is unchanged by the output layout.
+  // type surface the `api` evidence part records is unchanged by the output layout.
   dts: { entry: 'src/index.ts' },
   bundle: true,
   splitting: false,
@@ -77,7 +76,7 @@ export default defineConfig({
   esbuildPlugins: [preserveModules()],
   async onSuccess() {
     const dist = path.join(ROOT, 'dist');
-    for (const file of ['styles.css', 'theme.css', 'prose.css']) cpSync(path.join(SRC, file), path.join(dist, file));
+    for (const file of ['styles.css', 'theme.css', 'theme.strict.css', 'prose.css']) cpSync(path.join(SRC, file), path.join(dist, file));
     cpSync(path.join(SRC, 'fonts'), path.join(dist, 'fonts'), { recursive: true });
     // Named, not `export *`, so a server component's import of the barrel
     // reaches only the client modules it uses. See the script's header.

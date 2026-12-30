@@ -13,12 +13,13 @@
  * argument that two themes can share a polarity and still want different
  * grounds. That argument was sound; the assumption under it was not. Nothing
  * consumed the fourth rung and nothing reached the second, so three of the four
- * were paid for and never collected. The pair is `midnight` and `light`.
+ * were paid for and never collected. The pair is `slate`, which
+ * was `midnight` until its ground stopped being one, and `sketch`.
  *
  * Polarity nevertheless stays a *declared property of a level* rather than the
  * axis, and this is worth stating because the collapse is usually assumed to
  * end it. It does not, because **neither level is named for its polarity**:
- * `midnight` has polarity `dark`, `sketch` has polarity `light`. So
+ * `slate` has polarity `dark`, `sketch` has polarity `light`. So
  * {@link SYSTEM_LEVEL} still has a real job — mapping two media states onto two
  * names that are neither of them — and a `Record<Polarity, T>` remains a
  * different type from a `Record<ThemeLevel, T>`. Had the levels been called
@@ -27,7 +28,7 @@
  *
  * Both polarity variants therefore survive: `dark:` and `light:` each span a
  * polarity rather than naming a level, so neither collides with a level
- * variant. `midnight` names a ground; `sketch` names a surface and a way of
+ * variant. `slate` names a ground; `sketch` names a surface and a way of
  * drawing on it. Neither is a synonym for its polarity, which is the property
  * that keeps a third level cheap.
  *
@@ -38,7 +39,7 @@
  * hold at the light end — `border-subtle` at 28% is a visible hairline on
  * black and invisible on paper. Literals also make the ladder *checkable*:
  * `pnpm check:contrast` can compute every text-on-surface ratio without a
- * browser — 296 pairs, 148 per Level, including every Hue against every
+ * browser — 386 pairs, 193 per Level, including every Hue against every
  * ground, which is what makes hand-tuned literals sustainable rather than
  * twenty times the manual review. Stated per Level deliberately: 440 was
  * written here in the commit that collapsed four Levels to two, so the total
@@ -47,14 +48,14 @@
  * The one exception is `surface.overlay`, which is a scrim and needs alpha.
  */
 
-import type { BorderTone, Delta, DeltaGround, Emphasis, Hue, HueRef, Intent, Surface, TextTone } from '../lib/theme';
+import type { BorderTone, Delta, DeltaGround, Emphasis, FilledIntent, Hue, HueRef, Intent, Surface, Syntax, SyntaxHueRef, TextTone } from '../lib/theme';
 
 /**
  * The ladder, ordered from darkest to lightest. Order is meaningful: it is what
  * `cycleLevel` steps through and what the Storybook toolbar and walkthrough
  * matrix render in.
  */
-export const THEME_LEVELS = ['midnight', 'sketch'] as const;
+export const THEME_LEVELS = ['slate', 'sketch'] as const;
 
 /** A level of the ladder. */
 export type ThemeLevel = (typeof THEME_LEVELS)[number];
@@ -117,7 +118,10 @@ export const PALETTE_HUES = [
  * union cannot provide.
  */
 export interface LevelDefinition {
-  /** Human-facing name, used in the Storybook toolbar and the sandbox. */
+  /**
+   * The name people read, in a theme menu, the Storybook toolbar and the reports. Print this, never the id: `slate` is
+   * shown as Slate.
+   */
   readonly label: string;
   /** One line on what the level is for. Rendered in the sandbox. */
   readonly description: string;
@@ -133,8 +137,8 @@ export interface LevelDefinition {
    * and a removed one is not a danger; whether a change is acceptable is a
    * policy's call, and a renderer that paints it green or red has made that
    * call for the reader. The two groups may share a Hue, as `added` and
-   * `intent.success` do, and still diverge where the meanings would clash:
-   * `midnight`'s `removed` is red while its `danger` is pink.
+   * `intent.success` do, or `removed` and `intent.danger`, without sharing a
+   * meaning: the Role a renderer asks for says which job the colour is doing.
    */
   readonly delta: Readonly<Record<Delta, string>>;
   /**
@@ -144,6 +148,23 @@ export interface LevelDefinition {
    * clear the text floor on each, which `check:contrast` asserts.
    */
   readonly deltaGround: Readonly<Record<DeltaGround, string>>;
+  /** Source code, by what each token is. See {@link Syntax}. */
+  readonly syntax: Readonly<Record<Syntax, string>>;
+  /** Which Hue each {@link Syntax} Role takes. */
+  readonly syntaxHue: Readonly<Record<Syntax, SyntaxHueRef>>;
+  /** What a code block is drawn on. Not a step of `surface`: it is recessed on one Level and a white sheet on the other. */
+  readonly codeGround: string;
+  /**
+   * DECISION (owner, 2026-12, DESIGN.md §6): warning and danger are drawn as a
+   * ground with their word on it, not as an ink. `statusGround` is the fill,
+   * `statusInk` the text on it; `check:contrast` measures each pair. Danger's
+   * ground is `intent.danger` on every Level. Warning's is `intent.warning` on
+   * `slate`; on `sketch` it is a highlighter amber, because Sketch's warning
+   * ink is a dark olive that reads as dirt when filled.
+   */
+  readonly statusGround: Readonly<Record<FilledIntent, string>>;
+  /** The ink printed on each {@link LevelDefinition.statusGround}. */
+  readonly statusInk: Readonly<Record<FilledIntent, string>>;
   /**
    * The Hue vocabulary — appearance, not job. Declared *below* the Roles above
    * and referenced by them, never derived from them. Only a Target with no
@@ -167,7 +188,7 @@ export interface LevelDefinition {
    * assertion is the point: without it the two vocabularies drift silently,
    * which is the failure the ADR's rejected "both, independently declared"
    * option was rejected for — and which this repo shipped for exactly one
-   * commit, with two pinks on `midnight` 0.036 apart.
+   * commit, with two pinks on `slate` 0.036 apart.
    */
   readonly accentHue: Readonly<Record<Emphasis, HueRef>>;
   /** As `accentHue`, for the meaning Roles. */
@@ -191,84 +212,136 @@ export interface LevelDefinition {
  * ramps can.
  */
 export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
-  midnight: {
-    label: 'Midnight',
-    description: 'Neon on blue-black. The maximal end of the ladder.',
+  slate: {
+    label: 'Slate',
+    description: 'Coloured chalk on slate. The dark half of the pair.',
     polarity: 'dark',
     surface: {
-      base: '#0a0a1a',
-      raised: '#14142a',
-      sunken: '#050510',
-      overlay: 'rgba(5, 5, 16, 0.82)',
+      // DECISION (owner, 2026-12): on this Level elevation is carried by tone
+      // first. A raised surface is visibly lighter than the page, and the
+      // offset shadow is darker than the surface that casts it. `sketch` keeps
+      // elevation in the shadow. Do not point `shadow` back at the ink.
+      //
+      // DECISION (owner, 2026-12): the ground is slate, a cool grey, and not
+      // indigo. Was #12121f. The accents did not move: on indigo they read as
+      // light on a screen, on slate as chalk.
+      base: '#1e2428',
+      // 1.2:1 on the page: on this Level the tone carries elevation, and the
+      // shadow follows it.
+      raised: '#2a3237',
+      sunken: '#171c20',
+      overlay: 'rgba(23, 28, 32, 0.82)',
     },
     text: {
-      primary: '#ffffff',
-      secondary: '#c3c3d4',
+      // Was #ffffff, 19.6:1. The floor has no ceiling, but pure white on
+      // near-black blooms; off-white is 12.2:1 and the steps below follow it.
+      primary: '#e4e4e7',
+      secondary: '#b9b9bf',
       // Was #8b8ba3: 5.90:1, but APCA Lc -41, the weakest text pair in the
-      // system. WCAG 2 overrates light-on-dark. Now 7.39:1 / Lc -50, still 21 Lc
-      // below `secondary`. accent.quiet keeps the old value — a fill, not text.
-      muted: '#9d9db4',
-      inverse: '#0a0a1a',
+      // system. WCAG 2 overrates light-on-dark. Lifted again with the ground,
+      // to hold 4.5:1 on `raised`.
+      muted: '#9a9aa1',
+      inverse: '#1e2428',
     },
     border: {
-      strong: '#ffffff',
-      default: '#9d9db4',
-      subtle: '#33334d',
+      // Was the ink itself, so the frame round every cell was the brightest
+      // thing on the screen. 4.4:1: clear on every control, under the text.
+      strong: '#818c92',
+      // Was #9d9db4, the same colour as muted text. Now the least that clears
+      // 3:1 on `raised`, because chips and small controls are outlined in it.
+      default: '#737e84',
+      // DECISION (owner, 2026-12): a plain divider is quiet, about 1.7:1 on the
+      // page, and is drawn in this tone. A divider is not content.
+      subtle: '#414b51',
     },
     accent: {
-      primary: '#22d3ee',
-      secondary: '#facc15',
-      // Was #ec4899 — the brand pink, and 5.12:1, which cleared the 4.5 Role
-      // floor while `palette.pink` sat at 5.90:1. Two pinks 0.036 apart in one
-      // level, invisibly different and therefore worse than visibly. Now the
-      // Hue's value, per `accentHue` below.
-      tertiary: '#f955a4',
-      quiet: '#8b8ba3',
+      primary: '#38c8e0', // palette.cyan
+      secondary: '#ca95fe', // palette.violet
+      // Was palette.pink, 0.080 from intent.danger. Magenta is 0.139 away.
+      tertiary: '#ee92ea', // palette.magenta
+      quiet: '#9999b0',
     },
     intent: {
-      info: '#22d3ee',
-      success: '#39ff14',
-      warning: '#facc15',
-      danger: '#f955a4',
+      // One lightness band (OKLab L 0.75 to 0.79), so hue carries the meaning
+      // and none of the four outshines the others. The neon green was L 0.87.
+      info: '#38c8e0',
+      success: '#68da78', // palette.green
+      warning: '#dcb548', // palette.yellow
+      danger: '#ff8585', // palette.red
     },
     delta: {
-      added: '#39ff14',
-      removed: '#ff586e', // red, not intent.danger's pink: a removal is not an alarm
-      moved: '#c3afff',
+      added: '#68da78',
+      removed: '#ff8585', // red, the same Hue as intent.danger, as on sketch
+      // DECISION (owner, 2026-12): a move is neither good nor bad, so it has no
+      // hue. It is drawn in text.secondary and told apart by its mark. Was
+      // palette.violet, which is also syntax.keyword and accent.secondary, so a
+      // keyword and a moved line were one colour.
+      moved: '#b9b9bf', // text.secondary
     },
     deltaGround: {
-      added: '#0f2a17',
-      removed: '#2e1020',
-      hunk: '#1c1c38',
+      added: '#17321f',
+      removed: '#3a2329',
+      hunk: '#26303f',
+    },
+    // DECISION (owner, 2026-12): five hues, chosen for how code reads. They are
+    // not toned down for colour blindness: a reader who needs that chooses it,
+    // and gets the set in READER_COLORS below.
+    syntax: {
+      keyword: '#ca95fe', // palette.violet
+      string: '#68da78', // palette.green
+      constant: '#fe9b45', // palette.orange
+      function: '#47c5ff', // palette.blue
+      type: '#ff8bbf', // palette.pink
+      comment: '#9a9aa1', // text.muted
+      punctuation: '#b9b9bf', // text.secondary
+    },
+    syntaxHue: {
+      keyword: 'violet',
+      string: 'green',
+      constant: 'orange',
+      function: 'blue',
+      type: 'pink',
+      comment: 'neutral',
+      punctuation: 'neutral',
+    },
+    codeGround: '#171c20', // surface.sunken
+    // The levelled intents, filled, with the page's own ground as the ink.
+    statusGround: {
+      warning: '#dcb548', // intent.warning
+      danger: '#ff8585', // intent.danger
+    },
+    statusInk: {
+      warning: '#1e2428', // text.inverse
+      danger: '#1e2428', // text.inverse
     },
     accentHue: {
       primary: 'cyan',
-      secondary: 'yellow',
-      tertiary: 'pink',
+      secondary: 'violet',
+      tertiary: 'magenta',
       quiet: 'neutral',
     },
     intentHue: {
       info: 'cyan',
       success: 'green',
       warning: 'yellow',
-      danger: 'pink',
+      danger: 'red',
     },
     deltaHue: {
       added: 'green',
       removed: 'red',
-      moved: 'violet',
+      moved: 'neutral',
     },
     palette: {
-      red: '#ff586e', // 16deg — lifted from #f43f5e (dim accent.tertiary), 4.59:1
-      orange: '#ff8c00', // 58deg — kept — 410 commits
-      yellow: '#facc15', // 92deg — kept — 533 commits, brand
-      green: '#39ff14', // 142deg — kept — 533 commits, brand
+      red: '#ff8585', // 16deg — levelled from #ff586e
+      orange: '#fe9b45', // 58deg — was #ff8c00, stronger than the hues beside it in code
+      yellow: '#dcb548', // 92deg — levelled from #facc15 (brand)
+      green: '#68da78', // 142deg — levelled from #39ff14 (brand)
       teal: '#34d399', // 163deg — kept — 364 commits
-      cyan: '#22d3ee', // 212deg — kept — 534 commits, brand
-      blue: '#38bdf8', // 233deg — kept — dim accent.primary, 233deg (a sky blue by heritage)
-      violet: '#c3afff', // 295deg — new — 57 tried across six years, none canonical
-      magenta: '#ff1cff', // 328deg — lifted from #ff00ff, 5.37:1
-      pink: '#f955a4', // 354deg — lifted from #ec4899 (brand), 4.77:1 — deltaE 0.036
+      cyan: '#38c8e0', // 212deg — levelled from #22d3ee (brand)
+      blue: '#47c5ff', // 233deg — was #38bdf8, a sky blue by heritage
+      violet: '#ca95fe', // 306deg — was #b9a6ff, pale and near the text
+      magenta: '#ee92ea', // 328deg — levelled from #ff1cff
+      pink: '#ff8bbf', // 354deg — was #fd81bc; clears 5.5:1 on the slate `raised`
     },
     paletteBright: {
       red: '#ff939b',
@@ -282,12 +355,14 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       magenta: '#ff88fd',
       pink: '#ff8ebe',
     },
-    shadow: '#ffffff',
+    // Was #ffffff: an outline, not a shadow. Darker than what casts it; see
+    // the decision at `surface.base`.
+    shadow: '#0a0d0f',
   },
 
   sketch: {
     label: 'Sketch',
-    description: 'Warm paper and pen ink. The light half of the pair.',
+    description: 'Warm paper, pen ink and blue-grey pencil. The light half of the pair.',
     polarity: 'light',
     surface: {
       base: '#f5f3ec', // sketch paper
@@ -298,56 +373,92 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
     text: {
       primary: '#23262e', // sketch ink
       secondary: '#33373f',
-      // Was #6a6252: 5.03:1 / APCA Lc 68 on `sunken`, carried by 11px labels.
-      // Now 6.16:1 / Lc 73 there. Darker still (#4f4a3d) left muted 7 Lc from
-      // `secondary`, and the two tones stopped reading as two. accent.quiet keeps
-      // the old value.
-      muted: '#5c5546',
+      // Blue-grey, like the ink: these greys were brown, at the same lightness. Darker
+      // leaves muted too close to `secondary` for the two to read as two.
+      muted: '#4b5767',
       inverse: '#f5f3ec',
     },
     border: {
       strong: '#23262e',
-      default: '#8f8672',
-      subtle: '#c8c3b4', // darker than sketch's #d8d3c4, which was 1.25:1 on a pure-white `raised`
+      default: '#778495',
+      subtle: '#bdc4cc'
     },
     accent: {
       primary: '#1450d7', // palette.blue
-      secondary: '#006b2e', // palette.green
-      tertiary: '#bd0010', // palette.red
-      quiet: '#6a6252',
+      // Were palette.green and palette.red, which are intent.success and
+      // intent.danger: a default Button painted in tertiary read as destructive.
+      // An accent does not share a colour with success, warning or danger on
+      // either Level. Violet and pink: neither is near green, and the nearest
+      // status colour to either is 0.118 away.
+      secondary: '#7719b6', // palette.violet
+      tertiary: '#b4006c', // palette.pink
+      quiet: '#576475',
     },
     intent: {
       info: '#1450d7',
       success: '#006b2e',
-      warning: '#974503',
+      // Was palette.orange, 0.100 from danger: brown beside red. Yellow is 0.187.
+      warning: '#705a00', // palette.yellow
       danger: '#bd0010',
     },
     delta: {
       added: '#006b2e',
       removed: '#bd0010',
-      moved: '#7d00f4',
+      moved: '#33373f', // text.secondary; see the decision on slate
     },
     deltaGround: {
       added: '#dcefdc',
       removed: '#f6dcd8',
       hunk: '#e7e2d4',
     },
+    // The same five hues as slate, in pen.
+    syntax: {
+      keyword: '#7719b6', // palette.violet
+      string: '#006b2e', // palette.green
+      constant: '#974503', // palette.orange
+      function: '#1450d7', // palette.blue
+      type: '#b4006c', // palette.pink
+      comment: '#4b5767', // text.muted
+      punctuation: '#33373f', // text.secondary
+    },
+    syntaxHue: {
+      keyword: 'violet',
+      string: 'green',
+      constant: 'orange',
+      function: 'blue',
+      type: 'pink',
+      comment: 'neutral',
+      punctuation: 'neutral',
+    },
+    // DECISION (owner, 2026-12): code is on a white sheet and prose stays on the
+    // paper. Recessed cream dulled the pens.
+    codeGround: '#ffffff', // surface.raised
+    // A highlighter over pen ink: amber under the ordinary body ink, and the
+    // danger red under white, so the two are drawn the same way.
+    statusGround: {
+      warning: '#f2c94c', // highlighter amber
+      danger: '#bd0010', // intent.danger
+    },
+    statusInk: {
+      warning: '#23262e', // text.primary
+      danger: '#ffffff', // FIXED_COLOURS.white
+    },
     accentHue: {
       primary: 'blue',
-      secondary: 'green',
-      tertiary: 'red',
+      secondary: 'violet',
+      tertiary: 'pink',
       quiet: 'neutral',
     },
     intentHue: {
       info: 'blue',
       success: 'green',
-      warning: 'orange',
+      warning: 'yellow',
       danger: 'red',
     },
     deltaHue: {
       added: 'green',
       removed: 'red',
-      moved: 'violet',
+      moved: 'neutral',
     },
     palette: {
       red: '#bd0010', // 16deg — was #dc2626, 4.03:1 — failed WCAG AA
@@ -357,7 +468,7 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       teal: '#006859', // 163deg — new
       cyan: '#006675', // 212deg — new
       blue: '#1450d7', // 233deg — was #2563eb, 4.31:1 — failed
-      violet: '#7d00f4', // 295deg — new
+      violet: '#7719b6', // 307deg — was #7d00f4, a third stronger than any other pen
       magenta: '#a300ad', // 328deg — new
       pink: '#b4006c', // 354deg — new
     },
@@ -369,7 +480,7 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
       teal: '#004d34',
       cyan: '#004b56',
       blue: '#004e6d',
-      violet: '#6000bd',
+      violet: '#5b0a8a', // was #6000bd, 0.06 from blue with deuteranopia
       magenta: '#7f0080',
       pink: '#8a0052',
     },
@@ -377,8 +488,73 @@ export const LEVELS: Readonly<Record<ThemeLevel, LevelDefinition>> = {
   },
 };
 
+/** The colour sets a reader can choose instead of the standard one. */
+export const READER_COLOR_SETS = ['red-green', 'blue-yellow', 'none'] as const;
+
+export type ReaderColorSet = (typeof READER_COLOR_SETS)[number];
+
+/**
+ * What one reader set changes on one Level. Only the parts where colour is
+ * doing the telling apart: code, and the two sides of a diff. Inks are named by
+ * Hue. `syntaxInk` is for the reader whom no Hue on the Level serves.
+ */
+export interface ReaderColors {
+  /** The Hue each code Role takes. `neutral` is the ordinary ink, and the weight and slant in `theme.css` do the work. */
+  readonly syntaxHue: Readonly<Record<Exclude<Syntax, 'comment' | 'punctuation'>, SyntaxHueRef>>;
+  /** An exact ink for a Role, in place of its Hue, where the Level's own shades sit too close for this reader. */
+  readonly syntaxInk?: Readonly<Partial<Record<Exclude<Syntax, 'comment' | 'punctuation'>, string>>>;
+  /** The Hue each change takes, where the standard red and green would merge. `neutral` is `text.secondary`. */
+  readonly deltaHue?: Readonly<Record<Delta, HueRef>>;
+  /** The tints to match. */
+  readonly deltaGround?: Readonly<Pick<Record<DeltaGround, string>, 'added' | 'removed'>>;
+}
+
+const NO_COLOUR: ReaderColors = {
+  syntaxHue: { keyword: 'neutral', string: 'neutral', constant: 'neutral', function: 'neutral', type: 'neutral' },
+};
+
+/**
+ * DECISION (owner, 2026-12, ADR 0018): the standard colours are designed for how
+ * they look, and a reader with a colour vision deficiency chooses one of these
+ * in the page's settings. When the two pull apart, the set changes and the
+ * standard does not, with an exact ink if the palette has none that works. Each set was searched for in the Level's own palette:
+ * the five that stay furthest apart, from each other and from plain text, as
+ * that reader sees them. `check:contrast` measures every set as it measures a
+ * Level, and `auditReaderColors` holds the distances.
+ *
+ * `red-green` covers both protanopia and deuteranopia; `blue-yellow` is
+ * tritanopia; `none` is achromatopsia, where no choice of hue can help.
+ */
+export const READER_COLORS: Readonly<Record<ThemeLevel, Readonly<Record<ReaderColorSet, ReaderColors>>>> = {
+  slate: {
+    'red-green': {
+      syntaxHue: { keyword: 'violet', string: 'green', constant: 'orange', function: 'bright.yellow', type: 'bright.pink' },
+      // The palette's orange is 0.055 from its green with deuteranopia.
+      syntaxInk: { constant: '#ff8c00' },
+      // Red and green are 0.04 apart with deuteranopia. Blue and orange are 0.28.
+      deltaHue: { added: 'blue', removed: 'orange', moved: 'neutral' },
+      deltaGround: { added: '#15304a', removed: '#40290f' },
+    },
+    'blue-yellow': {
+      syntaxHue: { keyword: 'violet', string: 'bright.teal', constant: 'bright.orange', function: 'blue', type: 'red' },
+    },
+    none: NO_COLOUR,
+  },
+  sketch: {
+    'red-green': {
+      syntaxHue: { keyword: 'bright.violet', string: 'bright.teal', constant: 'yellow', function: 'blue', type: 'pink' },
+      deltaHue: { added: 'blue', removed: 'orange', moved: 'neutral' },
+      deltaGround: { added: '#d9e6fa', removed: '#f8e0c8' },
+    },
+    'blue-yellow': {
+      syntaxHue: { keyword: 'bright.violet', string: 'bright.green', constant: 'yellow', function: 'blue', type: 'pink' },
+    },
+    none: NO_COLOUR,
+  },
+};
+
 /** The level applied when nothing else has been chosen or persisted. */
-export const DEFAULT_LEVEL: ThemeLevel = 'midnight';
+export const DEFAULT_LEVEL: ThemeLevel = 'slate';
 
 /**
  * Which level each OS colour-scheme preference maps to. `prefers-color-scheme`
@@ -387,7 +563,7 @@ export const DEFAULT_LEVEL: ThemeLevel = 'midnight';
  * being an accident of ordering.
  */
 export const SYSTEM_LEVEL: Readonly<Record<Polarity, ThemeLevel>> = {
-  dark: 'midnight',
+  dark: 'slate',
   light: 'sketch',
 };
 
@@ -396,7 +572,7 @@ export const SYSTEM_LEVEL: Readonly<Record<Polarity, ThemeLevel>> = {
  *
  * Light strokes on a dark ground spread optically and read heavier than they
  * are; dark strokes on a light ground do not, so one weight cannot look the
- * same at both ends. The type was tuned on `midnight`, and on `sketch` body copy
+ * same at both ends. The type was tuned on `slate`, and on `sketch` body copy
  * read thin, most visibly on paper (#372). Same argument as `syntaxEmphasis`:
  * light grounds compress the usable luma band, so weight does work colour cannot.
  *
@@ -404,8 +580,8 @@ export const SYSTEM_LEVEL: Readonly<Record<Polarity, ThemeLevel>> = {
  * asserted in `media.test.ts`), and this is exactly the non-colour,
  * light-vs-dark property the polarity variants exist for. Emitted per level as
  * `--ds-ink-weight` and applied in `styles.css`'s base layer, so any weight
- * utility still wins. Inter and Space Grotesk are variable and draw 450 as
- * asked; IBM Plex Mono ships static cuts and resolves 450 to its 500.
+ * utility still wins. Barlow and JetBrains Mono come as static cuts, and both resolve
+ * 450 to their 500.
  */
 export const INK_WEIGHT: Readonly<Record<Polarity, number>> = {
   dark: 400,

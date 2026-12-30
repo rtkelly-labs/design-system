@@ -1,0 +1,53 @@
+name: Samples Parity
+
+# Evidence that the git path and the npm path give consumers the same package:
+# the latest release tag, built and packed from git the way the samples'
+# `git:` source does (apps/samples/scripts/design-system.mjs), must hold exactly
+# the files, byte for byte, that the registry serves for that version.
+#
+# Runs when the packing script changes, weekly to catch a change in how the
+# package builds or publishes, and on dispatch for any released version. It
+# checks a release, not the commit under test, so it gates nothing else.
+
+on:
+  pull_request:
+    paths:
+      - 'apps/samples/scripts/design-system.mjs'
+      - '.github/workflows/samples-parity.yml'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Released version to check (empty: the latest on npm)'
+        required: false
+        default: ''
+  schedule:
+    - cron: '0 7 * * 1'
+
+concurrency:
+  group: samples-parity-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    name: parity
+    runs-on: ubuntu-latest
+    # A blobless clone, one root install and one package build in the cache
+    # worktree, and one registry download.
+    timeout-minutes: 20
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # Node and pnpm as every other job has them. The root install it also does
+      # is not used: the release is built in its own worktree under ~/.cache.
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Git build packs to the registry tarball
+        working-directory: apps/samples
+        env:
+          VERSION: ${{ inputs.version }}
+        run: node scripts/design-system.mjs --parity ${VERSION:+"$VERSION"}

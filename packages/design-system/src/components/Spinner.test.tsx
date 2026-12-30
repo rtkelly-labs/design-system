@@ -1,4 +1,3 @@
-import { createRef } from 'react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Spinner } from './Spinner';
@@ -124,21 +123,5 @@ describe('Spinner', () => {
     const { container } = render(<Spinner size={size} />);
 
     expect(container.querySelector('[data-slot="spinner-mark"]')?.className).toContain(expected);
-  });
-
-  it('forwards its ref and spreads unrecognised props onto the wrapper', () => {
-    const ref = createRef<HTMLSpanElement>();
-    render(<Spinner ref={ref} data-testid="busy" title="Working" />);
-
-    expect(ref.current?.dataset.slot).toBe('spinner');
-    expect(screen.getByTestId('busy').getAttribute('title')).toBe('Working');
-  });
-
-  // The recipe's `class` slot, not an appended string: a caller's utility has
-  // to win the conflict rather than race it in CSS source order.
-  it('merges a caller className onto the wrapper', () => {
-    render(<Spinner className="inline-block" data-testid="busy" />);
-
-    expect(screen.getByTestId('busy').className).toContain('inline-block');
   });
 });

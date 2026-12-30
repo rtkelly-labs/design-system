@@ -164,8 +164,8 @@ export function ResetPasswordFlow({
           The link in the email opens the next step. In this example, the button stands in for it.
         </p>
         <div>
-          <Button type="button" variant="primary" bracketed onClick={() => go('choose')}>
-            OPEN THE RESET LINK
+          <Button type="button" variant="primary" onClick={() => go('choose')}>
+            Open the reset link
           </Button>
         </div>
       </AuthFrame>
@@ -176,8 +176,8 @@ export function ResetPasswordFlow({
     return (
       <AuthFrame ref={heading} title="Password changed" lede="Your other devices have been signed out.">
         <div>
-          <Button href="#sign-in" variant="primary" bracketed>
-            SIGN IN
+          <Button href="#sign-in" variant="primary">
+            Sign in
           </Button>
         </div>
       </AuthFrame>
@@ -220,11 +220,10 @@ export function ResetPasswordFlow({
             <Button
               type="submit"
               variant="primary"
-              bracketed
               pending={pending}
               pendingLabel="Saving your new password"
             >
-              SAVE PASSWORD
+              Save password
             </Button>
           </div>
         </form>
@@ -263,11 +262,10 @@ export function ResetPasswordFlow({
           <Button
             type="submit"
             variant="primary"
-            bracketed
             pending={pending}
             pendingLabel="Sending the reset link"
           >
-            SEND RESET LINK
+            Send reset link
           </Button>
         </div>
       </form>

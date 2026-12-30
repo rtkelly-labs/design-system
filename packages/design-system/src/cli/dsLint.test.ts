@@ -42,7 +42,7 @@ describe('main', () => {
   };
 
   it('exits 0 on a clean tree', () => {
-    const root = tree({ 'app.css': '.a { font-size: var(--ds-type-ui); }' });
+    const root = tree({ 'app.css': '.a { font-size: var(--ds-type-body); }' });
     expect(run(root).code).toBe(0);
   });
 
@@ -56,6 +56,13 @@ describe('main', () => {
   it('skips node_modules and build output', () => {
     const root = tree({ 'node_modules/x/a.css': '.a { font-size: 9px; }', 'dist/a.css': '.a { font-size: 9px; }' });
     expect(run(root).code).toBe(0);
+  });
+
+  it('leaves plain Markdown alone, where a number after # is an issue', () => {
+    const { code, out } = run(tree({ 'NOTES.md': 'Fixed in #525.', 'page.mdx': '<p className="text-sm" />' }));
+    expect(code).toBe(1);
+    expect(out).toContain('page.mdx:1');
+    expect(out).not.toContain('NOTES.md');
   });
 
   it('fails an exception with no reason, and lists one with a reason', () => {
@@ -87,7 +94,7 @@ describe('main', () => {
   });
 
   it('fails an exceptions-file entry with no reason, or one that excuses nothing', () => {
-    const root = tree({ 'a.css': '.a { font-size: var(--ds-type-ui); }' });
+    const root = tree({ 'a.css': '.a { font-size: var(--ds-type-body); }' });
     const file = path.join(root, 'exceptions.json');
     writeFileSync(
       file,

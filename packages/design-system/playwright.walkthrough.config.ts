@@ -51,6 +51,10 @@ export default defineConfig({
   workers: process.env.CI ? 6 : undefined,
   reporter: [
     ['html', { outputFolder: 'walkthrough-report', open: 'never' }],
+    // The run as data, for the `walkthrough-index` evidence part. Written under
+    // `outputDir`, which Playwright empties when a run starts rather than ends,
+    // so it survives — the HTML reporter clears its own folder as it writes.
+    ['json', { outputFile: 'walkthrough-results/run.json' }],
     ['list'],
   ],
   outputDir: 'walkthrough-results',

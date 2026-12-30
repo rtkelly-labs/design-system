@@ -3,25 +3,29 @@ name: PR Evidence
 # Before and after, as images, on the pull request itself — Piece 2 of
 # `packages/design-system/docs/evidence-pipeline.md`, built as stills.
 #
-# Checks out the PR head, swaps in "before" baselines for the PR's merge base
-# (main's committed ones, or a fresh render of a stacked PR's base branch),
-# and runs the visual suite in the pinned image. Every mismatch is
-# what this PR changes; every missing baseline is a story it adds. For a stacked
-# PR the merge base is the lower branch, so each PR shows its own increment.
+# Renders the PR's merge base in a worktree, uses those renders as "before",
+# and runs the visual suite's screenshot cases against the PR head in the same
+# pinned image. Nothing is committed (ADR 0009). Every mismatch is what this PR
+# changes. A case with no "before" is a story it adds only when the merge base's
+# run never had that test: a failed base install, build or capture, or a renamed
+# snapshot, leaves the same gap and is reported as "before unavailable". For a stacked PR the
+# merge base is the lower branch, so each PR shows its own increment.
 # The images go to an orphan branch `evidence/pr-<n>` (the repo is public, so
 # they render on a phone with no login) and one comment per PR is edited in
 # place, never added to.
 #
 # Not a gate: no step here can fail a build, and the `visual` job in `ci.yml`
-# is unaffected. Runs on every PR push, and on demand:
+# is unaffected. `regression.yml` calls it once a PR is labelled
+# `ready-to-merge`, and waits for it to finish, so a PR cannot merge before its
+# pictures are on it (AGENTS.md rule 8); what it finds never fails that gate.
+# Before then it runs on demand:
 #   - comment `/evidence` on a PR (OWNER/MEMBER/COLLABORATOR only)
 #   - dispatch with `pr: <n>` — which is how a PR whose branch predates this
 #     file gets evidence: dispatch runs this file from the ref it names, and
 #     only the PR's *head* is checked out for rendering.
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_call:
   issue_comment:
     types: [created]
   workflow_dispatch:
@@ -101,7 +105,7 @@ jobs:
     # The render environment, pinned — the same reference as every other job
     # that renders, which `check:governance` holds equal. Before and after are
     # only comparable if both sides were drawn in one environment, and the
-    # "before" side is the merge base's committed baselines, drawn in this one.
+    # "before" side is the merge base, rendered in this same job.
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
       options: --ipc=host --init
@@ -113,6 +117,8 @@ jobs:
     permissions:
       contents: read
     env:
+      # The visual suite's screenshot cases render only for evidence (ADR 0009).
+      DS_EVIDENCE: '1'
       HEAD_SHA: ${{ needs.resolve.outputs.head_sha }}
       BASE_REF: ${{ needs.resolve.outputs.base_ref }}
       PR_NUMBER: ${{ needs.resolve.outputs.number }}
@@ -131,7 +137,9 @@ jobs:
         with:
           ref: ${{ github.workflow_sha }}
           path: .pr-evidence-tool
-          sparse-checkout: packages/design-system/scripts/pr-evidence.mjs
+          sparse-checkout: |
+            packages/design-system/scripts/pr-evidence.mjs
+            packages/design-system/scripts/evidence.mjs
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
@@ -147,6 +155,24 @@ jobs:
           git fetch --no-tags origin "refs/heads/${BASE_REF}"
           echo "sha=$(git merge-base HEAD FETCH_HEAD)" >> "$GITHUB_OUTPUT"
 
+      # `main` already drew every case at the merge base, in this same image, and
+      # keeps the set (`snapshots-<shard>`, docs/evidence-pipeline.md). Two runs of
+      # one tree draw the same bytes, so that set is the "before". `found` is set
+      # only for a complete set from this image: a stacked pull request, a base
+      # still being archived or a new image renders its own below, as before.
+      # Before `setup`, so nothing of the pull request's has run beside the token.
+      - name: Stored Renders of the Merge Base
+        id: stored
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ steps.base.outputs.sha }}
+        run: >-
+          node "${GITHUB_WORKSPACE}/.pr-evidence-tool/packages/design-system/scripts/evidence.mjs" before
+          --base-sha "${BASE_SHA}"
+          --image dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+          --out "${RUNNER_TEMP}/stored" --report "${RUNNER_TEMP}/base-run.json"
+
       - name: Setup
         uses: ./.github/actions/setup
 
@@ -155,42 +181,58 @@ jobs:
         continue-on-error: true
         run: pnpm build-storybook
 
-      # "Before", against the default branch, is the merge base's committed
-      # baselines: `main` cannot merge with them failing, so they are what it
-      # renders. A stacked PR's base is another PR branch, whose baselines are
-      # only as current as its last `/update-snapshots` — trusting them made
-      # every PR in a stack show the whole stack's changes. So a non-default base
-      # is rendered here, in a worktree, and its render is the "before".
-      - name: Baselines from the Merge Base
-        if: steps.build.outcome == 'success'
-        env:
-          BASE_SHA: ${{ steps.base.outputs.sha }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      - name: Use the Stored Renders
+        if: steps.build.outcome == 'success' && steps.stored.outputs.found == 'true'
         run: |
           set -euo pipefail
           rm -rf tests/__snapshots__
-          if [ "${BASE_REF}" = "${DEFAULT_BRANCH}" ]; then
-            if git cat-file -e "${BASE_SHA}:packages/design-system/tests/__snapshots__" 2>/dev/null; then
-              git checkout "${BASE_SHA}" -- tests/__snapshots__
-            fi
-          else
-            base="${RUNNER_TEMP}/base"
-            git worktree add --detach "${base}" "${BASE_SHA}"
-            (
-              cd "${base}"
-              pnpm install --frozen-lockfile --prefer-offline
-              cd packages/design-system
-              pnpm build-storybook
-              pnpm exec playwright test tests/visual.spec.ts --update-snapshots=all --retries=0 --reporter=dot || true
-            )
-            cp -R "${base}/packages/design-system/tests/__snapshots__" tests/__snapshots__
-          fi
           mkdir -p tests/__snapshots__
+          cp -R "${RUNNER_TEMP}/stored/." tests/__snapshots__/
+          find tests/__snapshots__ -name '*.png' > "${RUNNER_TEMP}/base-snapshots.txt"
+
+      # With no stored set, "before" is the merge base rendered here in a worktree:
+      # no baseline is committed (ADR 0009). Until December 2026 every PR did this.
+      # `DS_EVIDENCE=1` (job env) switches the visual suite's screenshot cases on.
+      #
+      # A base failure is recorded, not raised: `status` is `rendered`,
+      # `render-failed` (some base cases failed; which ones is in its own JSON
+      # report) or `unavailable` (the base did not install or build). The head
+      # still renders after any of them, and `collect` uses the status and the
+      # base report to tell a missing "before" from a story the PR adds.
+      - name: Render the Merge Base
+        id: base_render
+        if: steps.build.outcome == 'success' && steps.stored.outputs.found != 'true'
+        continue-on-error: true
+        env:
+          BASE_SHA: ${{ steps.base.outputs.sha }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/base-run.json
+        run: |
+          set -uo pipefail
+          rm -rf tests/__snapshots__ "${PLAYWRIGHT_JSON_OUTPUT_FILE}"
+          base="${RUNNER_TEMP}/base"
+          status=rendered
+          if git worktree add --detach "${base}" "${BASE_SHA}" \
+            && (cd "${base}" && pnpm install --frozen-lockfile --prefer-offline) \
+            && (cd "${base}/packages/design-system" && rm -rf tests/__snapshots__ && pnpm build-storybook); then
+            (cd "${base}/packages/design-system" \
+              && pnpm exec playwright test tests/visual.spec.ts --update-snapshots=all --retries=0 --reporter=json) \
+              || status=render-failed
+          else
+            status=unavailable
+          fi
+          echo "status=${status}" >> "$GITHUB_OUTPUT"
+          echo "Merge base render: ${status}"
+          mkdir -p tests/__snapshots__
+          if [ -d "${base}/packages/design-system/tests/__snapshots__" ]; then
+            cp -R "${base}/packages/design-system/tests/__snapshots__/." tests/__snapshots__/
+          fi
           find tests/__snapshots__ -name '*.png' > "${RUNNER_TEMP}/base-snapshots.txt"
 
       # Fails whenever the PR changes rendering — that is the output, not an error.
+      # Runs after a failed base render too (the base step records rather than
+      # fails), but not after a cancellation.
       - name: Render the Head
-        if: steps.build.outcome == 'success'
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         continue-on-error: true
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/evidence-run.json
@@ -201,12 +243,15 @@ jobs:
         env:
           BASE_SHA: ${{ steps.base.outputs.sha }}
           STATUS: ${{ steps.build.outcome == 'success' && 'rendered' || 'build-failed' }}
+          BASE_STATUS: ${{ steps.stored.outputs.found == 'true' && 'rendered' || steps.base_render.outputs.status || 'unavailable' }}
         run: >-
           node "${GITHUB_WORKSPACE}/.pr-evidence-tool/packages/design-system/scripts/pr-evidence.mjs" collect
           --results test-results
           --snapshots tests/__snapshots__
           --before-list "${RUNNER_TEMP}/base-snapshots.txt"
           --report "${RUNNER_TEMP}/evidence-run.json"
+          --base-report "${RUNNER_TEMP}/base-run.json"
+          --base-status "${BASE_STATUS}"
           --out "${RUNNER_TEMP}/evidence"
           --pr "${PR_NUMBER}" --head "${HEAD_SHA}" --base "${BASE_SHA}" --base-ref "${BASE_REF}"
           --status "${STATUS}"
@@ -217,8 +262,131 @@ jobs:
         with:
           name: pr-evidence-${{ needs.resolve.outputs.number }}
           path: ${{ runner.temp }}/evidence/
-          retention-days: 7
+          retention-days: 14
           if-no-files-found: error
+
+      # PR evidence is the ephemeral tier: kept 14 days, since a superseded
+      # push's renders have no lasting value. The durable record is what main
+      # keeps per merged commit.
+      #
+      # The raw material behind the comment, named by head commit so a
+      # comparison tool can list it and pull it back later: the head's actual
+      # and diff for every capture that differs from the merge base, and both
+      # runs' JSON reports. The merge base's own renders are not stored: where
+      # nothing changed they duplicate the base, which is main's to keep.
+      # Uploaded on every run that was not cancelled, whatever the renders or
+      # the collector did.
+      #
+      # Staged into one folder first. Given several paths, upload-artifact
+      # roots the artifact at their common ancestor, which in this container
+      # was `/`: the JSON reports went missing and the captures sat under
+      # `__w/design-system/…`. One folder gives a fixed layout a reader can
+      # rely on: `captures/<test>/…` and `base-run.json`, `head-run.json`.
+      - name: Stage Renders
+        if: ${{ !cancelled() }}
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -uo pipefail
+          out="${RUNNER_TEMP}/renders"
+          rm -rf "${out}" && mkdir -p "${out}/captures"
+          if [ -d packages/design-system/test-results ]; then
+            cp -R packages/design-system/test-results/. "${out}/captures/"
+          fi
+          [ -f "${RUNNER_TEMP}/base-run.json" ] && cp "${RUNNER_TEMP}/base-run.json" "${out}/base-run.json"
+          [ -f "${RUNNER_TEMP}/evidence-run.json" ] && cp "${RUNNER_TEMP}/evidence-run.json" "${out}/head-run.json"
+          ls -la "${out}"
+
+      # Only when the head was rendered: after a failed Storybook build there
+      # is nothing to stage, and `collect` already records `build-failed`.
+      - name: Upload Renders
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: evidence-visual-${{ needs.resolve.outputs.head_sha }}
+          path: ${{ runner.temp }}/renders/
+          retention-days: 14
+          if-no-files-found: error
+
+  # The same question of the whole-page samples (apps/samples): the merge base
+  # against the head, each built from its own commit, samples and package both,
+  # and every page measured by elements and pixels
+  # (`apps/samples/harness/compendium/review.ts`). It was a step of `samples.yml`,
+  # inside the required check, where it ran on every push. Beside `render`, not
+  # after it, and the comment does not wait for it: the artifact is the output,
+  # and a base that cannot be built leaves none, never a zero.
+  samples:
+    name: Review the Samples
+    needs: resolve
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      options: --ipc=host --init
+    defaults:
+      run:
+        shell: bash
+    # ~2m to install and pack, ~1m to build and measure both sides.
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      HEAD_SHA: ${{ needs.resolve.outputs.head_sha }}
+      BASE_REF: ${{ needs.resolve.outputs.base_ref }}
+    steps:
+      - name: Checkout PR Head
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.resolve.outputs.head_sha }}
+          # The merge base is built beside the head, so it needs the history.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Trust the Workspace
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      # Packs the package and installs the tarball, as `samples.yml` does.
+      - name: Install Samples
+        working-directory: apps/samples
+        run: node scripts/design-system.mjs local
+
+      - name: Visual Review
+        id: review
+        continue-on-error: true
+        timeout-minutes: 15
+        working-directory: apps/samples
+        env:
+          # A variable and not the flag: this runs the pull request's own
+          # harness, and one from before the flag would refuse it.
+          COMPENDIUM_WORKERS: 4
+        run: |
+          set -euo pipefail
+          # The PR's own base, from the API: the lower branch of a stack, which
+          # `github.base_ref` does not always name.
+          git fetch --no-tags origin "refs/heads/${BASE_REF}"
+          base="$(git merge-base "${HEAD_SHA}" FETCH_HEAD)"
+          echo "base ${base}, head ${HEAD_SHA}"
+          pnpm compendium --edition review --variant "base=@${base}" --variant "head=@${HEAD_SHA}" \
+            --widths desktop,phone --weights default --out compendium-review
+
+      # `continue-on-error` draws a failed review as a passed step, and it once
+      # failed on every pull request without anyone seeing.
+      - name: Say So If It Failed
+        if: ${{ !cancelled() && steps.review.outcome == 'failure' }}
+        run: echo "::warning title=No samples review::The samples review failed, so this run has no artifact for it. See the Visual Review step's log."
+
+      - name: Upload Visual Review
+        if: ${{ !cancelled() && steps.review.outcome == 'success' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: evidence-samples-review-${{ needs.resolve.outputs.head_sha }}
+          path: |
+            apps/samples/compendium-review/review.html
+            apps/samples/compendium-review/review
+          if-no-files-found: error
+          retention-days: 14
 
   publish:
     name: Post to the PR
@@ -259,6 +427,9 @@ jobs:
           git checkout --quiet --orphan "evidence-${PR_NUMBER}"
           git rm -rq --cached . && git clean -fdxq
           cp -R "${RUNNER_TEMP}/evidence/." .
+          # Vercel reads its config from the commit that was pushed. Without one here it
+          # deploys the pictures, once per push, out of the quota production builds need.
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json
           git add -A
           git commit -qm "evidence: PR #${PR_NUMBER}"
           git push --force --quiet origin "HEAD:refs/heads/evidence/pr-${PR_NUMBER}"

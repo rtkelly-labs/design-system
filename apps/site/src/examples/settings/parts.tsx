@@ -13,7 +13,7 @@ import { Button, ButtonGroup, Switch, useOptionalToast } from '@rtkelly-labs/des
 export function SectionHead({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <header className="flex flex-col gap-1 border-b-2 border-edge-strong pb-3">
-      <h2 className="m-0 font-display text-2xl font-bold uppercase text-content-primary">{title}</h2>
+      <h2 className="m-0 font-display text-2xl font-bold text-content-primary">{title}</h2>
       {children ? <p className="m-0 font-sans text-sm text-content-secondary">{children}</p> : null}
     </header>
   );
@@ -68,14 +68,14 @@ export function SaveBar({
       data-dirty={dirtyCount > 0}
     >
       <p role="status" className="m-0 mr-auto font-mono text-sm text-content-secondary">
-        {dirtyCount > 0 ? `> ${dirtyCount} unsaved ${dirtyCount === 1 ? 'change' : 'changes'}` : '> all changes saved'}
+        {dirtyCount > 0 ? `${dirtyCount} unsaved ${dirtyCount === 1 ? 'change' : 'changes'}` : 'All changes saved'}
       </p>
       <ButtonGroup aria-label="Save changes">
         <Button type="button" size="sm" onClick={onDiscard} disabled={dirtyCount === 0 || saving}>
-          DISCARD
+          Discard
         </Button>
-        <Button type="submit" variant="primary" size="sm" bracketed disabled={dirtyCount === 0 || saving}>
-          {saving ? 'SAVING' : 'SAVE CHANGES'}
+        <Button type="submit" variant="primary" size="sm" disabled={dirtyCount === 0 || saving}>
+          {saving ? 'Saving' : 'Save changes'}
         </Button>
       </ButtonGroup>
     </div>
@@ -106,7 +106,7 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
   }
   return (
     <Button type="button" size="xs" onClick={copy} aria-label={`Copy ${label}`}>
-      {copied ? 'COPIED' : 'COPY'}
+      {copied ? 'Copied' : 'Copy'}
     </Button>
   );
 }

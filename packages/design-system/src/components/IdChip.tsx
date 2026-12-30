@@ -1,6 +1,6 @@
 'use client';
 
-import { Copy } from 'lucide-react';
+import { CheckIcon, CopyIcon, FailedIcon } from '../icons';
 import { forwardRef } from 'react';
 import type { HTMLAttributes } from 'react';
 import { recipe } from '../lib/recipe';
@@ -26,9 +26,9 @@ export interface IdChipProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'chil
 
 const idChip = recipe({
   slots: {
-    root: 'inline-flex max-w-full items-stretch border border-edge-default bg-surface-sunken font-mono text-xs leading-tight text-content-primary',
-    label: 'flex items-center border-r border-edge-default px-1 text-[0.625rem] uppercase tracking-wider text-content-muted',
-    value: 'flex items-center whitespace-nowrap px-1 py-0.5 tabular-nums',
+    root: 'inline-flex max-w-full items-stretch border border-edge-default bg-surface-sunken type-code text-control-xs leading-tight text-content-primary',
+    label: 'flex items-center border-r border-edge-default px-1 type-note leading-tight text-content-muted',
+    value: 'flex items-center whitespace-nowrap px-1 py-0.5',
     link: 'text-accent-primary underline decoration-dotted underline-offset-2 hover:decoration-solid',
     copy:
       'flex cursor-pointer items-center border-l border-edge-default px-1 text-content-secondary hover:bg-surface-raised hover:text-content-primary',
@@ -95,7 +95,7 @@ export const IdChip = forwardRef<HTMLSpanElement, IdChipProps>(function IdChip(
           className={styles.copy()}
         >
           <span aria-hidden="true" className={copied ? styles.copied() : failed ? styles.failed() : undefined}>
-            {copied ? '✓ Copied' : failed ? '✕ Failed' : <Copy size={12} className="inline-block align-[-0.125em]" />}
+            {copied ? <><CheckIcon /> Copied</> : failed ? <><FailedIcon /> Failed</> : <CopyIcon />}
           </span>
         </button>
       ) : null}

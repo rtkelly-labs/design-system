@@ -24,7 +24,7 @@
  *
  * A JSDoc block immediately above the exported component. Not a line comment,
  * and not a block somewhere else in the file: the point is that it is the thing
- * an editor shows on hover and `react-docgen` reads for the props table, which
+ * an editor shows on hover and Storybook reads for the docs page, which
  * is #127's complaint one layer up.
  *
  *   node scripts/check-component-docs.mjs           verify
@@ -57,7 +57,7 @@ const EXCLUDED = {
  * `DataTable` and `Table` (on `TableHead`) were documented with their
  * semantics.
  */
-const BUDGET = 12;
+const BUDGET = 11;
 
 function componentFiles(dir = COMPONENTS) {
   return readdirSync(dir).flatMap((entry) => {

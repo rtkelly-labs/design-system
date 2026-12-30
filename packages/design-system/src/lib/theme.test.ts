@@ -118,12 +118,16 @@ describe('semanticTokens', () => {
     expect(Object.keys(semanticTokens).sort()).toEqual([
       'accent',
       'border',
+      'codeGround',
       'delta',
       'deltaGround',
       'font',
       'intent',
       'shadowColor',
+      'statusGround',
+      'statusInk',
       'surface',
+      'syntax',
       'text',
     ]);
   });

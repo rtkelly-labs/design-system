@@ -3,6 +3,7 @@
 
 import {
   createContext,
+  forwardRef,
   useContext,
   type HTMLAttributes,
   type TableHTMLAttributes,
@@ -10,6 +11,14 @@ import {
   type ThHTMLAttributes,
 } from 'react';
 import { cn, recipe } from '../lib/recipe';
+import { shapeClass } from '../lib/shape';
+
+/*
+ * In shape mode every cell is a placeholder bar and the table lays out with fixed columns, so a
+ * column's width comes from the column count rather than from the longest value in it. See
+ * `lib/shape.ts`.
+ */
+const SHAPE_CELL = shapeClass('cell');
 
 /** The visual treatment of a table. `grid` preserves the original framed style. */
 export type TableAppearance = 'grid' | 'quiet' | 'index';
@@ -33,22 +42,47 @@ function useTablePresentation() {
   return useContext(TablePresentationContext);
 }
 
+/** A density's step on the control scale (ADR 0011): its row height. */
+const CONTROL_SIZE: Record<TableDensity, 'sm' | 'md'> = { comfortable: 'md', compact: 'sm' };
+
 const tableStyles = recipe({
   slots: {
-    container: 'relative w-full overflow-x-auto border-2 border-edge-strong bg-surface-base',
-    table: 'w-full caption-bottom text-left font-mono text-sm border-collapse',
-    header: 'bg-surface-raised border-b-2 border-edge-strong',
-    head: 'h-11 px-4 py-3 text-left align-middle font-display text-xs font-bold uppercase tracking-wider text-accent-primary border-r-2 border-edge-strong last:border-r-0',
-    rowHead: 'px-4 py-3 text-left align-middle text-sm font-bold text-content-primary border-r-2 border-edge-strong last:border-r-0',
-    body: 'divide-y-2 divide-edge-strong [&_tr:last-child]:border-0',
-    row: 'border-b-2 border-edge-strong transition-colors hover:bg-surface-raised data-[state=selected]:bg-surface-raised',
-    cell: 'px-4 py-3 align-middle text-sm text-content-primary border-r-2 border-edge-strong last:border-r-0',
-    footer: 'bg-surface-raised border-t-2 border-edge-strong font-mono text-xs font-bold text-content-primary',
-    caption: 'mt-3 text-xs font-mono text-content-muted text-center',
+    container: 'relative w-full overflow-x-auto border bg-surface-base',
+    table: 'w-full caption-bottom text-left type-data border-collapse shape:table-fixed',
+    header: 'bg-surface-raised border-b',
+    // DESIGN.md §6: a table header is never strong — not upper-case, not bracketed, not in an accent,
+    // at any weight or appearance. Bold on every header was bold on every table. Body face, per
+    // DESIGN.md §7's type budget.
+    head: `h-control px-4 py-1.5 text-left align-middle type-label text-content-secondary border-r last:border-r-0 ${SHAPE_CELL}`,
+    rowHead: `h-control px-4 py-1.5 text-left align-middle type-data type-strong text-content-primary border-r last:border-r-0 ${SHAPE_CELL}`,
+    body: 'divide-y [&_tr:last-child]:border-0',
+    // A selected row (`data-state="selected"`) is marked by a 4px accent edge on its leading cell, per
+    // DESIGN.md §5: an accent fill or edge, never one surface against another —
+    // `surface.raised` on `surface.base` is under 1.1:1. An edge rather than a fill, because many rows
+    // are selected at once and a column of accent fills would be the loudest thing on the page.
+    row: 'border-b transition-colors hover:bg-surface-raised data-[state=selected]:[&>:first-child]:shadow-[inset_4px_0_0_0_var(--ds-accent-primary)]',
+    cell: `h-control px-4 py-1.5 align-middle type-data text-content-primary border-r last:border-r-0 ${SHAPE_CELL}`,
+    footer: 'bg-surface-raised border-t type-data type-strong text-content-primary',
+    caption: 'mt-3 type-note text-content-muted text-center',
   },
   variants: {
     appearance: {
-      grid: {},
+      /*
+       * The framed grid is a 1px `border.default` grid unless a strong molecule holds it, which
+       * draws it 2px in `border.strong`: quiet is the default (DESIGN.md §6), as every quiet frame is
+       * 1px. Written on `grid` rather than the base slots, which carry 1px widths only, so `quiet`
+       * and `index` keep their own subtle rules and a strong molecule does not reach them.
+       */
+      grid: {
+        container: 'border-edge-default strong:border-2 strong:border-edge-strong',
+        header: 'border-edge-default strong:border-b-2 strong:border-edge-strong',
+        head: 'border-edge-default strong:border-r-2 strong:last:border-r-0 strong:border-edge-strong',
+        rowHead: 'border-edge-default strong:border-r-2 strong:last:border-r-0 strong:border-edge-strong',
+        body: 'divide-edge-default strong:divide-y-2 strong:divide-edge-strong',
+        row: 'border-edge-default strong:border-b-2 strong:border-edge-strong',
+        cell: 'border-edge-default strong:border-r-2 strong:last:border-r-0 strong:border-edge-strong',
+        footer: 'border-edge-default strong:border-t-2 strong:border-edge-strong',
+      },
       quiet: {
         container: 'border-0 bg-transparent',
         header: 'bg-transparent border-b border-edge-subtle',
@@ -75,9 +109,9 @@ const tableStyles = recipe({
     density: {
       comfortable: {},
       compact: {
-        head: 'h-9 px-3 py-2',
-        rowHead: 'px-3 py-1.5',
-        cell: 'px-3 py-1.5',
+        head: 'px-3 py-0.5',
+        rowHead: 'px-3 py-0.5',
+        cell: 'px-3 py-0.5',
         caption: 'mt-2',
       },
     },
@@ -109,8 +143,10 @@ export function Table({
    */
   appearance?: TableAppearance;
   /**
-   * `comfortable` preserves the existing cell spacing. `compact` reduces it
-   * for reference tables with many rows.
+   * Rows sit on the control scale (ADR 0011), as Carbon's do: `comfortable`
+   * rows and the header row are `md` (40px), `compact` are `sm` (32px). The
+   * table writes `data-control-size` for its subtree, so a control in a cell
+   * matches its row. A cell's height is a minimum: wrapped content grows it.
    */
   density?: TableDensity;
 }) {
@@ -142,6 +178,7 @@ export function Table({
         tabIndex={0}
         role="region"
         aria-label={label}
+        data-control-size={CONTROL_SIZE[density]}
         className={styles.container({ class: containerClassName })}
       >
         <table data-slot="table" className={styles.table({ class: className })} {...props} />
@@ -174,13 +211,14 @@ export function TableFooter({
   return <tfoot data-slot="table-footer" className={styles.footer({ class: className })} {...props} />;
 }
 
-export function TableRow({
-  className,
-  ...props
-}: HTMLAttributes<HTMLTableRowElement>) {
+/** A row. It takes a ref, so it can be the `trigger` of a `ContextMenu`. */
+export const TableRow = forwardRef<HTMLTableRowElement, HTMLAttributes<HTMLTableRowElement>>(function TableRow(
+  { className, ...props },
+  ref,
+) {
   const styles = tableStyles(useTablePresentation());
-  return <tr data-slot="table-row" className={styles.row({ class: className })} {...props} />;
-}
+  return <tr ref={ref} data-slot="table-row" className={styles.row({ class: className })} {...props} />;
+});
 
 /**
  * A header cell. `scope` defaults to `col`, which is what a cell in
@@ -194,7 +232,7 @@ export function TableHead({
 }: ThHTMLAttributes<HTMLTableCellElement>) {
   const styles = tableStyles(useTablePresentation());
   const slot = scope === 'row' || scope === 'rowgroup' ? styles.rowHead : styles.head;
-  return <th data-slot="table-head" scope={scope} className={slot({ class: className })} {...props} />;
+  return <th data-slot="table-head" data-shape="cell" scope={scope} className={slot({ class: className })} {...props} />;
 }
 
 export function TableCell({
@@ -202,7 +240,7 @@ export function TableCell({
   ...props
 }: TdHTMLAttributes<HTMLTableCellElement>) {
   const styles = tableStyles(useTablePresentation());
-  return <td data-slot="table-cell" className={styles.cell({ class: className })} {...props} />;
+  return <td data-slot="table-cell" data-shape="cell" className={styles.cell({ class: className })} {...props} />;
 }
 
 export function TableCaption({

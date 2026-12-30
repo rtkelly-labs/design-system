@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react';
-import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 import { TelemetryGauge } from './TelemetryGauge';
 
@@ -14,32 +13,19 @@ describe('TelemetryGauge', () => {
       />,
     );
 
-    expect(screen.getByText('CRUISE')).toBeDefined();
+    expect(screen.getByText('Cruise')).toBeDefined();
     expect(screen.getByText('52px/s')).toBeDefined();
     expect(screen.getByRole('meter')).toBeDefined();
   });
 
   it('allows custom stateLabel override', () => {
-    render(<TelemetryGauge state="spooling" stateLabel="WARMING UP" value={20} />);
-    expect(screen.getByText('WARMING UP')).toBeDefined();
+    render(<TelemetryGauge state="spooling" stateLabel="Warming up" value={20} />);
+    expect(screen.getByText('Warming up')).toBeDefined();
   });
 
   it('hides state pill in compact mode', () => {
     render(<TelemetryGauge state="cruise" value={50} compact />);
-    expect(screen.queryByText('CRUISE')).toBeNull();
-  });
-
-  it('forwards ref to root container', () => {
-    const ref = createRef<HTMLDivElement>();
-    render(<TelemetryGauge ref={ref} value={50} />);
-    expect(ref.current).toBeInstanceOf(HTMLDivElement);
-  });
-
-  it('merges caller className', () => {
-    const { container } = render(
-      <TelemetryGauge value={50} className="opacity-50" />,
-    );
-    expect(container.firstElementChild?.className).toContain('opacity-50');
+    expect(screen.queryByText('Cruise')).toBeNull();
   });
 
   it('emits no palette-pinned class', () => {

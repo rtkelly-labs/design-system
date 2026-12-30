@@ -12,6 +12,12 @@ client boundaries, SSR and hydration are tested against the package's built
 `dist/`, so a change that passes every package gate but breaks a consumer fails the
 `site` job in `ci.yml`.
 
+Its examples are single components and full pages written for the docs. Whole product
+pages (a Kanban board, an inbox, settings, a calendar, an editor workbench) live beside it in
+[`apps/samples`](../samples/AGENTS.md), which installs the package as a packed tarball and
+prints them as the samples compendium. A docs page that needs an application-scale example
+should point there rather than grow a second copy.
+
 Package manager is **pnpm** (`node >=22`). See the [root README](../../README.md)
 for the workspace, and [`packages/design-system/AGENTS.md`](../../packages/design-system/AGENTS.md)
 for the rules the site follows as a consumer: Base UI is the only interaction
@@ -30,7 +36,7 @@ map, as an npm consumer would.
 | `pnpm dev` | generate docs data, then `next dev` at http://localhost:8101/site |
 | `pnpm build` | generate docs data, then the static export to `out/` |
 | `pnpm start` | serve `out/` at http://localhost:8102/site the way Vercel serves it (`scripts/serve-deploy.mjs`) |
-| `pnpm generate` | rewrite `src/generated/docs-data.json` from the package (gitignored) |
+| `pnpm generate` | rewrite `src/generated/` from the package (gitignored): the docs data, and the components' drawings |
 | `pnpm lint` | typescript-eslint, `react-hooks` and `jsx-a11y`, with zero warnings allowed |
 | `pnpm check:tokens` | the package's published `scanTokenRules` over `src/`, budget 0 |
 | `pnpm typecheck` | generate, then `tsc --noEmit` |
@@ -45,13 +51,15 @@ map, as an npm consumer would.
    `src/examples/<page>/<name>.tsx`, registered in `src/examples/index.ts`. The
    preview mounts it and the code block prints the same file, highlighted at
    build time. Never paste a snippet into page metadata.
-3. **Nothing about the package is hand-written.** Props tables, the catalogue,
+3. **Nothing about the package is hand-written.** Props tables, the catalogue
+   (what it says and draws is each component's `.preview.ts`, in the package),
    the component categories and the nav vocabulary come from
    `scripts/generate-docs-data.mts`. It runs react-docgen-typescript with
    Storybook's options and reads story titles plus `.storybook/sidebar.ts`. When a
+   The overview's principles are `DESIGN.md` §1, parsed by the same script. When a
    table looks wrong, fix the package's JSDoc or types, not the site. The
    `SHIMS` table there is the one exception, and each entry names its issue.
-4. **One registry.** `src/content/registry.ts` builds the sidebar, pager order,
+4. **One registry.** `src/content/registry.ts` builds the index, pager order,
    contents rail and search index from the page definitions in
    `src/content/`. Headings are rendered from the same definitions, so an id
    cannot drift from its anchor.

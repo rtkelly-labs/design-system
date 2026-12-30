@@ -3,10 +3,10 @@
 import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactElement, ReactNode } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
-import { Check } from 'lucide-react';
-import { cn, recipe } from '../lib/recipe';
+import { CheckIcon } from '../icons';
+import { cn } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
-import { floatingSurface, floatingParts } from './floatingSurface';
+import { floatingParts, menuSurface } from './floatingSurface';
 import type { OverlayAlign, OverlaySide } from './Tooltip';
 
 export interface MenuProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'> {
@@ -33,13 +33,6 @@ export interface MenuProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childre
   className?: string;
 }
 
-// A list: a minimum width so short labels do not make a sliver, and the
-// available height as a cap, so a long menu scrolls inside itself.
-const menu = recipe({
-  extend: floatingSurface,
-  slots: { popup: 'min-w-48 max-h-(--available-height) overflow-y-auto py-1' },
-});
-
 /**
  * A list of actions or choices, opened from a button.
  *
@@ -58,7 +51,7 @@ const menu = recipe({
  *
  * @example
  * ```tsx
- * <Menu trigger={<Button size="sm">ACTIONS</Button>}>
+ * <Menu trigger={<Button size="sm">Actions</Button>}>
  *   <MenuItem onClick={rename}>Rename</MenuItem>
  *   <MenuItem disabled>Move</MenuItem>
  *   <MenuSeparator />
@@ -80,7 +73,7 @@ export const Menu = forwardRef<HTMLDivElement, MenuProps>(function Menu(
   },
   ref,
 ) {
-  const styles = menu();
+  const styles = menuSurface();
 
   const portalTheme = usePortalThemeAttribute();
   return (
@@ -137,7 +130,7 @@ export interface MenuItemProps extends Omit<HTMLAttributes<HTMLDivElement>, 'cla
 }
 
 /**
- * One action in a {@link Menu}.
+ * One action in a {@link Menu} or a `ContextMenu`.
  *
  * Handle it with `onClick`, which fires for a pointer press and for Enter or
  * Space alike — Base UI routes the keyboard through the same handler.
@@ -257,7 +250,7 @@ export const MenuRadioItem = forwardRef<HTMLDivElement, MenuRadioItemProps>(
             chosen; only the mark inside it mounts and unmounts. */}
         <span aria-hidden="true" className={parts.indicator()}>
           <BaseMenu.RadioItemIndicator data-slot="menu-radio-indicator">
-            <Check size={14} strokeWidth={3} />
+            <CheckIcon size="sm" />
           </BaseMenu.RadioItemIndicator>
         </span>
         {children}

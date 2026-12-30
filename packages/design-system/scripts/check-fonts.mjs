@@ -48,7 +48,7 @@ const imported = [
   ),
 ].map((m) => m[1]);
 
-/** `@fontsource/ibm-plex-mono/400.css` -> `@fontsource/ibm-plex-mono` */
+/** `@fontsource/jetbrains-mono/400.css` -> `@fontsource/jetbrains-mono` */
 const packageOf = (spec) => spec.split('/').slice(0, 2).join('/');
 
 /** Families a package declares, read from every `@font-face` in its CSS. */
@@ -123,20 +123,12 @@ for (const face of ownFaces) declared.add(face.family);
 const SYSTEM = /^(sans-serif|serif|monospace|cursive|fantasy|system-ui|ui-monospace|-apple-system|BlinkMacSystemFont|Segoe UI|Roboto|Helvetica Neue|Courier New|Arial|Noto Sans|inherit)$/;
 
 /**
- * Families named on purpose without being shipped, each with the reason. These
- * are the plain names of the variable packages: `theme.css` is the
- * bring-your-own-fonts entry point, so a consumer who installs the static
- * `@fontsource/inter`, or simply has Inter locally, should still match. They sit
- * *after* the Variable name in each stack, so they never win here.
- *
- * An entry has to still be named by a stack to stay valid, which is what stops
- * this list becoming a place to silence the check.
+ * Families named on purpose without being shipped, each with the reason. None
+ * now: the variable packages needed their plain names here, for a consumer who
+ * brings a static build. An entry has to still be named by a stack to stay
+ * valid, which is what stops this list becoming a place to silence the check.
  */
-const BRING_YOUR_OWN = {
-  Inter: 'plain name of @fontsource-variable/inter, for a consumer-supplied static Inter',
-  'Space Grotesk':
-    'plain name of @fontsource-variable/space-grotesk, for a consumer-supplied static build',
-};
+const BRING_YOUR_OWN = {};
 
 for (const stack of stacks) {
   for (const [, quoted] of stack.matchAll(/"([^"]+)"/g)) {
@@ -225,8 +217,9 @@ const sourceFiles = [];
 
 const rendered = new Map();
 const bypasses = [];
-// These files *define* the stacks; everything else must use them.
-const STACK_DEFINITIONS = new Set(['src/theme.css', 'src/styles.css']);
+// These files *define* the stacks; everything else must use them. The strict
+// theme is `theme.css` from the same renderer, plus namespace resets.
+const STACK_DEFINITIONS = new Set(['src/theme.css', 'src/theme.strict.css', 'src/styles.css']);
 for (const file of sourceFiles) {
   const source = readFileSync(file, 'utf8');
   const hits = file.endsWith('.mdx')

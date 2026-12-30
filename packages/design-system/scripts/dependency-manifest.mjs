@@ -2,11 +2,8 @@
 /**
  * Why every dependency exists, and where it belongs — the single copy.
  *
- * Extracted from `check-deps.mjs` so that `analyse-dep-cost.mjs` can join a
- * measured byte cost to the stated reason without either script owning half of
- * the answer. A dependency's reason and its price belong in one row; keeping
- * the reason here is what lets the cost report print them together instead of
- * asking a reader to hold two files in their head.
+ * Read by `check-deps.mjs`, which fails on a dependency declared without a
+ * reason here or in the wrong section.
  *
  * `kind` is the section the package must be declared in:
  *   runtime — `dependencies`; shipped and imported by the compiled bundle
@@ -18,25 +15,13 @@
  */
 
 export const MANIFEST = {
-  '@fontsource-variable/inter': {
+  '@fontsource/barlow': {
     kind: 'runtime',
-    why: 'Self-hosted Inter (variable). `styles.css` imports it, so it resolves from the consumer\u2019s install \u2014 see the banner in that file for why these are not fetched from Google.',
+    why: 'Self-hosted Barlow, for text and headings. `styles.css` imports it, so it resolves from the consumer\u2019s install \u2014 see the banner in that file for why these are not fetched from Google. No variable build exists, so each weight is imported individually.',
   },
-  '@fontsource-variable/space-grotesk': {
+  '@fontsource/jetbrains-mono': {
     kind: 'runtime',
-    why: 'Self-hosted Space Grotesk (variable), the display face. Real axis is 300\u2013700.',
-  },
-  '@fontsource/ibm-plex-mono': {
-    kind: 'runtime',
-    why: 'Self-hosted IBM Plex Mono, the mono face. No variable build exists, so four static weights are imported individually.',
-  },
-  '@fontsource/vt323': {
-    kind: 'runtime',
-    why: 'Self-hosted VT323, the pixel face. Single weight.',
-  },
-  'lucide-react': {
-    kind: 'runtime',
-    why: 'Icon set rendered by DocsHeader, AppShell and the sandbox. Runtime rather than peer so a consumer gets working icons without opting in — at the cost of a possible duplicate copy for consumers already using lucide. Worth revisiting if that bites.',
+    why: 'Self-hosted JetBrains Mono, the mono face. Four static weights, the same four as Barlow, so a weight means one thing in both faces.',
   },
   'tailwind-variants': {
     kind: 'runtime',
@@ -44,7 +29,7 @@ export const MANIFEST = {
   },
   '@tanstack/react-hotkeys': {
     kind: 'runtime',
-    why: 'Keyboard bindings for SlideDeck and the DocsLayout drawer (#205). Same exemption as react-table and react-virtual: a binding engine with no DOM of its own, no focus model and no ARIA — it listens, matches and fires; the components keep every keystroke\u2019s consequence. The binding tables it feeds are also the single source the docs cheatsheet renders from.',
+    why: 'Keyboard bindings for SlideDeck (#205). Same exemption as react-table and react-virtual: a binding engine with no DOM of its own, no focus model and no ARIA — it listens, matches and fires; the components keep every keystroke\u2019s consequence. The binding tables it feeds are also the single source the docs cheatsheet renders from.',
   },
   '@tanstack/react-table': {
     kind: 'runtime',
@@ -56,7 +41,7 @@ export const MANIFEST = {
   },
   '@base-ui/react': {
     kind: 'runtime',
-    why: 'The primitive layer — the one permitted focus-management implementation, per rule 4 in AGENTS.md. Chosen over Radix on maintenance rather than API; the measured comparison is docs/radix-vs-base-ui.md and the staged adoption is issue #105. Runtime rather than peer because a consumer should get working components without opting in, matching lucide-react. Brings 9 packages, all MIT (verified at 1.8.0, not just the 1.7.0 the evaluation measured).',
+    why: 'The primitive layer — the one permitted focus-management implementation, per rule 4 in AGENTS.md. Chosen over Radix on maintenance rather than API; the measured comparison is docs/radix-vs-base-ui.md and the staged adoption is issue #105. Runtime rather than peer because a consumer should get working components without opting in. Brings 9 packages, all MIT (verified at 1.8.0, not just the 1.7.0 the evaluation measured).',
   },
   '@visx/axis': {
     kind: 'runtime',
@@ -114,7 +99,6 @@ export const MANIFEST = {
 
   '@playwright/test': { kind: 'dev', why: 'Visual regression suite and the screenshot walkthrough.' },
   '@storybook/addon-docs': { kind: 'dev', why: 'MDX docs pages in Storybook.' },
-  '@storybook/react': { kind: 'dev', why: 'Story types (Meta, StoryObj).' },
   '@storybook/react-vite': { kind: 'dev', why: 'Storybook framework adapter for the Vite builder.' },
   '@tanstack/intent': {
     kind: 'dev',
@@ -136,9 +120,17 @@ export const MANIFEST = {
     kind: 'dev',
     why: 'The Rules of Hooks, reported as warnings and held by `check:lint-budget` rather than as errors \u2014 4 violations exist today and PR #58 proved that landing this set as errors alongside its own fixes does not merge. Registered as a plugin object because the recommended set is still eslintrc-shaped and flat config rejects its `plugins` array.',
   },
+  'eslint-plugin-react-you-might-not-need-an-effect': {
+    kind: 'dev',
+    why: 'Effects that only copy state, answer an event or tell a parent, which `react-hooks` does not report. Warnings held by `check:lint-budget` here, and errors in the apps, which are at zero.',
+  },
   'eslint-plugin-jsx-a11y': {
     kind: 'dev',
     why: 'Static accessibility rules \u2014 interactive handlers on non-interactive elements, ambiguous anchor text. Complements #52\u2019s runtime axe gate rather than replacing it: this reads source, that renders the component.',
+  },
+  'eslint-plugin-storybook': {
+    kind: 'dev',
+    why: 'Storybook\u2019s own rules for story files, added by its upgrade: a default export, no import from the renderer package, awaited interactions. Versioned with `storybook`.',
   },
   '@axe-core/playwright': {
     kind: 'dev',
@@ -154,7 +146,11 @@ export const MANIFEST = {
   },
   storybook: { kind: 'dev', why: 'The docs and review surface, and what both visual suites screenshot.' },
   tsup: { kind: 'dev', why: 'Bundles ESM, CJS and types. Read the TypeScript 7 note in AGENTS.md before changing it.' },
-  typescript: { kind: 'dev', why: 'Type checking and declaration output. Pinned — see AGENTS.md.' },
+  typescript: { kind: 'dev', why: 'Declaration output, and the compiler API that `tsup`, ESLint and the scripts read. Held on 6 — see docs/dependencies.md, "The TypeScript 7 blocker".' },
+  '@typescript/native': {
+    kind: 'dev',
+    why: 'TypeScript 7 (`npm:typescript@7`), for `pnpm typecheck` and nothing else: the same check in about a seventh of the time. Goes away when `typescript` itself moves to 7.',
+  },
   vite: { kind: 'dev', why: 'Underlies the Storybook builder.' },
   vitest: {
     kind: 'dev',
@@ -169,9 +165,17 @@ export const MANIFEST = {
     kind: 'dev',
     why: 'Lets Stryker run each mutant through the existing Vitest suite, with per-test coverage, rather than a second test runner.',
   },
+  'github-slugger': {
+    kind: 'dev',
+    why: 'What `slugify` and `Slugger` promise to match, so their tests compare with it. Only `slug.test.ts` imports it: the package keeps its own copy of the rules.',
+  },
   'fast-check': {
     kind: 'dev',
     why: 'Property and model-based tests: generated command sequences driven through Testing Library against a small model, and the parse/format round trip of the filter grammar.',
+  },
+  '@antithesishq/bombadil': {
+    kind: 'dev',
+    why: 'Random exploration of built stories in a real browser for `pnpm test:explore`, checking after every action that focus is neither taken nor lost. Prebuilt binaries, MIT. An instrument like Stryker: it runs in `experiments.yml` on request, never as a PR check.',
   },
   '@testing-library/react': {
     kind: 'dev',
@@ -179,7 +183,7 @@ export const MANIFEST = {
   },
   esbuild: {
     kind: 'dev',
-    why: 'Measures what each runtime dependency costs a consumer, for `check:dep-cost`. Pinned to the version `tsup` already resolves, so the measurement runs through the same bundler that produces `dist/` rather than a second one that would disagree with it.',
+    why: 'Bundles consumer import sets through the package name, for `check:import-graph`. Pinned to the version `tsup` already resolves, so the measurement runs through the same bundler that produces `dist/` rather than a second one that would disagree with it.',
   },
   jsdom: { kind: 'dev', why: 'DOM environment for the unit suite; the hooks under test read `document` and `navigator`.' },
 };

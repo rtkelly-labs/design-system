@@ -1,9 +1,9 @@
 # 🎨 @rtkelly-labs/design-system
 
 The foundational visual design system for **ryankelly.dev** and every personal surface that has
-to look like it. Built around a **brutalist / neon-terminal** aesthetic: hard edges, zero
-border-radius, offset shadows, and two themes — `midnight`, neon on blue-black, and `sketch`,
-warm paper and pen ink.
+to look like it. **Chalk on slate, ink on paper**: two themes, `slate` and `sketch`, each drawn on
+its own terms, with square corners, hard lines and very little emphasis. The manifesto and every design
+rule are in [`DESIGN.md`](https://github.com/rtkelly-labs/design-system/blob/main/DESIGN.md).
 
 ## This is a multi-surface system, and that is the foundational decision
 
@@ -26,7 +26,7 @@ Two decisions carry this, and they are worth reading before changing anything ab
   The root decision. Why per-surface palettes, manual ports and a runtime theming service were
   all rejected, and why the source is TypeScript rather than JSON.
 - [**ADR 0003 — Two Levels, each independently authored**](./docs/adr/0003-two-levels-independently-authored.md).
-  `midnight` and `sketch`, neither derived from the other. Neither is named for its polarity,
+  `slate` and `sketch`, neither derived from the other. Neither is named for its polarity,
   which is what keeps `Polarity` a real declared property.
 - [**ADR 0001 — Hues are declared below Roles**](./docs/adr/0001-hues-declared-below-roles.md).
   Components address a colour by its **job** (`accent.primary`), never its appearance (`cyan`).
@@ -37,7 +37,7 @@ Two decisions carry this, and they are worth reading before changing anything ab
 [`docs/theme-taxonomy.md`](./docs/theme-taxonomy.md) is the full matrix: what every Level must
 declare, which target needs which group, what is generated, and which gate covers each.
 
-Published to the public **npm registry** as `@rtkelly-labs/design-system` (via npm trusted publishing — see `.github/workflows/publish-package.yml`).
+Published to the public **npm registry** as `@rtkelly-labs/design-system` (via npm trusted publishing and staged publishing: CI stages a version, a maintainer approves it with 2FA — see `.github/workflows/publish-package.yml`).
 
 **📖 Browse it: [design-system.ryankelly.dev](https://design-system.ryankelly.dev)** — the
 full Storybook, with the blog's own Storybook composed into the sidebar. Unreleased work
@@ -56,18 +56,20 @@ their own frame, so related views can share one. For example:
 ```tsx
 import { FigureFrame, Timeline, UptimeStrip } from '@rtkelly-labs/design-system';
 
-<FigureFrame title="SERVICE INCIDENT">
+<FigureFrame title="Service incident">
 	<Timeline events={[{ date: '14:02', label: 'Latency rose' }, { date: '14:11', label: 'Rolled back' }]} />
 	<UptimeStrip days="ok degraded down ok" />
 </FigureFrame>
 ```
 
 Use `ActivityGrid` for dated counts such as commits or blog posts, and
-`GanttChart` for work with start and end dates. `FlowDiagram`, `TreeDiagram`,
+`GanttChart` for work with start and end dates. `CommitGraph` draws commits, or
+a stack of pull requests, with their branches. `FlowDiagram`, `TreeDiagram`,
 `ChangeSummary`, and `BeforeAfter` cover relationships and comparisons.
 `SwatchCompare`, `TokenTable`, and `MetricStrip` are measured comparisons, and
-`TermGrid` is a glossary. `Decision` is a standalone documentation block, not a
-figure renderer. `Steps` and `Terminal` remain documentation blocks. See
+`TermGrid` is a glossary. `TypeSpecimen` shows every type role as it is drawn
+where you put it. `Decision` is a standalone documentation block, not a
+figure renderer. `Steps` and `TerminalOutput` remain documentation blocks. See
 [ADR 0006](./docs/adr/0006-document-visual-taxonomy.md) for the naming rules.
 
 These components are adapted from [mdxcn](https://github.com/keshav-exe/mdxcn)
@@ -77,55 +79,26 @@ links to its upstream source in the file header. See the
 
 ---
 
-## 📸 Visual Regression Layer
+## 📸 Visual Layer — no golden images
 
-Playwright screenshots of Storybook stories, asserted on every PR. The determinism contract and
-operating instructions are in [`docs/visual-regression.md`](./docs/visual-regression.md).
+Nothing is asserted against a committed image ([ADR 0009](./docs/adr/0009-no-golden-images.md)).
+The reference is [`docs/visual-regression.md`](./docs/visual-regression.md).
 
-- **What is asserted**: three tables in `tests/visual.spec.ts`: `CASES` (desktop), `MOBILE_CASES`
-  (narrow viewport) and `INTERACTIONS` (hover, focus and open states). They run against a static
-  Storybook build served on `http://localhost:8103`. `pnpm check:visual-coverage` requires every component to
-  have an asserted story or a stated reason.
-- **Two projects**: `chromium` (desktop) and `mobile`. Baselines live in `tests/__snapshots__/`,
-  named by file rather than story id, so retitling a story does not orphan one.
-- **Tolerance**: `maxDiffPixels: 0` at Playwright's default per-pixel `threshold` of `0.2`. A
-  flaky case is a defect to fix, not a threshold to loosen.
-- **Linux only**: baselines are rendered on the CI runner, and font rasterisation differs by OS. On
-  macOS or Windows the suite skips every case (`test.skip(process.platform !== 'linux')`), so an
-  all-skipped run there has asserted nothing.
+- **Before and after, on every PR**: `pr-evidence.yml` renders the PR's merge base and its head in the
+  same pinned Playwright image and posts each changed story as before/after/diff. It gates nothing,
+  and nothing is ever re-baselined.
+- **The asserted stories** are three tables in `tests/visual.spec.ts`: `CASES` (desktop),
+  `MOBILE_CASES` (narrow viewport) and `INTERACTIONS` (hover, focus and open states). The a11y suite,
+  the edge hierarchy and PR evidence enrol from them, and `pnpm check:visual-coverage` requires every
+  component to have one or a stated reason.
+- **Baseline-free checks** run in CI as `pnpm test:visual`: claims proved by comparing renders taken
+  in the same run, such as an application shape being independent of its content.
+- **Colour** is gated by arithmetic (`pnpm check:contrast`), never by pixels.
 
 ```bash
-# Regenerate baselines: comment on the PR (owner/member/collaborator only)
-/update-snapshots            # writes only missing baselines (new cases); never overwrites
-/update-snapshots changed    # also overwrites baselines that now differ: an intended visual change
-/update-snapshots all        # regenerates every baseline
-
-# On a Linux machine matching CI:
-pnpm test:visual            # assert
-pnpm test:visual:missing    # write baselines only for new cases
+pnpm test:visual        # the baseline-free checks
+pnpm evidence:render    # the screenshot cases: writes images, compares none
 ```
-
-The bot's snapshot commit does not trigger CI. Push a fresh commit afterwards so the new baselines
-are asserted.
-
-### Capturing this package deterministically
-
-If you screenshot, print, or render outside a live browser session, three switches decide whether
-you get the same output twice:
-
-```tsx
-<ThemeProvider defaultLevel="midnight" scoped>   {/* 1. no storage, no matchMedia, no documentElement */}
-```
-
-```ts
-await document.fonts.ready;                       // 2. or you capture the fallback face
-// 3. suppress transitions:
-// *, *::before, *::after { transition: none !important; animation: none !important }
-```
-
-`scoped` is the one that does the work — `persist={false} followSystem={false}` look like the
-determinism controls and are redundant under it. Full reasoning in
-[`docs/deterministic-rendering.md`](./docs/deterministic-rendering.md).
 
 ---
 
@@ -148,8 +121,10 @@ server.
 
 ### Dev Prerelease Testing
 
-Comment `/publish-dev` on a Pull Request and CI publishes that branch as
-`<version>-dev.<pr>.<short-sha>` under the `dev` dist-tag:
+Comment `/publish-dev` on a Pull Request and CI stages that branch as
+`<version>-dev.<pr>.<short-sha>` under the `dev` dist-tag, then comments the stage id on the
+PR. A staged version is not installable until a maintainer approves it with 2FA
+(`npm stage approve <stage-id>`, or the Staged Packages tab on npmjs.com). After that:
 
 ```bash
 pnpm add @rtkelly-labs/design-system@dev          # latest dev build
@@ -170,7 +145,7 @@ import { ThemeProvider, Button, Card, PageTitle, Badge, Divider } from '@rtkelly
 
 export function App() {
   return (
-    <ThemeProvider defaultLevel="midnight">
+    <ThemeProvider defaultLevel="slate">
       <main style={{ padding: '2rem' }}>
         <PageTitle subtitle="Foundation Design System Surface">
           [ MY APPLICATION ]
@@ -179,9 +154,9 @@ export function App() {
         <Card>
           <Badge accent="primary">v1.2.0 ACTIVE</Badge>
           <p style={{ margin: '1rem 0' }}>
-            Brutalist UI surface shared across all projects.
+            One UI surface shared across all projects.
           </p>
-          <Button bracketed variant="tertiary">
+          <Button variant="tertiary">
             EXECUTE ACTION
           </Button>
         </Card>
@@ -213,6 +188,17 @@ utilities the compiled components use:
 `theme.css` is **generated** from `src/theme/levels.ts`, which is the single place
 any level name or colour is written.
 
+**Stricter surface (opt-in).** Import
+`@rtkelly-labs/design-system/theme.strict.css` instead to remove Tailwind's default colour,
+font-family, radius and shadow namespaces before the system aliases are declared. `bg-slate-*`,
+`text-indigo-*`, `font-serif` and `shadow-lg` then emit no rules, while the system surface
+(`bg-surface-raised`, `shadow-hard-sm`, `bg-palette-*`, zero-radius `rounded-sm`…`rounded-4xl`)
+keeps working. `styles.css` still bundles the regular `theme.css`, so a strict consumer composes
+`theme.strict.css` + `prose.css` + the font imports itself. This is a utility-generation
+boundary, not a security boundary: arbitrary values, static utilities and later namespace
+declarations still bypass it. What each reset removes, and what still gets past
+it, is in [`docs/agent-guardrails.md`](./docs/agent-guardrails.md).
+
 `styles.css` = `theme.css` + `prose.css` + web-font imports + opinionated global
 resets (zero border-radius everywhere, base typography). Import that, or compose
 the pieces yourself — but not both.
@@ -237,15 +223,6 @@ editing the component. Every pair is contrast-audited on every level by
 | `--ds-text-*` | `primary`, `secondary`, `muted`, `inverse` | Text prominence |
 | `--ds-border-*` | `strong`, `default`, `subtle` | Rule weight |
 | `--ds-font-*` | `display`, `body`, `mono`, `pixel` | Typography roles |
-| `--ds-type-*`, `--ds-leading-*` | `caption`, `ui`, `body`, `lead`, `heading`, `title`, `display`, `hero` | Type size and its leading, as `text-caption` … `text-hero` |
-| `--ds-weight-*` | `regular`, `semibold`, `bold`, `black` | Font weight, as `font-regular` … `font-black` |
-
-Address type by step, never by size: `text-ui`, not `text-sm` or `text-[13px]`. See
-[`DESIGN.md` §7](./DESIGN.md#the-type-scale--address-a-step-never-a-size).
-A consumer's CI holds it to that, and to colour by role, with the command this package ships:
-`pnpm exec ds-lint <dir>`, at budget zero. Run it; do not copy the rules. To make every exception
-pass review, add `--no-inline-exceptions --exceptions-file <json>`: the `ds-allow-type:` marker
-then fails, and the one way past a finding is an entry in that file.
 
 ```tsx
 import { Badge, Tag, accentVar, semanticTokens } from '@rtkelly-labs/design-system';
@@ -261,6 +238,29 @@ Tailwind aliases are generated too: `text-accent-primary`, `bg-surface-raised`,
 
 The legacy palette names (`'cyan' | 'pink' | 'yellow' | 'green'`) still resolve to
 identical values, so existing call sites keep working — but they are deprecated.
+
+### 4. Check your own code
+
+`ds-lint` finds type and colour written as a value, such as `text-sm`, `font-size: 13px` or `#fff`, and says what to
+use instead. Run it in CI rather than copying the rules; it fails on any finding.
+
+```bash
+pnpm exec ds-lint src                  # both
+pnpm exec ds-lint --only tokens src    # colour alone, or `type`
+```
+
+For a line that has to stay as it is, list it in a JSON file, which works for both kinds:
+
+```bash
+pnpm exec ds-lint --exceptions-file ds-exceptions.json src
+```
+
+```json
+[{ "file": "src/chip.css", "match": "font-size: 11px", "reason": "Matches GitHub's label chips" }]
+```
+
+An entry with no reason fails, and so does one that no longer excuses anything. A type exception can also be a comment
+on the line, `ds-allow-type: <reason>`, unless you pass `--no-inline-exceptions`.
 
 ---
 
@@ -321,7 +321,8 @@ misconfigured `@source` would half-break a sidebar rather than fail loudly.
 - **Repository**: `https://github.com/rtkelly-labs/design-system`
 - **npm**: `@rtkelly-labs/design-system` on `https://registry.npmjs.org`
 - **CI Pipelines**:
-  - `ci.yml`: Typecheck, package build, Storybook build, and Linux visual regression testing.
-  - `publish-package.yml`: npm publishing (stable on main, dev prereleases via dispatch).
+  - `ci.yml`: Typecheck, package build, Storybook build, and the Linux visual, a11y and edge suites.
+  - `publish-package.yml`: npm staging (stable on main, dev prereleases via dispatch); a maintainer approves each staged version.
   - `publish-dev-command.yml`: `/publish-dev` PR comment handler.
-  - `update-snapshots.yml`: On-demand visual snapshot regeneration.
+  - `evidence-archive.yml`: after each `main` run, publishes its stored evidence parts as assets of the weekly `evidence-<ISO week>` prerelease (never "Latest").
+- **Evidence**: every run of `ci.yml`, `reports.yml` and `storybook-walkthrough.yml` uploads `evidence-<part>-<sha>` artifacts and a manifest naming them — 14 days on a pull request, deduplicated against the merge base; `main` keeps them for good as release assets. See [`docs/evidence-pipeline.md`](./docs/evidence-pipeline.md#evidence-per-commit).

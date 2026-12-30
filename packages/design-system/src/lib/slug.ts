@@ -10,46 +10,40 @@
  */
 
 /**
- * Characters github-slugger strips outright. Kept as an explicit class rather
- * than a `\W` negation so that accented latin, CJK, and emoji-adjacent glyphs
- * survive the same way they do on GitHub.
+ * What github-slugger strips: everything but letters, marks, decimal digits,
+ * connectors such as `_`, `-` and the plain space. So accented latin and CJK
+ * survive; emoji, symbols, tabs and line breaks do not.
  */
-const STRIP =
-  /[ -⁯⸀-⹿\\'!"#$%&()*+,./:;<=>?@[\]^`{|}~–—‘’“”]/g;
+const STRIP = /[^\p{Alphabetic}\p{M}\p{Nd}\p{Pc}\p{Cs}\- ]/gu;
 
-/** Slugify a single heading string. Does not deduplicate — see {@link Slugger}. */
+/**
+ * Slugify a single heading string. The text is not trimmed, so a space at an
+ * end is a hyphen. Does not deduplicate — see {@link Slugger}.
+ */
 export function slugify(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .replace(STRIP, '')
-    .replace(/\s/g, '-');
+  return value.toLowerCase().replace(STRIP, '').replace(/ /g, '-');
 }
 
 /**
  * Stateful slugger that appends `-1`, `-2`, … to repeated headings, matching
- * `github-slugger`. Create one per document; reuse across documents would leak
- * counts between pages and desynchronise the anchors from the rendered HTML.
+ * `github-slugger`: a number already taken is skipped, so `Example`, `Example`,
+ * `Example 1` ends in `example-1-1`. Create one per document; reuse across
+ * documents would leak anchors between pages and desynchronise them from the
+ * rendered HTML.
  */
 export class Slugger {
-  private readonly seen = new Map<string, number>();
+  private readonly taken = new Set<string>();
 
   slug(value: string): string {
     const base = slugify(value);
-    const count = this.seen.get(base);
-
-    if (count === undefined) {
-      this.seen.set(base, 0);
-      return base;
-    }
-
-    const next = count + 1;
-    this.seen.set(base, next);
-    return `${base}-${next}`;
+    let anchor = base;
+    for (let count = 1; this.taken.has(anchor); count += 1) anchor = `${base}-${count}`;
+    this.taken.add(anchor);
+    return anchor;
   }
 
   reset(): void {
-    this.seen.clear();
+    this.taken.clear();
   }
 }
 

@@ -10,7 +10,7 @@ A bin name is typed, every time, and `npx ds-report audit.tsx` is the thing
 somebody actually runs. `typescript` shipping `tsc` is the same trade.
 
 Package manager is **pnpm** (`node >=22`). This is one package in a workspace —
-see the [root AGENTS.md](../../AGENTS.md) for how the two fit together, and
+see the [root README](../../README.md) for how the two fit together, and
 [`packages/design-system/AGENTS.md`](../design-system/AGENTS.md) for the rules
 every report is held to.
 
@@ -33,9 +33,12 @@ release of the components.
 ## 📜 Commands
 
 - `pnpm report <file.tsx>`: Renders a report straight from `src/`, no build first.
-- `pnpm manifesto`: Renders the Design Manifesto (`reports/manifesto.tsx`) — a repo-local
-  report — to HTML and `--pdf` paper. Lint-strict; output is ignored, the `.tsx` is the artefact.
+- `pnpm manifesto`: Renders the Design Manifesto (`reports/manifesto.tsx`) — `DESIGN.md` §1 of the design system, parsed,
+  with nothing written here — to HTML and `--pdf` paper. Lint-strict; output is ignored, the `.tsx` is the artefact.
 - `pnpm compendium`: Renders the Compendium (`reports/compendium.tsx`), one plate per component, packed several to an A4 sheet, to HTML and `--pdf`. See below.
+- `pnpm compendium:diff <before> [<after>]`: What looks different between two compendiums. See below.
+- **Showing the design in a Claude session**: render both with `--pdf` and send the two PDFs; they are the same files a release carries. Where the installed playwright has no browser downloaded (a cloud session ships one Chromium for every project), point at it: `DS_REPORT_CHROMIUM=/opt/pw-browsers/chromium pnpm manifesto` (and `pnpm compendium`). Build `@rtkelly-labs/design-system` first.
+- **On a release**: `reports.yml` attaches the four files to the GitHub release for the `v<version>` tag. They are never in the npm tarball.
 - `pnpm verify:report-cli`: Packs both packages, installs them into a throwaway project and drives `ds-report` as a consumer. Runs in CI.
 - `pnpm build`: Bundles ESM, CJS and types via `tsup`, and copies the templates to `dist/`.
 - `pnpm typecheck`: Validates TypeScript strict mode. Needs the design system built first — it resolves the peer through that package's `exports` map.
@@ -56,7 +59,7 @@ components render inert in a static document — is
 
 ```bash
 ds-report audit.tsx --theme white               # → audit.html, self-contained
-ds-report audit.tsx --theme midnight,white      # both rungs, one render
+ds-report audit.tsx --theme slate,white      # both rungs, one render
 ds-report audit.tsx --pdf                       # → audit.html + audit.pdf: the same markup on paper
 ds-report a.tsx b.tsx c.tsx --strict            # a batch, lint warnings fatal
 pnpm report src/templates/sample.tsx            # the same thing from a checkout
@@ -100,7 +103,7 @@ JavaScript:
    element, so a 200-row table folds away with no script at all. This is the one
    interactive affordance a static document genuinely has.
 5. **Severity never rides on colour alone.** Every badge carries a word and the
-   disclosure marker is `[+]`/`[-]` text, so the report survives greyscale
+   disclosure marker is a chevron that turns, so the report survives greyscale
    printing and a reader who cannot distinguish the hues.
 6. **Sections are addressable.** `ReportSection` derives an `id` from its title,
    so a reader can link to one instead of describing it.
@@ -164,7 +167,7 @@ the same module, so the two can never drift. What differs is the budget:
 | Budget | the count when the ladder landed | **zero** |
 | Why | pre-existing debt, migrated file by file | new code, no debt to grandfather |
 
-A hex literal in a report renders identically on `midnight` and on `white`, which
+A hex literal in a report renders identically on `slate` and on `sketch`, which
 is precisely the failure the ladder exists to prevent — so those four rules are
 **errors** and they block.
 
@@ -189,15 +192,20 @@ all of it and costs the agent less code than the HTML would.
 
 ### The compendium: every component, as a golden artifact
 
-`reports/compendium.tsx` is a repo-local report with one plate per component, packed several to an A4
-sheet, each shown on the `sketch` and `midnight` rungs (page-scale templates on `sketch` only, or one
+`reports/compendium.tsx` is a repo-local report. It opens with the tour (`compendium.tour.ts`), the same chapters as
+Storybook's `Guides/Tour`. Then come the contents, the typefaces, one plate per component and an index. Plates are packed several to an A4
+sheet, each shown on the `sketch` and `slate` rungs (page-scale templates on `sketch` only, or one
 rung per sheet when a pair is too tall). The self-contained HTML is the golden artifact; the PDF is its human
 rendering and is never byte-compared. Every cell carries `data-component`, `data-state` and
 `data-rung`, so a text diff localises to one component.
 
+- **The sheet after the contents is the typefaces, `compendium.faces.tsx`**: large and side by side, with the pairs that get
+  mistaken for each other and the weights. (Type roles have a plate of their own, `TypeSpecimen`.) Faces are set through
+  their `--ds-font-*` settings, and `compendium.test.ts` fails when a printed name is not the one the theme draws, or a
+  face is missing.
 - **Generated from the stories, not retyped.** `compendium.registry.tsx` names story exports and
   renders them (meta args, `render`, decorators); a deleted story throws. Hand-written states exist
-  only where no story does (Table, the MDX-only `Path` and `Event`). The report imports the design
+  only where no story does (Table). The report imports the design
   system's `src/` (stories import `../components/*`), which is the allowed direction; the design
   system never imports the report.
 - **Coverage is a test, `reports/compendium.test.ts`.** Every export is classified from the running
@@ -209,28 +217,29 @@ rendering and is never byte-compared. Every cell carries `data-component`, `data
   present once, visible, non-empty, unclipped, wholly on its own sheet, the sheet manifest matches the
   registry, and every plate fits its declared height. Then the PDF itself is read back with
   `pdfjs-dist` (`compendium.pdfcheck.ts`): each cell's words must be among the PDF text items inside
-  that cell's rectangle on that page (positional, because the sketch and midnight twins share text), and
+  that cell's rectangle on that page (positional, because the sketch and slate twins share text), and
   the cell body, rasterised from the PDF, must not be one flat colour. `compendium.pdfcheck.test.ts`
   mutation-tests it (opacity 0, hidden or transparent content, an unfilled graphic, text moved off its
   cell). Known gaps: text clipped by an `overflow:hidden` ancestor is still in the PDF (the DOM
   `clipped` check sees it); transparent text next to other painted content is not flagged (a pending
   Button hides its label on purpose); icon-font glyphs are checked by pixels only.
 - **Pagination is a function of the registry.** Each plate declares a `height` in mm
-  (`compendium.layout.ts`); sheets are packed best-fit decreasing over whole plates (both rungs of a plate stay
-  on one sheet; only a plate too tall for that splits), the index is one sheet, and the
-  footer, the index and the print test read one page map. The print test fails a plate taller than its
+  (`compendium.layout.ts`). The tour is first, the contents and the typefaces follow it, the A to Z index comes last, and between them
+  whole plates are packed best-fit decreasing, one group at a time: a group may start on the sheet the
+  last one ended on and reaches no further back, so it has a page the contents can name. Both rungs of a
+  plate stay on one sheet; only a plate too tall for that splits. The contents, the footer, the index and
+  the print test read one page map. The print test fails a plate taller than its
   declared height or more than `SLACK_MM` shorter, so the declarations cannot lie.
 - **Ids.** `useId` ids depend on tree position, so each plate is rendered as its own root with its
   component as `identifierPrefix`; otherwise adding a plate renumbers every later id.
-- **State matrix.** `compendium.states.tsx` holds a typed list of forced props per control (Button,
-  Badge, Checkbox, Switch, Input, Select, RadioGroup), typed `Partial<ComponentProps>` so a prop the
-  component lacks is a compile error; a test proves each forced state changes the markup, so none is
-  invented. Cells are `data-state="forced-<id>"`. `:hover`, `:focus`, `:active` cannot be forced in a
-  static document and are not faked.
+- **Control tables.** `compendium.states.tsx` shows each control (Button, Checkbox, Switch, Input, Select,
+  RadioGroup) as one table, its kinds against its states, typed `Partial<Props>` so a prop the component
+  lacks is a compile error; a test proves no two cells look the same, so none is invented. `:hover`,
+  `:focus` and `:active` cannot be shown in a static document and are not faked.
 - **Backlog, with reasons.** `compendium.backlog.ts` is a record of typed reasons and a pinned ceiling.
   What remains: six overlays (below) and five components taller than a sheet even for one rung.
-- **Overlays (Modal, Drawer, AlertDialog, Popover, Menu, Tooltip, Toast).** All take `open`,
-  `defaultOpen` or `isOpen`, and none shows its popup in a static render: every one portals through
+- **Overlays (Modal, Drawer, AlertDialog, Popover, Menu, Tooltip, Toast).** All but Toast take `open`,
+  some `defaultOpen`, and none shows its popup in a static render: every one portals through
   Base UI, whose Portal mounts on the client only, so `renderToStaticMarkup` emits the trigger
   (`aria-expanded="false"` even with `defaultOpen`) and nothing else. Options for the owner: render the
   open state client-side (jsdom or the browser) and serialise it into the plate, or add a portal-less
@@ -242,10 +251,33 @@ rendering and is never byte-compared. Every cell carries `data-component`, `data
   design system (`src/slots/exports.ts`) and is reused here.
 - **What a plate neutralises.** Viewport units (`min-h-screen` etc.) and `print:hidden` inside a cell,
   because a plate shows the screen rendering at content height, printed at 0.65 scale (`PLATE_ZOOM`; 0.6 is about two sheets fewer, at 4pt captions). A `side` plate puts its
-  rungs next to each other, a `stack` plate one above the other (use it for anything wider than half a sheet, such as
-  the `Divider` rule); `COLUMNS` in `compendium.tsx` packs small controls four cells to a row; `FIT` trims a page
-  template's own page padding. Declared heights are mechanical: after any change that moves a plate's height, set each
+  rungs next to each other, a `stack` plate one above the other (use it for anything
+  that needs more than half a sheet's width); `FIT` trims a page template's own page padding. Declared heights are mechanical: after any change that moves a plate's height, set each
   `height` to its measured mm rounded up plus one, then re-run the print test.
+
+### What changed between two compendiums
+
+`pnpm compendium:diff <before> [<after>]` compares two compendiums cell by cell. Each side is a commit, a branch or
+a release tag, or a compendium's `.html`. Without `<after>` it is this checkout, rendered now. It lists the entries that look different and writes three files:
+
+- `reports/compendium-diff.html` and `.pdf`: each of those entries, before and after.
+- `reports/compendium-changed.pdf`: the later compendium's own pages that hold one, to see the result as it will be.
+
+```bash
+pnpm compendium:diff origin/main                    # what this checkout changes
+pnpm compendium:diff v0.20.0 origin/main            # what changed since a release
+pnpm compendium:diff main.html ../other/reports/compendium.html
+```
+
+The evidence archive has the compendium of the last commit of each push to `main`, so those need no build. For any
+other commit it is made in a temporary worktree, from that commit's own code, which takes about a minute.
+
+- **It compares pixels, exactly, and not markup** (`compendium.compare.ts`). A changed token alters components whose markup
+  is the same. An entry whose markup alone changed is named in one line: it may be what a screen reader hears.
+- **There is no threshold**, so a small change of colour is found. That needs each cell to be photographed out of its
+  sheet, at a place it has in both documents: Chromium smooths curves differently at another height.
+- **The frame and the label over a cell are left out.** They are the compendium's own, and a change to them would mark
+  every component.
 
 ### Checking the thing consumers actually get
 

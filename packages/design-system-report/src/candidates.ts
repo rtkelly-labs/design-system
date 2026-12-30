@@ -17,6 +17,9 @@
 /** `class="…"` and `class='…'`, which is all `renderToStaticMarkup` emits. */
 const CLASS_ATTRIBUTE = /\sclass=(?:"([^"]*)"|'([^']*)')/g;
 
+/** What React escapes in an attribute. Read as written, `[&>svg]:size-4` is `[&amp;&gt;svg]:size-4`, which is no utility and gets no CSS. */
+const ESCAPED: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#x27;': "'" };
+
 /**
  * Every distinct class name in `html`.
  *
@@ -27,7 +30,7 @@ const CLASS_ATTRIBUTE = /\sclass=(?:"([^"]*)"|'([^']*)')/g;
 export function extractCandidates(html: string): string[] {
   const found = new Set<string>();
   for (const match of html.matchAll(CLASS_ATTRIBUTE)) {
-    const value = match[1] ?? match[2] ?? '';
+    const value = (match[1] ?? match[2] ?? '').replace(/&(?:amp|lt|gt|quot|#x27);/g, (entity) => ESCAPED[entity]!);
     for (const candidate of value.split(/\s+/)) {
       if (candidate) found.add(candidate);
     }

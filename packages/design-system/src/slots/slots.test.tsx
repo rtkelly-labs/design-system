@@ -34,10 +34,13 @@ const OPAQUE: Record<string, string> = {
   Popover: PORTAL,
   Tooltip: PORTAL,
   Menu: PORTAL,
+  ContextMenu: PORTAL,
   MenuItem: PORTAL,
   MenuRadioGroup: PORTAL,
   MenuRadioItem: PORTAL,
   MenuSeparator: PORTAL,
+  CommandPalette: PORTAL,
+  ShellPanel: 'Adds itself to the index in an effect and draws through a portal into it: a static render runs neither.',
 };
 
 let analysis: Analysis;
@@ -123,7 +126,7 @@ describe('data-slot contract (runtime)', () => {
 
   it('api/slots.txt is the current slot inventory', () => {
     const families = subjects().map((e) => [e.name, ALIASES[e.name]?.family ?? ALIASES[e.name]?.slot ?? kebab(e.name)] as const);
-    /** The component whose slot family this slot belongs to, the real component before a delegate alias of it; `(shared)` for frame internals no component owns (`field-label`, `ascii-frame-rule`). */
+    /** The component whose slot family this slot belongs to, the real component before a delegate alias of it; `(shared)` for frame internals no component owns (`field-label`, `figure-rule`). */
     const ownerOf = (slot: string) => {
       const hit = families.filter(([, f]) => slot === f || slot.startsWith(`${f}-`)).sort((a, b) => b[1].length - a[1].length || Number(a[0] in ALIASES) - Number(b[0] in ALIASES) || a[0].localeCompare(b[0]))[0];
       return hit ? hit[0] : '(shared)';

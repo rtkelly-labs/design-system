@@ -52,17 +52,17 @@ export const WithReference: Story = {
     id: 'main-content',
     action: (
       <>
-        <Button href="" variant="primary" bracketed>
-          TRY AGAIN
+        <Button href="" variant="primary">
+          Try again
         </Button>
         <Button href="https://status.example.com" variant="inverse">
-          STATUS PAGE
+          Status page
         </Button>
       </>
     ),
     children: (
-      <p className="font-mono text-xs uppercase tracking-wider text-content-muted">
-        &gt; reference: req_7f3a9c21
+      <p className="text-xs text-content-muted">
+        Reference: req_7f3a9c21
       </p>
     ),
   },

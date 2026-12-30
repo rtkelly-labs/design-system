@@ -45,15 +45,15 @@ import type { Command, Decoration, DecorationKind, TokenKind, TreeEntry } from '
 
 /* ── colour, by role ─────────────────────────────────────────────────────── */
 
-/** Syntax colour. Four hue-bearing roles are the whole vocabulary: the ladder has no `syntax` group. */
+/** Syntax colour: the package's code roles. */
 const SYNTAX: Record<TokenKind, string> = {
-  keyword: 'text-accent-tertiary',
-  string: 'text-intent-success',
-  number: 'text-intent-warning',
-  comment: 'text-content-muted italic',
-  function: 'text-accent-primary',
-  type: 'text-content-primary font-bold',
-  punct: 'text-content-secondary',
+  keyword: 'text-syntax-keyword',
+  string: 'text-syntax-string',
+  number: 'text-syntax-constant',
+  comment: 'text-syntax-comment italic',
+  function: 'text-syntax-function',
+  type: 'text-syntax-type',
+  punct: 'text-syntax-punctuation',
   plain: 'text-content-primary',
 };
 
@@ -181,7 +181,7 @@ function CodeLine({
 function Minimap({ source, currentLine }: { source: string; currentLine: number }) {
   const rows = source.split('\n');
   return (
-    <div aria-hidden="true" className="hidden w-20 shrink-0 select-none overflow-hidden border-l-2 border-edge-subtle bg-surface-sunken py-2 lg:block print:hidden">
+    <div aria-hidden="true" className="hidden w-20 shrink-0 select-none overflow-hidden border-l-2 border-edge-subtle bg-code-ground py-2 lg:block print:hidden">
       {rows.map((row, i) => (
         <div key={i} className={`flex h-[3px] items-center pl-2 ${i + 1 === currentLine ? 'bg-accent-primary/20' : ''}`}>
           {tokenizeLine(row).map((t, j) => (
@@ -220,7 +220,7 @@ function EditorPane({ file, wrap, findOn }: { file: 'paginate.ts' | 'math.ts'; w
   const current = file === 'paginate.ts' ? 13 : 3;
 
   return (
-    <div className="flex min-h-0 flex-1 bg-surface-sunken print:block">
+    <div className="flex min-h-0 flex-1 bg-code-ground print:block">
       <div
         role="region"
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be focusable (axe scrollable-region-focusable)
@@ -243,7 +243,7 @@ function EditorPane({ file, wrap, findOn }: { file: 'paginate.ts' | 'math.ts'; w
 
 function DiffPane() {
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-auto bg-surface-sunken">
+    <div className="flex min-h-0 flex-1 flex-col overflow-auto bg-code-ground">
       <div
         role="region"
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be focusable (axe scrollable-region-focusable)
@@ -351,9 +351,9 @@ function Explorer({ active, onOpen }: { active: string; onOpen: (id: string) => 
   const toggle = useCallback((id: string) => setOpen((o) => ({ ...o, [id]: !o[id] })), []);
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-auto">
-      <h2 className="m-0 px-3 py-2 font-mono text-xs font-bold uppercase tracking-widest text-content-muted">[ Explorer ]</h2>
+      <h2 className="m-0 px-3 py-2 type-group text-content-muted">Explorer</h2>
       <TreeRows entries={FILE_TREE} depth={0} open={open} toggle={toggle} active={active} onOpen={onOpen} />
-      <h2 className="m-0 mt-4 px-3 py-2 font-mono text-xs font-bold uppercase tracking-widest text-content-muted">[ Outline ]</h2>
+      <h2 className="m-0 mt-4 px-3 py-2 type-group text-content-muted">Outline</h2>
       <div className="px-2 pb-4 text-xs">
         <TreeDiagram
           label="paginate.ts outline"
@@ -364,7 +364,7 @@ function Explorer({ active, onOpen }: { active: string; onOpen: (id: string) => 
                 { label: 'Page<T>', meta: 'interface' },
                 { label: 'paginate()', meta: 'function', accent: true },
                 { label: 'FIRST_PAGE', meta: 'const' },
-                { label: 'LABEL', meta: 'const' },
+                { label: 'Label', meta: 'const' },
               ],
             },
           ]}
@@ -412,7 +412,7 @@ function AnsiStrip({ polarity }: { polarity: 'dark' | 'light' }) {
 
 /* ── command palette ─────────────────────────────────────────────────────── */
 
-function CommandPalette({ isOpen, onClose, onRun }: { isOpen: boolean; onClose: () => void; onRun: (c: Command) => void }) {
+function CommandPalette({ open, onOpenChange, onRun }: { open: boolean; onOpenChange: (open: boolean) => void; onRun: (c: Command) => void }) {
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
   const listId = useId();
@@ -432,12 +432,12 @@ function CommandPalette({ isOpen, onClose, onRun }: { isOpen: boolean; onClose: 
     } else if (e.key === 'Enter' && results[safeIndex]) {
       e.preventDefault();
       onRun(results[safeIndex]!);
-      onClose();
+      onOpenChange(false);
     }
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Command palette">
+    <Modal open={open} onOpenChange={onOpenChange} title="Command palette">
       <input
         // eslint-disable-next-line jsx-a11y/no-autofocus -- Modal has no initialFocus prop (gap); without this, focus lands on the dialog and typing goes nowhere
         autoFocus
@@ -446,7 +446,7 @@ function CommandPalette({ isOpen, onClose, onRun }: { isOpen: boolean; onClose: 
         aria-controls={listId}
         aria-activedescendant={results[safeIndex] ? `${listId}-${results[safeIndex]!.id}` : undefined}
         aria-label="Type a command"
-        placeholder="> type a command"
+        placeholder="Type a command"
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
@@ -467,7 +467,7 @@ function CommandPalette({ isOpen, onClose, onRun }: { isOpen: boolean; onClose: 
             onMouseEnter={() => setIndex(i)}
             onClick={() => {
               onRun(c);
-              onClose();
+              onOpenChange(false);
             }}
             className={`flex cursor-pointer items-center justify-between gap-3 px-3 py-2 ${i === safeIndex ? 'bg-accent-primary text-content-inverse' : ''}`}
           >
@@ -545,11 +545,9 @@ export default function EditorWorkbench() {
   }, []);
 
   const closeFile = (id: string) => {
-    setFiles((f) => {
-      const next = f.filter((x) => x.id !== id);
-      if (active === id) setActive(next[next.length - 1]?.id ?? '');
-      return next;
-    });
+    const next = files.filter((x) => x.id !== id);
+    setFiles(next);
+    if (active === id) setActive(next[next.length - 1]?.id ?? '');
   };
 
   const run = (c: Command) => {
@@ -582,8 +580,7 @@ export default function EditorWorkbench() {
         >
           <NerdIcon name="folder" size="sm" />
         </Button>
-        <span className="font-display text-base font-bold uppercase tracking-wider text-accent-primary">[ rtk.edit ]</span>
-        <span className="hidden truncate text-content-muted sm:inline">pagination-kit</span>
+        <span className="truncate font-display text-base font-bold text-content-primary">pagination-kit</span>
         <button
           ref={paletteTrigger}
           type="button"
@@ -598,14 +595,13 @@ export default function EditorWorkbench() {
           <Button
             size="xs"
             variant={wrap ? 'primary' : 'quiet'}
-            bracketed
             onClick={() => setWrap((w) => !w)}
             aria-pressed={wrap}
             className="hidden sm:inline-flex"
           >
             wrap
           </Button>
-          <Button size="xs" bracketed onClick={() => theme?.cycleLevel()}>
+          <Button size="xs" onClick={() => theme?.cycleLevel()}>
             {theme?.level ?? 'theme'}
           </Button>
         </ButtonGroup>
@@ -626,7 +622,7 @@ export default function EditorWorkbench() {
         <aside aria-label="Side bar" className="hidden w-60 shrink-0 flex-col border-r-2 border-edge-default bg-surface-base md:flex print:hidden">
           {sidebar}
         </aside>
-        <Drawer isOpen={drawerOpen} onClose={() => setDrawerOpen(false)} title="Explorer" placement="left">
+        <Drawer open={drawerOpen} onOpenChange={setDrawerOpen} title="Explorer" placement="left">
           {sidebar}
         </Drawer>
 
@@ -688,7 +684,7 @@ export default function EditorWorkbench() {
               </TabsPanel>
             ))}
             {files.length === 0 ? (
-              <div className="flex flex-1 items-center justify-center text-content-muted">[ no editors open — Ctrl K ]</div>
+              <div className="flex flex-1 items-center justify-center text-content-muted">No editors open. Press Ctrl K for commands</div>
             ) : null}
           </Tabs>
 
@@ -726,8 +722,8 @@ export default function EditorWorkbench() {
                     ))}
                   </ul>
                 </TabsPanel>
-                <TabsPanel value="terminal" className="min-h-0 flex-1 overflow-auto px-2 py-2 text-xs">
-                  <Terminal label="pagination-kit" prompt="$">{TERMINAL_SESSION}</Terminal>
+                <TabsPanel value="terminal" className="min-h-0 flex-1 overflow-auto bg-code-ground px-2 py-2 text-xs">
+                  <Terminal label="pagination-kit" runs={TERMINAL_SESSION} className="h-auto p-0" />
                   <AnsiStrip polarity={theme?.polarity ?? 'dark'} />
                 </TabsPanel>
               </Tabs>
@@ -749,7 +745,7 @@ export default function EditorWorkbench() {
         <span>TypeScript</span>
       </footer>
 
-      <CommandPalette isOpen={paletteOpen} onClose={() => setPaletteOpen(false)} onRun={run} />
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} onRun={run} />
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import type { Preview } from '@storybook/react';
+import type { Preview } from '@storybook/react-vite';
 import { DocsContainer, type DocsContainerProps } from '@storybook/addon-docs/blocks';
 import { create } from 'storybook/theming';
 import { ThemeProvider } from '../src/components/ThemeProvider';
@@ -9,29 +9,29 @@ import '../src/styles.css';
 import './docs.css';
 
 /**
- * Storybook Emotion theme for Docs blocks matching the `midnight` level.
+ * Storybook Emotion theme for Docs blocks matching the `slate` level.
  */
-const midnightDocsTheme = create({
+const slateDocsTheme = create({
   base: 'dark',
-  colorPrimary: LEVELS.midnight.accent.primary,
-  colorSecondary: LEVELS.midnight.accent.secondary,
-  appBg: LEVELS.midnight.surface.base,
-  appContentBg: LEVELS.midnight.surface.base,
-  appPreviewBg: LEVELS.midnight.surface.base,
-  appBorderColor: LEVELS.midnight.border.strong,
+  colorPrimary: LEVELS.slate.accent.primary,
+  colorSecondary: LEVELS.slate.accent.secondary,
+  appBg: LEVELS.slate.surface.base,
+  appContentBg: LEVELS.slate.surface.base,
+  appPreviewBg: LEVELS.slate.surface.base,
+  appBorderColor: LEVELS.slate.border.strong,
   appBorderRadius: 0,
-  textColor: LEVELS.midnight.text.primary,
-  textInverseColor: LEVELS.midnight.surface.base,
-  textMutedColor: LEVELS.midnight.text.muted,
-  barBg: LEVELS.midnight.surface.raised,
-  barTextColor: LEVELS.midnight.text.secondary,
-  barSelectedColor: LEVELS.midnight.accent.primary,
-  barHoverColor: LEVELS.midnight.accent.secondary,
-  buttonBg: LEVELS.midnight.surface.raised,
-  buttonBorder: LEVELS.midnight.border.strong,
-  inputBg: LEVELS.midnight.surface.raised,
-  inputBorder: LEVELS.midnight.border.strong,
-  inputTextColor: LEVELS.midnight.text.primary,
+  textColor: LEVELS.slate.text.primary,
+  textInverseColor: LEVELS.slate.surface.base,
+  textMutedColor: LEVELS.slate.text.muted,
+  barBg: LEVELS.slate.surface.raised,
+  barTextColor: LEVELS.slate.text.secondary,
+  barSelectedColor: LEVELS.slate.accent.primary,
+  barHoverColor: LEVELS.slate.accent.secondary,
+  buttonBg: LEVELS.slate.surface.raised,
+  buttonBorder: LEVELS.slate.border.strong,
+  inputBg: LEVELS.slate.surface.raised,
+  inputBorder: LEVELS.slate.border.strong,
+  inputTextColor: LEVELS.slate.text.primary,
   inputBorderRadius: 0,
   fontBase: 'var(--ds-font-body)',
   fontCode: 'var(--ds-font-mono)',
@@ -102,7 +102,7 @@ function ThemedDocsContainer(props: React.PropsWithChildren<DocsContainerProps>)
     }
   }, [level]);
 
-  const docsTheme = level === 'midnight' ? midnightDocsTheme : sketchDocsTheme;
+  const docsTheme = level === 'slate' ? slateDocsTheme : sketchDocsTheme;
 
   return React.createElement(
     DocsContainer,
@@ -177,46 +177,6 @@ const preview: Preview = {
   parameters: {
     docs: {
       container: ThemedDocsContainer,
-    },
-
-    /**
-     * The sidebar order is an argument, not a filing choice.
-     *
-     * The landing page is whichever entry sorts first, so the manifesto is
-     * pinned rather than left to the alphabet. Before this, Storybook opened on
-     * `SaaS/AdminDashboardLayout` — first by title, and the least
-     * system-shaped thing in the sidebar.
-     *
-     * The rest reads outward from the system to its applications: the token
-     * surfaces a consumer adopts, then the docs chrome built on them, then the
-     * product mockups that only demonstrate. Left to the alphabet, `Blog/`
-     * landed first — so a consumer's first impression of a token system was a
-     * lorem-ipsum blog post, and two mockups at ~20-25% readiness sat at the
-     * same visual weight as `Docs/*` at ~90% (`docs/surface-readiness.md`).
-     *
-     * The vocabulary lives in `sidebar.ts`, which `check:story-conventions`
-     * also reads, so a group or category cannot arrive here without a decision
-     * about what this system claims to be.
-     */
-    options: {
-      storySort: {
-        // A literal because Storybook reads `storySort` statically; it must equal
-        // `storySortOrder()` in `sidebar.ts`, and `check:story-conventions` fails if not.
-        order: [
-          'Manifesto',
-          'Guides',
-          'Foundations',
-          'Components',
-          ['Actions & Forms', 'Content', 'Feedback', 'Overlays', 'Navigation', 'Layout', 'Icons', 'Data', 'Marketing', 'Reports', '*'],
-          'Docs',
-          ['Layout', 'Content', 'Figures', '*'],
-          'Blog',
-          'Presentation',
-          'SaaS',
-          'Showcase',
-          '*',
-        ],
-      },
     },
 
     controls: {

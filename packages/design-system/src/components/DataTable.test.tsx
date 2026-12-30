@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-table';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DataTable } from './DataTable';
 
@@ -51,7 +52,7 @@ describe('DataTable', () => {
       />,
     );
 
-    expect(screen.getByText('> Nothing in the registry.')).toBeDefined();
+    expect(screen.getByText('Nothing in the registry.')).toBeDefined();
   });
 
   it('sorts rows when clicking sortable column header', () => {
@@ -232,7 +233,28 @@ describe('DataTable', () => {
     expect(bodyRows()[0]?.getAttribute('aria-rowindex')).toBe('27');
   });
 
-  it('follows a pageSize that changes after mount, starting again at page one', () => {
+  it('turns to a page that exists when pageSize and the rows change together', () => {
+    const rows = (count: number): TestItem[] => Array.from({ length: count }, (_, i) => ({ id: `id-${i}`, name: `row-${i}`, count: i }));
+    const props = { columns: [{ header: 'Name', accessor: 'name' as const }], keyExtractor: (row: TestItem) => row.id };
+    const { rerender } = render(<DataTable {...props} data={rows(30)} pageSize={5} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Page 5' }));
+
+    rerender(<DataTable {...props} data={rows(15)} pageSize={10} />);
+    expect(screen.getByText('row-10')).toBeDefined();
+  });
+
+  it('starts at page one when paging is turned off and on again', () => {
+    const data: TestItem[] = Array.from({ length: 30 }, (_, i) => ({ id: `id-${i}`, name: `row-${i}`, count: i }));
+    const props = { columns: [{ header: 'Name', accessor: 'name' as const }], data, keyExtractor: (row: TestItem) => row.id };
+    const { rerender } = render(<DataTable {...props} pageSize={5} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Page 5' }));
+
+    rerender(<DataTable {...props} />);
+    rerender(<DataTable {...props} pageSize={5} />);
+    expect(screen.getByText('row-0')).toBeDefined();
+  });
+
+  it('follows a pageSize that changes after mount, keeping the first row on screen', () => {
     const thirty: TestItem[] = Array.from({ length: 30 }, (_, i) => ({
       id: `id-${i}`,
       name: `row-${i}`,
@@ -253,7 +275,14 @@ describe('DataTable', () => {
     // initialState is read once; the prop must win on every render.
     rerender(<DataTable {...props} pageSize={20} />);
     expect(bodyRows()).toHaveLength(20);
-    expect(screen.getByText('row-0')).toBeDefined();
+    expect(screen.getByText('row-10')).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Page 1' }).getAttribute('aria-current')).toBe('page');
+
+    // Smaller again, from the last page: the page that holds the row it began with.
+    fireEvent.click(screen.getByRole('button', { name: 'Page 2' }));
+    rerender(<DataTable {...props} pageSize={5} />);
+    expect(screen.getByText('row-20')).toBeDefined();
+    expect(bodyRows()).toHaveLength(5);
   });
 
   it('renders no pager when everything fits on one page', () => {
@@ -401,6 +430,66 @@ describe('DataTable semantics', () => {
     expect(screen.getByRole('button', { name: 'Name', description: 'Remove sort' })).toBe(button);
     fireEvent.click(button);
     expect(sortStates()).toEqual([null, null]);
+  });
+
+  it.each<[string, { accessor: 'count' | ((row: TestItem) => ReactNode); sortValue?: (row: TestItem) => number }]>([
+    ['a property', { accessor: 'count' }],
+    ['a sortValue', { accessor: (row) => `#${row.count}`, sortValue: (row) => row.count }],
+  ])('sorts %s as numbers when a value is missing', (_, column) => {
+    // TanStack picks how to sort from the rows after the tenth, so the gap goes there.
+    const rows = Array.from({ length: 12 }, (_row, index) => ({ id: String(index), name: 'x', count: index === 11 ? (undefined as unknown as number) : index }));
+    render(<DataTable columns={[{ header: 'Count', ...column }]} data={rows} keyExtractor={(row) => row.id} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Count' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Count' }));
+    const shown = screen.getAllByRole('row').slice(1).map((row) => row.textContent?.replace('#', '')).filter((text) => text && text !== 'undefined');
+    expect([shown, [...shown].reverse()]).toContainEqual(Array.from({ length: 11 }, (_row, index) => String(index)));
+  });
+
+  describe('a column drawn by a function', () => {
+    const Status = ({ value }: { value: string }) => <b>{value}</b>;
+    const shown = () => screen.getAllByRole('row').slice(1).map((row) => row.textContent);
+    const table = (accessor: (row: TestItem) => ReactNode, sortValue?: (row: TestItem) => string) =>
+      render(<DataTable columns={[{ header: 'Name', accessor, sortValue }]} data={testData} />);
+
+    it.each<[string, (row: TestItem) => ReactNode]>([
+      ['text', (row) => row.name],
+      ['text in an element', (row) => <b>{row.name}</b>],
+      ['text in nested elements', (row) => <a href="/x"><b>{row.name}</b></a>],
+      ['text beside other text', (row) => <b>{row.name}: {row.count}</b>],
+    ])('sorts by %s', (_, accessor) => {
+      table(accessor);
+      fireEvent.click(screen.getByRole('button', { name: 'Name' }));
+      expect(shown().map((text) => text?.slice(0, 4))).toEqual(['Alph', 'Beta', 'Zeta']);
+    });
+
+    it('offers no sort for a cell whose text it cannot read', () => {
+      table((row) => <Status value={row.name} />);
+      expect(screen.queryByRole('button')).toBeNull();
+    });
+
+    it('draws no cell to find out, when sorting is off for the table', () => {
+      const accessor = vi.fn((row: TestItem) => <Status value={row.name} />);
+      const rows = Array.from({ length: 500 }, (_, index) => ({ id: String(index), name: `Row ${index}`, count: index }));
+      render(<DataTable columns={[{ header: 'Name', accessor }]} data={rows} keyExtractor={(row) => row.id} enableSorting={false} virtualize={{ height: 88, rowHeight: 44 }} />);
+      expect(accessor.mock.calls.length).toBeLessThan(200);
+    });
+
+    it('keeps what a reader typed in a cell when the data refreshes', () => {
+      const editable = [{ header: 'Name', accessor: (row: TestItem) => <input aria-label={row.name} /> }];
+      const ui = (data: TestItem[]) => <DataTable columns={editable} data={data} keyExtractor={(row) => row.id} />;
+      const { rerender } = render(ui(testData));
+      const field = screen.getByLabelText<HTMLInputElement>('Alpha');
+      field.value = 'draft';
+      rerender(ui([...testData]));
+      expect(screen.getByLabelText('Alpha')).toBe(field);
+      expect(field.value).toBe('draft');
+    });
+
+    it('sorts that cell by sortValue', () => {
+      table((row) => <Status value={row.name} />, (row) => row.name);
+      fireEvent.click(screen.getByRole('button', { name: 'Name' }));
+      expect(shown()).toEqual(['Alpha', 'Beta', 'Zeta']);
+    });
   });
 
   it('renders no sort button where sorting is off', () => {
@@ -747,5 +836,17 @@ describe('DataTable selection', () => {
     fireEvent.click(box('Select all rows'));
     expect((onReport.mock.lastCall?.[0] as Set<string>).size).toBe(500);
     vi.restoreAllMocks();
+  });
+});
+
+/** DESIGN.md §6: a table header is never strong — no brackets, no upper case. */
+describe('DataTable headers are never strong', () => {
+  it('draws a sortable header without brackets or upper case', () => {
+    render(<DataTable columns={[{ header: 'Name', accessor: 'name' }]} data={[{ name: 'a' }]} />);
+    const header = screen.getByRole('columnheader', { name: 'Name' });
+    expect(header.textContent).not.toMatch(/[[\]]/);
+    for (const el of [header, ...header.querySelectorAll('*')]) {
+      expect(el.className.toString().split(/\s+/)).not.toContain('uppercase');
+    }
   });
 });

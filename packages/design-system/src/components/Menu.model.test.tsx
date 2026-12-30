@@ -39,7 +39,7 @@ interface Real {
   onSelect: Mock<(label: string) => void>;
 }
 
-const trigger = () => screen.getByRole('button', { name: 'ACTIONS' });
+const trigger = () => screen.getByRole('button', { name: 'Actions' });
 const focusedText = () => (document.activeElement as HTMLElement | null)?.textContent;
 
 async function agree(m: Model, r: Real) {
@@ -124,7 +124,7 @@ describe('Menu model', () => {
         fc.asyncProperty(fc.commands(commands, { maxCommands: 12 }), async (cmds) => {
           const onSelect = vi.fn<(label: string) => void>();
           const { unmount } = render(
-            <Menu trigger={<Button>ACTIONS</Button>}>
+            <Menu trigger={<Button>Actions</Button>}>
               {ITEMS.map((item) => (
                 <MenuItem key={item.label} disabled={item.disabled} onClick={() => onSelect(item.label)}>
                   {item.label}

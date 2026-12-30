@@ -1,5 +1,5 @@
 /**
- * The sidebar vocabulary, closed on purpose — read by `preview.ts` for the sort
+ * The sidebar vocabulary, closed on purpose — read by `main.ts` for the sort
  * order and by `scripts/check-story-conventions.mjs` for the gate, so the two
  * cannot disagree about what a group is.
  *
@@ -30,13 +30,17 @@ export const CATEGORIES: Partial<Record<(typeof GROUPS)[number], readonly string
     'Layout',
     'Icons',
     'Data',
+    'Code',
     'Marketing',
     'Reports',
   ],
   Docs: ['Layout', 'Content', 'Figures'],
 };
 
-/** `parameters.options.storySort.order`: each categorised group followed by its category order. */
+/** The groups the documentation site's catalogue lists. Every entry in them has a preview (`docs/previews.md`). */
+export const CATALOGUED: readonly (typeof GROUPS)[number][] = ['Foundations', 'Components', 'Docs'];
+
+/** `storySorts` in `main.ts`: each categorised group followed by its category order. */
 export function storySortOrder(): (string | string[])[] {
   const order: (string | string[])[] = ['Manifesto'];
   for (const group of GROUPS) {

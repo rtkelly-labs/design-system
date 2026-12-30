@@ -1,8 +1,10 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Terminal } from 'lucide-react';
+import { TerminalIcon } from '../icons';
 import { PageHeader } from '../components/PageHeader';
 import { Badge } from '../components/Badge';
+import { Button } from '../components/Button';
+import { NerdIcon } from '../components/NerdIcon';
 
 const meta: Meta<typeof PageHeader> = {
   title: 'Components/Layout/PageHeader',
@@ -13,10 +15,12 @@ const meta: Meta<typeof PageHeader> = {
 export default meta;
 type Story = StoryObj<typeof PageHeader>;
 
+/** The title alone. */
 export const Default: Story = {
   args: { title: 'Deployments' },
 };
 
+/** A strapline under the title, saying what the page lists. */
 export const WithSubtitle: Story = {
   args: {
     title: 'Deployments',
@@ -29,7 +33,7 @@ export const WithIcon: Story = {
   args: {
     title: 'Console',
     subtitle: 'Streaming build output',
-    icon: Terminal,
+    icon: TerminalIcon,
     accent: 'info',
   },
 };
@@ -39,9 +43,33 @@ export const WithChildren: Story = {
   render: () => (
     <PageHeader title="Deployments" subtitle="Every build, newest first" accent="primary">
       <div style={{ display: 'flex', gap: '0.5rem' }}>
-        <Badge accent="success">14 PASSING</Badge>
-        <Badge accent="warning">1 SKIPPED</Badge>
+        <Badge accent="success">14 passing</Badge>
+        <Badge accent="warning">1 skipped</Badge>
       </div>
     </PageHeader>
+  ),
+};
+
+/**
+ * `actions` on the title's line, centred on it and at its end (ADR 0012). The
+ * header declares no step here, so the buttons are `md`; `controlSize` on the
+ * header sets theirs without telling any button. On a phone they wrap under
+ * the title.
+ */
+export const WithActions: Story = {
+  render: () => (
+    <PageHeader
+      title="Deployments"
+      subtitle="Every build, newest first"
+      actions={
+        <>
+          <Button>Export</Button>
+          <Button variant="primary">Deploy</Button>
+          <Button square aria-label="Settings">
+            <NerdIcon name="settings" aria-hidden />
+          </Button>
+        </>
+      }
+    />
   ),
 };

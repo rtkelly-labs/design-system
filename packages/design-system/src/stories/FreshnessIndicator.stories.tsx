@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Badge } from '../components/Badge';
 import { FreshnessIndicator } from '../components/FreshnessIndicator';
+import { Inline } from '../components/Inline';
 
 const now = Date.UTC(2026, 9, 22, 14, 0);
 
@@ -12,7 +14,7 @@ const meta: Meta<typeof FreshnessIndicator> = {
     docs: {
       description: {
         component:
-          'How old the data on screen is — `Updated 12s ago` — turning to the warning role as `Stale · updated 5m ago` once it passes `staleAfter` (60s by default), and reading `Paused` when refreshing is suspended. `now` is a prop, so the indicator follows the page clock and renders identically in a story. `live` adds a dot that pulses while fresh and stops under reduced motion.',
+          'How old the data on screen is — `Updated 12s ago` — turning to the warning role as `Stale · 5m ago` once it passes `staleAfter` (60s by default), and reading `Paused` when refreshing is suspended. `now` is a prop, so the indicator follows the page clock and renders identically in a story. `live` adds a dot that pulses while fresh and stops under reduced motion.',
       },
     },
   },
@@ -42,4 +44,19 @@ export const Live: Story = {
 export const Paused: Story = {
   args: { updatedAt: now - 3 * 60_000, live: true, paused: true },
   parameters: { docs: { description: { story: '`paused` wins over age: a view the reader paused is not stale, it is holding still on purpose.' } } },
+};
+
+/** Going stale moves nothing: beside a badge in a narrow pane, both states stay on the badge's line. */
+export const GoingStaleInANarrowPane: Story = {
+  render: () => (
+    <div className="flex w-60 flex-col gap-4">
+      {[12_000, 7 * 60_000].map((age) => (
+        <Inline key={age} data-testid="row">
+          <Badge accent="warning" status>Needs review</Badge>
+          <FreshnessIndicator now={now} updatedAt={now - age} />
+        </Inline>
+      ))}
+    </div>
+  ),
+  parameters: { docs: { description: { story: 'The same row twice, fresh and then stale. The stale words are the shorter ones, so the row does not wrap and what is under it stays where it was.' } } },
 };

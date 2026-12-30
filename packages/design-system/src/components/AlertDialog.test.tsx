@@ -3,30 +3,30 @@ import { describe, expect, it, vi } from 'vitest';
 import { AlertDialog } from './AlertDialog';
 
 function open(overrides: Partial<Parameters<typeof AlertDialog>[0]> = {}) {
-  const onClose = vi.fn();
+  const onOpenChange = vi.fn();
   const onConfirm = vi.fn();
   render(
     <main data-testid="page">
       <AlertDialog
-        isOpen
-        onClose={onClose}
+        open
+        onOpenChange={onOpenChange}
         onConfirm={onConfirm}
         title="Delete domain"
-        confirmLabel="DELETE"
+        confirmLabel="Delete"
         {...overrides}
       >
         Removing this domain unhosts the site immediately.
       </AlertDialog>
     </main>,
   );
-  return { onClose, onConfirm };
+  return { onOpenChange, onConfirm };
 }
 
 describe('AlertDialog', () => {
   it('announces as an alertdialog, named and described', async () => {
     open();
 
-    const alert = await screen.findByRole('alertdialog', { name: '[ Delete domain ]' });
+    const alert = await screen.findByRole('alertdialog', { name: 'Delete domain' });
 
     // The description is the reason this is not `Modal`: a confirmation that
     // does not say what it costs is a confirmation nobody can give.
@@ -43,7 +43,7 @@ describe('AlertDialog', () => {
    * dismissible by a stray click on the page behind it.
    */
   it('cannot be dismissed by pressing the backdrop', async () => {
-    const { onClose, onConfirm } = open();
+    const { onOpenChange, onConfirm } = open();
     await screen.findByRole('alertdialog');
 
     const backdrop = document.querySelector(
@@ -53,30 +53,30 @@ describe('AlertDialog', () => {
     fireEvent.mouseDown(backdrop);
     fireEvent.click(backdrop);
 
-    expect(onClose).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
     expect(onConfirm).not.toHaveBeenCalled();
     expect(screen.getByRole('alertdialog')).toBeTruthy();
   });
 
   it('closes on Escape, because trapping a keyboard user is the worse failure', async () => {
-    const { onClose, onConfirm } = open();
+    const { onOpenChange, onConfirm } = open();
     const alert = await screen.findByRole('alertdialog');
 
     fireEvent.keyDown(alert, { key: 'Escape' });
 
-    expect(onClose).toHaveBeenCalledOnce();
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
   it('separates the two answers: cancel closes, confirm acts', async () => {
-    const { onClose, onConfirm } = open();
+    const { onOpenChange, onConfirm } = open();
     await screen.findByRole('alertdialog');
 
-    fireEvent.click(screen.getByRole('button', { name: 'CANCEL' }));
-    expect(onClose).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
     expect(onConfirm).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: /DELETE/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Delete/ }));
     expect(onConfirm).toHaveBeenCalledOnce();
   });
 

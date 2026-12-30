@@ -2,14 +2,13 @@
 /**
  * `ds-lint`: the published rules, run by a consumer over its own sources.
  *
- * ADR 0008: a consumer does not copy this system's rules, it runs them. A copy
- * is a rule that silently stops matching the original, which is how rig's token
- * gate came to check no type at all. So the rules ship in the package and this
- * command runs them, and a consumer's CI wires the command rather than a list of
- * regular expressions. Bumping the package is how a consumer learns of a new rule.
+ * A consumer does not copy this system's rules, it runs them. A copy is a rule
+ * that silently stops matching the original, which is how rig's token gate came
+ * to check no type at all. So the rules ship in the package, a consumer's CI
+ * calls this command, and bumping the package brings any new rule.
  *
- * Budget zero, always. This repository ratchets its own debt (`check:type`,
- * `check:tokens`); a consumer's code is not that debt.
+ * Budget zero, always. This repository ratchets its own debt; a consumer's code
+ * is not that debt.
  *
  * An exception has two possible homes. By default it is written at the site,
  * `ds-allow-type: <reason>`, printed, and failed without a reason. A consumer
@@ -65,8 +64,8 @@ const FIXES: Record<string, string> = Object.fromEntries(
   [...TYPE_RULES, ...TOKEN_RULES].map((rule) => [rule.id, rule.fix]),
 );
 
-/** Files a rule can be broken in. Markup and styles, not data. */
-export const LINTED = /\.(?:[cm]?[jt]sx?|css|html|mdx?)$/;
+/** Files a rule can be broken in: markup and styles, not data. Not `.md`, where `#525` is an issue and not a colour. */
+export const LINTED = /\.(?:[cm]?[jt]sx?|css|html|mdx)$/;
 
 /** Never a consumer's own source. */
 const SKIPPED_DIRS = new Set(['node_modules', 'dist', 'build', 'out', 'coverage', '.git', '.next', 'temp']);
@@ -217,7 +216,7 @@ export function main(argv: readonly string[], log = console.log, error = console
     error(
       inlineAllowed
         ? `${e.file}:${e.line}  ds-allow-type: needs a reason after the colon.`
-        : `${e.file}:${e.line}  ds-allow-type: is not accepted here. Use a step of the scale${
+        : `${e.file}:${e.line}  ds-allow-type: is not accepted here. Use a role${
             exceptionsFile ? `, or record the site in ${exceptionsFile} for review` : ''
           }.`,
     );
@@ -234,7 +233,7 @@ export function main(argv: readonly string[], log = console.log, error = console
     error(
       `\n${findings.length} finding(s), ${refused.length} refused inline exception(s), ${fileProblems.length} exceptions-file problem(s). Budget is zero.`,
     );
-    error('Type is addressed by step and colour by role: see DESIGN.md §7 of @rtkelly-labs/design-system.');
+    error('Type and colour are both asked for by role: see the README of @rtkelly-labs/design-system.');
     return 1;
   }
   log(`ds-lint: clean (${families.join(', ')}), ${inline.length + excused.length} exception(s).`);

@@ -2,7 +2,7 @@
 /**
  * Per-story selection, in shadow mode. See `story-selection.mjs` for the model.
  *
- *   node scripts/select-stories.mjs shadow     in CI, after both suites: what the
+ *   node scripts/select-stories.mjs shadow     after both suites: what the
  *                                              change reaches, and whether any
  *                                              failure fell outside it
  *   pnpm stories:replay [--prs 100]            the same selection over merged PRs
@@ -109,7 +109,8 @@ function parentOfHead() {
   try {
     return git('rev-parse', '--verify', '-q', 'HEAD^1').trim();
   } catch {
-    git('fetch', '-q', '--deepen=1', 'origin');
+    // The only network call here. Past the limit it throws, and `shadow` reports that and stops.
+    execFileSync('git', ['fetch', '-q', '--deepen=1', 'origin'], { cwd: REPO_ROOT, stdio: ['ignore', 'pipe', 'pipe'], timeout: 30_000 });
     return git('rev-parse', '--verify', 'HEAD^1').trim();
   }
 }
