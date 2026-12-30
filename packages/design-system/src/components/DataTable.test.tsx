@@ -1,4 +1,7 @@
 import {
+  columnOrderingFeature,
+  columnPinningFeature,
+  columnVisibilityFeature,
   createExpandedRowModel,
   createPaginatedRowModel,
   createSortedRowModel,
@@ -27,6 +30,13 @@ const testData: TestItem[] = [
   { id: '3', name: 'Beta', count: 99 },
 ];
 
+const PINNING = tableFeatures({ columnPinningFeature });
+const ORDERING = tableFeatures({ columnOrderingFeature });
+const VISIBILITY = tableFeatures({ columnVisibilityFeature });
+const NAME_COUNT = [
+  { accessorKey: 'name', header: 'Name' },
+  { accessorKey: 'count', header: 'Count' },
+];
 const SORTING = tableFeatures({ rowSortingFeature, sortedRowModel: createSortedRowModel(), sortFns });
 const PAGING = tableFeatures({ rowPaginationFeature, paginatedRowModel: createPaginatedRowModel() });
 const EXPANDING = tableFeatures({ rowExpandingFeature, expandedRowModel: createExpandedRowModel() });
@@ -124,6 +134,19 @@ describe('DataTable', () => {
     expect(screen.getByText('Cluster Node')).toBeDefined();
     expect(screen.getByText('Zeta')).toBeDefined();
     expect(screen.getByText('42')).toBeDefined();
+  });
+
+  it.each([
+    ['pinned', () => useTable({ features: PINNING, data: testData.slice(0, 1), columns: NAME_COUNT, initialState: { columnPinning: { start: ['count'], end: [] } } }), ['Count', 'Name'], ['42', 'Zeta']],
+    ['moved', () => useTable({ features: ORDERING, data: testData.slice(0, 1), columns: NAME_COUNT, initialState: { columnOrder: ['count', 'name'] } }), ['Count', 'Name'], ['42', 'Zeta']],
+    ['hidden', () => useTable({ features: VISIBILITY, data: testData.slice(0, 1), columns: NAME_COUNT, initialState: { columnVisibility: { name: false } } }), ['Count'], ['42']],
+  ])('keeps each cell under its header when a column is %s', (_, useOwnTable, headers, cells) => {
+    function OwnTable() {
+      return <DataTable table={useOwnTable()} />;
+    }
+    render(<OwnTable />);
+    expect(screen.getAllByRole('columnheader').map((th) => th.textContent)).toEqual(headers);
+    expect(screen.getAllByRole('cell').map((cell) => cell.textContent)).toEqual(cells);
   });
 
   it('draws a table that was given no features: plain headers, and every row', () => {
