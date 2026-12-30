@@ -79,6 +79,16 @@ describe('TreeView', () => {
     expect(focused()).toBe('lockfile');
   });
 
+  it('takes Space as a press once another key has ended the name', () => {
+    const onSelectedChange = vi.fn();
+    render(<Files onSelectedChange={onSelectedChange} />);
+    row('src').focus();
+    press('d');
+    press('ArrowDown');
+    press(' ');
+    expect(onSelectedChange).toHaveBeenCalledWith('readme');
+  });
+
   it('goes round every item that starts with one letter pressed over and over', () => {
     render(<Files defaultExpandedIds={['src']} />);
     row('src').focus();

@@ -121,7 +121,8 @@ function shownRows(items: readonly TreeViewItem[], open: ReadonlySet<string>, lo
 function parentsOf(items: readonly TreeViewItem[], parentId?: string, into = new Map<string, string | undefined>()) {
   for (const item of items) {
     into.set(item.id, parentId);
-    if (isUnloaded(item)) into.set(noteId(item.id), item.id);
+    // Kept once the children are here: a reader who was on the line that said so goes back to the branch.
+    into.set(noteId(item.id), item.id);
     if (item.children) parentsOf(item.children, item.id, into);
   }
   return into;
@@ -287,13 +288,21 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeV
       case 'Enter': if (!note) activate(item); break;
       case ' ':
         // Part of a name being typed, "read me", and otherwise a press.
-        if (typed.current.text && event.timeStamp - typed.current.at < 500) typeAhead(' ', index, event.timeStamp);
-        else if (!note) activate(item);
+        if (typed.current.text && event.timeStamp - typed.current.at < 500) {
+          typeAhead(' ', index, event.timeStamp);
+          event.preventDefault();
+          return;
+        }
+        if (!note) activate(item);
         break;
       default:
         if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
         typeAhead(event.key, index, event.timeStamp);
+        event.preventDefault();
+        return;
     }
+    // Any other key ends the name, so a Space after an arrow is a press.
+    typed.current.text = '';
     event.preventDefault();
   };
 
@@ -322,6 +331,7 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeV
             className={styles.row()}
             onKeyDown={(event) => onKeyDown(event, row, index)}
             onClick={(event) => {
+              typed.current.text = '';
               if ((event.target as Element).closest('[data-slot="tree-view-toggle"]') && branch) toggle(item);
               else if (!note) activate(item);
             }}
