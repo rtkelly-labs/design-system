@@ -338,7 +338,7 @@ test('nothing marked private is kept, by a button or by hand', async () => {
   const before = Object.fromEntries(['Element', 'HTMLInputElement', 'HTMLTextAreaElement'].map((key) => [key, Reflect.get(globalThis, key)]));
   Object.assign(globalThis, { Element, HTMLInputElement, HTMLTextAreaElement });
   try {
-    const clipboard = { writeText: (_text: string) => Promise.resolve() };
+    const clipboard = { writeText: (() => Promise.resolve()) as (text: string) => Promise<void> };
     // Whether the text that is selected takes in something private.
     let selectsPrivate = true;
     const page = Object.assign(new EventTarget(), {
