@@ -67,9 +67,13 @@ in [`docs/adr/`](./docs/adr/).
 
 **Code and terminals share one ground.** `DiffView`, `Terminal` and `TerminalOutput` now sit on `codeGround`, as `CodeBlock` does: white on `sketch`, the darkest slate on `slate`. Give an editor or a terminal of your own `bg-code-ground`, and leave what is around it on the page.
 
+**An address stays inside a `NoteBlock`.** A web address or a path in a note, or in the error a `ResourceState` shows, ran past the frame. It now breaks. Nothing to do.
+
 **Open tabs follow a theme picked in another.** So do a page and its iframes on the same site. Nothing to do. A provider that must keep its own level takes `persist={false}` or `scoped`.
 
 **Violet is purpler, and calmer on paper.** `violet`, and so `accent.secondary`, is `#ca95fe` on `slate` and `#7719b6` on `sketch`. On `slate`, `orange` is `#fe9b45`, `blue` is `#47c5ff` and `pink` is `#ff8bbf`. Nothing to do unless you copied the values; reinstall the `slate` terminal scheme for its new blue.
+
+**A long name stays inside a `StatCard`.** A label or value with no space to break at, such as a resource name, ran past the card's edge. It now breaks. Nothing to do.
 
 **Seven controls are new.** Nothing to do. They are first versions, and nothing outside this repository has used them yet: tell us what does not fit.
 - `Combobox`: one of a long list, found by typing. It takes the `options` `Select` does, and an option can name a `group`. For a list too long to send, `onSearch` says what was typed and `loading` says you are fetching.
