@@ -38,6 +38,12 @@ export const InAFlexRow: Story = {
   ),
 };
 
+/** A name with no space in it breaks inside the card, and does not run past its edge. */
+export const LongName: Story = {
+  args: { title: 'publishing_statements_eu_west_2_archive', value: '1,118' },
+  render: (args) => <div className="w-60"><StatCard {...args} /></div>,
+};
+
 export const ComputeLatency: Story = {
   args: {
     title: 'Compute latency',
