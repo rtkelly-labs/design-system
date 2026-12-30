@@ -47,4 +47,5 @@ test('an accent makes room above a line, and a tail below it', () => {
 
 test('a sign stays with the word after it', () => {
   assert.equal(planStatement(' Größe  & Façade ').text, 'Größe &\u00a0Façade');
+  assert.equal(planStatement('Design + & Build').text, 'Design +\u00a0&\u00a0Build');
 });

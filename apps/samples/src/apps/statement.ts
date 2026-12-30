@@ -18,7 +18,7 @@ export const lineWidth = (line: string): number =>
   [...line.toUpperCase().normalize('NFD').replace(/\p{Mn}/gu, '')].reduce((sum, letter) => sum + (WIDTH.get(letter) ?? 1), 0);
 
 /** A sign on its own goes with the word after it, not at the end of a line. */
-const joined = (title: string) => title.trim().replace(/\s+/g, ' ').replace(/(^| )([&+–—-]) /g, '$1$2\u00a0');
+const joined = (title: string) => title.trim().replace(/\s+/g, ' ').replace(/(?<=^| )([&+–—-]) /g, '$1\u00a0');
 
 /** The narrowest that `words` can be set in, for one line, then for up to two, and so on. */
 function narrowest(words: readonly string[], most: number): number[] {
