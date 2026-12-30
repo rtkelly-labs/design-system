@@ -135,7 +135,7 @@ Anything here is **pinned below latest for a reason**. Check this list before
 
 | Package      | Held at  | Latest | Why, and what unblocks it |
 | ------------ | -------- | ------ | ------------------------- |
-| `typescript` | `^6.0.3` | 7.1.2  | TS 7 breaks `pnpm build` — see below. `pnpm typecheck` already runs on 7. Also keeps this package aligned with the blog, which consumes it. |
+| `typescript` | `^6.0.3` | 7.1.2 | `typescript-eslint`, `react-docgen-typescript` and about twenty of our own scripts read the compiler API that ended with 6. Types are already checked and written by 7: see below. |
 | `tailwind-variants` | `^3.3.1` | 4.2.2 | 4 brings its own class merger. It agrees with 3 on every class string here and on all but 59 of 11.4 million pairs, and is right about those. But configured as `recipe.ts` needs it, the file goes from 13.9 to 28.3 KB gzipped, and every component loads that file. The move itself is one import, from `tailwind-variants/config`. Unblocked by a smaller configured build, or by something in 4 worth the size. |
 | `@axe-core/playwright` | `^4.13.0`, locked at 4.13.0 | 4.14.1 | 4.14 reports `label-content-name-mismatch` on `TraceWaterfall`, `TraceViewer`, `RunTree`, `LogViewer`, `ServiceMap` and `ObservabilityConsole`. Unblocked by fixing those names, in the change that moves it. |
 | `playwright`, `@playwright/test` | `^1.62.1`, locked at 1.62.1 | 1.66.1 | The version has to match the render image that every rendering job pins by digest, and a new browser redraws everything. A change of its own, with nothing else in it. |
@@ -143,45 +143,34 @@ Anything here is **pinned below latest for a reason**. Check this list before
 | `jsdom` | `^30.0.1` | 31.3.0 | 15 unit tests fail on 31. |
 | `pdfjs-dist` | `6.3.289`, exactly | 6.5.438 | The report's print tests read which font drew each character from the PDF. 6.5 gives its own names (`g_d0_f1`) for the fonts, so every cell fails. Those tests skip without Playwright's Chromium, so a local pass can mean they did not run. |
 
-### TypeScript 7 checks, TypeScript 6 builds
+### What TypeScript 7 does here
 
-`pnpm typecheck` in this package runs TypeScript 7, installed beside 6 as `@typescript/native`
-(`npm:typescript@^7.1.2`). It reports the same result in about a seventh of the time (15s to 2s
-on four cores). `packages/design-system-report` does the same (11s to 2s). Everything else — `tsup`'s declarations, ESLint, `react-docgen-typescript` and the
-scripts that `import ts from 'typescript'` — still loads 6.
+TypeScript 7 is installed beside 6 as `@typescript/native` (`npm:typescript@^7.1.2`), the name `typescript-eslint`
+expects for it too. It does two jobs in this package:
 
-The script calls the compiler by path rather than as `tsc`, because both packages install a `tsc`
-and which one lands in `node_modules/.bin` is not something to rely on. When the two disagree about
-the code, 6 is what consumers' declarations are built with, so `pnpm build` has the last word.
+- **`pnpm typecheck`**, in about a seventh of the time. The script calls the compiler by path rather than as
+  `tsc`, because both packages install a `tsc` and which one lands in `node_modules/.bin` is not something to rely on.
+- **The declarations in `dist/`**. `scripts/build-types.mjs` has 7 check the published source and emit it, and
+  `rolldown-plugin-dts` bundles the result into `dist/index.d.ts`. `tsup` still writes the JavaScript. Its own
+  declaration step works only on 6, and the whole build took half as much processor time again with it. The plugin names the
+  versions of 7 it reads (`~7.1.0` today), so 7.2 waits for it.
 
-### The TypeScript 7 blocker
+`packages/design-system-report` has no other use for 6, so there `typescript` is 7.
 
-TS 7.1 has a compiler API again, but a new one, under `typescript/sync`, `typescript/async` and
-`typescript/ast`; `import ts from 'typescript'` gives only the version. Each tool has to move to
-it. TypeScript 7 does two things this repo cannot yet absorb:
+Consumers can be on either. The declarations mean the same to both, checked with `bundler`, `node16` and `nodenext`
+resolution. Do not rely on the order of a union in them: it is the compiler's own, and 6 and 7 differ.
 
-1. **`baseUrl` was removed** (`error TS5102`). Our own `tsconfig.json` no longer
-   sets it — the `@/*` mapping is tsconfig-relative — but `tsup`'s dts worker
-   *injects* `baseUrl` itself, which is why `ignoreDeprecations: "6.0"` is
-   currently required just to build on TS 6. Remove that escape hatch only when
-   tsup stops injecting it.
-2. **`tsup`'s DTS step crashes outright.** `tsup` vendors `rollup-plugin-dts`,
-   which reads TS internals that TS 7 removed:
+### What still needs TypeScript 6
 
-   ```
-   TypeError: Cannot read properties of undefined (reading 'useCaseSensitiveFileNames')
-       at rollup-plugin-dts.cjs
-   ```
+`import ts from 'typescript'` gives only the version on 7. Its new API is under `typescript/sync`,
+`typescript/async` and `typescript/ast`, and each tool has to move to it. Run on 7.1.2:
 
-   This is upstream, not a config mistake: `tsup@9.0.0` still needs the old
-   API and stops with an error on 7.1.2. Note the failure is **`pnpm build`
-   only** — `pnpm typecheck` passes on TS 7, so a green typecheck is not
-   evidence the upgrade works. Always run `pnpm build`.
+| | On 7 | Wait for |
+|---|---|---|
+| `typescript-eslint` 8.79 | Stops with "does not support TS 7.0". Its experimental backend uses 7 for type information, but needs 6 beside it, and no rule here asks for types | [typescript-eslint#10940](https://github.com/typescript-eslint/typescript-eslint/issues/10940): a release whose `typescript` peer allows 7. `eslint-plugin-storybook` and `eslint-plugin-tailwindcss` then have to take it up |
+| `react-docgen-typescript` 2.4 (`apps/site`) | The site's `generate` script crashes | A release that reads the new API, or the site taking its props from Storybook's extractor, which does |
+| Our scripts and tests, and three in `apps/samples` | Crash on the first `ts.` | Nothing: when the two above are clear, they can import the same API from `@typescript/typescript6` |
+| `tsup` 9 declarations | Stops with an error | Not needed any more |
+| Storybook 11.1, `knip`, Vitest, `next build` | Work. The components manifest is the same, byte for byte | |
 
-`typescript-eslint` (8.79) also declares `typescript <6.1.0`, and about twenty scripts and tests
-here read the old API, so they move in the same change.
-
-**Unblocked when** `tsup` builds declarations on TS 7, or this package moves off
-`tsup` for bundling (`tsdown`, the rolldown-era successor, is the likely
-candidate). Because the blog consumes this package, move both repos together.
-
+So `typescript` moves to 7 here when `typescript-eslint` does. `apps/site` also waits for its props.

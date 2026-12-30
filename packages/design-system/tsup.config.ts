@@ -4,6 +4,7 @@ import path from 'node:path';
 import type { Plugin } from 'esbuild';
 import { defineConfig } from 'tsup';
 
+import { buildTypes } from './scripts/build-types.mjs';
 import { expandStarExports } from './scripts/expand-star-exports.mjs';
 import { reachableModules, ROOT, SOURCE, SRC } from './scripts/module-graph.mjs';
 
@@ -64,9 +65,8 @@ export default defineConfig({
    */
   format: ['esm'],
   outExtension: () => ({ js: '.js' }),
-  // One declaration file for the public entry point, exactly as before, so the
-  // type surface the `api` evidence part records is unchanged by the output layout.
-  dts: { entry: 'src/index.ts' },
+  // One declaration file, for the public entry point: `scripts/build-types.mjs`.
+  dts: false,
   bundle: true,
   splitting: false,
   sourcemap: true,
@@ -81,5 +81,6 @@ export default defineConfig({
     // Named, not `export *`, so a server component's import of the barrel
     // reaches only the client modules it uses. See the script's header.
     await expandStarExports(dist);
+    await buildTypes(dist);
   },
 });

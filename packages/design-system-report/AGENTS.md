@@ -40,7 +40,7 @@ release of the components.
 - **Showing the design in a Claude session**: render both with `--pdf` and send the two PDFs; they are the same files a release carries. Where the installed playwright has no browser downloaded (a cloud session ships one Chromium for every project), point at it: `DS_REPORT_CHROMIUM=/opt/pw-browsers/chromium pnpm manifesto` (and `pnpm compendium`). Build `@rtkelly-labs/design-system` first.
 - **On a release**: `reports.yml` attaches the four files to the GitHub release for the `v<version>` tag. They are never in the npm tarball.
 - `pnpm verify:report-cli`: Packs both packages, installs them into a throwaway project and drives `ds-report` as a consumer. Runs in CI.
-- `pnpm build`: Bundles ESM, CJS and types via `tsup`, and copies the templates to `dist/`.
+- `pnpm build`: Bundles ESM and CJS with `tsup`, writes the types with TypeScript 7, and copies the templates to `dist/`.
 - `pnpm typecheck`: Validates TypeScript strict mode. Needs the design system built first — it resolves the peer through that package's `exports` map.
 - `pnpm test`: Vitest, node environment throughout.
 - `pnpm check:deps`: knip over dependencies, unlisted and unresolved imports.
@@ -141,14 +141,9 @@ package source and the same render takes **~4.6s**. Repo-local reports are
 already covered by `pnpm typecheck`, so use `--no-typecheck` when iterating on
 one.
 
-**On `tsgo`.** The TS 7 native compiler is a drop-in for `tsc` at the command
-line — measured here at 480ms against tsc's 1130ms on identical diagnostics — and
-spawning a CLI is what makes adopting it a one-line change. It is deliberately
-**not** used: it is a development preview, and a report silently checked by a
-preview compiler because a consumer happened to have one installed is a worse bug
-than a slow check. `CHECKERS` in `src/typecheck.ts` is where it goes when
-it ships. Note this is independent of the repo's own TS 7 blocker, which is
-`tsup`'s dts worker; this check is a separate program that never touches it.
+**TypeScript 5, 6 and 7 all work**, because the command line is the same in each.
+This package's own tests run on 7, which checks a report in about a seventh of the
+time 6 takes.
 
 ### The lint is not optional
 

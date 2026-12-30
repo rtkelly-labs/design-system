@@ -31,13 +31,13 @@ Each main commit's `api` part is published to the week's `evidence-*` release as
 assets); its `api/surface/report.d.ts` is what a pull request's diff is taken
 against. A base from before that is read from its committed `api/index.d.ts`.
 
-What still proves the declarations: `pnpm build` emits them (tsup's DTS step
+What still proves the declarations: `pnpm build` emits them (`scripts/build-types.mjs`
 fails the `package` job if they do not), `pnpm check:doc-snippets` reads them
 there, and `src/public-api.types.test.tsx` pins the promises a consumer builds
 on — narrowing, ref element types, rejected props.
 
 Deliberately no `api-extractor`: a plain normalised `.d.ts` needs no second
-toolchain kept aligned with `tsup`. What it gives up is the ability to say
+toolchain kept aligned with the build. What it gives up is the ability to say
 *why* a change is breaking — the diff says *what* moved.
 
 **Comments are stripped from the report, and that is the load-bearing choice.**
@@ -48,7 +48,7 @@ every PR. The cost, stated plainly: a doc comment that lies is invisible here.
 `surface/dist/` keeps the verbatim file for anyone who needs the comments.
 
 The entrypoint's `export { … }` is exploded to one name per line, because
-`tsup` emits all 200-odd names on a single line and diffing it as a line reports
+the build writes that list on a single line and diffing it as a line reports
 the whole list as changed when one export moves. Exploded, a deleted export is
 three lines naming it.
 
