@@ -25,7 +25,6 @@ import * as SparklineStories from '../../design-system/src/stories/Sparkline.sto
 import * as FlowDiagramStories from '../../design-system/src/stories/FlowDiagram.stories';
 import * as TimelineStories from '../../design-system/src/stories/Timeline.stories';
 import * as TabsStories from '../../design-system/src/stories/Tabs.stories';
-import * as AppShellStories from '../../design-system/src/stories/AppShell.stories';
 import * as GeneratedBackgroundStories from '../../design-system/src/stories/GeneratedBackground.stories';
 import * as IndexShellStories from '../../design-system/src/stories/IndexShell.stories';
 import * as AvatarStories from '../../design-system/src/stories/Avatar.stories';
@@ -331,7 +330,8 @@ function BackgroundCatalogue() {
 }
 
 export const PLATES: readonly PlateSpec[] = [
-  { component: 'TypeSpecimen', group: 'Foundations', height: 232, layout: 'side', states: fromStories(TypeSpecimenStories, ['Sets', 'InUse']) },
+  // A row for each role, so the two themes do not fit on one sheet. Measured in print: 182.75mm a block.
+  { component: 'TypeSpecimen', group: 'Foundations', height: 195, layout: 'side', split: true, states: fromStories(TypeSpecimenStories, ['Sets', 'InUse']) },
   { component: 'Button', group: 'Primitives', height: 126, layout: 'side', states: buttonStates() },
   { component: 'ButtonGroup', group: 'Primitives', height: 25, layout: 'side', states: fromStories(ButtonGroupStories, ['Default']) },
   // The composition layer (ADR 0012). Heights measured in print: 28.55, 49.28 and 29.34mm.
@@ -450,7 +450,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'RadioGroup', group: 'Forms', height: 69, layout: 'side', states: radioGroupStates() },
   { component: 'Select', group: 'Forms', height: 71, layout: 'side', states: selectStates() },
   { component: 'Slider', group: 'Forms', height: 56, layout: 'side', states: fromStories(SliderStories, ['Default', 'Range']) },
-  { component: 'Combobox', group: 'Forms', height: 29, layout: 'side', states: fromStories(ComboboxStories, ['Chosen']) },
+  { component: 'Combobox', group: 'Forms', height: 62, layout: 'side', states: fromStories(ComboboxStories, ['Chosen', 'Several']) },
   { component: 'DatePicker', group: 'Forms', height: 33, layout: 'side', states: fromStories(DatePickerStories, ['Default']) },
   { component: 'Fieldset', group: 'Forms', height: 44, layout: 'side', states: fromStories(FieldsetStories, ['CheckboxSet']) },
   { component: 'ErrorSummary', group: 'Forms', height: 98, layout: 'side', states: fromStories(ErrorSummaryStories, ['Default']) },
@@ -506,7 +506,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'GanttChart', group: 'Figures', height: 108, layout: 'stack', states: fromStories(GanttChartStories, ['ReleasePlan']) },
   { component: 'IndexedSection', group: 'Figures', height: 76, layout: 'side', states: [...fromStories(IndexedSectionStories, ['Numbered']), custom('strong', () => (<IndexedSection index="02" title="Verification" weight="strong"><p className="m-0 text-content-secondary">All tests pass.</p></IndexedSection>))] },
   { component: 'TreeDiagram', group: 'Figures', height: 53, layout: 'side', states: fromStories(TreeDiagramStories, ['Default']) },
-  { component: 'CTASection', rungs: ['sketch'], group: 'Marketing', height: 56, layout: 'stack', states: fromStories(CTASectionStories, ['Default']) },
+  { component: 'CTASection', rungs: ['sketch'], group: 'Marketing', height: 58, layout: 'stack', states: fromStories(CTASectionStories, ['Default']) },
   { component: 'FeatureGrid', rungs: ['sketch'], group: 'Marketing', height: 84, layout: 'stack', states: fromStories(FeatureGridStories, ['Default']) },
   { component: 'Hero', rungs: ['sketch'], group: 'Marketing', height: 101, layout: 'stack', states: fromStories(HeroStories, ['WithMedia']) },
   { component: 'PricingGrid', rungs: ['sketch'], group: 'Marketing', height: 113, layout: 'stack', states: fromStories(PricingGridStories, ['TwoTiers']) },
@@ -546,7 +546,6 @@ export const PLATES: readonly PlateSpec[] = [
   // DocsLink is a bare anchor too: external only adds target="_blank" and rel, with no icon or class, so it looks the same as internal.
   { component: 'DocsLink', group: 'Navigation', height: 23, layout: 'side', states: [custom('internal', () => <DocsLink href="/guide">Guide</DocsLink>)] },
 
-  { component: 'AppShell', rungs: ['sketch'], group: 'Layout', height: 133, layout: 'stack', states: fromStories(AppShellStories, ['Default']) },
   // A box of its own: the shell is as tall as the window, and on paper there is none.
   { component: 'IndexShell', clips: 'the page scrolls inside the shell by design', rungs: ['sketch'], group: 'Layout', height: 110, layout: 'stack', states: [custom('open', () => <IndexShellPlate open />), custom('page', () => <IndexShellPlate />)] },
 

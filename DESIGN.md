@@ -428,9 +428,11 @@ has no shipped glyph in any of the three stacks, and when a component writes a f
 own instead of using one of the three, since that skips the symbol faces entirely. `--list` prints
 the census.
 
-**Code ligatures are off.** JetBrains Mono joins `!==`, `=>` and `<>` into one sign, which a reader who is learning
-cannot type and a terminal does not print. `styles.css` sets `font-variant-ligatures: no-contextual` on the root,
-which leaves Barlow's own `fi` alone. To have them in one block, set `font-variant-ligatures: normal` there.
+**Code ligatures are on, except in print.** JetBrains Mono joins `!==`, `=>` and `<>` into one sign, as it does in an
+editor. That is how the font works by default, so nothing turns it on. A joined sign keeps the width of its characters,
+so columns hold, and text copied from a page is what was typed. The PDF viewers in Chrome, Edge and Firefox
+copy other characters for a joined sign (`!==` came out as `=`), so the print block in `styles.css` turns them off. Where a reader has to see each
+character on screen, set `font-variant-ligatures: no-contextual`.
 
 **Inline code is part of its sentence.** The mono face and a light `surface.sunken` tint mark it: no border, no colour
 of its own, at 0.9em and medium weight. A code block and `TerminalOutput` are the framed ones. In high contrast,
@@ -477,8 +479,13 @@ on that card, or a sunken well. It is not another mono label, and not a shadow o
 Section headings, card and dialog titles, buttons, tabs, links, table headers and the site's own name are
 not in the table, so they are as typed too: capitals destroy a name such as `media-transcoder`.
 
-**A page says once what it is for.** `data-type-set="dense"` is a page you work in, and `AppShell` sets
-it; `page` is one you read, and the default. The group labels follow (`type-group`), so nobody decides
+**Headings have four levels, and the number is the size, not the tag.** `type-heading-1` titles the page,
+`type-heading-2` a section of it, `type-heading-3` a dialog, a panel or a large card, and
+`type-heading-4` a small card, a note or a tier. Pick the tag from the page's outline, and the level from
+where the heading sits.
+
+**A page says once what it is for.** `data-type-set="dense"` is a page you work in, set on the
+`IndexShell` round it; `page` is one you read, and the default. The group labels follow (`type-group`), so nobody decides
 label by label.
 
 **Type the word normally and let the component draw the capitals.** `<Badge>FAILED</Badge>` is a
@@ -609,12 +616,17 @@ screen starts in the work: no hero, no welcome, and no sentence describing itsel
 ### A front page has its own rules
 
 A front page introduces something: a landing page, or the way in to some documentation. A page people work
-in or read is not one. It has two things that no other page has:
+in or read is not one. It has three things that no other page has:
 
 - **One large picture, in flat colour.** On `sketch` a picture is normally hatched. Across half a screen that
   is all lines, and nothing in it leads. So this one is filled, under an ink outline of 1.75px, with the
   first accent at full strength, the second at 55% and the third at 25%, because three dark inks side by
-  side flatten. Where the title is cut out of the picture, all three are at full strength.
+  side flatten. Where the title is cut out of the picture, all three are at full strength. So are they in a
+  picture made of bars or lines, which has no outline: the ground between them keeps the inks apart, and
+  light fades by thinning.
+- **One light may glow, on `slate` only.** The ring of a horizon is the single thing in the system that is
+  blurred. On `sketch` the ring of a front page is plain, or filled with its accent at 25%. The one on the
+  blog and the desktop is a smaller drawing, and is hatched.
 - **A title in the statement face**: Big Shoulders Display at 900, as large as its space allows, once to a
   page and for nothing else. The package does not ship it, so the page loads it, with the display stack
   behind it.
@@ -650,9 +662,8 @@ keeps the `delta` roles. `DeltaValue` is the one implementation.
 
 ### A page declares its chrome
 
-A permanent sidebar and top bar are two bands of navigation round the work, all day. `IndexShell` is
-for an application that wants its content first; `AppShell` stays for one whose navigation should
-always be visible.
+A permanent sidebar and top bar are two bands of navigation round the work, all day. `IndexShell` has
+neither: the content comes first, and the menu is one press away.
 
 - **`IndexShell` has no setting for its chrome.** Each `ShellPage` decides, by whether it has something to
   keep on screen. With no `context` the page has only a floating icon, and the title scrolls away with

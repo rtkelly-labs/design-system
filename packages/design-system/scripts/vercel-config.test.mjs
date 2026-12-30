@@ -108,6 +108,12 @@ describe('vercel.json — the embedded site', () => {
     },
   );
 
+  // As the main Storybook's own are: the samples' is copied under `/samples/`.
+  it('marks the assets of the samples immutable, and not their pages', () => {
+    expect(cache('/samples/assets/iframe-0a1b2c3d.js')).toBe('public, max-age=31536000, immutable');
+    expect(cache('/samples/iframe.html') ?? '').not.toMatch(/immutable/);
+  });
+
   // HTML and the RSC payloads keep their names across builds, so a year of
   // `immutable` would pin a reader to whichever build they loaded first.
   it.each([
@@ -122,7 +128,7 @@ describe('vercel.json — the embedded site', () => {
   });
 
   it('never has two rules setting the same header on one path', () => {
-    const paths = ['/site/_next/static/chunks/a.js', '/site/index.html', '/assets/a.js', '/index.json', '/sb-manager/runtime.js'];
+    const paths = ['/site/_next/static/chunks/a.js', '/site/index.html', '/assets/a.js', '/samples/assets/a.js', '/index.json', '/sb-manager/runtime.js'];
     for (const pathname of paths) {
       const keys = matchingRules(config, pathname).flatMap((rule) => rule.headers.map((h) => h.key.toLowerCase()));
       expect(new Set(keys).size, pathname).toBe(keys.length);

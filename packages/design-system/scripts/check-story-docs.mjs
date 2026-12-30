@@ -114,6 +114,8 @@ const EXCLUDED = {
     propsTable:
       'A bench, not a component (issue 418): it draws `TimeSeriesChart`, `LatencyHistogram` and `LatencyHeatmap` through stress datasets. Its controls are those charts\u2019 variation props, and each chart\u2019s own page carries the props table they come from.',
   },
+  'Showcase/DataView': { propsTable: 'A prototype made of several parts. Its controls are the weight of each.' },
+  'Showcase/SmallCharts': { propsTable: 'Prototypes of six parts, none exported. Each gets a props table when it moves into `src/components`.' },
   'Showcase/DesignSandbox': {
     samples:
       'The kitchen sink — one page rendering every component at once, several screens tall. Its variants are the four theme levels, and those are the toolbar, not stories.',
@@ -187,11 +189,6 @@ const UNSTORIED = {
   TableHead: 'Part of the `Components/Data/Table` compound. See `TableHeader`.',
   TableCell: 'Part of the `Components/Data/Table` compound. See `TableHeader`.',
   TableCaption: 'Part of the `Components/Data/Table` compound. See `TableHeader`.',
-  AppSidebar:
-    'One of the five `Components/Layout/AppShell` pieces, documented and asserted there as a subcomponent. A sidebar outside a shell has no drawer and no toggle, so a page of its own would show the half of it that does not collapse.',
-  AppSidebarNav: 'Part of the `Components/Layout/AppShell` composition. See `AppSidebar`.',
-  AppTopbar: 'Part of the `Components/Layout/AppShell` composition. See `AppSidebar`.',
-  AppMain: 'Part of the `Components/Layout/AppShell` composition. See `AppSidebar`.',
   ShellPage:
     'Documented and asserted on `Components/Layout/IndexShell` as a subcomponent. A page outside a shell leaves a corner for a control that is not there, so a page of its own would show it in a context no consumer builds.',
   ShellPageTitle: 'Part of the `Components/Layout/IndexShell` composition. See `ShellPage`.',

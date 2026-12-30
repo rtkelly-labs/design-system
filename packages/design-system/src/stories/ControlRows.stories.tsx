@@ -117,7 +117,7 @@ function WrongOnPurpose({ children }: { children: ReactNode }) {
   return (
     <section aria-label="Wrong on purpose" className="mt-4 flex flex-col gap-5 border-l-4 border-dashed border-intent-danger pl-4">
       <div className="flex flex-col gap-1">
-        <h4 className="m-0 type-heading text-intent-danger">Wrong on purpose</h4>
+        <h4 className="m-0 type-heading-3 text-intent-danger">Wrong on purpose</h4>
         <p className="m-0 type-note text-content-secondary">Do not copy these. They show that the alignment check catches a row that is out of line.</p>
       </div>
       {children}

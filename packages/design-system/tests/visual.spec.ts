@@ -94,7 +94,6 @@ const CASES: readonly VisualCase[] = [
   // width where it must not: the persistent column, no drawer. The same story
   // is in `MOBILE_CASES` below with the drawer open, so the pair asserts the
   // desktop and off-canvas layouts as one component.
-  { id: 'components-layout-appshell--sidebar-open', snapshot: 'appshell-sidebar-open.png' },
   // The shell with no permanent chrome (DESIGN.md §10): a page with nothing to keep
   // on screen, one with a bar for what it does, one that fills the window, and
   // the index itself.
@@ -224,6 +223,9 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-content-accordion--disabled-item', snapshot: 'accordion-disabled-item.png' },
   { id: 'components-actions-forms-combobox--default', snapshot: 'combobox-default.png' },
   { id: 'components-actions-forms-combobox--chosen', snapshot: 'combobox-chosen.png' },
+  { id: 'components-actions-forms-combobox--grouped', snapshot: 'combobox-grouped.png' },
+  { id: 'components-actions-forms-combobox--several', snapshot: 'combobox-several.png' },
+  { id: 'components-actions-forms-combobox--fetched-as-you-type', snapshot: 'combobox-fetched.png' },
   { id: 'components-actions-forms-combobox--with-error', snapshot: 'combobox-with-error.png' },
   { id: 'components-actions-forms-combobox--all-states', snapshot: 'combobox-all-states.png' },
   { id: 'components-actions-forms-datepicker--default', snapshot: 'datepicker-default.png' },
@@ -515,6 +517,19 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-reports-diffview--sketch-theme', snapshot: 'diffview-sketch.png' },
   { id: 'components-reports-keyeddiff--default', snapshot: 'keyeddiff-default.png' },
   { id: 'components-reports-keyeddiff--sketch-theme', snapshot: 'keyeddiff-sketch.png' },
+
+  // The prototypes of table search, paging and small charts: a story for each part, since each is a component to be.
+  { id: 'showcase-dataview--quiet', snapshot: 'dataview-quiet.png' },
+  { id: 'showcase-dataview--explore', snapshot: 'dataview-explore.png', fullPage: true },
+  { id: 'showcase-dataview--loud', snapshot: 'dataview-loud.png', fullPage: true },
+  { id: 'showcase-dataview--pager-charts', snapshot: 'dataview-pager-charts.png' },
+  { id: 'showcase-dataview--pager-counts', snapshot: 'dataview-pager-counts.png', fullPage: true },
+  { id: 'showcase-smallcharts--together', snapshot: 'smallcharts-together.png', fullPage: true },
+  { id: 'showcase-smallcharts--strip-rows', snapshot: 'smallcharts-strip-rows.png', fullPage: true },
+  { id: 'showcase-smallcharts--distributions', snapshot: 'smallcharts-distributions.png', fullPage: true },
+  { id: 'showcase-smallcharts--share-bars', snapshot: 'smallcharts-share-bars.png' },
+  { id: 'showcase-smallcharts--ranked', snapshot: 'smallcharts-ranked.png', fullPage: true },
+  { id: 'showcase-smallcharts--column-summaries', snapshot: 'smallcharts-column-summaries.png', fullPage: true },
 ];
 
 /**
@@ -609,13 +624,20 @@ const INTERACTIONS: readonly InteractionCase[] = [
     target: '#storybook-root [role="combobox"]',
     keys: ['ArrowDown'],
   },
+  {
+    id: 'components-actions-forms-combobox--several',
+    snapshot: 'combobox-several-open.png',
+    act: 'open',
+    target: '#storybook-root [role="combobox"]',
+    keys: ['ArrowDown'],
+  },
 ];
 
 /**
  * The narrow viewport, where behaviour exists that the desktop set cannot reach.
  *
  * Every other case in this file is Desktop Chrome at 1280x720, so the docs
- * sidebar toggle, its scrim, the app-shell drawer and the responsive type and
+ * sidebar toggle, its scrim, the bar every `ShellPage` has there and the responsive type and
  * padding steps were asserted nowhere. `walkthrough` captures them, and
  * `AGENTS.md` says plainly that it is not a gate and its report is "nobody's job
  * to look" at.
@@ -648,12 +670,6 @@ const MOBILE_CASES: readonly VisualCase[] = [
   // column, the toggle at the head of the topbar. Open: the desktop row's
   // story again, where the same request now puts the sidebar in a left
   // drawer — `onScreen` asserts the panel is actually in the viewport.
-  { id: 'components-layout-appshell--default', snapshot: 'appshell-default-mobile.png' },
-  {
-    id: 'components-layout-appshell--sidebar-open',
-    snapshot: 'appshell-sidebar-open-mobile.png',
-    onScreen: '[data-slot="drawer"]',
-  },
   // The index shell where every page has the bar (DESIGN.md §10), and its index in
   // one column with the page's edge still in view.
   { id: 'components-layout-indexshell--default', snapshot: 'indexshell-default-mobile.png' },
@@ -756,6 +772,8 @@ const MOBILE_CASES: readonly VisualCase[] = [
   // keyboard access to that scroll failed only on `main`, nine days running.
   { id: 'docs-figures-swatchcompare--default', snapshot: 'swatchcompare-default-mobile.png' },
   { id: 'docs-figures-tokentable--default', snapshot: 'tokentable-default-mobile.png' },
+  { id: 'showcase-dataview--explore', snapshot: 'dataview-explore-mobile.png', fullPage: true },
+  { id: 'showcase-smallcharts--strip-rows', snapshot: 'smallcharts-strip-rows-mobile.png', fullPage: true },
 ];
 
 test.describe('Design System Visual Regression - Narrow viewport', () => {
