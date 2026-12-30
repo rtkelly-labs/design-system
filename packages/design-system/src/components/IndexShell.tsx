@@ -1354,8 +1354,9 @@ export const IndexShell = forwardRef<HTMLDivElement, IndexShellProps>(function I
     return <span data-slot="index-shell-detail" className={styles.detail({ class: chip })}>{content}</span>;
   };
   const choose = (id: string) => (event: MouseEvent) => {
-    // A modified click opens another tab; this one stays as it is.
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    // One that opens another tab leaves this one as it is: a modified click, or a link out.
+    const { target } = event.currentTarget as HTMLAnchorElement;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || target === '_blank') return;
     if (onNavigate) {
       event.preventDefault();
       onNavigate(id);

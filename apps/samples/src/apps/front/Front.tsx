@@ -49,6 +49,16 @@ export function Hero({ title, start, className, children }: { title?: string; st
   );
 }
 
+/** The words of a page whose picture needs the middle: the line on the left, the button on the right. */
+export function TopRow({ start }: { start: string }) {
+  return (
+    <div className={cn(GUTTER, 'flex flex-wrap items-center justify-between gap-x-8 gap-y-4 pt-6')}>
+      <p className="m-0 text-xl leading-snug text-balance sm:max-xl:max-w-60">{LEDE}</p>
+      <Button href={start} variant="primary" weight="strong" size="lg">Get started</Button>
+    </div>
+  );
+}
+
 /** One place, further down the page: a mark of its own, its name, then what is there. */
 export function PlaceSection({ place: { id, title, rule }, mark, className, children }: {
   place: Place;

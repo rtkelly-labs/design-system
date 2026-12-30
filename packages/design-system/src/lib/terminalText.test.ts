@@ -104,6 +104,25 @@ describe('readOutput: ANSI', () => {
       .toEqual(['text-intent-danger', '', '', 'font-bold']);
   });
 
+  // Each of these was read as the codes its numbers look like: 3 is italic, 0 resets, 1 is bold.
+  it.each([
+    ['a kind of underline is an underline', '4:3', 'underline'],
+    ['4:0 takes off the underline alone', '31;1;4;4:0', 'text-intent-danger font-bold'],
+    ['an underline’s palette colour is not the text’s', '31;58;5;1', 'text-intent-danger'],
+    ['… nor is its full colour, and what follows is read', '58;2;1;0;3;9', 'line-through'],
+    ['… nor either in colons', '31;58:5:4;58:2::1:0:3', 'text-intent-danger'],
+    ['a palette colour in colons, and what follows', '38:5:9;1', 'text-intent-danger font-bold'],
+    ['a full colour in colons has no role', '4;38:2::255:0:0;1', 'font-bold underline'],
+    ['a ground in colons', '48:5:15;4', 'bg-content-primary text-surface-base underline'],
+    ['the last of the sixteen has a role, and what follows is read', '38;5;15;4', 'text-content-primary underline'],
+    ['… and the first past them has none', '31;38;5;16', ''],
+    ['a colour is seen over dim, and 22 ends both weights', '1;2;31;22;3', 'text-intent-danger italic'],
+    ['dim alone is ended by 22', '1;2;22', ''],
+    ['a colour outranks dim', '2;32', 'text-intent-success'],
+  ])('%s: %s', (_, codes, className) => {
+    expect(readOutput(`${ESC}[${codes}mx`)[0]?.pieces).toEqual([{ text: 'x', className }]);
+  });
+
   it('leaves out every other escape: cursor moves, titles, links', () => {
     expect(textOf(`${ESC}[2K${ESC}[1Ga${ESC}]0;title\u0007b${ESC}]8;;https://example.com${ESC}\\link${ESC}]8;;${ESC}\\${ESC}[?25l`)).toEqual(['ablink']);
   });
