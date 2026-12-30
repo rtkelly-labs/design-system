@@ -48,7 +48,7 @@ export interface ContentsEntry<P extends Packable> {
 export type IndexRow<P extends Packable> = { kind: 'letter'; letter: string } | { kind: 'plate'; plate: P };
 
 export interface Pagination<P extends Packable> {
-  /** The groups in document order. Always sheet 1. */
+  /** The groups in document order. */
   contents: ContentsEntry<P>[];
   /** Plate sheets, after FRONT_SHEETS, each in registry order. */
   sheets: P[][];

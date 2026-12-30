@@ -8,7 +8,7 @@
 
 import type { ReactNode } from 'react';
 import * as React from 'react';
-import { AsciiFrameBody, textOf } from './FigureFrame';
+import { FigureBody, textOf } from './FigureFrame';
 import { TerminalPieces } from '../../../lib/TerminalPieces';
 import { recipe } from '../../../lib/recipe';
 import { readTranscript, TERMINAL_LINE_INK } from '../../../lib/terminalText';
@@ -62,7 +62,7 @@ export const TerminalOutput = React.forwardRef<HTMLDivElement, TerminalOutputPro
   const lines = readTranscript(textOf(children), prompt);
   const styles = terminalOutput({ wrap });
   return (
-    <AsciiFrameBody data-slot="terminal-output" ref={ref} {...rest} className={styles.root({ class: className })}>
+    <FigureBody data-slot="terminal-output" ref={ref} {...rest} className={styles.root({ class: className })}>
       <pre className={styles.lines()} role="region" tabIndex={0} aria-label={`${label} terminal output`}>
         {lines.map((line, index) => (
           <code key={index} data-kind={line.kind} className={styles.line({ command: line.kind === 'command', class: TERMINAL_LINE_INK[line.coloured ? 'output' : line.kind] })}>
@@ -72,6 +72,6 @@ export const TerminalOutput = React.forwardRef<HTMLDivElement, TerminalOutputPro
         ))}
       </pre>
       <span className="sr-only">Terminal output with {lines.length} line{lines.length === 1 ? '' : 's'}.</span>
-    </AsciiFrameBody>
+    </FigureBody>
   );
 });

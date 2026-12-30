@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { FigureFrame, AsciiFrameRule } from '../components/docs/figures/FigureFrame';
+import { FigureFrame, FigureRule } from '../components/docs/figures/FigureFrame';
 
 const meta: Meta<typeof FigureFrame> = {
   title: 'Docs/Figures/FigureFrame',
@@ -12,7 +12,7 @@ export default meta;
 type Story = StoryObj<typeof FigureFrame>;
 
 /** The frame composes a small editorial figure with a rule and supporting copy. */
-export const EditorialFigure: Story = { render: () => <FigureFrame title="Usage"><p>One figure can contain several related views.</p><AsciiFrameRule /><p className="text-content-secondary">The frame owns the border; each child owns its meaning.</p></FigureFrame> };
+export const EditorialFigure: Story = { render: () => <FigureFrame title="Usage"><p>One figure can contain several related views.</p><FigureRule /><p className="text-content-secondary">The frame owns the border; each child owns its meaning.</p></FigureFrame> };
 
 /** The title can be left out. */
 export const Untitled: Story = { render: () => <FigureFrame aria-label="Untitled demonstration"><p>A visible caption is optional when the surrounding prose provides context.</p></FigureFrame> };
@@ -21,4 +21,4 @@ export const Untitled: Story = { render: () => <FigureFrame aria-label="Untitled
 export const SketchTheme: Story = { render: () => <FigureFrame title="Sketch"><p>The same wrapper carries the selected design-system level.</p></FigureFrame>, globals: { level: 'sketch' } };
 
 /** `weight="strong"` for the one figure the page is about: a 2px box with the title in a bar, which keeps its edges inside another frame. */
-export const Strong: Story = { render: () => <FigureFrame title="Usage" weight="strong"><p>One figure can contain several related views.</p><AsciiFrameRule /><p className="text-content-secondary">The frame owns the border; each child owns its meaning.</p></FigureFrame> };
+export const Strong: Story = { render: () => <FigureFrame title="Usage" weight="strong"><p>One figure can contain several related views.</p><FigureRule /><p className="text-content-secondary">The frame owns the border; each child owns its meaning.</p></FigureFrame> };

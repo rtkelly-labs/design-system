@@ -1,6 +1,7 @@
-import { createRef } from 'react';
+import { createRef, type ReactElement } from 'react';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { Badge } from './Badge';
 import { Card } from './Card';
 
 /**
@@ -111,5 +112,26 @@ describe('Card weight', () => {
     expect(root(container).style.borderLeftWidth).toBe('4px');
     rerender(<Card variant="panel" weight="strong" accent="danger">x</Card>);
     expect(root(container).style.borderLeftWidth).toBe('4px');
+  });
+});
+
+describe('Card badge', () => {
+  const badge = (node: ReactElement) => render(node).getByText('Draft').classList.contains('uppercase');
+
+  it('draws a state in capitals', () => {
+    expect(badge(<Card variant="panel" accent="info" badge="Draft" />)).toBe(true);
+  });
+
+  it('leaves a label that is not a state as typed', () => {
+    expect(badge(<Card variant="panel" accent="tertiary" badge="Draft" />)).toBe(false);
+  });
+
+  it('draws a badge it is given as it is', () => {
+    expect(badge(<Card variant="panel" accent="info" badge={<Badge accent="info" status={false}>Draft</Badge>} />)).toBe(false);
+  });
+
+  it('is the same mark as a Badge in that accent', () => {
+    const card = render(<Card variant="panel" accent="warning" badge="Draft" />).container.querySelector('[data-slot="badge"]')!;
+    expect(card.outerHTML).toBe(render(<Badge accent="warning">Draft</Badge>).container.innerHTML);
   });
 });

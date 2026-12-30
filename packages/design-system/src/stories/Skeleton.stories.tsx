@@ -75,7 +75,7 @@ export const LoadingCard: Story = {
 export const LoadingTable: Story = {
   render: () => (
     <div aria-busy="true" className="w-full max-w-2xl border-2 border-edge-strong">
-      <div className="flex gap-4 border-b-2 border-edge-strong bg-surface-base px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider text-content-secondary">
+      <div className="flex gap-4 border-b-2 border-edge-strong bg-surface-base px-4 py-3 text-xs font-bold text-content-secondary">
         <span className="w-1/2">Rule</span>
         <span className="w-1/4">Owner</span>
         <span className="w-1/4">Status</span>
