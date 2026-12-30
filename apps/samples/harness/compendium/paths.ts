@@ -387,12 +387,13 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
       {
         id: 'raised',
         label: 'Another in front',
-        description: 'The inbox brought to the front from the dock, or on a phone from the bar of open windows.',
+        description: 'The inbox brought to the front from the dock, or on a phone from all that are open.',
         kind: 'view',
         drive: async (page) => {
           await framesReady(page);
-          const windows = page.getByRole('navigation', { name: 'Dock' }).or(page.getByRole('navigation', { name: 'Open windows' }));
-          await windows.getByRole('button', { name: /^Inbox/ }).click();
+          const phone = page.getByRole('button', { name: /^Open, / });
+          if (await phone.isVisible()) await phone.click();
+          await page.getByRole('navigation', { name: 'Dock' }).or(page.getByRole('list', { name: 'All windows' })).getByRole('button', { name: /^Inbox/ }).click();
         },
       },
       {
@@ -401,7 +402,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         description: 'Every window minimised, leaving the apps.',
         kind: 'empty',
         drive: async (page) => {
-          await page.getByRole('button', { name: 'Show the desktop' }).click();
+          await page.getByRole('button', { name: 'Show the desktop' }).or(page.getByRole('button', { name: 'Home', exact: true })).click();
           await page.getByRole('region', { name: 'Editor' }).waitFor({ state: 'hidden' });
         },
       },
@@ -412,7 +413,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         kind: 'view',
         drive: async (page) => {
           await framesReady(page);
-          await page.getByRole('button', { name: 'Show all windows' }).click();
+          await page.getByRole('button', { name: 'Show all windows' }).or(page.getByRole('button', { name: /^Open, / })).click();
           await page.getByRole('list', { name: 'All windows' }).waitFor({ state: 'visible' });
         },
       },

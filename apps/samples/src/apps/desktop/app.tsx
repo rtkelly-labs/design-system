@@ -6,12 +6,14 @@ import {
   AppsIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
+  BellIcon,
   Button,
   ClipboardIcon,
   CommandPalette,
   ContextMenu,
   DesktopIcon,
   LEVELS,
+  LayersIcon,
   Menu,
   MenuItem,
   MenuRadioGroup,
@@ -44,7 +46,9 @@ import { Dock, dockId } from './Dock';
 import { KEYS } from './keys';
 import { Overview } from './Overview';
 import { reduceNotifications } from './notifications';
+import { PhoneBar, PhoneBarButton } from './PhoneBar';
 import { Start } from './Start';
+import { layoutNow, useScreen } from './useScreen';
 import { NOWHERE, lastIn, leave, name, recent, refuse, step, visit } from './trail';
 import type { Place, Trail } from './trail';
 import { reduceTray, waiting } from './tray';
@@ -53,18 +57,18 @@ import type { WallpaperName } from './Wallpaper';
 import { Window, titleId } from './Window';
 import { WindowItems } from './WindowItems';
 import { frontWindow, openAll, readOpen, spreadOut, writeOpen } from './windows';
-import type { Snap, Spread } from './windows';
-import { asPlaced, isTiled, readWorkspaces, reduceDesktop, startWith, tilesOf, windowsHere, windowsIn, writeWorkspaces } from './workspaces';
+import type { Snap } from './windows';
+import { asPlaced, isTiled, placesOf, readWorkspaces, reduceDesktop, startWith, windowsHere, windowsIn, writeWorkspaces } from './workspaces';
 import type { Desktop as Everything, DesktopAction, WindowAction } from './workspaces';
 
 const never = () => () => {};
-const taskId = (id: string) => `task-${id}`;
 const iconId = (id: string) => `icon-${id}`;
 const nameOf = ({ app, item, title }: Place) => title ?? item ?? APPS.find((one) => one.id === app)!.name;
 const SHOW_ALL = 'show-all';
+const HOME = 'home';
 const frameId = (id: string) => `frame-${id}`;
 const workspaceId = (at: number) => `workspace-${at + 1}`;
-/** The first of these that is on the screen: the dock and the icons stand in for each other by width. */
+/** The first of these that is on the screen: which there are goes by the layout. */
 const focus = (...ids: string[]) => ids.map((id) => document.getElementById(id)).find((one) => one?.checkVisibility())?.focus();
 
 /**
@@ -92,11 +96,12 @@ interface DesktopProps {
 }
 
 function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: boolean }) {
-  const [area, setArea] = useState<HTMLDivElement | null>(null);
+  const { layout, screen, ref: area } = useScreen();
+  const phone = layout === 'phone';
   const [desktop, send] = useEverything(hydrated);
   const { windows, splits, at } = desktop;
   const here = windowsHere(desktop);
-  const tiles = tilesOf(desktop);
+  const places = screen && placesOf(desktop, screen);
   const tiled = isTiled(desktop);
   // With no site around it there is no index to open.
   const embedded = useEmbedded();
@@ -106,11 +111,14 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
   const [palette, setPalette] = useState(false);
   const [notifications, notify] = useReducer(reduceNotifications, EARLIER);
   const [wallpaper, setWallpaper] = useState(() => readWallpaper(hydrated ? new URLSearchParams(location.search).get('wallpaper') : null));
-  // Every window at once, or `null`.
-  const [spread, setSpread] = useState<readonly Spread[] | null>(null);
+  /** Whether every window is in view at once. */
+  const [overview, setOverview] = useState(false);
+  // A phone has no workspaces, so there it is all of them.
+  const shown = phone ? windows : here;
+  const spread = overview && screen && shown.length > 0 ? spreadOut(phone ? windows : asPlaced(desktop, screen), screen) : null;
   // Left with nothing picked, so focus goes back to what opened it and not to the page.
-  const leaveSpread = useCallback(() => {
-    setSpread(null);
+  const leaveOverview = useCallback(() => {
+    setOverview(false);
     focus(SHOW_ALL);
   }, []);
   const front = frontWindow(here);
@@ -119,6 +127,8 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
   const [asked, setAsked] = useState<Readonly<Record<string, Asked | undefined>>>({});
   const [tray, changeTray] = useReducer(reduceTray, []);
   const [copies, setCopies] = useState<readonly Copy[]>([]);
+  /** Whether what the apps have said is open. */
+  const [centre, setCentre] = useState(false);
   /** The half of the clipboard that is open. */
   const [clipboard, setClipboard] = useState<ClipboardTab | null>(null);
   /** The names of folders that were dropped, which cannot be sent. */
@@ -138,12 +148,12 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
   // Focus follows what the person did, and goes nowhere when a link opens the windows.
   const show = useCallback((id: string, item?: string) => {
     flushSync(() => {
-      setSpread(null);
+      setOverview(false);
       send({ type: 'open', id });
       // The app is not loaded again, so it keeps its filters and its drafts.
       if (item) setAsked((all) => ({ ...all, [id]: { item, before: trail } }));
     });
-    focus(titleId(id));
+    focus(titleId(id), frameId(id));
   }, [send, trail]);
   const open = useCallback((id: string, item?: string) => {
     show(id, item);
@@ -165,11 +175,10 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
   };
   const minimise = (id: string) => {
     flushSync(() => send({ type: 'minimise', id }));
-    focus(dockId(id), taskId(id));
+    focus(dockId(id), HOME);
   };
-  /** Closes what the overview shows too, which was laid out with the windows as they were. */
-  const apply = (action: DesktopAction) => flushSync(() => {
-    setSpread(null);
+  const apply = (action: DesktopAction, keepOverview = false) => flushSync(() => {
+    setOverview(overview && keepOverview);
     if (action.type === 'close') {
       // Opened again it is a new page, which has not been asked for anything.
       setAsked((all) => ({ ...all, [action.id]: undefined }));
@@ -180,8 +189,13 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
   });
   const close = (id: string) => {
     const next = frontWindow(windowsHere(apply({ type: 'close', id })));
-    if (next) focus(titleId(next.id));
+    if (next) focus(titleId(next.id), frameId(next.id));
     else focus(dockId(id), iconId(id));
+  };
+  /** From the overview, which stays for the others. */
+  const closeSmall = (id: string) => {
+    apply({ type: 'close', id }, true);
+    focus(windows.length > 1 ? SHOW_ALL : HOME);
   };
   const hang = (name: WallpaperName) => {
     setWallpaper(name);
@@ -189,18 +203,16 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
     url.searchParams.set('wallpaper', name);
     history.replaceState(null, '', url);
   };
-  const measure = () => ({ width: area!.clientWidth, height: area!.clientHeight });
-  /** The overview shows the windows as they were placed when it was opened, so it goes first. */
   const arrange = (action: DesktopAction) => {
-    setSpread(null);
+    setOverview(false);
     send(action);
   };
-  const onWindow = (action: WindowAction) => byHand(desktop, action, measure()).forEach(send);
+  const onWindow = (action: WindowAction) => byHand(desktop, action, screen!).forEach(send);
   const snap = (id: string, to: Snap | null) => {
     show(id);
     onWindow({ type: 'snap', id, snap: to });
   };
-  const items = { onSnap: snap, onMinimise: minimise, onClose: close };
+  const items = { onSnap: phone ? undefined : snap, onMinimise: minimise, onClose: close };
   const sendFiles = ({ id, name: app, into, give }: Taker) => {
     // First, so that the desktop is no longer `inert` when the window takes focus.
     flushSync(() => setClipboard(null));
@@ -213,8 +225,11 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
     return to ? [{ id, name: app, ...to }] : [];
   });
   const left = waiting(tray).length;
+  const filesLeft = `${left} ${left === 1 ? 'file' : 'files'} waiting`;
+  const openClipboard = () => setClipboard(left > 0 ? 'files' : 'copied');
+  const unread = notifications.filter((one) => one.unread).length;
   const tile = () => arrange({ type: tiled ? 'float' : 'tile' });
-  const toggleSpread = () => setSpread(spread ? null : spreadOut(asPlaced(desktop, measure()), measure(), !matchMedia('(min-width: 48rem)').matches));
+  const toggleOverview = () => setOverview(!spread);
 
   /** For the keyboard, which goes on into the window that is now in front, so that its app hears what is typed next. */
   const act = (action: DesktopAction | null) => {
@@ -228,8 +243,8 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
   const does: Readonly<Record<string, (() => void) | undefined>> = {
     keys: () => setPalette(true),
     clipboard: () => setClipboard('copied'),
-    ...(here.length > 0 && { overview: toggleSpread }),
-    ...Object.fromEntries(Object.entries(commandsOf(desktop)).map(([id, command]) => [id, () => act(command(measure()))])),
+    ...(shown.length > 0 && { overview: toggleOverview }),
+    ...Object.fromEntries(Object.entries(screen ? commandsOf(desktop, screen) : {}).map(([id, command]) => [id, () => act(command())])),
   };
   // Not under a dialog or the index, whose page behind them nobody can see change.
   const listening = !palette && clipboard === null && !shell?.open;
@@ -266,20 +281,20 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
     <ShellPage
       title="Desktop"
       layout="panes"
-      context={(
+      context={!phone && (
         <nav aria-label="Open windows" data-control-size="sm" className="flex items-center gap-control">
           {goButton(-1, 'Back', ArrowLeftIcon)}
           {goButton(1, 'Forward', ArrowRightIcon)}
           <Button size="icon" variant="quiet" aria-label="Show the desktop" disabled={!front} onClick={() => {
-            setSpread(null);
+            setOverview(false);
             send({ type: 'show-desktop' });
           }}>
             <DesktopIcon size="sm" />
           </Button>
-          <Button id={SHOW_ALL} size="icon" variant="quiet" aria-label="Show all windows" aria-pressed={spread !== null} disabled={here.length === 0} onClick={toggleSpread}>
+          <Button id={SHOW_ALL} size="icon" variant="quiet" aria-label="Show all windows" aria-pressed={spread !== null} disabled={here.length === 0} onClick={toggleOverview}>
             <AppsIcon size="sm" />
           </Button>
-          <ul aria-label="Workspaces" className="m-0 flex list-none gap-1 p-0 max-md:hidden">
+          <ul aria-label="Workspaces" className="m-0 flex list-none gap-1 p-0">
             {splits.map((_, to) => {
               const { length } = windowsIn(desktop, to);
               return (
@@ -300,36 +315,11 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
               );
             })}
           </ul>
-          {/* Where there is no room for the dock. */}
-          {here.map((w) => {
-            const { name: app, Icon } = APPS.find((one) => one.id === w.id)!;
-            return (
-              <ContextMenu
-                key={w.id}
-                label={`${app} window`}
-                trigger={(
-                  <Button
-                    id={taskId(w.id)}
-                    size="sm"
-                    variant={w === front ? 'primary' : 'quiet'}
-                    aria-pressed={w === front}
-                    onClick={() => (w === front && !spread ? minimise(w.id) : open(w.id))}
-                    className="md:hidden"
-                  >
-                    <Icon size="sm" />
-                    {app}
-                  </Button>
-                )}
-              >
-                <WindowItems window={w} {...items} />
-              </ContextMenu>
-            );
-          })}
         </nav>
       )}
-      actions={(
+      actions={!phone && (
         <>
-        <Menu align="end" trigger={<Button size="sm" variant="quiet" className="max-md:hidden">Window</Button>}>
+        <Menu align="end" trigger={<Button size="sm" variant="quiet">Window</Button>}>
           <WindowItems window={front} {...items} />
           <MenuSeparator />
           <MenuItem disabled={!front} onClick={tile}>{tiled ? 'Let them float' : 'Tile all'}</MenuItem>
@@ -338,18 +328,25 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
             <MenuItem key={to} disabled={!front || to === at} onClick={() => front && arrange({ type: 'send', id: front.id, to })}>{`To workspace ${to + 1}`}</MenuItem>
           ))}
         </Menu>
-        <Button size="sm" variant="quiet" aria-label="Commands and keys" className="max-md:hidden" onClick={() => setPalette(true)}>
-          {formatForDisplay('Alt+K')}
+        <Button size="sm" variant="quiet" aria-label="Commands and keys" onClick={() => setPalette(true)}>
+          {/* Not until the browser has it: the server cannot know a Mac, which writes it another way. */}
+          {hydrated ? formatForDisplay('Alt+K') : 'Alt+K'}
         </Button>
-        <Button size="sm" variant="quiet" aria-label={`Clipboard, ${left} ${left === 1 ? 'file' : 'files'} waiting`} onClick={() => setClipboard(left > 0 ? 'files' : 'copied')}>
+        <Button size="sm" variant="quiet" aria-label={`Clipboard, ${filesLeft}`} onClick={openClipboard}>
           <ClipboardIcon size="sm" />
           {left > 0 && <span className="text-accent-primary">{left}</span>}
         </Button>
-        <ActionCentre wallpaper={wallpaper} onWallpaper={hang} notifications={notifications} onAction={notify} onOpenApp={open} />
+        <Button size="sm" variant="quiet" aria-label={`Notifications, ${unread} unread. ${CLOCK}`} onClick={() => setCentre(true)}>
+          <BellIcon size="sm" />
+          {unread > 0 && <span className="text-accent-primary">{unread}</span>}
+          <span className="tabular-nums">{CLOCK}</span>
+        </Button>
         </>
       )}
       // With no site around it there is no corner control to leave room for.
-      className="bg-surface-base [[data-embed]_&]:[&>header]:pl-4 [&>header]:pr-4"
+      // On a phone the app has all of it, and the bar has what else there is.
+      className={cn('bg-surface-base [[data-embed]_&]:[&>header]:pl-4 [&>header]:pr-4', phone && '[&>header]:sr-only')}
+      data-own-corner={phone ? '' : undefined}
     >
       <Start running={windows.map((w) => w.id)} recent={recentPlaces} onOpen={open} />
       <div className="flex min-w-0 flex-1 flex-col">
@@ -357,31 +354,34 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
         <ContextMenu
           label="Desktop"
           trigger={(
-            <div ref={setArea} {...dropProps} className="relative isolate min-h-0 flex-1 overflow-clip">
+            <div ref={area} {...dropProps} className="relative isolate min-h-0 flex-1 overflow-clip">
               <Wallpaper name={wallpaper} />
-              <nav aria-label="Apps" className={cn('relative h-full overflow-y-auto p-3 md:hidden', spread && 'invisible')}>
-                <ul className="m-0 grid list-none grid-cols-3 gap-1 p-0">
-                  {APPS.map(({ id, name, Icon }) => (
-                    <li key={id}>
-                      <button
-                        type="button"
-                        id={iconId(id)}
-                        onClick={() => open(id)}
-                        className="flex w-full cursor-pointer flex-col items-center gap-1 border-0 bg-transparent py-1 text-sm text-content-primary hover:bg-surface-raised"
-                      >
-                        <span className="flex size-9 items-center justify-center border-2 border-edge-strong bg-surface-raised">
-                          <Icon size="md" />
-                        </span>
-                        {/* On its own ground, so that no line of the wallpaper runs through it. */}
-                        <span className="bg-surface-base px-1">{name}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
+              {phone && (
+                <nav aria-label="Apps" className={cn('relative h-full overflow-y-auto p-3', spread && 'invisible')}>
+                  <ul className="m-0 grid list-none grid-cols-3 gap-1 p-0 landscape:grid-cols-5">
+                    {APPS.map(({ id, name, Icon }) => (
+                      <li key={id}>
+                        <button
+                          type="button"
+                          id={iconId(id)}
+                          onClick={() => open(id)}
+                          className="flex w-full cursor-pointer flex-col items-center gap-1 border-0 bg-transparent py-1 text-sm text-content-primary hover:bg-surface-raised"
+                        >
+                          <span className="flex size-9 items-center justify-center border-2 border-edge-strong bg-surface-raised">
+                            <Icon size="md" />
+                          </span>
+                          {/* On its own ground, so that no line of the wallpaper runs through it. */}
+                          <span className="bg-surface-base px-1">{name}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              )}
               {spread && <div aria-hidden="true" className="absolute inset-0 bg-surface-sunken opacity-90" />}
-              {windows.map((w) => {
+              {screen && windows.map((w) => {
                 const app = APPS.find((one) => one.id === w.id)!;
+                const small = spread?.find((one) => one.id === w.id);
                 return (
                   <Window
                     key={w.id}
@@ -389,9 +389,9 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
                     title={app.name}
                     Icon={app.Icon}
                     active={w === front}
-                    tile={tiles.get(w.id)}
-                    away={!here.includes(w)}
-                    transform={spread?.find((one) => one.id === w.id)?.transform}
+                    screen={screen}
+                    drawn={small?.from ?? places?.get(w.id)}
+                    transform={small?.transform}
                     onAction={onWindow}
                     {...items}
                   >
@@ -411,7 +411,7 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
                   </Window>
                 );
               })}
-              {!spread && (
+              {hydrated && !phone && !spread && (
                 <Dock
                   windows={here}
                   front={front}
@@ -419,7 +419,7 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
                     const one = windows.find((w) => w.id === id);
                     return one && one.workspace !== at ? one.workspace + 1 : undefined;
                   }}
-                  covered={here.some((w) => !w.minimised && (tiled || w.snap !== null))}
+                  covered={layout === 'desktop' && here.some((w) => !w.minimised && (tiled || w.snap !== null))}
                   onPick={(id) => (id === front?.id ? minimise(id) : open(id))}
                   onAll={shell ? () => shell.setOpen(true) : undefined}
                   {...items}
@@ -430,21 +430,31 @@ function Desktop({ hydrated, pageOf }: Required<DesktopProps> & { hydrated: bool
                   <span className="border-2 border-edge-strong bg-surface-raised px-4 py-2 font-display font-bold">Drop to keep on the clipboard</span>
                 </div>
               )}
-              {spread && <Overview spread={spread} frontId={front?.id} onPick={open} onLeave={leaveSpread} />}
+              {spread && <Overview spread={spread} frontId={front?.id} onPick={open} onClose={phone ? closeSmall : undefined} onLeave={leaveOverview} />}
             </div>
           )}
         >
           <MenuItem onClick={() => setClipboard('copied')}>Clipboard</MenuItem>
           <MenuItem onClick={() => setClipboard('files')}>Add files</MenuItem>
           <MenuSeparator />
-          <MenuItem disabled={!front} onClick={tile}>{tiled ? 'Let the windows float' : 'Tile all windows'}</MenuItem>
-          <MenuItem disabled={here.length === 0} onClick={toggleSpread}>Show all windows</MenuItem>
+          {!phone && <MenuItem disabled={!front} onClick={tile}>{tiled ? 'Let the windows float' : 'Tile all windows'}</MenuItem>}
+          <MenuItem disabled={shown.length === 0} onClick={toggleOverview}>Show all windows</MenuItem>
           <MenuItem disabled={!front} onClick={() => arrange({ type: 'show-desktop' })}>Show the desktop</MenuItem>
           <MenuSeparator />
           <MenuRadioGroup label="Wallpaper" value={wallpaper} onValueChange={(next) => hang(next as WallpaperName)}>
             {WALLPAPERS.map(({ value, label }) => <MenuRadioItem key={value} value={value}>{label}</MenuRadioItem>)}
           </MenuRadioGroup>
         </ContextMenu>
+        {phone && (
+          <PhoneBar>
+            <PhoneBarButton id={HOME} label="Home" Icon={DesktopIcon} current={!front && !spread} onClick={() => arrange({ type: 'show-desktop' })} />
+            <PhoneBarButton id={SHOW_ALL} label="Open" Icon={LayersIcon} current={spread !== null} count={shown.length} counted={`${shown.length} ${shown.length === 1 ? 'app' : 'apps'}`} disabled={shown.length === 0} onClick={toggleOverview} />
+            <PhoneBarButton label="Clipboard" Icon={ClipboardIcon} count={left} counted={filesLeft} onClick={openClipboard} />
+            <PhoneBarButton label="Notifications" Icon={BellIcon} count={unread} counted={`${unread} unread`} onClick={() => setCentre(true)} />
+            {shell && <PhoneBarButton label="All" Icon={AppsIcon} onClick={() => shell.setOpen(true)} />}
+          </PhoneBar>
+        )}
+        <ActionCentre open={centre} onOpenChange={setCentre} wallpaper={wallpaper} onWallpaper={hang} notifications={notifications} onAction={notify} onOpenApp={open} />
         <CommandPalette open={palette} onOpenChange={setPalette} commands={commands} title="Commands and keys" placeholder="Find a command, an app or a key" />
         <Clipboard
           tab={clipboard}
@@ -506,6 +516,10 @@ function useEverything(hydrated: boolean) {
 
 function fromAddress(): Everything {
   const address = new URLSearchParams(location.search);
+  // An upright tablet has not the width for windows over each other, so it starts with one above another.
+  if (!address.has('open') && layoutNow() === 'tablet' && innerHeight > innerWidth) {
+    return reduceDesktop(startWith(openAll(FIRST_OPEN.slice(-2))), { type: 'tile' });
+  }
   return readWorkspaces(address.get('workspaces'), readOpen(address.get('open'), APP_IDS) ?? openAll(FIRST_OPEN));
 }
 

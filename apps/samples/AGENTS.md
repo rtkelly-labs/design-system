@@ -147,6 +147,8 @@ are deployed together (`packages/design-system/docs/hosting.md`, "Composition").
 - **A sample is one line in `src/stories/`**, in the file for its group, and a front page's file gives it a `title` to
   change. The export is the slug in PascalCase, and the name is the one in the menu. `src/stories/names.ts` says which id
   that has to come to, and `pnpm check:stories` says what is missing.
+- **`desktop` is laid out three ways**, for a phone, a tablet and a desktop, and `src/apps/desktop/screen.ts` alone says which.
+  Ask it rather than a breakpoint: a phone on its side is as wide as a tablet. The windows do not know which it is.
 - **The windows of `desktop` are stories.** Its links and messages are as they are on the site, and `pageOf` gives each
   window the address of a story to load. Its keys are Storybook's too, so while it is shown Storybook is not told of
   any with Alt, and the desktop has first use of those pressed in the sidebar (`.storybook/keys.ts`).
