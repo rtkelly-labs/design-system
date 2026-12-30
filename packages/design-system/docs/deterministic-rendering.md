@@ -150,9 +150,13 @@ the frame. Nothing here has to be animated to give one:
 - **A generated background** takes `moment`. Do not capture one that is `animated`: it runs on a clock.
 
 ```tsx
-const moment = frame / durationInFrames;
-<GeneratedBackground background={contourBackground} moment={moment} />
-<BarChart data={barsBetween([], data, moment)} valueDomain={[0, 100]} formatValue={(value) => value.toFixed(0)} />
+// A loop: the frame after the last one is the first.
+const turn = frame / durationInFrames;
+// A change from one state to another: the last frame has arrived.
+const arrived = durationInFrames > 1 ? frame / (durationInFrames - 1) : 1;
+
+<GeneratedBackground background={contourBackground} moment={turn} />
+<BarChart data={barsBetween([], data, arrived)} valueDomain={[0, 100]} formatValue={(value) => value.toFixed(0)} />
 ```
 
 Lay a 1080p frame out at 960×540 and have the renderer draw it at twice the size: `scale: 2` in

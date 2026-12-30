@@ -33,8 +33,10 @@ describe('seriesBetween', () => {
     expect(seriesBetween(from, to, 0.5)[0]!.points).toEqual([[1, 5], [2, null], [3, 20], [4, 40]]);
   });
 
-  it('starts a line at its end value where the start has a gap', () => {
-    expect(seriesBetween([line('p50', [[1, null]])], to, 0)[0]!.points[0]).toEqual([1, 10]);
+  it.each([null, NaN, Infinity])('starts a line at its end value where the start has a gap: %s', (gap) => {
+    const from = [line('p50', [[1, gap]])];
+    expect(seriesBetween(from, to, 0)[0]!.points[0]).toEqual([1, 10]);
+    expect(seriesBetween(from, to, 1)[0]!.points[0]).toEqual([1, 10]);
   });
 
   it('grows a series the start does not have from zero', () => {

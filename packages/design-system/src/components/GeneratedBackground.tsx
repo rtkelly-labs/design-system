@@ -31,8 +31,8 @@ export interface GeneratedBackgroundProps extends Omit<HTMLAttributes<HTMLDivEle
    */
   brightness?: number;
   /**
-   * Where in its loop the still is drawn, from 0 to 1, which are the same picture (default 0). A video sets it from the
-   * frame number: `animated` runs on a clock, and draws a different picture each time a frame is captured.
+   * Where in its loop it is drawn, from 0 to 1, which are the same picture (default 0). With `animated` it is where the
+   * loop starts. A video sets it from the frame number: `animated` runs on a clock, and draws a different picture each time a frame is captured.
    */
   moment?: number;
   /** Play the loop. Without it the background is a still that needs no script. */
@@ -125,6 +125,7 @@ export const GeneratedBackground = forwardRef<HTMLDivElement, GeneratedBackgroun
             ceiling,
             duration: (loopSeconds * 1000) / background.pace,
             loops: animated,
+            moment,
             fluid: fluid ? { ...FLUID, ...(fluid === true ? {} : fluid) } : null,
           }}
           paused={paused}

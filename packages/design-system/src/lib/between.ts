@@ -12,6 +12,9 @@
 import type { BarChartDatum } from '../components/BarChart';
 import type { TimeSeries } from './timeSeries';
 
+/** A chart draws a value that is not finite as a gap, so it is nowhere to start from. */
+const isValue = (value: number | null | undefined): value is number => typeof value === 'number' && Number.isFinite(value);
+
 const between = (from: number, to: number, moment: number): number => from * (1 - moment) + to * moment;
 
 /**
@@ -35,7 +38,8 @@ export function seriesBetween(from: readonly TimeSeries[], to: readonly TimeSeri
       ...entry,
       points: entry.points.map(([time, value]) => {
         if (value === null) return [time, null] as const;
-        return [time, between(start ? (start.get(time) ?? value) : 0, value, moment)] as const;
+        const first = start ? start.get(time) : 0;
+        return [time, between(isValue(first) ? first : value, value, moment)] as const;
       }),
     };
   });

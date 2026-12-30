@@ -20,10 +20,18 @@ describe('BarChart', () => {
     expect(at(half)[1]!).toBeGreaterThan(at(SAMPLE_DATA)[1]! * 0.8);
   });
 
-  it('keeps zero on the axis, and the plot where it is, whatever the values are', () => {
+  it('keeps zero on the axis, and the plot where it is, while no label is longer than the ends', () => {
     const zeroAt = (value: number) => render(<BarChart orientation="horizontal" data={[{ label: 'A', value }]} valueDomain={[-200, -50]} />).container.querySelector('line[stroke-width="2"]')?.getAttribute('x1');
-    expect(zeroAt(-7)).toBe(zeroAt(-150.25));
+    expect(zeroAt(-7)).toBe(zeroAt(-150));
     expect(Number(zeroAt(-7))).toBeGreaterThan(0);
+  });
+
+  it('keeps a long label inside the plot, given a valueDomain with short ends', () => {
+    const { container } = render(<BarChart orientation="horizontal" data={[{ label: 'A', value: -99.123456789 }]} valueDomain={[-100, 0]} />);
+    const label = screen.getByText('−99.123456789');
+    // 8px a character, which is what the chart allows for.
+    expect(Number(label.getAttribute('x')) - 8 * label.textContent!.length).toBeGreaterThanOrEqual(0);
+    expect(container.querySelector('rect')).not.toBeNull();
   });
 
   it('prints and reads out values as formatValue gives them', () => {

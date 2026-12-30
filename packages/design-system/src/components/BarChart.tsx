@@ -44,6 +44,7 @@ export interface BarChartProps extends Omit<SVGProps<SVGSVGElement>, 'data'> {
   /**
    * What the value axis runs between, as given. Without it the axis fits the data, so it changes when the data does;
    * set it when the bars move, or when two charts are compared. Zero is always on it, because bars leave from there.
+   * Room is kept for the longest label, so give moving bars a `formatValue` that prints no value longer than the ends.
    */
   valueDomain?: readonly [min: number, max: number];
   /** How a value is printed on its bar and read out (default as it is, with a true minus). */
@@ -155,7 +156,7 @@ function BarChartCanvas({
   // that would lose more than half of itself to it prints them across the zero line instead,
   // where a negative bar leaves its row empty.
   const labelSize = isHorizontal
-    ? LABEL_DIGIT * Math.max(0, ...(valueDomain ?? values).filter((v) => v < 0).map((v) => printed(v).length))
+    ? LABEL_DIGIT * Math.max(0, ...[...values, ...(valueDomain ?? [])].filter((v) => v < 0).map((v) => printed(v).length))
     : LABEL_HEIGHT;
   const labelsBeyond = LABEL_GAP + labelSize <= (isHorizontal ? xMax : yMax) / 2;
   const labelRoom = signed && showValues && labelsBeyond ? LABEL_GAP + labelSize : 0;
