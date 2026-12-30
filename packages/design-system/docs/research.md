@@ -157,8 +157,8 @@ server, not from a click.
 goes one step further and lints a composition rule, only on components imported from its own package.
 
 **What it means here.** Each rule was tried before it was written: random screens that broke it were
-measured, repaired in that one respect and measured again. The six that went in removed between 81% and
-97% of the defect they name. Rules that did less, such as "what changes width goes last", stayed out.
+measured, repaired in that one respect and measured again. The six that went in removed between 90% and
+98% of the defect they name. Rules that did less, such as "what changes width goes last", stayed out.
 
 A seventh, that a figure is given its width, was fixed instead of written down. A size container takes its
 width from context and collapses where there is none
