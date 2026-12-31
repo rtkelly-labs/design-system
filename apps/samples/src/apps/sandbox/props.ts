@@ -82,6 +82,7 @@ export const PROPS = {
   },
   Sparkline: {
     accent: ['danger', 'info', 'primary', 'quiet', 'secondary', 'success', 'tertiary', 'warning'],
+    marker: [false, true],
     showArea: [false, true],
   },
   Stack: {
