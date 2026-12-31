@@ -6,7 +6,7 @@ import { BracesIcon, Button, ChangeCount, ChevronDownIcon, ChevronRightIcon, Cod
 import { BRANCH, PATHS, countChange, diff, nameOf } from './data';
 import type { Sources } from './data';
 
-const ROW = 'flex min-h-7 w-full cursor-pointer items-center gap-2 border-0 bg-transparent py-0.5 pr-3 text-left text-sm text-content-secondary '
+const ROW = 'flex min-h-control-xs w-full cursor-pointer items-center gap-2 border-0 bg-transparent py-0.5 pr-3 text-left text-sm text-content-secondary '
   + 'hover:bg-surface-raised hover:text-content-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary pointer-coarse:min-h-11';
 
 const iconOf = (path: string) => (path.endsWith('.json') ? BracesIcon : path.endsWith('.md') ? FileIcon : CodeIcon);

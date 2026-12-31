@@ -35,7 +35,7 @@ export function Panel({ view, onView, onHide, problems, review, runs, onCommand,
             <TabsTab value="review" className={TAB}>Review{count(review.length)}</TabsTab>
             <TabsTab value="terminal" className={TAB}>Terminal</TabsTab>
           </TabsList>
-          <button type="button" aria-label="Hide the panel" onClick={onHide} className="flex size-7 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-content-secondary hover:bg-surface-raised hover:text-content-primary pointer-coarse:size-11">
+          <button type="button" aria-label="Hide the panel" onClick={onHide} className="flex h-control-xs w-control-xs cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-content-secondary hover:bg-surface-raised hover:text-content-primary pointer-coarse:h-11 pointer-coarse:w-11">
             <ChevronDownIcon size="sm" />
           </button>
         </div>
@@ -63,7 +63,7 @@ function Notes({ notes, none, onGoTo, onAction }: Pick<PanelProps, 'onGoTo' | 'o
           <button
             type="button"
             onClick={() => onGoTo(note.path, note.line)}
-            className="flex min-h-7 min-w-0 cursor-pointer items-baseline gap-2 border-0 bg-transparent p-0 py-1 text-left text-content-primary focus-visible:outline-2 focus-visible:outline-accent-primary"
+            className="flex min-h-control-xs min-w-0 cursor-pointer items-baseline gap-2 border-0 bg-transparent p-0 py-1 text-left text-content-primary focus-visible:outline-2 focus-visible:outline-accent-primary"
           >
             <NoteMark kind={note.kind} />
             <span className="min-w-0 sm:truncate">
