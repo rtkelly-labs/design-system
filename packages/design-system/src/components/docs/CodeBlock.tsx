@@ -4,10 +4,17 @@ import { createContext, useCallback, useContext, useRef } from 'react';
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { CheckIcon, CopyIcon } from '../../icons';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
+import type { CodeToken } from '../../lib/code';
+import { CodePath, CodeText } from '../../lib/CodeLines';
 import { cn } from '../../lib/recipe';
 
 export interface CodeBlockProps extends HTMLAttributes<HTMLPreElement> {
   children: ReactNode;
+  /**
+   * The code as a highlighter cut it up, one list for each line, drawn in the `syntax` roles as `CodeView`
+   * does. For `children` that is a string. Markup from Shiki's CSS variables theme needs none: it takes the same colours.
+   */
+  tokens?: readonly (readonly CodeToken[])[];
   /** Filename or caption shown in the header bar. */
   title?: string;
   /** Language tag shown on the right of the header bar. Under a tab strip, only beside a `title`. */
@@ -51,6 +58,7 @@ const ATTACHED_STYLE: CSSProperties = { marginTop: 0, borderTopWidth: 0 };
  */
 export function CodeBlock({
   children,
+  tokens,
   title,
   language,
   copyable = true,
@@ -76,8 +84,8 @@ export function CodeBlock({
     >
       {/* Under tabs the strip has named the code already, so a bar with only its language is a second one. */}
       {(title || (language && !isAttached)) && (
-        <div className="docs-codeblock-bar">
-          {title && <span className="docs-codeblock-title min-w-0 wrap-anywhere type-code type-strong">{title}</span>}
+        <div className="docs-codeblock-bar bg-surface-sunken">
+          {title && <span className="docs-codeblock-title min-w-0 type-code type-strong"><CodePath path={title} /></span>}
           {language && <span className="docs-codeblock-lang shrink-0 type-note">{language}</span>}
         </div>
       )}
@@ -113,7 +121,7 @@ export function CodeBlock({
           the content is simply unreachable without a pointer.
         */}
         <pre ref={preRef} tabIndex={0} role="region" aria-label={title ?? 'Code'} {...rest}>
-          {children}
+          {tokens && typeof children === 'string' ? <code><CodeText text={children} tokens={tokens} /></code> : children}
         </pre>
       </div>
     </div>

@@ -193,13 +193,39 @@ html {
   background-color: var(--ds-surface-base);
 }
 
+/* Code colours, by role, for markup from Shiki's CSS variables theme. On the block and not on `:root`: a
+ * property that holds `var()` is worked out where it is declared, so a block on a panel of another level
+ * would keep the colours of the page. */
+.docs-codeblock {
+  --shiki-foreground: var(--ds-text-primary);
+  --shiki-background: transparent;
+  --shiki-token-keyword: var(--ds-syntax-keyword);
+  --shiki-token-constant: var(--ds-syntax-constant);
+  --shiki-token-string: var(--ds-syntax-string);
+  --shiki-token-string-expression: var(--ds-syntax-string);
+  --shiki-token-comment: var(--ds-syntax-comment);
+  --shiki-token-function: var(--ds-syntax-function);
+  --shiki-token-type: var(--ds-syntax-type);
+  --shiki-token-parameter: var(--ds-text-primary);
+  --shiki-token-punctuation: var(--ds-syntax-punctuation);
+  --shiki-token-link: var(--ds-accent-primary);
+  --shiki-token-inserted: var(--ds-delta-added);
+  --shiki-token-deleted: var(--ds-delta-removed);
+  --shiki-token-changed: var(--ds-intent-warning);
+}
+
+/* Without colour, weight does it (ADR 0018). */
+[data-a11y-colors='none'] .docs-codeblock [style*='token-keyword'] {
+  font-weight: 700;
+}
+
 .docs-codeblock-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
   padding: 0.4rem 0.85rem;
-  border-bottom: 1px solid var(--ds-border-default);
+  border-bottom: 1px solid var(--ds-border-subtle);
 }
 
 .docs-codeblock-title {

@@ -31,6 +31,31 @@ async function copyCode() {
   return button;
 }
 
+describe('CodeBlock tokens', () => {
+  const code = 'const a = 1;\n\nrun(a);';
+  const tokens = [
+    [{ text: 'const', role: 'keyword' }, { text: ' a = 1;' }],
+    [],
+    [{ text: 'run', role: 'function' }, { text: '(a);' }],
+  ] as const;
+
+  it('draws each in its role, and copies the code as it was written', async () => {
+    render(<CodeBlock tokens={tokens}>{code}</CodeBlock>);
+    expect(screen.getByText('const').className).toBe('text-syntax-keyword');
+    expect(screen.getByText('run').className).toBe('text-syntax-function');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button'));
+    });
+    expect(writeText).toHaveBeenCalledWith(code);
+  });
+
+  it('draws a line plain when its tokens are of other code', () => {
+    render(<CodeBlock tokens={[[{ text: 'let', role: 'keyword' }]]}>{code}</CodeBlock>);
+    expect(screen.getByRole('region').textContent).toBe(code);
+    expect(screen.queryByText('const')).toBeNull();
+  });
+});
+
 describe('CodeBlock copy feedback', () => {
   it('has an empty status waiting, and none without a button', () => {
     const { rerender } = render(<CodeBlock>x</CodeBlock>);

@@ -6,7 +6,7 @@ import { cn } from '../../lib/recipe';
 import type { AccentToken } from '../../lib/theme';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '../Tabs';
 import type { TabsVariant } from '../Tabs';
-import { CodeBlock, CodeBlockAttachment } from './CodeBlock';
+import { CodeBlock, CodeBlockAttachment, type CodeBlockProps } from './CodeBlock';
 import { useTabGroup } from './codeTabsStore';
 
 /**
@@ -101,6 +101,8 @@ export interface CodeTabProps {
    * component wraps it in a `CodeBlock` itself. Fenced MDX carries its own.
    */
   language?: string;
+  /** The same string as a highlighter cut it up. See `tokens` on `CodeBlock`. */
+  tokens?: CodeBlockProps['tokens'];
   children: ReactNode;
 }
 
@@ -144,6 +146,7 @@ export const CodeTabs = forwardRef<HTMLDivElement, CodeTabsProps>(function CodeT
     .map((child, index) => ({
       label: child.props.label || `Tab ${index + 1}`,
       language: child.props.language,
+      tokens: child.props.tokens,
       body: child.props.children,
     }));
 
@@ -190,7 +193,7 @@ export const CodeTabs = forwardRef<HTMLDivElement, CodeTabsProps>(function CodeT
           // is for, and it is why this did not become a Base UI tablist.
           <TabsPanel key={tab.label} value={tab.label} keepMounted>
             {typeof tab.body === 'string' ? (
-              <CodeBlock language={tab.language}>{tab.body}</CodeBlock>
+              <CodeBlock language={tab.language} tokens={tab.tokens}>{tab.body}</CodeBlock>
             ) : (
               tab.body
             )}

@@ -18,6 +18,7 @@ import type { AccentToken } from '../../lib/theme';
 import { footerNav, marketing, navItems, projectSite } from '../siteChrome/fixtures';
 import type { SiteFixture } from '../siteChrome/fixtures';
 import { PACKAGE } from '../packageInfo';
+import { highlight } from '../highlight';
 
 // The copy for the marketing-section stories, and the two landing pages issue
 // 248 asks the sections to build.
@@ -308,7 +309,7 @@ export function ProjectSitePage() {
           </Button>
         }
       >
-        <CodeBlock language="bash" title="Install">
+        <CodeBlock language="bash" title="Install" tokens={highlight(installSnippet, 'bash')}>
           {installSnippet}
         </CodeBlock>
       </Hero>

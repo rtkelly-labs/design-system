@@ -5,6 +5,7 @@ import { CodeBlock } from '../components/docs/CodeBlock';
 import { Hero } from '../components/marketing/Hero';
 import { installSnippet } from './marketing/fixtures';
 import { PACKAGE } from './packageInfo';
+import { highlight } from './highlight';
 
 const meta: Meta<typeof Hero> = {
   title: 'Components/Marketing/Hero',
@@ -61,7 +62,7 @@ export const WithMedia: Story = {
       </Button>
     ),
     children: (
-      <CodeBlock language="bash" title="Install">
+      <CodeBlock language="bash" title="Install" tokens={highlight(installSnippet, 'bash')}>
         {installSnippet}
       </CodeBlock>
     ),
