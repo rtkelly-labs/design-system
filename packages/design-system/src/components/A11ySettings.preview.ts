@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '52c57e24c7c3',
+  reviewed: '4b35c6e73ae0',
   entries: {
     A11ySettings: {
       summary: "The theme and the reader's settings for colour, contrast, motion, density and target size, as a panel for a page.",
