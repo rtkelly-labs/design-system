@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, within } from 'storybook/test';
 import { A11yProvider } from '../components/A11yProvider';
 import { A11ySettings } from '../components/A11ySettings';
 import { Button } from '../components/Button';
@@ -7,6 +8,7 @@ import { Inline } from '../components/Inline';
 import { Input } from '../components/Input';
 import { Slider } from '../components/Slider';
 import { Switch } from '../components/Switch';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/Table';
 import type { A11yState } from '../components/a11yInitScript';
 
 const withChoices = (chosen: Partial<A11yState>) => () => (
@@ -49,6 +51,41 @@ export const OnCode: Story = {
       </div>
     </A11yProvider>
   ),
+};
+
+/** What the density setting is for. The same row at each choice: a control takes the height of the step below or above its own, and keeps its type. */
+export const Density: Story = {
+  render: () => (
+    <A11yProvider storage={{ read: () => ({ density: 'roomy' }), write: () => {} }}>
+      <div className="grid max-w-lg gap-4 bg-surface-base p-6">
+        <Input label="Service" defaultValue="checkout-api" />
+        <Inline><Button>Deploy</Button><Button variant="quiet">Schedule</Button></Inline>
+        <Inline controlSize="sm"><Button>Roll back</Button><Button variant="quiet">Compare</Button></Inline>
+        <Inline controlSize="xs"><Button>Logs</Button><Button variant="quiet">Copy link</Button></Inline>
+        <Table label="Deploys" density="compact">
+          <TableHeader>
+            <TableRow><TableHead>Service</TableHead><TableHead>Status</TableHead></TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow><TableCell>checkout-api</TableCell><TableCell>Live</TableCell></TableRow>
+            <TableRow><TableCell>billing-worker</TableCell><TableCell>Queued</TableCell></TableRow>
+          </TableBody>
+        </Table>
+        <A11ySettings />
+      </div>
+    </A11yProvider>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const height = (name: string) => canvas.getByRole('button', { name }).offsetHeight;
+    const density = canvas.getByRole('radiogroup', { name: 'Density' });
+    const at = async (choice: string) => {
+      await userEvent.click(within(density).getByRole('radio', { name: choice }));
+      return [height('Deploy'), height('Roll back'), height('Logs')];
+    };
+    await expect(await at('Standard')).toEqual([40, 32, 28]);
+    await expect(await at('Compact')).toEqual([32, 28, 28]);
+    await expect(await at('Roomy')).toEqual([48, 40, 32]);
+  },
 };
 
 /** What the target setting is for. Buttons and fields are 44px high at every size. A checkbox and a switch look the same, and the 44px around them takes the press. */

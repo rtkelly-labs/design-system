@@ -78,7 +78,7 @@ is a colour, so it survives greyscale, print and a reader who cannot tell the hu
 The standard look is chosen for how it reads and feels. It is not toned down to suit every reader at
 once.
 
-Every page has accessibility settings beside the theme: colours, contrast, motion and targets. Each is
+Every page has accessibility settings beside the theme: colours, contrast, motion, density and targets. Each is
 designed and tested as carefully as the standard look, and the choice is remembered.
 
 Some things are never left to a setting: text meets the contrast floor, everything works from a
@@ -329,7 +329,9 @@ default.
   one height, share a centre anyway.
 - **Marks keep their own size and centre on the line**: a `Badge`, a `Tag`, a `Checkbox` or a
   `Switch` beside controls is not stretched to their height.
-- A surface a finger uses takes `lg`.
+- **The reader's density moves the whole scale by one step.** They choose for the whole site or for one page, and until
+  they do it is the site's own, or roomy on a touch screen. So pick the step for the page as drawn, never a larger one
+  for a finger, and never write a control's height as a number.
 
 **The container owns the row, not the controls in it**
 ([ADR 0012](./packages/design-system/docs/adr/0012-the-container-owns-composition.md)). Declare the step once, on the

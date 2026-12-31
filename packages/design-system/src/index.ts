@@ -5,8 +5,8 @@ export * from './tokens';
 // The theme ladder — the single source for level names, level colours, and the
 // contrast arithmetic that gates them.
 export * from './theme/levels';
-export { CONTROL_SIZES, CONTROL_SIZE_ATTRIBUTE } from './theme/media';
-export type { ControlSize } from './theme/media';
+export { CONTROL_SIZES, CONTROL_SIZE_ATTRIBUTE, READER_DENSITIES } from './theme/media';
+export type { ControlSize, ReaderDensity } from './theme/media';
 export { TYPE_ROLES, TYPE_ROLE_FIELDS, TYPE_SETS, TYPE_SET_ATTRIBUTE } from './theme/type';
 export type { TypeFace, TypeRole, TypeRoleDefinition, TypeSet, TypeSize, TypeStrength } from './theme/type';
 export * from './theme/contrast';

@@ -80,7 +80,7 @@ const alertList = recipe({
     header: 'flex flex-wrap items-center gap-2 border-b strong:border-b-2 border-edge-subtle strong:border-edge-strong bg-surface-raised px-3 py-2',
     heading: 'mr-auto type-group text-content-secondary',
     filter: cn(
-      'inline-flex items-center gap-1.5 border-2 border-edge-default bg-surface-base px-2 py-0.5 type-label text-content-secondary transition-colors not-aria-pressed:hover:border-edge-strong motion-reduce:transition-none aria-pressed:border-accent-primary aria-pressed:bg-accent-primary aria-pressed:text-content-inverse aria-pressed:*:text-inherit',
+      'inline-flex items-center gap-1.5 border-2 border-edge-default bg-surface-base px-2 py-0.5 roomy:min-h-control-xs type-label text-content-secondary transition-colors not-aria-pressed:hover:border-edge-strong motion-reduce:transition-none aria-pressed:border-accent-primary aria-pressed:bg-accent-primary aria-pressed:text-content-inverse aria-pressed:*:text-inherit',
       FOCUS,
     ),
     count: 'tabular-nums',

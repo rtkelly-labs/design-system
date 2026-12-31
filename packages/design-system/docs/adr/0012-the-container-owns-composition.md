@@ -19,7 +19,8 @@ control was then right on its own and the row was wrong, because nothing owned t
 5. **A container never works out a child's internal measurements.** Where two things must line up they share the same
    structure, as `FieldAction` shares a field's. A copied measurement is wrong as soon as the original changes.
 6. **A media query never changes the step.** A window's width does not say whether a finger is being used, so the
-   container declares it.
+   container declares it. What a step measures is the reader's to change
+   ([0018](./0018-accessibility-is-the-readers-choice.md)), and a touch screen changes it for them.
 
 ## Consequences
 
