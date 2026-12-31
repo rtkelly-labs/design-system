@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
-import type { ElementType, HTMLAttributes, ReactNode } from 'react';
+import { useEffect, useImperativeHandle, useRef } from 'react';
+import type { ElementType, HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { AccessibilityIcon, CloseIcon, MenuIcon, PaletteIcon, SearchIcon } from '../../icons';
 import { DocsLink } from './DocsLinkProvider';
 import { DisplayPanel } from '../A11ySettings';
@@ -51,7 +51,8 @@ export interface DocsHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'titl
  * in `useActiveHeading`. Measuring rather than hard-coding keeps all three
  * correct when the bar wraps on narrow screens or a consumer restyles it.
  */
-export const DocsHeader = forwardRef<HTMLElement, DocsHeaderProps>(function DocsHeader({
+export function DocsHeader({
+  ref: forwardedRef,
   title,
   titleHref = '/',
   icon: Icon,
@@ -63,7 +64,7 @@ export const DocsHeader = forwardRef<HTMLElement, DocsHeaderProps>(function Docs
   children,
   className,
   ...props
-}, forwardedRef) {
+}: DocsHeaderProps & RefAttributes<HTMLElement>) {
   const ref = useRef<HTMLElement>(null);
   useImperativeHandle(forwardedRef, () => ref.current!, []);
   /*
@@ -210,4 +211,4 @@ export const DocsHeader = forwardRef<HTMLElement, DocsHeaderProps>(function Docs
       </div>
     </header>
   );
-});
+}

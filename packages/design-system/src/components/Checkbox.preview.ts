@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '49b22ca22403',
+  reviewed: '1b12c425987e',
   entries: {
     Checkbox: {
       summary: 'One yes or no answer, with its label, description and error.',

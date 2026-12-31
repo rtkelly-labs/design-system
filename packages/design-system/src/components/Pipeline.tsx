@@ -1,7 +1,7 @@
 'use client';
 
 import { Popover as BasePopover } from '@base-ui/react/popover';
-import { forwardRef, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import {
   PIPELINE_MAX_ACROSS,
   PIPELINE_MAX_LANES,
@@ -452,9 +452,8 @@ export interface PipelineProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
  * />
  * ```
  */
-export const Pipeline = forwardRef<HTMLDivElement, PipelineProps>(function Pipeline(
-  { stages, stepLimit = 5, density = 'comfortable', orientation = 'vertical', label = 'Pipeline', empty = 'No stages yet.', className, ...props },
-  ref,
+export function Pipeline(
+  { ref, stages, stepLimit = 5, density = 'comfortable', orientation = 'vertical', label = 'Pipeline', empty = 'No stages yet.', className, ...props }: PipelineProps & RefAttributes<HTMLDivElement>,
 ) {
   const dense = density === 'compact';
   const stops = stages.reduce((sum, item) => sum + itemStops(item, !dense), 0);
@@ -481,6 +480,4 @@ export const Pipeline = forwardRef<HTMLDivElement, PipelineProps>(function Pipel
       )}
     </div>
   );
-});
-
-Pipeline.displayName = 'Pipeline';
+}

@@ -6,7 +6,7 @@
  */
 
 import type { ReactNode } from 'react';
-import * as React from 'react';
+import type * as React from 'react';
 import {
   childItems,
   defineFigureItem,
@@ -85,7 +85,7 @@ const BOX: Record<StepState | 'plain', string> = {
 };
 
 /** A numbered procedure on one line, with or without progress. */
-export const Steps = React.forwardRef<HTMLDivElement, StepsProps>(function Steps({ label = 'Steps', weight, stateLabels, children, className, ...rest }, ref) {
+export function Steps({ ref, label = 'Steps', weight, stateLabels, children, className, ...rest }: StepsProps & React.RefAttributes<HTMLDivElement>) {
   const steps = stepsOf(children);
   const words = { ...STATE_LABELS, ...stateLabels };
   return (
@@ -113,4 +113,4 @@ export const Steps = React.forwardRef<HTMLDivElement, StepsProps>(function Steps
         <span className="sr-only">{steps.length === 0 ? 'Empty procedure.' : `${steps.length} step${steps.length === 1 ? '' : 's'}.`}</span>
       </FigureBody>
   );
-});
+}

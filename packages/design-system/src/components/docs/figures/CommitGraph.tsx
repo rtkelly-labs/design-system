@@ -120,9 +120,8 @@ function parentsInWords({ parents }: CommitGraphRow<CommitGraphCommit>, next: Co
  * />
  * ```
  */
-export const CommitGraph = React.forwardRef<HTMLDivElement, CommitGraphProps>(function CommitGraph(
-  { label = 'Commits', commits, trunk, emptyMessage = 'No commits to show.', className, ...rest },
-  ref,
+export function CommitGraph(
+  { ref, label = 'Commits', commits, trunk, emptyMessage = 'No commits to show.', className, ...rest }: CommitGraphProps & React.RefAttributes<HTMLDivElement>,
 ) {
   const { rows, lanes } = layoutCommitGraph(commits, { trunk });
   const width = EDGE * 2 + Math.max(0, lanes - 1) * LANE;
@@ -161,4 +160,4 @@ export const CommitGraph = React.forwardRef<HTMLDivElement, CommitGraphProps>(fu
       )}
     </FigureBody>
   );
-});
+}

@@ -1,7 +1,7 @@
 'use client';
 
-import { createContext, forwardRef, useContext, useMemo } from 'react';
-import type { AnchorHTMLAttributes, ElementType, ReactNode } from 'react';
+import { createContext, useContext, useMemo } from 'react';
+import type { AnchorHTMLAttributes, ElementType, ReactNode, RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import { EXTERNAL } from '../lib/links';
 
@@ -101,10 +101,7 @@ export function useIsCurrentHref(href: string): boolean {
 //
 // A component rather than a helper taking a ref, so the ref is forwarded the
 // way React expects rather than handed to a function during render.
-const ProvidedAnchor = forwardRef<
-  HTMLAnchorElement,
-  LinkComponentProps & { component: ElementType<LinkComponentProps> }
->(function ProvidedAnchor({ component: Component, href, children, ...rest }, ref) {
+function ProvidedAnchor({ ref, component: Component, href, children, ...rest }: LinkComponentProps & { component: ElementType<LinkComponentProps> } & RefAttributes<HTMLAnchorElement>) {
   if (isExternalHref(href)) {
     const external = EXTERNAL.test(href);
     return (
@@ -124,7 +121,7 @@ const ProvidedAnchor = forwardRef<
       {children}
     </Component>
   );
-});
+}
 
 // `DocsLink`'s entry point. Not exported from the package: `src/index.ts`
 // names this file's exports one by one.
@@ -154,9 +151,8 @@ export interface SiteLinkProps extends LinkComponentProps {
  * an `aria-[current=page]:` variant rather than a second flag, so what a screen
  * reader is told and what a sighted reader sees cannot disagree.
  */
-export const SiteLink = forwardRef<HTMLAnchorElement, SiteLinkProps>(function SiteLink(
-  { href, current, className, 'aria-current': ariaCurrent, ...props },
-  ref,
+export function SiteLink(
+  { ref, href, current, className, 'aria-current': ariaCurrent, ...props }: SiteLinkProps & RefAttributes<HTMLAnchorElement>,
 ) {
   const Component = useLinkComponent();
   const matched = useIsCurrentHref(href);
@@ -175,4 +171,4 @@ export const SiteLink = forwardRef<HTMLAnchorElement, SiteLinkProps>(function Si
       aria-current={isCurrent ? 'page' : ariaCurrent}
     />
   );
-});
+}

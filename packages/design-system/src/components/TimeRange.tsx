@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, forwardRef, useCallback, useContext, useMemo, useState, type HTMLAttributes, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState, type HTMLAttributes, type ReactNode, type RefAttributes } from 'react';
 import type { ControlSize } from '../theme/media';
 import { recipe } from '../lib/recipe';
 import {
@@ -175,9 +175,8 @@ export interface TimeRangePickerProps extends HTMLAttributes<HTMLDivElement> {
  * last preset. Reads and writes the nearest `TimeRangeProvider`, and renders
  * nothing without one.
  */
-export const TimeRangePicker = forwardRef<HTMLDivElement, TimeRangePickerProps>(function TimeRangePicker(
-  { label, labels, size, className, ...props },
-  ref,
+export function TimeRangePicker(
+  { ref, label, size, className, labels, ...props }: TimeRangePickerProps & RefAttributes<HTMLDivElement>,
 ) {
   const messages = useMessages('timeRange', timeRangeMessages, labels);
   const state = useTimeRange();
@@ -204,6 +203,4 @@ export const TimeRangePicker = forwardRef<HTMLDivElement, TimeRangePickerProps>(
       ) : null}
     </div>
   );
-});
-
-TimeRangePicker.displayName = 'TimeRangePicker';
+}

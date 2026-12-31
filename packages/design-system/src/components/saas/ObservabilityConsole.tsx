@@ -1,7 +1,7 @@
 'use client';
 
 import { BellIcon, DashboardIcon, FileIcon, GitBranchIcon, NetworkIcon } from '../../icons';
-import { forwardRef, useEffect, useMemo, useRef, useState, useSyncExternalStore, type HTMLAttributes } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type HTMLAttributes, type RefAttributes } from 'react';
 import { AlertList } from '../AlertList';
 import { FilterBar } from '../FilterBar';
 import { FreshnessIndicator } from '../FreshnessIndicator';
@@ -203,7 +203,7 @@ export interface ObservabilityConsoleProps extends Omit<HTMLAttributes<HTMLDivEl
  * A composition of exported components and nothing else — the acceptance
  * test for the observability surface (#407), served at `/site/examples/observability/`.
  */
-export const ObservabilityConsole = forwardRef<HTMLDivElement, ObservabilityConsoleProps>(function ObservabilityConsole({ defaultView = 'overview', view: asked, onViewChange, ...props }, ref) {
+export function ObservabilityConsole({ ref, defaultView = 'overview', view: asked, onViewChange, ...props }: ObservabilityConsoleProps & RefAttributes<HTMLDivElement>) {
   // A view opened in another tab is in the address. The server has none, so it renders `defaultView`.
   const address = useSyncExternalStore(onAddress, () => window.location.hash, () => '');
   const [chosen, setChosen] = useState<ObservabilityView>();
@@ -261,9 +261,7 @@ export const ObservabilityConsole = forwardRef<HTMLDivElement, ObservabilityCons
       </AppShell>
     </TimeRangeProvider>
   );
-});
-
-ObservabilityConsole.displayName = 'ObservabilityConsole';
+}
 
 /** The incident window, for callers that want to open the console zoomed onto it. */
 export const OBSERVABILITY_INCIDENT_WINDOW = INCIDENT_WINDOW;

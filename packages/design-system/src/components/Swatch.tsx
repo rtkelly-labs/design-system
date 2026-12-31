@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 
 /**
@@ -35,9 +34,8 @@ export interface SwatchProps extends Omit<HTMLAttributes<HTMLDivElement>, 'color
 }
 
 /** One colour and what it is called. For a set of them use `SwatchGroup`. */
-export const Swatch = forwardRef<HTMLDivElement, SwatchProps>(function Swatch(
-  { value, name, detail, size = 'md', layout = 'beside', className, ...props },
-  ref,
+export function Swatch(
+  { ref, value, name, detail, size = 'md', layout = 'beside', className, ...props }: SwatchProps & RefAttributes<HTMLDivElement>,
 ) {
   return (
     <div
@@ -63,7 +61,7 @@ export const Swatch = forwardRef<HTMLDivElement, SwatchProps>(function Swatch(
       </span>
     </div>
   );
-});
+}
 
 export interface SwatchGroupProps extends HTMLAttributes<HTMLElement> {
   /** The group's name, as its heading. */
@@ -81,9 +79,8 @@ export interface SwatchGroupProps extends HTMLAttributes<HTMLElement> {
  * turning it into an array at each call site is the kind of ceremony that gets
  * copy-pasted wrong.
  */
-export const SwatchGroup = forwardRef<HTMLElement, SwatchGroupProps>(function SwatchGroup(
-  { title, entries, size, className, ...props },
-  ref,
+export function SwatchGroup(
+  { ref, title, entries, size, className, ...props }: SwatchGroupProps & RefAttributes<HTMLElement>,
 ) {
   return (
     <section ref={ref} data-slot="swatch-group" className={cn('@container min-w-0 max-w-full [contain-intrinsic-inline-size:36rem] mb-8', className)} {...props}>
@@ -100,4 +97,4 @@ export const SwatchGroup = forwardRef<HTMLElement, SwatchGroupProps>(function Sw
       </div>
     </section>
   );
-});
+}

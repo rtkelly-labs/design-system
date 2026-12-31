@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, useEffect, useId, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode, type RefAttributes } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { recipe } from '../lib/recipe';
 import { useMessages } from './LocaleProvider';
@@ -85,9 +85,8 @@ const sized = (size: number) => ({ '--split-size': `${size}%` }) as CSSPropertie
  * <SplitPane label="Files" defaultSize={25} start={<Files />} end={<Code />} />
  * ```
  */
-export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function SplitPane(
-  { start, end, label, endLabel, labels, orientation = 'horizontal', size: sizeProp, defaultSize = 50, onSizeChange, minSize = 15, maxSize = 85, className, ...props },
-  ref,
+export function SplitPane(
+  { ref, start, end, label, endLabel, orientation = 'horizontal', size: sizeProp, defaultSize = 50, onSizeChange, minSize = 15, maxSize = 85, className, labels, ...props }: SplitPaneProps & RefAttributes<HTMLDivElement>,
 ) {
   const messages = useMessages('splitPane', splitPaneMessages, labels);
   const id = useId();
@@ -169,9 +168,7 @@ export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function Spl
       </div>
     </div>
   );
-});
-
-SplitPane.displayName = 'SplitPane';
+}
 
 /**
  * A pane, which is a named region that takes focus while it scrolls. Not always, as `Table` does:

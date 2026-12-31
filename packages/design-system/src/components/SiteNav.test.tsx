@@ -1,20 +1,17 @@
-import { forwardRef } from 'react';
-import type { AnchorHTMLAttributes } from 'react';
+import type { AnchorHTMLAttributes, RefAttributes } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LinkProvider } from './LinkProvider';
 import { SiteNav, SiteNavItem } from './SiteNav';
 import { ThemeProvider } from './ThemeProvider';
 
-const RouterLink = forwardRef<HTMLAnchorElement, AnchorHTMLAttributes<HTMLAnchorElement>>(
-  function RouterLink({ children, ...props }, ref) {
-    return (
-      <a ref={ref} data-router="" {...props}>
-        {children}
-      </a>
-    );
-  },
-);
+function RouterLink({ ref, children, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & RefAttributes<HTMLAnchorElement>) {
+  return (
+    <a ref={ref} data-router="" {...props}>
+      {children}
+    </a>
+  );
+}
 
 describe('SiteNav', () => {
   it('is a navigation landmark named on the <nav> itself', () => {

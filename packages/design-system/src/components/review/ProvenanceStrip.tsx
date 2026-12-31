@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '../../lib/recipe';
 
 export interface ProvenanceItem {
@@ -29,9 +29,8 @@ export interface ProvenanceStripProps extends React.HTMLAttributes<HTMLElement> 
  * character commit, a SHA-256 digest) and a reader checks it rather than skims it. A value that
  * was not recorded belongs here too, as a `StatusMark`, rather than being left out.
  */
-export const ProvenanceStrip = React.forwardRef<HTMLElement, ProvenanceStripProps>(function ProvenanceStrip(
-  { label = 'Provenance', items, className, ...rest },
-  ref,
+export function ProvenanceStrip(
+  { ref, label = 'Provenance', items, className, ...rest }: ProvenanceStripProps & React.RefAttributes<HTMLElement>,
 ) {
   return (
     <section ref={ref} aria-label={label} data-slot="provenance-strip" {...rest} className={cn('border-y border-t-2 border-edge-subtle border-t-edge-strong', className)}>
@@ -49,4 +48,4 @@ export const ProvenanceStrip = React.forwardRef<HTMLElement, ProvenanceStripProp
       </dl>
     </section>
   );
-});
+}

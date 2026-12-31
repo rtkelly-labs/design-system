@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect } from 'storybook/test';
 import { BeforeAfter, Slope } from '../components/docs/figures/BeforeAfter';
 import { FigureFrame } from '../components/docs/figures/FigureFrame';
 
@@ -20,3 +21,30 @@ export const ExplicitItems: Story = { args: { fromLabel: 'yesterday', toLabel: '
 
 /** A neutral comparison has a stable resting state in sketch. */
 export const SketchTheme: Story = { render: () => <FigureFrame title="Sketch"><BeforeAfter fromLabel="old" toLabel="new"><ul><li>size: 10 → 10</li><li>speed: 4 → 8</li></ul></BeforeAfter></FigureFrame>, globals: { level: 'sketch' } };
+
+/** On a phone the values take only the room they need, and a long name wraps instead of being cut. */
+export const LongNames: Story = {
+  render: () => (
+    <div className="max-w-80">
+      <FigureFrame title="Release 0.9">
+        <BeforeAfter
+          fromLabel="yesterday"
+          toLabel="today"
+          items={[
+            { label: 'requests', from: 8200, to: 12400 },
+            { label: 'median time to the first byte', from: '1,240 ms', to: '980 ms' },
+            { label: 'createSemanticTokenResolver', from: '18 kB', to: '18 kB' },
+          ]}
+        />
+      </FigureFrame>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const box = canvas.getByRole('list').getBoundingClientRect();
+    for (const name of ['requests', 'median time to the first byte', 'createSemanticTokenResolver']) {
+      const label = canvas.getByText(name);
+      await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+      await expect(label.getBoundingClientRect().right).toBeLessThanOrEqual(box.right);
+    }
+  },
+};

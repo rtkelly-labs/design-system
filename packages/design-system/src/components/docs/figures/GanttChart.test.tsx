@@ -17,6 +17,15 @@ describe('GanttChart', () => {
     expect(screen.getByText('May 4')).toBeTruthy();
   });
 
+  it('shows every date on a wide chart, and on a narrow one only those with room', () => {
+    render(<GanttChart columns={56} items={[{ label: 'Plan', start: '2026-04-01', end: '2026-05-08' }]} />);
+    const from = (date: string) => /@min-\[(\d+)rem\]/.exec(screen.getByText(date).className)?.[1];
+    expect(from('Apr 1')).toBeUndefined();
+    // Apr 6 is close behind Apr 1, so it needs a wider chart than Apr 20 does.
+    expect(Number(from('Apr 6'))).toBeGreaterThan(Number(from('Apr 20') ?? 0));
+    expect(screen.getAllByText(/^(Apr|May) \d+$/)).toHaveLength(6);
+  });
+
   it('supports explicit range, clamps columns, and handles invalid or empty schedules', () => {
     const { rerender } = render(<GanttChart items={[]} />);
     expect(screen.getByText('No schedule items to display.')).toBeTruthy();

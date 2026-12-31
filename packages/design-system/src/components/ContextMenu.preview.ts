@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'f654f26277a1',
+  reviewed: 'b54182a40c3d',
   entries: {
     ContextMenu: {
       summary: 'A menu for the thing under the pointer, opened with a right click or a long press.',

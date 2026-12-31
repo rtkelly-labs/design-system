@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 
 export interface SiteFooterProps
@@ -62,9 +61,8 @@ const siteFooter = recipe({
  * </SiteFooter>
  * ```
  */
-export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function SiteFooter(
-  { children, nav, meta, className, ...props },
-  ref,
+export function SiteFooter(
+  { ref, children, nav, meta, className, ...props }: SiteFooterProps & RefAttributes<HTMLElement>,
 ) {
   const styles = siteFooter();
   const hasBody = Boolean(children) || Boolean(nav);
@@ -92,4 +90,4 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
       ) : null}
     </footer>
   );
-});
+}

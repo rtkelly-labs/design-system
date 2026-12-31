@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '../../lib/recipe';
 
 /** Which way a measurement is preferred to move. Omit when neither is. */
@@ -73,9 +73,8 @@ export function trendTone(trend: 'against' | 'with' | undefined, significance: '
  * move is acceptable is still the Assessment's call; this only says which way it went and how far. A new or missing measurement says so
  * in words, and a zero baseline makes the relative change `n/a` rather than an infinite percent.
  */
-export const DeltaValue = React.forwardRef<HTMLSpanElement, DeltaValueProps>(function DeltaValue(
-  { before, after, unit, direction, significance, relative = false, format = DEFAULT_FORMAT.format, className, ...rest },
-  ref,
+export function DeltaValue(
+  { ref, before, after, unit, direction, significance, relative = false, format = DEFAULT_FORMAT.format, className, ...rest }: DeltaValueProps & React.RefAttributes<HTMLSpanElement>,
 ) {
   const withUnit = (value: number) => (unit ? `${format(value)} ${unit}` : format(value));
   const base = 'inline-flex items-baseline gap-1.5 whitespace-nowrap type-data';
@@ -139,4 +138,4 @@ export const DeltaValue = React.forwardRef<HTMLSpanElement, DeltaValueProps>(fun
       ) : null}
     </span>
   );
-});
+}

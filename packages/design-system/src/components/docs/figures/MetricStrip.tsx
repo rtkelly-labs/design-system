@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '../../../lib/recipe';
 
 export type MetricTone = 'neutral' | 'success' | 'warning' | 'danger';
@@ -29,9 +29,8 @@ const TONE: Record<MetricTone, string> = {
 };
 
 /** A row of headline figures, each with a short label, read before the detail. */
-export const MetricStrip = React.forwardRef<HTMLDivElement, MetricStripProps>(function MetricStrip(
-  { label = 'Metrics', items, className, ...rest },
-  ref,
+export function MetricStrip(
+  { ref, label = 'Metrics', items, className, ...rest }: MetricStripProps & React.RefAttributes<HTMLDivElement>,
 ) {
   return (
     <div data-slot="metric-strip" ref={ref} role="group" aria-label={label} {...rest} className={cn('@container min-w-0 max-w-full [contain-intrinsic-inline-size:36rem]', className)}>
@@ -46,4 +45,4 @@ export const MetricStrip = React.forwardRef<HTMLDivElement, MetricStripProps>(fu
       <span className="sr-only">{items.length === 0 ? 'No metrics.' : `${items.length} metric${items.length === 1 ? '' : 's'}.`}</span>
     </div>
   );
-});
+}
