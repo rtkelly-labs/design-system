@@ -120,7 +120,7 @@ export function DocsHeader({
           </button>
         )}
 
-        <DocsLink href={titleHref} className="docs-header-brand">
+        <DocsLink href={titleHref} className="docs-header-brand large-targets:min-h-11">
           {Icon && <Icon className="docs-header-brand-icon" />}
           <span>{title}</span>
         </DocsLink>
@@ -132,7 +132,8 @@ export function DocsHeader({
             <DocsLink
               key={item.href}
               href={item.href}
-              className="docs-header-nav-link"
+              // The line under the current page stays by its word, so the press area goes round it.
+              className="docs-header-nav-link large-targets:relative large-targets:min-w-11 large-targets:text-center large-targets:after:absolute large-targets:after:inset-x-0 large-targets:after:top-1/2 large-targets:after:mt-px large-targets:after:h-11 large-targets:after:-translate-y-1/2"
               {...(item.active ? { 'aria-current': 'page' as const } : {})}
             >
               {item.label}

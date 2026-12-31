@@ -16,6 +16,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { A11yProvider, useA11y } from './A11yProvider';
 import { DataTable } from './DataTable';
 
 interface TestItem {
@@ -637,11 +638,15 @@ describe('DataTable virtualized row count', () => {
     count: i,
   }));
 
-  function renderVirtualized() {
+  function stubLayout() {
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(480);
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(480);
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(800);
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800);
+  }
+
+  function renderVirtualized() {
+    stubLayout();
     return render(
       <DataTable
         columns={[{ header: 'Name', accessor: 'name' }]}
@@ -670,6 +675,34 @@ describe('DataTable virtualized row count', () => {
     const indices = dataRows().map((r) => Number(r.getAttribute('aria-rowindex')));
     expect(indices[0]).toBe(2);
     expect(indices).toEqual(indices.map((_, i) => i + 2));
+  });
+
+  it('plans rows at 44px once the reader asks for large targets', () => {
+    stubLayout();
+    function Targets() {
+      const { set } = useA11y();
+      return <button type="button" onClick={() => set('targets', 'large')}>Large targets</button>;
+    }
+    const { container } = render(
+      <A11yProvider persist={false}>
+        <Targets />
+        <DataTable
+          columns={[{ header: 'Name', accessor: 'name' }]}
+          data={bigData}
+          keyExtractor={(row) => row.id}
+          density="compact"
+          virtualize
+        />
+      </A11yProvider>,
+    );
+    // At the top the only spacer stands for every row below the window.
+    const plannedHeight = () => {
+      const spacer = container.querySelector<HTMLElement>('tbody tr:last-child td');
+      return (parseFloat(spacer?.style.height ?? '') || 0) / (bigData.length - dataRows().length);
+    };
+    expect(plannedHeight()).toBe(32);
+    fireEvent.click(screen.getByRole('button', { name: 'Large targets' }));
+    expect(plannedHeight()).toBe(44);
   });
 
   it('keeps the count and the numbering true after a sort', () => {

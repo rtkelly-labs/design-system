@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'c62e7dbded00',
+  reviewed: 'ca8f984655b0',
   entries: {
     MetadataGrid: {
       summary: "An article's date, reading time, series and topics in one row.",

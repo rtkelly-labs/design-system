@@ -564,6 +564,20 @@ function changedVariables(definition, changed) {
   return levelVariables(changed).split('\n').filter((line) => line && !before.has(line)).join('\n');
 }
 
+/** The side of a large target, in CSS pixels: WCAG 2.5.5. */
+const LARGE_TARGET_PX = 44;
+const LARGE_TARGET = `${LARGE_TARGET_PX / 16}rem`;
+
+/** The control scale with every step under {@link LARGE_TARGET_PX} raised to it. */
+function largeControlSteps(medium) {
+  const def = MEDIA_DEFINITIONS[medium];
+  const least = LARGE_TARGET_PX / 16;
+  return Object.entries(def.control)
+    .filter(([, step]) => step.height < least)
+    .map(([name]) => `  --ds-control-${name}-height: ${least}${def.unit};`)
+    .join('\n');
+}
+
 /**
  * The reader's settings (ADR 0018): overrides of whichever Level is active,
  * selected by a `data-a11y-*` attribute that is on the document only while the
@@ -621,6 +635,20 @@ ${blocks('[data-a11y-contrast="high"]', (_, def) => applyHighContrast(def))}
 /* Motion is \`motion-reduce:\`, above. This is the one movement no class asks for. */
 :root[data-a11y-motion="reduced"] {
   scroll-behavior: auto;
+}
+
+/* Targets. Every step of the control scale under 44px is raised to it, so a
+ * control follows whatever its size. One off the scale uses \`large-targets:\`. */
+:root[data-a11y-targets="large"] {
+${largeControlSteps(CSS_MEDIUM)}
+}
+
+/* In \`base\`, so a utility on the control still wins. An \`sr-only\` one has no target to size. */
+@layer base {
+  :root[data-a11y-targets="large"] :is(button, summary):not(.sr-only) {
+    min-width: ${LARGE_TARGET};
+    min-height: ${LARGE_TARGET};
+  }
 }
 `;
 }
@@ -695,7 +723,9 @@ ${['strong', 'quiet'].map((weight) => `@custom-variant ${weight} (${weightVarian
  * own, answered by the page's setting as well as the system's: \`reduced\` asks
  * for it with the system silent, and \`full\` declines it. \`reader-colors:\` is
  * for what colour alone was telling apart, while any reader colour set is on, and
- * \`high-contrast:\` for what one surface against another was. */
+ * \`high-contrast:\` for what one surface against another was.
+ * \`large-targets:\` is for a control off the control scale, while the reader asks
+ * for large ones, and \`touch-targets:\` for one that a touch screen makes large too. */
 @custom-variant motion-reduce {
   @media (prefers-reduced-motion: reduce) {
     &:where(:root:not([data-a11y-motion="full"]), :root:not([data-a11y-motion="full"]) *) {
@@ -707,7 +737,16 @@ ${['strong', 'quiet'].map((weight) => `@custom-variant ${weight} (${weightVarian
   }
 }
 @custom-variant reader-colors (&:where(:root[data-a11y-colors] *));
-@custom-variant high-contrast (&:where(:root[data-a11y-contrast="high"] *));`);
+@custom-variant high-contrast (&:where(:root[data-a11y-contrast="high"] *));
+@custom-variant large-targets (&:where(:root[data-a11y-targets="large"] *));
+@custom-variant touch-targets {
+  @media (any-pointer: coarse) {
+    @slot;
+  }
+  &:where(:root[data-a11y-targets="large"] *) {
+    @slot;
+  }
+}`);
 
   sections.push(`
 /* ==========================================================================

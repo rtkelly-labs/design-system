@@ -27,6 +27,7 @@ import {
   type RefObject,
 } from 'react';
 import { cn } from '../lib/recipe';
+import { useOptionalA11y } from './A11yProvider';
 import { Checkbox } from './Checkbox';
 import { NerdIcon } from './NerdIcon';
 import { TablePagination } from './TablePagination';
@@ -168,7 +169,11 @@ export interface DataTableVirtualization {
    * Ignored when `scrollElementRef` is provided. Defaults to 480.
    */
   height?: number;
-  /** Fixed row height, in px, the virtualizer plans against. Defaults to the density's step on the control scale: 40, or 32 when `compact`. */
+  /**
+   * Fixed row height, in px, the virtualizer plans against. Defaults to the
+   * density's step on the control scale: 40, or 32 when `compact`. Never under
+   * 44 while the reader has Large targets on, because no row is.
+   */
   rowHeight?: number;
   /** Rows rendered beyond each edge of the viewport. Defaults to 8. */
   overscan?: number;
@@ -304,10 +309,14 @@ export function DataTable<T extends RowData>({
   );
   const {
     height = 480,
-    rowHeight = density === 'compact' ? 32 : 40,
+    rowHeight: askedRowHeight = density === 'compact' ? 32 : 40,
     overscan = 8,
     scrollElementRef,
   } = virtualization ?? {};
+  // `theme.css` raises every row to 44px under Large targets. The plan has to
+  // follow, or the scroll box comes out short and the last rows out of place.
+  const largeTargets = useOptionalA11y()?.state.targets === 'large';
+  const rowHeight = largeTargets ? Math.max(askedRowHeight, 44) : askedRowHeight;
 
   // Normalize columns if legacy format is provided. Not from `data`, which
   // refreshes more often than the columns do.
@@ -407,7 +416,7 @@ export function DataTable<T extends RowData>({
   const scrollRef = useRef<HTMLDivElement>(null);
   // The virtualizer measures from the top of the scroll element, which on a
   // table is the header's top-left — but rows begin below it. Measuring the
-  // body's offset once (the header's height is static by recipe) removes the
+  // body's offset (the header's height is static but for Large targets) removes the
   // scrollMargin error that would otherwise offset every window by ~46px.
   const [scrollMargin, setScrollMargin] = useState(0);
   useLayoutEffect(() => {
@@ -420,7 +429,7 @@ export function DataTable<T extends RowData>({
         scrollEl.getBoundingClientRect().top +
         scrollEl.scrollTop,
     );
-  }, [virtualization, scrollElementRef, rows.length]);
+  }, [virtualization, scrollElementRef, rows.length, largeTargets]);
 
   const virtualizer = useVirtualizer({
     count: virtualization ? rows.length : 0,
@@ -429,6 +438,8 @@ export function DataTable<T extends RowData>({
     getScrollElement: () => scrollElementRef?.current ?? scrollRef.current,
     scrollMargin,
   });
+  // The virtualizer keeps the sizes it first planned until it is told to drop them.
+  useLayoutEffect(() => virtualizer.measure(), [virtualizer, rowHeight]);
 
   // `row.index`, not the on-screen position: a key built from the position
   // would stay with the slot while the rows move through it on a sort.

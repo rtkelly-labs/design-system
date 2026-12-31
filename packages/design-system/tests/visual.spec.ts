@@ -201,6 +201,7 @@ const CASES: readonly VisualCase[] = [
   // single reviewed PNG rather than eight almost-identical ones.
   { id: 'components-actions-forms-checkbox--all-states', snapshot: 'checkbox-all-states.png' },
   { id: 'components-actions-forms-a11ysettings--changed', snapshot: 'a11ysettings-changed.png' },
+  { id: 'components-actions-forms-a11ysettings--large-targets', snapshot: 'a11ysettings-large-targets.png' },
   { id: 'components-actions-forms-segmentedcontrol--default', snapshot: 'segmentedcontrol-default.png' },
   { id: 'components-actions-forms-filedrop--with-staged-files', snapshot: 'filedrop-with-staged-files.png' },
   { id: 'components-actions-forms-filedrop--with-an-error', snapshot: 'filedrop-with-an-error.png' },

@@ -28,7 +28,7 @@ export function SymbolDetails({ symbol }: { symbol: CodeSymbol }) {
       {summary ? <p className={styles.summary()}>{summary}</p> : null}
       {place || used ? (
         <p className={styles.foot()}>
-          {place ? (href ? <a href={href} className={styles.link()}>{place}</a> : <span>{place}</span>) : null}
+          {place ? (href ? <a href={href} className={styles.link({ class: 'large-targets:min-h-11 large-targets:content-center' })}>{place}</a> : <span>{place}</span>) : null}
           {used ? <span className="tabular-nums">{used}</span> : null}
         </p>
       ) : null}

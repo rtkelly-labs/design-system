@@ -33,6 +33,12 @@ const WORDS: { readonly [S in A11ySetting]: { label: string; help: string; choic
     choices: { system: 'System', full: 'Full', reduced: 'Reduced' },
     alone: { full: 'Full motion', reduced: 'Reduced motion' },
   },
+  targets: {
+    label: 'Targets',
+    help: 'Makes buttons and fields at least 44 pixels high.',
+    choices: { standard: 'Standard', large: 'Large' },
+    alone: { large: 'Large targets' },
+  },
 };
 
 /** Whether the reader has chosen anything. */
@@ -65,8 +71,8 @@ export type A11ySettingsProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' 
 };
 
 /**
- * The reader's accessibility settings: colours, contrast and motion,
- * each taking effect as it is chosen. Needs an `A11yProvider`.
+ * The reader's accessibility settings: colours, contrast, motion and
+ * the size of targets, each taking effect as it is chosen. Needs an `A11yProvider`.
  *
  * Under a `ThemeProvider` the theme comes first, so everything a reader can
  * change about the look of a page is in one place. The theme is still the

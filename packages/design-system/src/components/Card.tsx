@@ -1,17 +1,17 @@
 import { forwardRef } from 'react';
-import type { ReactNode, HTMLAttributes, CSSProperties } from 'react';
+import type { ReactNode, HTMLAttributes } from 'react';
 import { Badge } from './Badge';
-import { cn } from '../lib/recipe';
-import { DEFAULT_WEIGHT, accentVar, semanticTokens } from '../lib/theme';
+import { accentStripeClass, accentTextClass } from '../lib/accentClasses';
+import { cn, recipe } from '../lib/recipe';
+import { DEFAULT_WEIGHT } from '../lib/theme';
 import type { AccentToken, Weight } from '../lib/theme';
-
 
 /**
  * The two shapes a `Card` renders.
  *
  * `panel` is the general container — border, padding, optional accent stripe.
  * `card` is the blog/project card: a filename bar, an optional cover image and
- * a `Learn more →` footer, carrying its own width and float classes.
+ * a `Learn more →` footer, carrying its own width.
  */
 export type CardVariant = 'panel' | 'card';
 
@@ -27,11 +27,8 @@ export type CardVariant = 'panel' | 'card';
  */
 export type CardWeight = Weight;
 
-export interface CardProps extends HTMLAttributes<HTMLDivElement> {
-  /**
-   * Card heading. With no `variant` set, its presence is also what selects the
-   * full card form over the panel form — see the note on `variant`.
-   */
+interface CardBaseProps extends HTMLAttributes<HTMLDivElement> {
+  /** Card heading. */
   title?: string;
   /**
    * The standfirst under the title — one or two sentences saying what the card
@@ -39,6 +36,51 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
    * to a paragraph.
    */
   description?: string;
+  /**
+   * The card's body. Whatever `title` and `description` cannot say — a list, a
+   * chart, controls.
+   */
+  children?: ReactNode;
+  /**
+   * Merged into the recipe's classes. For placement and span — a grid cell, a
+   * width — rather than for restyling the surface.
+   */
+  className?: string;
+  /** Semantic accent for the left border highlight. */
+  accent?: AccentToken;
+  /**
+   * A mark above the title. Text is drawn as a `Badge` in the card's accent, so it is in capitals
+   * when that accent is an intent; write it in sentence case. For any other `Badge`, pass one.
+   */
+  badge?: ReactNode;
+  /**
+   * `quiet` by default: a 1px `border.default` frame, no shadow. `strong` is the attention card —
+   * the 2px `border.strong` frame and the hard offset shadow, and the atoms inside drawn strong.
+   */
+  weight?: CardWeight;
+}
+
+/** The general container. What only the `card` form draws is an error here, rather than ignored. */
+export interface CardPanelProps extends CardBaseProps {
+  /**
+   * Which of the component's two forms to render. `panel` unless you say
+   * `card`: what else the card is given never changes its form.
+   */
+  variant?: 'panel';
+  /** Only with `variant="card"`. */
+  imgSrc?: never;
+  /** Only with `variant="card"`. */
+  href?: never;
+  /** Only with `variant="card"`. */
+  art?: never;
+  /** Only with `variant="card"`. */
+  filename?: never;
+}
+
+/** The blog/project card. */
+export interface CardArticleProps extends CardBaseProps {
+  /** Which of the component's two forms to render. */
+  variant: 'card';
   /**
    * A cover image above the card's text. Mutually exclusive with `art` in
    * practice rather than in types: both occupy the same slot, and a card given
@@ -62,74 +104,59 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
    * tab. A label for the card's provenance, not a download.
    */
   filename?: string;
-  /**
-   * The card's body. Whatever `title` and `description` cannot say — a list, a
-   * chart, controls. With no `title` and no `variant`, supplying this is what
-   * selects the panel form; see the note on `variant`.
-   */
-  children?: ReactNode;
-  /**
-   * Merged into the recipe's classes. For placement and span — a grid cell, a
-   * width — rather than for restyling the surface.
-   */
-  className?: string;
-  /** Semantic accent for the left border highlight. */
-  accent?: AccentToken;
-  /**
-   * A mark above the title. Text is drawn as a `Badge` in the card's accent, so it is in capitals
-   * when that accent is an intent; write it in sentence case. For any other `Badge`, pass one.
-   */
-  badge?: ReactNode;
-  /**
-   * Render the plain panel.
-   *
-   * @deprecated Use `variant="panel"`. This is kept because it is what existing
-   * call sites pass, and `variant` takes precedence over it.
-   */
-  panel?: boolean;
-  /**
-   * Which of the component's two forms to render.
-   *
-   * Setting it is the whole point: with `variant` omitted the form is
-   * *inferred* — panel when there is no `title`, full card otherwise — so a
-   * panel that later gains a title silently becomes a floated blog card with a
-   * filename bar. Nothing in the diff that adds the title says so.
-   *
-   * Omitting it keeps that inference exactly as it was, for the call sites that
-   * already rely on it. New code should say which form it wants.
-   */
-  variant?: CardVariant;
-  /**
-   * `quiet` by default: a 1px `border.default` frame, no shadow. `strong` is the attention card —
-   * the 2px `border.strong` frame and the hard offset shadow, and the atoms inside drawn strong.
-   */
-  weight?: CardWeight;
 }
+
+export type CardProps = CardPanelProps | CardArticleProps;
+
+/**
+ * The padding gives back what a heavier frame takes, so a card keeps its size and its text keeps its
+ * place when a status changes the weight or the accent: 23px is 1.5rem less the strong frame's extra
+ * pixel, and 21px less the stripe's three.
+ */
+const card = recipe({
+  slots: {
+    /** The box that is drawn: the root of a `panel`, and inside the root of a `card`. */
+    frame: 'border border-edge-default bg-surface-base text-content-primary transition-[transform,box-shadow,border-color] duration-150 ease-[ease]',
+    /** The root of a `card`, which holds its place in a row of them. */
+    place: 'max-w-[544px] p-4 md:w-1/2',
+    pad: 'p-6',
+    bar: 'flex items-center justify-between border-b border-edge-default bg-surface-base px-4 py-2',
+    cover: 'border-b border-edge-default',
+  },
+  variants: {
+    weight: {
+      quiet: {},
+      strong: {
+        frame: 'border-2 border-edge-strong shadow-hard-md',
+        pad: 'p-[1.4375rem]',
+        bar: 'border-b-2 border-edge-strong px-[0.9375rem] py-[0.4375rem]',
+        cover: 'border-b-2 border-edge-strong',
+      },
+    },
+    striped: {
+      true: { frame: 'border-l-4', pad: 'pl-[1.3125rem]', bar: 'pl-[0.8125rem]' },
+    },
+  },
+});
 
 /**
  * A bordered container, in two forms.
  *
- * **`variant="panel"`** is the general one: border, 1.5rem of padding, an
- * optional accent stripe down the left edge, and whatever you put in it. Reach
- * for this unless you specifically want the other.
+ * **`variant="panel"`**, the default, is the general one: border, 1.5rem of
+ * padding, an optional accent stripe down the left edge, and whatever you put
+ * in it.
  *
  * **`variant="card"`** is the blog/project card — a filename bar across the top
  * reading `some_title.md`, an optional cover image, then title, description and
  * a `Learn more →` link. It is opinionated on purpose and carries its own
- * width and float classes, so it belongs in a card grid rather than as a
- * general-purpose box.
- *
- * **Say which one you want.** With `variant` omitted the form is inferred from
- * whether a `title` is present, which means adding a title to a panel silently
- * turns it into a floated blog card. The inference is kept for the call sites
- * that predate `variant`; new code should not rely on it.
+ * width, so it belongs in a card grid rather than as a general-purpose box.
  *
  * The accent is a *stripe*, not a fill: `accent` thickens the left border to
  * 4px and colours it. That is the whole colour budget of the component, which
  * is why a card conveys category rather than status.
  *
  * ```tsx
- * <Card variant="panel" accent="info" badge="Draft">
+ * <Card accent="info" badge="Draft">
  *   <p>Anything.</p>
  * </Card>
  *
@@ -147,58 +174,20 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
   className = '',
   accent,
   badge,
-  panel = false,
-  variant,
+  variant = 'panel',
   weight = DEFAULT_WEIGHT,
-  style,
   ...props
 }, ref) {
-  const accentColor = accent ? accentVar(accent) : undefined;
+  const styles = card({ weight, striped: Boolean(accent) });
+  const stripe = accent && accentStripeClass(accent);
 
-  /**
-   * An explicit `variant` decides; otherwise fall back to the historical
-   * inference, unchanged, so nothing that renders today renders differently.
-   *
-   * Written as one resolved value rather than left inline in the branch below,
-   * because the inference is the part worth being able to point at — and worth
-   * being able to delete in one place when it goes in a major.
-   */
-  const form: CardVariant = variant ?? (panel || (!title && children) ? 'panel' : 'card');
-
-  const strong = weight === 'strong';
-  // The card declares its own weight, so its own frame is chosen from the prop rather than by
-  // the `strong:` variant; the atoms inside read the declaration.
-  const rule = strong ? `2px solid ${semanticTokens.border.strong}` : `1px solid ${semanticTokens.border.default}`;
-  const width = strong ? '2px' : '1px';
-  const edge = strong ? semanticTokens.border.strong : semanticTokens.border.default;
-  // Four-value longhands rather than `border` plus a `borderLeft*` override: React updates only
-  // the properties that changed, so a weight change rewriting the `border` shorthand would reset
-  // the accent stripe's left edge.
-  const baseCardStyle: CSSProperties = {
-    backgroundColor: semanticTokens.surface.base,
-    color: semanticTokens.text.primary,
-    borderStyle: 'solid',
-    borderWidth: `${width} ${width} ${width} ${accentColor ? '4px' : width}`,
-    borderColor: `${edge} ${edge} ${edge} ${accentColor ?? edge}`,
-    ...(strong ? { boxShadow: `var(--ds-elev-md) ${semanticTokens.shadowColor}` } : {}),
-    transition: 'transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease',
-    ...style,
-  };
-
-  // The padding gives back what a heavier frame takes, so a card keeps its size and its text keeps
-  // its place when a status changes the weight or the accent. `space` is measured from a 1px edge.
-  const inset = (space: string, edgeWidth = width) => `calc(${space} + 1px - ${edgeWidth})`;
-  const insetLeft = (space: string) => inset(space, accentColor ? '4px' : width);
-
-  // Simple panel mode: no filename header, no width constraints
-  if (form === 'panel') {
+  if (variant === 'panel') {
     return (
       <div data-slot="card"
         data-weight={weight}
         data-framed=""
         ref={ref}
-        className={cn(className)}
-        style={{ ...baseCardStyle, padding: `${inset('1.5rem')} ${inset('1.5rem')} ${inset('1.5rem')} ${insetLeft('1.5rem')}` }}
+        className={styles.frame({ class: [stripe, styles.pad(), className] })}
         {...props}
       >
         {badge && (
@@ -207,14 +196,9 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
           </div>
         )}
         {title && (
-          <h3
-            className="type-heading-4"
-            style={{
-              color: accentColor || semanticTokens.text.primary,
-              marginBottom: '0.75rem',
-            }}
-          >
-            {title}
+          <h3 className="mb-3 type-heading-4">
+            {/* On a span, not the h3: inside `Prose`, `prose-h3:` comes later in the cascade and would recolour it. */}
+            <span className={accent ? accentTextClass(accent) : 'text-content-primary'}>{title}</span>
           </h3>
         )}
         {description && (
@@ -231,34 +215,12 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
   const computedFilename = filename || (title ? `${title.toLowerCase().replace(/\s+/g, '_')}.md` : 'card.md');
 
   return (
-    <div data-slot="card" data-weight={weight} ref={ref} className={cn('p-4 md:w-1/2', className)} style={{ maxWidth: '544px' }} {...props}>
-      <div
-        data-framed=""
-        style={{
-          height: '100%',
-          ...baseCardStyle,
-        }}
-      >
-        <div
-          style={{
-            borderBottom: rule,
-            padding: `${inset('0.5rem')} ${inset('1rem')} ${inset('0.5rem')} ${insetLeft('1rem')}`,
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            backgroundColor: semanticTokens.surface.base,
-          }}
-        >
-          <span
-            className="type-code type-strong"
-            style={{
-              color: semanticTokens.accent.secondary,
-              // A file name is one unbreakable token: in a narrow card it must wrap inside the
-              // header strip, not run out past the card border.
-              minWidth: 0,
-              overflowWrap: 'anywhere',
-            }}
-          >
+    <div data-slot="card" data-weight={weight} ref={ref} className={styles.place({ class: className })} {...props}>
+      <div data-framed="" className={styles.frame({ class: ['h-full', stripe] })}>
+        <div className={styles.bar()}>
+          {/* A file name is one unbreakable token: in a narrow card it must wrap inside the
+              strip, not run out past the card's border. */}
+          <span className="min-w-0 wrap-anywhere type-code type-strong text-accent-secondary">
             {computedFilename}
           </span>
           {art && (
@@ -269,30 +231,30 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
         </div>
 
         {imgSrc && (
-          <div style={{ borderBottom: rule }}>
+          <div className={styles.cover()}>
             {href ? (
               <a href={href} aria-label={`Link to ${title || 'card'}`}>
                 <img
                   alt={title || 'Card Image'}
                   src={imgSrc}
-                  style={{ objectFit: 'cover', objectPosition: 'center', width: '100%', maxHeight: '192px' }}
+                  className="max-h-[192px] w-full object-cover object-center"
                 />
               </a>
             ) : (
               <img
                 alt={title || 'Card Image'}
                 src={imgSrc}
-                style={{ objectFit: 'cover', objectPosition: 'center', width: '100%', maxHeight: '192px' }}
+                className="max-h-[192px] w-full object-cover object-center"
               />
             )}
           </div>
         )}
 
-        <div style={{ padding: `${imgSrc ? inset('1.5rem') : '1.5rem'} ${inset('1.5rem')} ${inset('1.5rem')} ${insetLeft('1.5rem')}` }}>
+        <div className={styles.pad({ class: imgSrc ? undefined : 'pt-6' })}>
           {title && (
             <h2 className="mb-3 type-heading-3 text-content-primary">
               {href ? (
-                <a href={href} aria-label={`Link to ${title}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                <a href={href} aria-label={`Link to ${title}`} className="text-inherit no-underline!">
                   {title}
                 </a>
               ) : (
@@ -309,13 +271,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
           {href && (
             <a
               href={href}
-              className="type-body type-strong"
-              style={{
-                color: semanticTokens.accent.primary,
-                textDecoration: 'none',
-                display: 'inline-block',
-                transition: 'transform 0.15s ease',
-              }}
+              className="inline-block type-body type-strong large-targets:py-2.5 text-accent-primary no-underline! transition-transform duration-150 ease-[ease]"
               aria-label={title ? `Learn more about ${title}` : 'Learn more'}
             >
               Learn more &rarr;
