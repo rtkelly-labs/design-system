@@ -55,17 +55,13 @@ import { PACKAGE_ROOT as ROOT } from './repo-root.mjs';
  */
 const BUDGET = {
   '@typescript-eslint/no-explicit-any': 5,
-  'react-hooks/rules-of-hooks': 4,
-  'react-hooks/set-state-in-effect': 2,
   'react-hooks/incompatible-library': 1,
-  'jsx-a11y/anchor-ambiguous-text': 1,
   // Counted when the rules landed, not judged one by one. Some follow a value
   // only the consumer or the browser changes, which is what an effect is for.
-  'react-you-might-not-need-an-effect/no-event-handler': 13,
-  'react-you-might-not-need-an-effect/no-adjust-state-on-prop-change': 3,
-  'react-you-might-not-need-an-effect/no-external-store-subscription': 3,
-  'react-you-might-not-need-an-effect/no-derived-state': 2,
-  'react-you-might-not-need-an-effect/no-pass-data-to-parent': 2,
+  'react-you-might-not-need-an-effect/no-event-handler': 6,
+  'react-you-might-not-need-an-effect/no-external-store-subscription': 1,
+  'react-you-might-not-need-an-effect/no-derived-state': 1,
+  'react-you-might-not-need-an-effect/no-pass-data-to-parent': 1,
 };
 
 const files = await eslintReport();
