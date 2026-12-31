@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { expect } from 'storybook/test';
 import { AlertList, type Alert } from '../components/AlertList';
 import { Button } from '../components/Button';
 
@@ -66,6 +67,20 @@ export const LongNameWithActions: Story = {
 export const AllClear: Story = {
   args: { alerts: [] },
   parameters: { docs: { description: { story: 'All four counts are zero. The empty list shows the all-clear.' } } },
+};
+
+/** Two of the four state filters pressed: each takes the accent fill, and its count goes with it. */
+export const Filtered: Story = {
+  args: { alerts: mixed, defaultStateFilter: ['firing', 'pending'] },
+  play: async ({ canvas, userEvent }) => {
+    const pending = canvas.getByRole('button', { name: /^pending/ });
+    await userEvent.click(pending);
+    await expect(canvas.getAllByRole('listitem')).toHaveLength(2);
+    await userEvent.click(pending);
+    await expect(canvas.getAllByRole('listitem')).toHaveLength(3);
+    await expect(pending).toHaveAttribute('aria-pressed', 'true');
+  },
+  parameters: { docs: { description: { story: 'Only firing and pending alerts are listed. The counts still cover every alert.' } } },
 };
 
 /** A filter with no matching alerts. */

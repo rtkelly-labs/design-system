@@ -417,6 +417,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-data-latencyheatmap--bimodal', snapshot: 'latencyheatmap-bimodal.png' },
   { id: 'components-data-logviewer--tail', snapshot: 'logviewer-tail.png' },
   { id: 'components-data-filterbar--default', snapshot: 'filterbar-default.png' },
+  // A pressed chip. The a11y suite reads these ids, and its text was too faint before it had one.
+  { id: 'components-data-filterbar--editing-a-chip', snapshot: 'filterbar-editing-a-chip.png' },
   { id: 'components-data-servicemap--checkout', snapshot: 'servicemap-checkout.png' },
   { id: 'components-data-dependencycircle--files', snapshot: 'dependencycircle-files.png' },
   { id: 'components-data-dependencycircle--selected', snapshot: 'dependencycircle-selected.png' },
@@ -443,6 +445,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-layout-splitpane--vertical', snapshot: 'splitpane-vertical.png' },
   { id: 'components-layout-splitpane--stacked', snapshot: 'splitpane-stacked.png' },
   { id: 'components-data-alertlist--mixed', snapshot: 'alertlist-mixed.png' },
+  { id: 'components-data-alertlist--filtered', snapshot: 'alertlist-filtered.png' },
   { id: 'components-data-incidenttimeline--resolved', snapshot: 'incidenttimeline-resolved.png' },
   { id: 'components-feedback-freshnessindicator--fresh', snapshot: 'freshnessindicator-fresh.png' },
   { id: 'components-data-idchip--in-table', snapshot: 'idchip-in-table.png' },

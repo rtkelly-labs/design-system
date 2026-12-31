@@ -56,8 +56,9 @@ const EXCLUDED = {
  * gained its JSDoc when it gained a page list. Lowered to 12 with #245:
  * `DataTable` and `Table` (on `TableHead`) were documented with their
  * semantics. Lowered to 7: tightened to the current undocumented count.
+ * Lowered to 6 with #831: `Tag`.
  */
-const BUDGET = 7;
+const BUDGET = 6;
 
 function componentFiles(dir = COMPONENTS) {
   return readdirSync(dir).flatMap((entry) => {

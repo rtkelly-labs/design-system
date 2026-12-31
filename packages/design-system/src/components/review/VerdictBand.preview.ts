@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '1ac286f6a09d',
+  reviewed: '853271a9a3e8',
   entries: {
     VerdictBand: {
       summary: 'The outcome of a review, first and in one word, with what it means.',

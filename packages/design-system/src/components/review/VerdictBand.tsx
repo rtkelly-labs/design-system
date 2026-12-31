@@ -41,7 +41,7 @@ export const VerdictBand = React.forwardRef<HTMLDivElement, VerdictBandProps>(fu
       data-outcome={outcome}
       {...rest}
       className={cn(
-        '@container min-w-0 max-w-full [contain-intrinsic-inline-size:36rem] border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-4 strong:shadow-hard-md',
+        '@container min-w-0 max-w-full [contain-intrinsic-inline-size:36rem] border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base p-4 strong:shadow-hard-md',
         className,
       )}
     >

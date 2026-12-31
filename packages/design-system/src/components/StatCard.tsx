@@ -66,7 +66,7 @@ export const StatCard = forwardRef<HTMLDivElement, StatCardProps>(function StatC
         // (a flex row, a shrink-to-fit box) it answers with the content width the figure steps up at.
         '@container min-w-0 max-w-full [contain-intrinsic-inline-size:14rem]',
         appearance === 'boxed'
-          ? ['bg-surface-raised border strong:border-2 border-edge-default strong:border-edge-strong p-6 transition-all duration-200', accentHoverEdgeClass(accent)]
+          ? ['bg-surface-base border strong:border-2 border-edge-default strong:border-edge-strong p-6 transition-all duration-200', accentHoverEdgeClass(accent)]
           : 'border-l border-dashed border-edge-subtle px-6 py-4 first:border-l-0 first:pl-0',
         className,
       )}
