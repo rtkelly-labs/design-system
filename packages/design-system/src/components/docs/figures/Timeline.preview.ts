@@ -2,7 +2,7 @@ import { boxes, type Preview } from '../../../lib/preview.ts';
 import { FIGURE } from './FigureFrame.preview.ts';
 
 export const preview: Preview = {
-  reviewed: '3913c431297c',
+  reviewed: 'eb11150aed0d',
   entries: {
     Timeline: {
       summary: 'Dated events: done, happening now, and still to come.',

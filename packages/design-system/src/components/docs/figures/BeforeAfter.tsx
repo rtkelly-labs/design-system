@@ -78,28 +78,31 @@ export const BeforeAfter = React.forwardRef<HTMLDivElement, BeforeAfterProps>(fu
   }));
 
   return (
-      <FigureBody data-slot="before-after" ref={ref} {...rest} className={cn('flex flex-col gap-3', className)}>
-        <div className="grid grid-cols-[minmax(0,1fr)_6.5rem_2rem_6.5rem] items-end gap-x-3">
-          <span />
-          <span className="text-right text-content-muted">{fromLabel}</span>
-          <span />
-          <span className="text-right text-content-muted">{toLabel}</span>
+      <FigureBody data-slot="before-after" ref={ref} {...rest} className={cn('flex flex-col', className)}>
+        {/* One grid for every row: the values take what they need and the name has the rest. */}
+        <div className="grid grid-cols-[minmax(0,1fr)_fit-content(30%)_auto_fit-content(30%)] gap-x-3 gap-y-2">
+          <div className="col-span-full mb-1 grid grid-cols-subgrid items-end">
+            <span />
+            <span className="text-right text-content-muted">{fromLabel}</span>
+            <span />
+            <span className="text-right text-content-muted">{toLabel}</span>
+          </div>
+          <ul className="col-span-full grid grid-cols-subgrid gap-y-2" aria-label={label}>
+            {items.map((row, index) => {
+              const up = row.to > row.from;
+              const down = row.to < row.from;
+              const tone = up ? 'text-accent-primary' : down ? palette === 'multi' ? 'text-accent-secondary' : 'text-content-secondary' : 'text-content-primary';
+              return (
+                <li className="col-span-full grid grid-cols-subgrid items-baseline" key={`${row.label}-${index}`} aria-label={`${row.label} from ${row.fromDisplay} to ${row.toDisplay}`}>
+                  <span className="text-content-primary wrap-anywhere">{row.label}</span>
+                  <span className="text-right tabular-nums text-content-muted">{row.fromDisplay}</span>
+                  <span aria-hidden="true" className={cn('select-none text-center', tone)}>{up || down ? '→' : '–'}</span>
+                  <span className={cn('text-right tabular-nums', tone)}>{row.toDisplay}</span>
+                </li>
+              );
+            })}
+          </ul>
         </div>
-        <ul className="flex flex-col gap-2" aria-label={label}>
-          {items.map((row, index) => {
-            const up = row.to > row.from;
-            const down = row.to < row.from;
-            const tone = up ? 'text-accent-primary' : down ? palette === 'multi' ? 'text-accent-secondary' : 'text-content-secondary' : 'text-content-primary';
-            return (
-              <li className="grid grid-cols-[minmax(0,1fr)_6.5rem_2rem_6.5rem] items-baseline gap-x-3" key={`${row.label}-${index}`} aria-label={`${row.label} from ${row.fromDisplay} to ${row.toDisplay}`}>
-                <span className="truncate text-content-primary">{row.label}</span>
-                <span className="text-right tabular-nums text-content-muted">{row.fromDisplay}</span>
-                <span aria-hidden="true" className={cn('select-none text-center', tone)}>{up || down ? '→' : '–'}</span>
-                <span className={cn('text-right tabular-nums', tone)}>{row.toDisplay}</span>
-              </li>
-            );
-          })}
-        </ul>
         <span className="sr-only">{items.length === 0 ? 'Empty comparison.' : `${items.length} before and after comparison${items.length === 1 ? '' : 's'}.`}</span>
       </FigureBody>
   );
