@@ -42,7 +42,7 @@ LocaleProvider.displayName = 'LocaleProvider';
 
 function over(outer: MessagesOverride, inner: MessagesOverride): MessagesOverride {
   const merged: Record<string, object> = { ...outer };
-  for (const [name, section] of Object.entries(inner)) if (section) merged[name] = { ...merged[name], ...defined(section) };
+  for (const [name, section] of Object.entries(inner) as [string, object | undefined][]) if (section) merged[name] = { ...merged[name], ...defined(section) };
   return merged as MessagesOverride;
 }
 
