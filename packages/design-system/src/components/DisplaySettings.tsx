@@ -21,7 +21,7 @@ const displaySettings = recipe({
   slots: {
     root: '@container min-w-0 type-body text-content-primary',
     body: 'grid min-w-0 grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-10 @4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @4xl:items-start @4xl:[&>*]:col-start-1',
-    section: 'grid min-w-0 content-start gap-5 border-t-2 border-edge-subtle pt-5',
+    section: 'grid min-w-0 content-start gap-5 border-edge-subtle not-first:border-t-2 not-first:pt-5',
     head: 'flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2',
     title: 'm-0 type-heading-3',
     rows: 'grid min-w-0 content-start gap-5',
