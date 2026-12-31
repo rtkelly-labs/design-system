@@ -19,6 +19,9 @@ import {
   type FigurePalette,
 } from './FigureFrame';
 import { cn } from '../../../lib/recipe';
+import { beforeAfter as beforeAfterMessages } from '../../../messages/en/figures';
+import { withLabels } from '../../../messages/messages';
+import type { Labels } from '../../../messages/messages';
 
 export interface SlopeItem {
   /** Falls back to the child text for `<Slope from={160} to={142}>read</Slope>`. */
@@ -40,6 +43,8 @@ export interface BeforeAfterProps extends React.HTMLAttributes<HTMLDivElement> {
   children?: ReactNode;
   /** Accent palette used for directional change. */
   palette?: FigurePalette;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'beforeAfter'>;
   /** Additional classes for this comparison. */
   className?: string;
 }
@@ -68,7 +73,8 @@ function itemsOf(children: ReactNode): SlopeItem[] {
 }
 
 /** Renders paired values with directional change and an accessible row label. */
-export const BeforeAfter = React.forwardRef<HTMLDivElement, BeforeAfterProps>(function BeforeAfter({ label = 'Before and after', fromLabel, toLabel, items: itemsProp, children, palette, className, ...rest }, ref) {
+export const BeforeAfter = React.forwardRef<HTMLDivElement, BeforeAfterProps>(function BeforeAfter({ label, fromLabel, toLabel, items: itemsProp, children, palette, labels, className, ...rest }, ref) {
+  const messages = withLabels(beforeAfterMessages, labels);
   const items: SlopeRow[] = (itemsProp ?? itemsOf(children)).map((entry) => ({
     label: entry.label ?? '',
     from: numberOf(entry.from),
@@ -85,13 +91,13 @@ export const BeforeAfter = React.forwardRef<HTMLDivElement, BeforeAfterProps>(fu
           <span />
           <span className="text-right text-content-muted">{toLabel}</span>
         </div>
-        <ul className="flex flex-col gap-2" aria-label={label}>
+        <ul className="flex flex-col gap-2" aria-label={label ?? messages.label}>
           {items.map((row, index) => {
             const up = row.to > row.from;
             const down = row.to < row.from;
             const tone = up ? 'text-accent-primary' : down ? palette === 'multi' ? 'text-accent-secondary' : 'text-content-secondary' : 'text-content-primary';
             return (
-              <li className="grid grid-cols-[minmax(0,1fr)_6.5rem_2rem_6.5rem] items-baseline gap-x-3" key={`${row.label}-${index}`} aria-label={`${row.label} from ${row.fromDisplay} to ${row.toDisplay}`}>
+              <li className="grid grid-cols-[minmax(0,1fr)_6.5rem_2rem_6.5rem] items-baseline gap-x-3" key={`${row.label}-${index}`} aria-label={messages.row(row.label, row.fromDisplay, row.toDisplay)}>
                 <span className="truncate text-content-primary">{row.label}</span>
                 <span className="text-right tabular-nums text-content-muted">{row.fromDisplay}</span>
                 <span aria-hidden="true" className={cn('select-none text-center', tone)}>{up || down ? '→' : '–'}</span>
@@ -100,7 +106,7 @@ export const BeforeAfter = React.forwardRef<HTMLDivElement, BeforeAfterProps>(fu
             );
           })}
         </ul>
-        <span className="sr-only">{items.length === 0 ? 'Empty comparison.' : `${items.length} before and after comparison${items.length === 1 ? '' : 's'}.`}</span>
+        <span className="sr-only">{items.length === 0 ? messages.empty : messages.summary(items.length)}</span>
       </FigureBody>
   );
 });

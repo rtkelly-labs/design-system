@@ -10,6 +10,9 @@ import type { ReactElement, ReactNode } from 'react';
 import { cn } from '../../../lib/recipe';
 import { DEFAULT_WEIGHT } from '../../../lib/theme';
 import type { Weight } from '../../../lib/theme';
+import { figureFrame as figureFrameMessages } from '../../../messages/en/figures';
+import { withLabels } from '../../../messages/messages';
+import type { Labels } from '../../../messages/messages';
 
 export type FigurePalette = 'mono' | 'duo' | 'multi';
 export type FigureTone = 'primary' | 'secondary' | 'tertiary' | 'idle' | 'empty';
@@ -85,6 +88,8 @@ export interface FigureFrameProps extends Omit<React.ComponentProps<'figure'>, '
    * quiet. What it holds follows it.
    */
   weight?: Weight;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'figureFrame'>;
 }
 
 const EDGE = 'border-edge-default strong:border-edge-strong';
@@ -111,14 +116,15 @@ const FRAME = {
  * Shared frame and title for one or more documentation renderers.
  * Renderers own their data and can also appear without a frame.
  */
-export const FigureFrame = React.forwardRef<HTMLElement, FigureFrameProps>(function FigureFrame({ title, form, weight = DEFAULT_WEIGHT, className, children, ...rest }, ref) {
+export const FigureFrame = React.forwardRef<HTMLElement, FigureFrameProps>(function FigureFrame({ title, form, weight = DEFAULT_WEIGHT, labels, className, children, ...rest }, ref) {
+  const messages = withLabels(figureFrameMessages, labels);
   const resolved = form ?? 'auto';
   const look = FRAME[resolved];
   return (
     <figure data-slot="figure-frame"
       data-weight={weight}
       ref={ref}
-      aria-label={title ?? 'Document figure'}
+      aria-label={title ?? messages.label}
       className={cn('mx-auto my-8 w-full max-w-5xl type-data text-content-primary in-data-framed:my-4 in-data-framed:first:mt-0 in-data-framed:last:mb-0', look.root, className)}
       {...rest}
     >

@@ -19,6 +19,9 @@ import {
   type FigurePalette,
 } from './FigureFrame';
 import { cn } from '../../../lib/recipe';
+import { flowDiagram as flowDiagramMessages } from '../../../messages/en/figures';
+import { withLabels } from '../../../messages/messages';
+import type { Labels } from '../../../messages/messages';
 
 export type FlowTone = 'default' | 'accent' | 'muted';
 
@@ -50,6 +53,8 @@ export interface FlowDiagramProps extends React.HTMLAttributes<HTMLDivElement> {
   children?: ReactNode;
   /** Accent palette used for emphasized nodes. */
   palette?: FigurePalette;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'flowDiagram'>;
   /** Additional classes for this diagram. */
   className?: string;
 }
@@ -114,17 +119,19 @@ function toneClass(palette: FigurePalette | undefined, tone: FlowTone): string {
  * Renders an MDX-friendly sequence of nodes connected by arrows.
  * Bold nodes are emphasized and italic nodes recede without relying on animation.
  */
-export const FlowDiagram = React.forwardRef<HTMLDivElement, FlowDiagramProps>(function FlowDiagram({ label = 'Flow diagram', rows: rowsProp, children, palette, className, ...rest }, ref) {
+export const FlowDiagram = React.forwardRef<HTMLDivElement, FlowDiagramProps>(function FlowDiagram({ label, rows: rowsProp, children, palette, labels, className, ...rest }, ref) {
+  const messages = withLabels(flowDiagramMessages, labels);
   const rows = rowsProp ?? rowsOf(children);
+  const paths = rows.map((row) => messages.path(row.nodes.map((node) => node.label)));
 
   return (
       <FigureBody data-slot="flow-diagram" ref={ref} {...rest} className={cn('flex flex-col gap-7', className)}>
-        <div className="flex flex-col gap-7" role="list" aria-label={`${label} paths`}>
+        <div className="flex flex-col gap-7" role="list" aria-label={messages.paths(label ?? messages.label)}>
           {rows.map((row, rowIndex) => (
             <div
               className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 sm:flex-nowrap"
               key={`row-${rowIndex}`}
-              aria-label={row.nodes.map((node) => node.label).join(' then ')}
+              aria-label={paths[rowIndex]}
               role="listitem"
             >
               {row.nodes.map((node, nodeIndex) => (
@@ -137,7 +144,7 @@ export const FlowDiagram = React.forwardRef<HTMLDivElement, FlowDiagramProps>(fu
           ))}
         </div>
         <span className="sr-only">
-          {rows.length === 0 ? 'Empty flow.' : `Flow with ${rows.length} path${rows.length === 1 ? '' : 's'}: ${rows.map((row) => row.nodes.map((node) => node.label).join(' then ')).join('; ')}.`}
+          {rows.length === 0 ? messages.empty : messages.summary(rows.length, paths)}
         </span>
       </FigureBody>
   );

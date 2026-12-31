@@ -2,6 +2,9 @@ import { Fragment, forwardRef } from 'react';
 import type { HTMLAttributes } from 'react';
 import { DocsLink } from './DocsLinkProvider';
 import { cn } from '../../lib/recipe';
+import { breadcrumbs as breadcrumbsMessages } from '../../messages/en/shell';
+import { withLabels } from '../../messages/messages';
+import type { Labels } from '../../messages/messages';
 
 export interface Crumb {
   label: string;
@@ -14,6 +17,8 @@ export interface BreadcrumbsProps extends Omit<HTMLAttributes<HTMLElement>, 'chi
   /** Separator glyph between crumbs. */
   separator?: string;
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'breadcrumbs'>;
 }
 
 /**
@@ -24,13 +29,14 @@ export interface BreadcrumbsProps extends Omit<HTMLAttributes<HTMLElement>, 'chi
  * tech but go nowhere.
  */
 export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(function Breadcrumbs(
-  { items, separator = '/', className = '', 'aria-label': ariaLabel = 'Breadcrumb', ...props },
+  { items, separator = '/', className = '', 'aria-label': ariaLabel, labels, ...props },
   ref,
 ) {
   if (items.length === 0) return null;
+  const messages = withLabels(breadcrumbsMessages, labels);
 
   return (
-    <nav ref={ref} {...props} data-slot="breadcrumbs" className={cn('not-prose', className)} aria-label={ariaLabel}>
+    <nav ref={ref} {...props} data-slot="breadcrumbs" className={cn('not-prose', className)} aria-label={ariaLabel ?? messages.label}>
       <ol className="docs-breadcrumbs-list type-note">
         {items.map((crumb, index) => {
           const isLast = index === items.length - 1;

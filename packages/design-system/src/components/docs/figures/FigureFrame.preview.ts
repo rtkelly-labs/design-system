@@ -4,7 +4,7 @@ import { boxes, type Drawing, type Preview } from '../../../lib/preview.ts';
 export const FIGURE = { frame: boxes([8, 7, 88, 64]), name: 'M14 14H38' } satisfies Drawing;
 
 export const preview: Preview = {
-  reviewed: 'a35165e35289',
+  reviewed: 'b96939280eeb',
   entries: {
     FigureFrame: {
       summary: 'The border and title around a figure in a document.',

@@ -5,6 +5,9 @@ import { ChevronRightIcon } from '../../icons';
 import { DocsLink } from './DocsLinkProvider';
 import { cn } from '../../lib/recipe';
 import { SidebarSectionsContext, type SectionOverrides } from './sidebarSections';
+import { useMessages } from '../LocaleProvider';
+import { docsSidebar as docsSidebarMessages } from '../../messages/en/shell';
+import type { Labels, MessagesOf } from '../../messages/messages';
 
 export interface DocsNavNode {
   label: string;
@@ -24,6 +27,8 @@ export interface DocsSidebarProps {
   /** Called after any nav link is clicked — close the mobile drawer here. */
   onNavigate?: () => void;
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'docsSidebar'>;
 }
 
 /** Does this subtree contain `path`? Drives auto-expansion of the active branch. */
@@ -43,10 +48,13 @@ function containsPath(node: DocsNavNode, path: string | undefined): boolean {
 export function DocsSidebar({
   nav,
   currentPath,
-  label = 'Docs',
+  label,
   onNavigate,
   className = '',
+  labels,
 }: DocsSidebarProps) {
+  const messages = useMessages('docsSidebar', docsSidebarMessages, labels);
+  const heading = label === undefined ? messages.label : label;
   const own = useState<SectionOverrides>({});
   const [overrides, setOverrides] = useContext(SidebarSectionsContext) ?? own;
 
@@ -55,8 +63,8 @@ export function DocsSidebar({
   }, [setOverrides]);
 
   return (
-    <nav data-slot="docs-sidebar" className={cn('not-prose print:hidden', className)} aria-label="Documentation">
-      {label && <p className="docs-sidebar-label type-group">{label}</p>}
+    <nav data-slot="docs-sidebar" className={cn('not-prose print:hidden', className)} aria-label={messages.nav}>
+      {heading && <p className="docs-sidebar-label type-group">{heading}</p>}
       <NodeList
         nodes={nav}
         currentPath={currentPath}
@@ -65,6 +73,7 @@ export function DocsSidebar({
         overrides={overrides}
         onToggle={toggle}
         onNavigate={onNavigate}
+        messages={messages}
       />
     </nav>
   );
@@ -78,6 +87,7 @@ interface NodeListProps {
   overrides: Record<string, boolean>;
   onToggle: (key: string, next: boolean) => void;
   onNavigate: (() => void) | undefined;
+  messages: MessagesOf<'docsSidebar'>;
 }
 
 function NodeList({ nodes, depth, path, ...rest }: NodeListProps) {
@@ -108,6 +118,7 @@ function NodeItem({
   overrides,
   onToggle,
   onNavigate,
+  messages,
 }: NodeItemProps) {
   const hasChildren = (node.items?.length ?? 0) > 0;
   const isActive = Boolean(node.href && node.href === currentPath);
@@ -151,7 +162,7 @@ function NodeItem({
           className="docs-sidebar-toggle relative after:absolute after:-inset-1"
           onClick={() => onToggle(path, !expanded)}
           aria-expanded={expanded}
-          aria-label={`${expanded ? 'Collapse' : 'Expand'} ${node.label}`}
+          aria-label={expanded ? messages.collapse(node.label) : messages.expand(node.label)}
         >
           <ChevronRightIcon size="sm"
  
@@ -193,6 +204,7 @@ function NodeItem({
           overrides={overrides}
           onToggle={onToggle}
           onNavigate={onNavigate}
+          messages={messages}
         />
       )}
     </li>

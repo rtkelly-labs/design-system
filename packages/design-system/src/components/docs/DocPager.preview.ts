@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '9c55419f2328',
+  reviewed: '9b2d2aed4a83',
   entries: {
     DocPager: {
       summary: 'The previous and next pages, at the foot of this one.',

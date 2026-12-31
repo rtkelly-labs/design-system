@@ -3,6 +3,9 @@ import * as React from 'react';
 import { layoutCommitGraph, shortCommitId, type CommitGraphInput, type CommitGraphLine, type CommitGraphRow } from '../../../lib/commitGraph';
 import { cn } from '../../../lib/recipe';
 import { FigureBody } from './FigureFrame';
+import { commitGraph as commitGraphMessages } from '../../../messages/en/figures';
+import { withLabels } from '../../../messages/messages';
+import type { Labels, MessagesOf } from '../../../messages/messages';
 
 /**
  * How a commit's dot is drawn. `current` is the one the figure is about, `base` is what it is held
@@ -35,6 +38,8 @@ export interface CommitGraphProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   trunk?: string;
   /** Shown in place of an empty list. */
   emptyMessage?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'commitGraph'>;
   /** Additional classes for the root. */
   className?: string;
 }
@@ -94,10 +99,11 @@ function Lines({ row, width }: { row: CommitGraphRow<CommitGraphCommit>; width: 
 }
 
 /** What the lines say, in words, where the order of the list does not already say it. */
-function parentsInWords({ parents }: CommitGraphRow<CommitGraphCommit>, next: CommitGraphRow<CommitGraphCommit> | undefined): string | null {
-  if (parents.length === 0) return next ? 'No parent shown.' : null;
+function parentsInWords({ parents }: CommitGraphRow<CommitGraphCommit>, next: CommitGraphRow<CommitGraphCommit> | undefined, messages: MessagesOf<'commitGraph'>): string | null {
+  if (parents.length === 0) return next ? messages.noParent : null;
   if (parents.length === 1 && parents[0] === next?.commit.id) return null;
-  return `${parents.length > 1 ? 'Merges' : 'Follows'} ${parents.map(shortCommitId).join(' and ')}.`;
+  const ids = parents.map(shortCommitId);
+  return parents.length > 1 ? messages.merges(ids) : messages.follows(ids);
 }
 
 /**
@@ -121,21 +127,22 @@ function parentsInWords({ parents }: CommitGraphRow<CommitGraphCommit>, next: Co
  * ```
  */
 export const CommitGraph = React.forwardRef<HTMLDivElement, CommitGraphProps>(function CommitGraph(
-  { label = 'Commits', commits, trunk, emptyMessage = 'No commits to show.', className, ...rest },
+  { label, commits, trunk, emptyMessage, labels, className, ...rest },
   ref,
 ) {
+  const messages = withLabels(commitGraphMessages, labels);
   const { rows, lanes } = layoutCommitGraph(commits, { trunk });
   const width = EDGE * 2 + Math.max(0, lanes - 1) * LANE;
   return (
     <FigureBody data-slot="commit-graph" ref={ref} {...rest} className={cn('type-data text-content-primary', className)}>
       {rows.length === 0 ? (
-        <p className="m-0 text-content-muted">{emptyMessage}</p>
+        <p className="m-0 text-content-muted">{emptyMessage ?? messages.empty}</p>
       ) : (
-        <ol aria-label={label} className="m-0 list-none p-0">
+        <ol aria-label={label ?? messages.label} className="m-0 list-none p-0">
           {rows.map((row, index) => {
             const { commit } = row;
             const id = shortCommitId(commit.id);
-            const words = parentsInWords(row, rows[index + 1]);
+            const words = parentsInWords(row, rows[index + 1], messages);
             return (
               <li key={commit.id} data-slot="commit-graph-commit" data-state={commit.state} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
                 <Lines row={row} width={width} />

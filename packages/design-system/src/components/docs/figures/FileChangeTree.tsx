@@ -5,6 +5,9 @@ import * as React from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { FigureBody } from './FigureFrame';
 import { cn } from '../../../lib/recipe';
+import { useMessages } from '../../LocaleProvider';
+import { fileChangeTree as fileChangeTreeMessages } from '../../../messages/en/figures';
+import type { Labels } from '../../../messages/messages';
 
 export type FileChange = 'add' | 'modify' | 'remove' | 'rename';
 export type FileChangeView = 'before' | 'changes' | 'after';
@@ -39,15 +42,14 @@ export interface FileChangeTreeProps extends Omit<React.HTMLAttributes<HTMLDivEl
   viewLabels?: Partial<Record<FileChangeView, string>>;
   /** Replaces the tally words, for translated pages. */
   changeLabels?: Partial<Record<FileChange, string>>;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'fileChangeTree'>;
   /** Additional classes for the root. */
   className?: string;
 }
 
 const VIEWS: readonly FileChangeView[] = ['before', 'changes', 'after'];
 const CHANGES: readonly FileChange[] = ['add', 'modify', 'rename', 'remove'];
-
-const DEFAULT_VIEW_LABELS: Record<FileChangeView, string> = { before: 'Before', changes: 'Changes', after: 'After' };
-const DEFAULT_CHANGE_LABELS: Record<FileChange, string> = { add: 'added', modify: 'modified', rename: 'renamed', remove: 'removed' };
 
 const GLYPH: Record<FileChange, string> = { add: '+', modify: '~', rename: '→', remove: '−' };
 
@@ -140,19 +142,20 @@ function Entries({ nodes, view, changeLabels }: { nodes: FileChangeNode[]; view:
  * Stacks into one column below the `sm` breakpoint, where the connector is dropped.
  */
 export const FileChangeTree = React.forwardRef<HTMLDivElement, FileChangeTreeProps>(function FileChangeTree(
-  { label = 'File changes', nodes, view: viewProp, defaultView = 'changes', onViewChange, hideFooter = false, viewGroupLabel, viewLabels, changeLabels, className, ...rest },
+  { label, nodes, view: viewProp, defaultView = 'changes', onViewChange, hideFooter = false, viewGroupLabel, viewLabels, changeLabels, labels, className, ...rest },
   ref,
 ) {
+  const messages = useMessages('fileChangeTree', fileChangeTreeMessages, labels);
   const [view, pick] = useControllableState<FileChangeView>(viewProp, defaultView, onViewChange);
-  const views = { ...DEFAULT_VIEW_LABELS, ...viewLabels };
-  const changes = { ...DEFAULT_CHANGE_LABELS, ...changeLabels };
+  const views: Record<FileChangeView, string> = { before: messages.viewBefore, changes: messages.viewChanges, after: messages.viewAfter, ...viewLabels };
+  const changes: Record<FileChange, string> = { add: messages.added, modify: messages.modified, rename: messages.renamed, remove: messages.removed, ...changeLabels };
   const columns = visible(nodes, view);
   const counts = tally(nodes);
   const connected = columns.length > 1;
 
   return (
     <FigureBody ref={ref} {...rest} data-slot="file-change-tree" className={cn('@container min-w-0 max-w-full [contain-intrinsic-inline-size:36rem] flex flex-col gap-6 type-code', className)}>
-      <div role="list" aria-label={label} className="flex flex-col gap-8 @xl:flex-row @xl:gap-6">
+      <div role="list" aria-label={label ?? messages.label} className="flex flex-col gap-8 @xl:flex-row @xl:gap-6">
         {columns.map((column, index) => {
           const first = index === 0;
           const last = index === columns.length - 1;
@@ -191,7 +194,7 @@ export const FileChangeTree = React.forwardRef<HTMLDivElement, FileChangeTreePro
               </span>
             ))}
           </p>
-          <div role="group" aria-label={viewGroupLabel ?? 'View'} className="flex border-2 border-edge-default" data-slot="file-change-tree-views">
+          <div role="group" aria-label={viewGroupLabel ?? messages.viewGroup} className="flex border-2 border-edge-default" data-slot="file-change-tree-views">
             {VIEWS.map((option, index) => (
               <button
                 key={option}

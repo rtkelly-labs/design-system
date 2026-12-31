@@ -10,6 +10,9 @@ import { useOptionalTheme } from '../ThemeProvider';
 import { LEVELS, isThemeLevel } from '../../theme/levels';
 import { cn } from '../../lib/recipe';
 import { Menu, MenuRadioGroup, MenuRadioItem } from '../Menu';
+import { useMessages } from '../LocaleProvider';
+import { docsHeader as docsHeaderMessages } from '../../messages/en/shell';
+import type { Labels } from '../../messages/messages';
 
 export interface DocsNavItem {
   label: string;
@@ -38,6 +41,8 @@ export interface DocsHeaderProps {
   /** Extra trailing content — version switcher, repo link, and so on. */
   children?: ReactNode;
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'docsHeader'>;
 }
 
 /**
@@ -62,7 +67,9 @@ export function DocsHeader({
   sidebarOpen = false,
   children,
   className = '',
+  labels,
 }: DocsHeaderProps) {
+  const messages = useMessages('docsHeader', docsHeaderMessages, labels);
   const ref = useRef<HTMLElement | null>(null);
   /*
    * `useOptionalTheme`, not `useTheme`. A docs header is chrome, and ADR 0004
@@ -112,7 +119,7 @@ export function DocsHeader({
             type="button"
             onClick={onToggleSidebar}
             className="docs-header-icon-btn docs-header-sidebar-toggle"
-            aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'}
+            aria-label={sidebarOpen ? messages.closeNavigation : messages.openNavigation}
             aria-expanded={sidebarOpen}
           >
             {sidebarOpen ? <CloseIcon size="md" /> : <MenuIcon size="md" />}
@@ -126,7 +133,7 @@ export function DocsHeader({
       </div>
 
       {nav.length > 0 && (
-        <nav className="docs-header-nav" aria-label="Main">
+        <nav className="docs-header-nav" aria-label={messages.nav}>
           {nav.map((item) => (
             <DocsLink
               key={item.href}
@@ -149,10 +156,10 @@ export function DocsHeader({
             type="button"
             onClick={onSearch}
             className="docs-header-search type-label"
-            aria-label={searchShortcut ? `Search ${searchShortcut}, documentation` : 'Search documentation'}
+            aria-label={searchShortcut ? messages.searchNameShortcut(searchShortcut) : messages.searchName}
           >
             <SearchIcon size="sm" />
-            <span className="docs-header-search-label">Search</span>{' '}
+            <span className="docs-header-search-label">{messages.search}</span>{' '}
             {searchShortcut && (
               <kbd className="docs-header-kbd type-note">{searchShortcut}</kbd>
             )}
@@ -174,14 +181,14 @@ export function DocsHeader({
               <button
                 type="button"
                 className="docs-header-icon-btn"
-                aria-label={`Theme level (current: ${LEVELS[theme.level].label})`}
+                aria-label={messages.themeLevel(LEVELS[theme.level].label)}
               >
                 <PaletteIcon size="md" />
               </button>
             }
           >
             <MenuRadioGroup
-              label="Level"
+              label={messages.level}
               value={theme.level}
               onValueChange={(next) => {
                 if (isThemeLevel(next)) theme.setLevel(next);
@@ -199,7 +206,7 @@ export function DocsHeader({
           <DisplayPanel
             align="end"
             trigger={
-              <button type="button" className="docs-header-icon-btn" aria-label="Display">
+              <button type="button" className="docs-header-icon-btn" aria-label={messages.display}>
                 <AccessibilityIcon size="md" />
               </button>
             }

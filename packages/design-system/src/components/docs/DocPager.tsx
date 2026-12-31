@@ -1,6 +1,9 @@
 import { ArrowLeftIcon, ArrowRightIcon } from '../../icons';
 import { DocsLink } from './DocsLinkProvider';
 import { cn } from '../../lib/recipe';
+import { docPager as docPagerMessages } from '../../messages/en/shell';
+import { withLabels } from '../../messages/messages';
+import type { Labels } from '../../messages/messages';
 
 export interface DocPagerTarget {
   label: string;
@@ -11,6 +14,8 @@ export interface DocPagerProps {
   prev?: DocPagerTarget;
   next?: DocPagerTarget;
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'docPager'>;
 }
 
 /**
@@ -23,15 +28,16 @@ export interface DocPagerProps {
  * Renders an empty spacer when only one side exists so `next` stays
  * right-aligned on a page with no predecessor.
  */
-export function DocPager({ prev, next, className = '' }: DocPagerProps) {
+export function DocPager({ prev, next, className = '', labels }: DocPagerProps) {
   if (!prev && !next) return null;
+  const messages = withLabels(docPagerMessages, labels);
 
   return (
-    <nav data-slot="doc-pager" className={cn('not-prose docs-pager print:hidden', className)} aria-label="Page navigation">
+    <nav data-slot="doc-pager" className={cn('not-prose docs-pager print:hidden', className)} aria-label={messages.label}>
       {prev ? (
         <DocsLink href={prev.href} className="docs-pager-link" rel="prev">
           <span className="docs-pager-dir type-label">
-            <ArrowLeftIcon /> Previous
+            <ArrowLeftIcon /> {messages.previous}
           </span>
           <span className="wrap-anywhere type-heading-4">{prev.label}</span>
         </DocsLink>
@@ -42,7 +48,7 @@ export function DocPager({ prev, next, className = '' }: DocPagerProps) {
       {next ? (
         <DocsLink href={next.href} className="docs-pager-link docs-pager-next" rel="next">
           <span className="docs-pager-dir type-label">
-            Next <ArrowRightIcon />
+            {messages.next} <ArrowRightIcon />
           </span>
           <span className="wrap-anywhere type-heading-4">{next.label}</span>
         </DocsLink>

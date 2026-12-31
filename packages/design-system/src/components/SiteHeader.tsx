@@ -5,6 +5,9 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { recipe } from '../lib/recipe';
 import { SiteLink } from './LinkProvider';
 import { SiteHeaderCollapseContext } from './siteNavContext';
+import { useMessages } from './LocaleProvider';
+import { siteHeader as siteHeaderMessages } from '../messages/en/shell';
+import type { Labels } from '../messages/messages';
 
 /**
  * The breakpoint at which a `SiteHeader` swaps its `mobileNav` for its `nav`.
@@ -49,12 +52,14 @@ export interface SiteHeaderProps
    * only when the page already renders one of its own.
    */
   skipTo?: string | false;
-  /** The skip link's text. `Skip to content` by default. */
+  /** The skip link's text. The `skip` message by default: `Skip to content`. */
   skipLabel?: string;
   /** Stick the bar to the top of the viewport as the page scrolls. Off by default. */
   sticky?: boolean;
   /** Merged into the `<header>`'s classes. */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'siteHeader'>;
 }
 
 // The class strings are written out in full, per breakpoint, because
@@ -137,13 +142,15 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
     actions,
     collapseAt = 'md',
     skipTo = 'main-content',
-    skipLabel = 'Skip to content',
+    skipLabel,
     sticky = false,
     className,
+    labels,
     ...props
   },
   ref,
 ) {
+  const messages = useMessages('siteHeader', siteHeaderMessages, labels);
   const styles = siteHeader({ collapseAt, sticky });
   const skipId = skipTo === false ? null : skipTo.replace(/^#/, '');
 
@@ -151,7 +158,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
     <header ref={ref} data-slot="site-header" {...props} className={styles.root({ class: className })}>
       {skipId ? (
         <a href={`#${skipId}`} data-slot="site-header-skip" className={styles.skip()}>
-          {skipLabel}
+          {skipLabel ?? messages.skip}
         </a>
       ) : null}
       <div data-slot="site-header-bar" className={styles.bar()}>

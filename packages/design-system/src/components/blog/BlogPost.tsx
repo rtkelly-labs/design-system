@@ -7,10 +7,16 @@ import { Divider } from '../Divider';
 import { SiteLink } from '../LinkProvider';
 import { deriveInitials, resolveAuthor } from './author';
 import type { BlogAuthor } from './author';
+import { blogPost as blogPostMessages } from '../../messages/en/shell';
+import { withLabels } from '../../messages/messages';
+import type { Labels } from '../../messages/messages';
 
 export type { BlogAuthor } from './author';
 
 const FACT = 'flex items-center gap-1.5';
+
+/** Stands for the author's name while the sentence around it is written. No name has it. */
+const NAME_HERE = '\u0000';
 
 export interface BlogPostProps {
   /** The post's title, set as a `PageTitle`. */
@@ -44,6 +50,8 @@ export interface BlogPostProps {
   tags?: string[];
   /** The article body. Wrap Markdown output in `Prose`; this applies no typography. */
   children: React.ReactNode;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'blogPost'>;
 }
 
 /**
@@ -88,8 +96,23 @@ export const BlogPost: React.FC<BlogPostProps> = ({
   readingTime,
   tags,
   children,
+  labels,
 }) => {
-  const author = resolveAuthor(authorProp);
+  const messages = withLabels(blogPostMessages, labels);
+  // The same object while the words are the package's own, so the default author is one author.
+  const author = resolveAuthor(
+    authorProp,
+    labels ? { name: messages.authorName, description: messages.authorDescription } : undefined,
+  );
+  // One sentence, cut where the name goes, so the name can be a link wherever the sentence puts it.
+  const [beforeName, afterName = ''] = messages.writtenBy(NAME_HERE).split(NAME_HERE);
+  const name = author.url ? (
+    <SiteLink href={author.url} className="text-inherit underline decoration-2 underline-offset-4">
+      {author.name}
+    </SiteLink>
+  ) : (
+    author.name
+  );
   const initials = author.initials ?? deriveInitials(author.name);
   return (
     <article data-slot="blog-post" className="mx-auto max-w-[840px] px-6 py-8 text-content-primary">
@@ -131,13 +154,7 @@ export const BlogPost: React.FC<BlogPostProps> = ({
                 )}
                 <div className="min-w-0">
                   <h4 className="m-0 type-heading-4">
-                    Written by {author.url ? (
-                      <SiteLink href={author.url} className="text-inherit underline decoration-2 underline-offset-4">
-                        {author.name}
-                      </SiteLink>
-                    ) : (
-                      author.name
-                    )}
+                    {beforeName}{name}{afterName}
                   </h4>
                   {author.description ? <p className="m-0 type-note text-accent-secondary">{author.description}</p> : null}
                 </div>

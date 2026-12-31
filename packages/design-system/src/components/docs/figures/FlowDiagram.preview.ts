@@ -2,7 +2,7 @@ import type { Preview } from '../../../lib/preview.ts';
 import { FIGURE } from './FigureFrame.preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'f6484de9989f',
+  reviewed: '582fe93de93d',
   entries: {
     FlowDiagram: {
       summary: 'A short sequence of steps, joined by arrows.',

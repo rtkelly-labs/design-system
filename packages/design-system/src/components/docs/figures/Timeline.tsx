@@ -19,6 +19,9 @@ import {
   type FigurePalette,
 } from './FigureFrame';
 import { cn } from '../../../lib/recipe';
+import { timeline as timelineMessages } from '../../../messages/en/figures';
+import { withLabels } from '../../../messages/messages';
+import type { Labels } from '../../../messages/messages';
 
 export type TimelineState = 'done' | 'now' | 'next';
 
@@ -39,6 +42,8 @@ export interface TimelineProps extends React.HTMLAttributes<HTMLDivElement> {
   children?: ReactNode;
   /** Accent palette used for current and upcoming events. */
   palette?: FigurePalette;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'timeline'>;
   /** Additional classes for this timeline. */
   className?: string;
 }
@@ -73,12 +78,13 @@ function eventsOf(children: ReactNode): TimelineEvent[] {
 }
 
 /** Renders a dated sequence with explicit done, current, and upcoming states. */
-export const Timeline = React.forwardRef<HTMLDivElement, TimelineProps>(function Timeline({ label = 'Timeline', events: eventsProp, children, palette, className, ...rest }, ref) {
+export const Timeline = React.forwardRef<HTMLDivElement, TimelineProps>(function Timeline({ label, events: eventsProp, children, palette, labels, className, ...rest }, ref) {
+  const messages = withLabels(timelineMessages, labels);
   const events = eventsProp ?? eventsOf(children);
 
   return (
       <FigureBody data-slot="timeline" ref={ref} {...rest} className={className}>
-        <ol className="flex flex-col" aria-label={label}>
+        <ol className="flex flex-col" aria-label={label ?? messages.label}>
           {events.map((event, index) => {
             const state = event.state ?? 'done';
             const last = index === events.length - 1;
@@ -95,7 +101,7 @@ export const Timeline = React.forwardRef<HTMLDivElement, TimelineProps>(function
             );
           })}
         </ol>
-        <span className="sr-only">{events.length === 0 ? 'Empty timeline.' : `${events.length} timeline event${events.length === 1 ? '' : 's'}.`}</span>
+        <span className="sr-only">{events.length === 0 ? messages.empty : messages.summary(events.length)}</span>
       </FigureBody>
   );
 });

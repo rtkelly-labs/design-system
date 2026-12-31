@@ -9,6 +9,9 @@ import { Button } from '../Button';
 import { GeneratedBackground } from '../GeneratedBackground';
 import { Tooltip } from '../Tooltip';
 import type { SlideProps } from './Slide';
+import { useMessages } from '../LocaleProvider';
+import { slideDeck as slideDeckMessages } from '../../messages/en/shell';
+import type { Labels, MessagesOf } from '../../messages/messages';
 
 /**
  * The notes on one slide, if it has any.
@@ -41,9 +44,9 @@ function withoutBackground(node: React.ReactNode): React.ReactNode {
 }
 
 /** What a reader is told on reaching a slide: where it is, and its title if it has one. */
-function announcementOf(node: React.ReactNode, index: number, total: number): string {
+function announcementOf(node: React.ReactNode, index: number, total: number, messages: MessagesOf<'slideDeck'>): string {
   const title = React.isValidElement(node) ? (node.props as Partial<SlideProps>).title : undefined;
-  return `Slide ${index + 1} of ${total}${title ? `: ${title}` : ''}`;
+  return messages.announce(index + 1, total, title || undefined);
 }
 
 /** Roles whose widgets use keys. In a menu or a tab strip the focused one may have `tabindex="-1"`. */
@@ -93,14 +96,20 @@ export interface SlideDeckHotkey {
   requires?: 'notes' | 'background';
 }
 
-export const SLIDE_DECK_HOTKEYS: readonly SlideDeckHotkey[] = [
-  { hotkey: 'ArrowRight', label: 'Next', description: 'Advance one slide, wrapping at the end', action: 'next' },
-  { hotkey: 'Space', label: 'Next', description: 'Advance one slide, as → does', action: 'next' },
-  { hotkey: 'ArrowLeft', label: 'Previous', description: 'Go back one slide, wrapping at the start', action: 'previous' },
-  { hotkey: 'F', label: 'Fullscreen', description: 'Toggle fullscreen on the deck frame', action: 'fullscreen', preventsDefault: false },
-  { hotkey: 'N', label: 'Notes', description: 'Toggle the presenter panel — bound only when a slide carries notes', action: 'notes', requires: 'notes' },
-  { hotkey: 'M', label: 'Motion', description: 'Hold the background still, or let it move — bound only when a slide has one', action: 'motion', requires: 'background' },
-];
+/** The deck's keys in the words given: the package's English, unless a translation is passed. */
+export function slideDeckHotkeys(messages: MessagesOf<'slideDeck'> = slideDeckMessages): readonly SlideDeckHotkey[] {
+  return [
+    { hotkey: 'ArrowRight', label: messages.keyNext, description: messages.keyNextDescription, action: 'next' },
+    { hotkey: 'Space', label: messages.keyNext, description: messages.keyNextAlsoDescription, action: 'next' },
+    { hotkey: 'ArrowLeft', label: messages.keyPrevious, description: messages.keyPreviousDescription, action: 'previous' },
+    { hotkey: 'F', label: messages.keyFullscreen, description: messages.keyFullscreenDescription, action: 'fullscreen', preventsDefault: false },
+    { hotkey: 'N', label: messages.keyNotes, description: messages.keyNotesDescription, action: 'notes', requires: 'notes' },
+    { hotkey: 'M', label: messages.keyMotion, description: messages.keyMotionDescription, action: 'motion', requires: 'background' },
+  ];
+}
+
+/** The keys in English, for a cheatsheet. `slideDeckHotkeys(messages)` gives them in other words. */
+export const SLIDE_DECK_HOTKEYS: readonly SlideDeckHotkey[] = slideDeckHotkeys();
 
 export interface SlideDeckProps {
   children: React.ReactElement[];
@@ -135,6 +144,8 @@ export interface SlideDeckProps {
    * and `M` hold it still. With `chrome` off there is no such control, so it is a still.
    */
   background?: Background;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'slideDeck'>;
 }
 
 /**
@@ -176,7 +187,10 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
   onSlideChange,
   chrome = true,
   background,
+  labels,
 }) => {
+  const messages = useMessages('slideDeck', slideDeckMessages, labels);
+  const hotkeys = useMemo(() => slideDeckHotkeys(messages), [messages]);
   const [currentSlide, setCurrentSlide] = useControllableState(slide, 0, onSlideChange);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -268,7 +282,7 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
   // and Shift+N fired; the bindings are plain F and N, which is what a
   // presenter means.
   useHotkeys(
-    SLIDE_DECK_HOTKEYS.map((binding) => ({
+    hotkeys.map((binding) => ({
       hotkey: binding.hotkey,
       callback: (event: KeyboardEvent) => {
         if (controlKeeps(event)) return;
@@ -356,24 +370,24 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
       >
         {/* Slide Counter */}
         <div className="type-data type-strong" style={{ color: 'var(--ds-accent-secondary)' }}>
-          Slide {String(currentSlide + 1).padStart(2, '0')} / {String(totalSlides).padStart(2, '0')}
+          {messages.counter(currentSlide + 1, totalSlides)}
           <span role="status" className="sr-only">
-            {hasMoved && !isPlaying ? announcementOf(slideList[currentSlide], currentSlide, totalSlides) : ''}
+            {hasMoved && !isPlaying ? announcementOf(slideList[currentSlide], currentSlide, totalSlides, messages) : ''}
           </span>
         </div>
 
         {/* Action Controls */}
         <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
           <Button onClick={prevSlide} style={{ padding: '0.4rem 0.8rem' }}>
-            <ChevronLeftIcon size="sm" /> Prev
+            <ChevronLeftIcon size="sm" /> {messages.previous}
           </Button>
 
           {autoPlayInterval > 0 && (
-            <Tooltip content={isPlaying ? 'Pause autoplay' : 'Start autoplay'}>
+            <Tooltip content={isPlaying ? messages.pauseAutoplay : messages.startAutoplay}>
               <Button
                 onClick={() => setIsPlaying(!isPlaying)}
                 aria-pressed={isPlaying}
-                aria-label={isPlaying ? 'Pause autoplay' : 'Start autoplay'}
+                aria-label={isPlaying ? messages.pauseAutoplay : messages.startAutoplay}
                 style={{ padding: '0.4rem 0.8rem' }}
               >
                 {isPlaying ? <PauseIcon size="sm" /> : <PlayIcon size="sm" />}
@@ -382,7 +396,7 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
           )}
 
           <Button onClick={nextSlide} style={{ padding: '0.4rem 0.8rem' }}>
-            Next <ChevronRightIcon size="sm" />
+            {messages.next} <ChevronRightIcon size="sm" />
           </Button>
 
           {/*
@@ -392,11 +406,11 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
             * tooltip is visual, and restates it for sighted users.
             */}
           {deckHasNotes && (
-            <Tooltip content={showNotes ? 'Hide notes (N)' : 'Speaker notes (N)'}>
+            <Tooltip content={showNotes ? messages.hideNotesHint : messages.showNotesHint}>
               <Button
                 onClick={() => setShowNotes((visible) => !visible)}
                 aria-pressed={showNotes}
-                aria-label={showNotes ? 'Hide speaker notes' : 'Show speaker notes'}
+                aria-label={showNotes ? messages.hideNotes : messages.showNotes}
                 style={{ padding: '0.4rem 0.8rem' }}
               >
                 <FileIcon size="sm" />
@@ -405,11 +419,11 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
           )}
 
           {deckHasBackground && (
-            <Tooltip content={isStill ? 'Move background (M)' : 'Hold background still (M)'}>
+            <Tooltip content={isStill ? messages.moveBackgroundHint : messages.holdBackgroundHint}>
               <Button
                 onClick={() => setIsStill((still) => !still)}
                 aria-pressed={isStill}
-                aria-label="Hold background still"
+                aria-label={messages.holdBackground}
                 style={{ padding: '0.4rem 0.8rem' }}
               >
                 <WavesIcon size="sm" />
@@ -417,11 +431,11 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
             </Tooltip>
           )}
 
-          <Tooltip content={isFullscreen ? 'Exit fullscreen (F)' : 'Fullscreen (F)'}>
+          <Tooltip content={isFullscreen ? messages.exitFullscreenHint : messages.enterFullscreenHint}>
             <Button
               onClick={toggleFullscreen}
               aria-pressed={isFullscreen}
-              aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+              aria-label={isFullscreen ? messages.exitFullscreen : messages.enterFullscreen}
               style={{ padding: '0.4rem 0.8rem' }}
             >
               {isFullscreen ? <CollapseIcon size="sm" /> : <ExpandIcon size="sm" />}
@@ -454,9 +468,9 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
               marginBottom: '0.5rem',
             }}
           >
-            Speaker notes
+            {messages.notes}
           </div>
-          {currentNotes ?? 'No notes on this slide.'}
+          {currentNotes ?? messages.noNotes}
         </div>
       )}
     </div>

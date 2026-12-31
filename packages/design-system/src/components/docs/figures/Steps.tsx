@@ -22,6 +22,9 @@ import {
 import { CheckIcon } from '../../../icons';
 import { cn } from '../../../lib/recipe';
 import type { Weight } from '../../../lib/theme';
+import { steps as stepsMessages } from '../../../messages/en/figures';
+import { withLabels } from '../../../messages/messages';
+import type { Labels } from '../../../messages/messages';
 
 export type StepState = 'done' | 'now' | 'next';
 
@@ -50,6 +53,8 @@ export interface StepsProps extends React.HTMLAttributes<HTMLDivElement> {
   weight?: Weight;
   /** The words for each state. `now` is drawn beside the title; the others are read out. */
   stateLabels?: Partial<Record<StepState, string>>;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'steps'>;
   /** Ordered Markdown list or `<Step>` content. */
   children?: ReactNode;
   /** Additional classes for the procedure. */
@@ -58,8 +63,6 @@ export interface StepsProps extends React.HTMLAttributes<HTMLDivElement> {
 
 /** MDX-only step item, for example `<Step title="Install">Run the CLI.</Step>`. */
 export const Step = defineFigureItem<StepProps>('Step');
-
-const STATE_LABELS: Record<StepState, string> = { done: 'Done', now: 'Now', next: 'Next' };
 
 function stepsOf(children: ReactNode): StepProps[] {
   const listed = listItems(children);
@@ -85,12 +88,13 @@ const BOX: Record<StepState | 'plain', string> = {
 };
 
 /** A numbered procedure on one line, with or without progress. */
-export const Steps = React.forwardRef<HTMLDivElement, StepsProps>(function Steps({ label = 'Steps', weight, stateLabels, children, className, ...rest }, ref) {
+export const Steps = React.forwardRef<HTMLDivElement, StepsProps>(function Steps({ label, weight, stateLabels, labels, children, className, ...rest }, ref) {
+  const messages = withLabels(stepsMessages, labels);
   const steps = stepsOf(children);
-  const words = { ...STATE_LABELS, ...stateLabels };
+  const words: Record<StepState, string> = { done: messages.done, now: messages.now, next: messages.next, ...stateLabels };
   return (
       <FigureBody ref={ref} {...rest} data-slot="steps" data-weight={weight} className={className}>
-        <ol className="flex flex-col" aria-label={`${label} procedure`}>
+        <ol className="flex flex-col" aria-label={messages.procedure(label ?? messages.label)}>
           {steps.map(({ title, state, marker, children: body }, index) => {
             const last = index === steps.length - 1;
             return <li className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3" key={`${index}-${title ?? ''}`} aria-current={state === 'now' ? 'step' : undefined}>
@@ -110,7 +114,7 @@ export const Steps = React.forwardRef<HTMLDivElement, StepsProps>(function Steps
             </li>;
           })}
         </ol>
-        <span className="sr-only">{steps.length === 0 ? 'Empty procedure.' : `${steps.length} step${steps.length === 1 ? '' : 's'}.`}</span>
+        <span className="sr-only">{steps.length === 0 ? messages.empty : messages.summary(steps.length)}</span>
       </FigureBody>
   );
 });
