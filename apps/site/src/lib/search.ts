@@ -5,6 +5,11 @@
  * time from the same registry that builds the navigation — so it travels with
  * the page and a query costs a filter, not a request. That is what makes it
  * instant on a static host with no search service behind it.
+ *
+ * Zero runtime dependencies: normalised fields are cached per entries array
+ * (`WeakMap`) so keystrokes do not re-tokenise the index. Recall, precision,
+ * and ranking invariants are verified against a dev-only MiniSearch reference
+ * oracle and property-based tests in `search.oracle.test.ts`.
  */
 
 export interface SearchEntry {
@@ -21,15 +26,25 @@ export interface SearchEntry {
   text: string;
 }
 
-type MatchKind = 'none' | 'substring' | 'prefix' | 'exact';
+type MatchKind = 'none' | 'prefix' | 'exact';
 
 interface Field {
   /** Camel-split normalised text, e.g. `"data table"`. */
   norm: string;
   /** Unsplit normalised text, e.g. `"datatable"`, so joined queries still match. */
   raw: string;
+  /** Deduplicated union of split and raw tokens for exact/prefix matching. */
   tokens: string[];
-  rawTokens: string[];
+  tokenSet: ReadonlySet<string>;
+}
+
+interface IndexedEntry {
+  entry: SearchEntry;
+  index: number;
+  title: Field;
+  page: Field;
+  trail: Field;
+  text: Field;
 }
 
 const splitCamel = (value: string) =>
@@ -42,88 +57,132 @@ const normalise = (value: string) => normaliseRaw(splitCamel(value));
 function makeField(value: string): Field {
   const norm = normalise(value);
   const raw = normaliseRaw(value);
+  const tokenSet = new Set<string>();
+  if (norm) {
+    for (const token of norm.split(' ')) tokenSet.add(token);
+  }
+  if (raw && raw !== norm) {
+    for (const token of raw.split(' ')) tokenSet.add(token);
+  }
   return {
     norm,
     raw,
-    tokens: norm ? norm.split(' ') : [],
-    rawTokens: raw && raw !== norm ? raw.split(' ') : [],
+    tokens: [...tokenSet],
+    tokenSet,
   };
 }
 
+const indexCache = new WeakMap<readonly SearchEntry[], IndexedEntry[]>();
+
+function getIndex(entries: readonly SearchEntry[]): IndexedEntry[] {
+  const cached = indexCache.get(entries);
+  if (cached && cached.length === entries.length) return cached;
+  const indexed = entries.map((entry, index) => ({
+    entry,
+    index,
+    title: makeField(entry.title),
+    page: makeField(entry.page ?? ''),
+    trail: makeField(entry.trail),
+    text: makeField(entry.text),
+  }));
+  indexCache.set(entries, indexed);
+  return indexed;
+}
+
+/**
+ * Word-boundary exact/prefix matching only (no mid-word substring hits like
+ * `"tab"` matching `"mutable"`), matching the MiniSearch reference oracle.
+ */
 function matchWord(field: Field, word: string): MatchKind {
-  if (!field.norm) return 'none';
-  if (field.tokens.includes(word) || field.rawTokens.includes(word)) return 'exact';
-  if (field.tokens.some((t) => t.startsWith(word)) || field.rawTokens.some((t) => t.startsWith(word))) {
-    return 'prefix';
+  if (field.tokens.length === 0) return 'none';
+  if (field.tokenSet.has(word)) return 'exact';
+  for (const token of field.tokens) {
+    if (token.startsWith(word)) return 'prefix';
   }
-  if (field.norm.includes(word) || field.raw.includes(word)) return 'substring';
   return 'none';
 }
 
-const isBoundary = (kind: MatchKind) => kind === 'exact' || kind === 'prefix';
-
-const KIND_WEIGHT: Record<MatchKind, number> = {
+const KIND_SCORE: Record<MatchKind, number> = {
   none: 0,
-  substring: 0.25,
-  prefix: 0.8,
-  exact: 1,
+  prefix: 4,
+  exact: 5,
 };
-
-function fieldAverage(matches: readonly MatchKind[]): number {
-  let sum = 0;
-  for (const kind of matches) sum += KIND_WEIGHT[kind];
-  return sum / matches.length;
-}
-
-const WORD_SCORE = {
-  title: { none: 0, substring: 160, prefix: 300, exact: 360 },
-  page: { none: 0, substring: 120, prefix: 200, exact: 240 },
-  trail: { none: 0, substring: 50, prefix: 80, exact: 100 },
-  text: { none: 0, substring: 10, prefix: 32, exact: 40 },
-} as const;
 
 const PAGE_BONUS = 5;
 
 /**
- * Score an entry against a query. Every query word must appear somewhere in the
- * entry. Full title matches rank highest (exact > starts-with > all query words
- * at title token boundaries > mid-word title substring), followed by partial
- * title, page title, `trail`, and body `text`. Within every field, word-boundary
- * and prefix token matches beat mid-word substrings, and a page beats a section
- * with the same match tier.
+ * Score an indexed entry against a query. Every query word must match an exact
+ * or prefix token somewhere in the entry (AND semantics).
+ *
+ * Tiers are strictly disjoint so lower-field bonuses cannot invert higher
+ * tiers regardless of query length:
+ * 1. Exact title match (split or joined)         [7000, 7005]
+ * 2. Title starts with query phrase              [6000, 6005]
+ * 3. All query words match title tokens          [5032, 5145]
+ * 4. Partial title match (+ lower-field words)   (4000, 4505]
+ * 5. Page title match (`entry.page`)             (3000, 3600]
+ * 6. Trail match (`entry.trail`)                 (2000, 2505]
+ * 7. Body text match (`entry.text`)              [1320, 1405]
+ *
+ * Within equal tiers, exact tokens beat prefixes, pages beat sections
+ * (`!entry.page`), and input order breaks remaining ties.
  */
-function score(entry: SearchEntry, words: readonly string[], phrase: string): number {
-  const title = makeField(entry.title);
-  const page = makeField(entry.page ?? '');
-  const trail = makeField(entry.trail);
-  const text = makeField(entry.text);
+function score(indexed: IndexedEntry, words: readonly string[], phrase: string): number {
+  const { entry, title, page, trail, text } = indexed;
 
-  const titleKinds: MatchKind[] = [];
-  let wordSum = 0;
+  let titleMatches = 0;
+  let pageMatches = 0;
+  let trailMatches = 0;
+
+  let titleSum = 0;
+  let pageSum = 0;
+  let trailSum = 0;
+  let textSum = 0;
+
+  let belowTitleSum = 0;
+  let belowPageSum = 0;
+  let belowTrailSum = 0;
 
   for (const word of words) {
     const tk = matchWord(title, word);
     const pk = matchWord(page, word);
     const trk = matchWord(trail, word);
     const txk = matchWord(text, word);
-    const best = Math.max(
-      WORD_SCORE.title[tk],
-      WORD_SCORE.page[pk],
-      WORD_SCORE.trail[trk],
-      WORD_SCORE.text[txk],
-    );
-    if (best === 0) return 0;
-    titleKinds.push(tk);
-    wordSum += best;
+    if (tk === 'none' && pk === 'none' && trk === 'none' && txk === 'none') return 0;
+
+    const ts = KIND_SCORE[tk];
+    const ps = KIND_SCORE[pk];
+    const trs = KIND_SCORE[trk];
+    const txs = KIND_SCORE[txk];
+
+    if (ts > 0) {
+      titleMatches++;
+      titleSum += ts;
+    } else {
+      belowTitleSum += Math.max(ps * 10, trs * 5, txs * 2);
+    }
+
+    if (ps > 0) {
+      pageMatches++;
+      pageSum += ps;
+    } else {
+      belowPageSum += Math.max(trs * 10, txs * 4);
+    }
+
+    if (trs > 0) {
+      trailMatches++;
+      trailSum += trs;
+    } else {
+      belowTrailSum += txs;
+    }
+
+    textSum += txs;
   }
 
+  const n = words.length;
   const pageBonus = entry.page ? 0 : PAGE_BONUS;
-  const titleExact = title.norm === phrase || title.raw === phrase;
-  const titleStarts = title.norm.startsWith(phrase) || title.raw.startsWith(phrase);
-  const titleHasPhrase = title.norm.includes(phrase) || title.raw.includes(phrase);
-  const titleAllBoundary = titleKinds.every(isBoundary);
 
-  // Kept strictly below PAGE_BONUS so a section never outranks a page with an equal title match.
+  // Kept strictly below PAGE_BONUS so a section never outranks a page at the same title tier.
   const sectionPageTiebreak =
     page.norm === phrase || page.raw === phrase
       ? 2
@@ -131,35 +190,59 @@ function score(entry: SearchEntry, words: readonly string[], phrase: string): nu
         ? 1
         : 0;
 
-  if (titleExact) return 1000 + pageBonus + sectionPageTiebreak;
-  if (titleStarts) return 800 + pageBonus + sectionPageTiebreak;
-  if (titleAllBoundary) {
-    return (
-      600 +
-      (titleHasPhrase ? 30 : 0) +
-      Math.round(fieldAverage(titleKinds) * 20) +
-      pageBonus +
-      sectionPageTiebreak
-    );
+  if (title.norm === phrase || title.raw === phrase) {
+    return 7000 + pageBonus + sectionPageTiebreak;
   }
-  if (titleHasPhrase) return 500 + pageBonus + sectionPageTiebreak;
+  if (title.norm.startsWith(phrase) || title.raw.startsWith(phrase)) {
+    return 6000 + pageBonus + sectionPageTiebreak;
+  }
+  if (titleMatches === n) {
+    const hasPhrase = title.norm.includes(phrase) || title.raw.includes(phrase);
+    const titleAvg = titleSum / (5 * n);
+    return 5000 + (hasPhrase ? 100 : 0) + titleAvg * 40 + pageBonus + sectionPageTiebreak;
+  }
+  if (titleMatches > 0) {
+    const titleAvg = titleSum / (5 * n);
+    const lowerAvg = belowTitleSum / (50 * n);
+    return 4000 + titleAvg * 400 + lowerAvg * 100 + pageBonus;
+  }
+  if (pageMatches > 0) {
+    const pagePhraseBonus =
+      page.norm === phrase || page.raw === phrase
+        ? 100
+        : page.norm.startsWith(phrase) || page.raw.startsWith(phrase)
+          ? 60
+          : pageMatches === n
+            ? 30
+            : 0;
+    const pageAvg = pageSum / (5 * n);
+    const lowerAvg = belowPageSum / (50 * n);
+    return 3000 + pagePhraseBonus + pageAvg * 400 + lowerAvg * 100;
+  }
+  if (trailMatches > 0) {
+    const trailAvg = trailSum / (5 * n);
+    const lowerAvg = belowTrailSum / (5 * n);
+    return 2000 + trailAvg * 400 + lowerAvg * 100 + pageBonus;
+  }
 
-  let s = wordSum / words.length;
-  if (page.norm) {
-    if (page.norm === phrase || page.raw === phrase) s += 40;
-    else if (page.norm.startsWith(phrase) || page.raw.startsWith(phrase)) s += 25;
-  }
-  return s + pageBonus;
+  const textAvg = textSum / (5 * n);
+  return 1000 + textAvg * 400 + pageBonus;
 }
 
 export function searchEntries(entries: readonly SearchEntry[], query: string, limit = 12): SearchEntry[] {
-  const phrase = normalise(query);
+  if (limit <= 0) return [];
+  // Queries are lowercased without camelCase splitting so search is strictly
+  // case-insensitive (`TextField` === `textfield` === `TEXTFIELD`) while index
+  // entries carry both split and joined tokens.
+  const phrase = normaliseRaw(query);
   if (!phrase) return [];
   const words = phrase.split(' ');
-  return entries
-    .map((entry, index) => ({ entry, index, s: score(entry, words, phrase) }))
+  const indexed = getIndex(entries);
+
+  return indexed
+    .map((item) => ({ item, s: score(item, words, phrase) }))
     .filter((r) => r.s > 0)
-    .sort((a, b) => b.s - a.s || a.index - b.index)
+    .sort((a, b) => b.s - a.s || a.item.index - b.item.index)
     .slice(0, limit)
-    .map((r) => r.entry);
+    .map((r) => r.item.entry);
 }

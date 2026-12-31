@@ -37,20 +37,44 @@ test('splits camelCase and PascalCase titles while keeping joined matching', () 
       trail: 'Guides',
       text: 'Accessibility preferences.',
     }),
+    entry({
+      id: 'components/modal',
+      title: 'Modal',
+      trail: 'Components / Overlays',
+      text: 'Controlled open and onOpenChange props.',
+    }),
   ];
 
   assert.equal(searchEntries(entries, 'data table')[0]?.id, 'components/data-table');
   assert.equal(searchEntries(entries, 'datatable')[0]?.id, 'components/data-table');
   assert.equal(searchEntries(entries, 'DataTable')[0]?.id, 'components/data-table');
   assert.equal(searchEntries(entries, 'datatab')[0]?.id, 'components/data-table');
+  assert.equal(searchEntries(entries, 'table')[0]?.id, 'components/data-table');
   assert.equal(searchEntries(entries, 'bar chart')[0]?.id, 'components/bar-chart');
   assert.equal(searchEntries(entries, 'barchart')[0]?.id, 'components/bar-chart');
   assert.equal(searchEntries(entries, 'barch')[0]?.id, 'components/bar-chart');
   assert.equal(searchEntries(entries, 'a11y settings')[0]?.id, 'guides/a11y-settings');
   assert.equal(searchEntries(entries, 'a11ysettings')[0]?.id, 'guides/a11y-settings');
+  assert.equal(searchEntries(entries, 'onOpenChange')[0]?.id, 'components/modal');
+  assert.equal(searchEntries(entries, 'open change')[0]?.id, 'components/modal');
 });
 
-test('prefers word-boundary and prefix token matches over mid-word substrings', () => {
+test('capitalization never demotes an exact title match', () => {
+  const entries: SearchEntry[] = [
+    entry({ id: 'guide', title: 'TextField guide', trail: 'Guides' }),
+    entry({ id: 'exact', title: 'Textfield', trail: 'Components / Inputs' }),
+  ];
+
+  for (const query of ['TextField', 'textfield', 'TEXTFIELD']) {
+    assert.deepEqual(
+      searchEntries(entries, query).map((e) => e.id),
+      ['exact', 'guide'],
+      `expected exact title first for "${query}"`,
+    );
+  }
+});
+
+test('matches word-boundary and prefix tokens without noisy mid-word substrings', () => {
   const entries: SearchEntry[] = [
     entry({ id: 'state-text', title: 'State', trail: 'Guides', text: 'Avoid mutable state in renders.' }),
     entry({ id: 'mutable', title: 'Mutable', trail: 'Guides', text: 'When mutation is acceptable.' }),
@@ -61,7 +85,7 @@ test('prefers word-boundary and prefix token matches over mid-word substrings', 
 
   assert.deepEqual(
     searchEntries(entries, 'tab').map((e) => e.id),
-    ['tabs', 'data-table', 'mutable', 'focus-text', 'state-text'],
+    ['tabs', 'data-table', 'focus-text'],
   );
 });
 
@@ -78,9 +102,9 @@ test('ranks reordered multi-word queries matching all title tokens above body ma
   assert.equal(searchEntries(entries, 'button icon')[0]?.id, 'icon-button');
 });
 
-test('ranks full title tiers in order: exact > starts-with > all title tokens > mid-word substring', () => {
+test('ranks title tiers in strict order: exact > starts-with > contiguous tokens > reordered tokens > partial title', () => {
   const entries: SearchEntry[] = [
-    entry({ id: 'midword', title: 'Metadata table', trail: 'Guides' }),
+    entry({ id: 'partial-title', title: 'Table options', trail: 'Guides', text: 'Configure data rows.' }),
     entry({ id: 'reordered', title: 'Table for data', trail: 'Guides' }),
     entry({ id: 'contains-tokens', title: 'Using a data table', trail: 'Guides' }),
     entry({ id: 'starts-with', title: 'DataTable sorting', trail: 'Guides' }),
@@ -89,7 +113,30 @@ test('ranks full title tiers in order: exact > starts-with > all title tokens > 
 
   assert.deepEqual(
     searchEntries(entries, 'data table').map((e) => e.id),
-    ['exact', 'starts-with', 'contains-tokens', 'reordered', 'midword'],
+    ['exact', 'starts-with', 'contains-tokens', 'reordered', 'partial-title'],
+  );
+});
+
+test('keeps partial-title matches strictly above page-title matches for multi-word queries', () => {
+  const entries: SearchEntry[] = [
+    entry({
+      id: 'page-title-match',
+      title: 'Basic usage',
+      page: 'DataTable',
+      trail: 'Components / Data',
+      text: '',
+    }),
+    entry({
+      id: 'partial-title-match',
+      title: 'Table options',
+      trail: 'Guides',
+      text: 'data',
+    }),
+  ];
+
+  assert.deepEqual(
+    searchEntries(entries, 'data table').map((e) => e.id),
+    ['partial-title-match', 'page-title-match'],
   );
 });
 
@@ -137,32 +184,17 @@ test('ranks pages ahead of sections with equal matches and page title matches ah
   );
 });
 
-test('ranks trail matches ahead of body text matches', () => {
-  const entries: SearchEntry[] = [
-    entry({
-      id: 'body-match',
-      title: 'Button',
-      trail: 'Components / Actions',
-      text: 'Submit data to an endpoint.',
-    }),
-    entry({
-      id: 'trail-match',
-      title: 'BarChart',
-      trail: 'Components / Data',
-      text: 'Categorical chart.',
-    }),
-  ];
-
-  assert.deepEqual(
-    searchEntries(entries, 'data').map((e) => e.id),
-    ['trail-match', 'body-match'],
-  );
-});
-
 test('ranks page title matches ahead of trail matches and body text matches', () => {
   const entries: SearchEntry[] = [
     entry({ id: 'text-only', title: 'Input', trail: 'Components / Inputs', text: 'Uses data bindings.' }),
     entry({ id: 'trail-only', title: 'BarChart', trail: 'Components / Data', text: 'Categorical chart.' }),
+    entry({
+      id: 'trail-section-with-text',
+      title: 'Basic usage',
+      page: 'BarChart',
+      trail: 'Components / Data',
+      text: 'Pass data arrays.',
+    }),
     entry({
       id: 'page-match',
       title: 'Basic usage',
@@ -174,7 +206,7 @@ test('ranks page title matches ahead of trail matches and body text matches', ()
 
   assert.deepEqual(
     searchEntries(entries, 'data').map((e) => e.id),
-    ['page-match', 'trail-only', 'text-only'],
+    ['page-match', 'trail-only', 'trail-section-with-text', 'text-only'],
   );
 });
 
@@ -199,7 +231,7 @@ test('returns no results for empty, whitespace, or punctuation-only queries', ()
   assert.deepEqual(searchEntries(entries, '--- / !@#$%^&*()'), []);
 });
 
-test('respects the limit parameter', () => {
+test('respects positive, zero, and negative limit parameters', () => {
   const entries: SearchEntry[] = Array.from({ length: 15 }, (_, i) =>
     entry({ id: `item-${i}`, title: `Item ${i}`, text: 'common term' }),
   );
@@ -211,4 +243,5 @@ test('respects the limit parameter', () => {
     ['item-0', 'item-1', 'item-2'],
   );
   assert.deepEqual(searchEntries(entries, 'common', 0), []);
+  assert.deepEqual(searchEntries(entries, 'common', -5), []);
 });
