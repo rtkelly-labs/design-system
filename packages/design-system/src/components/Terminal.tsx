@@ -39,15 +39,15 @@ export interface TerminalProps extends Omit<React.HTMLAttributes<HTMLDivElement>
 const terminal = recipe({
   slots: {
     // A reversed column starts at its end and stays there as it grows or the pane is resized, until someone scrolls back.
-    root: 'flex h-full min-h-0 flex-col-reverse overflow-auto bg-code-ground px-4 py-3 font-mono [word-spacing:0] text-sm leading-relaxed text-content-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
+    root: 'flex h-full min-h-0 flex-col-reverse overflow-auto bg-code-ground px-4 py-3 type-code text-content-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
     // The free space goes under a session that does not fill the pane.
     session: 'mb-auto flex flex-col gap-3',
     run: 'flex flex-col gap-0.5',
     line: 'grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-2',
-    prompt: 'text-center font-bold text-accent-primary select-none',
-    exit: 'ml-4 font-normal text-intent-danger',
+    prompt: 'text-center type-strong text-accent-primary select-none',
+    exit: 'ml-4 type-normal text-intent-danger',
     // Its caret is its focus mark, and the prompt beside it lights: a ring would make a field of it. Transparent, so forced colours still draw one.
-    input: 'min-w-0 border-0 bg-transparent p-0 font-mono text-sm leading-relaxed font-bold text-content-primary caret-accent-primary focus-visible:outline-transparent!',
+    input: 'min-w-0 border-0 bg-transparent p-0 type-code type-strong text-content-primary caret-accent-primary focus-visible:outline-transparent!',
     cursor: 'inline-block h-[1.2em] w-[0.6em] animate-ds-blink bg-accent-primary align-text-bottom motion-reduce:animate-none',
   },
   variants: {

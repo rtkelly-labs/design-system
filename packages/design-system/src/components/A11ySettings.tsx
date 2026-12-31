@@ -49,13 +49,13 @@ export function describeA11y(state: A11yState): string {
 
 const settings = recipe({
   slots: {
-    root: 'grid gap-4 font-sans text-base',
+    root: 'grid gap-4 type-body',
     // On a phone four choices are two by two, so no name is broken over two lines.
     row:
-      'flex-wrap justify-between text-base font-bold text-content-primary '
+      'flex-wrap justify-between type-body type-strong text-content-primary '
       + 'max-sm:[&_[role=radio]]:whitespace-nowrap max-sm:[&_[role=radiogroup]:has(>[role=radio]:nth-of-type(4))]:grid '
       + 'max-sm:[&_[role=radiogroup]:has(>[role=radio]:nth-of-type(4))]:grid-cols-2',
-    help: 'm-0 mt-1 text-sm text-content-secondary',
+    help: 'm-0 mt-1 type-data text-content-secondary',
   },
 });
 

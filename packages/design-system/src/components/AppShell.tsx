@@ -953,7 +953,7 @@ function FooterCorner({ settings, facts, a11y, always }: FooterProps & { always:
               {[...settings.map(chosen), ...(a11y && a11yChanged(a11y.state) ? [describeA11y(a11y.state)] : [])].join(', ')}
             </span>
             {urgent.map((fact) => (
-              <span key={fact.label} className={cn('px-1.5 text-sm font-bold', accentFillClass(fact.intent))}>{fact.value}</span>
+              <span key={fact.label} className={cn('px-1.5 type-data type-strong', accentFillClass(fact.intent))}>{fact.value}</span>
             ))}
           </span>
         </button>
@@ -961,11 +961,11 @@ function FooterCorner({ settings, facts, a11y, always }: FooterProps & { always:
     >
       <div className={styles.panel()}>
         {settings.map((setting) => (
-          <SegmentedControl key={setting.label} {...setting} data-control-size="sm" className="flex-wrap justify-between text-base" />
+          <SegmentedControl key={setting.label} {...setting} data-control-size="sm" className="flex-wrap justify-between type-body" />
         ))}
         {a11y && (
           <section aria-label="Display" className={cn(settings.length > 0 && 'border-t-2 border-edge-subtle pt-4')}>
-            <h4 className="m-0 mb-4 text-base font-bold">Display</h4>
+            <h4 className="m-0 mb-4 type-body type-strong">Display</h4>
             <A11ySettings />
           </section>
         )}
@@ -974,7 +974,7 @@ function FooterCorner({ settings, facts, a11y, always }: FooterProps & { always:
             {facts.map((fact) => (
               <div key={fact.label} className={styles.row()}>
                 <dt className="text-content-secondary">{fact.label}</dt>
-                <dd className={cn('m-0 font-bold', fact.intent && ['px-1.5', accentFillClass(fact.intent)])}>{fact.value}</dd>
+                <dd className={cn('m-0 type-strong', fact.intent && ['px-1.5', accentFillClass(fact.intent)])}>{fact.value}</dd>
                 {fact.detail != null && <dd className={cn('m-0', styles.detail())}>{fact.detail}</dd>}
               </div>
             ))}

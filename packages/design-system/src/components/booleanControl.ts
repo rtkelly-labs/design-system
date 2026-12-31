@@ -57,7 +57,7 @@ export const booleanControl = recipe({
           + 'data-[checked]:data-[disabled]:bg-surface-sunken '
           + 'data-[indeterminate]:data-[disabled]:bg-surface-sunken',
         mark:
-          'font-mono text-sm font-bold leading-none text-content-inverse '
+          'font-mono text-sm type-strong leading-none text-content-inverse '
           + 'data-[disabled]:text-content-muted',
       },
       /**

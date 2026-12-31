@@ -8,7 +8,7 @@ const symbolDetails = recipe({
     signature: 'm-0 overflow-x-auto bg-surface-sunken px-2 py-1.5 type-code whitespace-pre-wrap wrap-anywhere text-content-primary',
     summary: 'm-0 type-body text-content-primary',
     foot: 'm-0 flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-edge-subtle pt-2 type-note text-content-secondary',
-    link: 'min-w-0 font-semibold text-accent-primary underline underline-offset-2 wrap-anywhere',
+    link: 'min-w-0 type-strong text-accent-primary underline underline-offset-2 wrap-anywhere',
   },
 });
 

@@ -17,8 +17,8 @@ const workingLine = recipe({
   },
   variants: {
     size: {
-      xs: { root: 'text-xs' },
-      sm: { root: 'text-sm' },
+      xs: { root: 'type-note' },
+      sm: { root: 'type-data' },
     },
     status: {
       working: { mark: 'text-intent-info' },

@@ -14,7 +14,7 @@ const fileStrips = recipe({
     track: 'flex min-w-0 flex-1 items-center gap-2 pr-14',
     strip: 'block h-4 min-w-1 shrink-0 overflow-hidden border border-edge-default bg-surface-raised',
     count: 'whitespace-nowrap tabular-nums text-content-secondary',
-    findings: 'font-semibold text-intent-danger',
+    findings: 'type-strong text-intent-danger',
   },
   variants: {
     findings: { true: { track: 'pr-32' } },
