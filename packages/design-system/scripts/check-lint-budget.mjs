@@ -44,13 +44,10 @@
  *   node scripts/check-lint-budget.mjs --list    print the census with locations
  */
 
-import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { fingerprint, prepareCache, ruleInputs } from './eslint-cache.mjs';
-import { REPO_ROOT } from './repo-root.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+import { eslintReport } from './eslint-report.mjs';
+import { PACKAGE_ROOT as ROOT } from './repo-root.mjs';
 
 /**
  * Counts on the day this landed. Lower a line as the violations go; delete it at
@@ -71,28 +68,7 @@ const BUDGET = {
   'react-you-might-not-need-an-effect/no-pass-data-to-parent': 2,
 };
 
-// `eslint` exits 1 when it reports an error. That is a result to read here,
-// not a crash, so the report is taken from the exception's stdout.
-function eslint() {
-  const args = ['eslint', 'src', '--format', 'json'];
-  const cacheDir = process.env.ESLINT_CACHE_DIR ? path.resolve(ROOT, process.env.ESLINT_CACHE_DIR) : null;
-  if (cacheDir) {
-    const inputs = ruleInputs(ROOT, path.join(REPO_ROOT, 'pnpm-lock.yaml'));
-    const kept = prepareCache(cacheDir, fingerprint(inputs, REPO_ROOT));
-    console.log(`ESLint cache ${kept ? 'reused' : 'cleared — rule inputs changed or none recorded'} (${inputs.length} inputs fingerprinted).`);
-    args.push('--cache', '--cache-strategy', 'content', '--cache-location', `${cacheDir}/`);
-  }
-  const opts = { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 };
-  try {
-    return execFileSync('npx', args, opts);
-  } catch (error) {
-    if (error.status === 1 && error.stdout) return error.stdout;
-    throw error;
-  }
-}
-const raw = eslint();
-
-const files = JSON.parse(raw);
+const files = await eslintReport();
 const counts = {};
 const where = {};
 const errors = [];

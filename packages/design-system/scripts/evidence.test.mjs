@@ -310,7 +310,7 @@ describe('publishPlan', () => {
         }),
       ).count;
     const perCommit = all('ci') + all('reports') + all('walkthrough');
-    expect(perCommit).toBe(12);
+    expect(perCommit).toBe(13);
     // 70 main commits in ISO week 2026-W37, the most in any week so far.
     expect(70 * perCommit).toBeLessThan(RELEASE_ASSET_LIMIT);
   });

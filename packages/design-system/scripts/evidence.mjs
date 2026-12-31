@@ -91,6 +91,7 @@ export const KNOWN_PARTS = {
     bytes: { dedupe: true, json: true, job: 'package', what: 'raw/gzip/brotli bytes: shipped CSS, every dist/ file, each consumer import case, each runtime dependency' },
     'import-graph': { dedupe: true, json: true, job: 'package', what: 'what each consumer import case reaches (check:import-graph --list, as JSON)' },
     api: { dedupe: true, job: 'package', what: 'the type surface: every dist/ declaration file and the API report (scripts/api-report.mjs); on a PR, its diff against the merge base (diff.json, diff.md)' },
+    score: { dedupe: true, json: true, job: 'score', what: 'DS-Score: the total, every pillar and metric, and the measurements behind them (scripts/score.mjs)' },
     ...shards('snapshots', { dedupe: true, job: 'visual', what: 'tests/__snapshots__ after the visual suite' }),
     'telemetry-unit': { dedupe: false, job: 'unit', what: 'Vitest JSON report and per-test timings' },
     ...shards('telemetry-visual', { dedupe: false, job: 'visual', what: 'visual, a11y and edges Playwright JSON reports and timings' }),
