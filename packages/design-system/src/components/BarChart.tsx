@@ -12,6 +12,7 @@ import {
   forwardRef,
   type KeyboardEvent,
   type SVGProps,
+  useId,
   useRef,
   useState,
 } from 'react';
@@ -52,7 +53,7 @@ export interface BarChartProps extends Omit<SVGProps<SVGSVGElement>, 'data'> {
   formatValue?: (value: number) => string;
   /** Custom fallback message when dataset is empty (default 'NO DATA'). */
   emptyMessage?: string;
-  /** Screen reader accessibility label. */
+  /** What the chart is of, for a screen reader. The bars and their values are read after it, so leave them out. */
   ariaLabel?: string;
   /** Inset padding between outer canvas and plotting coordinates. */
   margin?: { top: number; right: number; bottom: number; left: number };
@@ -112,6 +113,7 @@ function BarChartCanvas({
   const [active, setActive] = useState(0);
   const bars = useRef<(SVGRectElement | null)[]>([]);
   const interactive = onBarClick !== undefined;
+  const valuesId = useId();
 
   const isHorizontal = orientation === 'horizontal';
   const margin =
@@ -150,6 +152,7 @@ function BarChartCanvas({
   }
 
   const values = data.map((d) => d.value);
+  const said = (d: BarChartDatum) => `${d.label}: ${formatValue(d.value)}`;
   const printed = (value: number) => withMinus(formatValue(value));
   const minValue = Math.min(0, ...(valueDomain ?? values));
   const signed = minValue < 0;
@@ -212,7 +215,7 @@ function BarChartCanvas({
           },
           role: 'button',
           tabIndex: index === stop ? 0 : -1,
-          'aria-label': `${d.label}: ${formatValue(d.value)}`,
+          'aria-label': said(d),
           className: INTERACTIVE_BAR,
           onClick: () => {
             setActive(index);
@@ -235,9 +238,11 @@ function BarChartCanvas({
       data-slot="barchart"
       {...chartFrame(zoom, width, height)}
       // A picture until the bars take input; then a group of buttons, since an
-      // `img` hides its children from assistive technology.
+      // `img` hides its children from assistive technology. That hides the
+      // printed values too, so a picture is described by them.
       role={interactive ? 'group' : 'img'}
       aria-label={ariaLabel ?? `Bar chart with ${data.length} categories`}
+      aria-describedby={interactive ? undefined : valuesId}
       className={cn(
         'w-full max-w-full overflow-visible border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base',
         CHART_TEXT,
@@ -245,6 +250,7 @@ function BarChartCanvas({
       )}
       {...props}
     >
+      {!interactive && <desc id={valuesId}>{data.map(said).join(', ')}</desc>}
       <Group left={margin.left} top={margin.top}>
         {showGrid &&
           (isHorizontal ? (

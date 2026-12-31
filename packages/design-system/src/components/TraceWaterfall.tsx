@@ -94,13 +94,14 @@ function unseen(span: TraceSpan): string {
   if (waitingOnPerson(span)) return ['decision', `waiting on you for ${formatTraceDuration(span.duration)}`].join(', ');
   const tokens = span.total.inputTokens + span.total.outputTokens;
   return [
+    // First, because the row shows it only by colour and someone listening may move on before the rest.
+    ...(span.status === 'error' ? ['error'] : []),
     ...(span.agentKind ? [AGENT_KIND[span.agentKind].word] : []),
     ...(span.model ? [span.model] : []),
     span.service,
     `starts at ${formatTraceDuration(span.offset)}`,
     ...(span.inFlight ? ['still running'] : []),
     ...(tokens ? [`${formatTraceTokens(tokens)} tokens`] : []),
-    ...(span.status === 'error' ? ['error'] : []),
     ...(span.critical ? ['on the critical path'] : []),
   ].join(', ');
 }
