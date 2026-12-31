@@ -31,23 +31,22 @@ jobs:
     runs-on: ubuntu-latest
     # The image `samples.yml` renders in, for its Chromium.
     container:
-      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --ipc=host --init
     timeout-minutes: 15
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # The container is root over a runner-owned checkout, and the packing
-      # script asks git for the commit.
+      # The container is root over a runner-owned checkout, which git refuses.
       - name: Trust the Workspace
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Setup
         uses: ./.github/actions/setup
 
-      - name: Install Samples
-        run: pnpm samples:install
+      - name: Build the Design System
+        run: pnpm --filter @rtkelly-labs/design-system build
 
       - name: Build Storybook
         working-directory: apps/samples

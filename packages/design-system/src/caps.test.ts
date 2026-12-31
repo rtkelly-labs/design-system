@@ -14,7 +14,7 @@ type Use = 'title' | 'status' | 'group';
 
 /** One entry for each use, in the order they are written in the file. */
 const ALLOWED: Record<string, readonly Use[]> = {
-  'AlertList.tsx': ['group', 'status'],
+  'AlertList.tsx': ['group'],
   'Badge.tsx': ['status'],
   'CommandPalette.tsx': ['group'],
   'Fieldset.tsx': ['group'],

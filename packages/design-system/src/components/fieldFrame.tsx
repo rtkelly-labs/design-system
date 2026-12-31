@@ -27,9 +27,8 @@ import type { AccentToken } from '../lib/theme';
  * second copy is the drift this module exists to stop.
  *
  * Nothing exports this from `src/index.ts`, deliberately, for the reason
- * `dialogSurface.ts` states: it holds a `recipe`, whose type comes from
- * `tailwind-variants`, and publishing it would put that library back into the
- * `.d.ts`.
+ * `dialogSurface.ts` states: it holds a `recipe`, and publishing it would put
+ * its slots and variants into the `.d.ts`.
  */
 
 export const frame = recipe({
@@ -68,7 +67,7 @@ export const frame = recipe({
       stack: {},
       inline: {
         label:
-          'flex w-fit cursor-pointer items-center gap-3 text-control-sm text-content-primary '
+          'flex w-fit cursor-pointer items-center gap-3 text-control-sm text-content-primary large-targets:min-h-11 '
           + 'data-[disabled]:cursor-not-allowed data-[disabled]:text-content-muted',
       },
     },

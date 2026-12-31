@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronDownIcon, ChevronRightIcon, DiamondIcon, HandIcon, type Icon, MessageTextIcon, WorkflowIcon, WrenchIcon } from '../icons';
-import { forwardRef, useId, useMemo, type HTMLAttributes, type KeyboardEvent } from 'react';
+import { Fragment, forwardRef, useId, useMemo, type HTMLAttributes, type KeyboardEvent } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { nearestShown, useRovingFocus } from '../hooks/useRovingFocus';
 import { cn, recipe } from '../lib/recipe';
@@ -27,16 +27,17 @@ const traceWaterfall = recipe({
     root: '@container flex min-w-0 flex-col type-data text-content-primary',
     axis: 'grid grid-cols-[minmax(3rem,16rem)_minmax(6rem,1fr)_4.5rem] gap-2 @[28rem]:grid-cols-[minmax(5rem,16rem)_minmax(8rem,1fr)_4.5rem] @[28rem]:gap-3 border-b border-edge-subtle pb-1 type-note tabular-nums text-content-muted',
     tree: 'flex flex-col py-1',
-    row: 'grid cursor-pointer grid-cols-[minmax(3rem,16rem)_minmax(6rem,1fr)_4.5rem] gap-2 @[28rem]:grid-cols-[minmax(5rem,16rem)_minmax(8rem,1fr)_4.5rem] @[28rem]:gap-3 items-center border-l-2 border-transparent px-1 py-0.5 hover:bg-surface-sunken',
+    row: 'grid cursor-pointer grid-cols-[minmax(3rem,16rem)_minmax(6rem,1fr)_4.5rem] gap-2 @[28rem]:grid-cols-[minmax(5rem,16rem)_minmax(8rem,1fr)_4.5rem] @[28rem]:gap-3 items-center border-l-4 border-transparent pr-1 pl-0.5 py-0.5 large-targets:min-h-11 hover:bg-surface-raised',
     label: 'flex min-w-0 items-center gap-1',
     guide: 'h-[1.5em] w-3 shrink-0 border-l border-edge-subtle',
     toggle: 'w-[1.25em] shrink-0 select-none text-center text-content-muted',
     name: 'truncate type-code',
     bar: 'h-3 w-full overflow-visible',
-    duration: 'text-right text-content-secondary',
+    duration: 'relative text-right text-content-secondary',
     empty: 'text-content-muted',
     kind: 'shrink-0 text-content-muted',
     mark: 'hidden @[28rem]:inline shrink-0 border border-current px-1 type-status leading-4 text-intent-warning',
+    unmarked: '@[28rem]:hidden',
   },
   variants: {
     // An agent run's right-hand cell carries `duration · cost`, so it is wider.
@@ -88,23 +89,19 @@ function AgentKindIcon({ kind, className }: { kind: TraceAgentKind; className: s
   return <Icon data-part="agent-kind" className={className} />;
 }
 
-/** What a screen reader hears for one row — the bar's geometry, said in words. */
-export function describeTraceSpan(span: TraceSpan, currency?: string): string {
-  if (waitingOnPerson(span)) return [span.name, 'decision', `waiting on you for ${formatTraceDuration(span.duration)}`].join(', ');
+/** What a screen reader hears after a row's own text: the bar's geometry, and the span, said in words. */
+function unseen(span: TraceSpan): string {
+  if (waitingOnPerson(span)) return ['decision', `waiting on you for ${formatTraceDuration(span.duration)}`].join(', ');
   const tokens = span.total.inputTokens + span.total.outputTokens;
   return [
-    span.name,
     ...(span.agentKind ? [AGENT_KIND[span.agentKind].word] : []),
     ...(span.model ? [span.model] : []),
     span.service,
     `starts at ${formatTraceDuration(span.offset)}`,
-    span.inFlight ? `running for ${formatTraceDuration(span.duration)}` : `takes ${formatTraceDuration(span.duration)}`,
+    ...(span.inFlight ? ['still running'] : []),
     ...(tokens ? [`${formatTraceTokens(tokens)} tokens`] : []),
-    ...(span.total.cost !== undefined ? [`costs ${formatTraceCost(span.total.cost, currency)}`] : []),
     ...(span.status === 'error' ? ['error'] : []),
     ...(span.critical ? ['on the critical path'] : []),
-    ...(span.slowest ? ['slowest'] : []),
-    ...(span.costliest ? ['costliest'] : []),
   ].join(', ');
 }
 
@@ -282,6 +279,7 @@ export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(fu
           const selected = span.id === selectedId;
           const hasChildren = span.children.length > 0;
           const open = hasChildren && !collapsed.has(span.id);
+          const marks = [...(span.slowest ? ['slowest'] : []), ...(span.costliest ? ['costliest'] : [])];
           const x = extent > 0 ? (span.offset / extent) * SCALE : 0;
           const width = extent > 0 ? Math.max(2, (span.duration / extent) * SCALE) : SCALE;
           return (
@@ -293,7 +291,6 @@ export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(fu
               aria-level={span.depth + 1}
               aria-expanded={hasChildren ? open : undefined}
               aria-selected={selected}
-              aria-label={describeTraceSpan(span, currency)}
               data-span-id={span.id}
               data-status={span.status}
               data-critical={span.critical || undefined}
@@ -311,9 +308,8 @@ export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(fu
                 {span.critical ? <DiamondIcon className="fill-current text-accent-primary" /> : null}
                 {agentic && span.agentKind ? <AgentKindIcon kind={span.agentKind} className={styles.kind()} /> : null}
                 <span className={styles.name({ critical: span.critical })} title={`${span.name} · ${span.model ?? span.service}`}>{span.name}</span>
-                {span.slowest ? <span aria-hidden="true" data-part="mark" className={styles.mark()}>slowest</span> : null}
-                {span.costliest ? <span aria-hidden="true" data-part="mark" className={styles.mark()}>costliest</span> : null}
-              </span>
+                {marks.map((mark) => <Fragment key={mark}>{' '}<span data-part="mark" className={styles.mark()}>{mark}</span></Fragment>)}
+              </span>{' '}
               <svg aria-hidden="true" viewBox={`0 0 ${SCALE} 12`} preserveAspectRatio="none" className={styles.bar()}>
                 {axis.slice(1).map((tick, index) => {
                   const at = extent > 0 ? (tick / extent) * SCALE : 0;
@@ -341,9 +337,15 @@ export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(fu
                 ) : (
                   <>
                     {formatTraceDuration(span.duration)}{span.inFlight ? '…' : ''}
-                    {agentic && span.total.cost !== undefined ? <span className="text-content-muted"> · {formatTraceCost(span.total.cost, currency)}</span> : null}
+                    {agentic && span.total.cost !== undefined ? <>{' '}<span className="text-content-muted">· {formatTraceCost(span.total.cost, currency)}</span></> : null}
                   </>
                 )}
+                {/* The row takes its name from its text, because the width decides whether the marks are in it. */}
+                <span className="sr-only">
+                  , {unseen(span)}
+                  {!agentic && span.total.cost !== undefined ? `, costs ${formatTraceCost(span.total.cost, currency)}` : null}
+                  {marks.length ? <span className={styles.unmarked()}>, {marks.join(', ')}</span> : null}
+                </span>
               </span>
             </div>
           );

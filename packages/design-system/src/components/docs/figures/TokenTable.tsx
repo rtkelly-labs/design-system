@@ -27,11 +27,11 @@ export interface TokenTableProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const CELL = 'border-b border-edge-subtle px-3 py-2 align-top';
-const HEAD = 'border-b-2 border-edge-strong px-3 pb-2 text-left font-sans text-[length:var(--ds-type-caption)] font-bold text-content-muted';
+const HEAD = 'border-b-2 border-edge-strong px-3 pb-2 text-left type-label text-content-muted';
 
 function Chip({ value }: { value: string | null | undefined }) {
   if (value === undefined) return null;
-  if (value === null) return <span className="font-sans text-xs text-content-muted">none</span>;
+  if (value === null) return <span className="type-note text-content-muted">none</span>;
   return <Swatch value={value} name={value} size="sm" />;
 }
 
@@ -45,7 +45,7 @@ export const TokenTable = React.forwardRef<HTMLDivElement, TokenTableProps>(func
   // Focusable and named because it scrolls on a narrow screen; `Table` says why.
   return (
     <div data-slot="token-table" ref={ref} role="region" tabIndex={0} aria-label={`${label} scroll area`} {...rest} className={cn('min-w-0 overflow-x-auto', className)}>
-      <table aria-label={label} className="w-full min-w-[34rem] border-collapse text-sm">
+      <table aria-label={label} className="w-full min-w-[34rem] border-collapse type-data">
         <thead>
           <tr>
             <th scope="col" className={HEAD}>Token</th>
@@ -58,10 +58,10 @@ export const TokenTable = React.forwardRef<HTMLDivElement, TokenTableProps>(func
         <tbody>
           {rows.map((r, ri) => (
             <tr key={`${r.token}-${ri}`}>
-              <th scope="row" className={cn(CELL, 'text-left font-mono text-xs font-bold text-content-primary')}>{r.token}</th>
+              <th scope="row" className={cn(CELL, 'text-left type-code type-strong text-content-primary')}>{r.token}</th>
               {hasBefore && <td className={CELL}><Chip value={r.before} /></td>}
               <td className={CELL}><Chip value={r.after} /></td>
-              {measures.map((m, i) => <td key={m} className={cn(CELL, 'font-sans text-xs tabular-nums text-content-secondary')}>{r.values?.[i] ?? <><span aria-hidden="true">—</span><span className="sr-only">not measured</span></>}</td>)}
+              {measures.map((m, i) => <td key={m} className={cn(CELL, 'type-note tabular-nums text-content-secondary')}>{r.values?.[i] ?? <><span aria-hidden="true">—</span><span className="sr-only">not measured</span></>}</td>)}
               {hasNote && <td className={cn(CELL, 'text-content-secondary')}>{r.note}</td>}
             </tr>
           ))}

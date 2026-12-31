@@ -23,8 +23,6 @@ runs:
 
     - name: Setup pnpm
       uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      with:
-        version: 9
 
     # Ahead of the install it guards: a lockfile that pins an SSH or
     # out-of-repo resolution fails `pnpm install --frozen-lockfile` with a

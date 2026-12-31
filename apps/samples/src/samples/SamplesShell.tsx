@@ -75,7 +75,7 @@ function useFooter(own: AppShellSetting | null): { settings: AppShellSetting[]; 
         value: build.designSystem.version,
         detail: (
           <>
-            Packed from {build.designSystem.source ?? 'an unrecorded source'}. Samples at <code>{build.sha.slice(0, 7)}</code>
+            {build.designSystem.source === 'local' ? 'Built with the samples' : <>Built from {build.designSystem.source}</>}. Samples at <code>{build.sha.slice(0, 7)}</code>
             {build.dirty && ', with local edits'}.
           </>
         ),

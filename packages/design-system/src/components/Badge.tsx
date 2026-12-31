@@ -59,7 +59,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
       data-filled={filled ? '' : undefined}
       ref={ref}
       className={cn(
-        'inline-flex items-center gap-[0.4rem] border-2 px-[0.6rem] py-[0.2rem] type-strong font-sans text-[length:var(--ds-type-caption)]',
+        'inline-flex items-center gap-[0.4rem] border-2 px-[0.6rem] py-[0.2rem] type-label',
         status && 'uppercase',
         filled ? STATUS_FILL[filled] : 'border-edge-default strong:border-edge-strong bg-surface-base',
         shapeClass('label'),

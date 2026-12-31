@@ -59,7 +59,7 @@ const siteNav = recipe({
     orientation: {
       horizontal: {
         list: 'flex-wrap items-center gap-x-6 gap-y-2',
-        link: 'inline-block border-b-2 py-1',
+        link: 'inline-block border-b-2 py-1 large-targets:min-h-11 large-targets:min-w-11 large-targets:content-center',
         trigger: 'border-b-2 py-1',
       },
       vertical: {

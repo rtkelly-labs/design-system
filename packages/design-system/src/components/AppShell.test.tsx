@@ -19,7 +19,7 @@ const GROUPS: AppShellGroup[] = [
 
 const originalMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
 
-// jsdom ships no `matchMedia`.
+// `src/test-setup.ts` leaves no `matchMedia`.
 function mockPointer(touch: boolean) {
   Object.defineProperty(window, 'matchMedia', {
     configurable: true,
@@ -535,7 +535,6 @@ describe('AppShell', () => {
     const focused = () => document.activeElement?.querySelector('[data-shape]')?.textContent ?? document.activeElement?.getAttribute('data-part');
     const preview = () => document.querySelector('[data-slot="app-shell-preview"]');
     const heading = () => screen.getByRole('heading', { level: 2 }).textContent;
-    afterEach(() => vi.useRealTimers());
 
     it('steps into a section in a section, and back one at a time to where each step was made', () => {
       renderShell({ defaultOpen: true, groups: deep });
@@ -1237,7 +1236,7 @@ describe('ShellPanel', () => {
 
     it('opens the menu from its last button', () => {
       renderShell({ dock: ['jobs'] });
-      fireEvent.click(within(dock()!).getByRole('button', { name: 'Menu' }));
+      fireEvent.click(within(dock()!).getByRole('button', { name: 'All, Menu' }));
       expect(slot('app-shell-corner').getAttribute('aria-expanded')).toBe('true');
       expect(dock()).toBeNull();
     });
@@ -1258,7 +1257,7 @@ describe('ShellPanel', () => {
       }];
       renderShell({ groups, dock: ['machine', 'post'] });
       expect(within(dock()!).getByRole('link', { name: /Machine/ }).textContent).toContain('2');
-      expect(within(dock()!).getByRole('button', { name: 'Menu. Jobs: 5' }).textContent).toContain('5');
+      expect(within(dock()!).getByRole('button', { name: 'All, 5 in Jobs, Menu' }).textContent).toContain('5');
       expect(slot('app-shell-handle').textContent).toBe('5');
     });
 

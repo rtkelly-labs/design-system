@@ -34,6 +34,15 @@ describe('DocsHeader without a ThemeProvider', () => {
   });
 });
 
+describe('DocsHeader search', () => {
+  it('is named by what it shows, then by what it searches', () => {
+    const { rerender } = render(<DocsHeader title="Docs" onSearch={() => {}} searchShortcut="Ctrl K" />);
+    expect(screen.getByRole('button', { name: 'Search Ctrl K, documentation' }).textContent).toBe('Search Ctrl K');
+    rerender(<DocsHeader title="Docs" onSearch={() => {}} searchShortcut="" />);
+    expect(screen.getByRole('button', { name: 'Search documentation' }).textContent?.trim()).toBe('Search');
+  });
+});
+
 describe('DocsHeader within a ThemeProvider', () => {
   function Header() {
     return (

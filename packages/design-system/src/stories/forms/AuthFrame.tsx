@@ -4,19 +4,7 @@ import { Card } from '../../components/Card';
 
 // The frame the three signed-out flows share: one narrow column, a panel, a
 // heading and an optional line under the panel. Composed from `Card` and
-// layout utilities. Two things in here are not a system answer; #252
-// records both as findings, filed as #300, rather than inventing them:
-//
-// - The heading. `PageTitle` is a double-bordered display title and
-//   `PageHeader` a raised band; neither fits the top of a form panel, so the
-//   heading is typography utilities over roles, as `AccountSettingsForm`'s is.
-// - `TEXT_LINK`. A link outside `Prose` has no styling of its own, so the
-//   "forgotten your password?" line spells one out. It matches the link
-//   `ErrorSummary` draws, over the accent rather than the danger role.
-
-/** An inline text link, outside `Prose`. See the note above. */
-export const TEXT_LINK =
-  'font-bold text-accent-primary underline underline-offset-4 hover:no-underline';
+// layout utilities.
 
 export interface AuthFrameProps {
   /** The page's `h1`. */
@@ -46,7 +34,7 @@ export const AuthFrame = forwardRef<HTMLHeadingElement, AuthFrameProps>(function
           <h1
             ref={ref}
             tabIndex={-1}
-            className="font-display text-2xl font-bold uppercase text-content-primary"
+            className="m-0 type-heading-3 text-content-primary"
           >
             {title}
           </h1>

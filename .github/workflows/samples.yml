@@ -1,19 +1,17 @@
 name: Samples
 
-# The whole-page samples in apps/samples, built against the design-system
-# packed from this same commit, and their compendium kept as evidence.
+# The whole-page samples in apps/samples, built on the design system of this same
+# commit, and their compendium kept as evidence.
 #
-# The samples install the package as a packed tarball, never a workspace link
-# (ADR 0013): `node scripts/design-system.mjs` builds packages/design-system,
-# `npm pack`s it and installs the tarball into the samples' own pnpm root, so a
-# `files` allow-list gap or a second React fails here the way it would for an
-# npm consumer. The root install comes first only because building the package
-# needs it; the samples have their own lockfile and their own install.
+# They are a workspace package and link to packages/design-system (ADR 0023), so
+# the root install is theirs too and the package is built first. What a link
+# cannot show, a file missing from the package's `files` or `exports`, is
+# `check:pack` in ci.yml's `package` job.
 #
 # What gates and what does not:
 #   - lint, the colour scanner at budget zero, typecheck, the harness tests and
 #     the static export are ordinary checks: red here means the samples, or the
-#     package as a consumer sees it, are broken.
+#     package under them, are broken.
 #   - the compendium is evidence, never a gate (rule 5): its step and its
 #     upload are `continue-on-error`, and only a dispatch runs them. The merge
 #     queue printed both editions until December 2026, two minutes a merge for
@@ -24,7 +22,7 @@ name: Samples
 # check) fails when it does. The examples are documentation, so they must build
 # and work on every change, not only on changes to their own folder.
 #
-# Dispatch packs any design-system ref instead of this commit (`design_system`),
+# Dispatch builds them on another commit's design system (`design_system`),
 # and with `compare` renders a side-by-side compendium of the two.
 
 on:
@@ -48,7 +46,7 @@ on:
   workflow_dispatch:
     inputs:
       design_system:
-        description: 'Design-system branch, tag or sha to pack (empty: this commit)'
+        description: 'Design-system branch, tag or sha to build the samples on (empty: this commit)'
         required: false
         default: ''
       compare:
@@ -88,16 +86,15 @@ jobs:
     runs-on: ubuntu-latest
     # The compendium renders, so the whole job runs in the pinned image: one
     # install serves the checks and the capture. `check:governance` holds every
-    # rendering job to this image, at the root lockfile's Playwright, and the
-    # samples' own lockfile to the same version, so the image's one Chromium is
-    # the one their playwright looks for.
+    # rendering job to this image, at the lockfile's Playwright, so the image's
+    # one Chromium is the one the samples' playwright looks for.
     container:
-      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --ipc=host --init
     defaults:
       run:
         shell: bash
-    # ~1m root install and package build, ~1m samples install and export,
+    # ~1m install and package build, ~1m checks and export,
     # ~1m summary capture; detail roughly doubles the capture. A compare run
     # builds two more worktrees.
     timeout-minutes: 25
@@ -105,31 +102,33 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A dispatch names other commits, and builds them from this clone.
+          fetch-depth: ${{ github.event_name != 'workflow_dispatch' && 1 || 0 }}
 
       # The container is root over a runner-owned checkout: without this, git
-      # refuses the workspace, and the packing script and build-info both ask it
-      # for the commit.
+      # refuses the workspace, and build-info asks it for the commit.
       - name: Trust the Workspace
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Setup
         uses: ./.github/actions/setup
 
-      # Packs the package and installs the tarball, as `pnpm samples:install` does locally.
-      # The lockfile's design-system entry moves with every package change, so
-      # this install is not frozen (apps/samples/AGENTS.md, "The lockfile's
-      # design-system entry moves").
-      - name: Install Samples
-        working-directory: apps/samples
+      # The whole folder becomes that commit's, files this commit added removed.
+      # Its dependencies may differ from the lockfile's, so this install is not frozen.
+      - name: Swap the Design System
+        if: ${{ inputs.design_system }}
         env:
           DESIGN_SYSTEM: ${{ inputs.design_system }}
         run: |
           set -euo pipefail
-          if [ -n "${DESIGN_SYSTEM}" ]; then
-            node scripts/design-system.mjs "git:${DESIGN_SYSTEM}"
-          else
-            node scripts/design-system.mjs local
-          fi
+          sha="$(git rev-parse --verify --quiet "refs/remotes/origin/${DESIGN_SYSTEM}^{commit}" || git rev-parse --verify "${DESIGN_SYSTEM}^{commit}")"
+          git restore --source="${sha}" --staged --worktree -- packages/design-system
+          pnpm install --no-frozen-lockfile
+          echo "SAMPLES_PACKAGE_SHA=${sha}" >> "${GITHUB_ENV}"
+
+      - name: Build the Design System
+        run: pnpm --filter @rtkelly-labs/design-system build
 
       - name: Lint
         working-directory: apps/samples
@@ -179,7 +178,7 @@ jobs:
         run: pnpm compendium --edition "${EDITION}" --variant "head=${HEAD_SOURCE}" --variant "compare=git:${COMPARE}"
 
       # One folder, one fixed layout:
-      # the compendium as written, plus what was installed and built.
+      # the compendium as written, plus what it was built from.
       - name: Stage Evidence
         if: (success() || failure()) && github.event_name == 'workflow_dispatch'
         continue-on-error: true
@@ -190,7 +189,6 @@ jobs:
           rm -rf "${stage}"
           mkdir -p "${stage}"
           cp -R apps/samples/compendium/. "${stage}/"
-          cp apps/samples/temp/design-system.json "${stage}/design-system.json"
           cp apps/samples/public/build-info.json "${stage}/build-info.json"
           find "${stage}" -maxdepth 1 | sort
 

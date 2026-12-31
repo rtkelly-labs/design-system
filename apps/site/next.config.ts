@@ -3,6 +3,8 @@ import type { NextConfig } from 'next';
 
 const config: NextConfig = {
   output: 'export',
+  // The five shared sample apps are imported as source (ADR 0023).
+  transpilePackages: ['@rtkelly-labs/design-system-samples'],
   experimental: { optimizePackageImports: ['@rtkelly-labs/design-system'] },
   // The site is served from inside the Storybook deployment, under `/site`
   // (packages/design-system/docs/operations.md). `next/link` and the asset

@@ -136,7 +136,7 @@ export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group inline-flex items-center gap-1.5 px-3 py-1.5 border border-edge-default bg-surface-raised type-label text-control-xs text-content-primary hover:bg-surface-overlay hover:text-content-inverse hover:border-edge-strong transition-all strong:shadow-hard-sm hover:-translate-x-0.5 hover:-translate-y-0.5 motion-reduce:duration-0 motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0"
+                      className="group inline-flex items-center gap-1.5 px-3 py-1.5 large-targets:min-h-11 border border-edge-default bg-surface-raised type-label text-control-xs text-content-primary hover:bg-surface-overlay hover:text-content-inverse hover:border-edge-strong transition-all strong:shadow-hard-sm hover:-translate-x-0.5 hover:-translate-y-0.5 motion-reduce:duration-0 motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0"
                     >
                       <Icon />
                       <span>{link.label}</span>

@@ -17,7 +17,6 @@ alert-list-item	AlertList
 alert-list-name	AlertList
 alert-list-select	AlertList
 alert-list-service	AlertList
-alert-list-severity	AlertList
 alert-list-summary	AlertList
 alert-list-value	AlertList
 anchor-heading	AnchorHeading
@@ -233,6 +232,7 @@ inline-action	InlineAction
 keyed-diff	KeyedDiff
 latency-heatmap	LatencyHeatmap
 latency-histogram	LatencyHistogram
+link	Link
 log-viewer	LogViewer
 log-viewer-detail	LogViewer
 log-viewer-header	LogViewer

@@ -41,6 +41,7 @@ import {
   Toolbar,
   useToast,
 } from '@rtkelly-labs/design-system';
+import { EdgeRules, PanePager, useScrollCue } from '../scroll-cue';
 import { refused, shown } from '../../samples/useDesktop';
 import { useLinkedItem } from '../../samples/useLinkedItem';
 import {
@@ -98,23 +99,23 @@ function CardFace({ task, overdueLabel = true }: { task: Task; overdueLabel?: bo
   const overdue = task.due !== null && isOverdue(task.due);
   return (
     <>
-      <p className="m-0 text-sm font-bold leading-snug break-words text-content-primary">{task.title}</p>
+      <p className="m-0 type-data type-strong break-words text-content-primary">{task.title}</p>
       {task.labels.length > 0 && (
         <ul className="m-0 mt-2 flex list-none flex-wrap gap-1 p-0" aria-label="Labels">
           {task.labels.map((l) => (
             <li key={l}>
-              <Tag text={LABELS[l].text} accent={LABELS[l].accent} className="px-1.5 py-0.5 text-[0.65rem]" />
+              <Tag text={LABELS[l].text} className="px-1.5 py-0.5 text-[0.65rem]" />
             </li>
           ))}
         </ul>
       )}
-      <div className="mt-2 flex items-center justify-between gap-2 font-mono text-xs">
+      <div className="mt-2 flex items-center justify-between gap-2 type-note">
         <span className="flex items-center gap-2">
           <Badge accent={PRIORITY_ACCENT[task.priority]} className="px-1.5 py-0 text-[0.65rem]">
             {task.priority}
           </Badge>
           {task.due && (
-            <span className={overdue ? 'font-bold text-intent-danger' : 'text-content-secondary'}>
+            <span className={overdue ? 'type-strong text-intent-danger' : 'text-content-secondary'}>
               {overdue && overdueLabel ? 'Late: ' : ''}
               {formatDue(task.due)}
             </span>
@@ -422,13 +423,16 @@ export default function KanbanBoard() {
     [],
   );
 
+  const boardRef = useRef<HTMLDivElement>(null);
+  const cue = useScrollCue(() => boardRef.current, 'section[data-col]');
+
   return (
-    <main data-type-set="dense" className="min-h-screen bg-surface-base p-4 font-mono text-content-primary sm:p-6 print:p-0">
+    <main data-type-set="dense" className="min-h-screen bg-surface-base p-4 type-body text-content-primary sm:p-6 print:p-0">
       <header className="mb-4 flex flex-col gap-4 print:mb-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="m-0 font-sans text-sm font-bold text-content-secondary">DS Core</p>
-            <h1 className="m-0 font-display text-3xl font-bold uppercase tracking-tight">Sprint 42 board</h1>
+            <p className="m-0 type-label text-content-secondary">DS Core</p>
+            <h1 className="m-0 type-heading-1">Sprint 42 board</h1>
           </div>
           <div className="w-full max-w-xs print:max-w-[16rem]">
             <Progress
@@ -489,116 +493,121 @@ export default function KanbanBoard() {
         onDragEnd={onDragEnd}
         onDragCancel={onDragCancel}
       >
-        <div
-          className={cn(
-            'flex items-start gap-4 overflow-x-auto pb-4 print:flex-wrap print:overflow-visible print:pb-0',
-            // Mandatory snap re-snaps every programmatic scroll, so auto-scroll could never leave the first column by touch.
-            active ? 'snap-none' : 'snap-x snap-mandatory sm:snap-none',
-          )}
-        >
-          {COLUMNS.map((col) => {
-            const ids = state.order[col.id];
-            const vis = visible(state, col.id);
-            const over = active !== null && columnOf(state, active.id) === col.id;
-            const wipOver = col.wip !== undefined && ids.length > col.wip;
-            const headId = `${helpId}-${col.id}`;
-            return (
-              <section
-                key={col.id}
-                aria-labelledby={headId}
-                data-col={col.id}
-                className={[
-                  'w-[85vw] shrink-0 snap-start border-2 bg-surface-sunken sm:w-72 print:w-[48%] print:break-inside-avoid',
-                  over ? 'border-accent-primary' : wipOver ? 'border-intent-danger' : 'border-transparent',
-                ].join(' ')}
-              >
-                <div className="flex items-center justify-between gap-2 px-3 pt-3 pb-1">
-                  <h2 id={headId} className="m-0 font-display text-sm font-bold">
-                    {col.title}
-                  </h2>
-                  <span
-                    className={['text-xs font-bold', wipOver ? 'text-intent-danger' : 'text-content-secondary'].join(' ')}
-                    aria-label={
-                      col.wip !== undefined
-                        ? `${ids.length} of ${col.wip} work in progress limit${wipOver ? ', exceeded' : ''}`
-                        : `${ids.length} cards`
-                    }
-                  >
-                    {col.wip !== undefined ? `${ids.length}/${col.wip}${wipOver ? ' over' : ''}` : ids.length}
-                  </span>
-                </div>
-                <SortableContext id={col.id} items={vis} strategy={verticalListSortingStrategy}>
-                  <CardList column={col.id}>
-                    {vis.length === 0 && (
-                      <li className="list-none">
-                        {filtering && ids.length > 0 ? (
-                          <p className="m-0 text-xs text-content-muted">{ids.length} hidden by filter</p>
-                        ) : (
-                          <EmptyState title="No cards" description="Drop a card here or add one." headingLevel={3} />
-                        )}
-                      </li>
-                    )}
-                    {vis.map((id) => (
-                      <CardItem
-                        key={id}
-                        task={state.tasks[id]}
-                        column={col.id}
-                        onOpen={() => openDraft(id)}
-                        onMove={(to) => {
-                          const next = place(stateRef.current, id, to, null);
-                          setState(next);
-                          announce(`Moved. ${describe(next, id)}.`);
-                        }}
-                        onDelete={() => remove(id)}
-                      />
-                    ))}
-                  </CardList>
-                </SortableContext>
-                <div className="p-3 pt-0 print:hidden">
-                  {adding === col.id ? (
-                    <form
-                      className="flex flex-col gap-2"
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        submitInline(col.id);
-                      }}
+        <PanePager cue={cue} name={COLUMNS[cue.index].title} noun="column" />
+        <div className="relative">
+          <EdgeRules cue={cue} />
+          <div
+            ref={boardRef}
+            className={cn(
+              'flex items-start gap-4 overflow-x-auto pb-4 print:flex-wrap print:overflow-visible print:pb-0',
+              // Mandatory snap re-snaps every programmatic scroll, so auto-scroll could never leave the first column by touch.
+              active ? 'snap-none' : 'snap-x snap-mandatory sm:snap-none',
+            )}
+          >
+            {COLUMNS.map((col) => {
+              const ids = state.order[col.id];
+              const vis = visible(state, col.id);
+              const over = active !== null && columnOf(state, active.id) === col.id;
+              const wipOver = col.wip !== undefined && ids.length > col.wip;
+              const headId = `${helpId}-${col.id}`;
+              return (
+                <section
+                  key={col.id}
+                  aria-labelledby={headId}
+                  data-col={col.id}
+                  className={[
+                    'w-full shrink-0 snap-start border-2 bg-surface-sunken sm:w-72 print:w-[48%] print:break-inside-avoid',
+                    over ? 'border-accent-primary' : wipOver ? 'border-intent-danger' : 'border-transparent',
+                  ].join(' ')}
+                >
+                  <div className="flex items-center justify-between gap-2 px-3 pt-3 pb-1">
+                    <h2 id={headId} className="m-0 type-heading-4">
+                      {col.title}
+                    </h2>
+                    <span
+                      className={['type-label tabular-nums', wipOver ? 'text-intent-danger' : 'text-content-secondary'].join(' ')}
+                      aria-label={
+                        col.wip !== undefined
+                          ? `${ids.length} of ${col.wip} work in progress limit${wipOver ? ', exceeded' : ''}`
+                          : `${ids.length} cards`
+                      }
                     >
-                      <Input
-                        label="Card title"
-                        onKeyDown={(e) => {
-                          if (e.key === 'Escape') {
-                            setAdding(null);
-                            setAddTitle('');
-                          }
-                        }}
-                        value={addTitle}
-                        onChange={(e) => setAddTitle(e.target.value)}
-                      />
-                      <ButtonGroup className="gap-2">
-                        <Button type="submit" size="sm" variant="primary">
-                          Add
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          onClick={() => {
-                            setAdding(null);
-                            setAddTitle('');
+                      {col.wip !== undefined ? `${ids.length}/${col.wip}${wipOver ? ' over' : ''}` : ids.length}
+                    </span>
+                  </div>
+                  <SortableContext id={col.id} items={vis} strategy={verticalListSortingStrategy}>
+                    <CardList column={col.id}>
+                      {vis.length === 0 && (
+                        <li className="list-none">
+                          {filtering && ids.length > 0 ? (
+                            <p className="m-0 type-note text-content-muted">{ids.length} hidden by filter</p>
+                          ) : (
+                            <EmptyState title="No cards" description="Drop a card here or add one." headingLevel={3} />
+                          )}
+                        </li>
+                      )}
+                      {vis.map((id) => (
+                        <CardItem
+                          key={id}
+                          task={state.tasks[id]}
+                          column={col.id}
+                          onOpen={() => openDraft(id)}
+                          onMove={(to) => {
+                            const next = place(stateRef.current, id, to, null);
+                            setState(next);
+                            announce(`Moved. ${describe(next, id)}.`);
                           }}
-                        >
-                          Done
-                        </Button>
-                      </ButtonGroup>
-                    </form>
-                  ) : (
-                    <Button size="xs" onClick={() => startAdding(col.id)}>
-                      Add card
-                    </Button>
-                  )}
-                </div>
-              </section>
-            );
-          })}
+                          onDelete={() => remove(id)}
+                        />
+                      ))}
+                    </CardList>
+                  </SortableContext>
+                  <div className="border-t-2 border-edge-subtle p-3 print:hidden">
+                    {adding === col.id ? (
+                      <form
+                        className="flex flex-col gap-2"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          submitInline(col.id);
+                        }}
+                      >
+                        <Input
+                          label="Card title"
+                          onKeyDown={(e) => {
+                            if (e.key === 'Escape') {
+                              setAdding(null);
+                              setAddTitle('');
+                            }
+                          }}
+                          value={addTitle}
+                          onChange={(e) => setAddTitle(e.target.value)}
+                        />
+                        <ButtonGroup className="gap-2">
+                          <Button type="submit" size="sm" variant="primary">
+                            Add
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            onClick={() => {
+                              setAdding(null);
+                              setAddTitle('');
+                            }}
+                          >
+                            Done
+                          </Button>
+                        </ButtonGroup>
+                      </form>
+                    ) : (
+                      <Button size="xs" onClick={() => startAdding(col.id)}>
+                        Add card
+                      </Button>
+                    )}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
         </div>
 
         <DragOverlay>
@@ -665,7 +674,7 @@ export default function KanbanBoard() {
               onChange={(e) => setDraft({ ...draft, description: e.target.value })}
             />
             {state.tasks[draft.id]?.issue && (
-              <p className="m-0 text-sm text-content-secondary">
+              <p className="m-0 type-body text-content-secondary">
                 Made from <InlineAction href={`/inbox/?item=${state.tasks[draft.id].issue}`}>{state.tasks[draft.id].issue}</InlineAction> in the inbox
               </p>
             )}
@@ -741,8 +750,8 @@ function CardItem({ task, column, onOpen, onMove, onDelete }: CardItemProps) {
         ].join(' ')}
       >
         <div className="mb-1 flex items-center justify-between gap-2">
-          <span className="flex items-center gap-2 text-xs text-content-muted">
-            <span className="cursor-grab px-1 font-bold" aria-hidden="true">
+          <span className="flex items-center gap-2 type-note text-content-muted">
+            <span className="cursor-grab px-1 type-strong" aria-hidden="true">
               <DragIcon />
             </span>
             {task.id}

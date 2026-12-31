@@ -4,12 +4,11 @@
  * - `url`: a server already running (normally `pnpm dev` in some worktree). Live
  *   edits show up on the next trial. Its port is whatever it is.
  * - `ref`: a commit of the design-system monorepo these samples live in, checked
- *   out once into the cache, its `apps/samples` built against the design-system
- *   source it names (by default `local`: the package at that same commit), and
- *   served statically on a port the harness assigns afresh, in a shuffled order,
+ *   out once into the cache, its `apps/samples` built on the package at that same
+ *   commit (`local`) or at another one (`git:<ref>`), and served statically on a port the harness assigns afresh, in a shuffled order,
  *   every time a session starts.
  *
- * Builds are cached by (commit, pinned design-system source) under
+ * Builds are cached by (commit, the package's commit) under
  * `~/.cache/design-system-samples/variants/`, outside every checkout: a nested
  * worktree would resolve the parent's `node_modules` and config. A commit from
  * before the samples moved into the monorepo has no `apps/samples` and is
@@ -17,7 +16,6 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
@@ -26,7 +24,11 @@ import type { VariantSpec } from './experiment.ts';
 export const CACHE = process.env.DS_SAMPLES_CACHE ?? path.join(homedir(), '.cache', 'design-system-samples');
 
 const read = (cmd: string, args: string[], cwd: string) => execFileSync(cmd, args, { cwd, encoding: 'utf8' }).trim();
-const run = (cmd: string, args: string[], cwd: string) => execFileSync(cmd, args, { cwd, stdio: 'inherit' });
+// A commit from before pnpm 11 does not say what pnpm-workspace.yaml says now: that a
+// skipped install script and a day-old version are both fine, and a script installs nothing.
+const PNPM = { PNPM_CONFIG_STRICT_DEP_BUILDS: 'false', PNPM_CONFIG_MINIMUM_RELEASE_AGE: '0', PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN: 'false' };
+const run = (cmd: string, args: string[], cwd: string, env: Record<string, string> = {}) =>
+  execFileSync(cmd, args, { cwd, stdio: 'inherit', env: { ...process.env, ...PNPM, ...env } });
 
 /** What a variant reports about itself in `build-info.json` (written by `scripts/build-info.mjs`). */
 export interface BuildInfo {
@@ -44,36 +46,59 @@ export interface PreparedVariant {
   dir?: string;
 }
 
-const safe = (s: string) => s.replace(/[^A-Za-z0-9._-]+/g, '_');
-
 /** Where the samples app sits inside a monorepo checkout. */
 export const SAMPLES_DIR = path.join('apps', 'samples');
+const SAMPLES = '@rtkelly-labs/design-system-samples';
+const PACKAGE_DIR = 'packages/design-system';
+const PACKAGE = '@rtkelly-labs/design-system';
 
-export function prepare(spec: VariantSpec, repo: string, defaultDesignSystem: string): PreparedVariant {
+/** The package a variant's samples are built on: the one beside them, or another commit's. */
+type PackageSource = { kind: 'local' } | { kind: 'git'; sha: string };
+
+const commit = (ref: string, repo: string) => read('git', ['rev-parse', '--verify', `${ref}^{commit}`], repo);
+
+/** `git:main` is the branch as fetched, not a local `main` that may be old. Tags, SHAs and `origin/*` resolve as given. */
+function pinPackage(source: string, repo: string): PackageSource {
+  if (source === 'local') return { kind: 'local' };
+  const ref = source.slice('git:'.length);
+  try {
+    return { kind: 'git', sha: execFileSync('git', ['rev-parse', '--verify', `refs/remotes/origin/${ref}^{commit}`], { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() };
+  } catch {
+    return { kind: 'git', sha: commit(ref, repo) };
+  }
+}
+
+/** Installs what a checkout's samples need, and builds the package they are on. */
+function installPackage(checkout: string, app: string, source: PackageSource) {
+  const legacy = path.join(app, 'scripts', 'design-system.mjs');
+  if (existsSync(legacy)) {
+    // From before ADR 0023: these samples are outside the workspace, and install a tarball with a script of their own.
+    run('node', [legacy, source.kind === 'git' ? `git:${source.sha}` : 'local'], app);
+    return;
+  }
+  if (source.kind === 'git') {
+    // The whole folder becomes that commit's: files it does not have must go too.
+    run('git', ['restore', `--source=${source.sha}`, '--staged', '--worktree', '--', PACKAGE_DIR], checkout);
+  }
+  // Another commit's package may ask for versions this lockfile does not have.
+  run('pnpm', ['install', source.kind === 'git' ? '--no-frozen-lockfile' : '--frozen-lockfile', '--filter', `${SAMPLES}...`], checkout);
+  run('pnpm', ['--filter', PACKAGE, 'build'], checkout);
+}
+
+export function prepare(spec: VariantSpec, repo: string): PreparedVariant {
   if (spec.url) return { spec };
   const ref = spec.ref!;
-  const sha = read('git', ['rev-parse', '--verify', `${ref}^{commit}`], repo);
-  const rawDs = spec.designSystem ?? defaultDesignSystem;
-  const isPath = rawDs.startsWith('path:');
-  // Pinned for git/npm so `git:origin/main` rebuilds when main moves. Local `path:`
-  // checkouts may hold uncommitted edits, so they are resolved and rebuilt on demand.
-  // `local` is the package at the variant's own commit, so the commit pins it.
-  const ds = isPath
-    ? `path:${path.resolve(repo, rawDs.slice('path:'.length))}`
-    : rawDs === 'local'
-      ? 'local'
-      : read('node', ['scripts/design-system.mjs', '--pin', rawDs], repo);
-  // The readable part is lossy (`path:/a/b` and `path:/a_b` both become `path_a_b`),
-  // so a hash of the full commit and resolved source keeps two sources apart.
-  const key = createHash('sha256').update(`${sha}\0${ds}`).digest('hex').slice(0, 12);
-  const checkout = path.join(CACHE, 'variants', `${sha.slice(0, 12)}--${safe(ds).slice(0, 60)}--${key}`);
+  const sha = commit(ref, repo);
+  const source = pinPackage(spec.designSystem ?? 'local', repo);
+  const on = source.kind === 'git' ? `git:${source.sha.slice(0, 12)}` : 'its own package';
+  const checkout = path.join(CACHE, 'variants', `${sha.slice(0, 12)}--${source.kind === 'git' ? source.sha.slice(0, 12) : 'local'}`);
   const app = path.join(checkout, SAMPLES_DIR);
   const out = path.join(app, 'out');
-  if (!isPath && existsSync(path.join(out, 'index.html'))) {
-    console.log(`variant ${spec.id}: ${ref} (${sha.slice(0, 12)}) on design-system ${ds}, cached`);
+  if (existsSync(path.join(out, 'index.html'))) {
+    console.log(`variant ${spec.id}: ${ref} (${sha.slice(0, 12)}) on ${on}, cached`);
     return { spec, dir: out };
   }
-  console.log(`variant ${spec.id}: building ${ref} (${sha.slice(0, 12)}) on design-system ${ds}`);
+  console.log(`variant ${spec.id}: building ${ref} (${sha.slice(0, 12)}) on ${on}`);
   mkdirSync(path.dirname(checkout), { recursive: true });
   if (!existsSync(checkout)) {
     // A worktree whose folder was deleted with the cache is still registered; forget it first.
@@ -87,8 +112,9 @@ export function prepare(spec: VariantSpec, repo: string, defaultDesignSystem: st
         'name a later commit.',
     );
   }
-  run('node', ['scripts/design-system.mjs', ds], app);
-  run('pnpm', ['build'], app);
+  installPackage(checkout, app, source);
+  // Read by `scripts/build-info.mjs`: git alone would call the swapped package an uncommitted edit.
+  run('pnpm', ['build'], app, source.kind === 'git' ? { SAMPLES_PACKAGE_SHA: source.sha } : {});
   return { spec, dir: out };
 }
 
@@ -122,7 +148,7 @@ export function treeState(root: string): { sha: string; dirty: boolean } | { err
   try {
     return {
       sha: read('git', ['rev-parse', 'HEAD'], root),
-      dirty: read('git', ['status', '--porcelain', '--untracked-files=no', '--', '.', ':!pnpm-lock.yaml'], root) !== '',
+      dirty: read('git', ['status', '--porcelain', '--untracked-files=no', '--', '.'], root) !== '',
     };
   } catch (error) {
     return { error: (error as Error).message };

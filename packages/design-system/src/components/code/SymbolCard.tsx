@@ -5,8 +5,8 @@ import { SymbolDetails } from '../../lib/SymbolDetails';
 
 const symbolCard = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col gap-1 border border-edge-default strong:border-2 strong:border-edge-strong bg-surface-raised p-3 text-content-primary',
-    name: 'm-0 type-code font-bold wrap-anywhere',
+    root: 'flex min-w-0 flex-col gap-1 border border-edge-default strong:border-2 strong:border-edge-strong bg-surface-base p-3 text-content-primary',
+    name: 'm-0 type-code type-strong wrap-anywhere',
   },
 });
 

@@ -56,8 +56,8 @@ const logViewer = recipe({
     // The columns are in `ch`, so the row keeps the code font its lines have and only the words are notes.
     header: 'sticky top-0 z-10 grid h-8 min-w-[36rem] items-center gap-3 border-b border-edge-default bg-surface-raised px-2 text-content-muted *:type-note',
     list: 'flex min-w-[36rem] flex-col',
-    row: 'flex flex-col border-l-2 border-l-transparent',
-    summary: 'grid h-8 w-full cursor-pointer items-center gap-3 border-b border-edge-subtle px-2 text-left hover:bg-surface-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
+    row: 'flex flex-col border-l-4 border-l-transparent',
+    summary: 'grid h-8 w-full cursor-pointer items-center gap-3 border-b border-edge-subtle pr-2 pl-1 text-left hover:bg-surface-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
     toggle: 'select-none text-center text-content-muted',
     time: 'whitespace-nowrap text-content-secondary',
     severity: 'flex',
@@ -378,9 +378,9 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
           onKeyDown={(event) => onRowKeyDown(event, index, entry)}
         >
           <span aria-hidden="true" className={styles.toggle()}>{open ? <ChevronDownIcon /> : <ChevronRightIcon />}</span>
-          <time dateTime={new Date(entry.time).toISOString()} className={styles.time()}>{stamp}</time>
-          <span className={styles.severity()}><SeverityBadge severity={entry.severity} className="px-1 py-0 border" /></span>
-          {hasServices ? <span className={styles.service()} title={entry.service}>{entry.service ?? ''}</span> : null}
+          <time dateTime={new Date(entry.time).toISOString()} className={styles.time()}>{stamp}</time>{' '}
+          <span className={styles.severity()}><SeverityBadge severity={entry.severity} className="px-1 py-0 border" /></span>{' '}
+          {hasServices ? <span className={styles.service()} title={entry.service}>{entry.service ?? ''}</span> : null}{' '}
           <Highlighted text={entry.message} query={query} className={styles.message()} />
         </button>
         {open ? (

@@ -5,8 +5,9 @@ import { storybookUrl } from '@/lib/links';
  * full-page at `/examples/<slug>/` with no site chrome around it, so they read
  * as the product a consumer would ship rather than as a docs figure.
  *
- * Exported pages and generated canonical admin fixtures resolve all design-system
- * components through the built package, sharing the site providers.
+ * Three sources: pages the package exports, generated canonical admin fixtures,
+ * and the apps of `apps/samples` (ADR 0023). All of them resolve the design
+ * system through the built package and share the site's providers.
  *
  * Metadata only: the page components live in `src/samples/`, keyed by slug, so
  * the root layout can read this for search without importing client code.
@@ -65,6 +66,7 @@ export const SAMPLES: readonly SampleDef[] = [
     title: 'Inbox',
     lede: 'A mail client: folders, a message list with selection and a reading pane.',
     components: ['Button', 'Input', 'Select', 'Menu'],
+    fullHeight: true,
   },
   {
     slug: 'settings',

@@ -7,15 +7,23 @@
  * maintainable: every level times every role pair is a matrix nobody eyeballs
  * reliably twice.
  *
- * The gate is WCAG 2.1 relative luminance. APCA is the better predictor of
- * perceived contrast, but it is not yet normative and its thresholds are not
- * stable; WCAG ratios are what an audit will be run against. So APCA is
- * computed alongside and reported, never gated. It is reported because WCAG 2
+ * The gate on default Levels (`slate`, `sketch`) is WCAG 2.1 relative
+ * luminance. APCA is the better predictor of perceived contrast, but it is not
+ * yet normative and its thresholds are not stable; WCAG ratios are what an
+ * audit will be run against. So on default Levels APCA and text hierarchy are
+ * computed alongside and reported, never gated — keeping the standard visual
+ * craft free from extra perceptual constraints. It is reported because WCAG 2
  * overrates light text on a dark ground: slate's `text.muted` passed at
  * 5.90:1 while scoring Lc -41, the weakest text pair in the system (#372).
+ *
+ * Accessibility Mode (`data-a11y-contrast="high"` and the reader colour sets,
+ * ADR 0018) is the reader's explicit contract for legible contrast: those
+ * ladders gate WCAG floors, CVD colour separation, text-hierarchy monotonicity
+ * (`primary >= secondary >= muted`), and perceptual APCA `|Lc|` floors.
  */
 
 import type { Delta, DeltaGround, Emphasis, FilledIntent, Hue, Intent, Syntax, SyntaxHueRef, TextTone } from '../lib/theme';
+import { READER_COLOR_SETS } from './levels.ts';
 import type { LevelDefinition, ReaderColorSet, ThemeLevel } from './levels';
 import { readerLadder } from './preferences.ts';
 
@@ -123,8 +131,9 @@ export function contrastRatio(foreground: string, background: string): number {
  * reads differently depending on which one is the text.
  *
  * Constants are the published 0.0.98G set; the luminance is APCA's own simple
- * 2.4 power curve, not WCAG's piecewise one. Reported, not gated — see the
- * module comment.
+ * 2.4 power curve, not WCAG's piecewise one. Reported without gating on default
+ * Levels; gated on Accessibility Mode ladders (ADR 0018) — see the module
+ * comment.
  */
 export function apcaContrast(foreground: string, background: string): number {
   const bg = parseColor(background);
@@ -177,16 +186,27 @@ export interface HueAgreementCheck {
   readonly detail: string;
 }
 
-/** OKLab chroma. Only used to prove a `'neutral'` really is one. */
-function oklabChroma(hex: string): number {
+/** OKLab coordinates `[L, a, b]` for any colour {@link parseColor} accepts. */
+export function oklab(value: string): readonly [number, number, number] {
+  const { r: rr, g: gg, b: bb } = parseColor(value);
   const decode = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-  const [r, g, b] = [1, 3, 5].map((i) => decode(Number.parseInt(hex.slice(i, i + 2), 16) / 255));
-  const l = Math.cbrt(0.4122214708 * r! + 0.5363325363 * g! + 0.0514459929 * b!);
-  const m = Math.cbrt(0.2119034982 * r! + 0.6806995451 * g! + 0.1073969566 * b!);
-  const s = Math.cbrt(0.0883024619 * r! + 0.2817188376 * g! + 0.6299787005 * b!);
-  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
-  const bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
-  return Math.hypot(a, bb);
+  const r = decode(rr / 255);
+  const g = decode(gg / 255);
+  const b = decode(bb / 255);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
+}
+
+/** OKLab chroma. Only used to prove a `'neutral'` really is one. */
+function oklabChroma(value: string): number {
+  const [, a, b] = oklab(value);
+  return Math.hypot(a, b);
 }
 
 const PALETTE_HUES_ORDER = [
@@ -255,10 +275,29 @@ export interface ContrastCheck {
   foreground: string;
   background: string;
   ratio: number;
-  /** APCA Lc for the same pair, reported alongside the ratio and never gated. Null where the pair is a separation rather than a foreground on a ground. */
+  /** APCA Lc for the same pair. Reported without gating on default Levels; gated on Accessibility Mode ladders (ADR 0018). Null where the pair is a separation rather than a foreground on a ground. */
   apca: number | null;
   minimum: number;
   passes: boolean;
+}
+
+const READABLE_PAIR_PREFIXES = [
+  'text.',
+  'accent.',
+  'intent.',
+  'delta.',
+  'syntax.',
+  'diff ',
+  'status mark:',
+  'select.',
+] as const;
+
+/**
+ * Whether a {@link ContrastCheck} represents readable text, code, status, or
+ * role ink — as opposed to borders, raw palette swatches, or scrim separation.
+ */
+export function isReadableTextPair(check: Pick<ContrastCheck, 'pair' | 'apca'>): boolean {
+  return check.apca !== null && READABLE_PAIR_PREFIXES.some((prefix) => check.pair.startsWith(prefix));
 }
 
 /**
@@ -533,9 +572,11 @@ export function auditContrast(
 /**
  * How far apart the text tones sit, in APCA Lc, on each ground.
  *
- * Reported, not gated. It is the other half of tuning `text.muted`: darkening it
- * for legibility is free until it lands so close to `text.secondary` that the
- * two stop reading as two tones. #372 measured `#4f4a3d` on sketch at 7 Lc from
+ * Reported without gating on default Levels; monotonicity
+ * (`primary >= secondary >= muted`) is gated on Accessibility Mode ladders
+ * (ADR 0018). It is the other half of tuning `text.muted`: darkening it for
+ * legibility is free until it lands so close to `text.secondary` that the two
+ * stop reading as two tones. #372 measured `#4f4a3d` on sketch at 7 Lc from
  * secondary, which is why its muted stays at the lightness it has.
  */
 export interface TextHierarchyStep {
@@ -545,6 +586,8 @@ export interface TextHierarchyStep {
   lc: Readonly<Record<'primary' | 'secondary' | 'muted', number>>;
   /** secondary minus muted, in Lc magnitude. */
   mutedStep: number;
+  /** Whether primary >= secondary >= muted in APCA |Lc|. */
+  monotonic: boolean;
 }
 
 export function auditTextHierarchy(
@@ -556,7 +599,8 @@ export function auditTextHierarchy(
       const lc = (tone: 'primary' | 'secondary' | 'muted') =>
         Math.abs(apcaContrast(def.text[tone], def.surface[ground]));
       const tones = { primary: lc('primary'), secondary: lc('secondary'), muted: lc('muted') };
-      steps.push({ level, ground: `surface.${ground}`, lc: tones, mutedStep: tones.secondary - tones.muted });
+      const monotonic = tones.primary >= tones.secondary && tones.secondary >= tones.muted;
+      steps.push({ level, ground: `surface.${ground}`, lc: tones, mutedStep: tones.secondary - tones.muted, monotonic });
     }
   }
   return steps;
@@ -656,7 +700,7 @@ export function auditSelectionDevices(
 export const RESTRAINT = {
   /** `text.primary` on `surface.base`. Pure white on near-black was 19.6:1. */
   maximumTextRatio: 16,
-  /** How far below `text.muted` a `border.default` must sit, as a ratio on `surface.base`. */
+  /** How far below `text.muted` a `border.default` must sit, as a ratio on every surface (`base`, `raised`, `sunken`). */
   ruleBelowMuted: 0.5,
   /** OKLab distance between any accent and any of success, warning, danger. */
   minimumAccentStatusDistance: 0.1,
@@ -678,19 +722,6 @@ export interface RestraintCheck {
   readonly rule: 'text ceiling' | 'quiet rules' | 'accent distance' | 'syntax distance' | 'lightness band' | 'shadow direction' | 'elevation step';
   readonly detail: string;
   readonly passes: boolean;
-}
-
-function oklab(hex: string): readonly [number, number, number] {
-  const decode = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-  const [r, g, b] = [1, 3, 5].map((i) => decode(Number.parseInt(hex.slice(i, i + 2), 16) / 255));
-  const l = Math.cbrt(0.4122214708 * r! + 0.5363325363 * g! + 0.0514459929 * b!);
-  const m = Math.cbrt(0.2119034982 * r! + 0.6806995451 * g! + 0.1073969566 * b!);
-  const s = Math.cbrt(0.0883024619 * r! + 0.2817188376 * g! + 0.6299787005 * b!);
-  return [
-    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
-    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
-  ];
 }
 
 /** How far apart two colours are, in OKLab. */
@@ -739,13 +770,24 @@ export function auditRestraint(
       passes: text <= RESTRAINT.maximumTextRatio,
     });
 
-    const rule = contrastRatio(def.border.default, base);
-    const muted = contrastRatio(def.text.muted, base);
+    let tightestRule = {
+      surface: 'base' as 'base' | 'raised' | 'sunken',
+      rule: 0,
+      muted: 0,
+      margin: Number.POSITIVE_INFINITY,
+    };
+    for (const surface of ['base', 'raised', 'sunken'] as const) {
+      const ground = def.surface[surface];
+      const rule = contrastRatio(def.border.default, ground);
+      const muted = contrastRatio(def.text.muted, ground);
+      const margin = muted - rule;
+      if (margin < tightestRule.margin) tightestRule = { surface, rule, muted, margin };
+    }
     out.push({
       level,
       rule: 'quiet rules',
-      detail: `border.default is ${rule.toFixed(2)}:1 and text.muted ${muted.toFixed(2)}:1 on surface.base`,
-      passes: rule <= muted - RESTRAINT.ruleBelowMuted,
+      detail: `border.default is ${tightestRule.rule.toFixed(2)}:1 and text.muted ${tightestRule.muted.toFixed(2)}:1 on surface.${tightestRule.surface}`,
+      passes: tightestRule.margin >= RESTRAINT.ruleBelowMuted,
     });
 
     const accents = ['primary', 'secondary', 'tertiary'] as const;
@@ -868,6 +910,107 @@ export function auditReaderColors(
       }
     }
   }
+  return out;
+}
+
+/**
+ * Perceptual APCA `|Lc|` floors gated on Accessibility Mode ladders (ADR 0018).
+ *
+ * Default Levels (`slate`, `sketch`) report APCA without gating it so visual
+ * craft is not distorted by an unratified standard. Accessibility Mode
+ * (`data-a11y-contrast="high"` and reader colour sets) is the reader's explicit
+ * contract for legible contrast, so those ladders gate both text-hierarchy
+ * monotonicity (`primary >= secondary >= muted`) and perceptual `|Lc|` floors:
+ *
+ * - `readable`: minimum `|Lc|` across all readable text, code, status, accent,
+ *   intent, diff, and select pairs in any Accessibility Mode combination (40 Lc).
+ * - `highContrastReadable`: minimum `|Lc|` across all readable pairs when High
+ *   Contrast is enabled, including syntax on diff tints and filled status marks
+ *   (50 Lc).
+ * - `highContrastText`: minimum `|Lc|` for `text.primary`, `text.secondary`, and
+ *   `text.muted` on surfaces when High Contrast is enabled (60 Lc — APCA's
+ *   content-text bar).
+ */
+export const READER_APCA_FLOOR = {
+  readable: 40,
+  highContrastReadable: 50,
+  highContrastText: 60,
+} as const;
+
+export interface ReaderApcaCheck {
+  readonly level: ThemeLevel;
+  readonly setting: string;
+  readonly kind: 'hierarchy' | 'apca';
+  readonly pair: string;
+  readonly apca: number;
+  readonly minimum: number | null;
+  readonly detail: string;
+  readonly passes: boolean;
+}
+
+const SURFACE_TEXT_PAIR = /^text\.(primary|secondary|muted) on surface\./;
+
+/**
+ * Perceptual APCA and text-hierarchy gate for Accessibility Mode (ADR 0018).
+ *
+ * Audits every non-default combination of reader colour sets and high contrast:
+ * - Text hierarchy monotonicity (`primary >= secondary >= muted` in APCA `|Lc|`)
+ *   on every surface (`base`, `raised`, `sunken`).
+ * - Minimum APCA `|Lc|` across all readable text, code, status, accent, intent,
+ *   diff, and select pairs ({@link READER_APCA_FLOOR}).
+ *
+ * Default Levels are intentionally excluded so APCA stays informational there.
+ */
+export function auditReaderApca(
+  ladder: Readonly<Record<ThemeLevel, LevelDefinition>>,
+): ReaderApcaCheck[] {
+  const out: ReaderApcaCheck[] = [];
+
+  for (const colors of [undefined, ...READER_COLOR_SETS] as const) {
+    for (const contrast of [undefined, 'high'] as const) {
+      if (!colors && !contrast) continue;
+      const setting = [colors, contrast && 'high contrast'].filter(Boolean).join(' + ');
+      const modeLadder = readerLadder(ladder, { colors, contrast });
+
+      for (const step of auditTextHierarchy(modeLadder)) {
+        const { primary, secondary, muted } = step.lc;
+        out.push({
+          level: step.level,
+          setting,
+          kind: 'hierarchy',
+          pair: `text hierarchy on ${step.ground}`,
+          apca: Math.min(primary, secondary, muted),
+          minimum: null,
+          detail: step.monotonic
+            ? `primary ${primary.toFixed(0)} >= secondary ${secondary.toFixed(0)} >= muted ${muted.toFixed(0)}`
+            : `primary ${primary.toFixed(0)}, secondary ${secondary.toFixed(0)}, muted ${muted.toFixed(0)} (expected primary >= secondary >= muted)`,
+          passes: step.monotonic,
+        });
+      }
+
+      for (const check of auditContrast(modeLadder)) {
+        if (!isReadableTextPair(check) || check.apca === null) continue;
+        const minimum =
+          contrast === 'high'
+            ? SURFACE_TEXT_PAIR.test(check.pair)
+              ? READER_APCA_FLOOR.highContrastText
+              : READER_APCA_FLOOR.highContrastReadable
+            : READER_APCA_FLOOR.readable;
+        const magnitude = Math.abs(check.apca);
+        out.push({
+          level: check.level,
+          setting,
+          kind: 'apca',
+          pair: check.pair,
+          apca: check.apca,
+          minimum,
+          detail: `Lc ${check.apca.toFixed(0)} (min |Lc| ${minimum})`,
+          passes: magnitude >= minimum,
+        });
+      }
+    }
+  }
+
   return out;
 }
 

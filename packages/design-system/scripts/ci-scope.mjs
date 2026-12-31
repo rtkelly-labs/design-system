@@ -40,8 +40,9 @@ export const RULES = {
     new RegExp(`^${PKG}src/[^/]+\\.css$`),
     new RegExp(`^${PKG}src/lib/backgrounds/`),
   ],
-  // The previews are the site's catalogue and nothing else.
-  site: [/^apps\/site\//, new RegExp(`^${PKG}src/(.*\\.preview|lib/preview)\\.ts$`)],
+  // The previews are the site's catalogue and nothing else. The site shows five of
+  // the samples' pages from their own source (ADR 0023), so their source is its too.
+  site: [/^apps\/site\//, /^apps\/samples\/src\//, new RegExp(`^${PKG}src/(.*\\.preview|lib/preview)\\.ts$`)],
   samples: [/^apps\/samples\//, /^\.github\/workflows\/samples\.yml$/],
 };
 

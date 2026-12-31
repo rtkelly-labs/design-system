@@ -47,7 +47,7 @@ export interface FilterBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
 // more chips wrap and the bar grows past it rather than clipping them.
 const filterBar = recipe({
   slots: {
-    root: 'flex flex-col gap-1 font-sans text-xs text-content-primary',
+    root: 'flex flex-col gap-1 type-note text-content-primary',
     bar:
       'flex min-h-control flex-wrap items-center gap-1.5 border strong:border-2 border-[var(--field-edge)] [--field-edge:var(--ds-border-default)] strong:[--field-edge:var(--ds-border-strong)] bg-surface-base px-2 py-px transition-colors motion-reduce:transition-none '
       + 'focus-within:border-accent-primary',
@@ -55,13 +55,13 @@ const filterBar = recipe({
     chips: 'flex flex-wrap items-center gap-1.5',
     chip: 'inline-flex max-w-full items-stretch border border-edge-default bg-surface-raised',
     chipEdit:
-      'cursor-pointer truncate px-1.5 py-0.5 text-left hover:bg-surface-sunken aria-pressed:bg-accent-quiet aria-pressed:text-content-inverse',
+      'cursor-pointer truncate px-1.5 py-0.5 text-left not-aria-pressed:hover:bg-surface-sunken aria-pressed:bg-accent-primary aria-pressed:text-content-inverse aria-pressed:*:text-inherit',
     chipKey: 'text-content-secondary',
-    chipOperator: 'px-0.5 font-bold text-accent-primary',
+    chipOperator: 'px-0.5 type-strong text-accent-primary',
     chipValue: 'text-content-primary',
     chipRemove:
       'cursor-pointer border-l border-edge-default px-1.5 text-content-secondary hover:bg-surface-sunken hover:text-intent-danger',
-    input: 'min-w-[12ch] flex-1 bg-transparent py-0.5 font-sans text-xs text-content-primary placeholder:text-content-muted',
+    input: 'min-w-[12ch] flex-1 large-targets:h-11 bg-transparent py-0.5 type-note text-content-primary placeholder:text-content-muted',
     clear:
       'shrink-0 cursor-pointer px-1 text-content-secondary underline decoration-dotted underline-offset-2 hover:text-content-primary',
     summary: 'ml-auto shrink-0 pl-2 tabular-nums text-content-secondary',

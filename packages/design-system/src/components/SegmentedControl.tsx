@@ -15,8 +15,8 @@ const control = recipe({
     // `min-`, because a finger gets a taller choice than any step.
     choices: 'flex min-h-control border-2 border-edge-strong',
     choice:
-      'flex cursor-pointer items-center px-control type-body text-control text-content-primary [@media(any-pointer:coarse)]:min-h-11 '
-      + 'not-data-checked:hover:bg-surface-raised data-checked:bg-content-primary data-checked:text-surface-base '
+      'flex cursor-pointer items-center px-control type-body text-control text-content-primary touch-targets:min-h-11 large-targets:min-w-11 large-targets:justify-center '
+      + 'not-data-checked:hover:bg-surface-raised data-checked:bg-accent-primary data-checked:text-content-inverse '
       // Forced colours drop every fill that is not a system colour, and the fill is the only mark.
       + 'forced-colors:data-checked:bg-[Highlight] forced-colors:data-checked:text-[HighlightText]',
     // The browser also paints a page-coloured plate behind text there, which would hide the chosen word.

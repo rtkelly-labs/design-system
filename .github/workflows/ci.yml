@@ -331,6 +331,11 @@ jobs:
       - name: Hue-named call sites
         run: pnpm check:tokens
 
+      # A component asks for type by role (ADR 0017). An exception is a line in
+      # type-exceptions.json, with its reason and how many there are.
+      - name: Type by role
+        run: pnpm check:type
+
       # Slot coverage and the committed fixture diff — the two gates ADR 0001
       # says a fan-out map requires, because a wrong map emits confidently: a
       # terminal renders an unfilled slot as the foreground rather than erroring.
@@ -472,6 +477,13 @@ jobs:
       - name: Type Tests
         run: pnpm test:types
 
+      # Everything else in this repository links to the package's folder, where
+      # a file missing from `files` or `exports` is still there to be read. This
+      # packs it, compares the tarball with what package.json promises, and
+      # installs and imports it in an empty project.
+      - name: Packed Package
+        run: pnpm check:pack
+
       # `check:docs` (in `gates`) compares figures in prose; this compares the
       # props and level names in the code fences a consumer copies, against the
       # declarations a consumer installs — `dist/index.d.ts`, so it runs here,
@@ -604,7 +616,7 @@ jobs:
     # renders into, and a full-page capture can exhaust it — Playwright's own
     # Docker guidance. `--init` reaps the browser's child processes.
     container:
-      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --ipc=host --init
     # Three runners, each taking a third of both browser suites. The work is
     # ~620s of test time on a pull request and ~1,040s on `main` (the full a11y
@@ -699,7 +711,7 @@ jobs:
             echo "::error::render-inputs.mjs printed '${inputs}', not a hash. Refusing to key a verdict on it."
             exit 1
           fi
-          echo "key=visual-verdict-full-dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e-${inputs}" >> "$GITHUB_OUTPUT"
+          echo "key=visual-verdict-full-6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199-${inputs}" >> "$GITHUB_OUTPUT"
 
       - name: Previous Verdict
         id: verdict
@@ -820,7 +832,7 @@ jobs:
       - name: Mark the Renders Complete
         if: steps.evidence_render.outcome == 'success'
         continue-on-error: true
-        run: node scripts/evidence.mjs renders --report telemetry/evidence-render.json --image dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e --out tests/__snapshots__/run.json
+        run: node scripts/evidence.mjs renders --report telemetry/evidence-render.json --image 6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199 --out tests/__snapshots__/run.json
 
       # axe over every asserted story, on both Levels. Shares the visual job
       # because it needs the same Storybook build and the same browser install,
@@ -961,7 +973,7 @@ jobs:
     # invisible to every lookup made in the image, and 1,777 lookups in four
     # days of December 2026 found none. `check:governance` holds the two equal.
     container:
-      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --ipc=host --init
     # The image is pulled before the first step runs.
     timeout-minutes: 10
@@ -1109,20 +1121,21 @@ jobs:
       - name: Build Package
         run: pnpm --filter @rtkelly-labs/design-system build
 
-      # Lint (react-hooks, jsx-a11y, typescript-eslint at zero), the package's
-      # own colour-rule scanner at zero, a typecheck, then the static export.
+      # Generate docs data, run unit + MiniSearch oracle/PBT tests, lint
+      # (react-hooks, jsx-a11y, typescript-eslint at zero), the package's own
+      # colour-rule scanner at zero, a typecheck, then the static export.
       - name: Applied Site
         working-directory: apps/site
         run: |
           pnpm generate
+          pnpm test
           pnpm lint
           pnpm check:tokens
           pnpm exec tsc --noEmit
           pnpm exec next build
 
-  # The whole-page samples (apps/samples), built against the package packed
-  # from this commit and installed as a tarball (ADR 0013). Required: a broken
-  # example is a broken doc. Its compendium is evidence and fails nothing.
+  # The whole-page samples (apps/samples), built on this commit's package
+  # (ADR 0023). Required: a broken example is a broken doc. Its compendium is evidence and fails nothing.
   samples:
     name: samples
     needs: [queue, scope]

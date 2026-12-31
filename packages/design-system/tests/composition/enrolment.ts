@@ -23,7 +23,7 @@ export const LEFT_OUT: Readonly<Record<string, string>> = {
   ...why('It floats over the page, so it takes no room in it.', 'Modal AlertDialog Drawer Tooltip Popover SymbolPopover Menu ContextMenu CommandPalette ChartTooltip A11yMenu'),
   ...why('A page has one, at an edge of it.', 'SiteHeader SiteNav MobileNav SiteFooter DocsHeader DocsSidebar DocPager Breadcrumbs TableOfContents TickerTape'),
   ...why('A full-width band of a landing page.', 'Hero FeatureGrid PricingGrid CTASection'),
-  ...why('A glyph or a link inside words, with no layout of its own.', 'SiteLink DocsLink NerdIcon SocialIcon Glyph'),
+  ...why('A glyph or a link inside words, with no layout of its own.', 'Link SiteLink DocsLink NerdIcon SocialIcon Glyph'),
   ...why('It is drawn behind a page.', 'GeneratedBackground'),
 };
 

@@ -41,7 +41,7 @@ export const VerdictBand = React.forwardRef<HTMLDivElement, VerdictBandProps>(fu
       data-outcome={outcome}
       {...rest}
       className={cn(
-        '@container min-w-0 max-w-full [contain-intrinsic-inline-size:36rem] border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-4 strong:shadow-hard-md',
+        '@container min-w-0 max-w-full [contain-intrinsic-inline-size:36rem] border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base p-4 strong:shadow-hard-md',
         className,
       )}
     >
@@ -49,7 +49,7 @@ export const VerdictBand = React.forwardRef<HTMLDivElement, VerdictBandProps>(fu
         <span
           data-slot="verdict-band-outcome"
           className={cn(
-            'inline-flex w-fit items-center gap-2 whitespace-nowrap border-2 border-current px-3 py-2 type-status text-sm leading-none @xl:row-span-2',
+            'inline-flex w-fit items-center gap-2 whitespace-nowrap border-2 border-current px-3 py-2 type-status leading-none @xl:row-span-2',
             look.tone === 'hollow' && 'border-dashed',
             STATUS_TONE_TEXT[look.tone],
           )}
@@ -57,11 +57,11 @@ export const VerdictBand = React.forwardRef<HTMLDivElement, VerdictBandProps>(fu
           {drawGlyph(look.glyph)}
           <span>{label ?? look.word}</span>
         </span>
-        <p data-slot="verdict-band-title" className="m-0 font-semibold text-content-primary">
+        <p data-slot="verdict-band-title" className="m-0 type-strong text-content-primary">
           {title}
         </p>
         {children != null ? (
-          <p data-slot="verdict-band-context" className="m-0 text-sm text-content-secondary">
+          <p data-slot="verdict-band-context" className="m-0 type-data text-content-secondary">
             {children}
           </p>
         ) : null}

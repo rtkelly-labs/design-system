@@ -49,7 +49,7 @@ const onAddress = (onChange: () => void) => {
 };
 
 const DEPLOY_ANNOTATION = { time: OBSERVABILITY_INCIDENT.events.find((event) => event.kind === 'deploy')!.time, label: 'rollback payments v2.13.2', intent: 'info' as const };
-const SECTION = 'flex min-w-0 flex-col gap-3 border border-edge-default bg-surface-raised p-4';
+const SECTION = 'flex min-w-0 flex-col gap-3 border border-edge-default bg-surface-base p-4';
 /** For a part that draws its own frame, so that a panel is never inside a panel. */
 const OPEN_SECTION = 'flex min-w-0 flex-col gap-3';
 const HEADING = 'type-group text-content-secondary';
@@ -105,7 +105,7 @@ function Overview({ onOpenTrace, onOpenAlerts }: { onOpenTrace: (id: string) => 
         <section aria-label="Alerts summary" className={OPEN_SECTION}>
           <div className="flex items-baseline justify-between gap-2">
             <h2 className={HEADING}>Alerts</h2>
-            <button type="button" onClick={onOpenAlerts} className="cursor-pointer font-sans text-xs text-accent-primary underline underline-offset-2">All alerts →</button>
+            <button type="button" onClick={onOpenAlerts} className="cursor-pointer type-note text-accent-primary underline underline-offset-2">All alerts →</button>
           </div>
           <AlertList alerts={OBSERVABILITY_ALERTS} now={OBSERVABILITY_NOW} heading="Active and recent" />
         </section>
@@ -154,7 +154,7 @@ function Traces({ traceId, onOpenTrace }: { traceId: string | null; onOpenTrace:
                 type="button"
                 aria-pressed={candidate.traceId === trace.traceId}
                 onClick={() => onOpenTrace(candidate.traceId)}
-                className={cn('w-full cursor-pointer border border-edge-subtle px-2 py-1 text-left font-mono text-xs hover:bg-surface-sunken', candidate.traceId === trace.traceId && 'border-accent-primary bg-surface-sunken')}
+                className={cn('w-full cursor-pointer border border-edge-subtle px-3 py-1 text-left type-code hover:bg-surface-raised', candidate.traceId === trace.traceId && 'bg-surface-raised shadow-[inset_4px_0_0_0_var(--ds-accent-primary)]')}
               >
                 {candidate.traceId.slice(0, 12)}… · {(candidate.spans[0]!.end! - candidate.spans[0]!.start)}ms
               </button>
@@ -163,7 +163,7 @@ function Traces({ traceId, onOpenTrace }: { traceId: string | null; onOpenTrace:
         </ul>
       </section>
       <div className="flex min-w-0 flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-2 font-sans text-xs text-content-secondary">
+        <div className="flex flex-wrap items-center gap-2 type-note text-content-secondary">
           <IdChip label="trace" value={trace.traceId} />
           <span>{trace.failed ? 'failed at the payment acquirer' : 'completed'}</span>
         </div>

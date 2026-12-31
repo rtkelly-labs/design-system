@@ -24,20 +24,20 @@ const toolCall = recipe({
   slots: {
     root: 'flex min-w-0 flex-col border border-edge-subtle bg-surface-base text-content-primary',
     trigger:
-      'grid w-full min-w-0 cursor-pointer grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] items-center gap-2 px-2 py-1.5 text-left text-sm hover:bg-surface-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
+      'grid w-full min-w-0 cursor-pointer grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] items-center gap-2 px-2 py-1.5 text-left type-data hover:bg-surface-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
     chevron: 'text-content-muted',
     // A tool name is an identifier, so it is mono (DESIGN.md §7, §9).
-    name: 'font-mono text-sm font-medium whitespace-nowrap',
+    name: 'type-code type-strong whitespace-nowrap',
     summary: 'truncate text-content-secondary',
-    state: 'inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap',
-    time: 'min-w-[4ch] text-right text-xs tabular-nums text-content-muted',
+    state: 'inline-flex items-center gap-1 type-label whitespace-nowrap',
+    time: 'min-w-[4ch] text-right type-note tabular-nums text-content-muted',
     panel: '@container flex flex-col gap-2 px-2 pb-2',
     wells: 'grid min-w-0 gap-2 @xl:grid-cols-2',
     well: 'flex min-w-0 flex-col bg-surface-sunken',
-    wellHead: 'flex items-center justify-between gap-2 border-b border-edge-subtle px-2 py-1 text-xs font-semibold text-content-muted',
-    pre: 'm-0 overflow-x-auto px-2 py-1.5 font-mono text-xs leading-relaxed whitespace-pre text-content-secondary',
-    more: 'px-2 pb-1.5 text-xs',
-    error: 'flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-intent-danger',
+    wellHead: 'flex items-center justify-between gap-2 border-b border-edge-subtle px-2 py-1 type-label text-content-muted',
+    pre: 'm-0 overflow-x-auto px-2 py-1.5 type-code whitespace-pre text-content-secondary',
+    more: 'px-2 pb-1.5 type-note',
+    error: 'flex flex-wrap items-baseline gap-x-3 gap-y-1 type-data text-intent-danger',
   },
   variants: {
     status: {
@@ -243,9 +243,9 @@ const toolCallGroup = recipe({
   slots: {
     root: 'flex min-w-0 flex-col gap-1.5',
     trigger:
-      'inline-flex w-fit cursor-pointer items-center gap-2 py-0.5 text-sm font-semibold text-content-primary hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
-    meta: 'font-normal tabular-nums text-content-muted',
-    failed: 'border border-current px-1 text-xs font-semibold text-intent-danger',
+      'inline-flex w-fit cursor-pointer items-center gap-2 py-0.5 type-data type-strong text-content-primary hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
+    meta: 'type-normal tabular-nums text-content-muted',
+    failed: 'border border-current px-1 type-label text-intent-danger',
     list: 'flex flex-col gap-1.5',
   },
 });

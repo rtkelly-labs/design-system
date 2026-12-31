@@ -24,6 +24,7 @@ chooses it in the page's settings, and each choice is designed and measured like
 | Colours | Standard, Red-green, Blue-yellow, No colour | code, diffs, and dashes on chart lines |
 | Contrast | System, Standard, High | every surface is pure white or black, and lines are the ink |
 | Motion | System, Full, Reduced | what `motion-reduce:` already answers, and motion drawn by a script |
+| Targets | Standard, Large | buttons, fields, menu items and links outside a sentence take a press across at least 44px |
 
 1. **By default nothing is on.** A setting is a `data-a11y-*` attribute on the document, present
    only while it is chosen. The one thing followed without asking is the system's own request for
@@ -37,8 +38,14 @@ chooses it in the page's settings, and each choice is designed and measured like
    a standard colour and a set pull apart, the set changes and the standard does not.
 4. **With no colour, weight and slant do it.** Keywords are bold and types italic. No choice of hue
    can help that reader.
-5. **`check:contrast` measures every combination** against the floors a Level clears, and each
-   colour set through a simulation of the vision it is for.
+5. **`check:contrast` splits gating between default Levels and Accessibility Mode.** Default Levels
+   (`slate` and `sketch`) gate on WCAG 2.1 relative luminance floors and report APCA `Lc` and text
+   hierarchy alongside for visibility without gating them, so the standard design is not distorted
+   by extra perceptual constraints. Accessibility Mode — every combination of `Contrast: High` and
+   the reader colour sets — is the strictly gated perceptual contract: it gates WCAG floors,
+   simulated colour-vision separation (`auditReaderColors`), text-hierarchy monotonicity
+   (`primary >= secondary >= muted` in APCA `|Lc|`), and perceptual APCA `|Lc|` floors
+   (`READER_APCA_FLOOR`).
 6. **High contrast is one ground and one ink.** Lines hold the layout, so a state that only a
    surface showed is outlined. Dividers stay quieter than outlines. Diff tints and filled statuses
    stay, because they carry meaning.
@@ -48,6 +55,13 @@ chooses it in the page's settings, and each choice is designed and measured like
 8. **The theme is chosen in the same place, first.** A reader looks for one place that changes how
    the page looks, not two. It stays a Level and `ThemeProvider` still keeps it, so going back to
    standard leaves it alone. With no `A11yProvider`, `DocsHeader` keeps its menu of themes.
+
+9. **A large target is the control scale raised, not a second design.** Every step under 44px is
+   raised to it, so a control follows whatever its size. A checkbox, switch or slider looks the same
+   and takes the press from the 44px around it. A control off the scale says its own with
+   `large-targets:`. The a11y suite measures every asserted component story with the setting on. A
+   link or an `InlineAction` in a line of text keeps the size of its line, as WCAG 2.5.5 allows. The
+   default stays 24px or more, WCAG 2.5.8, so a dense screen stays dense for everybody else.
 
 ## Consequences
 

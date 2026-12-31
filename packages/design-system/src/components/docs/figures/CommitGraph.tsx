@@ -127,7 +127,7 @@ export const CommitGraph = React.forwardRef<HTMLDivElement, CommitGraphProps>(fu
   const { rows, lanes } = layoutCommitGraph(commits, { trunk });
   const width = EDGE * 2 + Math.max(0, lanes - 1) * LANE;
   return (
-    <FigureBody data-slot="commit-graph" ref={ref} {...rest} className={cn('font-sans text-sm text-content-primary', className)}>
+    <FigureBody data-slot="commit-graph" ref={ref} {...rest} className={cn('type-data text-content-primary', className)}>
       {rows.length === 0 ? (
         <p className="m-0 text-content-muted">{emptyMessage}</p>
       ) : (
@@ -141,15 +141,15 @@ export const CommitGraph = React.forwardRef<HTMLDivElement, CommitGraphProps>(fu
                 <Lines row={row} width={width} />
                 <div className="min-w-0 py-1.5">
                   <p className="m-0 flex min-w-0 flex-wrap items-baseline gap-x-2 leading-5 [overflow-wrap:anywhere]">
-                    <span className={cn('min-w-0', commit.state === 'missing' && 'text-content-muted', commit.state === 'current' && 'font-bold', !commit.subject && 'font-mono')}>
+                    <span className={cn('min-w-0', commit.state === 'missing' && 'text-content-muted', !commit.subject && 'type-code', commit.state === 'current' && 'type-strong')}>
                       {commit.href ? (
                         <a href={commit.href} className="text-inherit underline decoration-edge-default underline-offset-2 hover:decoration-current">{commit.subject || id}</a>
                       ) : (commit.subject || id)}
                     </span>
                     {commit.refs?.map((name) => (
-                      <span key={name} data-slot="commit-graph-ref" className="border border-edge-default px-1 font-mono text-xs leading-4 text-content-secondary">{name}</span>
+                      <span key={name} data-slot="commit-graph-ref" className="border border-edge-default px-1 type-code leading-4 text-content-secondary">{name}</span>
                     ))}
-                    {commit.subject ? <span className="font-mono text-xs text-content-muted">{id}</span> : null}
+                    {commit.subject ? <span className="type-code text-content-muted">{id}</span> : null}
                   </p>
                   {words ? <span className="sr-only">{words}</span> : null}
                   {commit.note != null ? <div data-slot="commit-graph-note" className="break-words text-pretty leading-5 text-content-secondary">{commit.note}</div> : null}
