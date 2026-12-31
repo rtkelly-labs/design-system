@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { ArrowLeftIcon, Badge, Button, ChevronLeftIcon, ChevronRightIcon, CloseIcon, CodeBlock, Inline, LEVELS, SegmentedControl, Select, Stack, Switch, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Toolbar, cn } from '@rtkelly-labs/design-system';
+import { SAID_ABOVE } from '../../samples/useEmbedded';
 import { ADDRESS, CHOICES, MOST, VIEWS, WIDTHS, useAddress, writeAddress } from './address';
 import type { Address, Width } from './address';
 import { PATTERNS, draw, hash } from './draw';
@@ -293,8 +294,8 @@ export default function Sandbox() {
     <main id="main-content" className="mx-auto flex max-w-screen-2xl flex-col gap-6 p-4 sm:p-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="m-0 font-display text-4xl font-extrabold">Sandbox</h1>
-          <p className="m-0 mt-2 text-content-secondary">Combinations of the components, drawn from a number. Hold what you want to keep, and take the code.</p>
+          <h1 className={cn('m-0 mb-2 font-display text-4xl font-extrabold', SAID_ABOVE)}>Sandbox</h1>
+          <p className="m-0 text-content-secondary">Combinations of the components, drawn from a number. Hold what you want to keep, and take the code.</p>
         </div>
         <SegmentedControl label="Show" hideLabel value={address.view} choices={VIEWS} onValueChange={(next) => go({ view: next as Address['view'], open: null })} />
       </div>
