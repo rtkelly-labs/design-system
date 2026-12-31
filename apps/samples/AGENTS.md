@@ -44,6 +44,9 @@ pnpm compendium                    # print every sample; `node harness/cli.ts` l
 `src/samples/bridge.ts` is the whole of it. It imports nothing, so it can be copied, and each side drops a message from
 any other page or origin.
 
+**`src/apps/desktop/screen.ts` alone says how the desktop is laid out**, for a phone, a tablet or a desktop. Ask it rather
+than a breakpoint: a phone on its side is as wide as a tablet.
+
 **A row that goes on past the edge of a phone uses `src/apps/scroll-cue.tsx`**: a pager where one pane fits at 390px, arrows
 on the edge where several items do. The header there is the rule. Do not make a third shape.
 

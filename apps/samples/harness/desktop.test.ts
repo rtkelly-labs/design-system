@@ -5,9 +5,10 @@ import type { PointerEvent } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { useDrag } from '../src/apps/desktop/useDrag.ts';
 import { byHand, commandsOf } from '../src/apps/desktop/commands.ts';
-import { frontWindow, keepReachable, openAll, readOpen, snapAt, spreadOut, writeOpen } from '../src/apps/desktop/windows.ts';
+import { layoutOf, screenOf } from '../src/apps/desktop/screen.ts';
+import { frontWindow, openAll, readOpen, settle, snapAt, spreadOut, writeOpen } from '../src/apps/desktop/windows.ts';
 import { KEYS } from '../src/apps/desktop/keys.ts';
-import { isTiled, neighbour, readWorkspaces, reduceDesktop, startWith, tilesOf, windowsHere, windowsIn, writeWorkspaces } from '../src/apps/desktop/workspaces.ts';
+import { isTiled, neighbour, placesOf, readWorkspaces, reduceDesktop, startWith, tilesOf, windowsHere, windowsIn, writeWorkspaces } from '../src/apps/desktop/workspaces.ts';
 import type { Desktop, DesktopAction } from '../src/apps/desktop/workspaces.ts';
 import { NOWHERE, lastIn, leave, name, recent, refuse, step, visit } from '../src/apps/desktop/trail.ts';
 import { keep, raise } from '../src/apps/desktop/copies.ts';
@@ -17,7 +18,7 @@ import { listenForCopies } from '../src/samples/copies.ts';
 import { isInPage, readAppLink } from '../src/samples/links.ts';
 import { reduceNotifications } from '../src/apps/desktop/notifications.ts';
 
-const area = { width: 1200, height: 800 };
+const area = screenOf('desktop', { width: 1200, height: 800 });
 const three = openAll(['a', 'b', 'c']);
 
 const after = (...actions: DesktopAction[]) => actions.reduce(reduceDesktop, startWith(three));
@@ -48,7 +49,7 @@ test('a snapped window goes back to its own size, and placing one lets it go', (
 });
 
 test('each key does what the list of keys says it does', () => {
-  const does = (desktop: Desktop) => Object.fromEntries(Object.entries(commandsOf(desktop)).map(([key, command]) => [key, command(area)]));
+  const does = (desktop: Desktop) => Object.fromEntries(Object.entries(commandsOf(desktop, area)).map(([key, command]) => [key, command()]));
   const always = {
     desktop: { type: 'show-desktop' },
     full: { type: 'snap', id: 'c', snap: 'full' },
@@ -76,6 +77,28 @@ test('each key does what the list of keys says it does', () => {
   assert.deepEqual(Object.keys(does(startWith([]))), ['go-1', 'go-2', 'go-3', 'go-4'], 'with no windows there is only somewhere else to go');
 });
 
+test('one app at a time can be put away or closed, and nothing else is done to its window', () => {
+  assert.deepEqual(Object.keys(commandsOf(startWith(three), screenOf('phone', { width: 390, height: 700 }))), ['desktop', 'minimise', 'close']);
+});
+
+test('the screens people have are laid out as what they are, either way up', () => {
+  const both = (width: number, height: number, touch: boolean) => [layoutOf({ width, height, touch }), layoutOf({ width: height, height: width, touch })];
+  assert.deepEqual(both(390, 664, true), ['phone', 'phone'], 'iPhone 14');
+  assert.deepEqual(both(440, 956, true), ['phone', 'phone'], 'the largest phone');
+  assert.deepEqual(both(768, 1024, true), ['tablet', 'tablet'], 'iPad Mini');
+  assert.deepEqual(both(1024, 1366, true), ['tablet', 'tablet'], 'the largest tablet, wide as a laptop');
+  assert.equal(layoutOf({ width: 1080, height: 400, touch: true }), 'tablet', 'a tablet with its keyboard up');
+  assert.equal(layoutOf({ width: 1280, height: 420, touch: false }), 'desktop', 'a low browser window');
+  assert.deepEqual([767, 768, 1023, 1024].map((width) => layoutOf({ width, height: 900, touch: false })), ['phone', 'tablet', 'tablet', 'desktop']);
+});
+
+test('on an upright tablet two tiles are one above the other, and turned they are side by side, clear of the dock', () => {
+  const two = [{ type: 'close', id: 'c' }, { type: 'tile' }] as const;
+  const drawn = (width: number, height: number) => [...placesOf(after(...two), screenOf('tablet', { width, height })).values()].map(({ x, y, width: w, height: h }) => [x, y, w, h]);
+  assert.deepEqual(drawn(812, 1092), [[12, 12, 788, 488], [12, 512, 788, 488]]);
+  assert.deepEqual(drawn(1092, 812), [[12, 12, 528, 708], [552, 12, 528, 708]]);
+});
+
 test('a window that was minimised among tiles can be put to a half', () => {
   const tiled = after({ type: 'tile' }, { type: 'minimise', id: 'a' });
   const half = byHand(tiled, { type: 'snap', id: 'a', snap: 'left' }, area).reduce(reduceDesktop, tiled);
@@ -84,8 +107,8 @@ test('a window that was minimised among tiles can be put to a half', () => {
 
 test('a minimised window has no tile, and the others share its place', () => {
   const tiled = after({ type: 'tile' }, { type: 'minimise', id: 'b' });
-  assert.deepEqual([...tilesOf(tiled).keys()], ['a', 'c']);
-  assert.deepEqual([...tilesOf(reduceDesktop(tiled, { type: 'open', id: 'b' })).keys()], ['a', 'b', 'c']);
+  assert.deepEqual([...tilesOf(tiled, area).keys()], ['a', 'c']);
+  assert.deepEqual([...tilesOf(reduceDesktop(tiled, { type: 'open', id: 'b' }), area).keys()], ['a', 'b', 'c']);
 });
 
 test('windows let go of their tiles go back to their own places', () => {
@@ -152,8 +175,8 @@ test('no key of the desktop is given twice, or is one that a browser or a system
 
 test('a window cannot be put where its title bar is out of reach', () => {
   const size = { width: 400, height: 300 };
-  assert.deepEqual(keepReachable({ x: -900, y: -50, ...size }, area), { x: -240, y: 0, ...size });
-  assert.deepEqual(keepReachable({ x: 5000, y: 5000, ...size }, area), { x: 1040, y: 760, ...size });
+  assert.deepEqual(settle({ x: -900, y: -50, ...size }, area), { x: -240, y: 0, ...size });
+  assert.deepEqual(settle({ x: 5000, y: 5000, ...size }, area), { x: 1040, y: 760, ...size });
 });
 
 test('a window snaps to the edge it is let go at', () => {
@@ -205,7 +228,7 @@ test('a link to many tiles keeps them as small as they were', () => {
 });
 
 test('in the overview of a desktop with no room for it, windows are small and not upside down', () => {
-  for (const { frame } of spreadOut(openAll([...'abcdefghi']), { width: 1200, height: 60 })) assert.ok(frame.width > 0 && frame.height > 0);
+  for (const { frame } of spreadOut(openAll([...'abcdefghi']), screenOf('desktop', { width: 1200, height: 60 }))) assert.ok(frame.width > 0 && frame.height > 0);
 });
 
 test('notifications are newest first, unread until read, and no more than anyone would read', () => {

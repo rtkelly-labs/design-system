@@ -53,6 +53,15 @@ async function framesReady(page: Page): Promise<void> {
   }
 }
 
+/** Opens the menu that stands in for the dock on a phone. False on a larger screen, and in a variant from before it did. */
+async function openPhoneMenu(page: Page): Promise<boolean> {
+  const menu = page.getByRole('button', { name: 'Desktop menu' });
+  if (!(await menu.isVisible())) return false;
+  await menu.click();
+  await page.getByRole('region', { name: 'Open', exact: true }).waitFor({ state: 'visible' });
+  return true;
+}
+
 /**
  * Scroll an element into view at the top of the viewport so a specific band of
  * a tall static page is framed cleanly.
@@ -387,11 +396,13 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
       {
         id: 'raised',
         label: 'Another in front',
-        description: 'The inbox brought to the front from the dock, or on a phone from the bar of open windows.',
+        description: 'The inbox brought to the front from the dock, or on a phone from its menu.',
         kind: 'view',
         drive: async (page) => {
           await framesReady(page);
-          const windows = page.getByRole('navigation', { name: 'Dock' }).or(page.getByRole('navigation', { name: 'Open windows' }));
+          const windows = (await openPhoneMenu(page))
+            ? page.getByRole('region', { name: 'Open', exact: true })
+            : page.getByRole('navigation', { name: 'Dock' }).or(page.getByRole('navigation', { name: 'Open windows' }));
           await windows.getByRole('button', { name: /^Inbox/ }).click();
         },
       },
@@ -401,17 +412,18 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         description: 'Every window minimised, leaving the apps.',
         kind: 'empty',
         drive: async (page) => {
-          await page.getByRole('button', { name: 'Show the desktop' }).click();
+          await page.keyboard.press('Alt+d');
           await page.getByRole('region', { name: 'Editor' }).waitFor({ state: 'hidden' });
         },
       },
       {
         id: 'overview',
         label: 'Every window at once',
-        description: 'The open windows made small and set side by side, each with its name.',
+        description: 'The open windows made small and set side by side, each with its name, or on a phone the menu.',
         kind: 'view',
         drive: async (page) => {
           await framesReady(page);
+          if (await openPhoneMenu(page)) return;
           await page.getByRole('button', { name: 'Show all windows' }).click();
           await page.getByRole('list', { name: 'All windows' }).waitFor({ state: 'visible' });
         },
