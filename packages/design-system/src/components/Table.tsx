@@ -11,6 +11,7 @@ import {
   type ThHTMLAttributes,
 } from 'react';
 import { cn, recipe } from '../lib/recipe';
+import type { Density } from '../lib/theme';
 import { shapeClass } from '../lib/shape';
 
 /*
@@ -24,7 +25,7 @@ const SHAPE_CELL = shapeClass('cell');
 export type TableAppearance = 'grid' | 'quiet' | 'index';
 
 /** Cell spacing for roomy reading or dense reference data. */
-export type TableDensity = 'comfortable' | 'compact';
+export type TableDensity = Density;
 
 interface TablePresentation {
   appearance: TableAppearance;

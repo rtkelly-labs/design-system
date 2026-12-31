@@ -16,7 +16,7 @@ let fixture: string;
  * `pnpm check:doc-snippets` in `package`, after the build; this pins the
  * checker's own logic: a component, its props, and a closed union.
  */
-const DECLARATIONS = `type ButtonVariant = 'quiet' | 'primary' | 'secondary' | 'tertiary' | 'inverse' | 'danger' | 'default';
+const DECLARATIONS = `type ButtonVariant = 'quiet' | 'primary' | 'secondary' | 'tertiary' | 'inverse' | 'danger';
 interface ButtonProps {
     variant?: ButtonVariant;
     children?: unknown;
@@ -60,7 +60,7 @@ describe('documentation literal prop validation', () => {
       encoding: 'utf8',
     });
     expect(result.status, result.stderr).toBe(status);
-    if (status === 1) expect(result.stderr).toContain('must be one of: quiet, primary, secondary, tertiary, inverse, danger, default');
+    if (status === 1) expect(result.stderr).toContain('must be one of: quiet, primary, secondary, tertiary, inverse, danger');
     else expect(result.stdout).toContain('Doc snippets OK');
   }, 15000);
 });

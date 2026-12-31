@@ -12,7 +12,7 @@ export const PROPS = {
   Button: {
     pending: [false, true],
     size: ['lg', 'md', 'sm', 'xs'],
-    variant: ['bare', 'danger', 'default', 'inverse', 'primary', 'quiet', 'secondary', 'tertiary'],
+    variant: ['bare', 'danger', 'inverse', 'primary', 'quiet', 'secondary', 'tertiary'],
     weight: ['quiet', 'strong'],
   },
   Card: {
