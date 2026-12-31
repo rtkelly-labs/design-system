@@ -7,18 +7,24 @@ import { useControllableState } from '../hooks/useControllableState';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { recipe } from '../lib/recipe';
 import { formatTraceDuration, type TraceSpan } from '../lib/trace';
+import { toolCall as toolCallMessages } from '../messages/en/traces';
+import type { Labels, MessagesOf } from '../messages/messages';
 import { InlineAction } from './InlineAction';
+import { useMessages } from './LocaleProvider';
 import { Spinner } from './Spinner';
 
 /** Where a tool call stands. `cancelled` is a call stopped before it answered. */
 export type ToolCallStatus = 'running' | 'ok' | 'error' | 'cancelled';
 
-const STATUS_WORD: Record<ToolCallStatus, string> = {
-  running: 'running',
-  ok: 'done',
-  error: 'failed',
-  cancelled: 'cancelled',
-};
+type Words = MessagesOf<'toolCall'>;
+
+/** Which message is the word for a status. */
+const STATUS_WORD = {
+  running: 'statusRunning',
+  ok: 'statusOk',
+  error: 'statusError',
+  cancelled: 'statusCancelled',
+} as const satisfies Record<ToolCallStatus, keyof Words>;
 
 const toolCall = recipe({
   slots: {
@@ -77,7 +83,7 @@ export function formatToolPayload(value: unknown): string {
  * for all of it. A React element (an `error` given as markup) is shown as
  * itself, not stringified, and copy takes its text.
  */
-function Payload({ title, value, maxLines, tone }: { title: string; value: unknown; maxLines: number; tone?: 'danger' }) {
+function Payload({ title, value, maxLines, tone, messages }: { title: string; value: unknown; maxLines: number; tone?: 'danger'; messages: Words }) {
   const element = isValidElement(value) ? value : null;
   const rendered = useRef<HTMLPreElement>(null);
   const text = useMemo(() => (element ? '' : formatToolPayload(value)), [element, value]);
@@ -91,7 +97,7 @@ function Payload({ title, value, maxLines, tone }: { title: string; value: unkno
       <header data-slot="tool-call-payload-head" className={styles.wellHead()}>
         <span data-slot="tool-call-payload-title">{title}</span>
         <InlineAction tone="quiet" onClick={() => void copy(element ? (rendered.current?.textContent ?? '') : text)}>
-          {copied ? 'copied' : 'copy'}
+          {copied ? messages.copied : messages.copy}
         </InlineAction>
       </header>
       <pre ref={rendered} data-slot="tool-call-payload-body" className={styles.pre({ class: tone === 'danger' ? 'text-intent-danger' : undefined })}>
@@ -101,7 +107,7 @@ function Payload({ title, value, maxLines, tone }: { title: string; value: unkno
       {capped ? (
         <span data-slot="tool-call-payload-more" className={styles.more()}>
           <InlineAction tone="quiet" onClick={() => setAll(true)}>
-            show all ({lines.length} lines)
+            {messages.showAll(lines.length)}
           </InlineAction>
         </span>
       ) : null}
@@ -146,6 +152,8 @@ export interface ToolCallProps extends Omit<HTMLAttributes<HTMLDivElement>, 'tit
    * (`DESIGN.md` §8). Default false.
    */
   still?: boolean;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'toolCall'>;
 }
 
 /** The elapsed or total time of a call, or nothing when it cannot be known. */
@@ -170,13 +178,14 @@ export function toolCallDuration({ status, startedAt, endedAt, duration, now }: 
  * reader hears is the state, once, in the trigger's name.
  */
 export const ToolCall = forwardRef<HTMLDivElement, ToolCallProps>(function ToolCall(
-  { name, summary, status, startedAt, endedAt, duration, now, args, result, error, onRetry, open, defaultOpen = false, onOpenChange, maxLines = 12, still = false, className, ...props },
+  { name, summary, status, startedAt, endedAt, duration, now, args, result, error, onRetry, open, defaultOpen = false, onOpenChange, maxLines = 12, still = false, labels, className, ...props },
   ref,
 ) {
   const [isOpen, setOpen] = useControllableState(open, defaultOpen, onOpenChange);
   const styles = toolCall({ status, open: isOpen });
   const elapsed = toolCallDuration({ status, startedAt, endedAt, duration, now });
   const time = elapsed === undefined ? '' : formatTraceDuration(elapsed);
+  const messages = useMessages('toolCall', toolCallMessages, labels);
 
   return (
     <Collapsible.Root
@@ -208,28 +217,28 @@ export const ToolCall = forwardRef<HTMLDivElement, ToolCallProps>(function ToolC
           ) : (
             <span aria-hidden="true">{status === 'ok' ? <CheckIcon /> : status === 'error' ? <FailedIcon /> : <MinusIcon />}</span>
           )}
-          <span>{STATUS_WORD[status]}</span>
+          <span>{messages[STATUS_WORD[status]]}</span>
         </span>
         <span aria-hidden={status === 'running' || !time ? true : undefined} data-slot="tool-call-time" className={styles.time()}>
-          {time && status !== 'running' ? <span className="sr-only">in </span> : null}
+          {time && status !== 'running' ? <span className="sr-only">{messages.timePrefix}</span> : null}
           {time}
         </span>
       </Collapsible.Trigger>
       <Collapsible.Panel data-slot="tool-call-panel" className={styles.panel()}>
         {args !== undefined || result !== undefined || (status === 'error' && error) ? (
           <div data-slot="tool-call-wells" className={styles.wells()}>
-            {args !== undefined ? <Payload title="Arguments" value={args} maxLines={maxLines} /> : null}
+            {args !== undefined ? <Payload title={messages.argumentsTitle} value={args} maxLines={maxLines} messages={messages} /> : null}
             {status === 'error' && error ? (
-              <Payload title="Error" value={error} maxLines={maxLines} tone="danger" />
+              <Payload title={messages.errorTitle} value={error} maxLines={maxLines} tone="danger" messages={messages} />
             ) : result !== undefined ? (
-              <Payload title="Result" value={result} maxLines={maxLines} />
+              <Payload title={messages.resultTitle} value={result} maxLines={maxLines} messages={messages} />
             ) : null}
           </div>
         ) : null}
         {status === 'error' && onRetry ? (
           <p data-slot="tool-call-retry" className={styles.error()}>
-            <span>The call failed.</span>
-            <InlineAction onClick={onRetry}>retry</InlineAction>
+            <span>{messages.failed}</span>
+            <InlineAction onClick={onRetry}>{messages.retry}</InlineAction>
           </p>
         ) : null}
       </Collapsible.Panel>
@@ -250,8 +259,14 @@ const toolCallGroup = recipe({
   },
 });
 
-/** What a group's header and its one live region say, from the calls in it. */
-export function describeToolCalls(calls: ReadonlyArray<Pick<ToolCallProps, 'status' | 'startedAt' | 'endedAt' | 'duration' | 'now'>>): {
+/**
+ * What a group's header and its one live region say, from the calls in it. `text` leaves the failures out, and is in
+ * English unless `messages` is given.
+ */
+export function describeToolCalls(
+  calls: ReadonlyArray<Pick<ToolCallProps, 'status' | 'startedAt' | 'endedAt' | 'duration' | 'now'>>,
+  messages: Pick<Words, 'groupSummary'> = toolCallMessages,
+): {
   count: number;
   running: number;
   failed: number;
@@ -261,10 +276,7 @@ export function describeToolCalls(calls: ReadonlyArray<Pick<ToolCallProps, 'stat
   const running = calls.filter((call) => call.status === 'running').length;
   const failed = calls.filter((call) => call.status === 'error').length;
   const total = calls.reduce((sum, call) => sum + (toolCallDuration(call) ?? 0), 0);
-  const noun = calls.length === 1 ? 'tool call' : 'tool calls';
-  const text = running
-    ? `${calls.length} ${noun}, ${running} running`
-    : `${calls.length} ${noun} · ${formatTraceDuration(total)}`;
+  const text = messages.groupSummary(calls.length, running, formatTraceDuration(total), 0);
   return { count: calls.length, running, failed, total, text };
 }
 
@@ -277,6 +289,8 @@ export interface ToolCallGroupProps extends HTMLAttributes<HTMLDivElement> {
   defaultOpen?: boolean;
   /** Called with the new open state when the group is folded or unfolded. */
   onOpenChange?: (open: boolean) => void;
+  /** Words to use instead of the group's own, for this one alone (ADR 0024). The calls inside take their own. */
+  labels?: Labels<'toolCall'>;
 }
 
 /**
@@ -289,13 +303,14 @@ export interface ToolCallGroupProps extends HTMLAttributes<HTMLDivElement> {
  * rather than once per row, so a burst of calls does not flood a screen reader.
  */
 export const ToolCallGroup = forwardRef<HTMLDivElement, ToolCallGroupProps>(function ToolCallGroup(
-  { children, open, defaultOpen = true, onOpenChange, className, ...props },
+  { children, open, defaultOpen = true, onOpenChange, labels, className, ...props },
   ref,
 ) {
   const [isOpen, setOpen] = useControllableState(open, defaultOpen, onOpenChange);
   const listId = useId();
   const calls = Children.toArray(children).filter((child): child is ReactElement<ToolCallProps> => isValidElement<ToolCallProps>(child));
-  const summary = describeToolCalls(calls.map((call) => call.props));
+  const messages = useMessages('toolCall', toolCallMessages, labels);
+  const summary = describeToolCalls(calls.map((call) => call.props), messages);
   const styles = toolCallGroup();
 
   return (
@@ -303,13 +318,12 @@ export const ToolCallGroup = forwardRef<HTMLDivElement, ToolCallGroupProps>(func
       <button type="button" aria-expanded={isOpen} aria-controls={listId} onClick={() => setOpen(!isOpen)} data-slot="tool-call-group-trigger" className={styles.trigger()}>
         <span aria-hidden="true">{isOpen ? <ChevronDownIcon size="sm" /> : <ChevronRightIcon size="sm" />}</span>
         {summary.running ? <Spinner size="sm" label="" aria-hidden="true" /> : null}
-        <span>{summary.count} tool {summary.count === 1 ? 'call' : 'calls'}</span>
-        <span data-slot="tool-call-group-meta" className={styles.meta()}>{summary.running ? `${summary.running} running` : formatTraceDuration(summary.total)}</span>
-        {summary.failed ? <span data-slot="tool-call-group-failed" className={styles.failed()}>{summary.failed} failed</span> : null}
+        <span>{messages.groupCalls(summary.count)}</span>
+        <span data-slot="tool-call-group-meta" className={styles.meta()}>{summary.running ? messages.groupRunning(summary.running) : formatTraceDuration(summary.total)}</span>
+        {summary.failed ? <span data-slot="tool-call-group-failed" className={styles.failed()}>{messages.groupFailed(summary.failed)}</span> : null}
       </button>
       <p className="sr-only" role="status">
-        {summary.text}
-        {summary.failed ? `, ${summary.failed} failed` : ''}
+        {messages.groupSummary(summary.count, summary.running, formatTraceDuration(summary.total), summary.failed)}
       </p>
       <div id={listId} hidden={!isOpen} data-slot="tool-call-group-list" className={styles.list()}>
         {calls.map((call) => cloneElement(call, { still: call.props.still ?? true }))}

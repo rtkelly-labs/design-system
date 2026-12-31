@@ -44,7 +44,10 @@ import {
   type TimeSeries,
   type TimeSeriesCurve,
 } from '../lib/timeSeries';
+import { timeSeriesChart as timeSeriesChartMessages } from '../messages/en/observability';
+import type { Labels } from '../messages/messages';
 import { ChartTooltip } from './ChartTooltip';
+import { useMessages } from './LocaleProvider';
 import { useTimeCursor, useTimeRange } from './TimeRange';
 
 export type { TimeSeries, TimeSeriesCurve, TimeSeriesPoint } from '../lib/timeSeries';
@@ -269,10 +272,12 @@ export interface TimeSeriesChartProps extends Omit<HTMLAttributes<HTMLDivElement
   zoomable?: boolean;
   /** Height of the plot in pixels, axes included. Default 220. */
   height?: number;
-  /** The chart's accessible name, and a small heading above it. */
+  /** The chart's accessible name, and a small heading above it. Without it, the name is the `label` message, `Time series chart`. */
   title?: string;
   /** Draw `title` as a visible heading. Default true; the accessible name stays either way. */
   showTitle?: boolean;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'timeSeriesChart'>;
 }
 
 /**
@@ -322,11 +327,13 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
     height: outerHeight = 220,
     title,
     showTitle = true,
+    labels,
     className,
     ...props
   },
   ref,
 ) {
+  const messages = useMessages('timeSeriesChart', timeSeriesChartMessages, labels);
   const shared = useTimeRange();
   const sharedCursor = useTimeCursor();
   const [localCursor, setLocalCursor] = useState<number | null>(null);
@@ -486,24 +493,24 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
     return { time: at, rows };
   }, [cursorInDomain, cursor, stacked, stepTimes, visible]);
 
-  const describeValue = (value: number | null, entryUnit: string | undefined) => (value === null ? 'no data' : withUnit(formatValue(value), entryUnit ?? unit));
+  const describeValue = (value: number | null, entryUnit: string | undefined) => (value === null ? messages.noValue : withUnit(formatValue(value), entryUnit ?? unit));
   const readoutText = readout
-    ? `${formatTimestamp(readout.time)} UTC. ${readout.rows.map((row) => `${row.entry.label} ${describeValue(row.value, row.entry.unit)}`).join(', ')}.`
+    ? messages.readout(formatTimestamp(readout.time), readout.rows.map((row) => [row.entry.label, describeValue(row.value, row.entry.unit)] as const))
     : '';
 
   const summary = useMemo(() => {
     if (!hasData) return '';
-    const parts = visible.map((entry) => {
+    const parts = visible.flatMap((entry) => {
       const stats = summarisePoints(entry.inRange);
-      if (!stats) return `${entry.label}: no data.`;
-      const entryUnit = entry.unit ?? unit;
-      const breach = Number.isFinite(dangerLevel) && stats.max > dangerLevel ? ' Crosses the danger threshold.' : '';
-      return `${entry.label}: min ${withUnit(formatValue(stats.min), entryUnit)}, max ${withUnit(formatValue(stats.max), entryUnit)}, latest ${withUnit(formatValue(stats.latest), entryUnit)}.${breach}`;
+      if (!stats) return [messages.summaryNoData(entry.label)];
+      const write = (value: number) => withUnit(formatValue(value), entry.unit ?? unit);
+      const said = messages.summarySeries(entry.label, write(stats.min), write(stats.max), write(stats.latest));
+      return Number.isFinite(dangerLevel) && stats.max > dangerLevel ? [said, messages.summaryBreach] : [said];
     });
-    const lines = thresholds.map((threshold) => `${threshold.intent === 'danger' ? 'Danger' : 'Warning'} threshold ${threshold.label} at ${withUnit(formatValue(threshold.value), unit)}.`);
-    const notes = annotationsInDomain.map((note) => `${note.label} at ${formatTimestamp(note.time)} UTC.`);
+    const lines = thresholds.map((threshold) => messages.summaryThreshold(threshold.intent, threshold.label, withUnit(formatValue(threshold.value), unit)));
+    const notes = annotationsInDomain.map((note) => messages.summaryAnnotation(note.label, formatTimestamp(note.time)));
     return [...parts, ...lines, ...notes].join(' ');
-  }, [hasData, visible, thresholds, annotationsInDomain, dangerLevel, formatValue, unit]);
+  }, [hasData, visible, thresholds, annotationsInDomain, dangerLevel, formatValue, unit, messages]);
 
   // ── Pointer: crosshair and brush ────────────────────────────────────────
   const svgRef = useRef<SVGSVGElement>(null);
@@ -571,7 +578,7 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
   };
 
   const styles = timeSeriesChart({ zoomable, compact });
-  const label = title ?? 'Time series chart';
+  const label = title ?? messages.label;
   const areaOpacity = fillOpacity ?? (variant === 'stacked' ? 0.35 : 0.2);
   const markerRadius = compact ? 1.75 : 2.25;
   const cursorX = cursorInDomain && cursor !== null ? xScale(cursor) : null;
@@ -592,7 +599,7 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
   const annotationMarks = sortedNotes.map((note, index) => ({ note, x: xScale(note.time), row: noteRows[index]! }));
 
   const legendButtons = series.length && (legend === 'top' || legend === 'bottom') ? (
-    <div role="group" aria-label={`${label} series`} data-part="legend" className={styles.legend()}>
+    <div role="group" aria-label={messages.series(label)} data-part="legend" className={styles.legend()}>
       {all.map((entry) => (
         <button key={entry.id} type="button" aria-pressed={!hidden.has(entry.id)} data-series={entry.id} className={styles.toggle()} onClick={() => toggleSeries(entry.id)}>
           <Swatch tone={entry.tone} className={cn(hidden.has(entry.id) && 'opacity-30')} />
@@ -616,9 +623,9 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
       {legend === 'top' ? legendButtons : null}
       <div ref={parentRef} className={styles.frame()}>
         {!hasData || !domain ? (
-          <svg role="img" aria-label={`${label}: no data in this range.`} {...chartFrame(zoom, width, height)} className={styles.svg({ class: CHART_TEXT })}>
+          <svg role="img" aria-label={messages.emptyLabel(label)} {...chartFrame(zoom, width, height)} className={styles.svg({ class: CHART_TEXT })}>
             <rect x={0.5} y={0.5} width={width - 1} height={height - 1} className="fill-none stroke-edge-subtle" strokeDasharray="4 3" />
-            <text aria-hidden="true" x={width / 2} y={height / 2} textAnchor="middle" dominantBaseline="central" className="fill-content-muted type-note">No data in this range.</text>
+            <text aria-hidden="true" x={width / 2} y={height / 2} textAnchor="middle" dominantBaseline="central" className="fill-content-muted type-note">{messages.empty}</text>
           </svg>
         ) : (
           <div
@@ -632,7 +639,7 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
             aria-valuemin={domain.from}
             aria-valuemax={domain.to}
             aria-valuenow={readout ? readout.time : domain.from}
-            aria-valuetext={readout ? readoutText : 'No time selected. Use the arrow keys to step through samples.'}
+            aria-valuetext={readout ? readoutText : messages.noTime}
             tabIndex={0}
             data-part="plot"
             className={styles.plot()}
@@ -757,7 +764,7 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
                 ) : null}
                 {readout && cursorX !== null ? (
                   <foreignObject x={tooltipX} y={0} width={TOOLTIP_WIDTH} height={tooltipHeight} data-part="tooltip" className="pointer-events-none overflow-visible">
-                    <ChartTooltip title={`${formatTimestamp(readout.time)} UTC`} className="w-full">
+                    <ChartTooltip title={messages.time(formatTimestamp(readout.time))} className="w-full">
                       {readout.rows.map((row) => (
                         <div key={row.entry.id} className={styles.readout()}>
                           <span className="flex min-w-0 items-center gap-1.5">

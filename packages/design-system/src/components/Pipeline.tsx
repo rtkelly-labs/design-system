@@ -7,7 +7,6 @@ import {
   PIPELINE_MAX_LANES,
   branchState,
   combineStates,
-  describeFold,
   foldSteps,
   isPipelineFork,
   itemState,
@@ -24,9 +23,15 @@ import {
 import { CheckIcon, FailedIcon, MinusIcon } from '../icons';
 import { cn, recipe } from '../lib/recipe';
 import { floatingParts, floatingSurface } from './floatingSurface';
+import { pipeline as pipelineMessages } from '../messages/en/traces';
+import type { Labels, MessagesOf } from '../messages/messages';
+import { useMessages } from './LocaleProvider';
 import { usePortalThemeAttribute } from './portalTheme';
 
-const STATE_WORD: Record<PipelineState, string> = { done: 'Done', running: 'Running', blocked: 'Blocked', waiting: 'Waiting', skipped: 'Skipped' };
+type Words = MessagesOf<'pipeline'>;
+
+/** Which message is the word for a state. */
+const STATE_WORD = { done: 'stateDone', running: 'stateRunning', blocked: 'stateBlocked', waiting: 'stateWaiting', skipped: 'stateSkipped' } as const satisfies Record<PipelineState, keyof Words>;
 
 // Borders, not fills: a border keeps its style in forced colours and on paper, so a broken line is
 // still broken there. The three differ in weight and dash as well as colour.
@@ -196,10 +201,10 @@ function Marker({ state, dense, styles }: { state: PipelineState; dense: boolean
   );
 }
 
-function Step({ step, styles }: { step: PipelineStep; styles: Styles }) {
+function Step({ step, styles, messages }: { step: PipelineStep; styles: Styles; messages: Words }) {
   const title = (
     <>
-      {step.title} <span className={styles.state({ state: step.state })}>{STATE_WORD[step.state]}</span>
+      {step.title} <span className={styles.state({ state: step.state })}>{messages[STATE_WORD[step.state]]}</span>
     </>
   );
   return (
@@ -223,18 +228,19 @@ function Step({ step, styles }: { step: PipelineStep; styles: Styles }) {
   );
 }
 
-function Steps({ steps, limit, styles }: { steps: readonly PipelineStep[]; limit: number; styles: Styles }) {
+function Steps({ steps, limit, styles, messages }: { steps: readonly PipelineStep[]; limit: number; styles: Styles; messages: Words }) {
   const { shown, folded } = foldSteps(steps, limit);
+  const foldedIn = (state: PipelineState) => folded.filter((step) => step.state === state).length;
   return (
     <div className="flex flex-col gap-1">
       <ol data-slot="pipeline-steps" className={styles.steps()}>
-        {shown.map((step) => <Step key={step.id} step={step} styles={styles} />)}
+        {shown.map((step) => <Step key={step.id} step={step} styles={styles} messages={messages} />)}
       </ol>
       {folded.length ? (
         <details data-slot="pipeline-fold">
-          <summary className={styles.foldSummary()}>{folded.length} more: {describeFold(folded)}</summary>
+          <summary className={styles.foldSummary()}>{messages.folded(foldedIn('done'), foldedIn('skipped'), foldedIn('waiting'))}</summary>
           <ol className={styles.steps({ class: 'mt-1' })}>
-            {folded.map((step) => <Step key={step.id} step={step} styles={styles} />)}
+            {folded.map((step) => <Step key={step.id} step={step} styles={styles} messages={messages} />)}
           </ol>
         </details>
       ) : null}
@@ -251,7 +257,7 @@ const previewSurface = recipe({
  * What a dense stage has no room for. It opens on hover, and on a press, a tap or Enter, so it does
  * not need a mouse. A popover and not a tooltip: a stage's content may hold a link.
  */
-function Preview({ stage, stepLimit, styles }: { stage: PipelineStage; stepLimit: number; styles: Styles }) {
+function Preview({ stage, stepLimit, styles, messages }: { stage: PipelineStage; stepLimit: number; styles: Styles; messages: Words }) {
   const surface = previewSurface();
   const parts = floatingParts();
   const portalTheme = usePortalThemeAttribute();
@@ -267,12 +273,12 @@ function Preview({ stage, stepLimit, styles }: { stage: PipelineStage; stepLimit
               <Marker state={stage.state} dense styles={styles} />
               <BasePopover.Title className={parts.title({ class: 'pl-2' })} render={<p />}>
                 {stage.title}
-                <span className="sr-only">, {STATE_WORD[stage.state]}</span>
+                <span className="sr-only">, {messages[STATE_WORD[stage.state]]}</span>
               </BasePopover.Title>
             </div>
             <div className={parts.body({ class: 'flex flex-col gap-3' })}>
               {stage.content === undefined ? null : <div className={styles.content()}>{stage.content}</div>}
-              {stage.steps?.length ? <Steps steps={stage.steps} limit={stepLimit} styles={styles} /> : null}
+              {stage.steps?.length ? <Steps steps={stage.steps} limit={stepLimit} styles={styles} messages={messages} /> : null}
             </div>
           </BasePopover.Popup>
         </BasePopover.Positioner>
@@ -281,7 +287,7 @@ function Preview({ stage, stepLimit, styles }: { stage: PipelineStage; stepLimit
   );
 }
 
-function Stage({ stage, line, room, end, spread, stepLimit, dense, styles }: {
+function Stage({ stage, line, room, end, spread, stepLimit, dense, styles, messages }: {
   stage: PipelineStage;
   /** The line down to the next part; none after the last. */
   line?: PipelineLine;
@@ -292,6 +298,7 @@ function Stage({ stage, line, room, end, spread, stepLimit, dense, styles }: {
   stepLimit: number;
   dense: boolean;
   styles: Styles;
+  messages: Words;
 }) {
   const more = stage.content !== undefined || Boolean(stage.steps?.length);
   return (
@@ -303,22 +310,22 @@ function Stage({ stage, line, room, end, spread, stepLimit, dense, styles }: {
       <div className={styles.body({ dense, class: dense && end && spread ? 'pb-5' : undefined })}>
         <div className={styles.head({ dense })}>
           <span className={styles.title({ state: stage.state, dense })}>
-            {dense && more ? <Preview stage={stage} stepLimit={stepLimit} styles={styles} /> : stage.title}
+            {dense && more ? <Preview stage={stage} stepLimit={stepLimit} styles={styles} messages={messages} /> : stage.title}
           </span>
           {dense && stage.steps?.length ? (
             <span className={styles.count()}>{stage.steps.filter((step) => step.state === 'done').length}/{stage.steps.filter((step) => step.state !== 'skipped').length}</span>
           ) : null}
-          <span className={styles.state({ state: stage.state })}>{STATE_WORD[stage.state]}</span>
+          <span className={styles.state({ state: stage.state })}>{messages[STATE_WORD[stage.state]]}</span>
           {stage.detail === undefined ? null : <span className={styles.detail()}>{stage.detail}</span>}
         </div>
         {dense || stage.content === undefined ? null : <div className={styles.content()}>{stage.content}</div>}
-        {!dense && stage.steps?.length ? <Steps steps={stage.steps} limit={stepLimit} styles={styles} /> : null}
+        {!dense && stage.steps?.length ? <Steps steps={stage.steps} limit={stepLimit} styles={styles} messages={messages} /> : null}
       </div>
     </li>
   );
 }
 
-function Fork({ fork, arriving, line, stepLimit, dense, across, styles }: { fork: PipelineFork; arriving: PipelineLine; line?: PipelineLine; stepLimit: number; dense: boolean; across: boolean; styles: Styles }) {
+function Fork({ fork, arriving, line, stepLimit, dense, across, styles, messages }: { fork: PipelineFork; arriving: PipelineLine; line?: PipelineLine; stepLimit: number; dense: boolean; across: boolean; styles: Styles; messages: Words }) {
   const { branches } = fork;
   const spread = branches.length <= PIPELINE_MAX_LANES;
   const stops = itemStops(fork, !dense);
@@ -370,6 +377,7 @@ function Fork({ fork, arriving, line, stepLimit, dense, across, styles }: { fork
                         stepLimit={stepLimit}
                         dense={dense}
                         styles={styles}
+                        messages={messages}
                       />
                     );
                   })}
@@ -406,10 +414,12 @@ export interface PipelineProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
    * bottom. Default `vertical`.
    */
   orientation?: 'vertical' | 'horizontal';
-  /** Accessible name for the list of stages. Default `Pipeline`. */
+  /** Accessible name for the list of stages. Default: the `label` message, `Pipeline`. */
   label?: string;
-  /** Shown in place of the line when there are no stages. */
+  /** Shown in place of the line when there are no stages. Default: the `empty` message. */
   empty?: ReactNode;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'pipeline'>;
 }
 
 /**
@@ -453,9 +463,10 @@ export interface PipelineProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
  * ```
  */
 export const Pipeline = forwardRef<HTMLDivElement, PipelineProps>(function Pipeline(
-  { stages, stepLimit = 5, density = 'comfortable', orientation = 'vertical', label = 'Pipeline', empty = 'No stages yet.', className, ...props },
+  { stages, stepLimit = 5, density = 'comfortable', orientation = 'vertical', label, empty, labels, className, ...props },
   ref,
 ) {
+  const messages = useMessages('pipeline', pipelineMessages, labels);
   const dense = density === 'compact';
   const stops = stages.reduce((sum, item) => sum + itemStops(item, !dense), 0);
   const across: Across | undefined = orientation === 'vertical' || stops > PIPELINE_MAX_ACROSS ? undefined : stops <= 4 ? 'near' : 'far';
@@ -467,15 +478,15 @@ export const Pipeline = forwardRef<HTMLDivElement, PipelineProps>(function Pipel
   return (
     <div ref={ref} data-slot="pipeline" data-state={stages.length ? combineStates(stages.map(itemState)) : undefined} {...props} className={styles.root({ dense, className })}>
       {stages.length === 0 ? (
-        <p className="type-body text-content-muted">{empty}</p>
+        <p className="type-body text-content-muted">{empty ?? messages.empty}</p>
       ) : (
-        <ol aria-label={label} className={styles.list()}>
+        <ol aria-label={label ?? messages.label} className={styles.list()}>
           {stages.map((item, index) => {
             const arriving = lines[index]!;
             const leaving = index === stages.length - 1 ? undefined : lines[index + 1];
             return isPipelineFork(item)
-              ? <Fork key={item.id} fork={item} arriving={arriving} line={leaving} stepLimit={stepLimit} dense={dense} across={across !== undefined} styles={styles} />
-              : <Stage key={item.id} stage={item} room={stageStops(item, !dense)} line={leaving} stepLimit={stepLimit} dense={dense} styles={styles} />;
+              ? <Fork key={item.id} fork={item} arriving={arriving} line={leaving} stepLimit={stepLimit} dense={dense} across={across !== undefined} styles={styles} messages={messages} />
+              : <Stage key={item.id} stage={item} room={stageStops(item, !dense)} line={leaving} stepLimit={stepLimit} dense={dense} styles={styles} messages={messages} />;
           })}
         </ol>
       )}

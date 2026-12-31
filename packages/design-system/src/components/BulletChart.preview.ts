@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'aa323e219087',
+  reviewed: '5ebac44e685f',
   entries: {
     BulletChart: {
       summary: 'One measure against its target, over the ranges it can fall in.',

@@ -8,6 +8,9 @@ import { useRovingFocus } from '../hooks/useRovingFocus';
 import { cn, recipe } from '../lib/recipe';
 import { formatRangeDuration } from '../lib/timeRange';
 import { severityAccent, type AlertSeverity, type AlertState } from '../lib/severity';
+import { alertList as alertListMessages } from '../messages/en/observability';
+import type { Labels, MessagesOf } from '../messages/messages';
+import { useMessages } from './LocaleProvider';
 import { SeverityBadge } from './SeverityBadge';
 import { Sparkline } from './Sparkline';
 
@@ -57,10 +60,16 @@ export function sortAlerts(alerts: readonly Alert[]): Alert[] {
   });
 }
 
-/** `firing for 12m`, `resolved 3h ago`: how long an alert has been in its state at `now`. */
-export function formatAlertDuration(alert: Pick<Alert, 'state' | 'since'>, now: number): string {
-  const elapsed = formatRangeDuration(now - alert.since);
-  return alert.state === 'resolved' ? `resolved ${elapsed} ago` : `${alert.state} for ${elapsed}`;
+/**
+ * `firing for 12m`, `resolved 3h ago`: how long an alert has been in its state at `now`. In English, unless it is given
+ * other `messages`.
+ */
+export function formatAlertDuration(
+  alert: Pick<Alert, 'state' | 'since'>,
+  now: number,
+  messages: Pick<MessagesOf<'alertList'>, 'duration'> = alertListMessages,
+): string {
+  return messages.duration(alert.state, formatRangeDuration(now - alert.since));
 }
 
 /**
@@ -149,12 +158,14 @@ export interface AlertListProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
    * target, never inside it, so no interactive element nests in another.
    */
   renderActions?: (alert: Alert) => ReactNode;
-  /** The header's title. Default `Alerts`. */
+  /** The header's title. Default: the `heading` message, `Alerts`. */
   heading?: ReactNode;
   /** Overrides the empty message for both an empty list and a filter with no matches. */
   emptyMessage?: ReactNode;
-  /** Accessible name for the list of alerts. Default `Alerts`. */
+  /** Accessible name for the list of alerts. Default: the `label` message, `Alerts`. */
   label?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'alertList'>;
 }
 
 /**
@@ -178,14 +189,16 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
     defaultSelectedId,
     onSelectedChange,
     renderActions,
-    heading = 'Alerts',
+    heading,
     emptyMessage: emptyOverride,
-    label = 'Alerts',
+    label,
+    labels,
     className,
     ...props
   },
   ref,
 ) {
+  const messages = useMessages('alertList', alertListMessages, labels);
   const [stateFilter, setStateFilter] = useControllableState<readonly AlertState[]>(
     stateFilterProp,
     defaultStateFilter,
@@ -225,7 +238,7 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
 
   const [probe, wide] = useRoom();
   const styles = alertList({ wide });
-  const emptyMessage = emptyOverride ?? 'No alerts firing.';
+  const emptyMessage = emptyOverride ?? messages.empty;
 
   const rowContent = (alert: Alert) => (
     <>
@@ -249,11 +262,11 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
             height={20}
             accent={trendAccent(alert)}
             showArea={false}
-            ariaLabel={`${alert.name} trend`}
+            ariaLabel={messages.trend(alert.name)}
           />
         ) : null}
       </span>
-      <span data-slot="alert-list-duration" className={styles.duration()}>{formatAlertDuration(alert, now)}</span>
+      <span data-slot="alert-list-duration" className={styles.duration()}>{formatAlertDuration(alert, now, messages)}</span>
     </>
   );
 
@@ -262,8 +275,8 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
       <div>
         {probe}
         <div data-slot="alert-list-header" className={styles.header()}>
-          <span className={styles.heading()}>{heading}</span>
-          <div role="group" aria-label="Filter by state" className="flex flex-wrap gap-2">
+          <span className={styles.heading()}>{heading === undefined ? messages.heading : heading}</span>
+          <div role="group" aria-label={messages.filter} className="flex flex-wrap gap-2">
             {ALERT_STATE_ORDER.map((state) => (
               <button
                 key={state}
@@ -274,7 +287,7 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
                 onClick={() => toggleState(state)}
                 className={styles.filter()}
               >
-                <span>{state}</span>
+                <span>{messages.state(state)}</span>
                 <span className={cn(styles.count(), counts[state] > 0 && COUNT_TEXT[state])}>{counts[state]}</span>
               </button>
             ))}
@@ -283,7 +296,7 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
       </div>
       {rows.length === 0 && alerts.length > 0 ? (
         <p data-slot="alert-list-empty" role="status" className={styles.noMatches()}>
-          {emptyOverride ?? 'No alerts match this filter.'}
+          {emptyOverride ?? messages.noMatches}
         </p>
       ) : rows.length === 0 ? (
         <p data-slot="alert-list-empty" role="status" className={styles.empty()}>
@@ -291,7 +304,7 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
           {emptyMessage}
         </p>
       ) : (
-        <ul aria-label={label} className={styles.list()}>
+        <ul aria-label={label ?? messages.label} className={styles.list()}>
           {rows.map((alert) => {
             const selected = selectable && alert.id === selectedId;
             const actions = renderActions?.(alert);

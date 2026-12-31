@@ -26,6 +26,9 @@ import {
 import { recipe } from '../lib/recipe';
 import { formatTimestamp, normaliseRange, type TimeRange as TimeWindow } from '../lib/timeRange';
 import type { LogSeverity } from '../lib/severity';
+import { logViewer as logViewerMessages } from '../messages/en/traces';
+import type { Labels } from '../messages/messages';
+import { useMessages } from './LocaleProvider';
 import { SeverityBadge } from './SeverityBadge';
 import { useTimeCursor, useTimeRange } from './TimeRange';
 
@@ -62,7 +65,7 @@ const logViewer = recipe({
     time: 'whitespace-nowrap text-content-secondary',
     severity: 'flex',
     service: 'truncate text-content-secondary',
-    message: 'truncate',
+    body: 'truncate',
     detail: 'flex flex-col gap-2 border-b border-edge-subtle bg-surface-sunken px-2 py-2 pl-8',
     full: 'whitespace-pre-wrap break-words',
     fields: 'grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1',
@@ -132,8 +135,10 @@ export interface LogViewerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   defaultExpanded?: readonly string[];
   /** Replaces the empty-state text. */
   emptyText?: ReactNode;
-  /** Accessible name for the list. Default `Log lines`. */
+  /** Accessible name for the list. Default: the `label` message, `Log lines`. */
   label?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'logViewer'>;
 }
 
 /**
@@ -165,13 +170,15 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
     announce = false,
     defaultExpanded = [],
     emptyText,
-    label = 'Log lines',
+    label,
+    labels,
     className,
     ...props
   },
   ref,
 ) {
   const uid = useId();
+  const messages = useMessages('logViewer', logViewerMessages, labels);
   const shared = useTimeRange();
   const sharedCursor = useTimeCursor();
   const range = normaliseRange(rangeProp) ?? (followRange ? shared?.range ?? null : null);
@@ -381,7 +388,7 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
           <time dateTime={new Date(entry.time).toISOString()} className={styles.time()}>{stamp}</time>{' '}
           <span className={styles.severity()}><SeverityBadge severity={entry.severity} className="px-1 py-0 border" /></span>{' '}
           {hasServices ? <span className={styles.service()} title={entry.service}>{entry.service ?? ''}</span> : null}{' '}
-          <Highlighted text={entry.message} query={query} className={styles.message()} />
+          <Highlighted text={entry.message} query={query} className={styles.body()} />
         </button>
         {open ? (
           <div id={detailId} data-slot="log-viewer-detail" className={styles.detail()}>
@@ -396,7 +403,7 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
                 ))}
                 {entry.traceId ? (
                   <div className="contents">
-                    <dt className={styles.key()}>trace_id</dt>
+                    <dt className={styles.key()}>{messages.traceId}</dt>
                     <dd className={styles.value()}>
                       {entry.traceId}
                       {onTraceSelect ? (
@@ -406,7 +413,7 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
                           className={styles.traceButton()}
                           onClick={() => onTraceSelect(entry.traceId as string, entry)}
                         >
-                          View trace
+                          {messages.viewTrace}
                         </button>
                       ) : null}
                     </dd>
@@ -414,7 +421,7 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
                 ) : null}
                 {entry.spanId ? (
                   <div className="contents">
-                    <dt className={styles.key()}>span_id</dt>
+                    <dt className={styles.key()}>{messages.spanId}</dt>
                     <dd className={styles.value()}>{entry.spanId}</dd>
                   </div>
                 ) : null}
@@ -427,7 +434,7 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
   };
 
   const filteredOut = Boolean(query?.trim()) || Boolean(severities);
-  const empty = emptyText ?? (filteredOut ? 'No log lines match.' : 'No log lines in this range.');
+  const empty = emptyText ?? (filteredOut ? messages.noMatch : messages.empty);
 
   return (
     <div ref={ref} data-slot="log-viewer" data-follow={follow || undefined} {...props} className={styles.root({ className })}>
@@ -437,7 +444,7 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
         data-slot="log-viewer-scroll"
         role="log"
         aria-live={announce ? 'polite' : 'off'}
-        aria-label={label}
+        aria-label={label ?? messages.label}
         // The list is the one tab stop. When the active line has been windowed
         // away, the box itself takes the stop and hands focus back to it.
         tabIndex={activeRendered ? -1 : 0}
@@ -456,10 +463,10 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
         {showHeader ? (
           <div aria-hidden="true" data-slot="log-viewer-header" className={styles.header()}>
             <span />
-            <span>Time (UTC)</span>
-            <span>Level</span>
-            {hasServices ? <span>Service</span> : null}
-            <span>Message</span>
+            <span>{messages.columnTime}</span>
+            <span>{messages.columnLevel}</span>
+            {hasServices ? <span>{messages.columnService}</span> : null}
+            <span>{messages.columnMessage}</span>
           </div>
         ) : null}
         {rows.length === 0 ? (
@@ -480,7 +487,7 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
       </div>
       {follow && !pinned && rows.length ? (
         <button type="button" data-slot="log-viewer-jump" className={styles.jump()} onClick={jumpToLatest}>
-          Jump to latest{newCount ? ` (${newCount} new)` : ''}
+          {messages.jump(newCount)}
         </button>
       ) : null}
     </div>

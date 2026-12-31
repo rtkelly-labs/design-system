@@ -2,4 +2,364 @@
  * What these components say by themselves, in English (ADR 0024). One export for each component, named as the
  * component is, so a bundler keeps only the ones that are drawn.
  */
-export {};
+import { number, plural } from '../plural';
+
+/**
+ * A count and how the component writes it short: `[1204, '1.2k']`. The count chooses the plural, and the short form
+ * is what is drawn.
+ */
+type Short = readonly [count: number, written: string];
+
+const short = ([count, written]: Short, one: string, other: string): string => `${written} ${plural(count, one, other)}`;
+
+/** A count as it is, with no grouping, and its noun: `1 item`, `1204 items`. */
+const plain = (count: number, one: string, other: string): string => `${count} ${plural(count, one, other)}`;
+
+type AlertStateName = 'firing' | 'pending' | 'acknowledged' | 'silenced' | 'resolved';
+
+export const alertList = {
+  /** The header's title. */
+  heading: 'Alerts',
+  /** The name of the list of alerts. */
+  label: 'Alerts',
+  /** In place of the list, when there is no alert at all. */
+  empty: 'No alerts firing.',
+  /** In place of the list, when the filter leaves none. */
+  noMatches: 'No alerts match this filter.',
+  /** The name of the group of filter buttons in the header. */
+  filter: 'Filter by state',
+  /** A state, on its filter button. */
+  state: (state: AlertStateName): string => state,
+  /** The name of a row's sparkline. */
+  trend: (name: string) => `${name} trend`,
+  /** At the end of a row: how long the alert has been in its state. `elapsed` is written already: `12m`. */
+  duration: (state: AlertStateName, elapsed: string) => (state === 'resolved' ? `resolved ${elapsed} ago` : `${state} for ${elapsed}`),
+};
+
+export const barChart = {
+  /** Drawn in the middle of a chart with no data. */
+  empty: 'No data',
+  /** The name of a chart with no data. */
+  emptyLabel: 'Empty chart',
+  /** The name of the chart. */
+  label: (categories: number) => `Bar chart with ${categories} categories`,
+};
+
+export const dependencyCircle = {
+  /** The name of the drawing. */
+  title: 'Dependency circle',
+  /** In place of the drawing, when there is nothing in the graph. */
+  empty: 'No dependencies to draw.',
+  /** The description's first sentence: how much is drawn. */
+  summaryCounts: (items: number, groups: number, links: number) =>
+    `${plain(items, 'item', 'items')}${groups ? ` in ${plain(groups, 'group', 'groups')}` : ''}, ${plain(links, 'link', 'links')}.`,
+  /** The description's second sentence: the pairs that use each other. */
+  summaryMutual: (pairs: readonly (readonly [string, string])[]) => `Use each other: ${pairs.map(([one, other]) => `${one} and ${other}`).join(', ')}.`,
+  /** The description's second sentence, when no pair does. */
+  summaryNoMutual: 'No two items use each other.',
+  /** What a screen reader hears for an item on the rim. `group` is the name of the group it is in, if any. */
+  item: (name: string, group: string | undefined, uses: number, usedBy: number) =>
+    [name, ...(group === undefined ? [] : [`in ${group}`]), `uses ${uses}`, `used by ${usedBy}`].join(', '),
+  /** What a screen reader hears for a group's heading on the rim. */
+  group: (name: string, size: number, uses: number, usedBy: number) => `${name}, group of ${size}, uses ${uses}, used by ${usedBy}`,
+  /** The name of the list under the drawing that says what each mark means. */
+  key: 'Key',
+  /** In the key: a plain line. Says how to see its direction until something is selected. */
+  keyUses: (selected: boolean) => (selected ? 'Uses' : 'Uses. Select a name to see which way'),
+  /** In the key: a line in the accent colour. */
+  keySelected: 'To or from the selection',
+  /** In the key: a line in the danger colour. */
+  keyMutual: 'Use each other',
+  /** In the key: a dashed line. */
+  keyInferred: 'Not confirmed',
+  /** In the key: a thick arc on the rim. */
+  keyGroup: 'One group',
+  /** The name of the panel about the selection. */
+  details: (name: string) => `${name} details`,
+  /** In the panel, under a group's name: how many items it has. */
+  groupOf: (size: number) => `Group of ${size}`,
+  /** In the panel, under an item's name: the group it is in. */
+  inGroup: (group: string) => `In ${group}`,
+  /** In the panel: the heading over what the selection uses. */
+  uses: 'Uses',
+  /** In the panel: the heading over what uses the selection. */
+  usedBy: 'Used by',
+  /** In the panel: under a heading with nothing to list. */
+  nothing: 'Nothing.',
+  /** In the panel: under a heading with nothing to list, for a group. */
+  nothingOutside: 'Nothing outside the group.',
+  /** In the panel, beside a neighbour: how many links there are when more than one, and whether none is confirmed. */
+  neighbour: (links: number, inferred: boolean) => [...(links > 1 ? [plain(links, 'link', 'links')] : []), ...(inferred ? ['inferred'] : [])].join(', '),
+  /** In the panel: the button that asks for the lines behind a link. */
+  lines: 'Lines',
+  /** The name of that button. */
+  linesLabel: (from: string, to: string) => `Lines where ${from} uses ${to}`,
+  /** In the panel: the button that selects nothing. */
+  clear: 'Clear selection',
+};
+
+export const gauge = {
+  /** The name of the meter. */
+  label: 'Progress',
+};
+
+type IncidentEventKindName = 'detected' | 'alert' | 'acknowledged' | 'update' | 'deploy' | 'mitigated' | 'resolved';
+
+const INCIDENT_KIND: Record<IncidentEventKindName, string> = {
+  detected: 'Detected',
+  alert: 'Alert',
+  acknowledged: 'Acknowledged',
+  update: 'Update',
+  deploy: 'Deploy',
+  mitigated: 'Mitigated',
+  resolved: 'Resolved',
+};
+
+export const incidentTimeline = {
+  /** The name of the list of events. */
+  label: 'Incident timeline',
+  /** The badge beside the title, for an incident that is over. */
+  badgeResolved: 'Resolved',
+  /** The badge beside the title, for one that is not. `duration` is written already: `42m`. */
+  badgeOngoing: (duration: string | null) => (duration === null ? 'Ongoing' : `Ongoing · ${duration}`),
+  /** In the summary: the term of the first cell. */
+  status: 'Status',
+  /** In the summary: the status of an incident that is over. */
+  statusResolved: 'resolved',
+  /** In the summary: the status of one that is not. */
+  statusOngoing: (duration: string | null) => (duration === null ? 'ongoing' : `ongoing · ${duration}`),
+  /** In the summary: the term for the time until someone acknowledged it. */
+  toAcknowledge: 'To acknowledge',
+  /** In the summary: the term for the time until it was mitigated. */
+  toMitigate: 'To mitigate',
+  /** In the summary: the term for the time until it was resolved. */
+  toResolve: 'To resolve',
+  /** In the summary: the term for how long it lasted, or has lasted. */
+  duration: 'Duration',
+  /** In place of the list, when there is no event. */
+  empty: 'No events yet.',
+  /** Read out before the time between two events, which is drawn as `+4m`. */
+  gap: 'Gap',
+  /** Over an event's title: what kind of event it is. */
+  kind: (kind: IncidentEventKindName): string => INCIDENT_KIND[kind],
+};
+
+export const latencyHeatmap = {
+  /** The name of the chart, when it has no title. */
+  label: 'Latency heatmap',
+  /** In place of the chart, when there is no sample. */
+  empty: 'No samples.',
+  /** The name of one cell. `cell` is its times, latencies and requests, as the readout writes them. */
+  cell: (cell: string) => `${cell} UTC`,
+  /** The description's first sentence. `requests` and `range` are written already: `1.2k requests`, `10:00–11:00`. */
+  summaryTotal: (requests: string, range: string) => `${requests} between ${range} UTC.`,
+  /** The description's sentence about the cell with the most requests. */
+  summaryBusiest: (cell: string) => `Busiest cell: ${cell}.`,
+  /** The description's sentence about the 99th percentile. */
+  summaryP99: (latency: string) => `Overall p99 ${latency}.`,
+  /** At the end of a percentile's line. */
+  percentile: (percentile: number) => `p${percentile}`,
+  /** Under the chart, when no cell is pointed at. `p99` is left out when there is none. */
+  readout: (requests: string, p99: string | null, zoomable: boolean) =>
+    `${requests}${p99 === null ? '' : ` · p99 ${p99}`}${zoomable ? ' · drag to zoom' : ''}`,
+  /** At the end of the legend: the most requests in one cell. */
+  perCell: (count: string) => `${count} per cell`,
+};
+
+export const latencyHistogram = {
+  /** The name of the chart, when it has no title. */
+  label: 'Latency distribution',
+  /** In place of the chart, when there is no sample. */
+  empty: 'No samples.',
+  /** A percentile and its latency, beside its line and in the readout. */
+  marker: (percentile: number, latency: string) => `p${percentile} ${latency}`,
+  /** Beside the objective's line, when it is given no label. */
+  slo: (latency: string) => `SLO ${latency}`,
+  /** The description's first sentence. `requests` is written already: `1.2k requests`. */
+  summaryTotal: (requests: string) => `${requests}.`,
+  /** The description's sentence of percentiles, each written by `marker`. */
+  summaryMarkers: (markers: readonly string[]) => `${markers.join(', ')}.`,
+  /** The description's sentence about the share past the objective. */
+  summaryOverSlo: (share: string, objective: string) => `${share} over the ${objective} objective.`,
+  /** Under the chart, when no bar is pointed at. `overSlo` is the share past the objective, if there is one. */
+  readout: (requests: string, markers: readonly string[], overSlo: string | null) =>
+    [requests, ...markers, ...(overSlo === null ? [] : [`${overSlo} over SLO`])].join(' · '),
+};
+
+export const scatterChart = {
+  /** The name of the chart: what is measured up, by what is measured across. */
+  title: (yLabel: string, xLabel: string) => `${yLabel} by ${xLabel}`,
+  /** What one point is called, when the author does not say. */
+  nounOne: 'point',
+  /** What several points are called, when the author does not say. */
+  nounSeveral: 'points',
+  /** In place of the chart, when there is no point. `several` is the author's noun. */
+  empty: (several: string) => `No ${several} to draw.`,
+  /** How many points there are, under the chart and in its description. `one` and `several` are the author's nouns. */
+  count: (count: number, one: string, several: string) => `${number(count)} ${plural(count, one, several)}`,
+  /** One point, read out and written under the chart. The values are written already. */
+  point: (name: string, xLabel: string, x: string, yLabel: string, y: string) => `${name}. ${xLabel}: ${x}. ${yLabel}: ${y}`,
+  /** The chart's description. `count` is written by `count`, and `selected` by `point`. */
+  summary: (count: string, xLabel: string, yLabel: string, selected: string | undefined) =>
+    `${count}. ${xLabel} across, ${yLabel} up.${selected === undefined ? '' : ` Selected: ${selected}`}`,
+};
+
+type ServiceKindName = 'service' | 'database' | 'queue' | 'external';
+
+const SERVICE_KIND_SHORT: Record<ServiceKindName, string> = { service: 'svc', database: 'db', queue: 'queue', external: 'ext' };
+const SERVICE_KIND: Record<ServiceKindName, string> = { service: 'service', database: 'database', queue: 'queue', external: 'external service' };
+
+export const serviceMap = {
+  /** The name of the map. */
+  title: 'Service map',
+  /** In place of the map, when there is no service. */
+  empty: 'No services to map.',
+  /** The description's first sentence. */
+  summaryCounts: (services: Short, connections: Short) => `${short(services, 'service', 'services')}, ${short(connections, 'connection', 'connections')}.`,
+  /** The description's second sentence: the services over the error threshold. `threshold` is written already: `5%`. */
+  summaryFlagged: (flagged: Short, threshold: string, names: readonly string[]) =>
+    `${short(flagged, 'service', 'services')} over the ${threshold} error threshold: ${names.join(', ')}.`,
+  /** The description's second sentence, when none is. */
+  summaryNoneFlagged: (threshold: string) => `None over the ${threshold} error threshold.`,
+  /** In the corner of a box: what kind of thing it is, short enough to fit. */
+  kindShort: (kind: ServiceKindName): string => SERVICE_KIND_SHORT[kind],
+  /** In the panel and read out: what kind of thing it is, in full. */
+  kind: (kind: ServiceKindName): string => SERVICE_KIND[kind],
+  /** In a box: its requests. `requests` is written short already: `1.2k`. */
+  requestsShort: (requests: string) => `${requests} req`,
+  /** In a box: its error rate. `rate` is written already: `2%`. */
+  errorsShort: (rate: string) => `${rate} err`,
+  /** In a box: its latency. `p95` is left out when it is not known. */
+  latency: (average: string, p95: string | undefined) => `avg ${average}${p95 === undefined ? '' : ` · p95 ${p95}`}`,
+  /** On an arrow, and beside a neighbour in the panel. */
+  edge: (calls: Short, rate: string) => `${short(calls, 'call', 'calls')} · ${rate} err`,
+  /**
+   * What a screen reader hears for one box: what it shows, in its order, then what it does not. `kindShort` and `kind`
+   * are written by the messages of those names, and the box says `kind` only where it had to shorten it.
+   */
+  node: (node: {
+    name: string;
+    kindShort: string;
+    kind: string;
+    requests: Short;
+    errors: Short;
+    errorRate: string;
+    average: string;
+    p95: string | undefined;
+    overThreshold: boolean;
+    calledBy: Short;
+    calls: Short;
+  }) =>
+    [
+      node.name,
+      node.kindShort,
+      `${node.requests[1]} req`,
+      `${node.errorRate} err`,
+      `avg ${node.average}`,
+      ...(node.p95 === undefined ? [] : [`p95 ${node.p95}`]),
+      ...(node.overThreshold ? ['over the error threshold'] : []),
+      ...(node.kind === node.kindShort ? [] : [node.kind]),
+      `${short(node.errors, 'error', 'errors')} in ${short(node.requests, 'request', 'requests')}`,
+      `called by ${short(node.calledBy, 'service', 'services')}`,
+      `calls ${short(node.calls, 'service', 'services')}`,
+    ].join(', '),
+  /** The name of the panel about the selected service. */
+  details: (name: string) => `${name} details`,
+  /** In the panel: the term for how many requests it took. */
+  requests: 'Requests',
+  /** In the panel: the term for how many of them failed. */
+  errors: 'Errors',
+  /** In the panel: the term for the share that failed. */
+  errorRate: 'Error rate',
+  /** In the panel: the term for its mean latency. */
+  averageLatency: 'Avg latency',
+  /** In the panel: the term for its 95th percentile latency. */
+  p95Latency: 'p95 latency',
+  /** In the panel: the heading over the services that call this one. */
+  inbound: 'Inbound',
+  /** In the panel: under that heading, when none does. */
+  noInbound: 'Nothing calls this service.',
+  /** In the panel: the heading over the services this one calls. */
+  outbound: 'Outbound',
+  /** In the panel: under that heading, when it calls none. */
+  noOutbound: 'Calls no other service.',
+  /** In the panel: the button that selects nothing. */
+  clear: 'Clear selection',
+};
+
+export const sparkline = {
+  /** The name of a chart with no data. */
+  empty: 'Empty sparkline',
+  /** The name of the chart, when the author gives none. */
+  trend: (first: number, last: number, baseline: number | undefined) => `Trend from ${first} to ${last}${baseline === undefined ? '' : `, baseline ${baseline}`}`,
+};
+
+export const statusPage = {
+  /** `NotFoundPage`: the heading. */
+  notFoundTitle: 'Page not found',
+  /** `NotFoundPage`: the sentence under the heading. */
+  notFoundDescription: 'Nothing lives at this address. It may have moved, or the link that brought you here may be wrong.',
+  /** `ServerErrorPage`: the heading. */
+  serverErrorTitle: 'Something went wrong',
+  /** `ServerErrorPage`: the sentence under the heading. */
+  serverErrorDescription: 'The server hit an error it could not recover from. It is not something you did — try again in a moment.',
+  /** Both pages: the button that goes to the site's root. */
+  home: 'Go home',
+};
+
+const MACHINE_STATE: Record<'cruise' | 'braking' | 'halted' | 'spooling' | 'idle' | 'online', string> = {
+  cruise: 'Cruise',
+  braking: 'Braking',
+  halted: 'Halted',
+  spooling: 'Spooling',
+  idle: 'Idle',
+  online: 'Online',
+};
+
+export const telemetryGauge = {
+  /** In the pill: the machine's state. */
+  state: (state: keyof typeof MACHINE_STATE): string => MACHINE_STATE[state],
+};
+
+export const tickerTape = {
+  /** The tape's title, and the name of its region. */
+  title: 'Latest',
+  /** Beside the title, where there are too many items for a square each. */
+  position: (current: number, count: number) => `${current} of ${count}`,
+  /** The name of the button that stops the tape. */
+  pause: 'Pause',
+  /** The name of the button that starts it again. */
+  play: 'Play',
+  /** The name of the button that goes to the next item. */
+  next: 'Next item',
+};
+
+export const timeSeriesChart = {
+  /** The name of the chart, when it has no title. */
+  label: 'Time series chart',
+  /** The name of the legend's group of buttons. `chart` is the chart's name. */
+  series: (chart: string) => `${chart} series`,
+  /** Drawn in the middle of a chart with no data. */
+  empty: 'No data in this range.',
+  /** The name of a chart with no data. */
+  emptyLabel: (chart: string) => `${chart}: no data in this range.`,
+  /** Read out when no time is chosen yet. */
+  noTime: 'No time selected. Use the arrow keys to step through samples.',
+  /** The tooltip's heading. `timestamp` is written already. */
+  time: (timestamp: string) => `${timestamp} UTC`,
+  /** In the tooltip and read out: the value of a series with no sample at this time. */
+  noValue: 'no data',
+  /** Read out for the chosen time: each series and its value. */
+  readout: (timestamp: string, rows: readonly (readonly [series: string, value: string])[]) =>
+    `${timestamp} UTC. ${rows.map(([series, value]) => `${series} ${value}`).join(', ')}.`,
+  /** In the description: one series. The values are written already, with their unit. */
+  summarySeries: (series: string, min: string, max: string, latest: string) => `${series}: min ${min}, max ${max}, latest ${latest}.`,
+  /** In the description: a series with no sample in the range. */
+  summaryNoData: (series: string) => `${series}: no data.`,
+  /** In the description, after a series that goes over the danger threshold. */
+  summaryBreach: 'Crosses the danger threshold.',
+  /** In the description: one threshold. */
+  summaryThreshold: (intent: 'warning' | 'danger', name: string, value: string) => `${intent === 'danger' ? 'Danger' : 'Warning'} threshold ${name} at ${value}.`,
+  /** In the description: one annotation. */
+  summaryAnnotation: (name: string, timestamp: string) => `${name} at ${timestamp} UTC.`,
+};

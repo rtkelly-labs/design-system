@@ -5,7 +5,10 @@ import type { HTMLAttributes, MouseEvent } from 'react';
 import { CheckIcon, CloseIcon, RefreshIcon } from '../icons';
 import { cn } from '../lib/recipe';
 import { formatBytes } from '../lib/units';
+import { stagedFiles as stagedFilesMessages } from '../messages/en/traces';
+import type { Labels } from '../messages/messages';
 import { Button } from './Button';
+import { useMessages } from './LocaleProvider';
 import { Progress } from './Progress';
 
 /** One file, and how far it has got. */
@@ -33,18 +36,12 @@ export interface StagedFilesProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   onRetry?: (id: string) => void;
   /** Merged into the root's classes. */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'stagedFiles'>;
 }
 
 const count = (files: readonly StagedFile[], state: StagedFile['state']) => files.filter((file) => file.state === state).length;
 
-/** What has changed, for someone who cannot see the list change. */
-function summary(files: readonly StagedFile[]): string {
-  if (files.length === 0) return '';
-  const parts = [`${files.length} ${files.length === 1 ? 'file' : 'files'}`];
-  if (count(files, 'sent')) parts.push(`${count(files, 'sent')} sent`);
-  if (count(files, 'failed')) parts.push(`${count(files, 'failed')} failed`);
-  return parts.join(', ');
-}
 
 /**
  * When the file whose button was pressed goes, focus moves to the same button on the next row that is
@@ -86,15 +83,17 @@ function stayOnRow({ currentTarget }: MouseEvent<HTMLElement>) {
  * ```
  */
 export const StagedFiles = forwardRef<HTMLDivElement, StagedFilesProps>(function StagedFiles(
-  { label, files, onRemove, onRetry, className, ...props },
+  { label, files, onRemove, onRetry, className, labels, ...props },
   ref,
 ) {
   const empty = files.length === 0;
   const passFocusOn = usePassFocusOn();
+  const messages = useMessages('stagedFiles', stagedFilesMessages, labels);
   return (
     <div ref={ref} data-slot="staged-files" className={empty ? 'sr-only' : cn('border border-edge-default strong:border-2 strong:border-edge-strong', className)} {...props}>
       {/* Here before there is anything to say, or the first file would not be announced. */}
-      <span role="status" className="sr-only">{summary(files)}</span>
+      {/* What has changed, for someone who cannot see the list change. */}
+      <span role="status" className="sr-only">{empty ? '' : messages.summary(files.length, count(files, 'sent'), count(files, 'failed'))}</span>
       {!empty && <ul aria-label={label} className="m-0 list-none divide-y divide-edge-default p-0">
         {files.map(({ id, name, bytes, state, percent, note }) => (
           <li key={id} tabIndex={-1} data-slot="staged-file" data-state={state} className="flex items-center gap-3 px-3 py-2">
@@ -102,14 +101,14 @@ export const StagedFiles = forwardRef<HTMLDivElement, StagedFilesProps>(function
               <div className="flex items-baseline gap-3">
                 <span className="min-w-0 flex-1 truncate type-data text-content-primary" title={name}>{name}</span>
                 <span className="shrink-0 type-note text-content-muted">
-                  {state === 'sent' ? <span className="inline-flex items-center gap-1 text-intent-success"><CheckIcon /><span className="self-baseline">Sent</span></span> : formatBytes(bytes)}
+                  {state === 'sent' ? <span className="inline-flex items-center gap-1 text-intent-success"><CheckIcon /><span className="self-baseline">{messages.sent}</span></span> : formatBytes(bytes)}
                 </span>
               </div>
-              {state === 'sending' && <Progress label={`Sending ${name}`} hideLabel value={percent ?? null} />}
-              {(note || state === 'failed') && <span className={cn('type-note', state === 'failed' ? 'type-strong text-intent-danger' : 'text-content-muted')}>{note || 'It was not sent.'}</span>}
+              {state === 'sending' && <Progress label={messages.sending(name)} hideLabel value={percent ?? null} />}
+              {(note || state === 'failed') && <span className={cn('type-note', state === 'failed' ? 'type-strong text-intent-danger' : 'text-content-muted')}>{note || messages.notSent}</span>}
             </div>
             {state === 'failed' && onRetry && (
-              <Button type="button" size="xs" variant="secondary" aria-label={`Retry sending ${name}`} onClick={(event) => { stayOnRow(event); onRetry(id); }}><RefreshIcon />Retry</Button>
+              <Button type="button" size="xs" variant="secondary" aria-label={messages.retrySending(name)} onClick={(event) => { stayOnRow(event); onRetry(id); }}><RefreshIcon />{messages.retry}</Button>
             )}
             {onRemove && (
               <Button
@@ -117,7 +116,7 @@ export const StagedFiles = forwardRef<HTMLDivElement, StagedFilesProps>(function
                 size="icon-xs"
                 variant="bare"
                 data-file-remove=""
-                aria-label={`${state === 'sending' ? 'Stop sending' : 'Remove'} ${name}`}
+                aria-label={state === 'sending' ? messages.stopSending(name) : messages.remove(name)}
                 onClick={(event) => { passFocusOn(event); onRemove(id); }}
               >
                 <CloseIcon size="sm" />

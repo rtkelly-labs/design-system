@@ -4,6 +4,9 @@ import * as React from 'react';
 import { TerminalPieces } from '../lib/TerminalPieces';
 import { recipe } from '../lib/recipe';
 import { readOutput, TERMINAL_LINE_INK } from '../lib/terminalText';
+import { terminal as terminalMessages } from '../messages/en/traces';
+import type { Labels, MessagesOf } from '../messages/messages';
+import { useMessages } from './LocaleProvider';
 
 /** One command, and what came of it. */
 export interface TerminalRun {
@@ -34,6 +37,8 @@ export interface TerminalProps extends Omit<React.HTMLAttributes<HTMLDivElement>
   wrap?: boolean;
   /** Additional classes for the pane. */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'terminal'>;
 }
 
 const terminal = recipe({
@@ -60,7 +65,7 @@ const terminal = recipe({
   defaultVariants: { wrap: false },
 });
 
-const Run = React.memo(function Run({ run, prompt, wrap }: { run: TerminalRun; prompt: string; wrap: boolean }) {
+const Run = React.memo(function Run({ run, prompt, wrap, messages }: { run: TerminalRun; prompt: string; wrap: boolean; messages: MessagesOf<'terminal'> }) {
   const { command, output = '', exitCode } = run;
   const lines = React.useMemo(() => readOutput(output), [output]);
   const running = exitCode === undefined;
@@ -70,7 +75,7 @@ const Run = React.memo(function Run({ run, prompt, wrap }: { run: TerminalRun; p
     <div data-slot="terminal-run" data-state={running ? 'running' : failed ? 'failed' : 'done'} className={styles.run()}>
       <div className={styles.line({ class: TERMINAL_LINE_INK.command })}>
         <span aria-hidden="true" className={styles.prompt()}>{prompt}</span>
-        <span>{command}{failed && <span className={styles.exit()}>exit {exitCode}</span>}</span>
+        <span>{command}{failed && <span className={styles.exit()}>{messages.exit(exitCode)}</span>}</span>
       </div>
       {lines.map((line, index) => (
         <div key={index} data-kind={line.kind} className={styles.line({ class: TERMINAL_LINE_INK[line.coloured ? 'output' : line.kind] })}>
@@ -97,7 +102,7 @@ const Run = React.memo(function Run({ run, prompt, wrap }: { run: TerminalRun; p
  * `TerminalOutput`.
  */
 export const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(function Terminal(
-  { runs, label = 'Terminal', prompt = '$', onCommand, wrap = false, className, onClick, ...rest },
+  { runs, label, prompt = '$', onCommand, wrap = false, className, labels, onClick, ...rest },
   forwardedRef,
 ) {
   const pane = React.useRef<HTMLDivElement>(null);
@@ -111,6 +116,7 @@ export const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(function
   const last = runs[runs.length - 1];
   const running = last !== undefined && last.exitCode === undefined;
   const styles = terminal({ wrap });
+  const messages = useMessages('terminal', terminalMessages, labels);
 
   const enter = () => {
     const command = typed.trim();
@@ -137,7 +143,7 @@ export const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(function
       ref={pane}
       data-slot="terminal"
       role="region"
-      aria-label={label}
+      aria-label={label ?? messages.label}
       aria-busy={running || undefined}
       tabIndex={0}
       className={styles.root({ class: className })}
@@ -148,7 +154,7 @@ export const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(function
       }}
     >
       <div className={styles.session()}>
-        {runs.map((run) => <Run key={run.id} run={run} prompt={prompt} wrap={wrap} />)}
+        {runs.map((run) => <Run key={run.id} run={run} prompt={prompt} wrap={wrap} messages={messages} />)}
         {onCommand && (
           // Kept while a command runs, out of sight, so that the focus is still here when it ends.
           <div className={running ? 'sr-only' : styles.line({ class: 'group/prompt' })}>
@@ -156,7 +162,7 @@ export const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(function
             <input
               ref={input}
               data-slot="terminal-input"
-              aria-label="Command"
+              aria-label={messages.command}
               autoCapitalize="off"
               autoComplete="off"
               autoCorrect="off"
@@ -178,7 +184,7 @@ export const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(function
         )}
       </div>
       <span role="status" className="sr-only">
-        {last && (running ? `${last.command} is running` : last.exitCode === 0 ? `${last.command} finished` : `${last.command} failed, exit ${last.exitCode}`)}
+        {last && (last.exitCode === undefined ? messages.running(last.command) : last.exitCode === 0 ? messages.finished(last.command) : messages.failed(last.command, last.exitCode))}
       </span>
     </div>
   );

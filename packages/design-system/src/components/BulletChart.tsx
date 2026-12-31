@@ -24,6 +24,9 @@ export interface BulletChartProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   label?: 'none' | 'value' | 'both';
 }
 
+/** Which numbers to print, not words to read: a key that `@microcharts/react` takes. */
+const NO_NUMBERS = 'none';
+
 /**
  * High-density KPI benchmark comparison indicator.
  *
@@ -41,7 +44,7 @@ export const BulletChart = forwardRef<HTMLDivElement, BulletChartProps>(function
     height = 20,
     title,
     summary,
-    label = 'none',
+    label = NO_NUMBERS,
     className,
     ...props
   },
