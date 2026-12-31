@@ -6,7 +6,7 @@ name: Evidence Archive
 # run *stored* — never the ones its manifest marks `same-as` — to the week's
 # rolling prerelease `evidence-<ISO week>` (`evidence-2026-W49`):
 #
-#   <sha>-<part>.json          bytes, import-graph, walkthrough-index
+#   <sha>-<part>.json          bytes, import-graph, score, walkthrough-index
 #   <sha>-<group>.tar.gz       api, snapshots, telemetry, playwright-report,
 #                              reports, walkthrough — one folder per part inside
 #   <sha>-manifest-<source>.json   uploaded last, so a manifest on a release

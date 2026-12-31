@@ -506,6 +506,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'docs-figures-treediagram--default', snapshot: 'treediagram-default.png' },
   { id: 'docs-figures-treediagram--sketch-theme', snapshot: 'treediagram-sketch.png' },
   { id: 'docs-figures-filechangetree--default', snapshot: 'filechangetree-default.png' },
+  { id: 'docs-figures-filechangetree--long-names', snapshot: 'filechangetree-long-names.png' },
   { id: 'docs-figures-filechangetree--sketch-theme', snapshot: 'filechangetree-sketch.png' },
   { id: 'docs-figures-drawingsheet--change-review', snapshot: 'drawingsheet-change-review.png' },
   { id: 'docs-figures-drawingsheet--sketch-theme', snapshot: 'drawingsheet-sketch.png' },
