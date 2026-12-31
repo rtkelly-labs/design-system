@@ -24,18 +24,19 @@ import {
   Input,
   Menu,
   MenuItem,
-  MenuRadioGroup,
-  MenuRadioItem,
   MenuSeparator,
   Modal,
+  MoreIcon,
   Popover,
   Select,
   Tabs,
   TabsList,
   TabsTab,
+  useReaderDensity,
 } from '@rtkelly-labs/design-system';
+import type { ReaderDensity } from '@rtkelly-labs/design-system';
 import { flushSync } from 'react-dom';
-import { shown } from '../../samples/useDesktop';
+import { shown, useBar } from '../../samples/useDesktop';
 import { reveal, useLinkedItem } from '../../samples/useLinkedItem';
 import { STRIP, StripArrows, useScrollCue } from '../scroll-cue';
 import {
@@ -106,8 +107,8 @@ const ROLE: Record<CalendarRole, { block: string; bar: string; swatch: string; i
 const calOf = (id: CalendarId): CalendarDef => CALENDARS.find((c) => c.id === id) as CalendarDef;
 
 type View = 'week' | 'day' | 'month' | 'agenda';
-type Density = 'compact' | 'cozy';
-const HOUR_PX: Record<Density, number> = { compact: 36, cozy: 52 };
+/** An hour's height. Below 36 a meeting of half an hour cannot hold its title. */
+const HOUR_PX: Record<ReaderDensity, number> = { compact: 36, standard: 36, roomy: 52 };
 const GUTTER = 52;
 /** One line of an event's label: `leading-4`. */
 const LINE_PX = 16;
@@ -274,14 +275,14 @@ const MINI_CLASSES = {
   root: 'relative type-note',
   months: 'grid',
   month: 'grid gap-2',
-  month_caption: 'flex h-8 items-center justify-center type-strong',
+  month_caption: 'flex h-control-sm items-center justify-center type-strong',
   nav: 'absolute inset-x-0 top-0 flex justify-between',
-  button_previous: 'size-8 cursor-pointer border strong:border-2 border-edge-default strong:border-edge-strong hover:bg-surface-sunken [&_svg]:mx-auto [&_svg]:size-3 [&_svg]:fill-current',
-  button_next: 'size-8 cursor-pointer border strong:border-2 border-edge-default strong:border-edge-strong hover:bg-surface-sunken [&_svg]:mx-auto [&_svg]:size-3 [&_svg]:fill-current',
+  button_previous: 'h-control-sm w-control-sm cursor-pointer border strong:border-2 border-edge-default strong:border-edge-strong hover:bg-surface-sunken [&_svg]:mx-auto [&_svg]:size-3 [&_svg]:fill-current',
+  button_next: 'h-control-sm w-control-sm cursor-pointer border strong:border-2 border-edge-default strong:border-edge-strong hover:bg-surface-sunken [&_svg]:mx-auto [&_svg]:size-3 [&_svg]:fill-current',
   month_grid: 'w-full border-collapse',
   weekday: 'py-1 text-center type-normal text-content-muted',
   day: 'p-0 text-center',
-  day_button: 'h-8 w-full cursor-pointer hover:bg-surface-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
+  day_button: 'h-control-sm w-full cursor-pointer hover:bg-surface-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
   // Selection wins over today: the selected day is a fill with no ring, as before.
   selected: '[&>button]:bg-accent-primary [&>button]:type-strong [&>button]:text-content-inverse [&>button]:border-0!',
   today: '[&>button]:border-2 [&>button]:border-accent-tertiary [&>button]:type-strong',
@@ -336,7 +337,7 @@ function TimeGrid({
 }: {
   days: number[];
   events: CalEvent[];
-  density: Density;
+  density: ReaderDensity;
   anchor: number;
   setAnchor: (d: number) => void;
   actions: SharedActions;
@@ -725,13 +726,15 @@ function CreateModal({ draft, setDraft, errors, onClose, onSave }: { draft: Draf
 
 /* ---------- the app ---------- */
 
+const NOTHING: [] = [];
+
 export default function CalendarApp() {
   const [view, setView] = useState<View>('week');
   const [anchor, setAnchorRaw] = useState(TODAY);
   const [miniShown, setMiniShown] = useState(TODAY);
   const [events, setEvents] = useState<CalEvent[]>(SEED_EVENTS);
   const [off, setOff] = useState<CalendarId[]>([]);
-  const [density, setDensity] = useState<Density>('compact');
+  const density = useReaderDensity();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serial, setSerial] = useState(0);
@@ -820,6 +823,24 @@ export default function CalendarApp() {
     if (fn) { e.preventDefault(); fn(); }
   };
 
+  useBar(title, NOTHING, () => {});
+  const calendars = (
+    <fieldset className="m-0 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-2">
+      <legend className="px-1 type-label">Calendars</legend>
+      <div className="flex flex-wrap gap-x-4 gap-y-1 lg:flex-col">
+        {CALENDARS.map((c) => (
+          <Checkbox
+            key={c.id}
+            label={c.label}
+            accent={c.role}
+            checked={!off.includes(c.id)}
+            onCheckedChange={(on) => setOff((all) => (on ? all.filter((one) => one !== c.id) : [...all, c.id]))}
+          />
+        ))}
+      </div>
+    </fieldset>
+  );
+
   return (
     // The shortcut layer is a progressive enhancement over the visible controls.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
@@ -832,10 +853,10 @@ export default function CalendarApp() {
           <Button square aria-label="Previous" onClick={() => step(-1)}><ChevronLeftIcon /></Button>
           <Button square aria-label="Next" onClick={() => step(1)}><ChevronRightIcon /></Button>
         </ButtonGroup>
-        <h2 className="m-0 min-w-0 flex-1 max-sm:order-last max-sm:basis-full type-heading-1" aria-live="polite">{title}</h2>
+        <h2 className="m-0 min-w-0 flex-1 max-sm:order-last max-sm:basis-full type-heading-1 [[data-barred]_&]:sr-only" aria-live="polite">{title}</h2>
         {/* A segmented control on the toolbar's step: no title bar around it, so it is one box the buttons' height.
             On a phone it takes the whole row, its four tabs equal, as the folder tabs did before. */}
-        <Tabs value={view} onValueChange={(v) => setView(v as View)} accent="primary" variant="segmented" className="max-sm:basis-full">
+        <Tabs value={view} onValueChange={(v) => setView(v as View)} accent="primary" variant="segmented" className="max-sm:order-2 max-sm:basis-full">
           <TabsList label="Calendar view" className="border-0 bg-transparent p-0 max-sm:w-full max-sm:[&>[role=tablist]]:flex-1">
             <TabsTab value="week" className="max-sm:flex-1 max-sm:justify-center">Week</TabsTab>
             <TabsTab value="day" className="max-sm:flex-1 max-sm:justify-center">Day</TabsTab>
@@ -843,22 +864,23 @@ export default function CalendarApp() {
             <TabsTab value="agenda" className="max-sm:flex-1 max-sm:justify-center">Agenda</TabsTab>
           </TabsList>
         </Tabs>
-        <Menu trigger={<Button>Options</Button>} align="end">
-          <MenuRadioGroup label="Density" value={density} onValueChange={(v) => setDensity(v as Density)}>
-            <MenuRadioItem value="compact">Compact (36px / hour)</MenuRadioItem>
-            <MenuRadioItem value="cozy">Cozy (52px / hour)</MenuRadioItem>
-          </MenuRadioGroup>
-          <MenuSeparator />
-          <MenuItem onClick={() => setOff([])}>Show all calendars</MenuItem>
-          <MenuItem onClick={() => window.print()}>Print this view</MenuItem>
-        </Menu>
+        <Popover trigger={<Button square aria-label="Options" className="max-sm:order-1 max-sm:ml-auto"><MoreIcon /></Button>} title="Options" align="end">
+          <div className="grid gap-3">
+            {/* Beside the calendar where there is room for it there. */}
+            <div className="lg:hidden">{calendars}</div>
+            <ButtonGroup>
+              <Button onClick={() => setOff([])}>Show all calendars</Button>
+              <Button onClick={() => window.print()}>Print</Button>
+            </ButtonGroup>
+          </div>
+        </Popover>
       </div>
       <p className="m-0 hidden border-b border-edge-subtle px-3 py-1 type-note text-content-muted print:block">
         {title}, {view} view
       </p>
       <div className="grid gap-3 p-2 lg:grid-cols-[15rem_1fr]">
-        <aside className="flex flex-col gap-3 print:hidden" aria-label="Calendar navigation">
-          <div className="max-lg:hidden">
+        <aside className="flex flex-col gap-3 max-lg:hidden print:hidden" aria-label="Calendar navigation">
+          <div>
             <MiniMonth
               anchor={anchor}
               shown={miniShown}
@@ -867,20 +889,7 @@ export default function CalendarApp() {
               weekMode={view === 'week'}
             />
           </div>
-          <fieldset className="m-0 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-2">
-            <legend className="px-1 type-label">Calendars</legend>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 lg:flex-col">
-              {CALENDARS.map((c) => (
-                <Checkbox
-                  key={c.id}
-                  label={c.label}
-                  accent={c.role}
-                  checked={!off.includes(c.id)}
-                  onCheckedChange={(v) => setOff((o) => (v ? o.filter((x) => x !== c.id) : [...o, c.id]))}
-                />
-              ))}
-            </div>
-          </fieldset>
+          {calendars}
         </aside>
         <div className="min-w-0" role="region" aria-label="Calendar">
           {view === 'week' || view === 'day' ? (
