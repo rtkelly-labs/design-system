@@ -21,13 +21,6 @@ const EXCEPTIONS = 'type-exceptions.json';
 /** The rules name what they refuse. */
 const RULES = 'src/lib/typeRules.ts';
 
-/** Files an open pull request is moving to the roles. Delete a line when its pull request is merged. */
-const PENDING = {
-  'src/components/docs/Prose.tsx': 818,
-  'src/components/blog/BlogPost.tsx': 819,
-  'src/components/blog/LoremIpsumPost.tsx': 819,
-};
-
 const files = globSync('src/{components,lib}/**/*.{ts,tsx}', { cwd: ROOT })
   .map((file) => file.split(path.sep).join('/'))
   .filter((file) => file !== RULES && !/\.test\.tsx?$/.test(file))
@@ -36,20 +29,11 @@ const files = globSync('src/{components,lib}/**/*.{ts,tsx}', { cwd: ROOT })
 const results = files.map((file) => lintSource(file, readFileSync(path.join(ROOT, file), 'utf8'), ['type'], { rolesOnly: true }));
 const inline = results.flatMap((result) => result.exceptions);
 const found = results.flatMap((result) => result.findings);
-const waiting = found.filter((finding) => finding.file in PENDING);
-const { remaining, excused, problems } = applyExceptionsFile(
-  found.filter((finding) => !(finding.file in PENDING)),
-  JSON.parse(readFileSync(path.join(ROOT, EXCEPTIONS), 'utf8')),
-);
+const { remaining, excused, problems } = applyExceptionsFile(found, JSON.parse(readFileSync(path.join(ROOT, EXCEPTIONS), 'utf8')));
 
 if (process.argv.includes('--list')) {
   for (const f of excused) console.log(`${f.file}:${f.line}  ${f.match}`);
 }
-for (const [file, number] of Object.entries(PENDING)) {
-  const count = waiting.filter((finding) => finding.file === file).length;
-  console.log(count ? `waiting for #${number}: ${file}, ${count} left` : `${file} is clean: delete its line from PENDING.`);
-}
-
 for (const f of remaining) console.error(`${f.file}:${f.line}  ${f.match}\n    ${f.fix}`);
 for (const e of inline) console.error(`${e.file}:${e.line}  ds-allow-type: is not used here. List the site in ${EXCEPTIONS}.`);
 for (const problem of problems) console.error(`${EXCEPTIONS}: ${problem}`);
