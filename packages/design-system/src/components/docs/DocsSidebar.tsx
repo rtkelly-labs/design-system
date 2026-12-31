@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useContext, useMemo, useState } from 'react';
+import { forwardRef, useCallback, useContext, useMemo, useState } from 'react';
+import type { HTMLAttributes } from 'react';
 import { ChevronRightIcon } from '../../icons';
 import { DocsLink } from './DocsLinkProvider';
 import { cn } from '../../lib/recipe';
@@ -15,7 +16,8 @@ export interface DocsNavNode {
   defaultCollapsed?: boolean;
 }
 
-export interface DocsSidebarProps {
+export interface DocsSidebarProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
+  /** The tree of pages. A node with `items` is a section. */
   nav: readonly DocsNavNode[];
   /** Current page path, matched against `href` to mark the active item. */
   currentPath?: string;
@@ -23,7 +25,6 @@ export interface DocsSidebarProps {
   label?: string | null;
   /** Called after any nav link is clicked — close the mobile drawer here. */
   onNavigate?: () => void;
-  className?: string;
 }
 
 /** Does this subtree contain `path`? Drives auto-expansion of the active branch. */
@@ -40,13 +41,14 @@ function containsPath(node: DocsNavNode, path: string | undefined): boolean {
  * force-collapsed by stale state — expansion is stored as an override keyed by
  * group path, so navigating into a collapsed section still reveals it.
  */
-export function DocsSidebar({
+export const DocsSidebar = forwardRef<HTMLElement, DocsSidebarProps>(function DocsSidebar({
   nav,
   currentPath,
   label = 'Docs',
   onNavigate,
-  className = '',
-}: DocsSidebarProps) {
+  className,
+  ...props
+}, ref) {
   const own = useState<SectionOverrides>({});
   const [overrides, setOverrides] = useContext(SidebarSectionsContext) ?? own;
 
@@ -55,7 +57,7 @@ export function DocsSidebar({
   }, [setOverrides]);
 
   return (
-    <nav data-slot="docs-sidebar" className={cn('not-prose print:hidden', className)} aria-label="Documentation">
+    <nav data-slot="docs-sidebar" ref={ref} className={cn('not-prose print:hidden', className)} aria-label="Documentation" {...props}>
       {label && <p className="docs-sidebar-label type-group">{label}</p>}
       <NodeList
         nodes={nav}
@@ -68,7 +70,7 @@ export function DocsSidebar({
       />
     </nav>
   );
-}
+});
 
 interface NodeListProps {
   nodes: readonly DocsNavNode[];

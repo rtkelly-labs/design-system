@@ -43,6 +43,33 @@ const GLYPH_SETS: Record<
   line: { fill: '=', empty: '-', target: '|' },
 };
 
+interface GaugeCell {
+  char: string;
+  isFilled: boolean;
+  isTarget: boolean;
+}
+
+/** The bar's characters. A target the fill has passed keeps the fill's character and takes the target's colour. */
+function gaugeCells(variant: GaugeVariant, length: number, filledCount: number, targetIndex: number | null): GaugeCell[] {
+  const glyphs = GLYPH_SETS[variant] ?? GLYPH_SETS.block;
+  const { shades = [glyphs.fill] } = glyphs;
+  return Array.from({ length }, (_, i) => {
+    const isTarget = i === targetIndex;
+    if (i >= filledCount) return { char: isTarget ? glyphs.target : glyphs.empty, isFilled: false, isTarget };
+    const shade = Math.min(shades.length - 1, Math.floor((1 - i / filledCount) * shades.length));
+    return { char: shades[shade]!, isFilled: true, isTarget };
+  });
+}
+
+function GaugeBracket({ children }: { children: string }) {
+  if (!children) return null;
+  return (
+    <span data-slot="gauge-bracket" aria-hidden="true" className="text-content-muted">
+      {children}
+    </span>
+  );
+}
+
 /**
  * Foundational zero-dependency monospace meter primitive.
  *
@@ -80,7 +107,6 @@ export const Gauge = forwardRef<HTMLSpanElement, GaugeProps>(
     const ratio = Math.min(1, Math.max(0, (clampedValue - min) / span));
     const filledCount = Math.round(ratio * length);
 
-    const glyphs = GLYPH_SETS[variant] ?? GLYPH_SETS.block;
     const targetIndex =
       target !== undefined && target >= min && target <= max
         ? Math.min(
@@ -89,32 +115,7 @@ export const Gauge = forwardRef<HTMLSpanElement, GaugeProps>(
           )
         : null;
 
-    // Build character array
-    const chars: { char: string; isFilled: boolean; isTarget: boolean }[] = [];
-
-    for (let i = 0; i < length; i++) {
-      const isTarget = targetIndex !== null && i === targetIndex;
-      if (isTarget && i >= filledCount) {
-        chars.push({ char: glyphs.target, isFilled: false, isTarget: true });
-      } else if (i < filledCount) {
-        if (variant === 'shade' && glyphs.shades) {
-          const shadeIndex = Math.min(
-            glyphs.shades.length - 1,
-            Math.floor((1 - i / filledCount) * glyphs.shades.length),
-          );
-          chars.push({
-            char: glyphs.shades[shadeIndex],
-            isFilled: true,
-            isTarget,
-          });
-        } else {
-          chars.push({ char: glyphs.fill, isFilled: true, isTarget });
-        }
-      } else {
-        chars.push({ char: glyphs.empty, isFilled: false, isTarget });
-      }
-    }
-
+    const cells = gaugeCells(variant, length, filledCount, targetIndex);
     const [openBracket, closeBracket] = brackets ?? ['', ''];
     const formattedValue = valueFormat
       ? valueFormat(clampedValue, ratio)
@@ -137,21 +138,13 @@ export const Gauge = forwardRef<HTMLSpanElement, GaugeProps>(
         )}
         {...props}
       >
-        {openBracket && (
-          <span
-            data-slot="gauge-bracket"
-            aria-hidden="true"
-            className="text-content-muted"
-          >
-            {openBracket}
-          </span>
-        )}
+        <GaugeBracket>{openBracket}</GaugeBracket>
         <span
           data-slot="gauge-bar"
           aria-hidden="true"
           className="inline-flex"
         >
-          {chars.map((item, idx) => (
+          {cells.map((item, idx) => (
             <span
               key={`gauge-char-${idx}`}
               className={
@@ -166,15 +159,7 @@ export const Gauge = forwardRef<HTMLSpanElement, GaugeProps>(
             </span>
           ))}
         </span>
-        {closeBracket && (
-          <span
-            data-slot="gauge-bracket"
-            aria-hidden="true"
-            className="text-content-muted"
-          >
-            {closeBracket}
-          </span>
-        )}
+        <GaugeBracket>{closeBracket}</GaugeBracket>
         {showValue && (
           <span
             data-slot="gauge-value"

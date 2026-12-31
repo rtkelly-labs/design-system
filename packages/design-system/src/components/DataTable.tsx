@@ -23,6 +23,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ComponentPropsWithRef,
   type ReactNode,
   type RefObject,
 } from 'react';
@@ -79,7 +80,7 @@ export interface Column<T> {
    * that takes its text as a prop cannot be read, so without this the column
    * has no sort control.
    */
-  sortValue?: (row: T) => any;
+  sortValue?: (row: T) => unknown;
   /**
    * The column that names each row — a hostname, a branch. Its body cells
    * render as `<th scope="row">`, so a screen reader announces the row by it
@@ -187,7 +188,8 @@ export interface DataTableVirtualization {
   scrollElementRef?: RefObject<HTMLElement | null>;
 }
 
-export type DataTableSharedProps<T> = {
+/** A `ref`, `className`, `style` and any other attribute go to the `<table>`, as `Table`'s do; `containerClassName` goes to the box around it. */
+export type DataTableSharedProps<T> = Omit<ComponentPropsWithRef<'table'>, 'children'> & {
   /**
    * `grid` keeps the framed default, `quiet` removes the full cell grid, and
    * `index` adds a keyline to row headers for catalog-style scanning.
@@ -205,11 +207,13 @@ export type DataTableSharedProps<T> = {
   keyExtractor?: (row: T, index: number) => string | number;
   /**
    * What the table is a table of. Rendered as the `<caption>`, which is the
-   * table's accessible name; a string caption also names the scroll regions.
+   * table's accessible name; a string caption also names the scroll region,
+   * which is otherwise named after the columns.
    */
   caption?: ReactNode;
+  /** Said in place of the rows when there are none. Defaults to `No items found.` */
   emptyText?: string;
-  className?: string;
+  /** Added to the box around the table, which is what scrolls sideways. */
   containerClassName?: string;
   /**
    * Window the body to the visible rows so a dataset of thousands renders as
@@ -268,9 +272,11 @@ export type DataTableProps<T extends RowData> = DataTableSharedProps<T> &
          * a new one on each render remounts its cells. Define those outside the component or memoise them.
          */
         columns: Column<T>[] | DataTableColumnDef<T>[];
+        /** The rows, in the order to show them until a reader sorts. */
         data: T[];
         /** `false` turns sorting off for every column. Defaults to `true`. */
         enableSorting?: boolean;
+        /** Rows to a page, with a pager underneath. Left out, every row is on one page. */
         pageSize?: number;
       }
   );
@@ -290,7 +296,7 @@ export function DataTable<T extends RowData>({
   appearance = 'grid',
   density = 'comfortable',
   emptyText = 'No items found.',
-  className = '',
+  className,
   containerClassName = '',
   virtualize,
   selectedKeys = EMPTY_KEYS,
@@ -299,6 +305,8 @@ export function DataTable<T extends RowData>({
   selectionLabel,
   ...rest
 }: DataTableProps<T>) {
+  // The two the caller-owned form does not have, so they cannot be named above.
+  const { enableSorting: _sorting, pageSize: _size, ...tableProps } = rest as typeof rest & { enableSorting?: boolean; pageSize?: number };
   const [sorting, setSorting] = useState<SortingState>([]);
   const uid = useId();
   // Memoized (the exhaustive-deps rule's own suggestion): a caller passing a
@@ -326,7 +334,7 @@ export function DataTable<T extends RowData>({
   const normalizedColumns = useMemo<DataTableColumnDef<T>[]>(() => {
     if (!columns) return [];
 
-    return columns.map((col: any) => {
+    return columns.map((col) => {
       // Check if it's already a TanStack ColumnDef
       if ('accessorKey' in col || 'accessorFn' in col || 'id' in col) {
         return col as DataTableColumnDef<T>;
@@ -568,17 +576,23 @@ export function DataTable<T extends RowData>({
       ? virtualizer.getTotalSize() - lastItem.end
       : 0;
 
-  const regionLabel = typeof caption === 'string' ? caption : undefined;
+  const ownsScroll = Boolean(virtualization) && !scrollElementRef;
+  const headings = (headerGroups[headerGroups.length - 1]?.headers ?? [])
+    .map((header) => header.column.columnDef.header)
+    .filter((heading): heading is string => typeof heading === 'string' && heading !== '');
+  const regionLabel =
+    typeof caption === 'string' ? caption : headings.length ? `Table of ${headings.join(', ')}` : 'Table';
 
   const table = (
     <Table
+      {...tableProps}
       className={className}
-      label={regionLabel}
+      label={ownsScroll ? null : regionLabel}
       appearance={appearance}
       density={density}
       aria-rowcount={windowed ? headerGroups.length + totalRows : undefined}
       containerClassName={
-        virtualization && !scrollElementRef
+        ownsScroll
           ? cn(containerClassName, 'border-0 overflow-x-visible')
           : containerClassName
       }
@@ -733,7 +747,7 @@ export function DataTable<T extends RowData>({
       data-slot="table-virtual-scroll"
       tabIndex={0}
       role="region"
-      aria-label={regionLabel ?? 'Table contents'}
+      aria-label={regionLabel}
       className="relative w-full overflow-y-auto"
       style={scrollBoxStyle(height)}
     >

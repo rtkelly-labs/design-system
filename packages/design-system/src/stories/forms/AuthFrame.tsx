@@ -47,6 +47,13 @@ export const AuthFrame = forwardRef<HTMLHeadingElement, AuthFrameProps>(function
   );
 });
 
+/**
+ * A ref for the heading of a screen that replaces a form: focus goes there
+ * rather than being dropped with the button that held it. React calls it when
+ * the screen is drawn, so nothing has to watch for the change.
+ */
+export const focusHeading = (heading: HTMLHeadingElement | null) => heading?.focus();
+
 /** A pause standing in for the network, so the pending state is visible. */
 export function respondAfter<T>(ms: number, value: T): Promise<T> {
   return new Promise((resolve) => setTimeout(() => resolve(value), ms));

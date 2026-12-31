@@ -34,6 +34,7 @@ export interface SwatchProps extends Omit<HTMLAttributes<HTMLDivElement>, 'color
   layout?: 'beside' | 'stacked';
 }
 
+/** One colour and what it is called. For a set of them use `SwatchGroup`. */
 export const Swatch = forwardRef<HTMLDivElement, SwatchProps>(function Swatch(
   { value, name, detail, size = 'md', layout = 'beside', className, ...props },
   ref,

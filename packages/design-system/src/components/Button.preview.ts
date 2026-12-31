@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'b7410b01226d',
+  reviewed: 'cf413b1e71fb',
   entries: {
     Button: {
       summary: 'Starts an action. One filled button to a view; the rest are quieter.',

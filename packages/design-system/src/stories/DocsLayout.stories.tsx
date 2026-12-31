@@ -72,7 +72,7 @@ export const WithoutToc: Story = {
  * viewport to see this do anything.
  */
 export const MobileDrawer: Story = {
-  render: () => {
+  render: function Render() {
     const [open, setOpen] = useState(true);
     return (
       <DocsLayout

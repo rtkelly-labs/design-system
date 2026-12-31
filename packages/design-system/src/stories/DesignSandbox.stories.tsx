@@ -13,4 +13,5 @@ const meta: Meta<typeof DesignSandbox> = {
 export default meta;
 type Story = StoryObj<typeof DesignSandbox>;
 
+/** The bench as it opens, on its components tab. */
 export const DefaultSandbox: Story = {};

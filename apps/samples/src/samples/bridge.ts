@@ -44,7 +44,9 @@ export type FromApp =
   /** What its own bar has, for a desktop that draws it instead: see `bar` below. Sent again when it changes. */
   | { type: 'bar'; title: string; items: BarItem[] }
   /** Files that were dropped on it and that it did nothing with. */
-  | { type: 'files'; files: File[] };
+  | { type: 'files'; files: File[] }
+  /** The reader chose another theme or weight in it, which is for all of the desktop. */
+  | { type: 'look'; theme: string; weight: string };
 
 export type FromDesktop =
   /** The addresses of the desktop's apps. A link to one opens its window. */
@@ -87,7 +89,8 @@ const fields = (data: unknown): Fields => (typeof data === 'object' && data !== 
 
 /** What an app said, with nothing in it that was not checked, or `null`. */
 export function readFromApp(data: unknown): FromApp | null {
-  const { type, href, item, title, detail, intent, into, text: copy, files: given, key, items } = fields(data);
+  const { type, href, item, title, detail, intent, into, text: copy, files: given, key, items, theme, weight } = fields(data);
+  if (type === 'look') return text(theme) && text(weight) ? { type, theme, weight } : null;
   if (type === 'ready') return { type };
   if (type === 'key') return text(key) ? { type, key } : null;
   if (type === 'open') return text(href) ? { type, href } : null;

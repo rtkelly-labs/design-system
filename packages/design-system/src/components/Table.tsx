@@ -135,9 +135,11 @@ export function Table({
   /**
    * Names the scrollable region a keyboard user lands on before the table
    * itself. Defaults to `Table`, which is honest but uninformative — pass the
-   * table's subject where it is known.
+   * table's subject where it is known. `null` is for a table inside a region
+   * that scrolls it and has a name already: the container is then not a second
+   * tab stop, so it must not scroll itself.
    */
-  label?: string;
+  label?: string | null;
   /**
    * `grid` keeps the framed default, `quiet` removes the full cell grid, and
    * `index` adds a keyline to row headers for catalog-style scanning.
@@ -176,9 +178,7 @@ export function Table({
     <TablePresentationContext.Provider value={presentation}>
       <div
         data-slot="table-container"
-        tabIndex={0}
-        role="region"
-        aria-label={label}
+        {...(label === null ? {} : { tabIndex: 0, role: 'region', 'aria-label': label })}
         data-control-size={CONTROL_SIZE[density]}
         className={styles.container({ class: containerClassName })}
       >

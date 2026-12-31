@@ -4,6 +4,7 @@ import { BoltIcon } from '../icons';
 import { cn } from '../lib/recipe';
 
 export interface TLDRProps extends HTMLAttributes<HTMLDivElement> {
+  /** The summary: a sentence, or a few short paragraphs. */
   children: ReactNode;
 }
 

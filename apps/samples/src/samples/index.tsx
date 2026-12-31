@@ -32,6 +32,7 @@ import VerdictLandingPage from '@/apps/landing-verdict/page';
 import EditorWorkbench from '@/apps/editor/workbench';
 import CodeExamples from '@/apps/code/app';
 import BackgroundsApp from '@/apps/backgrounds/app';
+import Display from '@/apps/display/page';
 import Colours from '@/apps/colours/app';
 import Desktop from '@/apps/desktop/app';
 import Sandbox from '@/apps/sandbox/app';
@@ -57,6 +58,7 @@ const SAMPLE_PAGES: Record<string, (props: { title?: string }) => ReactNode> = {
   ),
   editor: () => <EditorWorkbench />,
   desktop: () => <Desktop />,
+  display: () => <Display />,
   colours: () => <Colours />,
   'landing-page': () => (
     <main id="main-content" className="relative isolate bg-surface-base text-content-primary">

@@ -352,9 +352,10 @@ function TimeGrid({
   const [slot, setSlot] = useState(10 * 2 + 1); // half-hour index of the keyboard cursor
   const scrollRef = useRef<HTMLDivElement>(null);
   const [liveMsg, setLiveMsg] = useState('');
-  // Land at 07:00 on first paint of this view.
+  // The hour at the top: 07:00 to begin with, and the same one when the reader's settings change its height.
+  const topHour = useRef(7);
   useEffect(() => {
-    if (scrollRef.current) scrollRef.current.scrollTop = 7 * H - 10;
+    if (scrollRef.current) scrollRef.current.scrollTop = topHour.current * H - 10;
   }, [H]);
   const lanes = useMemo(() => layoutLanes(events, days[0], n, false), [events, days, n]);
   const laneCount = lanes.reduce((m, l) => Math.max(m, l.lane + 1), 0);
@@ -441,7 +442,7 @@ function TimeGrid({
             </div>
           </div>
           {/* time body */}
-          <div ref={scrollRef} className="max-h-[560px] overflow-y-auto print:max-h-none print:overflow-visible">
+          <div ref={scrollRef} onScroll={(e) => { topHour.current = (e.currentTarget.scrollTop + 10) / H; }} className="max-h-[560px] overflow-y-auto print:max-h-none print:overflow-visible">
             <div
               role="grid"
               aria-label={`Time grid, ${rangeLabel(days[0], days[n - 1])}. Arrow keys move the cursor, Enter creates an event.`}
@@ -896,7 +897,7 @@ export default function CalendarApp() {
         </aside>
         <div className="min-w-0" role="region" aria-label="Calendar">
           {view === 'week' || view === 'day' ? (
-            <TimeGrid key={`${view}-${density}`} days={days} events={visible} density={density} anchor={anchor} setAnchor={setAnchor} actions={actions} openDay={openDay} />
+            <TimeGrid key={view} days={days} events={visible} density={density} anchor={anchor} setAnchor={setAnchor} actions={actions} openDay={openDay} />
           ) : null}
           {view === 'month' ? <MonthGrid events={visible} anchor={anchor} setAnchor={setAnchor} actions={actions} openDay={openDay} /> : null}
           {view === 'agenda' ? <Agenda events={visible} anchor={anchor} actions={actions} /> : null}
