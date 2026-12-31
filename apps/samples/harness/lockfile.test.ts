@@ -21,3 +21,8 @@ test('a lockfile without the package is left as it is', () => {
   const kept = withoutPackage(lockfile, NAME);
   assert.equal(withoutPackage(kept, NAME), kept);
 });
+
+test('the samples name the pnpm the repository names, which is the one CI installs', () => {
+  const pnpm = (file: string) => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8')).packageManager;
+  assert.equal(pnpm('../package.json'), pnpm('../../../package.json'));
+});

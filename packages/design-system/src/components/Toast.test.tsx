@@ -321,9 +321,6 @@ describe('Toast — the lifetime', () => {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
   });
-  afterEach(() => {
-    vi.useRealTimers();
-  });
 
   it('expires after its timeout, and not before', async () => {
     const onClose = vi.fn();

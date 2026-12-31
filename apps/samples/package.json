@@ -4,6 +4,7 @@
   "private": true,
   "description": "Whole product pages built on @rtkelly-labs/design-system, and a harness for blind side-by-side trials of their variants.",
   "type": "module",
+  "packageManager": "pnpm@11.29.1",
   "engines": {
     "node": ">=22.18"
   },
@@ -63,7 +64,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-you-might-not-need-an-effect": "^1.4.1",
     "fast-check": "^5.0.1",
-    "playwright": "1.62.1",
+    "playwright": "1.66.1",
     "storybook": "^11.1.2",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",

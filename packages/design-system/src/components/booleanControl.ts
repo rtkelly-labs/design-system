@@ -12,7 +12,7 @@ import { recipe } from '../lib/recipe';
  *
  * A module of its own for the reason `dialogSurface.ts` gives: `src/index.ts`
  * re-exports the component files wholesale, and a `recipe` in the published
- * surface puts `tailwind-variants`' types back into the `.d.ts`.
+ * surface puts its slots and variants into the `.d.ts`.
  *
  * Every state here is a Base UI data attribute — `data-checked`,
  * `data-indeterminate`, `data-disabled`, `data-invalid` — so nothing in the

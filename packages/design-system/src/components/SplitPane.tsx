@@ -118,7 +118,7 @@ export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function Spl
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
     // The divider keeps the pointer while it is down, however far ahead of it the pointer gets.
-    event.currentTarget.setPointerCapture?.(event.pointerId);
+    try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* not every pointer can be captured */ }
     setDragging(true);
   };
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {

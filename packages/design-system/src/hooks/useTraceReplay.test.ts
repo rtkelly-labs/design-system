@@ -4,7 +4,6 @@ import { useTraceReplay } from './useTraceReplay';
 
 describe('useTraceReplay', () => {
   beforeEach(() => vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'Date'] }));
-  afterEach(() => vi.useRealTimers());
 
   it('rests at the end until played, then advances in real time and stops', () => {
     const { result } = renderHook(() => useTraceReplay(400));

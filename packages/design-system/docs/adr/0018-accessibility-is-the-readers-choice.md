@@ -37,8 +37,14 @@ chooses it in the page's settings, and each choice is designed and measured like
    a standard colour and a set pull apart, the set changes and the standard does not.
 4. **With no colour, weight and slant do it.** Keywords are bold and types italic. No choice of hue
    can help that reader.
-5. **`check:contrast` measures every combination** against the floors a Level clears, and each
-   colour set through a simulation of the vision it is for.
+5. **`check:contrast` splits gating between default Levels and Accessibility Mode.** Default Levels
+   (`slate` and `sketch`) gate on WCAG 2.1 relative luminance floors and report APCA `Lc` and text
+   hierarchy alongside for visibility without gating them, so the standard design is not distorted
+   by extra perceptual constraints. Accessibility Mode — every combination of `Contrast: High` and
+   the reader colour sets — is the strictly gated perceptual contract: it gates WCAG floors,
+   simulated colour-vision separation (`auditReaderColors`), text-hierarchy monotonicity
+   (`primary >= secondary >= muted` in APCA `|Lc|`), and perceptual APCA `|Lc|` floors
+   (`READER_APCA_FLOOR`).
 6. **High contrast is one ground and one ink.** Lines hold the layout, so a state that only a
    surface showed is outlined. Dividers stay quieter than outlines. Diff tints and filled statuses
    stay, because they carry meaning.
