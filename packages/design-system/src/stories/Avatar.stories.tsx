@@ -11,6 +11,7 @@ const meta: Meta<typeof Avatar> = {
 export default meta;
 type Story = StoryObj<typeof Avatar>;
 
+/** No `src`, so the initials stand in for the image, in the accent. */
 export const Default: Story = {
   args: {
     fallback: 'RK',
@@ -19,10 +20,22 @@ export const Default: Story = {
   },
 };
 
+/** The large size, in the tertiary accent. */
 export const PinkAccent: Story = {
   args: {
     fallback: 'AI',
     accent: 'tertiary',
     size: 'lg',
+  },
+};
+
+/** An image over the initials, at the small size. `alt` says who or what it shows. */
+export const WithImage: Story = {
+  args: {
+    // Drawn in place, so the story asks no other site for anything.
+    src: `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><path fill="royalblue" d="M0 0h8v8H0z"/><path fill="white" d="M2 1h4v3H2zM1 5h6v3H1z"/></svg>')}`,
+    alt: 'Build bot',
+    fallback: 'BB',
+    size: 'sm',
   },
 };

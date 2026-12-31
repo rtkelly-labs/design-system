@@ -58,6 +58,7 @@ const meta: Meta<typeof DataTable<Deployment>> = {
 export default meta;
 type Story = StoryObj<typeof DataTable<Deployment>>;
 
+/** Rows and three plain columns. Each header sorts. */
 export const Default: Story = {
   args: {
     data: rows,
@@ -87,6 +88,7 @@ export const WithRenderedCells: Story = {
   },
 };
 
+/** No rows: the headers stay, and `emptyText` takes the place of the body. */
 export const Empty: Story = {
   args: {
     data: [],

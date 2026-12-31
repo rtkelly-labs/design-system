@@ -10,7 +10,9 @@ export interface DocPagerTarget {
 }
 
 export interface DocPagerProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
+  /** The page before this one. Left out, its half stays empty. */
   prev?: DocPagerTarget;
+  /** The page after this one. Left out, its half stays empty. */
   next?: DocPagerTarget;
 }
 

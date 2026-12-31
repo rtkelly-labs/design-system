@@ -20,8 +20,11 @@ export interface ModalProps
    * control, and the default footer button. A state setter fits as it is.
    */
   onOpenChange: (open: boolean) => void;
+  /** The heading, which is also the dialog’s accessible name. */
   title: string;
+  /** The body. */
   children: ReactNode;
+  /** Actions along the bottom edge. Left out, there is one Close button. */
   footer?: ReactNode;
   /**
    * Close when the backdrop is clicked. On for the usual case; turn it off for
@@ -33,6 +36,7 @@ export interface ModalProps
    * out, focus goes to the dialog itself, so its title is what is announced.
    */
   initialFocus?: RefObject<HTMLElement | null>;
+  /** Added to the dialog itself. A `max-w-*` here wins over its own. */
   className?: string;
 }
 

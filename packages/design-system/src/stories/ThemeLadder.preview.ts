@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '519a2a634170',
+  reviewed: 'a89f1eed1b7e',
   entries: {
     'Theme Ladder': {
       summary: 'Every theme side by side, with the contrast each one measures.',

@@ -9,6 +9,7 @@ import { CodePath, CodeText } from '../../lib/CodeLines';
 import { cn } from '../../lib/recipe';
 
 export interface CodeBlockProps extends HTMLAttributes<HTMLDivElement> {
+  /** The code. A string, or the highlighted markup an MDX pipeline produces. */
   children: ReactNode;
   /**
    * The code as a highlighter cut it up, one list for each line, drawn in the `syntax` roles as `CodeView`

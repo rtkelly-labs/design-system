@@ -10,13 +10,16 @@ import { ridgelineBackground } from '../lib/backgrounds/generators/ridgeline';
 
 const meta: Meta<typeof SlideDeck> = {
   title: 'Presentation/SlideDeck',
-  tags: ['experimental'],
+  tags: ['autodocs', 'experimental'],
   component: SlideDeck,
+  // Framed on the docs page: every deck listens for the same keys, and only the one in use should move.
+  parameters: { docs: { story: { inline: false, height: '40rem' } } },
 };
 
 export default meta;
 type Story = StoryObj<typeof SlideDeck>;
 
+/** Three slides and the control bar. Arrow keys and Space page through them; F fills the screen. */
 export const DefaultDeck: Story = {
   render: () => (
     <SlideDeck>
@@ -173,7 +176,7 @@ export const KeyboardCheatsheet: Story = {
       </SlideDeck>
       <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-2 border-edge-strong bg-surface-base p-4 font-mono text-sm">
         {SLIDE_DECK_HOTKEYS.map((binding) => (
-          <React.Fragment key={binding.label}>
+          <React.Fragment key={String(binding.hotkey)}>
             <dt className="text-accent-primary">{formatForDisplay(binding.hotkey)}</dt>
             <dd className="text-content-muted">{binding.description}</dd>
           </React.Fragment>

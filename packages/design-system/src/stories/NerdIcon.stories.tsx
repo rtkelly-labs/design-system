@@ -13,6 +13,7 @@ const meta: Meta<typeof NerdIcon> = {
 export default meta;
 type Story = StoryObj<typeof NerdIcon>;
 
+/** Glyphs for source control, infrastructure and hardware, each with the `name` that draws it. */
 export const DeveloperGlyphs: Story = {
   render: () => {
     const devIcons: NerdIconName[] = [
@@ -52,6 +53,7 @@ export const DeveloperGlyphs: Story = {
   },
 };
 
+/** Beside a label in buttons and badges. The words carry the meaning, so the icon is decoration. */
 export const InUI: Story = {
   render: () => (
     <div className="p-8 space-y-6 max-w-2xl font-mono">
@@ -88,6 +90,7 @@ export const InUI: Story = {
   ),
 };
 
+/** Sort marks at the small size: muted where a column is not sorted, accented where it is. */
 export const TableSortDemo: Story = {
   render: () => (
     <div className="p-8 max-w-xl font-mono">
@@ -126,6 +129,7 @@ export const TableSortDemo: Story = {
   ),
 };
 
+/** Characters typed as text next to named icons, both through `Glyph`. */
 export const TypographicAsciiMix: Story = {
   render: () => (
     <div className="p-8 space-y-4 font-mono">

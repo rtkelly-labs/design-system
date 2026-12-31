@@ -17,6 +17,7 @@ export interface DocsNavNode {
 }
 
 export interface DocsSidebarProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
+  /** The tree of pages. A node with `items` is a section. */
   nav: readonly DocsNavNode[];
   /** Current page path, matched against `href` to mark the active item. */
   currentPath?: string;

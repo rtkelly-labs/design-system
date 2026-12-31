@@ -103,7 +103,9 @@ export const SLIDE_DECK_HOTKEYS: readonly SlideDeckHotkey[] = [
 ];
 
 export interface SlideDeckProps {
+  /** The slides, in order. A stable array of `Slide`s. */
   children: React.ReactElement[];
+  /** Shape of the frame. Defaults to `16:9`; full screen ignores it. */
   aspectRatio?: '16:9' | '4:3';
   /**
    * Milliseconds between automatic advances. `0` — the default — disables

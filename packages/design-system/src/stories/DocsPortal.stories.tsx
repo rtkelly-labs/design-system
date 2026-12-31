@@ -27,8 +27,18 @@ import { highlight } from './highlight';
 
 const meta: Meta = {
   title: 'Docs/Layout/Portal',
-  tags: ['stable'],
-  parameters: { layout: 'fullscreen' },
+  tags: ['autodocs', 'stable'],
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      // Framed: each story is a whole page, with its own anchors and a header that sticks to the window.
+      story: { inline: false, height: '40rem' },
+      description: {
+        component:
+          'A documentation page built from the parts: `DocsHeader`, `DocsSidebar`, `TableOfContents` and `DocPager` in a `DocsLayout`, around an article in `Prose`. Copy it as a starting point.',
+      },
+    },
+  },
 };
 
 export default meta;
@@ -165,6 +175,7 @@ function SampleBody() {
   );
 }
 
+/** The whole page. Below `lg` the sidebar moves into a drawer behind the header’s menu button. */
 export const FullPortal: Story = {
   render: function Render() {
     const [open, setOpen] = useState(false);
@@ -202,6 +213,7 @@ export const FullPortal: Story = {
   },
 };
 
+/** The article without the rails, for judging the text by itself. */
 export const ProseOnly: Story = {
   render: () => (
     <div style={{ padding: '2rem' }}>
@@ -210,6 +222,7 @@ export const ProseOnly: Story = {
   ),
 };
 
+/** The two rails side by side: where you are in the site, and where you are in the page. */
 export const Navigation: Story = {
   render: () => (
     <div style={{ display: 'flex', gap: '2rem', padding: '2rem' }}>
