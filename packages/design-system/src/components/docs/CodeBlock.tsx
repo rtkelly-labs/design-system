@@ -47,7 +47,7 @@ const ATTACHED_STYLE: CSSProperties = { marginTop: 0, borderTopWidth: 0 };
 
 /** As wide as it is when it says `Copied`, so nothing beside it moves. */
 const COPY =
-  'relative inline-flex min-w-[calc(6ch+1.25rem)] shrink-0 cursor-pointer items-center justify-end gap-1 py-1 type-note text-content-secondary hover:text-content-primary hover:underline print:hidden';
+  'inline-flex min-w-[calc(6ch+1.25rem)] shrink-0 large-targets:min-h-11 cursor-pointer items-center justify-end gap-1 py-1 type-note text-content-secondary hover:text-content-primary hover:underline print:hidden';
 
 /**
  * Fenced code block with a copy button and an optional filename bar.
