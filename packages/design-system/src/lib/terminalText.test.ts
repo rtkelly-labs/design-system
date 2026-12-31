@@ -70,7 +70,7 @@ describe('readOutput: ANSI', () => {
 
   it('keeps a colour set on a blank line it drops from the start', () => {
     const [line, ...rest] = readOutput(`${ESC}[1m\n${ESC}[31m\nfailed\n${ESC}[0m`);
-    expect(line).toEqual({ kind: 'output', coloured: true, pieces: [{ text: 'failed', className: 'text-intent-danger font-bold' }] });
+    expect(line).toEqual({ kind: 'output', coloured: true, pieces: [{ text: 'failed', className: 'text-intent-danger type-strong' }] });
     expect(rest).toEqual([]);
   });
 
@@ -78,7 +78,7 @@ describe('readOutput: ANSI', () => {
     expect(readOutput(`${ESC}[1mFAIL${ESC}[22m a.test.ts`)).toEqual([{
       kind: 'error',
       coloured: false,
-      pieces: [{ text: 'FAIL', className: 'font-bold' }, { text: ' a.test.ts', className: '' }],
+      pieces: [{ text: 'FAIL', className: 'type-strong' }, { text: ' a.test.ts', className: '' }],
     }]);
     expect(readOutput(`✓ ${ESC}[4mcursor${ESC}[24m`)[0]?.pieces).toEqual([
       { text: '✓', className: 'text-intent-success' },
@@ -101,18 +101,18 @@ describe('readOutput: ANSI', () => {
 
   it('reads the first sixteen of the 256 colours, and leaves out one with no role', () => {
     expect(readOutput(`${ESC}[38;5;9ma${ESC}[38;5;200mb${ESC}[38;2;1;31;3mc${ESC}[1md`)[0]?.pieces.map((piece) => piece.className))
-      .toEqual(['text-intent-danger', '', '', 'font-bold']);
+      .toEqual(['text-intent-danger', '', '', 'type-strong']);
   });
 
   // Each of these was read as the codes its numbers look like: 3 is italic, 0 resets, 1 is bold.
   it.each([
     ['a kind of underline is an underline', '4:3', 'underline'],
-    ['4:0 takes off the underline alone', '31;1;4;4:0', 'text-intent-danger font-bold'],
+    ['4:0 takes off the underline alone', '31;1;4;4:0', 'text-intent-danger type-strong'],
     ['an underline’s palette colour is not the text’s', '31;58;5;1', 'text-intent-danger'],
     ['… nor is its full colour, and what follows is read', '58;2;1;0;3;9', 'line-through'],
     ['… nor either in colons', '31;58:5:4;58:2::1:0:3', 'text-intent-danger'],
-    ['a palette colour in colons, and what follows', '38:5:9;1', 'text-intent-danger font-bold'],
-    ['a full colour in colons has no role', '4;38:2::255:0:0;1', 'font-bold underline'],
+    ['a palette colour in colons, and what follows', '38:5:9;1', 'text-intent-danger type-strong'],
+    ['a full colour in colons has no role', '4;38:2::255:0:0;1', 'type-strong underline'],
     ['a ground in colons', '48:5:15;4', 'bg-content-primary text-surface-base underline'],
     ['the last of the sixteen has a role, and what follows is read', '38;5;15;4', 'text-content-primary underline'],
     ['… and the first past them has none', '31;38;5;16', ''],

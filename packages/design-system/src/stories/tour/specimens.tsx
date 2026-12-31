@@ -101,7 +101,7 @@ export function LevelDiptych() {
             <Button size="sm">Publish</Button>
           </div>
 
-          <Card panel title="Raised surface" description="Ground, edge and ink all follow the level." />
+          <Card title="Raised surface" description="Ground, edge and ink all follow the level." />
           <Input label="Input" placeholder="value" helperText="Sunken ground, 1px edge." />
           <Divider />
           <div className="grid grid-cols-2 gap-3">

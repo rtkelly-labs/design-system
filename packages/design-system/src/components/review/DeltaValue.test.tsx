@@ -32,7 +32,7 @@ describe('DeltaValue', () => {
   it('is bold at `major` with or without a direction, and below it only against one', () => {
     const bold = (ui: React.ReactElement) => {
       const root = render(ui).container.firstElementChild!;
-      return [root.getAttribute('data-significance'), root.querySelector('[data-slot="delta-value-change"]')!.classList.contains('font-bold')];
+      return [root.getAttribute('data-significance'), root.querySelector('[data-slot="delta-value-change"]')!.classList.contains('type-strong')];
     };
     expect(bold(<DeltaValue before={20} after={25} />)).toEqual(['major', true]);
     expect(bold(<DeltaValue before={20} after={25} direction="higher-is-better" />)).toEqual(['major', true]);

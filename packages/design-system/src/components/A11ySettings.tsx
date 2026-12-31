@@ -33,6 +33,12 @@ const WORDS: { readonly [S in A11ySetting]: { label: string; help: string; choic
     choices: { system: 'System', full: 'Full', reduced: 'Reduced' },
     alone: { full: 'Full motion', reduced: 'Reduced motion' },
   },
+  targets: {
+    label: 'Targets',
+    help: 'Makes buttons and fields at least 44 pixels high.',
+    choices: { standard: 'Standard', large: 'Large' },
+    alone: { large: 'Large targets' },
+  },
 };
 
 /** Whether the reader has chosen anything. */
@@ -49,13 +55,13 @@ export function describeA11y(state: A11yState): string {
 
 const settings = recipe({
   slots: {
-    root: 'grid gap-4 font-sans text-base',
+    root: 'grid gap-4 type-body',
     // On a phone four choices are two by two, so no name is broken over two lines.
     row:
-      'flex-wrap justify-between text-base font-bold text-content-primary '
+      'flex-wrap justify-between type-body type-strong text-content-primary '
       + 'max-sm:[&_[role=radio]]:whitespace-nowrap max-sm:[&_[role=radiogroup]:has(>[role=radio]:nth-of-type(4))]:grid '
       + 'max-sm:[&_[role=radiogroup]:has(>[role=radio]:nth-of-type(4))]:grid-cols-2',
-    help: 'm-0 mt-1 text-sm text-content-secondary',
+    help: 'm-0 mt-1 type-data text-content-secondary',
   },
 });
 
@@ -65,8 +71,8 @@ export type A11ySettingsProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' 
 };
 
 /**
- * The reader's accessibility settings: colours, contrast and motion,
- * each taking effect as it is chosen. Needs an `A11yProvider`.
+ * The reader's accessibility settings: colours, contrast, motion and
+ * the size of targets, each taking effect as it is chosen. Needs an `A11yProvider`.
  *
  * Under a `ThemeProvider` the theme comes first, so everything a reader can
  * change about the look of a page is in one place. The theme is still the

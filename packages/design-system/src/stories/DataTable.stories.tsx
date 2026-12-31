@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-table';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { A11yProvider } from '../components/A11yProvider';
 import { Badge } from '../components/Badge';
 import { DataTable, type Column } from '../components/DataTable';
 import { ThemeProvider } from '../components/ThemeProvider';
@@ -125,6 +126,16 @@ export const Virtualized: Story = {
     ],
     virtualize: { height: 480 },
   },
+};
+
+/** Large targets makes every row 44px, compact ones too, and the window is planned at that height. */
+export const VirtualizedLargeTargets: Story = {
+  args: { ...Virtualized.args, density: 'compact' },
+  render: (args) => (
+    <A11yProvider storage={{ read: () => ({ targets: 'large' }), write: () => {} }}>
+      <DataTable {...args} />
+    </A11yProvider>
+  ),
 };
 
 /**

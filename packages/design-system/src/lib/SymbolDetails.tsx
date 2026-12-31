@@ -8,7 +8,7 @@ const symbolDetails = recipe({
     signature: 'm-0 overflow-x-auto bg-surface-sunken px-2 py-1.5 type-code whitespace-pre-wrap wrap-anywhere text-content-primary',
     summary: 'm-0 type-body text-content-primary',
     foot: 'm-0 flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-edge-subtle pt-2 type-note text-content-secondary',
-    link: 'min-w-0 font-semibold text-accent-primary underline underline-offset-2 wrap-anywhere',
+    link: 'min-w-0 type-strong text-accent-primary underline underline-offset-2 wrap-anywhere',
   },
 });
 
@@ -28,7 +28,7 @@ export function SymbolDetails({ symbol }: { symbol: CodeSymbol }) {
       {summary ? <p className={styles.summary()}>{summary}</p> : null}
       {place || used ? (
         <p className={styles.foot()}>
-          {place ? (href ? <a href={href} className={styles.link()}>{place}</a> : <span>{place}</span>) : null}
+          {place ? (href ? <a href={href} className={styles.link({ class: 'large-targets:min-h-11 large-targets:content-center' })}>{place}</a> : <span>{place}</span>) : null}
           {used ? <span className="tabular-nums">{used}</span> : null}
         </p>
       ) : null}

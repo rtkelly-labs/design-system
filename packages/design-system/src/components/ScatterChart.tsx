@@ -305,7 +305,7 @@ export const ScatterChart = forwardRef<HTMLDivElement, ScatterChartProps>(functi
               // To the left of a point that has no room for its name on the right.
               const flip = x(point.x) + 10 + text.length * CHAR > innerWidth;
               return (
-                <text key={point.id} x={x(point.x) + (flip ? -10 : 10)} y={y(point.y) - 3} textAnchor={flip ? 'end' : 'start'} className={point === selected ? 'fill-content-primary font-bold' : 'fill-content-primary'}>
+                <text key={point.id} x={x(point.x) + (flip ? -10 : 10)} y={y(point.y) - 3} textAnchor={flip ? 'end' : 'start'} className={point === selected ? 'fill-content-primary type-strong' : 'fill-content-primary'}>
                   {text}
                 </text>
               );

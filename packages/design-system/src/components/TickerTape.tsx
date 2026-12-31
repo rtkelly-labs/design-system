@@ -77,7 +77,7 @@ export const TickerTape = forwardRef<HTMLDivElement, TickerTapeProps>(function T
       data-slot="ticker-tape"
       className={cn(
         sticky ? 'fixed top-0 right-0 left-0 z-50 shadow-hard-md' : 'relative',
-        '@container border-y border-edge-default bg-surface-base font-sans text-sm text-content-primary',
+        '@container border-y border-edge-default bg-surface-base type-data text-content-primary',
         className,
       )}
       {...props}
@@ -86,11 +86,11 @@ export const TickerTape = forwardRef<HTMLDivElement, TickerTapeProps>(function T
       <div className="flex flex-wrap items-stretch @[40rem]:flex-nowrap">
         <div
           data-slot="ticker-tape-title"
-          className="flex min-w-0 items-center gap-3 px-3 py-2 font-bold @[40rem]:shrink-0 @[40rem]:border-r @[40rem]:border-edge-default"
+          className="flex min-w-0 items-center gap-3 px-3 py-2 type-strong @[40rem]:shrink-0 @[40rem]:border-r @[40rem]:border-edge-default"
         >
           {title}
           {count > 1 && (
-            <span data-slot="ticker-tape-position" aria-hidden="true" className="flex gap-1 font-normal text-content-secondary tabular-nums">
+            <span data-slot="ticker-tape-position" aria-hidden="true" className="flex gap-1 type-normal text-content-secondary tabular-nums">
               {count > MOST_SQUARES ? `${current + 1} of ${count}` : items.map((_, index) => (
                 <span
                   key={index}

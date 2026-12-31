@@ -18,7 +18,7 @@ export const calendar = recipe({
     header: 'mb-2 flex items-center justify-between gap-2',
     month: 'type-label text-content-primary',
     grid: 'border-collapse',
-    weekday: 'size-9 p-0 text-center type-note font-normal text-content-muted [@media(any-pointer:coarse)]:size-11',
+    weekday: 'size-9 p-0 text-center type-note type-normal text-content-muted touch-targets:size-11',
     cell: 'p-0',
     /*
      * Chosen is the accent fill, today a line under the number, and a day of
@@ -29,7 +29,7 @@ export const calendar = recipe({
       'flex size-9 cursor-pointer items-center justify-center border border-transparent bg-transparent p-0 type-data tabular-nums text-content-primary '
       + '[--ds-focus-offset:-2px] hover:border-edge-default aria-[current=date]:underline aria-[current=date]:underline-offset-4 '
       + 'aria-disabled:cursor-not-allowed aria-disabled:text-content-muted aria-disabled:line-through aria-disabled:hover:border-transparent '
-      + '[@media(any-pointer:coarse)]:size-11',
+      + 'touch-targets:size-11',
   },
   variants: {
     outside: { true: { day: 'text-content-muted' } },

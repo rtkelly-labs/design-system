@@ -49,12 +49,12 @@ export const SwatchCompare = React.forwardRef<HTMLDivElement, SwatchCompareProps
   // Focusable and named because it scrolls on a narrow screen; `Table` says why.
   return (
     <div data-slot="swatch-compare" ref={ref} role="region" tabIndex={0} aria-label={`${label} scroll area`} {...rest} data-theme={level} className={cn('min-w-0 overflow-x-auto bg-surface-sunken p-3', className)}>
-      <table aria-label={label} className="w-full border-collapse font-mono text-xs">
+      <table aria-label={label} className="w-full border-collapse type-code">
         <thead>
           <tr>
             <th scope="col" className="sr-only">State</th>
             {columns.map((c) => (
-              <th key={c.name} scope="col" className="px-1 pb-2 text-center font-bold text-content-muted">
+              <th key={c.name} scope="col" className="px-1 pb-2 text-center type-strong text-content-muted">
                 {c.name}
               </th>
             ))}
@@ -63,7 +63,7 @@ export const SwatchCompare = React.forwardRef<HTMLDivElement, SwatchCompareProps
         <tbody>
           {rows.map((row, ri) => (
             <tr key={`${row.label}-${ri}`}>
-              <th scope="row" className="pr-3 text-left font-bold text-content-muted">{row.label}</th>
+              <th scope="row" className="pr-3 text-left type-strong text-content-muted">{row.label}</th>
               {columns.map((c, i) => {
                 const value = row.values[i] ?? null;
                 return (

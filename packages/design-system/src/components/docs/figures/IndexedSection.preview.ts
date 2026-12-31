@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '56e345907abf',
+  reviewed: '808c98c939ba',
   entries: {
     IndexedSection: {
       summary: 'A section with a letter or a number to refer to it by, a heading and a place for actions.',

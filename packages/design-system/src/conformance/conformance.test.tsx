@@ -61,8 +61,6 @@ const KNOWN_GAPS: Record<string, Rule[]> = {
   PageHeader: CLASS_ONLY,
 
   Tag: ['props', 'style'],
-  // Its `card` form puts the caller's style on the box inside the root.
-  Card: ['one root'],
   // The class goes to the frame, and the ref and props to the `<pre>` in it.
   CodeBlock: ['one root'],
 };

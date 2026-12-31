@@ -115,7 +115,7 @@ function colourOf(style: Style): string | undefined {
 function classesOf(style: Style): string {
   return [
     colourOf(style),
-    style.bold && 'font-bold',
+    style.bold && 'type-strong',
     style.italic && 'italic',
     style.underline && 'underline',
     style.strike && 'line-through',
@@ -147,7 +147,7 @@ function kindOf(text: string): TerminalLineKind {
 
 /** The colour of a line that brought none of its own. */
 export const TERMINAL_LINE_INK: Record<TerminalLineKind, string> = {
-  command: 'font-bold text-content-primary',
+  command: 'type-strong text-content-primary',
   comment: 'text-content-muted',
   ok: 'text-content-secondary',
   warning: 'text-intent-warning',

@@ -1,7 +1,7 @@
 import type { Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'e8b9300151ad',
+  reviewed: '49cacd04d60f',
   entries: {
     SiteNav: {
       summary: "A site's main links, with the current one marked.",

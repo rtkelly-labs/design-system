@@ -12,12 +12,11 @@ export const PROPS = {
   Button: {
     pending: [false, true],
     size: ['lg', 'md', 'sm', 'xs'],
-    variant: ['bare', 'danger', 'default', 'inverse', 'primary', 'quiet', 'secondary', 'tertiary'],
+    variant: ['bare', 'danger', 'inverse', 'primary', 'quiet', 'secondary', 'tertiary'],
     weight: ['quiet', 'strong'],
   },
   Card: {
     accent: ['danger', 'info', 'primary', 'quiet', 'secondary', 'success', 'tertiary', 'warning'],
-    panel: [false, true],
     variant: ['card', 'panel'],
     weight: ['quiet', 'strong'],
   },
@@ -82,6 +81,7 @@ export const PROPS = {
   },
   Sparkline: {
     accent: ['danger', 'info', 'primary', 'quiet', 'secondary', 'success', 'tertiary', 'warning'],
+    marker: [false, true],
     showArea: [false, true],
   },
   Stack: {

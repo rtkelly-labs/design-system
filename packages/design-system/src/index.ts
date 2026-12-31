@@ -39,6 +39,7 @@ export * from './hooks/usePolledResource';
 // Primitives & Callouts
 export * from './components/Button';
 export * from './components/InlineAction';
+export * from './components/Link';
 export * from './components/ButtonGroup';
 export * from './components/buttonHues';
 export * from './components/Card';

@@ -78,7 +78,7 @@ export const DeltaValue = React.forwardRef<HTMLSpanElement, DeltaValueProps>(fun
   ref,
 ) {
   const withUnit = (value: number) => (unit ? `${format(value)} ${unit}` : format(value));
-  const base = 'inline-flex items-baseline gap-1.5 whitespace-nowrap font-sans text-sm tabular-nums';
+  const base = 'inline-flex items-baseline gap-1.5 whitespace-nowrap type-data';
 
   // NaN or an infinity is not a measurement: say so rather than report a zero or infinite move.
   const invalid = (v: number | null | undefined) => v != null && !Number.isFinite(v);
@@ -127,13 +127,13 @@ export const DeltaValue = React.forwardRef<HTMLSpanElement, DeltaValueProps>(fun
       <span aria-hidden="true" className="text-content-muted">→</span>
       <span className="sr-only">to</span>
       <span>{withUnit(after)}</span>
-      <span data-slot="delta-value-change" className={cn(trendTone(trend, size), (size === 'major' || (trend === 'against' && size !== 'noise')) && 'font-bold')}>
+      <span data-slot="delta-value-change" className={cn(trendTone(trend, size), (size === 'major' || (trend === 'against' && size !== 'noise')) && 'type-strong')}>
         {signed(change, format)}
         {rel != null ? <span className="pl-1 text-content-muted">({rel})</span> : null}
       </span>
       {trend ? (
         <>
-          <span aria-hidden="true" className={cn('text-xs', trendTone(trend, size))}>{change > 0 ? '▲' : '▼'}</span>
+          <span aria-hidden="true" className={cn('type-note', trendTone(trend, size))}>{change > 0 ? '▲' : '▼'}</span>
           <span className="sr-only">{trend === 'against' ? `, against the preferred direction (${direction?.replace(/-/g, ' ')})` : `, with the preferred direction (${direction?.replace(/-/g, ' ')})`}</span>
         </>
       ) : null}
