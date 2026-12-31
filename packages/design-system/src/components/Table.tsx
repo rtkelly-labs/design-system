@@ -1,6 +1,5 @@
 'use client';
 
-
 import {
   createContext,
   useContext,
@@ -124,13 +123,14 @@ const tableStyles = recipe({
 });
 
 export function Table({
+  ref,
   className,
   containerClassName,
   label = 'Table',
   appearance = 'grid',
   density = 'comfortable',
   ...props
-}: TableHTMLAttributes<HTMLTableElement> & {
+}: TableHTMLAttributes<HTMLTableElement> & RefAttributes<HTMLTableElement> & {
   containerClassName?: string;
   /**
    * Names the scrollable region a keyboard user lands on before the table
@@ -182,34 +182,37 @@ export function Table({
         data-control-size={CONTROL_SIZE[density]}
         className={styles.container({ class: containerClassName })}
       >
-        <table data-slot="table" className={styles.table({ class: className })} {...props} />
+        <table ref={ref} data-slot="table" className={styles.table({ class: className })} {...props} />
       </div>
     </TablePresentationContext.Provider>
   );
 }
 
 export function TableHeader({
+  ref,
   className,
   ...props
-}: HTMLAttributes<HTMLTableSectionElement>) {
+}: HTMLAttributes<HTMLTableSectionElement> & RefAttributes<HTMLTableSectionElement>) {
   const styles = tableStyles(useTablePresentation());
-  return <thead data-slot="table-header" className={styles.header({ class: className })} {...props} />;
+  return <thead ref={ref} data-slot="table-header" className={styles.header({ class: className })} {...props} />;
 }
 
 export function TableBody({
+  ref,
   className,
   ...props
-}: HTMLAttributes<HTMLTableSectionElement>) {
+}: HTMLAttributes<HTMLTableSectionElement> & RefAttributes<HTMLTableSectionElement>) {
   const styles = tableStyles(useTablePresentation());
-  return <tbody data-slot="table-body" className={styles.body({ class: className })} {...props} />;
+  return <tbody ref={ref} data-slot="table-body" className={styles.body({ class: className })} {...props} />;
 }
 
 export function TableFooter({
+  ref,
   className,
   ...props
-}: HTMLAttributes<HTMLTableSectionElement>) {
+}: HTMLAttributes<HTMLTableSectionElement> & RefAttributes<HTMLTableSectionElement>) {
   const styles = tableStyles(useTablePresentation());
-  return <tfoot data-slot="table-footer" className={styles.footer({ class: className })} {...props} />;
+  return <tfoot ref={ref} data-slot="table-footer" className={styles.footer({ class: className })} {...props} />;
 }
 
 /** A row. It takes a ref, so it can be the `trigger` of a `ContextMenu`. */
@@ -226,27 +229,30 @@ export function TableRow(
  * also gives it the body cell's geometry rather than the column header's.
  */
 export function TableHead({
+  ref,
   className,
   scope = 'col',
   ...props
-}: ThHTMLAttributes<HTMLTableCellElement>) {
+}: ThHTMLAttributes<HTMLTableCellElement> & RefAttributes<HTMLTableCellElement>) {
   const styles = tableStyles(useTablePresentation());
   const slot = scope === 'row' || scope === 'rowgroup' ? styles.rowHead : styles.head;
-  return <th data-slot="table-head" data-shape="cell" scope={scope} className={slot({ class: className })} {...props} />;
+  return <th ref={ref} data-slot="table-head" data-shape="cell" scope={scope} className={slot({ class: className })} {...props} />;
 }
 
 export function TableCell({
+  ref,
   className,
   ...props
-}: TdHTMLAttributes<HTMLTableCellElement>) {
+}: TdHTMLAttributes<HTMLTableCellElement> & RefAttributes<HTMLTableCellElement>) {
   const styles = tableStyles(useTablePresentation());
-  return <td data-slot="table-cell" data-shape="cell" className={styles.cell({ class: className })} {...props} />;
+  return <td ref={ref} data-slot="table-cell" data-shape="cell" className={styles.cell({ class: className })} {...props} />;
 }
 
 export function TableCaption({
+  ref,
   className,
   ...props
-}: HTMLAttributes<HTMLTableCaptionElement>) {
+}: HTMLAttributes<HTMLTableCaptionElement> & RefAttributes<HTMLTableCaptionElement>) {
   const styles = tableStyles(useTablePresentation());
-  return <caption data-slot="table-caption" className={styles.caption({ class: className })} {...props} />;
+  return <caption ref={ref} data-slot="table-caption" className={styles.caption({ class: className })} {...props} />;
 }

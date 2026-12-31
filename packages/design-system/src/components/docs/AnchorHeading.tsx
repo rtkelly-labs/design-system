@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useMemo } from 'react';
-import type { HTMLAttributes, MouseEvent, ReactNode } from 'react';
+import type { HTMLAttributes, MouseEvent, ReactNode, RefAttributes } from 'react';
 import { CheckIcon, LinkIcon } from '../../icons';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
 import { childrenToText, slugify } from '../../lib/slug';
@@ -50,6 +50,7 @@ export interface AnchorHeadingProps
  * setting `--docs-header-height` without this component re-rendering.
  */
 export function AnchorHeading({
+  ref,
   level,
   children,
   id,
@@ -57,7 +58,7 @@ export function AnchorHeading({
   emphasis,
   className = '',
   ...rest
-}: AnchorHeadingProps) {
+}: AnchorHeadingProps & RefAttributes<HTMLHeadingElement>) {
   const Tag = `h${level}` as const;
   const { copied, failed, copy } = useCopyToClipboard();
 
@@ -93,6 +94,7 @@ export function AnchorHeading({
 
   return (
     <Tag
+      ref={ref}
       data-slot="anchor-heading"
       id={headingId}
       className={cn('docs-anchor-heading group', className)}
