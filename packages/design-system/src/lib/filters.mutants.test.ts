@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeFilter, matchFilters, tryParseFilter } from './filters';
+import { describeFilter, formatFilter, matchFilters, sameFilter, tryParseFilter } from './filters';
 import type { Filter } from './filters';
 
 /**
@@ -34,6 +34,15 @@ describe('matchFilters, by value type', () => {
   it('negates equality', () => {
     expect(matchFilters({ env: 'prod' }, [f('env', '!=', 'prod')])).toBe(false);
     expect(matchFilters({ env: 'prod' }, [f('env', '!=', 'dev')])).toBe(true);
+  });
+
+  it('rejects values outside inclusive numeric bounds', () => {
+    expect(matchFilters({ duration: 10 }, [f('duration', '>=', '11')])).toBe(false);
+    expect(matchFilters({ duration: 10 }, [f('duration', '<=', '9')])).toBe(false);
+  });
+
+  it('ANDs multiple free-text equality filters rather than treating them as a choice', () => {
+    expect(matchFilters({ env: 'prod' }, [f('*', '=', 'prod'), f('*', '=', 'dev')])).toBe(false);
   });
 });
 
@@ -77,5 +86,15 @@ describe('describeFilter', () => {
     expect(describeFilter(f('*', '~', 'timeout'))).toBe('“timeout”');
     expect(describeFilter(f('*', '=', 'timeout'))).toBe('* = timeout');
     expect(describeFilter(f('env', '~', 'pro'))).toBe('env ~ pro');
+  });
+});
+
+describe('formatFilter and sameFilter', () => {
+  it('formats plain free text without a key or operator prefix', () => {
+    expect(formatFilter(f('*', '~', 'timeout'))).toBe('timeout');
+  });
+
+  it('treats filters with different operators as distinct', () => {
+    expect(sameFilter(f('env', '=', 'prod'), f('env', '!=', 'prod'))).toBe(false);
   });
 });

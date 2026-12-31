@@ -133,7 +133,8 @@
     "ansi:build": "node scripts/build-ansi.mjs",
     "ansi:check": "node scripts/build-ansi.mjs --check",
     "test:explore": "node scripts/explore.mjs",
-    "test:mutation": "stryker run"
+    "test:mutation": "stryker run",
+    "test:mutation:logic": "stryker run stryker.logic.config.mjs"
   },
   "publishConfig": {
     "access": "public"
