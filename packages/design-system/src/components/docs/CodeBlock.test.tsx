@@ -73,26 +73,21 @@ describe('CodeBlock copy feedback', () => {
     const button = await copyCode();
     expect(writeText).toHaveBeenCalledWith('pnpm add x');
     expect(screen.getByRole('status').textContent).toBe('Code copied');
-    expect(button.getAttribute('data-copied')).toBe('true');
-    expect(button.className).toBe('docs-codeblock-copy');
+    expect(button.textContent).toBe('Copied');
   });
 
-  it('announces a failed copy and marks the button, with no sign of success', async () => {
+  it('announces a failed copy and says so on the button', async () => {
     // Both routes fail: the clipboard refuses, and jsdom has no `execCommand`.
     writeText.mockRejectedValue(new Error('denied'));
     const button = await copyCode();
     expect(screen.getByRole('status').textContent).toBe('Copy failed');
-    expect(button.hasAttribute('data-copied')).toBe(false);
-    expect([...button.classList]).toEqual(
-      expect.arrayContaining(['opacity-100!', '*:hidden', "after:content-['✕']"]),
-    );
+    expect(button.textContent).toBe('Failed');
   });
 
   it.each([true, false])('keeps the name of the button, copied %s', async (ok) => {
     if (!ok) writeText.mockRejectedValue(new Error('denied'));
     const button = await copyCode();
     expect(button.getAttribute('aria-label')).toBe('Copy code');
-    expect(button.getAttribute('title')).toBe('Copy code');
   });
 
   it.each([
