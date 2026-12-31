@@ -1,0 +1,22 @@
+{
+  "pr": "826",
+  "head": "1f4972473fc17a408b643f7a98584fe2f20fec3f",
+  "base": "579a100748a8d82f06f68f4daff242fdd8c9540a",
+  "baseRef": "claude/code-block-type",
+  "status": "rendered",
+  "total": 440,
+  "baseStatus": "rendered",
+  "changed": [
+    "saas-landing-project-site-mobile",
+    "codeblock-long-path-and-line",
+    "codeblock-with-title-and-language",
+    "codetabs-merged",
+    "portal-full",
+    "saas-landing-project-site"
+  ],
+  "added": [
+    "codeblock-from-shiki"
+  ],
+  "unavailable": [],
+  "failures": []
+}
