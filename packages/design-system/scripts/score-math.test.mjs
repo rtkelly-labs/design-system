@@ -278,7 +278,16 @@ describe('the same measurements', () => {
     expect(() => score(spoiled({ 'source.loc': Number.NaN }))).toThrow('source.loc is NaN');
     expect(() => score(spoiled({ 'dead.symbols': -1 }))).toThrow('dead.symbols is -1');
     const { css: _, ...withoutCss } = perfect();
-    expect(() => score(withoutCss)).toThrow();
+    expect(() => score(withoutCss)).toThrow('css was not measured');
+  });
+  it('are refused when any key at all is left out, and not only when it is undefined', () => {
+    for (const path of ['types.errors', 'docs.previews', 'graph.valueCycles', 'contract.ref.total']) {
+      const measurements = perfect();
+      const keys = path.split('.');
+      const last = keys.pop();
+      delete keys.reduce((at, key) => at[key], measurements)[last];
+      expect(() => score(measurements)).toThrow(`${path} was not measured`);
+    }
   });
 });
 
@@ -315,6 +324,9 @@ describe('a comparison', () => {
     const full = score(perfect(), { killed: 1, valid: 1 });
     expect(compare(score(perfect()), full).full).toBeNull();
     expect(compare(full, full).full).toEqual({ before: 100, after: 100, delta: 0 });
+    const survived = compare(full, score(perfect(), { killed: 1, valid: 2 }));
+    expect(survived.metrics).toMatchObject([{ id: '1e', before: 6, after: 0 }]);
+    expect(survived.live.delta).toBe(0);
     expect(renderComparison(compare({ ...full, formula: 0 }, full))).toContain('The formula changed');
   });
 });

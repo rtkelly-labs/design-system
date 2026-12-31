@@ -171,6 +171,17 @@ function assertMeasured(value, at = 'measurements') {
   for (const [key, inner] of Object.entries(value)) assertMeasured(inner, `${at}.${key}`);
 }
 
+/** The measurements, refusing by name a key that is not there: `undefined > 0` is false, so a cap would hold. */
+function strict(value, at = 'measurements') {
+  if (value === null || typeof value !== 'object') return value;
+  return new Proxy(value, {
+    get(target, key) {
+      if (typeof key === 'string' && !Object.hasOwn(target, key)) throw new Error(`${at}.${key} was not measured`);
+      return strict(target[key], `${at}.${String(key)}`);
+    },
+  });
+}
+
 function earn(metricOf, measurements) {
   const earned = metricOf.earn(measurements);
   if (!Number.isFinite(earned)) throw new Error(`${metricOf.id} ${metricOf.label} did not come to a number: a measurement is missing`);
@@ -201,11 +212,12 @@ export function total(pillars, capped) {
  */
 export function score(measurements, mutation = 'no mutation report') {
   assertMeasured(measurements);
-  const caps = CAPS.map(({ id, label, broken }) => ({ id, label, broken: broken(measurements) }));
+  const measured = strict(measurements);
+  const caps = CAPS.map(({ id, label, broken }) => ({ id, label, broken: broken(measured) }));
   const capped = caps.some((cap) => cap.broken);
 
   const exact = PILLARS.map(({ id, name, metrics }) => {
-    const rows = metrics.map((m) => ({ id: m.id, label: m.label, earned: earn(m, measurements), max: m.max, detail: m.detail(measurements) }));
+    const rows = metrics.map((m) => ({ id: m.id, label: m.label, earned: earn(m, measured), max: m.max, detail: m.detail(measured) }));
     return { id, name, earned: rows.reduce((sum, r) => sum + r.earned, 0), max: rows.reduce((sum, r) => sum + r.max, 0), metrics: rows };
   });
 
@@ -269,7 +281,9 @@ export function mutationFrom(reports, expected, commit = null) {
 export function compare(base, head) {
   const change = (before, after) => ({ before, after, delta: round(after - before) });
   const basePillars = new Map(base.pillars.map((p) => [p.id, p]));
-  const baseMetrics = new Map(base.pillars.flatMap((p) => p.metrics).map((m) => [m.id, m]));
+  // Mutants killed are in `full` alone, so they are compared only when both reports have it.
+  const metricsOf = (report) => [...report.pillars.flatMap((p) => p.metrics), ...(base.full && head.full ? [report.full.mutation] : [])];
+  const baseMetrics = new Map(metricsOf(base).map((m) => [m.id, m]));
   const brokenIn = (report) => new Set(report.caps.filter((c) => c.broken).map((c) => c.id));
   const [before, after] = [brokenIn(base), brokenIn(head)];
   return {
@@ -280,8 +294,7 @@ export function compare(base, head) {
       .filter((p) => basePillars.has(p.id))
       .map((p) => ({ id: p.id, name: p.name, max: p.max, ...change(basePillars.get(p.id).earned, p.earned) })),
     // By what was measured as well as by points: a change too small to move the second decimal is still a change.
-    metrics: head.pillars
-      .flatMap((p) => p.metrics)
+    metrics: metricsOf(head)
       .filter((m) => baseMetrics.has(m.id) && (baseMetrics.get(m.id).earned !== m.earned || baseMetrics.get(m.id).detail !== m.detail))
       .map((m) => ({ id: m.id, label: m.label, ...change(baseMetrics.get(m.id).earned, m.earned), detailBefore: baseMetrics.get(m.id).detail, detailAfter: m.detail })),
     capsBroken: [...after].filter((id) => !before.has(id)),

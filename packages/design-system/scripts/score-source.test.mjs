@@ -9,6 +9,7 @@ describe('what counts as production source', () => {
   it.each([
     ['src/components/Card.tsx', true],
     ['src/cli/dsLint.ts', true],
+    ['src/test-setup.ts', false],
     ['src/components/Card.test.tsx', false],
     ['src/components/Card.preview.ts', false],
     ['src/stories/Card.stories.tsx', false],
@@ -79,7 +80,7 @@ describe('import cycles', () => {
     const text = `import type { A } from './a'; import { type B } from './b'; import { type C, d } from './c'; import './e'; export * from './f'; import x from 'pkg';`;
     expect(importsOf('src/x.ts', text)).toEqual([
       { specifier: './a', value: false },
-      { specifier: './b', value: false },
+      { specifier: './b', value: true },
       { specifier: './c', value: true },
       { specifier: './e', value: true },
       { specifier: './f', value: true },

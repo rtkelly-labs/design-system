@@ -209,14 +209,15 @@ export function writePart(file, part, data, env = process.env) {
 /**
  * `writePart` for a script that is also a gate (`check:import-graph`): an
  * evidence directory that cannot be written is a warning, never the gate's
- * verdict. Returns whether the part was written.
+ * verdict. Returns whether the part was written. `warn` is for a script whose
+ * standard output is its report.
  */
-export function writePartSafely(file, part, data, env = process.env) {
+export function writePartSafely(file, part, data, env = process.env, warn = console.log) {
   try {
     writePart(file, part, data, env);
     return true;
   } catch (error) {
-    console.log(`::warning::evidence ${part}: not written to ${file}: ${error.message}`);
+    warn(`::warning::evidence ${part}: not written to ${file}: ${error.message}`);
     return false;
   }
 }

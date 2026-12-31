@@ -7,7 +7,7 @@ import ts from 'typescript';
 
 /** Source a consumer's code can end up running: not a test, a story, a preview, or something only they use. */
 export const isProduction = (file) =>
-  /\.tsx?$/.test(file) && !/\.(?:test|test-d|stories|preview|d)\.tsx?$/.test(file) && !/^src\/(?:stories|conformance|slots|test|testing)\//.test(file);
+  /\.tsx?$/.test(file) && file !== 'src/test-setup.ts' && !/\.(?:test|test-d|stories|preview|d)\.tsx?$/.test(file) && !/^src\/(?:stories|conformance|slots|test|testing)\//.test(file);
 
 export const linesOf = (text) => text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
 
@@ -111,7 +111,10 @@ export function measureFile(file, text) {
   return m;
 }
 
-/** The relative modules a file imports, split by whether the import is still there at run time. */
+/**
+ * The relative modules a file imports, split by whether the import is still there at run time. Under
+ * `verbatimModuleSyntax` only `import type` goes: `import { type A } from './a'` is emitted as `import {} from './a'`.
+ */
 export function importsOf(file, text) {
   const found = [];
   for (const statement of parse(file, text).statements) {
@@ -119,11 +122,7 @@ export function importsOf(file, text) {
     const specifier = statement.moduleSpecifier.text;
     if (!specifier.startsWith('.')) continue;
     const clause = ts.isImportDeclaration(statement) ? statement.importClause : statement;
-    const names = ts.isImportDeclaration(statement) ? clause?.namedBindings : clause.exportClause;
-    const onlyTypes =
-      Boolean(clause?.isTypeOnly) ||
-      Boolean(names && (ts.isNamedImports(names) || ts.isNamedExports(names)) && !clause.name && names.elements.length && names.elements.every((e) => e.isTypeOnly));
-    found.push({ specifier, value: !onlyTypes });
+    found.push({ specifier, value: !clause?.isTypeOnly });
   }
   return found;
 }

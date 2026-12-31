@@ -265,6 +265,8 @@ async function measure() {
   const [componentFiles] = numbers(r.contract, /Component contract — \d+ components in (\d+) files/);
   const [untestedFiles] = numbers(r.contract, /^\s+untested\s+(\d+) \/ \d+/m);
   const [listed] = numbers(r.typeRoles, /with (\d+) listed exceptions?/);
+  // A site with no role that is not listed yet is the same debt as one that is.
+  const unlisted = Number(/^check:type: (\d+) without a role/m.exec(r.typeRoles.text)?.[1] ?? 0);
   const [passing, total] = numbers(r.componentDocs, /Component docs — (\d+) of (\d+) documented/);
   const [storied] = numbers(r.storyDocs, /^\s+(\d+) components, \d+ stories/m);
   const [belowStandard] = numbers(r.storyDocs, /^\s+(\d+) components? below standard/m);
@@ -298,7 +300,7 @@ async function measure() {
     props: own.props,
     contrast: { passes: r.contrast, weakestApca: r.apca },
     tokens: { violations: r.violations },
-    typeRoles: { listed, pending: [...r.typeRoles.text.matchAll(/^waiting for #\d+: .*, (\d+) left$/gm)].reduce((sum, [, left]) => sum + Number(left), 0) },
+    typeRoles: { listed: listed + unlisted, pending: [...r.typeRoles.text.matchAll(/^waiting for #\d+: .*, (\d+) left$/gm)].reduce((sum, [, left]) => sum + Number(left), 0) },
     sync: { tokens: r.tokensInStep, designTokens: r.designTokensInStep, ansi: r.ansiInStep, fonts: r.fonts },
     css: { styles: declarations('styles'), prose: declarations('prose') },
     graph: { importGraph: r.importGraph, clientMismatches: r.client, ...own.cycles },
@@ -395,7 +397,7 @@ async function main() {
     mkdirSync(path.dirname(at(values.out)), { recursive: true });
     writeFileSync(at(values.out), serialise(report));
   }
-  if (process.env.EVIDENCE_DIR) writePartSafely(path.join(process.env.EVIDENCE_DIR, 'score.json'), 'score', report);
+  if (process.env.EVIDENCE_DIR) writePartSafely(path.join(process.env.EVIDENCE_DIR, 'score.json'), 'score', report, process.env, note);
 
   const delta = base && compare(base, report);
   if (values.json) process.stdout.write(serialise(delta ? { ...report, comparison: delta } : report));
