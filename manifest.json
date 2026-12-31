@@ -1,0 +1,19 @@
+{
+  "pr": "840",
+  "head": "6225ab2d90a8188e3a31e904373fca3bc712472e",
+  "base": "791c40749e2a19585337e795583ef09ccdd420bd",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 441,
+  "baseStatus": "rendered",
+  "changed": [
+    "alertlist-filtered",
+    "alertlist-mixed",
+    "incidenttimeline-resolved"
+  ],
+  "added": [
+    "severitybadge-severity-with-state"
+  ],
+  "unavailable": [],
+  "failures": []
+}
