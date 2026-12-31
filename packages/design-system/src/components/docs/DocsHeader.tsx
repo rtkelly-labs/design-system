@@ -4,13 +4,12 @@ import { useEffect, useRef } from 'react';
 import type { ElementType, ReactNode } from 'react';
 import { AccessibilityIcon, CloseIcon, MenuIcon, PaletteIcon, SearchIcon } from '../../icons';
 import { DocsLink } from './DocsLinkProvider';
-import { A11Y_PANEL, A11ySettings } from '../A11ySettings';
+import { DisplayPanel } from '../A11ySettings';
 import { useOptionalA11y } from '../A11yProvider';
 import { useOptionalTheme } from '../ThemeProvider';
 import { LEVELS, isThemeLevel } from '../../theme/levels';
 import { cn } from '../../lib/recipe';
 import { Menu, MenuRadioGroup, MenuRadioItem } from '../Menu';
-import { Popover } from '../Popover';
 
 export interface DocsNavItem {
   label: string;
@@ -197,18 +196,14 @@ export function DocsHeader({
           </Menu>
         )}
         {a11y && (
-          <Popover
-            title="Display"
+          <DisplayPanel
             align="end"
-            className={A11Y_PANEL}
             trigger={
               <button type="button" className="docs-header-icon-btn" aria-label="Display">
                 <AccessibilityIcon size="md" />
               </button>
             }
-          >
-            <A11ySettings />
-          </Popover>
+          />
         )}
       </div>
     </header>

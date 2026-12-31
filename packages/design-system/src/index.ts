@@ -86,8 +86,8 @@ export * from './components/ThemeProvider';
 export * from './components/themeInitScript';
 export * from './components/a11yInitScript';
 export * from './components/A11yProvider';
-export { A11yMenu, A11ySettings } from './components/A11ySettings';
-export type { A11yMenuProps, A11ySettingsProps } from './components/A11ySettings';
+export { A11yMenu, A11ySettings, DisplayPanel } from './components/A11ySettings';
+export type { A11yMenuProps, A11ySettingsProps, DisplayPanelProps } from './components/A11ySettings';
 export * from './components/NoteBlock';
 export * from './components/TLDR';
 // Named rather than `export *`: `Input.tsx` also exports the field recipe
