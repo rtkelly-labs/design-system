@@ -5,7 +5,7 @@
  *
  * - **Panes**, where only one fits at 390px (a board's columns): each is as wide as the page, under a
  *   `PanePager` that says `Backlog 1 of 5` and steps by one, with an `EdgeRules` line where a pane is cut off.
- * - **A strip**, where several fit (tabs, chips): `StripArrows` stand on the edge that cuts something
+ * - **A strip**, where several fit (tabs, chips, a week's days): `StripArrows` stand on the edge that cuts something
  *   off, and take no height.
  *
  * Both read `useScrollCue` and wear the same border, ground and focus ring. Neither shows from `sm` up,
@@ -50,7 +50,10 @@ export function useScrollCue(find: () => HTMLElement | null, panes?: string): Sc
     read();
     el.addEventListener('scroll', read, { passive: true });
     // A browser does not scroll for a focused item that is partly in view, so it would stay under an arrow.
-    const reveal = (e: FocusEvent) => (e.target as HTMLElement).scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const reveal = (e: FocusEvent) => {
+      const item = e.target as HTMLElement;
+      if (item.offsetWidth < el.clientWidth) item.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    };
     if (!panes) el.addEventListener('focusin', reveal);
     const resized = new ResizeObserver(read);
     resized.observe(el);
@@ -114,12 +117,12 @@ export const STRIP = 'relative max-sm:[&_.overflow-x-auto]:scroll-px-9';
  * A strip: an arrow on each edge that cuts something off, inside the strip's own frame. For a pointer
  * alone: the keyboard moves through the strip's own items, and `useScrollCue` brings each into view as it takes the focus.
  */
-export function StripArrows({ cue }: { cue: ScrollCue }) {
+export function StripArrows({ cue, className }: { cue: ScrollCue; className?: string }) {
   const arrow = 'absolute inset-y-px z-20 w-9 sm:hidden print:hidden';
   return (
     <>
-      {cue.before ? <button type="button" tabIndex={-1} aria-hidden onClick={() => cue.step(-1)} className={cn(ARROW, arrow, 'left-px border-r')}><ChevronLeftIcon size="sm" /></button> : null}
-      {cue.after ? <button type="button" tabIndex={-1} aria-hidden onClick={() => cue.step(1)} className={cn(ARROW, arrow, 'right-px border-l')}><ChevronRightIcon size="sm" /></button> : null}
+      {cue.before ? <button type="button" tabIndex={-1} aria-hidden onClick={() => cue.step(-1)} className={cn(ARROW, arrow, 'left-px border-r', className)}><ChevronLeftIcon size="sm" /></button> : null}
+      {cue.after ? <button type="button" tabIndex={-1} aria-hidden onClick={() => cue.step(1)} className={cn(ARROW, arrow, 'right-px border-l', className)}><ChevronRightIcon size="sm" /></button> : null}
     </>
   );
 }

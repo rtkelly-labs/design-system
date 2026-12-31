@@ -37,6 +37,7 @@ import {
 import { flushSync } from 'react-dom';
 import { shown } from '../../samples/useDesktop';
 import { reveal, useLinkedItem } from '../../samples/useLinkedItem';
+import { STRIP, StripArrows, useScrollCue } from '../scroll-cue';
 import {
   CALENDARS,
   MIN_DAY,
@@ -391,149 +392,155 @@ function TimeGrid({
   };
 
   const nowY = (NOW_MIN - TODAY * MIN_DAY) * ppm;
+  const acrossRef = useRef<HTMLDivElement>(null);
+  const cue = useScrollCue(() => acrossRef.current);
 
   return (
-    <div className="overflow-x-auto border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised print:overflow-visible">
-      <div style={{ minWidth }}>
-        {/* day headers */}
-        <div className="grid border-b strong:border-b-2 border-edge-default strong:border-edge-strong" style={{ gridTemplateColumns: cols }}>
-          <div />
-          {days.map((d) => (
-            <button
-              key={d}
-              type="button"
-              onClick={() => openDay(d)}
-              aria-label={`Open ${dayLabel(d)}`}
-              aria-current={d === TODAY ? 'date' : undefined}
-              className={`cursor-pointer border-l border-edge-subtle py-1 text-center type-note hover:bg-surface-sunken ${d === TODAY ? 'bg-accent-tertiary type-strong text-content-inverse hover:bg-accent-tertiary' : ''}`}
-            >
-              <span className={`block ${d === TODAY ? '' : 'text-content-secondary'}`}>{WEEKDAYS[weekdayOf(d)]}</span>
-              <span className="block type-heading-3 leading-6">{parts(d).d}</span>
-            </button>
-          ))}
-        </div>
-        {/* all-day row */}
-        <div className="grid border-b strong:border-b-2 border-edge-default strong:border-edge-strong" style={{ gridTemplateColumns: cols }}>
-          <div className="flex items-start justify-end px-1 pt-1 type-note text-content-muted">All-day</div>
-          <div className="relative col-span-full col-start-2 grid [--lane:20px]" style={{ gridColumn: `2 / span ${n}`, gridTemplateColumns: dayCols, gridAutoRows: 'calc(var(--lane) + 2px)', minHeight: `calc(${Math.max(1, laneCount)} * 22px + 4px)` }}>
-            {days.map((d, i) => (
-              <div key={d} aria-hidden className="border-l border-edge-subtle" style={{ gridColumn: i + 1, gridRow: `1 / span ${Math.max(1, laneCount)}` }} />
-            ))}
-            {lanes.map((l) => (
-              <div key={l.ev.id} className="z-10 px-px py-px" style={{ gridColumn: `${l.c0 + 1} / ${l.c1 + 2}`, gridRow: l.lane + 1 }}>
-                <EventPopover
-                  ev={l.ev}
-                  {...actions}
-                  trigger={<EventButton ev={l.ev} shape="bar" continuesLeft={l.clipL} continuesRight={l.clipR} />}
-                />
-              </div>
+    <div className={STRIP}>
+      {/* On the row of days alone, so that no event is under one. */}
+      <StripArrows cue={cue} className="bottom-auto h-12.5" />
+      <div ref={acrossRef} className="overflow-x-auto border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised print:overflow-visible">
+        <div style={{ minWidth }}>
+          {/* day headers */}
+          <div className="grid border-b strong:border-b-2 border-edge-default strong:border-edge-strong" style={{ gridTemplateColumns: cols }}>
+            <div />
+            {days.map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => openDay(d)}
+                aria-label={`Open ${dayLabel(d)}`}
+                aria-current={d === TODAY ? 'date' : undefined}
+                className={`cursor-pointer border-l border-edge-subtle py-1 text-center type-note hover:bg-surface-sunken ${d === TODAY ? 'bg-accent-tertiary type-strong text-content-inverse hover:bg-accent-tertiary' : ''}`}
+              >
+                <span className={`block ${d === TODAY ? '' : 'text-content-secondary'}`}>{WEEKDAYS[weekdayOf(d)]}</span>
+                <span className="block type-heading-3 leading-6">{parts(d).d}</span>
+              </button>
             ))}
           </div>
-        </div>
-        {/* time body */}
-        <div ref={scrollRef} className="max-h-[560px] overflow-y-auto print:max-h-none print:overflow-visible">
-          <div
-            role="grid"
-            aria-label={`Time grid, ${rangeLabel(days[0], days[n - 1])}. Arrow keys move the cursor, Enter creates an event.`}
-            aria-activedescendant={`slot-${anchor}`}
-            tabIndex={0}
-            onKeyDown={onKey}
-            className="relative grid"
-            style={{ gridTemplateColumns: cols, height: 24 * H }}
-          >
-            {/* hour rules, one layer; no half-hour rules, the grid reads without them */}
-            <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
-              {Array.from({ length: 24 }, (_, h) => (
-                <div key={h} className="absolute inset-x-0 border-t border-edge-subtle" style={{ top: h * H, left: GUTTER }} />
+          {/* all-day row */}
+          <div className="grid border-b strong:border-b-2 border-edge-default strong:border-edge-strong" style={{ gridTemplateColumns: cols }}>
+            <div className="flex items-start justify-end px-1 pt-1 type-note text-content-muted">All-day</div>
+            <div className="relative col-span-full col-start-2 grid [--lane:20px]" style={{ gridColumn: `2 / span ${n}`, gridTemplateColumns: dayCols, gridAutoRows: 'calc(var(--lane) + 2px)', minHeight: `calc(${Math.max(1, laneCount)} * 22px + 4px)` }}>
+              {days.map((d, i) => (
+                <div key={d} aria-hidden className="border-l border-edge-subtle" style={{ gridColumn: i + 1, gridRow: `1 / span ${Math.max(1, laneCount)}` }} />
+              ))}
+              {lanes.map((l) => (
+                <div key={l.ev.id} className="z-10 px-px py-px" style={{ gridColumn: `${l.c0 + 1} / ${l.c1 + 2}`, gridRow: l.lane + 1 }}>
+                  <EventPopover
+                    ev={l.ev}
+                    {...actions}
+                    trigger={<EventButton ev={l.ev} shape="bar" continuesLeft={l.clipL} continuesRight={l.clipR} />}
+                  />
+                </div>
               ))}
             </div>
-            {/* gutter */}
-            <div aria-hidden className="relative">
-              {Array.from({ length: 23 }, (_, i) => i + 1).map((h) => {
-                const nearNow = n > 0 && days.includes(TODAY) && Math.abs(h * H - nowY) < 14;
-                return nearNow ? null : (
-                  <span key={h} className="absolute right-1 -translate-y-1/2 type-note text-content-muted" style={{ top: h * H }}>
-                    {hhmm(h * 60)}
+          </div>
+          {/* time body */}
+          <div ref={scrollRef} className="max-h-[560px] overflow-y-auto print:max-h-none print:overflow-visible">
+            <div
+              role="grid"
+              aria-label={`Time grid, ${rangeLabel(days[0], days[n - 1])}. Arrow keys move the cursor, Enter creates an event.`}
+              aria-activedescendant={`slot-${anchor}`}
+              tabIndex={0}
+              onKeyDown={onKey}
+              className="relative grid"
+              style={{ gridTemplateColumns: cols, height: 24 * H }}
+            >
+              {/* hour rules, one layer; no half-hour rules, the grid reads without them */}
+              <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
+                {Array.from({ length: 24 }, (_, h) => (
+                  <div key={h} className="absolute inset-x-0 border-t border-edge-subtle" style={{ top: h * H, left: GUTTER }} />
+                ))}
+              </div>
+              {/* gutter */}
+              <div aria-hidden className="relative">
+                {Array.from({ length: 23 }, (_, i) => i + 1).map((h) => {
+                  const nearNow = n > 0 && days.includes(TODAY) && Math.abs(h * H - nowY) < 14;
+                  return nearNow ? null : (
+                    <span key={h} className="absolute right-1 -translate-y-1/2 type-note text-content-muted" style={{ top: h * H }}>
+                      {hhmm(h * 60)}
+                    </span>
+                  );
+                })}
+                {days.includes(TODAY) ? (
+                  <span className="absolute right-1 z-20 -translate-y-1/2 bg-accent-tertiary px-1 type-label text-content-inverse" style={{ top: nowY }}>
+                    {hhmm(NOW_MIN - TODAY * MIN_DAY)}
                   </span>
-                );
-              })}
-              {days.includes(TODAY) ? (
-                <span className="absolute right-1 z-20 -translate-y-1/2 bg-accent-tertiary px-1 type-label text-content-inverse" style={{ top: nowY }}>
-                  {hhmm(NOW_MIN - TODAY * MIN_DAY)}
-                </span>
-              ) : null}
-            </div>
-            {/* the row holding one gridcell per day */}
-            <div role="row" className="contents">
-              {days.map((d, i) => {
-                const active = d === anchor;
-                return (
-                  // The cell is not a tab stop: the grid owns the keyboard
-                  // (aria-activedescendant) and the click is the pointer path.
-                  // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
-                  <div
-                    key={d}
-                    id={`slot-${d}`}
-                    role="gridcell"
-                    aria-label={`${dayLabel(d)}${active ? `, cursor ${hhmm(slot * 30)}` : ''}`}
-                    aria-selected={active}
-                    className="relative z-[1] border-l border-edge-subtle"
-                    onClick={(e) => {
-                      if (e.target !== e.currentTarget) return;
-                      const y = e.clientY - e.currentTarget.getBoundingClientRect().top;
-                      setAnchor(d);
-                      const s = Math.min(47, Math.max(0, Math.floor(y / ppm / 30)));
-                      setSlot(s);
-                      actions.onCreate(d, s * 30);
-                    }}
-                  >
-                    {active ? (
-                      <div aria-hidden className="pointer-events-none absolute inset-x-0 z-0 border-2 border-accent-primary bg-accent-primary/10" style={{ top: slot * 30 * ppm, height: 30 * ppm }} />
-                    ) : null}
-                    {placed[i].map((p) => {
-                      const { left, width } = blockBox(p);
-                      const px = p.height * ppm - 1;
-                      // Flush with the day's rule on the left, so the bar and the rule read as one edge; a gap on the right.
-                      const style: CSSProperties = {
-                        top: p.top * ppm,
-                        height: px,
-                        left: `${left}%`,
-                        width: `calc(${width}% - 4px)`,
-                        zIndex: 10 + p.col,
-                        position: 'absolute',
-                      };
-                      return (
-                        <EventPopover
-                          key={p.ev.id}
-                          ev={p.ev}
-                          {...actions}
-                          trigger={
-                            <EventButton
-                              ev={p.ev}
-                              shape="block"
-                              showTime={p.height >= 30 && !p.contFrom}
-                              continuesLeft={p.contFrom}
-                              continuesRight={p.contTo}
-                              lines={Math.max(1, Math.floor((px + LINE_GAP) / LINE_PX))}
-                              style={style}
-                            />
-                          }
-                        />
-                      );
-                    })}
-                    {d === TODAY ? (
-                      <div aria-hidden className="pointer-events-none absolute inset-x-0 z-20 h-0.5 bg-accent-tertiary" style={{ top: nowY - 1 }}>
-                        <span className="absolute -left-1 -top-1 size-2.5 bg-accent-tertiary" />
-                      </div>
-                    ) : null}
-                  </div>
-                );
-              })}
+                ) : null}
+              </div>
+              {/* the row holding one gridcell per day */}
+              <div role="row" className="contents">
+                {days.map((d, i) => {
+                  const active = d === anchor;
+                  return (
+                    // The cell is not a tab stop: the grid owns the keyboard
+                    // (aria-activedescendant) and the click is the pointer path.
+                    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
+                    <div
+                      key={d}
+                      id={`slot-${d}`}
+                      role="gridcell"
+                      aria-label={`${dayLabel(d)}${active ? `, cursor ${hhmm(slot * 30)}` : ''}`}
+                      aria-selected={active}
+                      className="relative z-[1] border-l border-edge-subtle"
+                      onClick={(e) => {
+                        if (e.target !== e.currentTarget) return;
+                        const y = e.clientY - e.currentTarget.getBoundingClientRect().top;
+                        setAnchor(d);
+                        const s = Math.min(47, Math.max(0, Math.floor(y / ppm / 30)));
+                        setSlot(s);
+                        actions.onCreate(d, s * 30);
+                      }}
+                    >
+                      {active ? (
+                        <div aria-hidden className="pointer-events-none absolute inset-x-0 z-0 border-2 border-accent-primary bg-accent-primary/10" style={{ top: slot * 30 * ppm, height: 30 * ppm }} />
+                      ) : null}
+                      {placed[i].map((p) => {
+                        const { left, width } = blockBox(p);
+                        const px = p.height * ppm - 1;
+                        // Flush with the day's rule on the left, so the bar and the rule read as one edge; a gap on the right.
+                        const style: CSSProperties = {
+                          top: p.top * ppm,
+                          height: px,
+                          left: `${left}%`,
+                          width: `calc(${width}% - 4px)`,
+                          zIndex: 10 + p.col,
+                          position: 'absolute',
+                        };
+                        return (
+                          <EventPopover
+                            key={p.ev.id}
+                            ev={p.ev}
+                            {...actions}
+                            trigger={
+                              <EventButton
+                                ev={p.ev}
+                                shape="block"
+                                showTime={p.height >= 30 && !p.contFrom}
+                                continuesLeft={p.contFrom}
+                                continuesRight={p.contTo}
+                                lines={Math.max(1, Math.floor((px + LINE_GAP) / LINE_PX))}
+                                style={style}
+                              />
+                            }
+                          />
+                        );
+                      })}
+                      {d === TODAY ? (
+                        <div aria-hidden className="pointer-events-none absolute inset-x-0 z-20 h-0.5 bg-accent-tertiary" style={{ top: nowY - 1 }}>
+                          <span className="absolute -left-1 -top-1 size-2.5 bg-accent-tertiary" />
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>
+        <p role="status" className="sr-only">{liveMsg}</p>
       </div>
-      <p role="status" className="sr-only">{liveMsg}</p>
     </div>
   );
 }
