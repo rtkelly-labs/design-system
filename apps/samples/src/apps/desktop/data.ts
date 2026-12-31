@@ -1,6 +1,7 @@
 import { CalendarIcon, CodeIcon, DashboardIcon, EditIcon, FileIcon, GitBranchIcon, InboxIcon, LineChartIcon, PipetteIcon, SettingsIcon } from '@rtkelly-labs/design-system';
 import type { Icon as IconType } from '@rtkelly-labs/design-system';
 import { MIN_DAY, NOW_MIN, SEED_EVENTS, TODAY, hhmm } from '../calendar/model';
+import { SAMPLES } from '../../samples/registry';
 import type { Notification } from './notifications';
 
 export interface DesktopApp {
@@ -37,6 +38,9 @@ export const EARLIER: readonly Notification[] = [
   { key: 2, app: 'observability', title: 'Inventory sync lag > 10m', detail: 'Firing for 14 minutes', intent: 'warning', at: '10:28', unread: true },
   { key: 1, app: 'pull-request', title: 'kestrel asked for changes', detail: 'FieldId and AdjustedToUtc on column attributes', intent: 'info', at: '09:51', unread: false },
 ];
+
+/** What the window of an app says: what is open in it, for one that is always the same, or its name. */
+export const titleOf = ({ id, name }: DesktopApp) => SAMPLES.find(({ slug }) => slug === id)?.heading ?? name;
 
 export const APP_IDS = APPS.map((app) => app.id);
 

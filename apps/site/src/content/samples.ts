@@ -16,6 +16,8 @@ export interface SampleDef {
   /** URL segment under `/examples/`. */
   slug: string;
   title: string;
+  /** What the bar over it says, where that is what is open in it and not its own name. */
+  heading?: string;
   /** One sentence for the index card and the page's meta description. */
   lede: string;
   /** The package exports the page is built from. */
@@ -58,6 +60,7 @@ export const SAMPLES: readonly SampleDef[] = [
   {
     slug: 'kanban',
     title: 'Kanban board',
+    heading: 'Sprint 42 board',
     lede: 'A project board with draggable cards, column menus, filters and a card editor.',
     components: ['Avatar', 'Badge', 'Button', 'Menu', 'Modal', 'Progress'],
   },
