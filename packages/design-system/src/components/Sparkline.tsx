@@ -2,7 +2,7 @@
 
 import { AreaClosed, LinePath } from '@visx/shape';
 import { scaleLinear } from '@visx/scale';
-import { forwardRef, type SVGProps } from 'react';
+import type { SVGProps, RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import { type AccentToken, accentVar } from '../lib/theme';
 
@@ -46,8 +46,9 @@ export interface SparklineProps extends Omit<SVGProps<SVGSVGElement>, 'data'> {
  * <DeltaValue before={210} after={231} unit="kB" direction="lower-is-better" />
  * ```
  */
-export const Sparkline = forwardRef<SVGSVGElement, SparklineProps>(function Sparkline(
+export function Sparkline(
   {
+    ref,
     data,
     baseline,
     marker = false,
@@ -58,8 +59,7 @@ export const Sparkline = forwardRef<SVGSVGElement, SparklineProps>(function Spar
     ariaLabel,
     className,
     ...props
-  },
-  ref,
+  }: SparklineProps & RefAttributes<SVGSVGElement>,
 ) {
   const strokeColor = accentVar(accent);
 
@@ -174,6 +174,4 @@ export const Sparkline = forwardRef<SVGSVGElement, SparklineProps>(function Spar
       )}
     </svg>
   );
-});
-
-Sparkline.displayName = 'Sparkline';
+}

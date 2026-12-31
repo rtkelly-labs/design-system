@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type * as React from 'react';
 import { ChevronDownIcon, ChevronRightIcon } from '../../icons';
 import { cn, recipe } from '../../lib/recipe';
 import { ChangeBar } from './ChangeBar';
@@ -87,9 +87,8 @@ function LineNumber({ side, value }: { side: 'baseline' | 'candidate'; value?: n
  * has — with a chevron that points down when it is open. Colours are the `delta` roles: an added line is added,
  * not approved.
  */
-export const DiffView = React.forwardRef<HTMLElement, DiffViewProps>(function DiffView(
-  { path, hunks, collapsible = true, defaultOpen = false, wrap = false, max, id, className, ...rest },
-  ref,
+export function DiffView(
+  { ref, path, hunks, collapsible = true, defaultOpen = false, wrap = false, max, id, className, ...rest }: DiffViewProps & React.RefAttributes<HTMLElement>,
 ) {
   const styles = diffStyles({ wrap });
   const { added, removed } = countDiff(hunks);
@@ -181,4 +180,4 @@ export const DiffView = React.forwardRef<HTMLElement, DiffViewProps>(function Di
       {body}
     </details>
   );
-});
+}

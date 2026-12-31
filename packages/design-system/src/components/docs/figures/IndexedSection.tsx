@@ -54,9 +54,8 @@ const SECTION = {
  * A section with a reference to point at: the reference, a heading, an optional actions slot and a
  * body. Works on its own, inside an article, or within a `DrawingSheet`.
  */
-export const IndexedSection = React.forwardRef<HTMLElement, IndexedSectionProps>(function IndexedSection(
-  { index, title, headingLevel = 3, actions, form, weight, children, className, ...rest },
-  ref,
+export function IndexedSection(
+  { ref, index, title, headingLevel = 3, actions, form, weight, children, className, ...rest }: IndexedSectionProps & React.RefAttributes<HTMLElement>,
 ) {
   const look = SECTION[form ?? 'auto'];
   const headingId = React.useId();
@@ -95,4 +94,4 @@ export const IndexedSection = React.forwardRef<HTMLElement, IndexedSectionProps>
       </div>
     </section>
   );
-});
+}

@@ -7,7 +7,7 @@
  */
 
 import type { ReactNode } from 'react';
-import * as React from 'react';
+import type * as React from 'react';
 import { FigureBody, textOf } from './FigureFrame';
 import { TerminalPieces } from '../../../lib/TerminalPieces';
 import { recipe } from '../../../lib/recipe';
@@ -55,9 +55,8 @@ const terminalOutput = recipe({
  * is quiet but for its tick. A line is judged by its first sign or word (`✓`,
  * `✕`, `FAIL`, `error:`, `warning:`) and a summary by its count of failures.
  */
-export const TerminalOutput = React.forwardRef<HTMLDivElement, TerminalOutputProps>(function TerminalOutput(
-  { label = 'Shell', prompt = '$', wrap = false, children, className, ...rest },
-  ref,
+export function TerminalOutput(
+  { ref, label = 'Shell', prompt = '$', wrap = false, children, className, ...rest }: TerminalOutputProps & React.RefAttributes<HTMLDivElement>,
 ) {
   const lines = readTranscript(textOf(children), prompt);
   const styles = terminalOutput({ wrap });
@@ -74,4 +73,4 @@ export const TerminalOutput = React.forwardRef<HTMLDivElement, TerminalOutputPro
       <span className="sr-only">Terminal output with {lines.length} line{lines.length === 1 ? '' : 's'}.</span>
     </FigureBody>
   );
-});
+}

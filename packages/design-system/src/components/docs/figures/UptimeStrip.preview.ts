@@ -2,7 +2,7 @@ import { boxes, type Preview } from '../../../lib/preview.ts';
 import { FIGURE } from './FigureFrame.preview.ts';
 
 export const preview: Preview = {
-  reviewed: '78b59a35d8fc',
+  reviewed: '89ea126515dd',
   entries: {
     UptimeStrip: {
       summary: "A service's health by day, in one strip.",

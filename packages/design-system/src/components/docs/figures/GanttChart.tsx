@@ -5,7 +5,7 @@
  * the design system's semantic token classes.
  */
 
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '../../../lib/recipe';
 
 const DAY_MS = 86_400_000;
@@ -83,7 +83,7 @@ function labelsThatFit(labels: Map<number, { label: string; from: string }>, cel
 }
 
 /** Renders a dated schedule on a bounded, fixed-cell calendar scale. */
-export const GanttChart = React.forwardRef<HTMLElement, GanttChartProps>(function GanttChart({ items, range, columns = 48, className, ...rest }, ref) {
+export function GanttChart({ ref, items, range, columns = 48, className, ...rest }: GanttChartProps & React.RefAttributes<HTMLElement>) {
   const valid = items.map((item) => ({ ...item, startTime: parseDate(item.start), endTime: parseDate(item.end) }))
     .filter((item): item is GanttItem & { startTime: number; endTime: number } => item.startTime !== null && item.endTime !== null && item.startTime <= item.endTime);
   const rangeStart = range ? parseDate(range.start) : (valid.length ? Math.min(...valid.map((item) => item.startTime)) : null);
@@ -137,4 +137,4 @@ export const GanttChart = React.forwardRef<HTMLElement, GanttChartProps>(functio
       </div>
     </div>
   </section>;
-});
+}

@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '2ffa56cee6b4',
+  reviewed: 'f0a48d929873',
   entries: {
     TickerTape: {
       summary: 'Short dispatches shown one at a time, each replaced by the next and never scrolled.',

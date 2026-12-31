@@ -3,7 +3,7 @@
  * Source-level backstop for the `data-slot` contract (see scripts/slot-contract.mjs).
  *
  * Reads every `src/components/**\/*.tsx`, finds each exported component (a PascalCase function, or a
- * `forwardRef` / `memo` / arrow bound to one) and requires its source to spell out
+ * `memo` / arrow bound to one) and requires its source to spell out
  * `data-slot="<kebab-case of its name>"` on an element (or hand that `slot` to a shared frame), or the
  * component to have an ALIASES entry saying why not. Provider components are skipped: they render no
  * element. The element that carries it is the component's root or its documented element; the

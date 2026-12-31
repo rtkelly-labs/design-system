@@ -1,7 +1,6 @@
 'use client';
 
-import { forwardRef } from 'react';
-import type { CSSProperties, HTMLAttributes, ReactElement, ReactNode } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactElement, ReactNode, RefAttributes } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon, MoreIcon } from '../icons';
 import { cn } from '../lib/recipe';
 import { paginationRange } from './paginationRange';
@@ -83,9 +82,8 @@ const STATUS = 'flex-col px-control whitespace-nowrap after:invisible after:h-0 
  * <Pagination totalPages={20} currentPage={7} getPageHref={(p) => `/blog/page/${p}`} />
  * ```
  */
-export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function Pagination(
-  { totalPages, currentPage, hasNext = false, onPageChange, getPageHref, renderJump, label = 'Pagination', className, ...props },
-  ref,
+export function Pagination(
+  { ref, totalPages, currentPage, hasNext = false, onPageChange, getPageHref, renderJump, label = 'Pagination', className, ...props }: PaginationProps & RefAttributes<HTMLDivElement>,
 ) {
   // Normalised once, and everything below derives from it. Clamping only the list left the previous
   // end asking for page 9 of 3 when a filter shrank `totalPages` under the caller.
@@ -152,4 +150,4 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
       </nav>
     </div>
   );
-});
+}

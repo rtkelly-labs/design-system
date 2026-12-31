@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, type HTMLAttributes, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { type HTMLAttributes, type ReactNode, useEffect, useRef, useState, useSyncExternalStore, type RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import { prefersReducedMotion, watchReducedMotion } from '../lib/reducedMotion';
 import { MEDIA_DEFINITIONS } from '../theme/media';
@@ -39,9 +39,8 @@ const MOST_SQUARES = 8;
  * <TickerTape title="Latest" items={['Raft cluster is online', <a href="/r/8">v0.8.0 is out</a>]} />
  * ```
  */
-export const TickerTape = forwardRef<HTMLDivElement, TickerTapeProps>(function TickerTape(
-  { items, title = 'Latest', sticky = false, endAddon, defaultPaused = false, className, ...props },
-  ref,
+export function TickerTape(
+  { ref, items, title = 'Latest', sticky = false, endAddon, defaultPaused = false, className, ...props }: TickerTapeProps & RefAttributes<HTMLDivElement>,
 ) {
   const reduced = useSyncExternalStore(watchReducedMotion, prefersReducedMotion, () => false);
   // Null until the reader or the caller decides, so the motion preference decides.
@@ -138,4 +137,4 @@ export const TickerTape = forwardRef<HTMLDivElement, TickerTapeProps>(function T
       </div>
     </div>
   );
-});
+}

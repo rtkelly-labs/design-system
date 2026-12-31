@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '600b552e043e',
+  reviewed: '56cd3ac3e160',
   entries: {
     TreeView: {
       summary: 'Things inside things, such as files in folders, opened a branch at a time.',

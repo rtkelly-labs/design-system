@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useCallback, useId } from 'react';
-import type { HTMLAttributes, KeyboardEvent, Ref } from 'react';
+import { useCallback, useId } from 'react';
+import type { HTMLAttributes, KeyboardEvent, Ref, RefAttributes } from 'react';
 import { CheckIcon, ChevronDownIcon } from '../icons';
 import { Field as BaseField } from '@base-ui/react/field';
 import { Select as BaseSelect } from '@base-ui/react/select';
@@ -146,8 +146,9 @@ function skipDisabledRows(event: KeyboardEvent<HTMLElement>) {
  * />
  * ```
  */
-export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
+export function Select(
   {
+    ref,
     label,
     error,
     helperText,
@@ -169,27 +170,27 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
     required,
     native = false,
     size,
+    /** Where the label sits: over the control, or on its line. */
     labelPlacement = 'above',
     ...props
-  },
-  ref,
+  }: SelectProps & RefAttributes<HTMLElement>,
 ) {
   const labelId = useId();
   const portalTheme = usePortalThemeAttribute();
-  const portalType = usePortalType();
+  const { trigger: triggerRef, root, sync } = usePortalType();
   const setTrigger = useCallback(
     (node: HTMLButtonElement | null) => {
-      portalType.trigger.current = node;
+      triggerRef.current = node;
       if (ref && typeof ref !== 'function') ref.current = node;
       // A callback ref may return a cleanup (React 19), which is then run in place of a call with `null`.
       const cleanup: unknown = typeof ref === 'function' ? ref(node) : undefined;
       if (typeof cleanup !== 'function') return undefined;
       return () => {
-        portalType.trigger.current = null;
+        triggerRef.current = null;
         cleanup();
       };
     },
-    [portalType.trigger, ref],
+    [triggerRef, ref],
   );
   // Unset, the nearest container's step (ADR 0012), `md` outside any.
   const step = size ?? 'inherit';
@@ -268,7 +269,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
         value={value === undefined ? undefined : value === '' ? null : value}
         defaultValue={value === undefined ? (initial ?? null) : undefined}
         onOpenChange={(next) => {
-          if (next) portalType.sync();
+          if (next) sync();
         }}
         // The new value only. Base UI's second argument is its own event
         // details type, and forwarding it would publish that type.
@@ -299,7 +300,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
               list up so the chosen row sits on the trigger, which moves with
               the value and hides the field it belongs to. */}
           <BaseSelect.Positioner
-            ref={portalType.root}
+            ref={root}
             {...portalTheme}
             alignItemWithTrigger={false}
             sideOffset={4}
@@ -341,4 +342,4 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
       </BaseSelect.Root>
     </FieldFrame>
   );
-});
+}

@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '../../../lib/recipe';
 import { childItems, defineFigureItem } from './FigureFrame';
 
@@ -32,9 +32,8 @@ export interface DecisionProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /** A decision laid out as options with costs, with the recommended one marked. */
-export const Decision = React.forwardRef<HTMLDivElement, DecisionProps>(function Decision(
-  { question, context, options: optionsProp, recommendation, children, className, ...rest },
-  ref,
+export function Decision(
+  { ref, question, context, options: optionsProp, recommendation, children, className, ...rest }: DecisionProps & React.RefAttributes<HTMLDivElement>,
 ) {
   const options = optionsProp ?? childItems(children, Option);
   const picked = options.find((o) => o.picked);
@@ -60,4 +59,4 @@ export const Decision = React.forwardRef<HTMLDivElement, DecisionProps>(function
       {recommendation && <div className="px-4 py-3 type-data text-content-primary [&_p]:m-0">{recommendation}</div>}
     </div>
   );
-});
+}

@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useMemo, useRef, useState } from 'react';
-import type { InputHTMLAttributes, ReactNode, RefObject } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import type { InputHTMLAttributes, ReactNode, RefAttributes, RefObject } from 'react';
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox';
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useControllableState } from '../hooks/useControllableState';
@@ -103,8 +103,9 @@ interface ComboboxFrameProps extends ComboboxSharedProps {
 }
 
 /** What `Combobox` and `MultiCombobox` share, which is all but how many can be chosen. */
-const ComboboxFrame = forwardRef<HTMLInputElement, ComboboxFrameProps>(function ComboboxFrame(
+function ComboboxFrame(
   {
+    ref,
     slot,
     multiple,
     chosen,
@@ -128,8 +129,7 @@ const ComboboxFrame = forwardRef<HTMLInputElement, ComboboxFrameProps>(function 
     readOnly,
     required,
     ...props
-  },
-  ref,
+  }: ComboboxFrameProps & RefAttributes<HTMLInputElement>,
 ) {
   const portalTheme = usePortalThemeAttribute();
   const { trigger, root, sync } = usePortalType();
@@ -316,7 +316,7 @@ const ComboboxFrame = forwardRef<HTMLInputElement, ComboboxFrameProps>(function 
       </BaseCombobox.Root>
     </FieldFrame>
   );
-});
+}
 
 /**
  * One of a long list, found by typing.
@@ -338,7 +338,7 @@ const ComboboxFrame = forwardRef<HTMLInputElement, ComboboxFrameProps>(function 
  * <Combobox label="Repository" name="repo" options={repositories} placeholder="Search repositories" />
  * ```
  */
-export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Combobox({ value, defaultValue = '', onValueChange, ...props }, ref) {
+export function Combobox({ ref, value, defaultValue = '', onValueChange, ...props }: ComboboxProps & RefAttributes<HTMLInputElement>) {
   // Held here and not by Base UI, which looks for the default once: the options may not have arrived yet.
   const [chosen, setChosen] = useControllableState(value, defaultValue, onValueChange);
   return (
@@ -352,7 +352,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
       {...props}
     />
   );
-});
+}
 
 /**
  * Several of a long list, found by typing.
@@ -370,10 +370,9 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
  * <MultiCombobox label="Reviewers" name="reviewer" options={people} defaultValue={['ada']} />
  * ```
  */
-export const MultiCombobox = forwardRef<HTMLInputElement, MultiComboboxProps>(function MultiCombobox(
-  { value, defaultValue = [], onValueChange, ...props },
-  ref,
+export function MultiCombobox(
+  { ref, value, defaultValue = [], onValueChange, ...props }: MultiComboboxProps & RefAttributes<HTMLInputElement>,
 ) {
   const [chosen, setChosen] = useControllableState<readonly string[], string[]>(value, defaultValue, onValueChange);
   return <ComboboxFrame ref={ref} slot="multi-combobox" multiple chosen={chosen} onChoose={setChosen} {...props} />;
-});
+}

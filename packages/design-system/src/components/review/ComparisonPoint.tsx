@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type * as React from 'react';
 import { CommitGraph, type CommitGraphCommit } from '../docs/figures/CommitGraph';
 
 /**
@@ -65,9 +65,8 @@ const WHY: Record<Exclude<ComparisonKind, 'none'>, string> = {
  * <ComparisonPoint kind="merge-base" commit={{ id: '9f31c02' }} base={{ id: '71a9e35' }} />
  * ```
  */
-export const ComparisonPoint = React.forwardRef<HTMLDivElement, ComparisonPointProps>(function ComparisonPoint(
-  { label = 'What was compared', kind, commit, base, distance = 0, reason, ...rest },
-  ref,
+export function ComparisonPoint(
+  { ref, label = 'What was compared', kind, commit, base, distance = 0, reason, ...rest }: ComparisonPointProps & React.RefAttributes<HTMLDivElement>,
 ) {
   // Two rows cannot share an id, and one commit is one dot, so its only row says both things.
   const itself = kind !== 'none' && base?.id === commit.id;
@@ -94,4 +93,4 @@ export const ComparisonPoint = React.forwardRef<HTMLDivElement, ComparisonPointP
       {...rest}
     />
   );
-});
+}

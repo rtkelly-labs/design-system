@@ -1,7 +1,7 @@
 import type { Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '2310e35b535c',
+  reviewed: '33b8513f203b',
   entries: {
     Link: {
       summary: 'A link in a line of text, outside an article.',

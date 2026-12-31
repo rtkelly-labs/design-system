@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useEffect, useMemo, useRef } from 'react';
-import type { HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import type { HTMLAttributes, KeyboardEvent, ReactNode, RefAttributes } from 'react';
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, MinusIcon } from '../icons';
 import { useControllableState } from '../hooks/useControllableState';
 import { nearestShown, useRovingFocus } from '../hooks/useRovingFocus';
@@ -195,8 +195,9 @@ function boxes(items: readonly TreeViewItem[], ticked: ReadonlySet<string>, into
  * />
  * ```
  */
-export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeView(
+export function TreeView(
   {
+    ref,
     label,
     items,
     selectedId: selectedProp,
@@ -213,8 +214,7 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeV
     onCheckedChange,
     className,
     ...props
-  },
-  ref,
+  }: TreeViewProps & RefAttributes<HTMLDivElement>,
 ) {
   const [selectedId, setSelectedId] = useControllableState<string | null>(selectedProp, defaultSelectedId, onSelectedChange);
   const [expandedIds, setExpandedIds] = useControllableState<readonly string[], string[]>(expandedProp, defaultExpandedIds, onExpandedChange);
@@ -381,4 +381,4 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeV
       })}
     </div>
   );
-});
+}

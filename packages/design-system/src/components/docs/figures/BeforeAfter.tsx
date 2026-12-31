@@ -6,7 +6,7 @@
  */
 
 import type { ReactNode } from 'react';
-import * as React from 'react';
+import type * as React from 'react';
 import {
   childItems,
   defineFigureItem,
@@ -68,7 +68,7 @@ function itemsOf(children: ReactNode): SlopeItem[] {
 }
 
 /** Renders paired values with directional change and an accessible row label. */
-export const BeforeAfter = React.forwardRef<HTMLDivElement, BeforeAfterProps>(function BeforeAfter({ label = 'Before and after', fromLabel, toLabel, items: itemsProp, children, palette, className, ...rest }, ref) {
+export function BeforeAfter({ ref, label = 'Before and after', fromLabel, toLabel, items: itemsProp, children, palette, className, ...rest }: BeforeAfterProps & React.RefAttributes<HTMLDivElement>) {
   const items: SlopeRow[] = (itemsProp ?? itemsOf(children)).map((entry) => ({
     label: entry.label ?? '',
     from: numberOf(entry.from),
@@ -106,4 +106,4 @@ export const BeforeAfter = React.forwardRef<HTMLDivElement, BeforeAfterProps>(fu
         <span className="sr-only">{items.length === 0 ? 'Empty comparison.' : `${items.length} before and after comparison${items.length === 1 ? '' : 's'}.`}</span>
       </FigureBody>
   );
-});
+}

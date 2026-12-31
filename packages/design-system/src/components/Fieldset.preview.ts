@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '79608a298de4',
+  reviewed: '4d35ee55b83b',
   entries: {
     Fieldset: {
       summary: 'Controls that answer one question together, with one label and one error for the set.',

@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { ReactNode } from 'react';
+import type { ReactNode, RefAttributes } from 'react';
 import { ArrowUpRightIcon } from '../icons';
 import { opensNewTab } from '../lib/links';
 import { recipe } from '../lib/recipe';
@@ -44,9 +43,8 @@ const link = recipe({
  * <p>No account yet? <Link href="/create-account">Create one</Link></p>
  * ```
  */
-export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
-  { href, children, externalMark = true, className, ...props },
-  ref,
+export function Link(
+  { ref, href, children, externalMark = true, className, ...props }: LinkProps & RefAttributes<HTMLAnchorElement>,
 ) {
   return (
     <SiteLink ref={ref} href={href} data-slot="link" {...props} className={link({ class: className })}>
@@ -62,6 +60,4 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
       ) : null}
     </SiteLink>
   );
-});
-
-Link.displayName = 'Link';
+}

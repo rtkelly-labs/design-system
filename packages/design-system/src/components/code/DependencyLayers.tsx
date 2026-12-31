@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, type HTMLAttributes } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { dependencyLayers, type DependencyGraph, type DependencyLayer, type DependencyLayerBreak, type DependencyLayerRule } from '../../lib/dependencyGraph';
 import { recipe } from '../../lib/recipe';
 
@@ -70,9 +70,8 @@ const RULE: Record<DependencyLayerRule, string> = {
  * <DependencyLayers graph={graph} layers={['pages', 'features', 'data']} noun={['file', 'files']} />
  * ```
  */
-export const DependencyLayers = forwardRef<HTMLDivElement, DependencyLayersProps>(function DependencyLayers(
-  { graph, layers: order, rule = 'down', noun = ['item', 'items'], onLinkSelect, className, ...props },
-  ref,
+export function DependencyLayers(
+  { ref, graph, layers: order, rule = 'down', noun = ['item', 'items'], onLinkSelect, className, ...props }: DependencyLayersProps & RefAttributes<HTMLDivElement>,
 ) {
   const styles = layersRecipe();
   const { layers, breaks, outside } = dependencyLayers(graph, order, rule);
@@ -137,9 +136,7 @@ export const DependencyLayers = forwardRef<HTMLDivElement, DependencyLayersProps
       {outside ? <p className={styles.outside()}>{`${count(outside, noun)} in no layer here, and not checked.`}</p> : null}
     </div>
   );
-});
-
-DependencyLayers.displayName = 'DependencyLayers';
+}
 
 const LINKS = ['link', 'links'] as const;
 

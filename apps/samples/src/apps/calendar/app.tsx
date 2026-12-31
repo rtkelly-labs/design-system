@@ -12,7 +12,7 @@
  * accessible name and its popover say which calendar it is in.
  */
 
-import { forwardRef, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type RefAttributes } from 'react';
 import type { ButtonHTMLAttributes, CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import {
   Button,
@@ -132,9 +132,8 @@ interface EventButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   lines?: number;
 }
 
-const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function EventButton(
-  { ev, shape, continuesLeft, continuesRight, showTime, glyphOnly, lines = 1, className = '', style, ...rest },
-  ref,
+function EventButton(
+  { ref, ev, shape, continuesLeft, continuesRight, showTime, glyphOnly, lines = 1, className = '', style, ...rest }: EventButtonProps & RefAttributes<HTMLButtonElement>,
 ) {
   const cal = calOf(ev.cal);
   const role = ROLE[cal.role];
@@ -216,7 +215,7 @@ const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function Eve
       </span>
     </button>
   );
-});
+}
 
 /** An event's detail popover. The trigger is the event itself. */
 function EventPopover({

@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '../../../lib/recipe';
 import { shapeClass } from '../../../lib/shape';
 import { TYPE_ROLES, TYPE_SET_ATTRIBUTE, type TypeRole, type TypeSet } from '../../../theme/type';
@@ -49,7 +49,7 @@ const CELL = 'border-t border-edge-subtle py-2 pr-4 text-left align-top';
 const heading = (set: string) => set.charAt(0).toUpperCase() + set.slice(1);
 
 /** Every type role in the settings of the place it is put, with what each one is for, and one column for each set you name. */
-export const TypeSpecimen = React.forwardRef<HTMLDivElement, TypeSpecimenProps>(function TypeSpecimen({ sets, samples, label = 'Type roles', className, ...rest }, ref) {
+export function TypeSpecimen({ ref, sets, samples, label = 'Type roles', className, ...rest }: TypeSpecimenProps & React.RefAttributes<HTMLDivElement>) {
   const columns: readonly (string | undefined)[] = sets?.length ? sets : [undefined];
   // Focusable and named because it scrolls on a narrow screen; `Table` says why.
   return (
@@ -80,4 +80,4 @@ export const TypeSpecimen = React.forwardRef<HTMLDivElement, TypeSpecimenProps>(
       </table>
     </div>
   );
-});
+}

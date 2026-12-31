@@ -1,4 +1,4 @@
-import { forwardRef, type HTMLAttributes } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import type { CodeReference } from '../../lib/code';
 import { recipe } from '../../lib/recipe';
 import { ReferenceList } from './ReferenceList';
@@ -53,9 +53,8 @@ export interface DependencyLinkProps extends Omit<HTMLAttributes<HTMLElement>, '
  * />
  * ```
  */
-export const DependencyLink = forwardRef<HTMLElement, DependencyLinkProps>(function DependencyLink(
-  { from, to, references, back = [], verb = 'uses', wrap, className, ...props },
-  ref,
+export function DependencyLink(
+  { ref, from, to, references, back = [], verb = 'uses', wrap, className, ...props }: DependencyLinkProps & RefAttributes<HTMLElement>,
 ) {
   const styles = dependencyLink();
   const mutual = back.length > 0;
@@ -83,9 +82,7 @@ export const DependencyLink = forwardRef<HTMLElement, DependencyLinkProps>(funct
       {mutual ? way(to, from, back) : null}
     </section>
   );
-});
-
-DependencyLink.displayName = 'DependencyLink';
+}
 
 const TONE = { selected: 'text-accent-primary', mutual: 'text-intent-danger' };
 

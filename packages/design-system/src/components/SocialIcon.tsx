@@ -1,4 +1,4 @@
-import { forwardRef, type AnchorHTMLAttributes, type Ref, type SVGProps } from 'react';
+import type { AnchorHTMLAttributes, Ref, PropsWithoutRef, SVGProps, RefAttributes } from 'react';
 import type { AccentToken } from '../lib/theme';
 import { accentTextClass } from '../lib/accentClasses';
 import { cn } from '../lib/recipe';
@@ -53,49 +53,55 @@ export interface SocialIconProps extends Omit<SVGProps<SVGSVGElement>, 'color'> 
  * All marks use semantic accent roles and `currentColor`, so both theme levels
  * resolve through the design-system token ladder.
  */
-export const SocialIcon = forwardRef<SVGSVGElement | HTMLAnchorElement, SocialIconProps>(
-  function SocialIcon(
-    { name, accent = 'primary', label, href, target, rel, className, ...svgProps },
+export function SocialIcon(
+  {
     ref,
-  ) {
-    const accessibleName = label ?? svgProps['aria-label'] ?? LABELS[name];
-    const svg = (
-      <svg
-        {...svgProps}
-        // The ref follows the rendered root only: inside an anchor the SVG is
-        // decoration, and a callback ref fired on both would run element
-        // setup/cleanup logic against the nested mark first.
-        ref={href ? undefined : (ref as Ref<SVGSVGElement>)}
-        data-slot="social-icon"
-        viewBox="0 0 24 24"
-        fill="currentColor"
-        aria-hidden={href ? true : undefined}
-        aria-label={href ? undefined : accessibleName}
-        role={href ? undefined : 'img'}
-        className={cn('inline-block size-5 shrink-0', accentTextClass(accent), className)}
-      >
-        <path d={PATHS[name]} />
-      </svg>
-    );
+    name,
+    /** Semantic role used for the current-colour mark. */
+    accent = 'primary',
+    label,
+    href,
+    target,
+    rel,
+    className,
+    ...svgProps
+  }: PropsWithoutRef<SocialIconProps> & RefAttributes<SVGSVGElement | HTMLAnchorElement>,
+) {
+  const accessibleName = label ?? svgProps['aria-label'] ?? LABELS[name];
+  const svg = (
+    <svg
+      {...svgProps}
+      // The ref follows the rendered root only: inside an anchor the SVG is
+      // decoration, and a callback ref fired on both would run element
+      // setup/cleanup logic against the nested mark first.
+      ref={href ? undefined : (ref as Ref<SVGSVGElement>)}
+      data-slot="social-icon"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden={href ? true : undefined}
+      aria-label={href ? undefined : accessibleName}
+      role={href ? undefined : 'img'}
+      className={cn('inline-block size-5 shrink-0', accentTextClass(accent), className)}
+    >
+      <path d={PATHS[name]} />
+    </svg>
+  );
 
-    if (!href) return svg;
+  if (!href) return svg;
 
-    return (
-      <a
-        ref={ref as Ref<HTMLAnchorElement>}
-        href={href}
-        target={target}
-        rel={rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined)}
-        aria-label={accessibleName}
-        className="inline-flex items-center justify-center large-targets:min-h-11 large-targets:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
-      >
-        {svg}
-      </a>
-    );
-  },
-);
-
-SocialIcon.displayName = 'SocialIcon';
+  return (
+    <a
+      ref={ref as Ref<HTMLAnchorElement>}
+      href={href}
+      target={target}
+      rel={rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined)}
+      aria-label={accessibleName}
+      className="inline-flex items-center justify-center large-targets:min-h-11 large-targets:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+    >
+      {svg}
+    </a>
+  );
+}
 
 export type NamedSocialIconProps = Omit<SocialIconProps, 'name'>;
 

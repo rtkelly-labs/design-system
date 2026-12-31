@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode, Ref } from 'react';
+import type { HTMLAttributes, ReactNode, Ref, RefAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 import { Button } from './Button';
 import { EmptyState } from './EmptyState';
@@ -93,9 +92,8 @@ export interface StatusPageProps
  * />
  * ```
  */
-export const StatusPage = forwardRef<HTMLElement, StatusPageProps>(function StatusPage(
-  { title, code, description, action, children, standalone = false, className, ...props },
-  ref,
+export function StatusPage(
+  { ref, title, code, description, action, children, standalone = false, className, ...props }: StatusPageProps & RefAttributes<HTMLElement>,
 ) {
   const styles = statusPage({ standalone });
   const rootProps = {
@@ -133,7 +131,7 @@ export const StatusPage = forwardRef<HTMLElement, StatusPageProps>(function Stat
       {state}
     </div>
   );
-});
+}
 
 /** Shared by the two presets: every `StatusPage` prop, with the copy optional. */
 export interface StatusPagePresetProps extends Omit<StatusPageProps, 'title'> {
@@ -169,17 +167,19 @@ export interface NotFoundPageProps extends StatusPagePresetProps {
  * <main id="main-content"><NotFoundPage /></main>
  * ```
  */
-export const NotFoundPage = forwardRef<HTMLElement, NotFoundPageProps>(function NotFoundPage(
+export function NotFoundPage(
   {
+    ref,
     title = 'Page not found',
+    /** The short code shown large above the title. */
     code = '404',
+    /** What happened, and whether it is the reader's to fix. */
     description = 'Nothing lives at this address. It may have moved, or the link that brought you here may be wrong.',
     homeHref = '/',
     homeLabel = 'Go home',
     action,
     ...props
-  },
-  ref,
+  }: NotFoundPageProps & RefAttributes<HTMLElement>,
 ) {
   return (
     <StatusPage
@@ -191,7 +191,7 @@ export const NotFoundPage = forwardRef<HTMLElement, NotFoundPageProps>(function 
       {...props}
     />
   );
-});
+}
 
 export interface ServerErrorPageProps extends StatusPagePresetProps {
   /** The page's `<h1>`. "Something went wrong" by default; `code` is `500`. */
@@ -222,18 +222,20 @@ export interface ServerErrorPageProps extends StatusPagePresetProps {
  * </ServerErrorPage>
  * ```
  */
-export const ServerErrorPage = forwardRef<HTMLElement, ServerErrorPageProps>(function ServerErrorPage(
+export function ServerErrorPage(
   {
+    ref,
     title = 'Something went wrong',
+    /** The short code shown large above the title. */
     code = '500',
+    /** What happened, and whether it is the reader's to fix. */
     description = 'The server hit an error it could not recover from. It is not something you did — try again in a moment.',
     homeHref = '/',
     homeLabel = 'Go home',
     action,
     standalone = true,
     ...props
-  },
-  ref,
+  }: ServerErrorPageProps & RefAttributes<HTMLElement>,
 ) {
   return (
     <StatusPage
@@ -246,4 +248,4 @@ export const ServerErrorPage = forwardRef<HTMLElement, ServerErrorPageProps>(fun
       {...props}
     />
   );
-});
+}

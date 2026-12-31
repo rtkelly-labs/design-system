@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'e29749690818',
+  reviewed: 'a34b21790e85',
   entries: {
     Tooltip: {
       summary: "A control's name, on hover and on keyboard focus.",
