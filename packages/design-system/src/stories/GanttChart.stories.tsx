@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect } from 'storybook/test';
 import { FigureFrame } from '../components/docs/figures/FigureFrame';
 import { GanttChart } from '../components/docs/figures/GanttChart';
 
@@ -47,4 +48,20 @@ export const SketchTheme: Story = {
   render: () => <FigureFrame title="Sketch"><GanttChart items={sketch} range={{ start: '2026-05-01', end: '2026-05-31' }} columns={31} /></FigureFrame>,
   globals: { level: 'sketch' },
   parameters: { docs: { description: { story: 'An explicit May range reserves calendar space around a short illustration workflow.' } } },
+};
+
+/** On a phone the dates that would print over each other are left out, and a long name wraps beside its bar. */
+export const OnAPhone: Story = {
+  render: () => (
+    <div className="max-w-80">
+      <FigureFrame title="Release plan">
+        <GanttChart columns={56} items={[...release, { label: 'Announcement and documentation', start: '2026-05-01', end: '2026-05-08' }]} />
+      </FigureFrame>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const dates = canvas.getAllByText(/^(Apr|May) \d+$/).map((date) => date.getBoundingClientRect()).filter((box) => box.width > 0);
+    await expect(dates.length).toBeGreaterThan(1);
+    for (const [index, box] of dates.slice(1).entries()) await expect(box.left).toBeGreaterThan(dates[index]!.right);
+  },
 };
