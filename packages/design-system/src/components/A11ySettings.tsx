@@ -17,62 +17,31 @@ import { Switch } from './Switch';
 import { useOptionalTheme } from './ThemeProvider';
 import { useOptionalToast } from './Toast';
 import type { OverlayAlign, OverlaySide } from './Tooltip';
+import { useMessages } from './LocaleProvider';
+import { a11ySettings as a11ySettingsMessages } from '../messages/en/controls';
+import type { Labels, MessagesOf } from '../messages/messages';
 
-/** Each setting in a reader's words: its name, what it does, its choices, and each choice where its setting is not beside it. */
-const WORDS: { readonly [S in A11ySetting]: { label: string; help: string; choices: Record<A11yState[S], string>; alone: Partial<Record<A11yState[S], string>> } } = {
-  colors: {
-    label: 'Colours',
-    help: 'The ones you find hard to tell apart. Changes code, diffs and charts.',
-    choices: { standard: 'Standard', 'red-green': 'Red-green', 'blue-yellow': 'Blue-yellow', none: 'No colour' },
-    alone: { 'red-green': 'Red-green', 'blue-yellow': 'Blue-yellow', none: 'No colour' },
-  },
-  contrast: {
-    label: 'Contrast',
-    help: 'Pure black and white, with solid lines.',
-    choices: { system: 'System', standard: 'Standard', high: 'High' },
-    alone: { standard: 'Standard contrast', high: 'High contrast' },
-  },
-  motion: {
-    label: 'Motion',
-    help: 'Stops things sliding and fading.',
-    choices: { system: 'System', full: 'Full', reduced: 'Reduced' },
-    alone: { full: 'Full motion', reduced: 'Reduced motion' },
-  },
-  text: {
-    label: 'Text',
-    help: 'Makes all text bigger, and leaves the space around it.',
-    choices: { standard: 'Standard', large: 'Large', larger: 'Larger' },
-    alone: { large: 'Large text', larger: 'Larger text' },
-  },
-  density: {
-    label: 'Density',
-    help: 'How close together things are. Auto leaves it to the site.',
-    choices: { system: 'Auto', compact: 'Compact', standard: 'Standard', roomy: 'Roomy' },
-    alone: { compact: 'Compact', standard: 'Standard density', roomy: 'Roomy' },
-  },
-  targets: {
-    label: 'Targets',
-    help: 'Makes buttons and fields at least 44 pixels high.',
-    choices: { standard: 'Standard', large: 'Large' },
-    alone: { large: 'Large targets' },
-  },
-};
+type Words = MessagesOf<'a11ySettings'>;
 
 /** Whether the reader has chosen anything. */
 export const a11yChanged = (state: A11yState): boolean => serialiseA11yState(state) !== null;
 
 /** The names of the settings that are not the same in both. */
-const changedBetween = (a: A11yState, b: A11yState): string[] => A11Y_SETTINGS
+const changedBetween = (a: A11yState, b: A11yState, words: Words): string[] => A11Y_SETTINGS
   .filter((setting) => a[setting] !== b[setting] || (setting === 'density' && JSON.stringify(a.pageDensity) !== JSON.stringify(b.pageDensity)))
-  .map((setting) => WORDS[setting].label);
+  .map((setting) => words[setting]);
 
-/** The settings in a few words, for a control that opens them: what was changed, or how many were. */
-export function describeA11y(state: A11yState): string {
+/**
+ * The settings in a few words, for a control that opens them: what was changed, or how many were.
+ *
+ * @param words the messages to say it with, English when left out
+ */
+export function describeA11y(state: A11yState, words: Words = a11ySettingsMessages): string {
   const changed = A11Y_SETTINGS.filter((setting) => state[setting] !== A11Y_DEFAULT[setting]);
-  if (changed.length === 0) return a11yChanged(state) ? 'Density by page' : 'Standard';
-  if (changed.length > 1) return `${changed.length} changed`;
+  if (changed.length === 0) return a11yChanged(state) ? words.summaryPageDensity : words.summaryStandard;
+  if (changed.length > 1) return words.summaryChanged(changed.length);
   const [only] = changed as [A11ySetting];
-  return (WORDS[only].alone as Record<string, string>)[state[only]]!;
+  return words.alone(only, state[only]);
 }
 
 const settings = recipe({
@@ -90,6 +59,8 @@ const settings = recipe({
 export type A11ySettingsProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'> & {
   /** Merged into the root's classes. */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'a11ySettings'>;
 };
 
 /**
@@ -103,7 +74,8 @@ export type A11ySettingsProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' 
  * `AppShell` and `DocsHeader` offer it already, under the name "Display". Use
  * it directly on a page of settings, and `A11yMenu` for a button that opens it.
  */
-export const A11ySettings = forwardRef<HTMLDivElement, A11ySettingsProps>(function A11ySettings({ className, ...props }, ref) {
+export const A11ySettings = forwardRef<HTMLDivElement, A11ySettingsProps>(function A11ySettings({ className, labels, ...props }, ref) {
+  const messages = useMessages('a11ySettings', a11ySettingsMessages, labels);
   const { state, set, pageDensity, setPageDensity, reset } = useA11y();
   const theme = useOptionalTheme();
   const styles = settings();
@@ -112,7 +84,7 @@ export const A11ySettings = forwardRef<HTMLDivElement, A11ySettingsProps>(functi
       {theme && (
         <div>
           <SegmentedControl
-            label="Theme"
+            label={messages.theme}
             data-control-size="sm"
             value={theme.level}
             choices={theme.levels.map((level) => ({ value: level, label: LEVELS[level].label }))}
@@ -121,28 +93,27 @@ export const A11ySettings = forwardRef<HTMLDivElement, A11ySettingsProps>(functi
             }}
             className={styles.row()}
           />
-          <p className={styles.help()}>Light or dark, for the whole page.</p>
+          <p className={styles.help()}>{messages.themeHelp}</p>
         </div>
       )}
       {A11Y_SETTINGS.map((setting) => {
-        const { label, help, choices } = WORDS[setting];
         return (
           <div key={setting}>
             <SegmentedControl
-              label={label}
+              label={messages[setting]}
               data-control-size="sm"
               value={(setting === 'density' && pageDensity) || state[setting]}
-              choices={A11Y_CHOICES[setting].map((value) => ({ value, label: (choices as Record<string, string>)[value]! }))}
+              choices={A11Y_CHOICES[setting].map((value) => ({ value, label: messages.choice(setting, value) }))}
               onValueChange={(next) => {
                 if (setting === 'density' && pageDensity) setPageDensity(next as A11yState['density']);
                 else set(setting, next as A11yState[typeof setting]);
               }}
               className={styles.row()}
             />
-            <p className={styles.help()}>{help}</p>
+            <p className={styles.help()}>{messages[`${setting}Help`]}</p>
             {setting === 'density' && (
               <Switch
-                label="Only on this page"
+                label={messages.onlyThisPage}
                 checked={pageDensity !== undefined}
                 onCheckedChange={(only) => setPageDensity(only ? state.density : null)}
               />
@@ -151,7 +122,7 @@ export const A11ySettings = forwardRef<HTMLDivElement, A11ySettingsProps>(functi
         );
       })}
       {/* Always there: appearing on the first choice, it would move the choices from under the pointer. */}
-      <Button size="sm" className="justify-self-start" disabled={!a11yChanged(state)} onClick={reset}>Back to standard</Button>
+      <Button size="sm" className="justify-self-start" disabled={!a11yChanged(state)} onClick={reset}>{messages.reset}</Button>
     </div>
   );
 });
@@ -194,6 +165,8 @@ export interface DisplayPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   defaultOpen?: boolean;
   /** Merged into the panel's classes. */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). They reach the settings inside. */
+  labels?: Labels<'a11ySettings'>;
 }
 
 /**
@@ -210,8 +183,10 @@ export interface DisplayPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 
  * ```
  */
 export const DisplayPanel = forwardRef<HTMLDivElement, DisplayPanelProps>(function DisplayPanel({
-  trigger, title = 'Display', settings: own = [], accessibility = true, children, side, align, defaultOpen = false, className, ...props
+  trigger, title: givenTitle, settings: own = [], accessibility = true, children, side, align, defaultOpen = false, className, labels, ...props
 }, ref) {
+  const messages = useMessages('a11ySettings', a11ySettingsMessages, labels);
+  const title = givenTitle ?? messages.title;
   const phone = useSyncExternalStore(onPhoneChange, isPhone, () => false);
   const reader = useOptionalA11y();
   const a11y = accessibility ? reader : undefined;
@@ -228,18 +203,18 @@ export const DisplayPanel = forwardRef<HTMLDivElement, DisplayPanelProps>(functi
       return;
     }
     const changed = [
-      ...(before.level !== now.level ? ['Theme'] : []),
+      ...(before.level !== now.level ? [messages.theme] : []),
       ...own.filter(({ value }, at) => value !== before.own[at]).map(({ label }) => label),
-      ...(a11y && before.state ? changedBetween(before.state, a11y.state) : []),
+      ...(a11y && before.state ? changedBetween(before.state, a11y.state, messages) : []),
     ];
     if (changed.length === 0) return;
     toast?.show({
       id: 'ds-display',
-      title: `${changed.length === 1 ? changed[0] : `${changed.length} settings`} changed`,
-      description: changed.length > 1 ? changed.join(', ') : undefined,
+      title: messages.changed(changed),
+      description: changed.length > 1 ? messages.changedList(changed) : undefined,
       timeout: UNDO_MS,
       action: {
-        label: 'Undo',
+        label: messages.undo,
         onClick: () => {
           // Only if it was changed: setting it is a choice, and with none the theme follows the system.
           if (before.level && before.level !== now.level) theme?.setLevel(before.level);
@@ -258,7 +233,7 @@ export const DisplayPanel = forwardRef<HTMLDivElement, DisplayPanelProps>(functi
       {own.map((setting) => (
         <SegmentedControl key={setting.label} {...setting} data-control-size="sm" className="flex-wrap justify-between type-body" />
       ))}
-      {a11y && <A11ySettings className={cn(own.length > 0 && 'border-t-2 border-edge-subtle pt-4')} />}
+      {a11y && <A11ySettings labels={labels} className={cn(own.length > 0 && 'border-t-2 border-edge-subtle pt-4')} />}
       {children}
     </div>
   );
@@ -285,7 +260,7 @@ export const DisplayPanel = forwardRef<HTMLDivElement, DisplayPanelProps>(functi
         title={title}
         open={open}
         onOpenChange={change}
-        footer={<Button variant="primary" onClick={() => change(false)}>Done</Button>}
+        footer={<Button variant="primary" onClick={() => change(false)}>{messages.done}</Button>}
         className={className}
         {...props}
       >
@@ -302,6 +277,8 @@ export interface A11yMenuProps extends Omit<ButtonHTMLAttributes<HTMLButtonEleme
   align?: 'start' | 'center' | 'end';
   /** Open on first render, uncontrolled: for a story. */
   defaultOpen?: boolean;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). They reach the panel it opens. */
+  labels?: Labels<'a11ySettings'>;
 }
 
 const TRIGGER =
@@ -318,15 +295,17 @@ const TRIGGER =
  * ```
  */
 export const A11yMenu = forwardRef<HTMLButtonElement, A11yMenuProps>(function A11yMenu(
-  { align = 'end', defaultOpen, className, ...props },
+  { align = 'end', defaultOpen, className, labels, ...props },
   ref,
 ) {
+  const messages = useMessages('a11ySettings', a11ySettingsMessages, labels);
   return (
     <DisplayPanel
       align={align}
       defaultOpen={defaultOpen}
+      labels={labels}
       trigger={(
-        <button ref={ref} type="button" data-slot="a11y-menu" aria-label="Display" className={cn(TRIGGER, className)} {...props}>
+        <button ref={ref} type="button" data-slot="a11y-menu" aria-label={messages.open} className={cn(TRIGGER, className)} {...props}>
           <AccessibilityIcon size="md" />
         </button>
       )}

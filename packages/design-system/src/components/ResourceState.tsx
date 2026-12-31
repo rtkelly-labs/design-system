@@ -3,6 +3,9 @@ import type { ForwardedRef, HTMLAttributes, ReactElement, ReactNode, RefAttribut
 import { recipe } from '../lib/recipe';
 import { NoteBlock } from './NoteBlock';
 import { Skeleton } from './Skeleton';
+import { resourceState as resourceStateMessages } from '../messages/en/controls';
+import { withLabels } from '../messages/messages';
+import type { Labels } from '../messages/messages';
 
 /** Which of the four states a `ResourceState` is showing. */
 export type ResourceStatus = 'loading' | 'failed' | 'stale' | 'ready';
@@ -27,10 +30,12 @@ export interface ResourceStateProps<T> extends Omit<HTMLAttributes<HTMLDivElemen
   children: (data: T) => ReactNode;
   /** Shown while there is no data and no error. Default one block `Skeleton`; pass the shape of the real content to keep the page still when it lands. */
   loading?: ReactNode;
-  /** The warning title when the load failed and there is nothing to show. Default `Could not load`. */
+  /** The warning title when the load failed and there is nothing to show. The `errorTitle` message when left out. */
   errorTitle?: string;
-  /** The warning title above data kept from an earlier load after a later one failed. Default `Showing the last good data`. */
+  /** The warning title above data kept from an earlier load after a later one failed. The `staleTitle` message when left out. */
   staleTitle?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'resourceState'>;
 }
 
 /** Which state the region is in, from data first: data on screen is never hidden by a failure. */
@@ -50,20 +55,22 @@ function ResourceStateInner<T>(
     state,
     children,
     loading,
-    errorTitle = 'Could not load',
-    staleTitle = 'Showing the last good data',
+    errorTitle,
+    staleTitle,
+    labels,
     className,
     ...props
   }: ResourceStateProps<T>,
   ref: ForwardedRef<HTMLDivElement>,
 ) {
+  const messages = withLabels(resourceStateMessages, labels);
   const status = resourceStatus(state);
   const busy = state.loading ?? status === 'loading';
   const styles = resourceState();
   let body: ReactNode;
   if (state.data === undefined) {
     body = state.error !== undefined ? (
-      <NoteBlock type="warning" title={errorTitle}>
+      <NoteBlock type="warning" title={errorTitle ?? messages.errorTitle}>
         {state.error}
       </NoteBlock>
     ) : (
@@ -73,7 +80,7 @@ function ResourceStateInner<T>(
     body = (
       <>
         {state.error !== undefined ? (
-          <NoteBlock type="important" title={staleTitle}>
+          <NoteBlock type="important" title={staleTitle ?? messages.staleTitle}>
             {state.error}
           </NoteBlock>
         ) : null}

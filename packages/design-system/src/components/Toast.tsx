@@ -8,6 +8,9 @@ import { recipe } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
 import { Button } from './Button';
 import { DEFAULT_TIMEOUT, resolveLifetime } from './toastLifetime';
+import { useMessages } from './LocaleProvider';
+import { toast as toastMessages } from '../messages/en/controls';
+import type { Labels, MessagesOf } from '../messages/messages';
 
 /**
  * What a toast is about — the four intents, and nothing else.
@@ -100,9 +103,12 @@ export interface ToastProviderProps
   limit?: number;
   /**
    * The region's accessible name — what a screen reader calls the landmark,
-   * and what a user pressing F6 lands on. Defaults to `Notifications`.
+   * and what a user pressing F6 lands on. Defaults to the `label` message,
+   * `Notifications`.
    */
   label?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'toast'>;
   /** Merged into the region's classes, so a caller can move the stack. */
   className?: string;
 }
@@ -211,7 +217,7 @@ function nextId(): string {
 }
 
 /** One toast. Unexported: toasts are created with `useToast().show`, not rendered. */
-function ToastItem({ item }: { item: BaseToast.Root.ToastObject<ToastData> }) {
+function ToastItem({ item, messages }: { item: BaseToast.Root.ToastObject<ToastData>; messages: MessagesOf<'toast'> }) {
   const intent = item.data?.intent ?? 'info';
   const action = item.data?.action;
   const styles = toast({ intent });
@@ -292,7 +298,7 @@ function ToastItem({ item }: { item: BaseToast.Root.ToastObject<ToastData> }) {
       <BaseToast.Close
         data-slot="toast-close"
         aria-hidden={false}
-        aria-label="Dismiss notification"
+        aria-label={messages.dismiss}
         className={styles.close()}
       >
         <CloseIcon size="md" />
@@ -301,9 +307,9 @@ function ToastItem({ item }: { item: BaseToast.Root.ToastObject<ToastData> }) {
   );
 }
 
-function ToastList() {
+function ToastList({ messages }: { messages: MessagesOf<'toast'> }) {
   const { toasts } = BaseToast.useToastManager<ToastData>();
-  return toasts.map((item) => <ToastItem key={item.id} item={item} />);
+  return toasts.map((item) => <ToastItem key={item.id} item={item} messages={messages} />);
 }
 
 /**
@@ -355,9 +361,10 @@ function ToastList() {
  * ```
  */
 export const ToastProvider = forwardRef<HTMLDivElement, ToastProviderProps>(function ToastProvider(
-  { children, timeout = DEFAULT_TIMEOUT, limit = 3, label = 'Notifications', className, ...props },
+  { children, timeout = DEFAULT_TIMEOUT, limit = 3, label, labels, className, ...props },
   ref,
 ) {
+  const messages = useMessages('toast', toastMessages, labels);
   const styles = toast();
 
   const portalTheme = usePortalThemeAttribute();
@@ -367,12 +374,12 @@ export const ToastProvider = forwardRef<HTMLDivElement, ToastProviderProps>(func
       <BaseToast.Portal {...portalTheme}>
         <BaseToast.Viewport
           ref={ref}
-          aria-label={label}
+          aria-label={label ?? messages.label}
           data-slot="toast-viewport"
           className={styles.viewport({ class: className })}
           {...props}
         >
-          <ToastList />
+          <ToastList messages={messages} />
         </BaseToast.Viewport>
       </BaseToast.Portal>
     </BaseToast.Provider>

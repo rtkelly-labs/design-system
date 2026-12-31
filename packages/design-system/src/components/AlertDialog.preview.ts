@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'c142cda5aee8',
+  reviewed: 'ad51f0b82b5e',
   entries: {
     AlertDialog: {
       summary: 'Asks before doing something that cannot be undone.',

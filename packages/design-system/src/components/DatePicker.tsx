@@ -21,6 +21,9 @@ import { usePortalType } from './portalType';
 import type { CalendarOptions } from './calendar';
 import type { FieldProps } from './fieldFrame';
 import type { LineFieldProps } from './Input';
+import { useMessages } from './LocaleProvider';
+import { datePicker as datePickerMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 export type { WeekDay } from './calendar';
 
@@ -37,6 +40,8 @@ interface DateFieldProps
   defaultOpen?: boolean;
   /** Called with the next open state of the calendar, whatever caused the change. */
   onOpenChange?: (open: boolean) => void;
+  /** Words to use instead of this component's own, and its calendar's, for this one alone (ADR 0024). */
+  labels?: Labels<'datePicker'> & Labels<'calendar'>;
 }
 
 export interface DatePickerProps extends DateFieldProps {
@@ -83,10 +88,12 @@ const DateField = forwardRef<HTMLInputElement, DateFieldProps & { slot: string; 
     onOpenChange,
     disabled,
     readOnly,
+    labels,
     ...props
   },
   ref,
 ) {
+  const messages = useMessages('datePicker', datePickerMessages, labels);
   const [value, setValue] = useControllableState(valueProp, defaultValue, onValueChange);
   const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
   const locked = Boolean(disabled || readOnly);
@@ -105,7 +112,7 @@ const DateField = forwardRef<HTMLInputElement, DateFieldProps & { slot: string; 
   const max = withTime && maxProp && !maxProp.includes('T') ? `${maxProp}T23:59` : maxProp;
   const [day = '', time = ''] = value.split('T');
   const chosen = isCalendarDate(day) ? day : '';
-  const calendarLabel = withTime ? 'Choose a date and time' : 'Choose a date';
+  const calendarLabel = withTime ? messages.chooseDateTime : messages.chooseDate;
   // A day pressed on the first or last one allowed can have a time outside them.
   const setBoth = (nextDay: string, nextTime: string) => {
     const next = `${nextDay}T${nextTime}`;
@@ -180,6 +187,7 @@ const DateField = forwardRef<HTMLInputElement, DateFieldProps & { slot: string; 
                 weekStartsOn={weekStartsOn}
                 locale={locale}
                 today={today ?? todayHere()}
+                labels={labels}
                 onChoose={(next) => {
                   if (withTime) {
                     setBoth(next, time || defaultTime);
@@ -192,11 +200,11 @@ const DateField = forwardRef<HTMLInputElement, DateFieldProps & { slot: string; 
               {withTime && (
                 <div data-slot="date-picker-time" className="mt-3 flex items-center gap-2 border-t border-edge-subtle pt-3">
                   <label htmlFor={timeId} className="flex min-w-0 flex-1 items-center gap-2 type-label text-content-secondary">
-                    Time
+                    {messages.time}
                     <input
                       id={timeId}
                       type="time"
-                      aria-label="Time"
+                      aria-label={messages.time}
                       value={time}
                       // There is no time of no day.
                       disabled={!chosen}
@@ -206,7 +214,7 @@ const DateField = forwardRef<HTMLInputElement, DateFieldProps & { slot: string; 
                       className={fieldControl({ size: 'sm' }).control({ class: 'w-auto min-w-0 flex-1 tabular-nums' })}
                     />
                   </label>
-                  <Button size="sm" onClick={() => setOpen(false)}>Done</Button>
+                  <Button size="sm" onClick={() => setOpen(false)}>{messages.done}</Button>
                 </div>
               )}
             </BasePopover.Popup>

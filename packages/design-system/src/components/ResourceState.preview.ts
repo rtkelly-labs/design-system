@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '1d7d1ca36441',
+  reviewed: '6350bdc84968',
   entries: {
     ResourceState: {
       summary: "The loading, failed and stale states around a panel's data.",

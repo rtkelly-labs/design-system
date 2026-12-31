@@ -1,6 +1,9 @@
 import { ArrowUpRightIcon, CodeIcon, GlobeIcon, RssIcon, ShareIcon } from '../icons';
 import { forwardRef, type HTMLAttributes } from 'react';
 import { cn } from '../lib/recipe';
+import { colophonCard as colophonCardMessages } from '../messages/en/controls';
+import { withLabels } from '../messages/messages';
+import type { Labels } from '../messages/messages';
 
 export interface ColophonLink {
   /** Display label for the link chip. */
@@ -12,16 +15,18 @@ export interface ColophonLink {
 }
 
 export interface ColophonCardProps extends HTMLAttributes<HTMLElement> {
-  /** Author name heading (default 'RYAN KELLY'). */
+  /** Author name heading. The `authorName` message when left out. */
   authorName?: string;
-  /** Technical role or title (default 'STAFF ENGINEER // DISTRIBUTED SYSTEMS & TOOLING'). */
+  /** Technical role or title. The `authorRole` message when left out. */
   authorRole?: string;
-  /** Biographic prose summary. */
+  /** Biographic prose summary. The `bio` message when left out. */
   bio?: string;
   /** Oversized background watermark and emblem glyph (default '§'). */
   sectionMarker?: string;
-  /** Array of social, source, or feed links. */
+  /** Array of social, source, or feed links. The author's own, named by the `link…` messages, when left out. */
   links?: ColophonLink[];
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'colophonCard'>;
 }
 
 const ICON_MAP = {
@@ -52,21 +57,27 @@ const ICON_MAP = {
 export const ColophonCard = forwardRef<HTMLElement, ColophonCardProps>(
   function ColophonCard(
     {
-      authorName = 'Ryan Kelly',
-      authorRole = 'STAFF ENGINEER // DISTRIBUTED SYSTEMS & TOOLING',
-      bio = 'I build high-throughput data engines, compiler extensions, and developer tooling.',
+      authorName: givenName,
+      authorRole: givenRole,
+      bio: givenBio,
       sectionMarker = '§',
-      links = [
-        { label: 'GitHub', href: 'https://github.com/rtkelly13', icon: 'code' },
-        { label: 'Blog', href: 'https://ryankelly.dev', icon: 'globe' },
-        { label: 'Share', href: 'https://twitter.com', icon: 'share' },
-        { label: 'RSS feed', href: '/feed.xml', icon: 'rss' },
-      ],
+      links: givenLinks,
       className,
+      labels,
       ...props
     },
     ref,
   ) {
+    const messages = withLabels(colophonCardMessages, labels);
+    const authorName = givenName ?? messages.authorName;
+    const authorRole = givenRole ?? messages.authorRole;
+    const bio = givenBio ?? messages.bio;
+    const links: ColophonLink[] = givenLinks ?? [
+      { label: messages.linkGitHub, href: 'https://github.com/rtkelly13', icon: 'code' },
+      { label: messages.linkBlog, href: 'https://ryankelly.dev', icon: 'globe' },
+      { label: messages.linkShare, href: 'https://twitter.com', icon: 'share' },
+      { label: messages.linkRss, href: '/feed.xml', icon: 'rss' },
+    ];
     return (
       <aside
         ref={ref}

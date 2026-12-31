@@ -44,6 +44,9 @@ import {
   type TableDensity,
 } from './Table';
 import { Tooltip } from './Tooltip';
+import { useMessages } from './LocaleProvider';
+import { dataTable as dataTableMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 /** What a table built from `columns` and `data` can do. A caller who needs more passes a `table`. */
 const FEATURES = tableFeatures({
@@ -137,10 +140,6 @@ function SimpleCell<T extends RowData>({ column, row, getValue }: CellContext<ty
   return typeof accessor === 'function' ? accessor(row.original) : (getValue() as ReactNode);
 }
 
-// What a press on a sort button does, keyed by the column's next order so the
-// description cannot disagree with the click.
-const SORT_HINT = { asc: 'Sort ascending', desc: 'Sort descending' } as const;
-
 // A stable default, so an unselected table does not build a new Set per render.
 const EMPTY_KEYS: ReadonlySet<string> = new Set();
 
@@ -208,7 +207,10 @@ export type DataTableSharedProps<T> = {
    * table's accessible name; a string caption also names the scroll regions.
    */
   caption?: ReactNode;
+  /** What the body says when there are no rows. The `empty` message when left out. */
   emptyText?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'dataTable'>;
   className?: string;
   containerClassName?: string;
   /**
@@ -244,7 +246,7 @@ export type DataTableSharedProps<T> = {
    */
   isRowSelectable?: (row: T) => boolean | string;
   /**
-   * The accessible name of a row's checkbox. Defaults to "Select" followed by
+   * The accessible name of a row's checkbox. Defaults to the `selectRow` message: "Select" followed by
    * the row-header column's value (`rowHeader` / `meta.rowHeader`), or by
    * the row's key when there is no row header — so mark a row header, or
    * pass this, or every checkbox is named by an id.
@@ -289,7 +291,8 @@ export function DataTable<T extends RowData>({
   caption,
   appearance = 'grid',
   density = 'comfortable',
-  emptyText = 'No items found.',
+  emptyText,
+  labels,
   className = '',
   containerClassName = '',
   virtualize,
@@ -299,6 +302,7 @@ export function DataTable<T extends RowData>({
   selectionLabel,
   ...rest
 }: DataTableProps<T>) {
+  const messages = useMessages('dataTable', dataTableMessages, labels);
   const [sorting, setSorting] = useState<SortingState>([]);
   const uid = useId();
   // Memoized (the exhaustive-deps rule's own suggestion): a caller passing a
@@ -477,7 +481,7 @@ export function DataTable<T extends RowData>({
   const labelOf = (row: (typeof rows)[number], key: string) => {
     if (selectionLabel) return selectionLabel(row.original);
     const name = rowHeaderColumn ? row.getValue(rowHeaderColumn.id) : undefined;
-    return `Select ${typeof name === 'string' || typeof name === 'number' ? name : key}`;
+    return messages.selectRow(typeof name === 'string' || typeof name === 'number' ? name : key);
   };
 
   // The header box acts on the rows the body holds: one page when paginated,
@@ -486,7 +490,7 @@ export function DataTable<T extends RowData>({
   // more than was meant, so it is never done implicitly.
   const pageKeys = selectable ? rows.filter((row) => rowSelectability(row).ok).map(keyOf) : [];
   const pageSelected = pageKeys.filter((key) => selectedKeys.has(key)).length;
-  const allLabel = rows.length < totalRows && !virtualization ? 'Select all rows on this page' : 'Select all rows';
+  const allLabel = rows.length < totalRows && !virtualization ? messages.selectPage : messages.selectAll;
 
   // A refused row's checkbox is disabled, and a disabled control takes no
   // focus — so the reason cannot live only in the tooltip. It is also the
@@ -668,7 +672,8 @@ export function DataTable<T extends RowData>({
                     >
                       {label}
                       <span id={hintId} hidden>
-                        {next ? SORT_HINT[next] : 'Remove sort'}
+                        {/* By the column's next order, so the description cannot disagree with the click. */}
+                        {next === 'asc' ? messages.sortAscending : next === 'desc' ? messages.sortDescending : messages.removeSort}
                       </span>
                     </button>
                   ) : (
@@ -690,7 +695,7 @@ export function DataTable<T extends RowData>({
                 'text-center text-content-muted',
               )}
             >
-              {emptyText}
+              {emptyText ?? messages.empty}
             </TableCell>
           </TableRow>
         ) : virtualization ? (
@@ -733,7 +738,7 @@ export function DataTable<T extends RowData>({
       data-slot="table-virtual-scroll"
       tabIndex={0}
       role="region"
-      aria-label={regionLabel ?? 'Table contents'}
+      aria-label={regionLabel ?? messages.contents}
       className="relative w-full overflow-y-auto"
       style={scrollBoxStyle(height)}
     >

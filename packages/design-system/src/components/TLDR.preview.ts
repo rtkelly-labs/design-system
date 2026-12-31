@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'f44833b99b30',
+  reviewed: '3dd429aed0d5',
   entries: {
     TLDR: {
       summary: 'The short version, at the head of an article.',

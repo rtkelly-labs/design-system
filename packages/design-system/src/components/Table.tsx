@@ -13,6 +13,9 @@ import {
 import { cn, recipe } from '../lib/recipe';
 import type { Density } from '../lib/theme';
 import { shapeClass } from '../lib/shape';
+import { useMessages } from './LocaleProvider';
+import { table as tableMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 /*
  * In shape mode every cell is a placeholder bar and the table lays out with fixed columns, so a
@@ -126,7 +129,8 @@ const tableStyles = recipe({
 export function Table({
   className,
   containerClassName,
-  label = 'Table',
+  label,
+  labels,
   appearance = 'grid',
   density = 'comfortable',
   ...props
@@ -134,10 +138,12 @@ export function Table({
   containerClassName?: string;
   /**
    * Names the scrollable region a keyboard user lands on before the table
-   * itself. Defaults to `Table`, which is honest but uninformative — pass the
-   * table's subject where it is known.
+   * itself. Defaults to the `label` message, `Table`, which is honest but
+   * uninformative — pass the table's subject where it is known.
    */
   label?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'table'>;
   /**
    * `grid` keeps the framed default, `quiet` removes the full cell grid, and
    * `index` adds a keyline to row headers for catalog-style scanning.
@@ -151,6 +157,7 @@ export function Table({
    */
   density?: TableDensity;
 }) {
+  const messages = useMessages('table', tableMessages, labels);
   const presentation = { appearance, density };
   const styles = tableStyles(presentation);
   /*
@@ -178,7 +185,7 @@ export function Table({
         data-slot="table-container"
         tabIndex={0}
         role="region"
-        aria-label={label}
+        aria-label={label ?? messages.label}
         data-control-size={CONTROL_SIZE[density]}
         className={styles.container({ class: containerClassName })}
       >

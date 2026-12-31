@@ -5,6 +5,9 @@ import type { CSSProperties, HTMLAttributes, ReactElement, ReactNode } from 'rea
 import { ChevronLeftIcon, ChevronRightIcon, MoreIcon } from '../icons';
 import { cn } from '../lib/recipe';
 import { paginationRange } from './paginationRange';
+import { useMessages } from './LocaleProvider';
+import { pagination as paginationMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 export interface PaginationProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /**
@@ -40,8 +43,10 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
    * the page. `TablePagination` does this for you. Not used without `totalPages`.
    */
   renderJump?: (trigger: ReactElement) => ReactNode;
-  /** The navigation region's name. Two on one page need two names. */
+  /** The navigation region's name. Two on one page need two names. The `label` message when left out. */
   label?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'pagination'>;
   /** Merged into the root's classes. For placement — margins, width, `text-end` — not colour. */
   className?: string;
 }
@@ -84,9 +89,10 @@ const STATUS = 'flex-col px-control whitespace-nowrap after:invisible after:h-0 
  * ```
  */
 export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function Pagination(
-  { totalPages, currentPage, hasNext = false, onPageChange, getPageHref, renderJump, label = 'Pagination', className, ...props },
+  { totalPages, currentPage, hasNext = false, onPageChange, getPageHref, renderJump, label, labels, className, ...props },
   ref,
 ) {
+  const messages = useMessages('pagination', paginationMessages, labels);
   // Normalised once, and everything below derives from it. Clamping only the list left the previous
   // end asking for page 9 of 3 when a filter shrank `totalPages` under the caller.
   const known = totalPages !== undefined;
@@ -97,8 +103,8 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
     : Array.from({ length: current }, (_, i) => i + 1);
   const longest = String(totalPages ?? current + 1).length;
   const jump = known ? renderJump : undefined;
-  const status = known ? `${current} of ${totalPages}` : `Page ${current}`;
-  const widest = known ? `${totalPages} of ${totalPages}` : undefined;
+  const status = messages.status(current, totalPages);
+  const widest = known ? messages.status(totalPages, totalPages) : undefined;
 
   /** A way to a page: a link where it has a URL, and a button where it has not. */
   const way = (page: number, children: ReactNode, rel: 'prev' | 'next' | undefined, props: { 'data-slot': string; 'aria-label': string; className: string; 'aria-current'?: 'page' }) =>
@@ -124,13 +130,13 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
       className={cn('@container min-w-0 max-w-full border-t border-edge-default [contain-intrinsic-inline-size:30rem]', className)}
       {...props}
     >
-      <nav data-slot="pagination-nav" aria-label={label}>
+      <nav data-slot="pagination-nav" aria-label={label ?? messages.label}>
         <ul
           data-slot="pagination-list"
           className="-mt-px inline-flex max-w-full align-top text-control"
           style={{ '--cell': `max(var(--ds-control-height), ${longest}ch + 18px)` } as CSSProperties}
         >
-          <li>{end(current - 1, current > 1, 'prev', 'Previous Page', <ChevronLeftIcon size="md" />)}</li>
+          <li>{end(current - 1, current > 1, 'prev', messages.previous, <ChevronLeftIcon size="md" />)}</li>
           <li className="@[30rem]:hidden">
             {jump
               ? jump(<button type="button" data-slot="pagination-status" data-widest={widest} className={cn(CELL, LIVE, STATUS)}>{status}</button>)
@@ -139,15 +145,15 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function P
           {items.map((item) => (
             <li key={item} aria-hidden={typeof item === 'string' && !jump ? true : undefined} className="hidden w-(--cell) min-w-control @[30rem]:block">
               {typeof item === 'number' ? (
-                way(item, item, undefined, { 'data-slot': 'pagination-page', 'aria-label': `Page ${item}`, 'aria-current': item === current ? 'page' : undefined, className: cn(CELL, item === current ? CURRENT : LIVE) })
+                way(item, item, undefined, { 'data-slot': 'pagination-page', 'aria-label': messages.page(item), 'aria-current': item === current ? 'page' : undefined, className: cn(CELL, item === current ? CURRENT : LIVE) })
               ) : jump ? (
-                jump(<button type="button" data-slot="pagination-ellipsis" aria-label={item === 'ellipsis-start' ? 'Earlier pages. Go to page' : 'Later pages. Go to page'} className={cn(CELL, LIVE)}><MoreIcon size="sm" /></button>)
+                jump(<button type="button" data-slot="pagination-ellipsis" aria-label={item === 'ellipsis-start' ? messages.earlier : messages.later} className={cn(CELL, LIVE)}><MoreIcon size="sm" /></button>)
               ) : (
                 <span data-slot="pagination-ellipsis" className={cn(CELL, 'border-t-transparent text-content-muted')}><MoreIcon size="sm" /></span>
               )}
             </li>
           ))}
-          <li>{end(current + 1, known ? current < totalPages : hasNext, 'next', 'Next Page', <ChevronRightIcon size="md" />)}</li>
+          <li>{end(current + 1, known ? current < totalPages : hasNext, 'next', messages.next, <ChevronRightIcon size="md" />)}</li>
         </ul>
       </nav>
     </div>

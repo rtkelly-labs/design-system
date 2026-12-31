@@ -14,6 +14,9 @@ import { cn, recipe } from '../lib/recipe';
 import { accentVar } from '../lib/theme';
 import type { AccentToken } from '../lib/theme';
 import { NerdIcon } from './NerdIcon';
+import { useMessages } from './LocaleProvider';
+import { tabs as tabsMessages } from '../messages/en/controls';
+import type { Labels, MessagesOf } from '../messages/messages';
 
 /**
  * The tab model this package has proven, promoted out of the one component
@@ -258,6 +261,8 @@ interface TabsContextValue {
   font: TabsFont;
   tabId: (value: string) => string;
   panelId: (value: string) => string;
+  /** The words of the tabs inside, with the root's `labels` over them. */
+  messages: MessagesOf<'tabs'>;
 }
 
 const TabsContext = createContext<TabsContextValue | null>(null);
@@ -290,6 +295,8 @@ function idPart(value: string): string {
 }
 
 export interface TabsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
+  /** Words to use instead of this component's own, for these tabs alone (ADR 0024). */
+  labels?: Labels<'tabs'>;
   /**
    * The selected tab's `value`, when the caller owns the selection. Supplying
    * it makes the component controlled: it renders what it is given and never
@@ -379,10 +386,12 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
     children,
     className,
     style,
+    labels,
     ...props
   },
   ref,
 ) {
+  const messages = useMessages('tabs', tabsMessages, labels);
   const uid = useId();
   const [selected, select] = useControllableState(value, defaultValue ?? '', onValueChange);
 
@@ -395,8 +404,9 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
       font,
       tabId: (v) => `${uid}-tab-${idPart(v)}`,
       panelId: (v) => `${uid}-panel-${idPart(v)}`,
+      messages,
     }),
-    [selected, select, orientation, variant, font, uid],
+    [selected, select, orientation, variant, font, uid, messages],
   );
 
   const styles = tabs_({ variant, orientation, font });
@@ -597,7 +607,7 @@ export interface TabsTabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElemen
   onClose?: () => void;
   /**
    * The close button's tooltip and its accessible name, so name the tab: `Close index.ts`. Without
-   * it the tooltip is `Close` and the name is `Close` followed by the tab's own.
+   * it the tooltip is the `close` message, `Close`, and the name is that followed by the tab's own.
    */
   closeLabel?: string;
   /**
@@ -626,6 +636,7 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
   ref,
 ) {
   const context = useTabsContext('TabsTab');
+  const { messages } = context;
   const closeHost = useContext(TabsCloseHostContext);
   const uid = useId();
   const dirtyId = `${uid}-dirty`;
@@ -643,7 +654,7 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
       ref={ref}
       {...props}
       // Either one replaces the tab's text, and the unsaved changes in it.
-      aria-label={dirty && props['aria-label'] ? `${props['aria-label']}, unsaved changes` : props['aria-label']}
+      aria-label={dirty && props['aria-label'] ? messages.unsavedName(props['aria-label']) : props['aria-label']}
       aria-labelledby={
         dirty && props['aria-labelledby'] ? `${props['aria-labelledby']} ${dirtyId}` : props['aria-labelledby']
       }
@@ -679,7 +690,7 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
       className={cn(styles.tab(), onClose && 'pr-7 large-targets:pr-12', className)}
     >
       {children}
-      {dirty ? <span id={dirtyId} className="sr-only">, unsaved changes</span> : null}
+      {dirty ? <span id={dirtyId} className="sr-only">{messages.unsaved}</span> : null}
     </button>
   );
 
@@ -703,7 +714,7 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
         type="button"
         tabIndex={-1}
         aria-hidden="true"
-        title={closeLabel ?? 'Close'}
+        title={closeLabel ?? messages.close}
         data-slot="tabs-close"
         onClick={(event) => {
           event.stopPropagation();
@@ -730,7 +741,7 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
               type="button"
               tabIndex={-1}
               id={closeId}
-              aria-label={closeLabel ?? 'Close'}
+              aria-label={closeLabel ?? messages.close}
               aria-labelledby={closeLabel ? undefined : `${closeId} ${context.tabId(value)}`}
               data-slot="tabs-close-action"
               className="sr-only"

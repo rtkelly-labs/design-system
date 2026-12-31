@@ -1,6 +1,9 @@
 import { ArrowRightIcon, CheckIcon, LockIcon } from '../icons';
 import { type CSSProperties, forwardRef, type HTMLAttributes } from 'react';
 import { cn } from '../lib/recipe';
+import { trackCard as trackCardMessages } from '../messages/en/controls';
+import { withLabels } from '../messages/messages';
+import type { Labels } from '../messages/messages';
 
 export type TrackItemStatus = 'completed' | 'current' | 'upcoming';
 
@@ -30,6 +33,8 @@ export interface TrackCardProps extends HTMLAttributes<HTMLDivElement> {
   description?: string;
   /** Ordered list of milestones in the series. */
   items: TrackItem[];
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'trackCard'>;
 }
 
 /**
@@ -59,10 +64,12 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
       description,
       items,
       className,
+      labels,
       ...props
     },
     ref,
   ) {
+    const messages = withLabels(trackCardMessages, labels);
     const completedCount = items.filter((i) => i.status === 'completed').length;
     const totalCount = items.length;
     const progressPct =
@@ -90,7 +97,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
               data-slot="track-card-badge"
               className="px-2 py-0.5 type-label tabular-nums bg-accent-primary text-content-inverse"
             >
-              Track {trackNumber}
+              {messages.track(trackNumber)}
             </span>
             <span
               data-slot="track-card-title"
@@ -103,7 +110,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
             data-slot="track-card-stats"
             className="type-note type-strong tabular-nums text-content-muted"
           >
-            {completedCount}/{totalCount} completed ({progressPct}%)
+            {messages.progress(completedCount, totalCount, progressPct)}
           </div>
         </div>
 
@@ -134,9 +141,9 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
               />
             </div>
             <div className="flex justify-between type-note type-strong tabular-nums text-content-muted">
-              <span>0% start</span>
-              <span>Target: complete {totalCount} units</span>
-              <span>100% ready</span>
+              <span>{messages.start}</span>
+              <span>{messages.target(totalCount)}</span>
+              <span>{messages.ready}</span>
             </div>
           </div>
         </div>
@@ -201,7 +208,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
                       </span>
                       {isCurrent && (
                         <span className="px-1.5 py-0.5 type-status bg-accent-secondary text-content-inverse">
-                          Active
+                          {messages.active}
                         </span>
                       )}
                     </div>
@@ -225,7 +232,7 @@ export const TrackCard = forwardRef<HTMLDivElement, TrackCardProps>(
  className="text-content-muted group-hover:text-accent-primary group-hover:translate-x-0.5 transition-all" />
                   ) : (
                     <span className="type-note type-strong tabular-nums text-content-muted">
-                      Coming soon
+                      {messages.comingSoon}
                     </span>
                   )}
                 </div>

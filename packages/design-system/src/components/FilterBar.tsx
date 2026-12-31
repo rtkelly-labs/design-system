@@ -8,6 +8,9 @@ import { useControllableState } from '../hooks/useControllableState';
 import { recipe } from '../lib/recipe';
 import { FREE_TEXT_KEY, describeFilter, formatFilter, sameFilter, tryParseFilter } from '../lib/filters';
 import type { Filter } from '../lib/filters';
+import { useMessages } from './LocaleProvider';
+import { filterBar as filterBarMessages, filters as filtersMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 /** A field `FilterBar` suggests while typing. */
 export interface FilterBarField {
@@ -28,16 +31,21 @@ export interface FilterBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
   onFiltersChange?: (filters: Filter[]) => void;
   /** Fields and values offered as suggestions, through a native `<datalist>`. */
   fields?: readonly FilterBarField[];
-  /** The input's accessible name. Default `Filter`. */
+  /** The input's accessible name. The `label` message when left out. */
   label?: string;
   /** Keep the label for assistive technology only. Default `false`: it leads the bar. */
   hideLabel?: boolean;
-  /** Placeholder text in the empty input. */
+  /** Placeholder text in the empty input. The `placeholder` message when left out. */
   placeholder?: string;
   /** Right-aligned summary — a count such as `42 of 1,204 spans`. */
   summary?: ReactNode;
-  /** The label of the button that removes every filter. Default `Clear all`. */
+  /** The label of the button that removes every filter. The `clear` message when left out. */
   clearLabel?: string;
+  /**
+   * Words to use instead of this component's own, for this one alone (ADR 0024): the bar's, and what it says of an
+   * expression it cannot read.
+   */
+  labels?: Labels<'filterBar'> & Labels<'filters'>;
 }
 
 // The bar's `min-h-control`: one line of chips is the current step of the
@@ -129,16 +137,19 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(function Fil
     defaultFilters,
     onFiltersChange,
     fields,
-    label = 'Filter',
+    label,
     hideLabel = false,
-    placeholder = 'key=value or text',
+    placeholder,
     summary,
-    clearLabel = 'Clear all',
+    clearLabel,
     className,
+    labels,
     ...props
   },
   ref,
 ) {
+  const messages = useMessages('filterBar', filterBarMessages, labels);
+  const parseMessages = useMessages('filters', filtersMessages, labels);
   const [filters, commit] = useControllableState<readonly Filter[], Filter[]>(filtersProp, () => defaultFilters ?? [], onFiltersChange);
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -157,7 +168,7 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(function Fil
   };
 
   const submit = () => {
-    const result = tryParseFilter(text);
+    const result = tryParseFilter(text, parseMessages);
     if (!result) {
       reset();
       return;
@@ -223,17 +234,17 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(function Fil
     <BaseField.Root ref={ref} data-slot="filter-bar" invalid={Boolean(error)} {...props} className={styles.root({ className })}>
       <div data-slot="filter-bar-field" className={styles.bar()}>
         <BaseField.Label data-slot="filter-bar-label" className={styles.label({ class: hideLabel ? 'sr-only' : undefined })}>
-          {label}
+          {label ?? messages.label}
         </BaseField.Label>
         {filters.length > 0 ? (
-          <ul aria-label="Active filters" className={styles.chips()}>
+          <ul aria-label={messages.active} className={styles.chips()}>
             {filters.map((filter, index) => {
               const described = describeFilter(filter);
               return (
                 <li key={`${index}:${formatFilter(filter)}`} data-slot="filter-bar-chip" className={styles.chip()}>
                   <button
                     type="button"
-                    aria-label={`Edit filter ${described}`}
+                    aria-label={messages.edit(described)}
                     aria-pressed={editing === index}
                     onClick={() => edit(index)}
                     className={styles.chipEdit()}
@@ -242,7 +253,7 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(function Fil
                   </button>
                   <button
                     type="button"
-                    aria-label={`Remove filter ${described}`}
+                    aria-label={messages.remove(described)}
                     onClick={() => remove(index)}
                     className={styles.chipRemove()}
                   >
@@ -259,7 +270,7 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(function Fil
           value={text}
           onChange={onChange}
           onKeyDown={onKeyDown}
-          placeholder={placeholder}
+          placeholder={placeholder ?? messages.placeholder}
           autoComplete="off"
           spellCheck={false}
           list={options.length ? listId : undefined}
@@ -285,7 +296,7 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(function Fil
             }}
             className={styles.clear()}
           >
-            {clearLabel}
+            {clearLabel ?? messages.clear}
           </button>
         ) : null}
         {summary !== undefined && summary !== null ? (

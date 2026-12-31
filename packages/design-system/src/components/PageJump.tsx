@@ -6,6 +6,9 @@ import { Button } from './Button';
 import { Input } from './Input';
 import { Popover } from './Popover';
 import type { PopoverProps } from './Popover';
+import { useMessages } from './LocaleProvider';
+import { pageJump as pageJumpMessages } from '../messages/en/controls';
+import type { Labels, MessagesOf } from '../messages/messages';
 
 interface JumpProps {
   totalPages: number;
@@ -13,7 +16,7 @@ interface JumpProps {
   onPageChange: (page: number) => void;
 }
 
-function JumpForm({ totalPages, currentPage, onPageChange }: JumpProps) {
+function JumpForm({ totalPages, currentPage, onPageChange, messages }: JumpProps & { messages: MessagesOf<'pageJump'> }) {
   const field = useRef<HTMLInputElement>(null);
   const [text, setText] = useState('');
   // Opened to type a number, so the number is where it starts, and not the cross.
@@ -30,28 +33,32 @@ function JumpForm({ totalPages, currentPage, onPageChange }: JumpProps) {
     <form onSubmit={submit} className="flex flex-col items-start gap-2">
       <Input
         ref={field}
-        label={`Page number, 1 to ${totalPages.toLocaleString('en')}`}
+        label={messages.label(totalPages)}
         size="sm"
         inputMode="numeric"
         autoComplete="off"
         value={text}
         placeholder={String(currentPage)}
-        error={bad ? `There is no page ${text}.` : undefined}
+        error={bad ? messages.noPage(text) : undefined}
         onChange={(event) => setText(event.target.value)}
       />
-      <Button type="submit" size="sm">Go</Button>
+      <Button type="submit" size="sm">{messages.go}</Button>
     </form>
   );
 }
 
-type PageJumpProps = JumpProps & Omit<PopoverProps, 'title' | 'children' | 'open' | 'defaultOpen' | 'onOpenChange'>;
+type PageJumpProps = JumpProps & Omit<PopoverProps, 'title' | 'children' | 'open' | 'defaultOpen' | 'onOpenChange' | 'labels'> & {
+  /** Words to use instead of this component's own, and its popover's, for this one alone (ADR 0024). */
+  labels?: Labels<'pageJump'> & Labels<'popover'>;
+};
 
 /** A field for a page number, opened from `trigger`. Internal: `TablePagination` puts it behind the gaps in the page list. */
-export const PageJump = forwardRef<HTMLDivElement, PageJumpProps>(function PageJump({ totalPages, currentPage, onPageChange, align = 'center', ...props }, ref) {
+export const PageJump = forwardRef<HTMLDivElement, PageJumpProps>(function PageJump({ totalPages, currentPage, onPageChange, align = 'center', labels, ...props }, ref) {
+  const messages = useMessages('pageJump', pageJumpMessages, labels);
   const [open, setOpen] = useState(false);
   return (
-    <Popover ref={ref} title="Go to page" align={align} open={open} onOpenChange={setOpen} {...props}>
-      <JumpForm totalPages={totalPages} currentPage={currentPage} onPageChange={(to) => { setOpen(false); onPageChange(to); }} />
+    <Popover ref={ref} title={messages.title} labels={labels} align={align} open={open} onOpenChange={setOpen} {...props}>
+      <JumpForm messages={messages} totalPages={totalPages} currentPage={currentPage} onPageChange={(to) => { setOpen(false); onPageChange(to); }} />
     </Popover>
   );
 });

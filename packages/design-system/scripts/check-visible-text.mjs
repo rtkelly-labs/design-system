@@ -29,6 +29,7 @@ const EXCUSED = [
   [/^src\/components\/(saas|experiments)\//, 'Whole sample pages. Their words are sample content, as a story\'s are.'],
   [/^src\/components\/blog\/LoremIpsumPost\.tsx$/, 'A sample post.'],
   [/^src\/components\/review\/samples\.ts$/, 'Sample data for the review pages.'],
+  [/^src\/components\/a11yInitScript\.ts$/, 'The display settings as they are kept in storage. `text` there is the name of a setting.'],
   [/^src\/lib\/backgrounds\//, 'The names of the generated backgrounds, shown where they are chosen from. Names are not translated.'],
   [/^src\/lib\/(type|token)Rules\.ts$/, 'What `ds-lint` prints for a developer.'],
 ];

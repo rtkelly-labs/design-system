@@ -5,6 +5,9 @@ import { accentStripeClass, accentTextClass } from '../lib/accentClasses';
 import { cn, recipe } from '../lib/recipe';
 import { DEFAULT_WEIGHT } from '../lib/theme';
 import type { AccentToken, Weight } from '../lib/theme';
+import { card as cardMessages } from '../messages/en/controls';
+import { withLabels } from '../messages/messages';
+import type { Labels } from '../messages/messages';
 
 /**
  * The two shapes a `Card` renders.
@@ -58,6 +61,8 @@ interface CardBaseProps extends HTMLAttributes<HTMLDivElement> {
    * the 2px `border.strong` frame and the hard offset shadow, and the atoms inside drawn strong.
    */
   weight?: CardWeight;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'card'>;
 }
 
 /** The general container. What only the `card` form draws is an error here, rather than ignored. */
@@ -176,8 +181,10 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
   badge,
   variant = 'panel',
   weight = DEFAULT_WEIGHT,
+  labels,
   ...props
 }, ref) {
+  const messages = withLabels(cardMessages, labels);
   const styles = card({ weight, striped: Boolean(accent) });
   const stripe = accent && accentStripeClass(accent);
 
@@ -233,16 +240,16 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
         {imgSrc && (
           <div className={styles.cover()}>
             {href ? (
-              <a href={href} aria-label={`Link to ${title || 'card'}`}>
+              <a href={href} aria-label={messages.linkTo(title)}>
                 <img
-                  alt={title || 'Card Image'}
+                  alt={title || messages.image}
                   src={imgSrc}
                   className="max-h-[192px] w-full object-cover object-center"
                 />
               </a>
             ) : (
               <img
-                alt={title || 'Card Image'}
+                alt={title || messages.image}
                 src={imgSrc}
                 className="max-h-[192px] w-full object-cover object-center"
               />
@@ -254,7 +261,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
           {title && (
             <h2 className="mb-3 type-heading-3 text-content-primary">
               {href ? (
-                <a href={href} aria-label={`Link to ${title}`} className="text-inherit no-underline!">
+                <a href={href} aria-label={messages.linkTo(title)} className="text-inherit no-underline!">
                   {title}
                 </a>
               ) : (
@@ -272,9 +279,9 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
             <a
               href={href}
               className="inline-block type-body type-strong large-targets:py-2.5 text-accent-primary no-underline! transition-transform duration-150 ease-[ease]"
-              aria-label={title ? `Learn more about ${title}` : 'Learn more'}
+              aria-label={messages.learnMoreAbout(title)}
             >
-              Learn more &rarr;
+              {`${messages.learnMore} →`}
             </a>
           )}
         </div>

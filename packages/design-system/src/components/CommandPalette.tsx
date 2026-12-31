@@ -9,6 +9,9 @@ import { fieldControl } from './Input';
 import { Modal } from './Modal';
 import type { ModalProps } from './Modal';
 import { Spinner } from './Spinner';
+import { useMessages } from './LocaleProvider';
+import { commandPalette as commandPaletteMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 export interface Command {
   /** Unique in the palette. */
@@ -34,14 +37,19 @@ export interface CommandPaletteProps extends Omit<ModalProps, 'title' | 'childre
   commands: readonly Command[];
   /** Called with the command chosen, after its own `onSelect`. For a list that is all one kind, such as pages. */
   onSelect?: (command: Command) => void;
-  /** The dialog's title. `Commands` by default. */
+  /** The dialog's title. The `title` message when left out. */
   title?: string;
-  /** Shown in the empty field, and its accessible name. */
+  /** Shown in the empty field, and its accessible name. The `placeholder` message when left out. */
   placeholder?: string;
-  /** What the list says when nothing matches. */
+  /** What the list says when nothing matches. The `empty` message when left out. */
   emptyText?: string;
   /** Commands are still on their way. Those already given can be used. */
   loading?: boolean;
+  /**
+   * Words to use instead of this component's own, for this one alone (ADR 0024). The dialog it is drawn in reads its
+   * own words from the same object.
+   */
+  labels?: Labels<'commandPalette'> & Labels<'modal'>;
 }
 
 interface CommandGroup {
@@ -112,15 +120,19 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(fu
     onOpenChange,
     commands,
     onSelect,
-    title = 'Commands',
-    placeholder = 'Search commands',
-    emptyText = 'Nothing matches',
+    title: givenTitle,
+    placeholder: givenPlaceholder,
+    emptyText,
     loading = false,
     className,
+    labels,
     ...props
   },
   ref,
 ) {
+  const messages = useMessages('commandPalette', commandPaletteMessages, labels);
+  const title = givenTitle ?? messages.title;
+  const placeholder = givenPlaceholder ?? messages.placeholder;
   const input = useRef<HTMLInputElement>(null);
   const styles = palette();
   const groups = useMemo(() => grouped(commands), [commands]);
@@ -141,14 +153,15 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(fu
       open={open}
       onOpenChange={onOpenChange}
       title={title}
+      labels={labels}
       initialFocus={input}
       data-slot="command-palette"
       className={styles.popup({ class: className })}
       footer={
         <p data-slot="command-palette-hints" className={styles.hints()}>
-          <span><kbd>↑</kbd> <kbd>↓</kbd> move</span>
-          <span><kbd>Enter</kbd> run</span>
-          <span><kbd>Esc</kbd> close</span>
+          <span><kbd>↑</kbd> <kbd>↓</kbd> {messages.hintMove}</span>
+          <span><kbd>{messages.keyEnter}</kbd> {messages.hintRun}</span>
+          <span><kbd>{messages.keyEscape}</kbd> {messages.hintClose}</span>
         </p>
       }
       {...props}
@@ -173,10 +186,10 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(fu
         />
         {/* Both stay mounted: a live region has to be in the page before what it says is. */}
         <Autocomplete.Status data-slot="command-palette-status">
-          {loading ? <div className={styles.status()}><Spinner size="sm" label="" aria-hidden="true" /> Loading commands</div> : null}
+          {loading ? <div className={styles.status()}><Spinner size="sm" label="" aria-hidden="true" /> {messages.loading}</div> : null}
         </Autocomplete.Status>
         <Autocomplete.Empty data-slot="command-palette-empty">
-          {loading ? null : <div className={styles.status()}>{emptyText}</div>}
+          {loading ? null : <div className={styles.status()}>{emptyText ?? messages.empty}</div>}
         </Autocomplete.Empty>
         <Autocomplete.List aria-label={title} data-slot="command-palette-list" className={styles.list()}>
           {(group: CommandGroup) => (

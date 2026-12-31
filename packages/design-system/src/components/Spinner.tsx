@@ -3,6 +3,9 @@ import type { HTMLAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 import { accentTextClass } from '../lib/accentClasses';
 import type { AccentToken } from '../lib/theme';
+import { spinner as spinnerMessages } from '../messages/en/controls';
+import { withLabels } from '../messages/messages';
+import type { Labels } from '../messages/messages';
 
 /**
  * The quadrant: a square edged in `border.subtle` with one quarter drawn in the
@@ -63,9 +66,12 @@ export interface SpinnerProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'cla
    * What is being waited for, as a screen reader hears it — "Loading results",
    * not "Loading". It is rendered for assistive technology only, so it may be
    * longer than anything that would fit beside the mark, and it is the whole
-   * reason this component exists rather than a rotating `div`.
+   * reason this component exists rather than a rotating `div`. The `loading`
+   * message when left out.
    */
   label?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'spinner'>;
   /**
    * `sm` sits inside a control's line box, `md` beside a sentence, `lg` alone
    * in an empty panel. Anything larger is a `Skeleton`: past a point the honest
@@ -118,9 +124,10 @@ export interface SpinnerProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'cla
  * as a name and once as an unlabelled box.
  */
 export const Spinner = forwardRef<HTMLSpanElement, SpinnerProps>(function Spinner(
-  { label = 'Loading', size = 'md', accent = 'primary', still = false, className, ...props },
+  { label, labels, size = 'md', accent = 'primary', still = false, className, ...props },
   ref,
 ) {
+  const messages = withLabels(spinnerMessages, labels);
   const styles = spinner({ size, still });
   const hatch = useId();
 
@@ -165,7 +172,7 @@ export const Spinner = forwardRef<HTMLSpanElement, SpinnerProps>(function Spinne
           </svg>
         </span>
       </span>
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{label ?? messages.loading}</span>
     </span>
   );
 });

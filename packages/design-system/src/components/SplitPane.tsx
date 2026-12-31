@@ -3,6 +3,9 @@
 import { forwardRef, useEffect, useId, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { recipe } from '../lib/recipe';
+import { useMessages } from './LocaleProvider';
+import { splitPane as splitPaneMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 const splitPane = recipe({
   slots: {
@@ -44,8 +47,10 @@ export interface SplitPaneProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   end: ReactNode;
   /** What the divider resizes, such as `Files`. It is the divider's accessible name. */
   label: string;
-  /** What the second pane holds, such as `Code`. It names that pane when it scrolls. Default: `After`, and the label. */
+  /** What the second pane holds, such as `Code`. It names that pane when it scrolls. The `after` message when left out: `After`, and the label. */
   endLabel?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'splitPane'>;
   /** `horizontal`, the default, puts the panes side by side. `vertical` puts one over the other, and needs a height on the root. */
   orientation?: 'horizontal' | 'vertical';
   /** How much of the room the first pane takes, in percent. Pass it to control the size. */
@@ -81,9 +86,10 @@ const sized = (size: number) => ({ '--split-size': `${size}%` }) as CSSPropertie
  * ```
  */
 export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function SplitPane(
-  { start, end, label, endLabel = `After ${label}`, orientation = 'horizontal', size: sizeProp, defaultSize = 50, onSizeChange, minSize = 15, maxSize = 85, className, ...props },
+  { start, end, label, endLabel, labels, orientation = 'horizontal', size: sizeProp, defaultSize = 50, onSizeChange, minSize = 15, maxSize = 85, className, ...props },
   ref,
 ) {
+  const messages = useMessages('splitPane', splitPaneMessages, labels);
   const id = useId();
   const panesRef = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -159,7 +165,7 @@ export const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>(function Spl
         >
           <span className={styles.grip()} />
         </div>
-        <Pane data-slot="split-pane-end" label={endLabel} className={styles.end()}>{end}</Pane>
+        <Pane data-slot="split-pane-end" label={endLabel ?? messages.after(label)} className={styles.end()}>{end}</Pane>
       </div>
     </div>
   );

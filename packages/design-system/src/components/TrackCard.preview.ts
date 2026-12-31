@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'ebe16bed222b',
+  reviewed: '42391b63c223',
   entries: {
     TrackCard: {
       summary: 'A learning track: its progress, and every unit with its state.',
