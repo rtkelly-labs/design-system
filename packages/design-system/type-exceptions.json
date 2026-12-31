@@ -25,7 +25,6 @@
   {"file": "src/components/booleanControl.ts", "match": "font-mono", "count": 1, "reason": "The check is a glyph fitted to its box."},
   {"file": "src/components/booleanControl.ts", "match": "text-sm", "count": 1, "reason": "The check is a glyph fitted to its box."},
   {"file": "src/components/dialogSurface.ts", "match": "font-sans", "count": 1, "reason": "Holds what the consumer puts in it, so it sets the face and leaves the size to them."},
-  {"file": "src/components/docs/figures/ActivityGrid.tsx", "match": "leading-[1.05rem]", "count": 1, "reason": "The height of a row in the grid, so a weekday lines up with its squares."},
   {"file": "src/components/docs/figures/TreeDiagram.tsx", "match": "font-mono", "count": 1, "reason": "The branches are drawn with characters."},
   {"file": "src/components/experiments/DesignSandbox.tsx", "match": "font-mono", "count": 1, "reason": "The sandbox shows the mono face over a whole page."},
   {"file": "src/components/experiments/ExperimentsView.tsx", "match": "fontSize: '1.4rem", "count": 1, "reason": "The experiment runner still styles itself inline."},

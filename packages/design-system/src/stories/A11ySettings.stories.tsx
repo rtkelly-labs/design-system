@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import { A11yProvider } from '../components/A11yProvider';
 import { A11ySettings } from '../components/A11ySettings';
+import { BarChart } from '../components/BarChart';
 import { Button } from '../components/Button';
 import { Checkbox } from '../components/Checkbox';
 import { Inline } from '../components/Inline';
@@ -39,8 +40,8 @@ export const Changed: Story = { render: withChoices({ colors: 'red-green', contr
 export const OnCode: Story = {
   render: () => (
     <A11yProvider storage={{ read: () => ({ colors: 'none' }), write: () => {} }}>
-      <div className="grid max-w-lg gap-6 bg-surface-base p-6">
-        <pre className="m-0 border-2 border-edge-default bg-code-ground p-4 font-mono text-sm text-content-primary">
+      <div className="grid max-w-lg grid-cols-[minmax(0,1fr)] gap-6 bg-surface-base p-6">
+        <pre className="m-0 overflow-x-auto border-2 border-edge-default bg-code-ground p-4 font-mono text-sm text-content-primary">
           <span className="text-syntax-keyword">export function</span> <span className="text-syntax-function">greet</span>
           (name: <span className="text-syntax-type">string</span>) {'{'}
           {'\n  '}
@@ -51,6 +52,35 @@ export const OnCode: Story = {
       </div>
     </A11yProvider>
   ),
+};
+
+/** What the text setting is for. All text grows by the same few pixels, a chart's labels with it, and the space and the heights stay. */
+export const LargerText: Story = {
+  render: () => (
+    <A11yProvider storage={{ read: () => ({ text: 'larger' }), write: () => {} }}>
+      <div className="grid max-w-lg grid-cols-[minmax(0,1fr)] gap-4 bg-surface-base p-6">
+        <p data-testid="heading" className="m-0 type-heading-2 text-content-primary">Requests</p>
+        <p data-testid="note" className="m-0 type-note text-content-secondary">Per minute, over the last day.</p>
+        <BarChart responsive height={180} data={[{ label: 'London', value: 45 }, { label: 'Dublin', value: 90 }, { label: 'Paris', value: 30 }]} />
+        <Inline><Button>Deploy</Button><Button variant="quiet">Schedule</Button></Inline>
+        <A11ySettings />
+      </div>
+    </A11yProvider>
+  ),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const text = canvas.getByRole('radiogroup', { name: 'Text' });
+    const size = (id: string) => parseFloat(getComputedStyle(canvas.getByTestId(id)).fontSize);
+    const at = async (choice: string) => {
+      await userEvent.click(within(text).getByRole('radio', { name: choice }));
+      const svg = canvasElement.querySelector('svg[data-slot=barchart]') as SVGSVGElement;
+      const label = [...svg.querySelectorAll('text')].find((each) => each.textContent === 'London')!;
+      const drawn = parseFloat(getComputedStyle(label).fontSize) * (svg.getBoundingClientRect().width / svg.viewBox.baseVal.width);
+      return [size('heading'), size('note'), Math.round(drawn), canvas.getByRole('button', { name: 'Deploy' }).offsetHeight];
+    };
+    const [heading, note, label, height] = (await at('Standard')) as [number, number, number, number];
+    await expect(await at('Large')).toEqual([heading + 2, note + 2, label + 2, height]);
+    await expect(await at('Larger')).toEqual([heading + 4, note + 4, label + 4, height]);
+  },
 };
 
 /** What the density setting is for. The same row at each choice: a control takes the height of the step below or above its own, and keeps its type. */
