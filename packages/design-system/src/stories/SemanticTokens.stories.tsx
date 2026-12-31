@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { semanticTokens } from '../lib/theme';
 import { Swatch, SwatchGroup } from '../components/Swatch';
 import { Badge } from '../components/Badge';
-import { Tag } from '../components/Tag';
 import { NoteBlock } from '../components/NoteBlock';
 
 /**
@@ -42,10 +41,10 @@ export const AppliedToComponents: Story = {
       </div>
 
       <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-        <Tag text="info" accent="info" />
-        <Tag text="success" accent="success" />
-        <Tag text="warning" accent="warning" />
-        <Tag text="danger" accent="danger" />
+        <Badge accent="info">Info</Badge>
+        <Badge accent="success">Success</Badge>
+        <Badge accent="warning">Warning</Badge>
+        <Badge accent="danger">Danger</Badge>
       </div>
 
       <NoteBlock type="note">Intent roles survive a retheme; hue names do not.</NoteBlock>

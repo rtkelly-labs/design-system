@@ -165,7 +165,7 @@ export default function Report() {
           ReportSection already has an id derived from its title. */}
       <nav aria-label="Contents" className="flex flex-wrap gap-2 print:hidden">
         {SECTIONS.map((section) => (
-          <Tag key={section} text={section} href={`#${section.toLowerCase()}`} accent="quiet" />
+          <Tag key={section} text={section} href={`#${section.toLowerCase()}`} />
         ))}
       </nav>
 

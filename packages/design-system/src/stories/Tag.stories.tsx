@@ -33,16 +33,17 @@ export const AsButton: Story = {
 };
 
 export const CustomPrefix: Story = {
-  args: { text: 'v0.1.3', prefix: '@', accent: 'info' },
+  args: { text: 'v0.1.3', prefix: '@' },
 };
 
+/** Every tag looks the same, because a tag names a topic and never a status. */
 export const Row: Story = {
   render: () => (
     <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-      <Tag text="react" accent="primary" />
-      <Tag text="storybook" accent="secondary" />
-      <Tag text="tailwind" accent="tertiary" />
-      <Tag text="archived" accent="quiet" />
+      <Tag text="react" />
+      <Tag text="storybook" />
+      <Tag text="tailwind" />
+      <Tag text="archived" />
     </div>
   ),
 };

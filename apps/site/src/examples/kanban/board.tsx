@@ -85,7 +85,7 @@ function CardFace({ task, overdueLabel = true }: { task: Task; overdueLabel?: bo
         <ul className="m-0 mt-2 flex list-none flex-wrap gap-1 p-0" aria-label="Labels">
           {task.labels.map((l) => (
             <li key={l}>
-              <Tag text={LABELS[l].text} accent={LABELS[l].accent} className="px-1.5 py-0.5 text-[0.65rem]" />
+              <Tag text={LABELS[l].text} className="px-1.5 py-0.5 text-[0.65rem]" />
             </li>
           ))}
         </ul>
