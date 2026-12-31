@@ -5,9 +5,7 @@ import { Badge } from './Badge';
 import { Card } from './Card';
 
 /**
- * `Card` renders two structurally different things, and which one it picks was
- * historically inferred from whether a `title` happened to be set. #92 added an
- * explicit `variant`.
+ * `Card` renders two structurally different things, and `variant` alone picks.
  *
  * The filename bar is the cheapest thing to key the assertions on: it exists in
  * the card form and nowhere else, so its presence identifies the form without
@@ -16,6 +14,8 @@ import { Card } from './Card';
 function hasFilenameBar(container: HTMLElement) {
   return container.textContent?.includes('.md') ?? false;
 }
+
+const root = (container: HTMLElement) => container.querySelector('[data-slot="card"]') as HTMLElement;
 
 describe('Card form selection', () => {
   it('renders the panel when variant says so, even with a title', () => {
@@ -32,34 +32,11 @@ describe('Card form selection', () => {
     expect(hasFilenameBar(container)).toBe(true);
   });
 
-  it('lets variant override the deprecated panel prop', () => {
-    const { container } = render(<Card panel variant="card" title="Scoped themes" />);
-    expect(hasFilenameBar(container)).toBe(true);
-  });
-
-  describe('the inference kept for call sites predating variant', () => {
-    it('still picks the panel for children with no title', () => {
-      const { container } = render(
-        <Card>
-          <p>Body</p>
-        </Card>,
-      );
-      expect(hasFilenameBar(container)).toBe(false);
-    });
-
-    it('still picks the card once a title appears — the surprise variant exists to remove', () => {
-      const { container } = render(
-        <Card title="Scoped themes">
-          <p>Body</p>
-        </Card>,
-      );
-      expect(hasFilenameBar(container)).toBe(true);
-    });
-
-    it('still honours the deprecated panel prop', () => {
-      const { container } = render(<Card panel title="Scoped themes" />);
-      expect(hasFilenameBar(container)).toBe(false);
-    });
+  it('is a panel unless it says otherwise, whatever it holds', () => {
+    const { container, rerender } = render(<Card><p>Body</p></Card>);
+    expect(hasFilenameBar(container)).toBe(false);
+    rerender(<Card title="Scoped themes"><p>Body</p></Card>);
+    expect(hasFilenameBar(container)).toBe(false);
   });
 });
 
@@ -79,23 +56,19 @@ describe('Card ref', () => {
 });
 
 describe('Card weight', () => {
-  const root = (container: HTMLElement) => container.querySelector('[data-slot="card"]') as HTMLElement;
-
   it('is quiet by default (DESIGN.md §6): a 1px default edge and no shadow', () => {
     const { container } = render(<Card variant="panel">x</Card>);
-    expect(root(container).style.borderTopWidth).toBe('1px');
-    expect(root(container).style.borderColor).toContain('var(--ds-border-default)');
-    expect(root(container).style.boxShadow).toBe('');
+    expect(root(container).classList).toContain('border');
+    expect(root(container).classList).toContain('border-edge-default');
+    expect(root(container).className).not.toContain('shadow-hard');
   });
 
   it('draws the attention card strong: a 2px strong edge and the hard offset shadow', () => {
     const { container, rerender } = render(<Card variant="panel" weight="strong">x</Card>);
-    expect(root(container).style.borderTopWidth).toBe('2px');
-    expect(root(container).style.borderColor).toContain('var(--ds-border-strong)');
-    expect(root(container).style.boxShadow).toContain('var(--ds-shadow-color)');
-    rerender(<Card title="t" weight="strong" />);
-    const frame = root(container).firstElementChild as HTMLElement;
-    expect(frame.style.boxShadow).toContain('var(--ds-shadow-color)');
+    const strong = ['border-2', 'border-edge-strong', 'shadow-hard-md'];
+    expect([...root(container).classList]).toEqual(expect.arrayContaining(strong));
+    rerender(<Card variant="card" title="t" weight="strong" />);
+    expect([...root(container).firstElementChild!.classList]).toEqual(expect.arrayContaining(strong));
   });
 
   it('declares its weight on the root so the atoms inside follow it', () => {
@@ -103,21 +76,38 @@ describe('Card weight', () => {
     expect(root(container).getAttribute('data-weight')).toBe('quiet');
     rerender(<Card variant="panel" weight="strong">x</Card>);
     expect(root(container).getAttribute('data-weight')).toBe('strong');
-    rerender(<Card title="t" />);
+    rerender(<Card variant="card" title="t" />);
     expect(root(container).getAttribute('data-weight')).toBe('quiet');
   });
 
   it('keeps the accent stripe at either weight', () => {
     const { container, rerender } = render(<Card variant="panel" accent="danger">x</Card>);
-    expect(root(container).style.borderLeftWidth).toBe('4px');
+    expect([...root(container).classList]).toEqual(expect.arrayContaining(['border-l-4', 'border-l-intent-danger']));
     rerender(<Card variant="panel" weight="strong" accent="danger">x</Card>);
-    expect(root(container).style.borderLeftWidth).toBe('4px');
+    expect([...root(container).classList]).toEqual(expect.arrayContaining(['border-l-4', 'border-l-intent-danger']));
+  });
+});
+
+describe('Card root', () => {
+  it.each(['panel', 'card'] as const)('draws the %s form with no inline style but the caller\'s, which lands on the root', (variant) => {
+    const { container, rerender } = render(variant === 'card'
+      ? <Card variant="card" title="t" accent="danger" weight="strong" imgSrc="x.png" href="/x" art="[]" />
+      : <Card title="t" accent="danger" weight="strong" badge="b" />);
+    expect(container.querySelectorAll('[style]')).toHaveLength(0);
+    rerender(<Card variant={variant} title="t" style={{ opacity: 0.5 }} />);
+    expect(root(container).style.opacity).toBe('0.5');
+  });
+
+  it('gives way to the caller\'s padding and width', () => {
+    const { container } = render(<Card variant="card" title="t" className="max-w-none p-0" />);
+    expect(root(container).classList).toContain('max-w-none');
+    expect(root(container).className).not.toContain('544px');
   });
 });
 
 describe('Card link', () => {
   it('says what more there is to learn, after the words it shows', () => {
-    const { getByRole, rerender } = render(<Card title="Latency" href="/latency" />);
+    const { getByRole, rerender } = render(<Card variant="card" title="Latency" href="/latency" />);
     expect(getByRole('link', { name: 'Learn more about Latency' }).textContent).toBe('Learn more →');
     rerender(<Card variant="card" href="/latency" />);
     expect(getByRole('link', { name: 'Learn more' })).toBeTruthy();
