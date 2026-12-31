@@ -665,11 +665,17 @@ describe('DataTable virtualized row count', () => {
     expect(indices).toEqual(indices.map((_, i) => i + 2));
   });
 
-  it('plans rows at 44px once the reader asks for large targets', () => {
+  it('plans rows at the height the reader has them drawn', () => {
     stubLayout();
     function Targets() {
       const { set } = useA11y();
-      return <button type="button" onClick={() => set('targets', 'large')}>Large targets</button>;
+      return (
+        <>
+          <button type="button" onClick={() => set('density', 'roomy')}>Roomy</button>
+          <button type="button" onClick={() => set('density', 'compact')}>Compact</button>
+          <button type="button" onClick={() => set('targets', 'large')}>Large targets</button>
+        </>
+      );
     }
     const { container } = render(
       <A11yProvider persist={false}>
@@ -689,6 +695,10 @@ describe('DataTable virtualized row count', () => {
       return (parseFloat(spacer?.style.height ?? '') || 0) / (bigData.length - dataRows().length);
     };
     expect(plannedHeight()).toBe(32);
+    fireEvent.click(screen.getByRole('button', { name: 'Roomy' }));
+    expect(plannedHeight()).toBe(40);
+    fireEvent.click(screen.getByRole('button', { name: 'Compact' }));
+    expect(plannedHeight()).toBe(28);
     fireEvent.click(screen.getByRole('button', { name: 'Large targets' }));
     expect(plannedHeight()).toBe(44);
   });

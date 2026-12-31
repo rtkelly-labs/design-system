@@ -17,7 +17,6 @@ alert-list-item	AlertList
 alert-list-name	AlertList
 alert-list-select	AlertList
 alert-list-service	AlertList
-alert-list-severity	AlertList
 alert-list-summary	AlertList
 alert-list-value	AlertList
 anchor-heading	AnchorHeading

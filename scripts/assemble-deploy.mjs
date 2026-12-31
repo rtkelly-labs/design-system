@@ -45,8 +45,7 @@ const run = (args, env = {}) => {
 const buildSamples = () => {
   rmSync(SAMPLES, { recursive: true, force: true });
   try {
-    run(['samples:install']);
-    run(['-C', 'apps/samples', 'build-storybook']);
+    run(['--filter', '@rtkelly-labs/design-system-samples', 'build-storybook']);
     return { STORYBOOK_REF_SAMPLES_URL: '/samples' };
   } catch (error) {
     rmSync(SAMPLES, { recursive: true, force: true });

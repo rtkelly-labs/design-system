@@ -32,6 +32,7 @@ const OPAQUE: Record<string, string> = {
   Drawer: PORTAL,
   Modal: PORTAL,
   Popover: PORTAL,
+  DisplayPanel: PORTAL,
   Tooltip: PORTAL,
   Menu: PORTAL,
   ContextMenu: PORTAL,

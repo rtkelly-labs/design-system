@@ -5,8 +5,8 @@ export * from './tokens';
 // The theme ladder — the single source for level names, level colours, and the
 // contrast arithmetic that gates them.
 export * from './theme/levels';
-export { CONTROL_SIZES, CONTROL_SIZE_ATTRIBUTE } from './theme/media';
-export type { ControlSize } from './theme/media';
+export { CONTROL_SIZES, CONTROL_SIZE_ATTRIBUTE, READER_DENSITIES } from './theme/media';
+export type { ControlSize, ReaderDensity } from './theme/media';
 export { TYPE_ROLES, TYPE_ROLE_FIELDS, TYPE_SETS, TYPE_SET_ATTRIBUTE } from './theme/type';
 export type { TypeFace, TypeRole, TypeRoleDefinition, TypeSet, TypeSize, TypeStrength } from './theme/type';
 export * from './theme/contrast';
@@ -86,8 +86,8 @@ export * from './components/ThemeProvider';
 export * from './components/themeInitScript';
 export * from './components/a11yInitScript';
 export * from './components/A11yProvider';
-export { A11yMenu, A11ySettings } from './components/A11ySettings';
-export type { A11yMenuProps, A11ySettingsProps } from './components/A11ySettings';
+export { A11yMenu, A11ySettings, DisplayPanel } from './components/A11ySettings';
+export type { A11yMenuProps, A11ySettingsProps, DisplayPanelProps } from './components/A11ySettings';
 export * from './components/NoteBlock';
 export * from './components/TLDR';
 // Named rather than `export *`: `Input.tsx` also exports the field recipe

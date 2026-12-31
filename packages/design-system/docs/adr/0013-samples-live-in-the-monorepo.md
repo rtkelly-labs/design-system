@@ -1,8 +1,10 @@
 ---
-status: accepted
+status: superseded
 ---
 
 # The samples live in the monorepo, and install the package as a consumer would
+
+Superseded by [0023](./0023-samples-are-a-workspace-package.md): the samples are now in the workspace and link to the package.
 
 `apps/samples` holds whole product pages, a harness for judging variants of them blind, and a compendium that prints them.
 In a repository of their own, a package change could be seen in them only after it had merged.

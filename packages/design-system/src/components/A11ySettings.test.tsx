@@ -1,12 +1,15 @@
-import type { ReactNode } from 'react';
+import { useState } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-import { A11yMenu, A11ySettings, describeA11y } from './A11ySettings';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { A11yMenu, A11ySettings, DisplayPanel, describeA11y } from './A11ySettings';
 import { A11yProvider } from './A11yProvider';
 import { A11Y_DEFAULT } from './a11yInitScript';
 import { DocsHeader } from './docs/DocsHeader';
 import { AppShell } from './AppShell';
 import { ThemeProvider } from './ThemeProvider';
+import { THEME_STORAGE_KEY } from './themeInitScript';
+import { ToastProvider } from './Toast';
 
 describe('where the settings are offered', () => {
   const header = <DocsHeader title="Docs" />;
@@ -30,13 +33,14 @@ describe('where the settings are offered', () => {
     render(<A11yProvider persist={false}><A11yMenu /></A11yProvider>);
     fireEvent.click(screen.getByRole('button', { name: 'Display' }));
     expect(await screen.findByRole('dialog', { name: 'Display' })).toBeTruthy();
-    expect(screen.getAllByRole('radiogroup')).toHaveLength(4);
+    expect(screen.getAllByRole('radiogroup')).toHaveLength(5);
   });
 
   it('says what was changed', () => {
     expect(describeA11y(A11Y_DEFAULT)).toBe('Standard');
     expect(describeA11y({ ...A11Y_DEFAULT, contrast: 'high' })).toBe('High contrast');
     expect(describeA11y({ ...A11Y_DEFAULT, contrast: 'high', motion: 'reduced' })).toBe('2 changed');
+    expect(describeA11y({ ...A11Y_DEFAULT, pageDensity: { '/inbox': 'compact' } })).toBe('Density by page');
   });
 });
 
@@ -74,5 +78,93 @@ describe('the theme', () => {
     await screen.findByRole('dialog', { name: 'Display' });
     fireEvent.click(within(themes()).getByRole('radio', { name: 'Sketch' }));
     expect(level()).toBe('sketch');
+  });
+});
+
+describe('the panel', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const onPhone = () => vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('width'), media: query, addEventListener: () => {}, removeEventListener: () => {} }));
+
+  function Page() {
+    const [weight, setWeight] = useState('quiet');
+    return (
+      <ThemeProvider scoped defaultLevel="slate">
+        <A11yProvider persist={false}>
+          <ToastProvider>
+            <DisplayPanel
+              trigger={<button type="button">Look</button>}
+              settings={[{ label: 'Weight', value: weight, choices: [{ value: 'strong', label: 'Strong' }, { value: 'quiet', label: 'Quiet' }], onValueChange: setWeight }]}
+            />
+          </ToastProvider>
+        </A11yProvider>
+      </ThemeProvider>
+    );
+  }
+  const pick = (group: string, choice: string) => fireEvent.click(within(screen.getByRole('radiogroup', { name: group })).getByRole('radio', { name: choice }));
+  const look = () => [
+    document.querySelector('[data-slot="theme-provider"]')!.getAttribute('data-theme'),
+    document.documentElement.getAttribute('data-a11y-density'),
+    document.documentElement.getAttribute('data-a11y-contrast'),
+  ];
+
+  it.each([['a popover', 'popover', 'Close'], ['a dialog on a phone', 'modal', 'Done']])('is %s, and undoes everything done in it with one press', async (_, slot, close) => {
+    if (slot === 'modal') onPhone();
+    render(<Page />);
+    const open = () => fireEvent.click(screen.getByRole('button', { name: 'Look' }));
+    open();
+    expect((await screen.findByRole('dialog', { name: 'Display' })).dataset.slot).toBe(slot);
+    pick('Density', 'Compact');
+    fireEvent.click(screen.getByRole('button', { name: close }));
+    expect(await screen.findByText('Density changed')).toBeTruthy();
+    open();
+    await screen.findByRole('dialog', { name: 'Display' });
+    pick('Theme', 'Sketch');
+    pick('Weight', 'Strong');
+    pick('Density', 'Roomy');
+    pick('Contrast', 'High');
+    expect(look()).toEqual(['sketch', 'roomy', 'high']);
+    fireEvent.click(screen.getByRole('button', { name: close }));
+    expect(await screen.findByText('4 settings changed')).toBeTruthy();
+    expect(screen.queryByText('Density changed')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo', hidden: true }));
+    expect(look()).toEqual(['slate', 'compact', null]);
+    open();
+    await screen.findByRole('dialog', { name: 'Display' });
+    expect(within(screen.getByRole('radiogroup', { name: 'Weight' })).getByRole('radio', { name: 'Quiet' }).getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('leaves the theme to the system when only something else is undone', async () => {
+    window.localStorage.removeItem(THEME_STORAGE_KEY);
+    render(
+      <ThemeProvider>
+        <A11yProvider persist={false}>
+          <ToastProvider><DisplayPanel trigger={<button type="button">Look</button>} defaultOpen /></ToastProvider>
+        </A11yProvider>
+      </ThemeProvider>,
+    );
+    await screen.findByRole('dialog', { name: 'Display' });
+    pick('Density', 'Compact');
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo', hidden: true }));
+    expect(document.documentElement.getAttribute('data-a11y-density')).toBeNull();
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+  });
+
+  it.each([['a desktop', false], ['a phone', true]])('does not send the form it is in, on %s', (_, phone) => {
+    if (phone) onPhone();
+    const sent = vi.fn((event: FormEvent) => event.preventDefault());
+    render(<form onSubmit={sent}><DisplayPanel trigger={<button>Look</button>} /></form>);
+    fireEvent.click(screen.getByRole('button', { name: 'Look' }));
+    expect(sent).not.toHaveBeenCalled();
+  });
+
+  it('says nothing when it is closed as it was opened', async () => {
+    render(<Page />);
+    fireEvent.click(screen.getByRole('button', { name: 'Look' }));
+    await screen.findByRole('dialog', { name: 'Display' });
+    pick('Density', 'Compact');
+    pick('Density', 'Auto');
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByText(/changed/)).toBeNull();
   });
 });
