@@ -13,6 +13,7 @@ import {
   isReadableTextPair,
   MINIMUM_RATIO,
   oklab,
+  parseColor,
   READER_APCA_FLOOR,
 } from './contrast';
 import { LEVELS, READER_COLOR_SETS, THEME_LEVELS, type LevelDefinition } from './levels';
@@ -375,5 +376,13 @@ describe('codeblock copy button contrast', () => {
         expect(contrastRatio(ink, ground), `${ink} on ${ground}`).toBeGreaterThanOrEqual(MINIMUM_RATIO.text);
       }
     }
+  });
+});
+
+describe('parseColor', () => {
+  it('parses 4-digit and 8-digit hex alpha channels into 0–1', () => {
+    expect(parseColor('#0000')).toEqual({ r: 0, g: 0, b: 0, a: 0 });
+    expect(parseColor('#000f')).toEqual({ r: 0, g: 0, b: 0, a: 1 });
+    expect(parseColor('#00000080').a).toBeCloseTo(128 / 255, 6);
   });
 });

@@ -62,7 +62,8 @@ pnpm exec ds-lint src
 
 `ds-lint` finds type and colour written as a value, such as `text-sm`, `font-size: 13px`, `#fff` or `bg-red-500`, and says
 what to use instead. It does not find `red` or `rgb(255 0 0)`. Run it in CI rather than copying the rules: it fails on any
-finding. `--only tokens` or `--only type` checks one kind.
+finding. `--only tokens` or `--only type` checks one kind. `--roles-only` also refuses `font-mono`,
+`font-bold` and `text-body`, so that every size, weight and font comes from a role.
 
 A line that has to stay is listed in a file, with the reason, and passed with `--exceptions-file`:
 
@@ -70,7 +71,7 @@ A line that has to stay is listed in a file, with the reason, and passed with `-
 [{ "file": "src/chip.css", "match": "font-size: 11px", "reason": "Matches GitHub's label chips" }]
 ```
 
-An entry with no reason fails, and so does one that no longer excuses anything.
+An entry with no reason fails, and so does one that no longer excuses anything. With `"count": 2` it excuses exactly two.
 
 ## Use colours by their job
 
@@ -93,7 +94,7 @@ provider so that Markdown looks the same everywhere, and wrap the application in
 router:
 
 ```tsx
-<DocsLinkProvider component={({ href, ...props }) => <Link to={href} {...props} />}>
+<DocsLinkProvider component={({ href, ...props }) => <RouterLink to={href} {...props} />}>
   <App />
 </DocsLinkProvider>
 ```

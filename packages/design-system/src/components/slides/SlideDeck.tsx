@@ -355,7 +355,7 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
         }}
       >
         {/* Slide Counter */}
-        <div style={{ color: 'var(--ds-accent-secondary)', fontWeight: 700, fontSize: '0.9rem' }}>
+        <div className="type-data type-strong" style={{ color: 'var(--ds-accent-secondary)' }}>
           Slide {String(currentSlide + 1).padStart(2, '0')} / {String(totalSlides).padStart(2, '0')}
           <span role="status" className="sr-only">
             {hasMoved && !isPlaying ? announcementOf(slideList[currentSlide], currentSlide, totalSlides) : ''}
@@ -438,22 +438,18 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
       */}
       {showNotes && (
         <div
+          className="type-note"
           style={{
             padding: '1rem 1.5rem',
             borderTop: '2px solid var(--ds-border-strong)',
             backgroundColor: 'var(--ds-surface-raised)',
-            fontFamily: 'var(--ds-font-body)',
-            fontSize: '0.85rem',
-            lineHeight: 1.6,
             color: 'var(--ds-text-primary)',
             whiteSpace: 'pre-wrap',
           }}
         >
           <div
+            className="type-label"
             style={{
-              fontWeight: 700,
-              fontSize: 'var(--ds-type-caption)',
-              letterSpacing: '0.08em',
               color: 'var(--ds-accent-secondary)',
               marginBottom: '0.5rem',
             }}

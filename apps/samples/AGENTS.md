@@ -44,6 +44,9 @@ pnpm compendium                    # print every sample; `node harness/cli.ts` l
 `src/samples/bridge.ts` is the whole of it. It imports nothing, so it can be copied, and each side drops a message from
 any other page or origin.
 
+**A row that goes on past the edge of a phone uses `src/apps/scroll-cue.tsx`**: a pager where one pane fits at 390px, arrows
+on the edge where several items do. The header there is the rule. Do not make a third shape.
+
 **A front page's title is set by `src/apps/front/Title.tsx`**, as large as its box allows. Try a layout with one short word,
 one long word, three words and an accent. The drawing of `peaks` is chosen by the marks in `src/apps/peaks/appeal.ts`.
 Change a mark only after looking at pictures from many seeds: a high mark on a poor picture is a fault in the mark.

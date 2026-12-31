@@ -4,8 +4,9 @@ import { Button } from '../../components/Button';
 import { ErrorSummary } from '../../components/ErrorSummary';
 import type { ErrorSummaryError } from '../../components/ErrorSummary';
 import { Input } from '../../components/Input';
+import { Link } from '../../components/Link';
 import { useOptionalToast } from '../../components/Toast';
-import { AuthFrame, TEXT_LINK, looksLikeEmail, respondAfter } from './AuthFrame';
+import { AuthFrame, looksLikeEmail, respondAfter } from './AuthFrame';
 
 // Forgotten / reset password (#252): multi-step state, a confirmation between
 // the steps, and a success reported by `Toast` as well as on the page.
@@ -147,16 +148,15 @@ export function ResetPasswordFlow({
         footer={
           <>
             Wrong address?{' '}
-            <a
+            <Link
               href="#reset-password"
-              className={TEXT_LINK}
               onClick={(event) => {
                 event.preventDefault();
                 go('request');
               }}
             >
               Use a different email
-            </a>
+            </Link>
           </>
         }
       >
@@ -239,9 +239,9 @@ export function ResetPasswordFlow({
       footer={
         <>
           Remembered it?{' '}
-          <a href="#sign-in" className={TEXT_LINK}>
+          <Link href="#sign-in">
             Back to sign in
-          </a>
+          </Link>
         </>
       }
     >

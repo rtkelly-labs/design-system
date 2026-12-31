@@ -66,7 +66,8 @@ always, and `group` in the `dense` set only. So a component never decides, and a
 - **Change a label's size or line height on the whole row of fields**, or one control sits off the line.
 - **`page` and `dense` name every size**, so a set inside an element overrides what you changed on that element. Put the two
   on the same one.
-- When every component has moved, a check refuses a raw font, size or weight.
+- `pnpm check:type` refuses a raw font, size or weight in a component. One that has to stay is listed in
+  `type-exceptions.json` with the reason. A consumer gets the same rules with `ds-lint --roles-only`.
 
 ## Alternatives considered
 

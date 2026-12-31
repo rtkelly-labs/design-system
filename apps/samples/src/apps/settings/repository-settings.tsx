@@ -21,6 +21,7 @@ import {
   useOptionalToast,
 } from '@rtkelly-labs/design-system';
 import type { ErrorSummaryError } from '@rtkelly-labs/design-system';
+import { STRIP, StripArrows, useScrollCue } from '../scroll-cue';
 import { ApiKeys } from './api-keys';
 import { DangerZone } from './danger-zone';
 import { SaveBar, SettingGroup, SettingRow } from './parts';
@@ -162,17 +163,20 @@ export default function RepositorySettings() {
           <Button type="button" variant="tertiary" onClick={() => setSection(otherSection)}>
             Review {otherErrorCount} {otherErrorCount === 1 ? 'error' : 'errors'}
           </Button>
-          <span className="text-sm text-content-secondary">In {otherSection === 'features' ? 'Features & merging' : 'General'}</span>
+          <span className="type-data text-content-secondary">In {otherSection === 'features' ? 'Features & merging' : 'General'}</span>
         </div>
       ) : null}
     </div>
   );
   const saveBar = dirty > 0 ? <SaveBar dirtyCount={dirty} onDiscard={discard} saving={saving} /> : null;
 
+  const stripRef = useRef<HTMLDivElement>(null);
+  const cue = useScrollCue(() => stripRef.current?.querySelector('[role=tablist]')?.closest<HTMLElement>('.overflow-x-auto') ?? null);
+
   return (
     <main data-type-set="dense" id="main-content" aria-label="Repository settings" className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6 lg:pt-12">
       <header className="mb-6 flex flex-col gap-2 lg:mb-8">
-        <p className="m-0 font-mono text-sm text-content-secondary">studio /</p>
+        <p className="m-0 type-data text-content-secondary">studio /</p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <h1 className="m-0 min-w-0 font-display text-4xl leading-none font-bold break-words text-content-primary sm:text-5xl lg:text-6xl">
             {saved.name}
@@ -190,9 +194,12 @@ export default function RepositorySettings() {
         )}
       />
       <Tabs value={section} onValueChange={setSection} accent={section === 'danger' ? 'danger' : 'primary'}>
-        <TabsList label="Settings sections">
-          {SECTIONS.map((s) => <TabsTab key={s.id} value={s.id}>{s.label}</TabsTab>)}
-        </TabsList>
+        <div ref={stripRef} className={STRIP}>
+          <StripArrows cue={cue} />
+          <TabsList label="Settings sections">
+            {SECTIONS.map((s) => <TabsTab key={s.id} value={s.id}>{s.label}</TabsTab>)}
+          </TabsList>
+        </div>
         <TabsPanel value="general">
           <form noValidate onSubmit={save}>
             {problems}
@@ -218,7 +225,7 @@ export default function RepositorySettings() {
                       ))}
                     </div>
                   </RadioGroup>
-                  <p className="m-0 font-sans text-sm text-content-secondary">
+                  <p className="m-0 type-data text-content-secondary">
                     Over 5 GB, support has to make the change. Archive the history first.
                   </p>
                 </div>

@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'a69e28d9e2f8',
+  reviewed: '1b91444d3c40',
   entries: {
     FilterBar: {
       summary: 'A query for logs, traces or events, with each condition as a chip.',

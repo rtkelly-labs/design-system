@@ -24,22 +24,22 @@ const document_ = recipe({
     // stylesheet is not where styling lives here.
     root: 'mx-auto w-full max-w-4xl bg-surface-base px-6 py-12 font-sans text-content-primary sm:px-8 print:max-w-none print:px-0 print:py-0',
     header: 'mb-10 border-b strong:border-b-4 border-edge-default strong:border-edge-strong pb-6',
-    title: 'max-sm:wrap-anywhere font-display text-3xl font-bold uppercase leading-tight tracking-tight sm:text-4xl',
-    subtitle: 'mt-3 max-w-2xl font-sans text-base text-content-secondary',
+    title: 'max-sm:wrap-anywhere type-heading-1 max-sm:text-[length:min(1.875rem,var(--ds-role-heading-1-size,2.25rem))]',
+    subtitle: 'mt-3 max-w-2xl type-body text-content-secondary',
     meta: 'mt-6 flex flex-wrap gap-x-8 gap-y-3',
     metaItem: 'flex flex-col gap-0.5',
-    metaLabel: 'font-sans text-xs font-bold text-content-muted',
-    metaValue: 'font-sans text-sm text-content-secondary',
+    metaLabel: 'type-label text-content-muted',
+    metaValue: 'type-data text-content-secondary',
     body: 'flex flex-col gap-8',
     section: 'scroll-mt-4 break-inside-avoid',
     sectionTitle:
-      'mb-4 border-b-2 border-edge-subtle pb-2 font-display text-xl font-bold tracking-tight',
+      'mb-4 border-b-2 border-edge-subtle pb-2 type-heading-3',
     sectionBody: 'flex flex-col gap-4',
     details: 'group border-y border-edge-subtle',
     summary:
-      'flex cursor-pointer list-none items-center gap-3 px-3 py-3 font-sans text-sm font-bold '
+      'flex cursor-pointer list-none items-center gap-3 px-3 py-3 type-data type-strong '
       + 'text-content-primary marker:content-none hover:bg-surface-sunken',
-    summaryNote: 'font-normal text-content-muted',
+    summaryNote: 'type-normal text-content-muted',
     detailsBody: 'px-3 pt-1 pb-4',
   },
 });

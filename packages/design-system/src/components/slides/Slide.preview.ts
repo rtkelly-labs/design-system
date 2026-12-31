@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '3be6ed1020ae',
+  reviewed: '7b087efb3de6',
   entries: {
     Slide: {
       summary: 'One slide: a title, its content and a footer.',

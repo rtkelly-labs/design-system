@@ -4,6 +4,7 @@ import { scaleLinear } from '@visx/scale';
 import { forwardRef, useCallback, useEffect, useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent } from 'react';
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
 import { recipe } from '../lib/recipe';
+import type { Density } from '../lib/theme';
 import {
   formatCount,
   formatLatencyRange,
@@ -27,7 +28,7 @@ import { useTimeCursor, useTimeRange } from './TimeRange';
 /** Width used before (or without) a measurement — jsdom, a server render. */
 const FALLBACK_WIDTH = 640;
 const LAYOUT = {
-  regular: { margin: { top: 8, right: 20, bottom: 26, left: 58 }, height: 240, tickGap: 18 },
+  comfortable: { margin: { top: 8, right: 20, bottom: 26, left: 58 }, height: 240, tickGap: 18 },
   compact: { margin: { top: 8, right: 20, bottom: 21, left: 52 }, height: 160, tickGap: 16 },
 } as const;
 /** Stroke role per percentile overlay line, in order. */
@@ -37,7 +38,7 @@ const OVERLAY_STROKES = ['stroke-content-primary', 'stroke-accent-secondary', 's
 export const LATENCY_HEATMAP_VARIANTS = {
   colorScale: ['sqrt', 'linear', 'log', 'quantile'],
   colorSteps: [6, 3, 4, 5, 7, 8, 9],
-  density: ['regular', 'compact'],
+  density: ['comfortable', 'compact'],
   showLegend: [true, false],
   zoomable: [true, false],
   cellGap: [1, 0, 2, 4],
@@ -103,8 +104,8 @@ export interface LatencyHeatmapProps extends HTMLAttributes<HTMLDivElement> {
   cellGap?: number;
   /** Show the count-scale legend under the chart. Default true. */
   showLegend?: boolean;
-  /** `compact` tightens margins and type and lowers the default height to 160. Default `regular`. */
-  density?: 'regular' | 'compact';
+  /** `compact` tightens margins and type and lowers the default height to 160. Default `comfortable`. */
+  density?: Density;
   /** Percentiles drawn as lines through each column's own percentile, e.g. `[50, 99]`. Default none. */
   percentileOverlay?: readonly number[];
 }
@@ -140,7 +141,7 @@ export const LatencyHeatmap = forwardRef<HTMLDivElement, LatencyHeatmapProps>(fu
     colorScale = 'sqrt',
     cellGap = 1,
     showLegend = true,
-    density = 'regular',
+    density = 'comfortable',
     percentileOverlay,
     className,
     ...props
@@ -148,7 +149,7 @@ export const LatencyHeatmap = forwardRef<HTMLDivElement, LatencyHeatmapProps>(fu
   ref,
 ) {
   const id = useId();
-  const layout = LAYOUT[density] ?? LAYOUT.regular;
+  const layout = LAYOUT[density] ?? LAYOUT.comfortable;
   const MARGIN = layout.margin;
   const height = heightProp ?? layout.height;
   const steps = Math.max(3, Math.min(9, Math.round(Number.isFinite(colorSteps) ? colorSteps : 6)));

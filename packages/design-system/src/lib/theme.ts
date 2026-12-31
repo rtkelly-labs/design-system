@@ -148,6 +148,9 @@ export type SyntaxHueRef = HueRef | `bright.${Hue}`;
  */
 export type Weight = 'strong' | 'quiet';
 
+/** How tightly a table or chart is set: `comfortable` to read, `compact` for many rows or a small card. */
+export type Density = 'comfortable' | 'compact';
+
 /**
  * The weight of anything that declares none. A component's `weight` prop
  * defaults to this, and the generated `quiet:` variant matches where no

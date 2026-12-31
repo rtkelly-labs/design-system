@@ -73,7 +73,7 @@ const chips = recipe({
     remove:
       'flex size-7 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-content-secondary '
       + '[--ds-focus-offset:-2px] hover:text-content-primary data-[disabled]:cursor-not-allowed data-[disabled]:text-content-muted '
-      + '[@media(any-pointer:coarse)]:size-11',
+      + 'touch-targets:size-11',
   },
 });
 

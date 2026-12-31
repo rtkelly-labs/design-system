@@ -340,7 +340,7 @@ const shell = recipe({
       + 'text-content-secondary underline-offset-4 hover:text-content-primary hover:underline',
     landingTitle:
       'mx-3 mt-2 mb-2 flex border-b border-edge-default type-heading-3 text-content-primary',
-    landingLink: 'flex min-w-0 flex-1 items-center justify-between gap-3 text-content-primary no-underline',
+    landingLink: 'flex large-targets:min-h-11 min-w-0 flex-1 items-center justify-between gap-3 text-content-primary no-underline',
     // One column with a rule to a row, so a note at the far end stays with its page.
     landingList: 'm-0 list-none p-0 [&>li]:mx-3 [&>li]:border-b [&>li]:border-edge-subtle [&_a]:-mx-3 [&_a]:w-auto',
     /*
@@ -350,7 +350,7 @@ const shell = recipe({
     beside: 'grid content-start gap-x-4',
     parts: 'grid content-start gap-x-4 sm:grid-cols-[11rem_minmax(0,1fr)]',
     part:
-      'flex min-h-9 w-full cursor-pointer items-baseline justify-between gap-2 border-0 border-l-4 border-transparent bg-transparent '
+      'flex min-h-9 w-full cursor-pointer items-baseline large-targets:min-h-11 large-targets:items-center justify-between gap-2 border-0 border-l-4 border-transparent bg-transparent '
       + 'py-1.5 pr-2 pl-2 text-left type-body text-content-primary [--ds-focus-offset:-2px] hover:bg-surface-base '
       + 'aria-selected:bg-surface-base aria-selected:type-strong',
     partCount: 'type-data text-content-muted',
@@ -391,7 +391,7 @@ const shell = recipe({
     // A page's own content, on the line its entries' labels start on.
     panel: 'px-3 py-2 type-body',
     entry:
-      'flex min-h-11 w-full items-center gap-3 border-0 bg-transparent px-3 py-1 text-left type-body [@media(pointer:fine)]:min-h-9 '
+      'flex min-h-11 w-full items-center gap-3 border-0 bg-transparent px-3 py-1 text-left type-body [@media(pointer:fine)]:min-h-9 large-targets:min-h-11! '
       + 'cursor-pointer text-content-primary no-underline hover:bg-surface-base aria-[current=page]:type-strong aria-[current=true]:type-strong',
     // In a launcher an entry is a flat tile. Its border is there for the hover, the search and the
     // current page, whose line is what says so without the colour.
@@ -953,7 +953,7 @@ function FooterCorner({ settings, facts, a11y, always }: FooterProps & { always:
               {[...settings.map(chosen), ...(a11y && a11yChanged(a11y.state) ? [describeA11y(a11y.state)] : [])].join(', ')}
             </span>
             {urgent.map((fact) => (
-              <span key={fact.label} className={cn('px-1.5 text-sm font-bold', accentFillClass(fact.intent))}>{fact.value}</span>
+              <span key={fact.label} className={cn('px-1.5 type-data type-strong', accentFillClass(fact.intent))}>{fact.value}</span>
             ))}
           </span>
         </button>
@@ -961,11 +961,11 @@ function FooterCorner({ settings, facts, a11y, always }: FooterProps & { always:
     >
       <div className={styles.panel()}>
         {settings.map((setting) => (
-          <SegmentedControl key={setting.label} {...setting} data-control-size="sm" className="flex-wrap justify-between text-base" />
+          <SegmentedControl key={setting.label} {...setting} data-control-size="sm" className="flex-wrap justify-between type-body" />
         ))}
         {a11y && (
           <section aria-label="Display" className={cn(settings.length > 0 && 'border-t-2 border-edge-subtle pt-4')}>
-            <h4 className="m-0 mb-4 text-base font-bold">Display</h4>
+            <h4 className="m-0 mb-4 type-body type-strong">Display</h4>
             <A11ySettings />
           </section>
         )}
@@ -974,7 +974,7 @@ function FooterCorner({ settings, facts, a11y, always }: FooterProps & { always:
             {facts.map((fact) => (
               <div key={fact.label} className={styles.row()}>
                 <dt className="text-content-secondary">{fact.label}</dt>
-                <dd className={cn('m-0 font-bold', fact.intent && ['px-1.5', accentFillClass(fact.intent)])}>{fact.value}</dd>
+                <dd className={cn('m-0 type-strong', fact.intent && ['px-1.5', accentFillClass(fact.intent)])}>{fact.value}</dd>
                 {fact.detail != null && <dd className={cn('m-0', styles.detail())}>{fact.detail}</dd>}
               </div>
             ))}

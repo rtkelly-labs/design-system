@@ -16,8 +16,8 @@ type DrawnTone = Exclude<CodeMarkTone, 'plain'>;
 const BAR: Record<DrawnTone, string> = { selected: 'border-l-accent-primary', finding: 'border-l-intent-danger' };
 const ORDER: Record<CodeMarkTone, number> = { finding: 0, selected: 1, plain: 2 };
 const PICK: Record<DrawnTone, string> = {
-  selected: 'font-bold text-accent-primary underline decoration-2 underline-offset-4',
-  finding: 'font-bold text-intent-danger underline decoration-2 underline-offset-4',
+  selected: 'type-strong text-accent-primary underline decoration-2 underline-offset-4',
+  finding: 'type-strong text-intent-danger underline decoration-2 underline-offset-4',
 };
 
 /** The path of a file, its folders quieter than its name. */
@@ -25,7 +25,7 @@ export function CodePath({ path }: { path: string }) {
   const cut = path.lastIndexOf('/');
   return (
     <span className="min-w-0 wrap-anywhere">
-      {cut >= 0 ? <span className="font-normal text-content-muted">{path.slice(0, cut + 1)}</span> : null}
+      {cut >= 0 ? <span className="type-normal text-content-muted">{path.slice(0, cut + 1)}</span> : null}
       {path.slice(cut + 1)}
     </span>
   );
@@ -72,7 +72,7 @@ export function CodeLines({ label, excerpts, marks = [], wrap = false, picksOnly
               {!picksOnly && before !== undefined && first !== before + 1 ? (
                 <tr data-part="gap">
                   <td className="border-y border-r border-edge-subtle bg-surface-raised px-2.5 text-right text-content-muted"><span aria-hidden="true">…</span></td>
-                  <td className="border-y border-edge-subtle bg-surface-raised px-2.5 font-sans text-content-muted">
+                  <td className="border-y border-edge-subtle bg-surface-raised px-2.5 type-data text-content-muted">
                     {first > before + 1 ? `${first - before - 1} ${first - before === 2 ? 'line' : 'lines'} not shown` : null}
                   </td>
                 </tr>

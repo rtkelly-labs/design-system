@@ -5,7 +5,8 @@ import { Checkbox } from '../../components/Checkbox';
 import { ErrorSummary } from '../../components/ErrorSummary';
 import type { ErrorSummaryError } from '../../components/ErrorSummary';
 import { Input } from '../../components/Input';
-import { AuthFrame, TEXT_LINK, looksLikeEmail, respondAfter } from './AuthFrame';
+import { Link } from '../../components/Link';
+import { AuthFrame, looksLikeEmail, respondAfter } from './AuthFrame';
 
 // Create account (#252): validation across four fields, required fields and
 // helper text, an optional one marked as such, and a submit that is `pending`
@@ -148,9 +149,9 @@ export function CreateAccountForm({
       footer={
         <>
           Already registered?{' '}
-          <a href="#sign-in" className={TEXT_LINK}>
+          <Link href="#sign-in">
             Sign in
-          </a>
+          </Link>
         </>
       }
     >

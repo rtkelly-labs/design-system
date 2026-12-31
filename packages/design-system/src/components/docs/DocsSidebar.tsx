@@ -128,7 +128,7 @@ function NodeItem({
         {node.href ? (
           <DocsLink
             href={node.href}
-            className="docs-sidebar-link"
+            className="docs-sidebar-link large-targets:min-h-11 large-targets:content-center"
             data-active={isActive ? 'true' : undefined}
             onClick={onNavigate}
             {...(isActive ? { 'aria-current': 'page' as const } : {})}
@@ -165,7 +165,7 @@ function NodeItem({
         {node.href ? (
           <DocsLink
             href={node.href}
-            className="docs-sidebar-link docs-sidebar-group-label"
+            className="docs-sidebar-link docs-sidebar-group-label large-targets:min-h-11 large-targets:content-center"
             data-active={isActive ? 'true' : undefined}
             onClick={onNavigate}
             {...(isActive ? { 'aria-current': 'page' as const } : {})}

@@ -1,6 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { A11yProvider } from '../components/A11yProvider';
 import { A11ySettings } from '../components/A11ySettings';
+import { Button } from '../components/Button';
+import { Checkbox } from '../components/Checkbox';
+import { Inline } from '../components/Inline';
+import { Input } from '../components/Input';
+import { Slider } from '../components/Slider';
+import { Switch } from '../components/Switch';
 import type { A11yState } from '../components/a11yInitScript';
 
 const withChoices = (chosen: Partial<A11yState>) => () => (
@@ -39,6 +45,28 @@ export const OnCode: Story = {
           <span className="text-syntax-keyword">return</span> <span className="text-syntax-string">{"'Hello, '"}</span> + name;
           {'\n}'}
         </pre>
+        <A11ySettings />
+      </div>
+    </A11yProvider>
+  ),
+};
+
+/** What the target setting is for. Buttons and fields are 44px high at every size. A checkbox and a switch look the same, and the 44px around them takes the press. */
+export const LargeTargets: Story = {
+  render: () => (
+    <A11yProvider storage={{ read: () => ({ targets: 'large' }), write: () => {} }}>
+      <div className="grid max-w-lg gap-4 bg-surface-base p-6">
+        <Input label="Service" size="sm" defaultValue="checkout-api" />
+        <Slider label="Sample rate" defaultValue={25} />
+        <div>
+          <Checkbox label="Page the owner" defaultChecked />
+          <Checkbox label="Post to the channel" />
+          <Switch label="Retry failed deploys" defaultChecked />
+        </div>
+        <Inline>
+          <Button size="xs">Save</Button>
+          <Button size="xs" variant="quiet">Cancel</Button>
+        </Inline>
         <A11ySettings />
       </div>
     </A11yProvider>

@@ -27,14 +27,14 @@ export const Tag = forwardRef<HTMLAnchorElement | HTMLButtonElement | HTMLSpanEl
   ref,
 ) {
   const baseClasses =
-    'inline-block font-sans text-xs font-bold border border-edge-default px-2 py-1 transition-all';
+    'inline-block type-label border border-edge-default px-2 py-1 transition-all';
   const accentClass = accentFillClass(accent, 'secondary');
   const combinedClasses = cn(baseClasses, accentClass, className);
   const label = text.startsWith(prefix) ? text : `${prefix}${text.split(' ').join('-')}`;
 
   if (href) {
     return (
-      <a data-slot="tag" ref={ref as Ref<HTMLAnchorElement>} href={href} className={combinedClasses} onClick={onClick}>
+      <a data-slot="tag" ref={ref as Ref<HTMLAnchorElement>} href={href} className={cn('large-targets:min-h-11 large-targets:min-w-11 large-targets:content-center large-targets:text-center', combinedClasses)} onClick={onClick}>
         {label}
       </a>
     );

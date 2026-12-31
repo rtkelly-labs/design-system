@@ -90,7 +90,7 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
               {item.href ? (
                 <a
                   href={item.href}
-                  className="type-data type-strong text-accent-secondary hover:underline truncate"
+                  className="type-data type-strong text-accent-secondary hover:underline truncate large-targets:min-h-11 large-targets:content-center"
                 >
                   {item.value}
                 </a>
@@ -156,7 +156,7 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
                 series.href ? (
                   <a
                     href={series.href}
-                    className="type-data type-strong text-accent-secondary hover:underline break-words"
+                    className="type-data type-strong text-accent-secondary hover:underline break-words large-targets:min-h-11 large-targets:content-center"
                     title={series.name}
                   >
                     {series.name}
