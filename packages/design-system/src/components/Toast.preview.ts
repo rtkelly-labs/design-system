@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '034efdd1c382',
+  reviewed: '0089f2cb5308',
   entries: {
     Toast: {
       summary: 'A brief message about something that has just happened, in the corner of the page.',

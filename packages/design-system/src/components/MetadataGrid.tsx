@@ -1,4 +1,4 @@
-import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import { metadataGrid as metadataGridMessages } from '../messages/en/controls';
 import { withLabels } from '../messages/messages';
@@ -56,9 +56,9 @@ export interface MetadataGridProps extends HTMLAttributes<HTMLDivElement> {
  * />
  * ```
  */
-export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
-  function MetadataGrid(
+export function MetadataGrid(
     {
+      ref,
       published,
       readTime,
       series,
@@ -67,8 +67,7 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
       className,
       labels,
       ...props
-    },
-    ref,
+    }: MetadataGridProps & RefAttributes<HTMLDivElement>,
   ) {
     const messages = withLabels(metadataGridMessages, labels);
     return (
@@ -223,7 +222,4 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
         </div>
       </div>
     );
-  },
-);
-
-MetadataGrid.displayName = 'MetadataGrid';
+}

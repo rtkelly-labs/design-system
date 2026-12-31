@@ -1,7 +1,7 @@
 import type { Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'decc63d18c59',
+  reviewed: 'df43c4924dbd',
   entries: {
     GeneratedBackground: {
       summary: 'A generated drawing that fills its container, behind the content.',

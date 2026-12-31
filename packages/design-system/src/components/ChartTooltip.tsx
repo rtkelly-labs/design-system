@@ -1,7 +1,7 @@
 'use client';
 
 import { TooltipWithBounds, useTooltip } from '@visx/tooltip';
-import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import type { AccentToken } from '../lib/theme';
 import { Card } from './Card';
@@ -30,10 +30,8 @@ export interface ChartTooltipProps extends Omit<HTMLAttributes<HTMLDivElement>, 
  * Renders an elevated card with brutalist borders and hard shadows
  * to display data point details on hover or focus without obscuring context.
  */
-export const ChartTooltip = forwardRef<HTMLDivElement, ChartTooltipProps>(
-  function ChartTooltip(
-    { title, accent = 'primary', top, left, children, className, ...props },
-    ref,
+export function ChartTooltip(
+    { ref, title, accent = 'primary', top, left, children, className, ...props }: ChartTooltipProps & RefAttributes<HTMLDivElement>,
   ) {
     const content = (
       <div
@@ -71,7 +69,4 @@ export const ChartTooltip = forwardRef<HTMLDivElement, ChartTooltipProps>(
     }
 
     return content;
-  },
-);
-
-ChartTooltip.displayName = 'ChartTooltip';
+}

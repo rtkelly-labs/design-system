@@ -1,7 +1,7 @@
 'use client';
 
-import { createContext, forwardRef, useCallback, useContext, useRef } from 'react';
-import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
+import { createContext, useCallback, useContext, useRef } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { CheckIcon, CopyIcon, FailedIcon } from '../../icons';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
 import type { CodeToken } from '../../lib/code';
@@ -70,7 +70,8 @@ const COPY =
  * The button is always in sight, in the header or beside the code, and never over it. Shown on hover, it
  * was not there for anyone who did not go looking, and it covered the end of a long line.
  */
-export const CodeBlock = forwardRef<HTMLDivElement, CodeBlockProps>(function CodeBlock({
+export function CodeBlock({
+  ref,
   children,
   tokens,
   title,
@@ -82,7 +83,7 @@ export const CodeBlock = forwardRef<HTMLDivElement, CodeBlockProps>(function Cod
   style,
   labels,
   ...props
-}, ref) {
+}: CodeBlockProps & RefAttributes<HTMLDivElement>) {
   const messages = useMessages('codeBlock', codeBlockMessages, labels);
   const attachedByContext = useContext(CodeBlockAttachment);
   const isAttached = attached ?? attachedByContext;
@@ -147,4 +148,4 @@ export const CodeBlock = forwardRef<HTMLDivElement, CodeBlockProps>(function Cod
       )}
     </div>
   );
-});
+}

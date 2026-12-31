@@ -1,4 +1,4 @@
-import { forwardRef, useId, type HTMLAttributes } from 'react';
+import { useId, type HTMLAttributes, type RefAttributes } from 'react';
 import { CodePath } from '../../lib/CodeLines';
 import { recipe } from '../../lib/recipe';
 import { fileStrips as fileStripsMessages } from '../../messages/en/review';
@@ -72,9 +72,8 @@ const FILL: Record<FileStripTone, string> = { selected: 'fill-accent-primary str
  * ]} />
  * ```
  */
-export const FileStrips = forwardRef<HTMLDivElement, FileStripsProps>(function FileStrips(
-  { files, noun, labels, className, ...props },
-  ref,
+export function FileStrips(
+  { ref, files, noun, className, labels, ...props }: FileStripsProps & RefAttributes<HTMLDivElement>,
 ) {
   const id = useId();
   const styles = fileStrips();
@@ -120,9 +119,7 @@ export const FileStrips = forwardRef<HTMLDivElement, FileStripsProps>(function F
       ) : null}
     </div>
   );
-});
-
-FileStrips.displayName = 'FileStrips';
+}
 
 function percent(part: number, whole: number) {
   return Math.round((Math.min(part, whole) / Math.max(whole, 1)) * 10000) / 100;

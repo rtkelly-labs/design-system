@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useId, useRef, useState } from 'react';
-import type { ChangeEvent, HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
+import { useId, useRef, useState } from 'react';
+import type { ChangeEvent, HTMLAttributes, KeyboardEvent, ReactNode, RefAttributes } from 'react';
 import { Field as BaseField } from '@base-ui/react/field';
 import { CloseIcon } from '../icons';
 import { useControllableState } from '../hooks/useControllableState';
@@ -131,8 +131,9 @@ function ChipText({ filter, styles }: { filter: Filter; styles: ReturnType<typeo
  * input with a message joined to its `aria-describedby`. The label, the
  * message and their wiring are Base UI's `Field`, as on every control here.
  */
-export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(function FilterBar(
+export function FilterBar(
   {
+    ref,
     filters: filtersProp,
     defaultFilters,
     onFiltersChange,
@@ -145,8 +146,7 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(function Fil
     className,
     labels,
     ...props
-  },
-  ref,
+  }: FilterBarProps & RefAttributes<HTMLDivElement>,
 ) {
   const messages = useMessages('filterBar', filterBarMessages, labels);
   const parseMessages = useMessages('filters', filtersMessages, labels);
@@ -312,6 +312,4 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(function Fil
       ) : null}
     </BaseField.Root>
   );
-});
-
-FilterBar.displayName = 'FilterBar';
+}

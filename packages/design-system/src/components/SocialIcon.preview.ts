@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '4995337716a3',
+  reviewed: '47064e5f156c',
   entries: {
     SocialIcon: {
       summary: 'Brand marks for social and contact links.',

@@ -1,5 +1,5 @@
+import type * as React from 'react';
 import { formatNumber } from '../../lib/format';
-import * as React from 'react';
 import { cn } from '../../lib/recipe';
 import { deltaValue as deltaValueMessages } from '../../messages/en/review';
 import { withLabels, type Labels } from '../../messages/messages';
@@ -80,9 +80,8 @@ export function trendTone(trend: 'against' | 'with' | undefined, significance: '
  * move is acceptable is still the Assessment's call; this only says which way it went and how far. A new or missing measurement says so
  * in words, and a zero baseline makes the relative change `n/a` rather than an infinite percent.
  */
-export const DeltaValue = React.forwardRef<HTMLSpanElement, DeltaValueProps>(function DeltaValue(
-  { before, after, unit, direction, significance, relative = false, locale, format = (value: number) => formatNumber(value, locale, TWO_PLACES), labels, className, ...rest },
-  ref,
+export function DeltaValue(
+  { ref, before, after, unit, direction, significance, relative = false, format = (value: number) => formatNumber(value, locale, TWO_PLACES), className, labels, locale, ...rest }: DeltaValueProps & React.RefAttributes<HTMLSpanElement>,
 ) {
   const messages = withLabels(deltaValueMessages, labels);
   const withUnit = (value: number) => (unit ? `${format(value)} ${unit}` : format(value));
@@ -148,4 +147,4 @@ export const DeltaValue = React.forwardRef<HTMLSpanElement, DeltaValueProps>(fun
       ) : null}
     </span>
   );
-});
+}

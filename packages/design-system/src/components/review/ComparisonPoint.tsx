@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type * as React from 'react';
 import { comparisonPoint as comparisonPointMessages } from '../../messages/en/review';
 import { withLabels, type Labels } from '../../messages/messages';
 import { CommitGraph, type CommitGraphCommit } from '../docs/figures/CommitGraph';
@@ -60,9 +60,8 @@ export type ComparisonPointProps = ComparisonPointOwnProps & (ComparisonPointCom
  * <ComparisonPoint kind="merge-base" commit={{ id: '9f31c02' }} base={{ id: '71a9e35' }} />
  * ```
  */
-export const ComparisonPoint = React.forwardRef<HTMLDivElement, ComparisonPointProps>(function ComparisonPoint(
-  { label, kind, commit, base, distance = 0, reason, labels, ...rest },
-  ref,
+export function ComparisonPoint(
+  { ref, label, kind, commit, base, distance = 0, reason, labels, ...rest }: ComparisonPointProps & React.RefAttributes<HTMLDivElement>,
 ) {
   const messages = withLabels(comparisonPointMessages, labels);
   // Two rows cannot share an id, and one commit is one dot, so its only row says both things.
@@ -90,4 +89,4 @@ export const ComparisonPoint = React.forwardRef<HTMLDivElement, ComparisonPointP
       {...rest}
     />
   );
-});
+}

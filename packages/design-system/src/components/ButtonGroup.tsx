@@ -1,7 +1,7 @@
 'use client';
 
-import { createContext, forwardRef, useCallback, useMemo, useRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import { createContext, useCallback, useMemo, useRef } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 import { controlSizeAttribute } from '../lib/composition';
 import type { ControlSize } from '../theme/media';
@@ -75,9 +75,8 @@ export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
  * </ButtonGroup>
  * ```
  */
-export const ButtonGroup = forwardRef<HTMLDivElement, ButtonGroupProps>(function ButtonGroup(
-  { children, className, controlSize, ...rest },
-  ref,
+export function ButtonGroup(
+  { ref, children, className, controlSize, ...rest }: ButtonGroupProps & RefAttributes<HTMLDivElement>,
 ) {
   const roles = useRef(new Map<string, ButtonColourRole>());
   const warned = useRef(new Set<string>());
@@ -128,4 +127,4 @@ export const ButtonGroup = forwardRef<HTMLDivElement, ButtonGroupProps>(function
       </div>
     </buttonGroupContext.Provider>
   );
-});
+}

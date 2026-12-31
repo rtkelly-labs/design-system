@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '../../lib/recipe';
 import { ChangeBar } from './ChangeBar';
 import { changeIndex as changeIndexMessages } from '../../messages/en/review';
@@ -55,9 +55,8 @@ function PathLabel({ path }: { path: string }) {
  * than `FileChangeTree`'s drawn directory layout: that figure explains a small changeset's shape,
  * this one indexes a large one.
  */
-export const ChangeIndex = React.forwardRef<HTMLElement, ChangeIndexProps>(function ChangeIndex(
-  { label, groups, emptyText, labels, className, ...rest },
-  ref,
+export function ChangeIndex(
+  { ref, label, groups, emptyText, className, labels, ...rest }: ChangeIndexProps & React.RefAttributes<HTMLElement>,
 ) {
   const messages = withLabels(changeIndexMessages, labels);
   const lines = [messages.line, messages.lines] as const;
@@ -98,4 +97,4 @@ export const ChangeIndex = React.forwardRef<HTMLElement, ChangeIndexProps>(funct
         })}
     </nav>
   );
-});
+}

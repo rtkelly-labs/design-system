@@ -50,7 +50,7 @@ const moduleExports = import.meta.glob(['../components/**/*.{ts,tsx}', '!**/*.te
 const isClass = (v: unknown) => typeof v === 'function' && /^class\s/.test(Function.prototype.toString.call(v));
 const isExotic = (v: unknown) => typeof v === 'object' && v !== null && '$$typeof' in v;
 
-/** A component is a PascalCase, non-constant export that is a function component or a forwardRef/memo. */
+/** A component is a PascalCase, non-constant export that is a function component or a memo. */
 export function isComponentExport(name: string, value: unknown): boolean {
   if (!/^[A-Z][A-Za-z0-9]*$/.test(name) || !(/[a-z]/.test(name) || ACRONYM_COMPONENTS.has(name))) return false;
   return (typeof value === 'function' && !isClass(value)) || isExotic(value);

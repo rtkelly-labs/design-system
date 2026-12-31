@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useState } from 'react';
-import type { ChangeEvent, InputHTMLAttributes } from 'react';
+import { useState } from 'react';
+import type { ChangeEvent, InputHTMLAttributes, RefAttributes } from 'react';
 import { Field as BaseField } from '@base-ui/react/field';
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useFileDrop } from '../hooks/useFileDrop';
@@ -81,9 +81,25 @@ function whyNot([first, ...others]: RefusedFile[], messages: MessagesOf<'fileDro
  * <FileDrop label="Statements" accept=".csv" maxBytes={10 * 1024 ** 2} multiple onFiles={stage} />
  * ```
  */
-export const FileDrop = forwardRef<HTMLInputElement, FileDropProps>(function FileDrop(
-  { label, error, helperText, accept, maxBytes, multiple = false, disabled = false, onFiles, prompt, labels, className, id, ...props },
-  ref,
+export function FileDrop(
+  {
+    ref,
+    label,
+    error,
+    helperText,
+    accept,
+    maxBytes,
+    /** Take more than one file at a time. */
+    multiple = false,
+    /** Takes no files, chosen or dropped, and greys the label with the area. */
+    disabled = false,
+    onFiles,
+    prompt,
+    className,
+    id,
+    labels,
+    ...props
+  }: FileDropProps & RefAttributes<HTMLInputElement>,
 ) {
   const messages = useMessages('fileDrop', fileDropMessages, labels);
   // The sentence and not the files, since the rules can change before the next ones are given.
@@ -129,4 +145,4 @@ export const FileDrop = forwardRef<HTMLInputElement, FileDropProps>(function Fil
       </div>
     </FieldFrame>
   );
-});
+}

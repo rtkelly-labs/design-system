@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'a3d697bcb4ea',
+  reviewed: 'ed7dc754d609',
   entries: {
     StatCard: {
       summary: 'One figure with its label, and how it has changed.',

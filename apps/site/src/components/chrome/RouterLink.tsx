@@ -1,7 +1,7 @@
 'use client';
 
 import NextLink from 'next/link';
-import { forwardRef } from 'react';
+import type { RefAttributes } from 'react';
 import type { LinkComponentProps } from '@rtkelly-labs/design-system';
 import { isStorybookHref } from '@/lib/links';
 
@@ -16,10 +16,7 @@ import { isStorybookHref } from '@/lib/links';
  * must reach the browser exactly as written: through `next/link` they would
  * gain the basePath and route to a page this app does not have.
  */
-export const RouterLink = forwardRef<HTMLAnchorElement, LinkComponentProps>(function RouterLink(
-  { href, children, ...rest },
-  ref,
-) {
+export function RouterLink({ ref, href, children, ...rest }: LinkComponentProps & RefAttributes<HTMLAnchorElement>) {
   if (isStorybookHref(href)) {
     return (
       <a ref={ref} href={href} {...rest}>
@@ -32,4 +29,4 @@ export const RouterLink = forwardRef<HTMLAnchorElement, LinkComponentProps>(func
       {children}
     </NextLink>
   );
-});
+}

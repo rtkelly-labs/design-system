@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'd3e4e710e39a',
+  reviewed: '45d077007aaa',
   entries: {
     Pagination: {
       summary: 'Previous and next, with the page numbers between them.',

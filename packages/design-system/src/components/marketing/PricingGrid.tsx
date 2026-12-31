@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { CheckIcon } from '../../icons';
 import { recipe } from '../../lib/recipe';
 import { ACCENT_CLASS_MAPS, accentTextClass, canonicalAccent } from '../../lib/accentClasses';
@@ -45,9 +44,9 @@ export interface PricingGridProps
  * </PricingGrid>
  * ```
  */
-export const PricingGrid = forwardRef<HTMLElement, PricingGridProps>(function PricingGrid(props, ref) {
+export function PricingGrid({ ref, ...props }: PricingGridProps & RefAttributes<HTMLElement>) {
   return <SectionGrid ref={ref} slot="pricing-grid" {...props} />;
-});
+}
 
 /**
  * The roles a tier's accent may take. The emphasis roles less `quiet`, because
@@ -158,9 +157,8 @@ const pricingTier = recipe({
  * />
  * ```
  */
-export const PricingTier = forwardRef<HTMLDivElement, PricingTierProps>(function PricingTier(
-  { name, price, period, description, features, accent = 'primary', badge, action, className, ...props },
-  ref,
+export function PricingTier(
+  { ref, name, price, period, description, features, accent = 'primary', badge, action, className, ...props }: PricingTierProps & RefAttributes<HTMLDivElement>,
 ) {
   const styles = pricingTier();
   return (
@@ -204,4 +202,4 @@ export const PricingTier = forwardRef<HTMLDivElement, PricingTierProps>(function
       ) : null}
     </Card>
   );
-});
+}

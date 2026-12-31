@@ -1,7 +1,7 @@
 'use client';
 
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, FailedIcon, HandIcon } from '../icons';
-import { forwardRef, useMemo, type HTMLAttributes, type KeyboardEvent } from 'react';
+import { useMemo, type HTMLAttributes, type KeyboardEvent, type RefAttributes } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { nearestShown, useRovingFocus } from '../hooks/useRovingFocus';
 import { recipe } from '../lib/recipe';
@@ -98,8 +98,9 @@ export interface RunTreeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSe
  * or Space selects), per the one-interaction-library rule. The header carries
  * the region's one live mark; the rows hold theirs still (`DESIGN.md` §8).
  */
-export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree(
+export function RunTree(
   {
+    ref,
     spans,
     now,
     price,
@@ -115,8 +116,7 @@ export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree
     labels,
     className,
     ...props
-  },
-  ref,
+  }: RunTreeProps & RefAttributes<HTMLDivElement>,
 ) {
   const tree = useMemo(() => buildRunTree(buildTrace(spans, { now, price, costAttribute })), [spans, now, price, costAttribute]);
   const [selectedId, setSelectedId] = useControllableState<string | null>(selectedProp, defaultSelectedId, onSelectedChange);
@@ -254,6 +254,4 @@ export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree
       )}
     </div>
   );
-});
-
-RunTree.displayName = 'RunTree';
+}

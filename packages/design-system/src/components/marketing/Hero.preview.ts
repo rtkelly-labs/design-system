@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'fd3d6b2a4521',
+  reviewed: '95da7f0fc8a3',
   entries: {
     Hero: {
       summary: 'The opening of a marketing page: the headline, a line under it and the main action.',

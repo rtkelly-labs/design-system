@@ -101,9 +101,8 @@ const Run = React.memo(function Run({ run, prompt, wrap, messages }: { run: Term
  * It draws a session and runs nothing. To print a transcript in a document, use
  * `TerminalOutput`.
  */
-export const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(function Terminal(
-  { runs, label, prompt = '$', onCommand, wrap = false, className, labels, onClick, ...rest },
-  forwardedRef,
+export function Terminal(
+  { ref: forwardedRef, runs, label, prompt = '$', onCommand, wrap = false, className, onClick, labels, ...rest }: TerminalProps & React.RefAttributes<HTMLDivElement>,
 ) {
   const pane = React.useRef<HTMLDivElement>(null);
   React.useImperativeHandle(forwardedRef, () => pane.current!, []);
@@ -188,4 +187,4 @@ export const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(function
       </span>
     </div>
   );
-});
+}

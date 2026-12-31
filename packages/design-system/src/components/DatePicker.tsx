@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useId, useRef } from 'react';
-import type { InputHTMLAttributes, RefObject } from 'react';
+import { useId, useRef } from 'react';
+import type { InputHTMLAttributes, RefAttributes, RefObject } from 'react';
 import { Field as BaseField } from '@base-ui/react/field';
 import { mergeProps } from '@base-ui/react/merge-props';
 import { Popover as BasePopover } from '@base-ui/react/popover';
@@ -61,8 +61,9 @@ export interface DateTimePickerProps extends DateFieldProps {
 }
 
 /** What `DatePicker` and `DateTimePicker` share, which is all but whether there is a time. */
-const DateField = forwardRef<HTMLInputElement, DateFieldProps & { slot: string; value?: string; defaultValue?: string; defaultTime?: string }>(function DateField(
+function DateField(
   {
+    ref,
     slot,
     // Its presence is what makes this a field with a time.
     defaultTime,
@@ -90,8 +91,7 @@ const DateField = forwardRef<HTMLInputElement, DateFieldProps & { slot: string; 
     readOnly,
     labels,
     ...props
-  },
-  ref,
+  }: DateFieldProps & { slot: string; value?: string; defaultValue?: string; defaultTime?: string } & RefAttributes<HTMLInputElement>,
 ) {
   const messages = useMessages('datePicker', datePickerMessages, labels);
   const provided = useLocale();
@@ -225,7 +225,7 @@ const DateField = forwardRef<HTMLInputElement, DateFieldProps & { slot: string; 
       </BasePopover.Root>
     </FieldFrame>
   );
-});
+}
 
 /**
  * A day, typed or picked from a calendar.
@@ -249,9 +249,9 @@ const DateField = forwardRef<HTMLInputElement, DateFieldProps & { slot: string; 
  * <DatePicker label="Starts on" name="start" min="2026-01-01" helperText="The first day of cover" />
  * ```
  */
-export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(function DatePicker(props, ref) {
+export function DatePicker({ ref, ...props }: DatePickerProps & RefAttributes<HTMLInputElement>) {
   return <DateField ref={ref} slot="date-picker" {...props} />;
-});
+}
 
 /**
  * A day and a time, typed or picked.
@@ -268,6 +268,6 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(function
  * <DateTimePicker label="Goes live" name="live" helperText="London time" />
  * ```
  */
-export const DateTimePicker = forwardRef<HTMLInputElement, DateTimePickerProps>(function DateTimePicker({ defaultTime = '09:00', ...props }, ref) {
+export function DateTimePicker({ ref, defaultTime = '09:00', ...props }: DateTimePickerProps & RefAttributes<HTMLInputElement>) {
   return <DateField ref={ref} slot="date-time-picker" defaultTime={defaultTime} {...props} />;
-});
+}
