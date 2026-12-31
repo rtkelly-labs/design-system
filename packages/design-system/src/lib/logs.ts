@@ -100,14 +100,17 @@ export interface LogHighlightPart {
   match: boolean;
 }
 
+/** Lower case with every character where it was: `İ` is the one that would become two, so it is left alone. */
+const lowerInPlace = (text: string) => text.replace(/[^İ]+/g, (run) => run.toLowerCase());
+
 /**
  * Split `text` into runs around every case-insensitive occurrence of `query`.
  * An empty query is one unmatched run.
  */
 export function highlightLogText(text: string, query: string | undefined): LogHighlightPart[] {
-  const needle = query?.trim().toLowerCase();
+  const needle = lowerInPlace(query?.trim() ?? '');
   if (!needle) return [{ text, match: false }];
-  const haystack = text.toLowerCase();
+  const haystack = lowerInPlace(text);
   const parts: LogHighlightPart[] = [];
   let at = 0;
   for (let hit = haystack.indexOf(needle); hit !== -1; hit = haystack.indexOf(needle, at)) {

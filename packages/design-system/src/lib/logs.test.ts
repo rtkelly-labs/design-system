@@ -1,3 +1,4 @@
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   describeLogEntry,
@@ -83,5 +84,57 @@ describe('nearestLogIndex', () => {
 describe('describeLogEntry', () => {
   it('says what the line shows, in its order, then the time zone', () => {
     expect(describeLogEntry(entries[1])).toBe('Oct 22 14:00:00.000, Info, web, Request started, time in UTC');
+  });
+});
+
+describe('a capital that grows in lower case', () => {
+  // `İ` is one character, and two in lower case, so an index into one is not an index into the other.
+  it('does not move the mark on the text after it', () => {
+    expect(highlightLogText('İstanbul timeout', 'TIMEOUT')).toEqual([{ text: 'İstanbul ', match: false }, { text: 'timeout', match: true }]);
+    expect(highlightLogText('İstanbul', 'İST')).toEqual([{ text: 'İst', match: true }, { text: 'anbul', match: false }]);
+  });
+});
+
+describe('for any lines', () => {
+  // Few letters, so a query is often found, and some whose lower case is a different length.
+  const lower = (text: string) => [...text].map((char) => (char === 'İ' ? char : char.toLowerCase())).join('');
+  const words = fc.string({ unit: fc.constantFrom('a', 'A', 'b', 'B', ' ', 'İ', 'ß', 'é', '😀'), maxLength: 16 });
+  const lines = fc.array(fc.record({
+    id: fc.uuid(),
+    time: fc.integer({ min: 0, max: 50 }).map((second) => NOW + second * 1000),
+    severity: fc.constantFrom('info' as const, 'error' as const),
+    message: words,
+  }), { maxLength: 12 });
+
+  it('marks a query without losing or changing any of the text', async () => {
+    await fc.assert(fc.property(words, words, (text, query) => {
+      const parts = highlightLogText(text, query);
+      const needle = lower(query.trim());
+      expect(parts.map((part) => part.text).join('')).toBe(text);
+      expect(parts.filter((part) => part.match).every((part) => lower(part.text) === needle)).toBe(true);
+      expect(parts.some((part) => part.match)).toBe(needle !== '' && lower(text).includes(needle));
+    }), { numRuns: 500 });
+  });
+
+  it('sorts without dropping a line, and leaves the list it was given', async () => {
+    await fc.assert(fc.property(lines, fc.constantFrom('asc' as const, 'desc' as const), (all, order) => {
+      const before = [...all];
+      const ordered = sortLogEntries(all, order);
+      const times = ordered.map((entry) => entry.time);
+      expect(all).toEqual(before);
+      expect(new Set(ordered)).toEqual(new Set(all));
+      expect(times).toEqual([...times].sort((a, b) => (order === 'asc' ? a - b : b - a)));
+    }));
+  });
+
+  it('finds a nearest line as near as any, in either order, and none outside the lines', async () => {
+    await fc.assert(fc.property(lines, fc.integer({ min: -5, max: 55 }), fc.constantFrom('asc' as const, 'desc' as const), (all, second, order) => {
+      const ordered = sortLogEntries(all, order);
+      const time = NOW + second * 1000;
+      const gaps = ordered.map((entry) => Math.abs(entry.time - time));
+      const found = nearestLogIndex(ordered, time);
+      const inside = ordered.some((entry) => entry.time <= time) && ordered.some((entry) => entry.time >= time);
+      expect(found === null ? null : gaps[found]).toBe(inside ? Math.min(...gaps) : null);
+    }));
   });
 });
