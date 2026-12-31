@@ -1,4 +1,6 @@
 import * as React from 'react';
+import { comparisonPoint as comparisonPointMessages } from '../../messages/en/review';
+import { withLabels, type Labels } from '../../messages/messages';
 import { CommitGraph, type CommitGraphCommit } from '../docs/figures/CommitGraph';
 
 /**
@@ -25,6 +27,8 @@ interface ComparisonPointOwnProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   distance?: number;
   /** For `none`: why nothing could be compared. */
   reason?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'comparisonPoint'>;
   /** Additional classes for the root. */
   className?: string;
 }
@@ -43,15 +47,6 @@ interface ComparisonPointNotCompared {
 
 export type ComparisonPointProps = ComparisonPointOwnProps & (ComparisonPointCompared | ComparisonPointNotCompared);
 
-/** Follows "Compared with this" or "compared with itself". */
-const WHY: Record<Exclude<ComparisonKind, 'none'>, string> = {
-  target: "the target branch's newest commit",
-  'merge-base': 'where the branch left its target',
-  parent: 'the commit before',
-  ancestor: 'the nearest earlier commit with a record',
-  given: 'as asked',
-};
-
 /**
  * What a result was compared with, drawn: the commit under review, the one it was held against,
  * and any commits between them that had no record.
@@ -66,18 +61,19 @@ const WHY: Record<Exclude<ComparisonKind, 'none'>, string> = {
  * ```
  */
 export const ComparisonPoint = React.forwardRef<HTMLDivElement, ComparisonPointProps>(function ComparisonPoint(
-  { label = 'What was compared', kind, commit, base, distance = 0, reason, ...rest },
+  { label, kind, commit, base, distance = 0, reason, labels, ...rest },
   ref,
 ) {
+  const messages = withLabels(comparisonPointMessages, labels);
   // Two rows cannot share an id, and one commit is one dot, so its only row says both things.
   const itself = kind !== 'none' && base?.id === commit.id;
-  const compared = kind !== 'none' && base && !itself ? { base, why: `Compared with this, ${WHY[kind]}` } : undefined;
+  const compared = kind !== 'none' && base && !itself ? { base, why: messages.comparedWith(kind) } : undefined;
   // The row for the commits passed over is named by its count, so that is its id.
-  const skipped = compared && kind === 'ancestor' && distance > 0 ? `${distance} ${distance === 1 ? 'commit' : 'commits'} with no record` : undefined;
+  const skipped = compared && kind === 'ancestor' && distance > 0 ? messages.skipped(distance) : undefined;
   const related = kind !== 'target' && kind !== 'given';
 
   const parents = compared && related ? [skipped ?? compared.base.id] : [];
-  const note = itself ? `This change, compared with itself, ${WHY[kind]}` : compared ? 'This change' : ['Not compared.', reason].filter(Boolean).join(' ');
+  const note = itself ? messages.itself(kind) : compared ? messages.change : messages.notCompared(reason);
 
   const commits: CommitGraphCommit[] = [{ ...commit, state: 'current', parents, note }];
   if (compared && skipped) commits.push({ id: skipped, state: 'missing', parents: [compared.base.id] });
@@ -87,7 +83,7 @@ export const ComparisonPoint = React.forwardRef<HTMLDivElement, ComparisonPointP
     <CommitGraph
       data-slot="comparison-point"
       ref={ref}
-      label={label}
+      label={label ?? messages.label}
       commits={commits}
       // A branch is drawn beside the line it was compared with; a commit on that line is drawn in it.
       trunk={compared && (kind === 'target' || kind === 'merge-base') ? compared.base.id : undefined}

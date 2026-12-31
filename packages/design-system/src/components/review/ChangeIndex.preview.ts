@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'beb7c79f895d',
+  reviewed: 'c5ce4e423e15',
   entries: {
     ChangeIndex: {
       summary: 'Every file a change touched, in groups, each with its size.',

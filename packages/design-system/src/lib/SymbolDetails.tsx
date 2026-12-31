@@ -1,4 +1,6 @@
 import type { CodeSymbol } from './code';
+import { symbolDetails as symbolDetailsMessages } from '../messages/en/review';
+import { withLabels, type Labels } from '../messages/messages';
 import { recipe } from './recipe';
 
 const symbolDetails = recipe({
@@ -13,17 +15,16 @@ const symbolDetails = recipe({
 });
 
 /** Everything about a symbol but its name, which `SymbolCard` and `SymbolPopover` each put in their own heading. */
-export function SymbolDetails({ symbol }: { symbol: CodeSymbol }) {
+export function SymbolDetails({ symbol, labels }: { symbol: CodeSymbol; labels?: Labels<'symbolDetails'> }) {
   const styles = symbolDetails();
+  const messages = withLabels(symbolDetailsMessages, labels);
   const { kind, container, signature, summary, path, line, href, uses } = symbol;
   const file = path?.slice(path.lastIndexOf('/') + 1);
-  const place = file && (line === undefined ? file : `${file}, line ${line}`);
-  const used = uses && (uses.count === 0
-    ? 'Nothing uses it'
-    : `${uses.count.toLocaleString('en')} ${uses.count === 1 ? 'use' : 'uses'}${uses.files === undefined ? '' : ` in ${uses.files === 1 ? '1 file' : `${uses.files} files`}`}`);
+  const place = file && (line === undefined ? file : messages.place(file, line));
+  const used = uses && (uses.count === 0 ? messages.unused : messages.uses(uses.count, uses.files));
   return (
     <div className={styles.root()}>
-      <p className={styles.kind()}>{container ? `${kind} in ${container}` : kind}</p>
+      <p className={styles.kind()}>{container ? messages.kindIn(kind, container) : kind}</p>
       {signature ? <pre className={styles.signature()}>{signature}</pre> : null}
       {summary ? <p className={styles.summary()}>{summary}</p> : null}
       {place || used ? (

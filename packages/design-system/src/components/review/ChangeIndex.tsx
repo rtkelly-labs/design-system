@@ -1,9 +1,9 @@
 import * as React from 'react';
 import { cn } from '../../lib/recipe';
 import { ChangeBar } from './ChangeBar';
+import { changeIndex as changeIndexMessages } from '../../messages/en/review';
+import { withLabels, type Labels } from '../../messages/messages';
 import { ChangeCount } from './ChangeCount';
-
-const LINES = ['line', 'lines'] as const;
 import { diffAnchor } from './diff';
 
 export interface ChangeIndexFile {
@@ -31,6 +31,8 @@ export interface ChangeIndexProps extends React.HTMLAttributes<HTMLElement> {
   groups: readonly ChangeIndexGroup[];
   /** Printed when every group is empty. */
   emptyText?: React.ReactNode;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'changeIndex'>;
   /** Additional classes for the root. */
   className?: string;
 }
@@ -54,14 +56,16 @@ function PathLabel({ path }: { path: string }) {
  * this one indexes a large one.
  */
 export const ChangeIndex = React.forwardRef<HTMLElement, ChangeIndexProps>(function ChangeIndex(
-  { label = 'Changed files', groups, emptyText = 'No files changed.', className, ...rest },
+  { label, groups, emptyText, labels, className, ...rest },
   ref,
 ) {
+  const messages = withLabels(changeIndexMessages, labels);
+  const lines = [messages.line, messages.lines] as const;
   const files = groups.flatMap((group) => group.files);
   const max = Math.max(1, ...files.map((file) => file.added + file.removed));
   return (
-    <nav ref={ref} aria-label={label} data-slot="change-index" {...rest} className={cn('@container min-w-0 max-w-full [contain-intrinsic-inline-size:36rem] border-t-2 border-edge-strong type-data', className)}>
-      {files.length === 0 ? <p className="m-0 py-3 text-content-muted">{emptyText}</p> : null}
+    <nav ref={ref} aria-label={label ?? messages.label} data-slot="change-index" {...rest} className={cn('@container min-w-0 max-w-full [contain-intrinsic-inline-size:36rem] border-t-2 border-edge-strong type-data', className)}>
+      {files.length === 0 ? <p className="m-0 py-3 text-content-muted">{emptyText === undefined ? messages.empty : emptyText}</p> : null}
       {groups
         .filter((group) => group.files.length > 0)
         .map((group) => {
@@ -71,7 +75,7 @@ export const ChangeIndex = React.forwardRef<HTMLElement, ChangeIndexProps>(funct
             <section key={group.title} data-slot="change-index-group" aria-label={group.title} className="border-b border-dashed border-edge-subtle pb-2 last:border-b-0">
               <h3 className="m-0 flex items-center gap-3 px-0 pb-1 pt-2.5 type-group text-content-primary">
                 <span className="flex-1">{group.title}</span>
-                <ChangeCount added={added} removed={removed} noun={LINES} className="type-label" />
+                <ChangeCount added={added} removed={removed} noun={lines} className="type-label" />
               </h3>
               <ul className="m-0 list-none p-0">
                 {group.files.map((file) => (
@@ -83,7 +87,7 @@ export const ChangeIndex = React.forwardRef<HTMLElement, ChangeIndexProps>(funct
                       className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-1.5 pl-4 pr-0 large-targets:min-h-11 text-content-primary no-underline hover:bg-surface-sunken focus-visible:bg-surface-sunken @xl:grid-cols-[minmax(0,1fr)_auto_auto]"
                     >
                       <span className="min-w-0 type-code"><PathLabel path={file.path} /></span>
-                      <ChangeCount added={file.added} removed={file.removed} noun={LINES} />
+                      <ChangeCount added={file.added} removed={file.removed} noun={lines} />
                       <ChangeBar added={file.added} removed={file.removed} max={max} className="hidden @xl:inline-block" />
                     </a>
                   </li>

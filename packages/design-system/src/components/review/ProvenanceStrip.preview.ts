@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'ed0ade50dc76',
+  reviewed: '88153618e580',
   entries: {
     ProvenanceStrip: {
       summary: 'Where a result came from: what was compared, with what, and by which tool.',

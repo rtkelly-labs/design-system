@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import * as React from 'react';
 import { cn } from '../../lib/recipe';
+import { keyedDiff as keyedDiffMessages } from '../../messages/en/review';
+import { withLabels, type Labels } from '../../messages/messages';
 
 /** What happened to a record between baseline and candidate, matched by its stable key. */
 export type KeyedChange = 'added' | 'removed' | 'changed' | 'renamed' | 'unchanged';
@@ -29,16 +31,18 @@ export interface KeyedDiffProps extends React.HTMLAttributes<HTMLDivElement> {
   emptyText?: ReactNode;
   /** Replaces the change words, for a translated page. */
   changeLabels?: Partial<Record<KeyedChange, string>>;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'keyedDiff'>;
   /** Additional classes for the root. */
   className?: string;
 }
 
-const LOOK: Record<KeyedChange, { glyph: string; tone: string; word: string }> = {
-  added: { glyph: '+', tone: 'text-delta-added', word: 'Added' },
-  removed: { glyph: '−', tone: 'text-delta-removed', word: 'Removed' },
-  changed: { glyph: 'Δ', tone: 'text-content-secondary', word: 'Changed' },
-  renamed: { glyph: '→', tone: 'text-delta-moved', word: 'Renamed' },
-  unchanged: { glyph: '=', tone: 'text-content-muted', word: 'Unchanged' },
+const LOOK: Record<KeyedChange, { glyph: string; tone: string }> = {
+  added: { glyph: '+', tone: 'text-delta-added' },
+  removed: { glyph: '−', tone: 'text-delta-removed' },
+  changed: { glyph: 'Δ', tone: 'text-content-secondary' },
+  renamed: { glyph: '→', tone: 'text-delta-moved' },
+  unchanged: { glyph: '=', tone: 'text-content-muted' },
 };
 
 /**
@@ -50,10 +54,11 @@ const LOOK: Record<KeyedChange, { glyph: string; tone: string; word: string }> =
  * collection is no change at all.
  */
 export const KeyedDiff = React.forwardRef<HTMLDivElement, KeyedDiffProps>(function KeyedDiff(
-  { caption, identityLabel = 'Record', columns = [], rows, emptyText = 'No records changed.', changeLabels, className, ...rest },
+  { caption, identityLabel, columns = [], rows, emptyText, changeLabels, labels, className, ...rest },
   ref,
 ) {
-  const words = { ...Object.fromEntries(Object.entries(LOOK).map(([k, v]) => [k, v.word])), ...changeLabels } as Record<KeyedChange, string>;
+  const messages = withLabels(keyedDiffMessages, labels);
+  const words: Record<KeyedChange, string> = { added: messages.added, removed: messages.removed, changed: messages.changed, renamed: messages.renamed, unchanged: messages.unchanged, ...changeLabels };
   const head = 'border-b border-edge-default px-3 py-2 text-left type-label text-content-muted whitespace-nowrap';
   const cell = 'border-b border-edge-subtle px-3 py-2 align-top';
   const captionId = React.useId();
@@ -64,8 +69,8 @@ export const KeyedDiff = React.forwardRef<HTMLDivElement, KeyedDiffProps>(functi
         <caption id={captionId} className="px-3 py-2.5 text-left type-label text-content-muted">{caption}</caption>
         <thead>
           <tr>
-            <th scope="col" className={head}>Change</th>
-            <th scope="col" className={head}>{identityLabel}</th>
+            <th scope="col" className={head}>{messages.change}</th>
+            <th scope="col" className={head}>{identityLabel ?? messages.identity}</th>
             {columns.map((column) => (
               <th key={column} scope="col" className={cn(head, 'text-right')}>{column}</th>
             ))}
@@ -74,7 +79,7 @@ export const KeyedDiff = React.forwardRef<HTMLDivElement, KeyedDiffProps>(functi
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={2 + columns.length} className={cn(cell, 'text-content-muted')}>{emptyText}</td>
+              <td colSpan={2 + columns.length} className={cn(cell, 'text-content-muted')}>{emptyText === undefined ? messages.empty : emptyText}</td>
             </tr>
           ) : (
             rows.map((row, index) => {

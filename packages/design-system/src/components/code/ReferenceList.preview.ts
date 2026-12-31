@@ -1,7 +1,7 @@
 import type { Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '94883ec930b6',
+  reviewed: '2b340b6d549b',
   entries: {
     ReferenceList: {
       summary: 'Every place a name is used, as its line of code, grouped by file.',

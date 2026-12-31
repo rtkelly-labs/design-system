@@ -2,6 +2,8 @@ import { forwardRef, type HTMLAttributes } from 'react';
 import type { CodeExcerpt, CodeMark } from '../../lib/code';
 import { CodeLines, CodePath } from '../../lib/CodeLines';
 import { recipe } from '../../lib/recipe';
+import { codeView as codeViewMessages } from '../../messages/en/review';
+import { withLabels, type Labels } from '../../messages/messages';
 
 const codeView = recipe({
   slots: {
@@ -23,8 +25,10 @@ export interface CodeViewProps extends Omit<HTMLAttributes<HTMLElement>, 'childr
   marks?: readonly CodeMark[];
   /** Wrap long lines instead of scrolling them. */
   wrap?: boolean;
-  /** Accessible name for the code. Default: the path, or `Code`. */
+  /** Accessible name for the code. Default: the path, or its `label` message. */
   label?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'codeView'>;
 }
 
 /**
@@ -51,11 +55,12 @@ export interface CodeViewProps extends Omit<HTMLAttributes<HTMLElement>, 'childr
  * ```
  */
 export const CodeView = forwardRef<HTMLElement, CodeViewProps>(function CodeView(
-  { code, path, href, marks, wrap = false, label, className, ...props },
+  { code, path, href, marks, wrap = false, label, labels, className, ...props },
   ref,
 ) {
   const excerpts = typeof code !== 'string' ? code : code === '' ? [] : [{ from: 1, text: code }];
   const styles = codeView();
+  const messages = withLabels(codeViewMessages, labels);
   return (
     <figure ref={ref} data-slot="code-view" {...props} className={styles.root({ className: ['m-0', className] })}>
       {path ? (
@@ -63,7 +68,7 @@ export const CodeView = forwardRef<HTMLElement, CodeViewProps>(function CodeView
           {href ? <a href={href} className={styles.link()}><CodePath path={path} /></a> : <CodePath path={path} />}
         </figcaption>
       ) : null}
-      {excerpts.length ? <CodeLines label={label ?? path ?? 'Code'} excerpts={excerpts} marks={marks} wrap={wrap} /> : <p className={styles.empty()}>No code to show.</p>}
+      {excerpts.length ? <CodeLines label={label ?? path ?? messages.label} excerpts={excerpts} marks={marks} wrap={wrap} labels={messages} /> : <p className={styles.empty()}>{messages.empty}</p>}
     </figure>
   );
 });
