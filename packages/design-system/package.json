@@ -128,6 +128,8 @@
     "evidence:api": "node scripts/evidence-api.mjs",
     "check:fonts": "node scripts/check-fonts.mjs",
     "check:fonts:list": "node scripts/check-fonts.mjs --list",
+    "check:type": "node scripts/check-type.mjs",
+    "check:type:list": "node scripts/check-type.mjs --list",
     "check:tokens": "node scripts/check-tokens.mjs",
     "check:tokens:list": "node scripts/check-tokens.mjs --list",
     "ansi:build": "node scripts/build-ansi.mjs",

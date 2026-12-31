@@ -331,6 +331,11 @@ jobs:
       - name: Hue-named call sites
         run: pnpm check:tokens
 
+      # A component asks for type by role (ADR 0017). An exception is a line in
+      # type-exceptions.json, with its reason and how many there are.
+      - name: Type by role
+        run: pnpm check:type
+
       # Slot coverage and the committed fixture diff — the two gates ADR 0001
       # says a fan-out map requires, because a wrong map emits confidently: a
       # terminal renders an unfilled slot as the foreground rather than erroring.
