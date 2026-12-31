@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import { CodeBlock } from '../components/docs/CodeBlock';
 import { Prose } from '../components/docs/Prose';
+import { highlight } from './highlight';
 import { PACKAGE } from './packageInfo';
 
 const meta: Meta<typeof CodeBlock> = {
@@ -11,26 +12,34 @@ const meta: Meta<typeof CodeBlock> = {
   tags: ['autodocs', 'stable'],
 };
 
+const usage = `import { Badge } from '@rtkelly-labs/design-system';
+
+<Badge accent="success">Healthy</Badge>`;
+
+const connection = `export const connectionString = 'postgresql://reporting@database.internal.example.com:5432/warehouse?sslmode=require&application_name=nightly';
+const next = 1;`;
+
+const config = `const config: StorybookConfig = {
+  addons: ['@storybook/addon-docs'],
+  refs: REFS,
+};`;
+
 export default meta;
 type Story = StoryObj<typeof CodeBlock>;
 
+/** Code from a highlighter, in the same colours as `CodeView`. */
 export const Default: Story = {
-  args: {
-    children: `import { Badge } from '@rtkelly-labs/design-system';
-
-<Badge accent="success">Healthy</Badge>`,
-  },
+  args: { children: usage, tokens: highlight(usage) },
 };
 
+/** The folder is quieter than the name of the file. */
 export const WithTitleAndLanguage: Story = {
-  args: {
-    title: '.storybook/main.ts',
-    language: 'ts',
-    children: `const config: StorybookConfig = {
-  addons: ['@storybook/addon-docs'],
-  refs: REFS,
-};`,
-  },
+  args: { title: '.storybook/main.ts', language: 'ts', children: config, tokens: highlight(config) },
+};
+
+/** With no highlighter the code is plain. */
+export const NoHighlighter: Story = {
+  args: { title: '.storybook/main.ts', language: 'ts', children: config },
 };
 
 /** Output samples are not worth copying, so the affordance can be turned off. */
@@ -49,8 +58,8 @@ export const LongPathAndLine: Story = {
   args: {
     title: 'packages/design-system/src/components/documentation/navigation/TableOfContentsWithNestedSections.stories.tsx',
     language: 'typescript',
-    children: `export const connectionString = 'postgresql://reporting@database.internal.example.com:5432/warehouse?sslmode=require&application_name=nightly';
-const next = 1;`,
+    children: connection,
+    tokens: highlight(connection),
   },
   render: (args) => (
     <div className="max-w-sm">
@@ -86,5 +95,25 @@ export const InAnArticle: Story = {
     for (const property of ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'color'] as const) {
       await expect(inside[property]).toBe(outside[property]);
     }
+  },
+};
+
+/** Markup from Shiki's CSS variables theme takes the same colours, with nothing to set up. */
+export const FromShiki: Story = {
+  args: {
+    title: 'answer.ts',
+    language: 'ts',
+    children: (
+      <code>
+        <span style={{ color: 'var(--shiki-token-keyword)' }}>const</span>
+        <span style={{ color: 'var(--shiki-foreground)' }}> answer </span>
+        <span style={{ color: 'var(--shiki-token-punctuation)' }}>=</span>
+        <span style={{ color: 'var(--shiki-token-constant)' }}> 42</span>
+      </code>
+    ),
+  },
+  play: async ({ canvas }) => {
+    const keyword = getComputedStyle(canvas.getByText('const')).color;
+    await expect(keyword).not.toBe(getComputedStyle(canvas.getByRole('region')).color);
   },
 };
