@@ -241,8 +241,8 @@ export function useA11y(): A11yContextValue {
 export const useReaderDensity = (): ReaderDensity => useOptionalA11y()?.density ?? 'standard';
 
 /**
- * How many pixels the reader's text size adds to every size of text, for what a
- * script lays out around text it draws. Anything in a `type-*` role or a
- * `text-*` size follows by itself. 0 with no {@link A11yProvider}, and on the server.
+ * How many pixels the reader's text size adds to every size of text, with the
+ * browser's own text at 16px, for what a script lays out around text it draws.
+ * Anything in a `type-*` role or a `text-*` size follows by itself. 0 with no {@link A11yProvider}, and on the server.
  */
 export const useReaderTextBoost = (): number => READER_TEXT_BOOST[useOptionalA11y()?.text ?? 'standard'] * 16;

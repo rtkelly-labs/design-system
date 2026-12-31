@@ -6,6 +6,7 @@ import { BarChart } from '../components/BarChart';
 import { Button } from '../components/Button';
 import { Checkbox } from '../components/Checkbox';
 import { Inline } from '../components/Inline';
+import { LatencyHistogram } from '../components/LatencyHistogram';
 import { Input } from '../components/Input';
 import { Slider } from '../components/Slider';
 import { Switch } from '../components/Switch';
@@ -62,6 +63,7 @@ export const LargerText: Story = {
         <p data-testid="heading" className="m-0 type-heading-2 text-content-primary">Requests</p>
         <p data-testid="note" className="m-0 type-note text-content-secondary">Per minute, over the last day.</p>
         <BarChart responsive height={180} data={[{ label: 'London', value: 45 }, { label: 'Dublin', value: 90 }, { label: 'Paris', value: 30 }]} />
+        <LatencyHistogram samples={[20, 30, 40, 40, 50, 60, 90, 400]} title="Latency" />
         <Inline><Button>Deploy</Button><Button variant="quiet">Schedule</Button></Inline>
         <A11ySettings />
       </div>
@@ -72,14 +74,13 @@ export const LargerText: Story = {
     const size = (id: string) => parseFloat(getComputedStyle(canvas.getByTestId(id)).fontSize);
     const at = async (choice: string) => {
       await userEvent.click(within(text).getByRole('radio', { name: choice }));
-      const svg = canvasElement.querySelector('svg[data-slot=barchart]') as SVGSVGElement;
-      const label = [...svg.querySelectorAll('text')].find((each) => each.textContent === 'London')!;
-      const drawn = parseFloat(getComputedStyle(label).fontSize) * (svg.getBoundingClientRect().width / svg.viewBox.baseVal.width);
-      return [size('heading'), size('note'), Math.round(drawn), canvas.getByRole('button', { name: 'Deploy' }).offsetHeight];
+      const labels = [...canvasElement.querySelectorAll<SVGSVGElement>('svg[data-slot=barchart], svg[role=grid]')].map((svg) =>
+        Math.round(parseFloat(getComputedStyle(svg.querySelector('text')!).fontSize) * (svg.getBoundingClientRect().width / svg.viewBox.baseVal.width)));
+      return [size('heading'), size('note'), ...labels, canvas.getByRole('button', { name: 'Deploy' }).offsetHeight];
     };
-    const [heading, note, label, height] = (await at('Standard')) as [number, number, number, number];
-    await expect(await at('Large')).toEqual([heading + 2, note + 2, label + 2, height]);
-    await expect(await at('Larger')).toEqual([heading + 4, note + 4, label + 4, height]);
+    const [heading, note, bars, latency, height] = (await at('Standard')) as [number, number, number, number, number];
+    await expect(await at('Large')).toEqual([heading + 2, note + 2, bars + 2, latency + 2, height]);
+    await expect(await at('Larger')).toEqual([heading + 4, note + 4, bars + 4, latency + 4, height]);
   },
 };
 

@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { A11yProvider } from './A11yProvider';
+import { A11Y_DEFAULT } from './a11yInitScript';
 import { LATENCY_HISTOGRAM_VARIANTS, LatencyHistogram } from './LatencyHistogram';
 
 // 1…100ms, one sample each: p50 50.5, p90 90.1, p99 99.01.
@@ -17,6 +19,12 @@ describe('LatencyHistogram', () => {
     const sortedSamples = sort.mock.contexts.filter((array) => (array as unknown[]).length === samples.length);
     sort.mockRestore();
     expect(sortedSamples).toHaveLength(0);
+  });
+
+  it('keeps its default height when the reader asks for larger text', () => {
+    const storage = { read: () => ({ ...A11Y_DEFAULT, text: 'larger' as const }), write: () => {} };
+    render(<A11yProvider storage={storage}><LatencyHistogram samples={samples} /></A11yProvider>);
+    expect(Number(grid().getAttribute('height'))).toBeCloseTo(189);
   });
 
   it('summarises count, percentiles and the share over the SLO for a screen reader', () => {
