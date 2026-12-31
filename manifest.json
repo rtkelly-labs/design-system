@@ -1,0 +1,17 @@
+{
+  "pr": "838",
+  "head": "e83d2a30f1c7eeeadb88ad1b520048e78005e740",
+  "base": "d255741dc09f657e3928566fa6f1a4a211118675",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 434,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "sparkline-against-a-baseline",
+    "sparkline-baseline-edge-cases",
+    "sparkline-beside-its-delta"
+  ],
+  "unavailable": [],
+  "failures": []
+}
