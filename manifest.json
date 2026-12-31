@@ -1,0 +1,16 @@
+{
+  "pr": "876",
+  "head": "3e0892e0ebd608da030b022f44caa98240d914e5",
+  "base": "21d74e07a28c3e5bd4db3003d8d1732cc57070c2",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 456,
+  "baseStatus": "rendered",
+  "changed": [
+    "pull-request-default",
+    "pull-request-sketch"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
