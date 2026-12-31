@@ -36,9 +36,9 @@ export const TermGrid = React.forwardRef<HTMLDivElement, TermGridProps>(function
       <dl className="m-0 grid @xl:grid-cols-2">
         {terms.map((t, i) => (
           <div key={`${t.term}-${i}`} className="flex flex-col gap-1 border-b border-edge-subtle p-4 @xl:odd:border-r">
-            <dt className="font-display text-sm font-bold text-content-primary">{t.term}</dt>
-            {t.children && <dd className="m-0 text-sm text-content-secondary [&_p]:m-0">{t.children}</dd>}
-            {t.scale && <dd className="m-0 font-sans text-xs text-content-muted">{t.scale}</dd>}
+            <dt className="type-heading-4 text-content-primary">{t.term}</dt>
+            {t.children && <dd className="m-0 type-data text-content-secondary [&_p]:m-0">{t.children}</dd>}
+            {t.scale && <dd className="m-0 type-note text-content-muted">{t.scale}</dd>}
           </div>
         ))}
       </dl>

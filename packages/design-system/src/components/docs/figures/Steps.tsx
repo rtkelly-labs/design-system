@@ -95,15 +95,15 @@ export const Steps = React.forwardRef<HTMLDivElement, StepsProps>(function Steps
             const last = index === steps.length - 1;
             return <li className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3" key={`${index}-${title ?? ''}`} aria-current={state === 'now' ? 'step' : undefined}>
               <div aria-hidden="true" className="flex flex-col items-center">
-                <span data-slot="steps-marker" className={cn('flex h-7 min-w-7 shrink-0 items-center justify-center px-0.5 leading-none tabular-nums strong:border-2 strong:font-bold', BOX[state ?? 'plain'])}>
+                <span data-slot="steps-marker" className={cn('flex h-7 min-w-7 shrink-0 items-center justify-center px-0.5 leading-none tabular-nums strong:border-2 strong:type-strong', BOX[state ?? 'plain'])}>
                   {marker ?? (state === 'done' ? <><span className="strong:hidden">{index + 1}</span><CheckIcon className="quiet:hidden" /></> : index + 1)}
                 </span>
                 {last ? null : <span className={cn('flex-1 border-l border-edge-default quiet:my-1 strong:border-l-2', state === 'done' && 'strong:border-accent-primary', (state === 'now' || state === 'next') && 'border-dashed')} />}
               </div>
               <div className={cn('flex min-w-0 flex-col gap-1', !last && 'pb-5')}>
-                <p className="flex min-h-7 items-center gap-2 text-pretty text-content-primary strong:font-bold">
+                <p className="flex min-h-7 items-center gap-2 text-pretty text-content-primary strong:type-strong">
                   {title}
-                  {state === 'now' ? <span className="font-bold text-accent-primary">{words.now}</span> : state ? <span className="sr-only">({words[state]})</span> : null}
+                  {state === 'now' ? <span className="type-strong text-accent-primary">{words.now}</span> : state ? <span className="sr-only">({words[state]})</span> : null}
                 </p>
                 {body ? <FigureProse className="text-content-secondary">{body}</FigureProse> : null}
               </div>

@@ -102,6 +102,8 @@ export function AnchorHeading({
           // `!`, because `prose.css` is unlayered and beats a plain utility.
           className={cn(
             'docs-anchor-link motion-reduce:duration-0! motion-reduce:transform-none!',
+            // Large targets: 44px of press around the mark, so the heading's line keeps its height.
+            'large-targets:relative large-targets:min-w-11 large-targets:justify-center large-targets:after:absolute large-targets:after:inset-x-0 large-targets:after:top-1/2 large-targets:after:h-11 large-targets:after:-translate-y-1/2',
             // The scroll can take the heading from under the pointer, and the link shows on hover.
             (copied || failed) && 'opacity-100!',
           )}

@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '059d2cd29bb9',
+  reviewed: 'e8d9f8d43879',
   entries: {
     DiffView: {
       summary: "One file's changes, line by line.",

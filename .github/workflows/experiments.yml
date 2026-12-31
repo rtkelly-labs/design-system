@@ -47,8 +47,8 @@ jobs:
     defaults:
       run:
         working-directory: packages/design-system
-    # 7–9 minutes for the three modules in stryker.config.mjs (#445).
-    timeout-minutes: 30
+    # Pure logic modules (StringLiteral on) plus stateful components (StringLiteral off).
+    timeout-minutes: 45
 
     steps:
       - name: Checkout Repository
@@ -66,7 +66,8 @@ jobs:
           if [ -n "$MUTATE" ]; then
             pnpm test:mutation --mutate "$MUTATE"
           else
-            pnpm test:mutation
+            pnpm test:mutation:logic
+            pnpm test:mutation --mutate "src/components/FilterBar.tsx,src/components/Menu.tsx"
           fi
 
       - name: Upload Mutation Report

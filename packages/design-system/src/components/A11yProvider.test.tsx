@@ -24,7 +24,7 @@ import type { A11yState } from './a11yInitScript';
 const root = document.documentElement;
 const applied = () => Object.fromEntries(A11Y_SETTINGS.map((setting) => [setting, root.getAttribute(a11yAttribute(setting))]));
 const clear = () => A11Y_SETTINGS.forEach((setting) => root.removeAttribute(a11yAttribute(setting)));
-const NOTHING = { colors: null, contrast: null, motion: null };
+const NOTHING = { colors: null, contrast: null, motion: null, targets: null };
 
 /** Node ships an experimental `localStorage` that shadows jsdom's; `test-setup.ts` restores the original. */
 function memoryStorage() {
@@ -82,9 +82,9 @@ describe('getA11yInitScript', () => {
       system(...asks);
       for (const colors of A11Y_CHOICES.colors)
         for (const contrast of A11Y_CHOICES.contrast)
-          for (const motion of A11Y_CHOICES.motion) {
+          for (const motion of A11Y_CHOICES.motion) for (const targets of A11Y_CHOICES.targets) {
             clear();
-            const state: A11yState = { colors, contrast, motion };
+            const state: A11yState = { colors, contrast, motion, targets };
             store(state);
             runScript();
             expect(applied()).toEqual(

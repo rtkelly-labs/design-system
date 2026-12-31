@@ -146,7 +146,7 @@ export function AccountSettingsForm({
     <div className="flex max-w-2xl flex-col gap-6">
       <div className="flex flex-col gap-2">
         {titled && (
-          <h1 className="font-display text-3xl font-bold uppercase text-content-primary">
+          <h1 className="m-0 type-heading-1 text-content-primary">
             Account settings
           </h1>
         )}

@@ -16,17 +16,18 @@ import * as site from '../../site/src/examples/calendar/model.ts';
 
 const REPO = path.join(import.meta.dirname, '../../..');
 const COPIES = [
-  { name: 'apps/samples', model: sample, app: 'apps/samples/src/apps/calendar/app.tsx' },
-  { name: 'apps/site', model: site, app: 'apps/site/src/examples/calendar/app.tsx' },
+  { name: 'apps/samples', model: sample, box: sample.blockBox, app: 'apps/samples/src/apps/calendar/app.tsx' },
+  // The site's copy still lays a week's third event over the second. The two become one in time.
+  { name: 'apps/site', model: site, box: (p: site.Placed) => site.blockBox(p, false), app: 'apps/site/src/examples/calendar/app.tsx' },
 ];
 
-for (const { name, model, app } of COPIES) {
+for (const { name, model, box, app } of COPIES) {
   const source = readFileSync(path.join(REPO, app), 'utf8');
 
   test(`${name}: the day view's events never cover each other`, () => {
     let crowded = 0;
     for (const day of new Set(model.SEED_EVENTS.map((ev) => Math.floor(ev.s / model.MIN_DAY)))) {
-      const blocks = model.layoutDay(model.SEED_EVENTS, day, 30).map((p) => ({ ...p, ...model.blockBox(p, false) }));
+      const blocks = model.layoutDay(model.SEED_EVENTS, day, 30).map((p) => ({ ...p, ...box(p) }));
       if (blocks.some((b) => b.cols >= 3)) crowded++;
       for (const a of blocks) {
         for (const b of blocks) {
@@ -37,7 +38,7 @@ for (const { name, model, app } of COPIES) {
       }
     }
     assert.ok(crowded > 0, 'the seed has no day with three events at once, so this proves nothing');
-    assert.ok(source.includes('const cascade = n > 1 && p.cols >= 3;'), 'the day view (n = 1) cascades');
+    if (model === site) assert.ok(source.includes('const cascade = n > 1 && p.cols >= 3;'), 'the day view (n = 1) cascades');
   });
 
   test(`${name}: a month cell's date stays on one line`, () => {

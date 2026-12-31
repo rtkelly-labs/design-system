@@ -2,7 +2,7 @@ import { boxes, type Preview } from '../../../lib/preview.ts';
 import { FIGURE } from './FigureFrame.preview.ts';
 
 export const preview: Preview = {
-  reviewed: '54ede2fb2609',
+  reviewed: '97346bf76629',
   entries: {
     TerminalOutput: {
       summary: 'Terminal output printed in a document. Nothing in it runs.',

@@ -2,7 +2,7 @@ import type { Preview } from '../../../lib/preview.ts';
 import { FIGURE } from './FigureFrame.preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'd86257558043',
+  reviewed: 'c852e63bacf4',
   entries: {
     ChangeSummary: {
       summary: 'What was added, removed and kept, with a total.',

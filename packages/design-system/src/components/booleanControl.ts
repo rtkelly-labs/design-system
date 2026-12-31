@@ -31,8 +31,10 @@ import { recipe } from '../lib/recipe';
  */
 export const booleanControl = recipe({
   slots: {
+    // Large targets: the box keeps its size, and a 44px square around it takes the press.
     control:
-      'flex shrink-0 border strong:border-2 border-[var(--field-edge)] [--field-edge:var(--ds-border-default)] strong:[--field-edge:var(--ds-border-strong)] bg-surface-base transition-colors duration-quick ease-brutalist '
+      'large-targets:relative large-targets:after:absolute large-targets:after:top-1/2 large-targets:after:left-1/2 large-targets:after:size-11 large-targets:after:-translate-1/2 '
+      + 'flex shrink-0 border strong:border-2 border-[var(--field-edge)] [--field-edge:var(--ds-border-default)] strong:[--field-edge:var(--ds-border-strong)] bg-surface-base transition-colors duration-quick ease-brutalist '
       + 'data-[disabled]:cursor-not-allowed data-[disabled]:border-edge-subtle data-[disabled]:bg-surface-sunken '
       + 'data-[invalid]:border-intent-danger data-[invalid]:[--ds-focus-color:var(--ds-intent-danger)] data-[invalid]:[--ds-focus-offset:0px] '
       + 'motion-reduce:transition-none',
@@ -57,7 +59,7 @@ export const booleanControl = recipe({
           + 'data-[checked]:data-[disabled]:bg-surface-sunken '
           + 'data-[indeterminate]:data-[disabled]:bg-surface-sunken',
         mark:
-          'font-mono text-sm font-bold leading-none text-content-inverse '
+          'font-mono text-sm type-strong leading-none text-content-inverse '
           + 'data-[disabled]:text-content-muted',
       },
       /**

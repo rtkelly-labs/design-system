@@ -14,7 +14,9 @@
 import { scanRules, type Finding } from './tokenRules.ts';
 
 export interface TypeRule {
-  id: 'tailwindSize' | 'tailwindWeight' | 'arbitraryType' | 'cssSize' | 'cssWeight' | 'cssShorthand' | 'inlineStyle';
+  id:
+    | 'tailwindSize' | 'tailwindWeight' | 'arbitraryType' | 'cssSize' | 'cssWeight' | 'cssShorthand' | 'inlineStyle'
+    | 'rawFace' | 'rawWeight' | 'rawStep';
   label: string;
   /** Global, so callers must use `match`/`matchAll`, which reset `lastIndex`. */
   pattern: RegExp;
@@ -69,6 +71,32 @@ export const TYPE_RULES: readonly TypeRule[] = [
 ];
 
 /**
+ * What `ds-lint --roles-only` adds: with these, a role is the only way to ask for type. This package holds its own
+ * components to them. A consumer may use the scale directly, so there they are asked for.
+ */
+export const ROLE_ONLY_RULES: readonly TypeRule[] = [
+  {
+    id: 'rawFace',
+    label: 'A font face without a role',
+    // `font-mono`, and `font-[…]` or `font-(…)` unless it starts with a digit, which `arbitraryType` finds.
+    pattern: /(?<![\w-])font-(?:(?:sans|serif|mono|display)\b(?![\w-])|\[(?!\d)[^\]\s]*\]|\([^)\s]*\))/g,
+    fix: 'Use type-code for code and type-data for figures. Every other role sets its own face.',
+  },
+  {
+    id: 'rawWeight',
+    label: 'A weight of the scale without a role',
+    pattern: /(?<![\w-])font-(?:regular|bold|black)\b(?![\w-])/g,
+    fix: 'Use a role that is bold (type-label, type-status, type-group), or type-strong or type-normal beside a role.',
+  },
+  {
+    id: 'rawStep',
+    label: 'A size of the scale without a role',
+    pattern: /(?<![\w-])text-(?:caption|body|lead|title|display|hero)\b(?![\w-])/g,
+    fix: 'Use a role: type-heading-1 to type-heading-4, type-body, type-label, type-note, type-data or type-stat.',
+  },
+];
+
+/**
  * A line containing this marker is an exception, written at the site with its
  * reason after the colon. `scanTypeRules` skips it and `typeExceptions` lists it,
  * so an exception is visible rather than a silenced rule.
@@ -84,9 +112,10 @@ function withoutFontFaces(source: string): string {
   return source.replace(/@font-face\s*\{[^}]*\}/g, (block) => block.replace(/[^\n]/g, ''));
 }
 
-/** Every type-by-value violation in one file's source, exceptions excluded. */
-export function scanTypeRules(source: string): Finding<TypeRule['id']>[] {
-  return scanRules(withoutFontFaces(source), TYPE_RULES).filter(
+/** Every type-by-value violation in one file's source, exceptions excluded. `rolesOnly` adds `ROLE_ONLY_RULES`. */
+export function scanTypeRules(source: string, { rolesOnly = false } = {}): Finding<TypeRule['id']>[] {
+  const rules = rolesOnly ? [...TYPE_RULES, ...ROLE_ONLY_RULES] : TYPE_RULES;
+  return scanRules(withoutFontFaces(source), rules).filter(
     (finding) => !finding.text.includes(TYPE_EXCEPTION_MARKER),
   );
 }
