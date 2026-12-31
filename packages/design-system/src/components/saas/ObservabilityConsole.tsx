@@ -1,7 +1,7 @@
 'use client';
 
 import { BellIcon, DashboardIcon, FileIcon, GitBranchIcon, NetworkIcon } from '../../icons';
-import { forwardRef, useMemo, useRef, useState, useSyncExternalStore, type HTMLAttributes } from 'react';
+import { forwardRef, useEffect, useMemo, useRef, useState, useSyncExternalStore, type HTMLAttributes } from 'react';
 import { AlertList } from '../AlertList';
 import { FilterBar } from '../FilterBar';
 import { FreshnessIndicator } from '../FreshnessIndicator';
@@ -212,8 +212,9 @@ export const ObservabilityConsole = forwardRef<HTMLDivElement, ObservabilityCons
   const show = (next: ObservabilityView) => {
     setChosen(next);
     onViewChange?.(next);
-    if (page.current) page.current.scrollTop = 0;
   };
+  // Whoever chose it, a view opens at its top.
+  useEffect(() => { if (page.current) page.current.scrollTop = 0; }, [view]);
   const [traceId, setTraceId] = useState<string | null>(null);
   const openTrace = (id: string) => { setTraceId(id); show('traces'); };
   const current = PAGES.find((item) => item.id === view)!;
