@@ -7,13 +7,15 @@ import {
   A11Y_SETTINGS,
   A11Y_STORAGE_KEY,
   A11Y_SYSTEM,
+  TOUCH_QUERY,
   a11yAttribute,
   pageKey,
   parseA11yState,
   resolveA11yAttribute,
   serialiseA11yState,
+  siteDensityOf,
 } from './a11yInitScript';
-import type { A11ySetting, A11ySiteOptions, A11yState } from './a11yInitScript';
+import type { A11yPageState, A11ySetting, A11ySiteOptions, A11yState } from './a11yInitScript';
 import { READER_TEXT_BOOST } from '../theme/media';
 import type { ReaderDensity } from '../theme/media';
 
@@ -59,10 +61,12 @@ export interface A11yContextValue {
   state: A11yState;
   /** Choose a value for one setting. It takes effect at once. */
   set: <S extends A11ySetting>(setting: S, value: A11yState[S]) => void;
-  /** The density chosen for the page at this address alone, which goes before `state.density`. */
-  pageDensity: A11yState['density'] | undefined;
-  /** Choose a density for this page alone. `null` puts it back with the rest of the site. */
-  setPageDensity: (value: A11yState['density'] | null) => void;
+  /** What is chosen for the page at this address alone, which goes before `state`. */
+  page: A11yPageState | undefined;
+  /** Choose for this page alone. `null` puts it back with the rest of the site. */
+  setPage: (choices: A11yPageState | null) => void;
+  /** The size of text this page is drawn at. */
+  text: A11yState['text'];
   /** The density this page is drawn at, with everything decided. */
   density: ReaderDensity;
   /** Choose everything at once, such as to put back a `state` from before. */
@@ -110,10 +114,10 @@ function onPageChange(listener: () => void) {
   };
 }
 
-function apply(state: A11yState, siteDensity?: ReaderDensity): void {
+function apply(state: A11yState, site: A11ySiteOptions): void {
+  const here: A11yState = { ...state, ...state.pages?.[thisPage()] };
   for (const setting of A11Y_SETTINGS) {
-    const choice = (setting === 'density' && state.pageDensity?.[thisPage()]) || state[setting];
-    const value = resolveA11yAttribute(setting, choice, matches, siteDensity);
+    const value = resolveA11yAttribute(setting, here[setting], matches, siteDensityOf(site, thisPage(), matches(TOUCH_QUERY)));
     if (value === null) document.documentElement.removeAttribute(a11yAttribute(setting));
     else document.documentElement.setAttribute(a11yAttribute(setting), value);
   }
@@ -163,20 +167,22 @@ const onServer = () => A11Y_DEFAULT;
  * </ThemeProvider>
  * ```
  */
-export function A11yProvider({ children, density: siteDensity, persist = true, storage = DEVICE, settingsHref }: A11yProviderProps) {
+export function A11yProvider({ children, density: siteDensity, pageDensity, persist = true, storage = DEVICE, settingsHref }: A11yProviderProps) {
   const [choices] = useState(() => createChoices(persist ? storage : undefined));
+  const [pageDensities] = useState(pageDensity);
+  const site = useMemo<A11ySiteOptions>(() => ({ density: siteDensity, pageDensity: pageDensities }), [siteDensity, pageDensities]);
   const state = useSyncExternalStore(choices.subscribe, choices.get, onServer);
-  const page = useSyncExternalStore(onPageChange, thisPage, () => '');
-  const pageDensity = state.pageDensity?.[page];
+  const path = useSyncExternalStore(onPageChange, thisPage, () => '');
+  const page = state.pages?.[path];
   const density = useSyncExternalStore(
     onSystemChange,
-    () => (resolveA11yAttribute('density', pageDensity ?? state.density, matches, siteDensity) ?? 'standard') as ReaderDensity,
+    () => (resolveA11yAttribute('density', (page ?? state).density, matches, siteDensityOf(site, path, matches(TOUCH_QUERY))) ?? 'standard') as ReaderDensity,
     () => siteDensity ?? 'standard',
   );
 
   useEffect(() => {
     // What is chosen, not `state`: while hydrating that is still the default, and would undo the init script.
-    const sync = () => apply(choices.get(), siteDensity);
+    const sync = () => apply(choices.get(), site);
     sync();
     const stops = [onSystemChange(sync), onPageChange(sync), choices.onElsewhere(sync)];
     return () => {
@@ -184,33 +190,34 @@ export function A11yProvider({ children, density: siteDensity, persist = true, s
       // The attributes are this component's, so they go when it does.
       A11Y_SETTINGS.forEach((setting) => document.documentElement.removeAttribute(a11yAttribute(setting)));
     };
-  }, [choices, siteDensity]);
+  }, [choices, site]);
 
   const commit = useCallback(
     (next: A11yState) => {
       choices.put(next);
-      apply(next, siteDensity);
+      apply(next, site);
       if (persist) storage.write(next);
     },
-    [choices, persist, storage, siteDensity],
+    [choices, persist, storage, site],
   );
 
   const value = useMemo<A11yContextValue>(
     () => ({
       state,
       set: (setting, choice) => commit({ ...choices.get(), [setting]: choice }),
-      pageDensity,
+      page,
+      text: (page ?? state).text,
       density,
-      setPageDensity: (choice) => {
-        const { pageDensity, ...rest } = choices.get();
-        const { [thisPage()]: _, ...others } = pageDensity ?? {};
-        commit({ ...rest, pageDensity: choice ? { ...others, [thisPage()]: choice } : others });
+      setPage: (own) => {
+        const { pages, ...rest } = choices.get();
+        const { [thisPage()]: _, ...others } = pages ?? {};
+        commit({ ...rest, pages: own ? { ...others, [thisPage()]: own } : others });
       },
       replace: commit,
       reset: () => commit(A11Y_DEFAULT),
       settingsHref,
     }),
-    [state, pageDensity, density, choices, commit, settingsHref],
+    [state, page, density, choices, commit, settingsHref],
   );
 
   return <A11yContext.Provider value={value}>{children}</A11yContext.Provider>;
@@ -238,4 +245,4 @@ export const useReaderDensity = (): ReaderDensity => useOptionalA11y()?.density 
  * script lays out around text it draws. Anything in a `type-*` role or a
  * `text-*` size follows by itself. 0 with no {@link A11yProvider}, and on the server.
  */
-export const useReaderTextBoost = (): number => READER_TEXT_BOOST[useOptionalA11y()?.state.text ?? 'standard'] * 16;
+export const useReaderTextBoost = (): number => READER_TEXT_BOOST[useOptionalA11y()?.text ?? 'standard'] * 16;

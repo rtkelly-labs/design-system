@@ -5,8 +5,8 @@ import type { ButtonHTMLAttributes, HTMLAttributes, MouseEvent, ReactElement, Re
 import { AccessibilityIcon } from '../icons';
 import { cn, recipe } from '../lib/recipe';
 import { useA11y, useOptionalA11y } from './A11yProvider';
-import { A11Y_DEFAULT, A11Y_SETTINGS, serialiseA11yState } from './a11yInitScript';
-import type { A11ySetting, A11yState } from './a11yInitScript';
+import { A11Y_DEFAULT, A11Y_SETTINGS, PAGE_SETTINGS, serialiseA11yState } from './a11yInitScript';
+import type { A11yPageState, A11ySetting, A11yState } from './a11yInitScript';
 import type { AppShellSetting } from './AppShell';
 import { Button } from './Button';
 import { OTHER_SETTINGS, QUICK_SETTINGS, SettingRows, WORDS } from './displaySettingRows';
@@ -20,15 +20,19 @@ import type { OverlayAlign, OverlaySide } from './Tooltip';
 /** Whether the reader has chosen anything. */
 export const a11yChanged = (state: A11yState): boolean => serialiseA11yState(state) !== null;
 
+const isOfPage = (setting: A11ySetting): setting is keyof A11yPageState => (PAGE_SETTINGS as readonly A11ySetting[]).includes(setting);
+/** What the pages with choices of their own have for one setting, to compare. */
+const ofPages = ({ pages = {} }: A11yState, setting: keyof A11yPageState) => JSON.stringify(Object.entries(pages).map(([path, own]) => [path, own[setting]]));
+
 /** The names of the settings that are not the same in both. */
 const changedBetween = (a: A11yState, b: A11yState): string[] => A11Y_SETTINGS
-  .filter((setting) => a[setting] !== b[setting] || (setting === 'density' && JSON.stringify(a.pageDensity) !== JSON.stringify(b.pageDensity)))
+  .filter((setting) => a[setting] !== b[setting] || (isOfPage(setting) && ofPages(a, setting) !== ofPages(b, setting)))
   .map((setting) => WORDS[setting].label);
 
 /** The settings in a few words, for a control that opens them: what was changed, or how many were. */
 export function describeA11y(state: A11yState): string {
   const changed = A11Y_SETTINGS.filter((setting) => state[setting] !== A11Y_DEFAULT[setting]);
-  if (changed.length === 0) return a11yChanged(state) ? 'Density by page' : 'Standard';
+  if (changed.length === 0) return a11yChanged(state) ? 'Changed by page' : 'Standard';
   if (changed.length > 1) return `${changed.length} changed`;
   const [only] = changed as [A11ySetting];
   return (WORDS[only].alone as Record<string, string>)[state[only]]!;

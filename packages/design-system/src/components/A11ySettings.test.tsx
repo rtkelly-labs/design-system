@@ -41,7 +41,7 @@ describe('where the settings are offered', () => {
     expect(describeA11y(A11Y_DEFAULT)).toBe('Standard');
     expect(describeA11y({ ...A11Y_DEFAULT, contrast: 'high' })).toBe('High contrast');
     expect(describeA11y({ ...A11Y_DEFAULT, contrast: 'high', motion: 'reduced' })).toBe('2 changed');
-    expect(describeA11y({ ...A11Y_DEFAULT, pageDensity: { '/inbox': 'compact' } })).toBe('Density by page');
+    expect(describeA11y({ ...A11Y_DEFAULT, pages: { '/inbox': { text: 'standard', density: 'compact' } } })).toBe('Changed by page');
   });
 });
 

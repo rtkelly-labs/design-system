@@ -311,9 +311,10 @@ function Desktop({ hydrated, sited, pageOf }: Required<DesktopProps> & { hydrate
     ...keyed.filter((one) => one.group === 'Desktop'),
     ...theme.levels.map((level) => command({ id: `theme-${level}`, label: `${LEVELS[level].label} theme`, group: 'Look', keywords: 'dark light colours' }, () => theme.setLevel(level as ThemeLevel))),
     ...Object.entries(DENSITIES).map(([value, label]) => command({ id: `density-${value}`, label: `${label} density`, group: 'Look', keywords: 'space size touch' }, () => {
+      const density = value as keyof typeof DENSITIES;
+      reader.set('density', density);
       // The desktop as well, had it been given one of its own.
-      reader.setPageDensity(null);
-      reader.set('density', value as keyof typeof DENSITIES);
+      if (reader.page) reader.setPage({ ...reader.page, density });
     })),
     ...WALLPAPERS.map(({ value, label }) => command({ id: `wallpaper-${value}`, label: `${label} wallpaper`, group: 'Look', keywords: 'background' }, () => hang(value))),
   ];

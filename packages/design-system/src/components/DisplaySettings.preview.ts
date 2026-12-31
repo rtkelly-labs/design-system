@@ -1,10 +1,10 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'c8e103ce53a9',
+  reviewed: 'f3bfffebac32',
   entries: {
     DisplaySettings: {
-      summary: "A page of every reader's setting: the look, accessibility beside a live sample, and pages with their own density.",
+      summary: "A page of every reader's setting: the look, accessibility beside a live sample, and pages with their own settings.",
       drawing: {
         line: 'M8 9H96M8 37H96M8 65H96',
         name: 'M8 5H34M8 33H38M8 61H48',
