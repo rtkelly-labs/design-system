@@ -5,6 +5,7 @@ import { A11yProvider } from '../components/A11yProvider';
 import { DisplayPanel } from '../components/A11ySettings';
 import type { DisplayPanelProps } from '../components/A11ySettings';
 import { Button } from '../components/Button';
+import { SiteHeader } from '../components/SiteHeader';
 import { ToastProvider } from '../components/Toast';
 
 /** With one setting of the page's own, above the reader's. */
@@ -51,6 +52,15 @@ type Story = StoryObj<typeof DisplayPanel>;
 
 /** Beside its button, and on a phone over the whole page. */
 export const Open: Story = { args: { defaultOpen: true } };
+
+/** Where it goes: the end of a header, behind one button. */
+export const InAHeader: Story = {
+  render: (args) => (
+    <A11yProvider persist={false}>
+      <SiteHeader brand="Atlas" actions={<DisplayPanel {...args} trigger={<Button>Display</Button>} />} />
+    </A11yProvider>
+  ),
+};
 
 /** With only the page's own setting, for a page whose header has the reader's already. */
 export const OnlyYourOwn: Story = { args: { accessibility: false, title: 'Units', defaultOpen: true } };
