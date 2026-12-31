@@ -239,19 +239,19 @@ export const DesignSandbox: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card title="Neon terminal display" description="Ultra-wide 4K brutalist developer monitor with anti-glare matte coating." filename="hardware_display.spec">
+            <Card variant="card" title="Neon terminal display" description="Ultra-wide 4K brutalist developer monitor with anti-glare matte coating." filename="hardware_display.spec">
               <div className="mt-4 flex justify-between items-center">
                 <span className="type-heading-2 text-accent-primary">$899.00</span>
                 <Button variant="primary" size="sm">Add to cart</Button>
               </div>
             </Card>
-            <Card title="Cyberdeck mechanical" description="Hotswappable mechanical keyboard with custom laser-engraved keycaps." filename="keyboard_v2.spec">
+            <Card variant="card" title="Cyberdeck mechanical" description="Hotswappable mechanical keyboard with custom laser-engraved keycaps." filename="keyboard_v2.spec">
               <div className="mt-4 flex justify-between items-center">
                 <span className="type-heading-2 text-accent-tertiary">$349.00</span>
                 <Button variant="tertiary" size="sm">Add to cart</Button>
               </div>
             </Card>
-            <Card title="HSM hardware token" description="FIPS 140-3 Level 4 physical cryptographic key with hardware destruction." filename="hsm_security.spec">
+            <Card variant="card" title="HSM hardware token" description="FIPS 140-3 Level 4 physical cryptographic key with hardware destruction." filename="hsm_security.spec">
               <div className="mt-4 flex justify-between items-center">
                 <span className="type-heading-2 text-accent-secondary">$199.00</span>
                 <Button variant="secondary" size="sm">Add to cart</Button>

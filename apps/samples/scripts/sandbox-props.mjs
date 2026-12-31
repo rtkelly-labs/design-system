@@ -56,15 +56,19 @@ function propsOf(name) {
   // A union of props (`Button` is an element's or a link's) has only what they share, so each is read, the one that
   // asks for least first: that is the plain button, and a union's own order is only the compiler's.
   const parts = (type.isUnion() ? type.types : [type]).map((part) => checker.getPropertiesOfType(part));
+  // A prop that says which member it is has one value in each (`Card` is a panel or a card), so its values are all of them.
+  const alone = new Map();
   const required = (part) => part.filter((prop) => !(prop.flags & ts.SymbolFlags.Optional)).length;
   for (const part of parts.sort((a, b) => required(a) - required(b))) {
     for (const prop of part) {
       const own = prop.declarations?.some((one) => one.getSourceFile().fileName.includes('design-system/dist'));
-      if (!own || LEFT_OUT.test(prop.name) || prop.name in found) continue;
+      if (!own || LEFT_OUT.test(prop.name)) continue;
       const values = choices(checker.getTypeOfSymbolAtLocation(prop, source));
-      if (values) found[prop.name] = values;
+      if (values?.length === 1) alone.set(prop.name, new Set([...(alone.get(prop.name) ?? []), ...values]));
+      if (values && !(prop.name in found)) found[prop.name] = values;
     }
   }
+  for (const [name, values] of alone) if (values.size > 1) found[name] = [...values].sort();
   return Object.fromEntries(Object.entries(found).sort(([a], [b]) => (a < b ? -1 : 1)));
 }
 

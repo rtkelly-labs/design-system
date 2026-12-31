@@ -75,6 +75,19 @@ describe('required and optional props', () => {
     // @ts-expect-error — no `currentPage`.
     assertType(<Pagination totalPages={3} />);
   });
+
+  it('takes what only the card form of a Card draws with that form alone', () => {
+    assertType(<Card variant="card" title="Post" href="/post" imgSrc="/a.png" art="[]" filename="post.md" />);
+    assertType(<Card title="Panel" />);
+    // @ts-expect-error a panel draws no link
+    assertType(<Card title="Panel" href="/post" />);
+    // @ts-expect-error a panel draws no cover
+    assertType(<Card variant="panel" imgSrc="/a.png" />);
+    // @ts-expect-error a panel draws no art
+    assertType(<Card variant="panel" art="[]" />);
+    // @ts-expect-error a panel has no file name
+    assertType(<Card filename="post.md" />);
+  });
 });
 
 describe('polymorphism: href picks the element', () => {

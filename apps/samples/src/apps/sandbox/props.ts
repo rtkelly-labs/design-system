@@ -17,7 +17,6 @@ export const PROPS = {
   },
   Card: {
     accent: ['danger', 'info', 'primary', 'quiet', 'secondary', 'success', 'tertiary', 'warning'],
-    panel: [false, true],
     variant: ['card', 'panel'],
     weight: ['quiet', 'strong'],
   },
