@@ -168,7 +168,7 @@ const timeSeriesChart = recipe({
     root: 'flex min-w-0 flex-col gap-2 type-note tabular-nums text-content-primary',
     title: 'type-label text-content-secondary',
     frame: 'w-full min-w-0',
-    plot: 'relative block w-full touch-pan-y select-none',
+    plot: 'relative block w-full touch-pan-y touch-pinch-zoom select-none',
     svg: 'block max-w-full overflow-visible',
     tick: 'fill-content-muted type-note tabular-nums',
     mark: 'type-label tabular-nums',
