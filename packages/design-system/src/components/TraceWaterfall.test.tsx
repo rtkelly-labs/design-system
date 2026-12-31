@@ -137,7 +137,7 @@ describe('TraceWaterfall', () => {
     };
 
     // Inner budget inside TraceViewer (p-4 + border-2 = 36px) on a 320px phone with p-4 page padding (32px):
-    // 320 - 32 - 36 = 252px (15.75rem), minus row chrome (border-l-2 + px-1 = 0.625rem) and gap-2 (1rem) = 14.125rem.
+    // 320 - 32 - 36 = 252px (15.75rem), minus row chrome (border-l-4 + pl-0.5 + pr-1 = 0.625rem) and gap-2 (1rem) = 14.125rem.
     const narrowPhoneTrackBudgetRem = 14.125;
 
     const { container, rerender } = render(<TraceWaterfall spans={spans} />);

@@ -97,7 +97,7 @@ export function LevelDiptych() {
           <div className="flex flex-wrap items-center gap-2">
             <Badge status>Draft</Badge>
             <Badge accent="warning">Needs you</Badge>
-            <Tag text="tokens" accent="secondary" />
+            <Tag text="tokens" />
             <Button size="sm">Publish</Button>
           </div>
 

@@ -186,11 +186,11 @@ export const ExperimentsView: React.FC<ExperimentsViewProps> = ({
                 <Badge status accent={STATUS_ACCENT[exp.status]}>{STATUS_LABEL[exp.status]}</Badge>
               </div>
               <p
+                className="opacity-80 high-contrast:opacity-100"
                 style={{
                   fontFamily: 'var(--ds-font-body)',
                   fontSize: '0.875rem',
                   color: 'var(--ds-text-primary)',
-                  opacity: 0.8,
                   margin: 0,
                 }}
               >

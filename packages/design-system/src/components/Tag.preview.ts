@@ -6,8 +6,8 @@ export const preview: Preview = {
     Tag: {
       summary: 'A topic or a label, often a link to everything that shares it.',
       drawing: {
-        secondaryFill: boxes([22, 28, 60, 22]),
-        onFill: 'M34 39H70',
+        box: boxes([22, 28, 60, 22]),
+        text: 'M34 39H70',
       },
     },
   },
