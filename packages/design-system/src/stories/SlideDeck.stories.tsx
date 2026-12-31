@@ -10,10 +10,8 @@ import { ridgelineBackground } from '../lib/backgrounds/generators/ridgeline';
 
 const meta: Meta<typeof SlideDeck> = {
   title: 'Presentation/SlideDeck',
-  tags: ['autodocs', 'experimental'],
+  tags: ['experimental'],
   component: SlideDeck,
-  // Framed on the docs page: every deck listens for the same keys, and only the one in use should move.
-  parameters: { docs: { story: { inline: false, height: '40rem' } } },
 };
 
 export default meta;

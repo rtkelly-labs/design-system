@@ -27,18 +27,8 @@ import { highlight } from './highlight';
 
 const meta: Meta = {
   title: 'Docs/Layout/Portal',
-  tags: ['autodocs', 'stable'],
-  parameters: {
-    layout: 'fullscreen',
-    docs: {
-      // Framed: each story is a whole page, with its own anchors and a header that sticks to the window.
-      story: { inline: false, height: '40rem' },
-      description: {
-        component:
-          'A documentation page built from the parts: `DocsHeader`, `DocsSidebar`, `TableOfContents` and `DocPager` in a `DocsLayout`, around an article in `Prose`. Copy it as a starting point.',
-      },
-    },
-  },
+  tags: ['stable'],
+  parameters: { layout: 'fullscreen' },
 };
 
 export default meta;

@@ -24,15 +24,9 @@ import { auditContrast } from '../theme/contrast';
  */
 const meta = {
   title: 'Foundations/Theme Ladder',
-  tags: ['autodocs', 'stable'],
+  tags: ['stable'],
   parameters: {
     layout: 'fullscreen',
-    docs: {
-      description: {
-        component:
-          'Every theme level, drawn from its own definition. Use it to compare levels, and to see how much contrast each pair of colours has to spare.',
-      },
-    },
   },
 } satisfies Meta;
 
@@ -157,8 +151,7 @@ export const ContrastMatrix: Story = {
 export const Nested: Story = {
   render: () => (
     <>
-      {THEME_LEVELS.reduceRight<React.ReactNode>(
-      (inside, level) => (
+      {THEME_LEVELS.reduceRight<React.ReactNode>((inside, level) => (
         <ThemeProvider
           scoped
           defaultLevel={level}
@@ -172,9 +165,7 @@ export const Nested: Story = {
           </span>
           {inside}
         </ThemeProvider>
-      ),
-      null,
-    )}
+      ), null)}
     </>
   ),
 };
