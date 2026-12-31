@@ -139,6 +139,11 @@ const card = recipe({
   },
 });
 
+function CardCover({ src, title, href }: { src: string; title?: string; href?: string }) {
+  const image = <img alt={title || 'Card Image'} src={src} className="max-h-[192px] w-full object-cover object-center" />;
+  return href ? <a href={href} aria-label={`Link to ${title || 'card'}`}>{image}</a> : image;
+}
+
 /**
  * A bordered container, in two forms.
  *
@@ -232,21 +237,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
 
         {imgSrc && (
           <div className={styles.cover()}>
-            {href ? (
-              <a href={href} aria-label={`Link to ${title || 'card'}`}>
-                <img
-                  alt={title || 'Card Image'}
-                  src={imgSrc}
-                  className="max-h-[192px] w-full object-cover object-center"
-                />
-              </a>
-            ) : (
-              <img
-                alt={title || 'Card Image'}
-                src={imgSrc}
-                className="max-h-[192px] w-full object-cover object-center"
-              />
-            )}
+            <CardCover src={imgSrc} title={title} href={href} />
           </div>
         )}
 
