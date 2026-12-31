@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { auditContrast, WEB_FLOOR } from './contrast';
 import { LEVELS } from './levels';
-import { CONTROL_SIZES, CSS_MEDIUM, MEDIA, MEDIA_DEFINITIONS, READER_DENSITIES, isMedium, stepAtDensity } from './media';
+import { CONTROL_SIZES, CSS_MEDIUM, MEDIA, MEDIA_DEFINITIONS, READER_DENSITIES, READER_TEXT_BOOST, isMedium, stepAtDensity } from './media';
 import type { Medium } from './media';
 
 describe('the Medium axis', () => {
@@ -133,7 +133,10 @@ describe('the control-height scale (ADR 0011)', () => {
       const rem = def.unit === 'rem' ? 16 : 1;
       for (const size of CONTROL_SIZES) for (const density of READER_DENSITIES) {
         // A density changes a step's space and keeps its type.
-        const step = { ...def.control[size], height: def.control[stepAtDensity(size, density)].height };
+        // The reader's text size adds to the type and never to the space, so there has to be room for the largest.
+        const own = def.control[size];
+        const boost = def.unit === 'rem' ? Math.max(...Object.values(READER_TEXT_BOOST)) : 0;
+        const step = { size: own.size + boost, leading: own.leading + boost, glyph: own.glyph + boost, height: def.control[stepAtDensity(size, density)].height };
         expect(step.leading * rem + 2 * def.borderWidth.edge, `${medium} ${size}`).toBeLessThanOrEqual(step.height * rem);
         expect(step.leading, `${medium} ${size}: leading below its font size`).toBeGreaterThanOrEqual(step.size);
         expect(step.glyph * rem, `${medium} ${size}: glyph taller than the inner box`).toBeLessThanOrEqual(

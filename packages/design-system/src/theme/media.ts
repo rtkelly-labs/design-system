@@ -83,6 +83,15 @@ export const READER_DENSITIES = ['compact', 'standard', 'roomy'] as const;
 export type ReaderDensity = (typeof READER_DENSITIES)[number];
 
 /**
+ * What a reader's text size adds to every size of text, in rem. The same for
+ * all of them, so the smallest gains the most and a title still fits a phone.
+ * A control has room for it at every density.
+ */
+export const READER_TEXT_BOOST = { standard: 0, large: 0.125, larger: 0.25 } as const;
+
+export type ReaderText = keyof typeof READER_TEXT_BOOST;
+
+/**
  * The step whose space a control has at a density (ADR 0018): the one below its
  * own, its own, or the one above. The ends of the scale stay where they are.
  */

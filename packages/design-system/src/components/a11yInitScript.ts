@@ -7,16 +7,17 @@
  * `A11yProvider.test.tsx` runs one against the other.
  */
 import type { ReaderColorSet } from '../theme/levels';
-import type { ReaderDensity } from '../theme/media';
+import type { ReaderDensity, ReaderText } from '../theme/media';
 
 /** The settings, and what each can be set to, in the order they are offered. The first is what it is until a reader chooses. */
 export const A11Y_CHOICES = {
   colors: ['standard', 'red-green', 'blue-yellow', 'none'],
   contrast: ['system', 'standard', 'high'],
   motion: ['system', 'full', 'reduced'],
+  text: ['standard', 'large', 'larger'],
   density: ['system', 'compact', 'standard', 'roomy'],
   targets: ['standard', 'large'],
-} as const satisfies { colors: readonly ('standard' | ReaderColorSet)[]; density: readonly ('system' | ReaderDensity)[] } & Record<string, readonly string[]>;
+} as const satisfies { colors: readonly ('standard' | ReaderColorSet)[]; text: readonly ReaderText[]; density: readonly ('system' | ReaderDensity)[] } & Record<string, readonly string[]>;
 
 export type A11ySetting = keyof typeof A11Y_CHOICES;
 
@@ -34,7 +35,7 @@ export const pageKey = (path: string): string => path.replace(/\/+$/, '') || '/'
 export const A11Y_SETTINGS = Object.keys(A11Y_CHOICES) as readonly A11ySetting[];
 
 /** Nothing chosen: the standard design, with the system's own requests for contrast and motion, and room for a finger where there is no mouse. */
-export const A11Y_DEFAULT: A11yState = { colors: 'standard', contrast: 'system', motion: 'system', density: 'system', targets: 'standard' };
+export const A11Y_DEFAULT: A11yState = { colors: 'standard', contrast: 'system', motion: 'system', text: 'standard', density: 'system', targets: 'standard' };
 
 /** Where the choices are kept, as one JSON object. */
 export const A11Y_STORAGE_KEY = 'ds-a11y';

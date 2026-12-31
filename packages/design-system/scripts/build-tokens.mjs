@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 import { LEVELS, THEME_LEVELS, FIXED_COLOURS, INK_WEIGHT, READER_COLOR_SETS } from '../src/theme/levels.ts';
 import { applyHighContrast, applyReaderColors } from '../src/theme/preferences.ts';
-import { CONTROL_SIZES, CONTROL_SIZE_ATTRIBUTE, CSS_MEDIUM, LOOPS, LOOP_KEYFRAMES, MEDIA_DEFINITIONS, stepAtDensity } from '../src/theme/media.ts';
+import { CONTROL_SIZES, CONTROL_SIZE_ATTRIBUTE, CSS_MEDIUM, LOOPS, LOOP_KEYFRAMES, MEDIA_DEFINITIONS, READER_TEXT_BOOST, stepAtDensity } from '../src/theme/media.ts';
 import { FACE_SETTING, STRENGTH_SETTING, TYPE_ROLES, TYPE_SETS, TYPE_SET_ATTRIBUTE, WORD_SPACE } from '../src/theme/type.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -285,6 +285,12 @@ function nearestVariant(attr, value, depth) {
   return `&${selector}`;
 }
 
+/** A size of text, with what the reader's text size adds to it: READER_TEXT_BOOST in src/theme/media.ts. */
+const boosted = (size) => `calc(${size} + var(--ds-text-boost))`;
+
+/** Tailwind's own sizes above `text-xs`, up to where text is large already. */
+const TAILWIND_TEXT = { sm: 0.875, base: 1, lg: 1.125, xl: 1.25, '2xl': 1.5, '3xl': 1.875, '4xl': 2.25 };
+
 /**
  * The web Medium's geometry and time, as `--ds-*` custom properties.
  *
@@ -303,13 +309,15 @@ function mediumVariables(medium) {
   const push = (name, value) => lines.push(`  --ds-${name}: ${value};`);
   const u = def.unit === 'rem' ? 'rem' : 'px';
 
+  // 0 until the reader asks for larger text (ADR 0018).
+  push('text-boost', `0${u}`);
   def.spacing.forEach((step, i) => push(`space-${i}`, step === 0 ? '0' : `${step}${u}`));
   for (const [name, step] of Object.entries(def.type)) {
     // `type-`, not `text-`: `--ds-text-primary` is already a *colour* on the
     // Level axis. Two axes sharing a prefix is exactly the conflation ADR 0004
     // exists to prevent, and a reader seeing `--ds-text-body` next to
     // `--ds-text-muted` has no way to tell a size from an ink.
-    push(`type-${name}`, `${step.size}${u}`);
+    push(`type-${name}`, boosted(`${step.size}${u}`));
     push(`leading-${name}`, `${step.lineHeight}`);
   }
   for (const [name, value] of Object.entries(def.weight)) push(`weight-${name}`, `${value}`);
@@ -331,9 +339,9 @@ function mediumVariables(medium) {
   for (const [name, step] of Object.entries(def.control)) {
     push(`control-${name}-height`, `${step.height}${u}`);
     push(`control-${name}-inset`, `${step.inset}${u}`);
-    push(`control-${name}-size`, `${step.size}${u}`);
-    push(`control-${name}-leading`, `${step.leading}${u}`);
-    push(`control-${name}-glyph`, `${step.glyph}${u}`);
+    push(`control-${name}-size`, boosted(`${step.size}${u}`));
+    push(`control-${name}-leading`, boosted(`${step.leading}${u}`));
+    push(`control-${name}-glyph`, boosted(`${step.glyph}${u}`));
     push(`control-${name}-gap`, `${step.gap}${u}`);
   }
 
@@ -352,6 +360,8 @@ function mediumTheme(medium) {
   }
   // Tailwind's own smallest step is the caption's size, so `text-xs` cannot fall below the scale.
   lines.push('  --text-xs: var(--ds-type-caption);');
+  // Its other sizes stay, and grow with the reader's text size as the scale does.
+  for (const [name, size] of Object.entries(TAILWIND_TEXT)) lines.push(`  --text-${name}: ${boosted(`${size}rem`)};`);
   for (const name of Object.keys(def.weight)) {
     lines.push(`  --font-weight-${name}: var(--ds-weight-${name});`);
   }
@@ -460,7 +470,7 @@ function typeUtilities() {
     const [size, leading] = role.size.page;
     return `@utility type-${name} {
   font-family: ${own('face', `var(${FACE_SETTING[role.face]})`)} !important;
-  font-size: ${own('size', `${size}rem`)};
+  font-size: ${boosted(own('size', `${size}rem`))};
   line-height: ${own('leading', leading)};
   font-weight: ${own('strength', `var(${STRENGTH_SETTING[role.strength]})`)};
   letter-spacing: ${own('tracking', roleTracking(role, 'page'))};
@@ -653,6 +663,9 @@ ${blocks('[data-a11y-contrast="high"]', (_, def) => applyHighContrast(def))}
 :root[data-a11y-motion="reduced"] {
   scroll-behavior: auto;
 }
+
+/* Text. Every size of text has this in it, and nothing else does. */
+${Object.entries(READER_TEXT_BOOST).filter(([, boost]) => boost > 0).map(([text, boost]) => `:root[data-a11y-text="${text}"] {\n  --ds-text-boost: ${boost}rem;\n}`).join('\n\n')}
 
 /* Density. Every step of the control scale takes the space of the next one down
  * or up, and keeps its type, so a control follows whatever its size. Roomy makes

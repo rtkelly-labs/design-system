@@ -29,6 +29,7 @@ import {
   MoreIcon,
   Popover,
   Select,
+  useReaderTextBoost,
   Tabs,
   TabsList,
   TabsTab,
@@ -110,7 +111,7 @@ type View = 'week' | 'day' | 'month' | 'agenda';
 /** An hour's height. Below 36 a meeting of half an hour cannot hold its title. */
 const HOUR_PX: Record<ReaderDensity, number> = { compact: 36, standard: 36, roomy: 52 };
 const GUTTER = 52;
-/** One line of an event's label: `leading-4`. */
+/** One line of an event's label, before the reader's text size: `leading-4`. */
 const LINE_PX = 16;
 /** The part of a line under its letters, which a block may cut without losing any. */
 const LINE_GAP = 4;
@@ -141,7 +142,7 @@ const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function Eve
   const time = ev.allDay ? '' : hhmm(ev.s - d0 * MIN_DAY);
   const label = `${ev.title}, ${whenLabel(ev)}, ${cal.label} calendar`;
   const base =
-    'block w-full min-w-0 cursor-pointer overflow-hidden text-left type-note leading-4 '
+    'block w-full min-w-0 cursor-pointer overflow-hidden text-left type-note leading-[calc(1rem+var(--ds-text-boost))] '
     + 'hover:shadow-hard-sm focus-visible:z-30';
   if (shape === 'bar') {
     return (
@@ -198,7 +199,7 @@ const EventButton = forwardRef<HTMLButtonElement, EventButtonProps>(function Eve
       {/* Whole lines only: a time wraps whole or, with no room left, out of sight. The accessible name and the
           popover keep it. The arrow stands outside the clip, so it always shows. */}
       <span className={`flex items-end gap-x-1 ${glyphOnly ? 'max-md:sr-only' : ''}`}>
-        <span className="block min-w-0 overflow-hidden" style={{ maxHeight: lines * LINE_PX }}>
+        <span className="block min-w-0 overflow-hidden" style={{ maxHeight: `${lines}lh` }}>
           {lines > 1 && clock && !continuesLeft ? (
             <>
               <span className="type-strong">{ev.title.slice(0, last)}</span>
@@ -343,7 +344,9 @@ function TimeGrid({
   actions: SharedActions;
   openDay: (d: number) => void;
 }) {
-  const H = HOUR_PX[density];
+  const boost = useReaderTextBoost();
+  // The shortest event is drawn a little over a third of an hour high, and has to hold a line.
+  const H = HOUR_PX[density] + 4 * boost;
   const ppm = H / 60;
   const n = days.length;
   const [slot, setSlot] = useState(10 * 2 + 1); // half-hour index of the keyboard cursor
@@ -422,7 +425,7 @@ function TimeGrid({
           {/* all-day row */}
           <div className="grid border-b strong:border-b-2 border-edge-default strong:border-edge-strong" style={{ gridTemplateColumns: cols }}>
             <div className="flex items-start justify-end px-1 pt-1 type-note text-content-muted">All-day</div>
-            <div className="relative col-span-full col-start-2 grid [--lane:20px]" style={{ gridColumn: `2 / span ${n}`, gridTemplateColumns: dayCols, gridAutoRows: 'calc(var(--lane) + 2px)', minHeight: `calc(${Math.max(1, laneCount)} * 22px + 4px)` }}>
+            <div className="relative col-span-full col-start-2 grid [--lane:calc(20px+var(--ds-text-boost))]" style={{ gridColumn: `2 / span ${n}`, gridTemplateColumns: dayCols, gridAutoRows: 'calc(var(--lane) + 2px)', minHeight: `calc(${Math.max(1, laneCount)} * (var(--lane) + 2px) + 4px)` }}>
               {days.map((d, i) => (
                 <div key={d} aria-hidden className="border-l border-edge-subtle" style={{ gridColumn: i + 1, gridRow: `1 / span ${Math.max(1, laneCount)}` }} />
               ))}
@@ -521,7 +524,7 @@ function TimeGrid({
                                 showTime={!p.contFrom}
                                 continuesLeft={p.contFrom}
                                 continuesRight={p.contTo}
-                                lines={Math.max(1, Math.floor((px + LINE_GAP) / LINE_PX))}
+                                lines={Math.max(1, Math.floor((px + LINE_GAP) / (LINE_PX + boost)))}
                                 style={style}
                               />
                             }
@@ -581,7 +584,7 @@ function MonthGrid({ events, anchor, setAnchor, actions, openDay }: { events: Ca
           return (
             <div
               key={wk}
-              className="relative grid grid-cols-7 border-b border-edge-subtle [--lane:20px] max-md:[--lane:8px]"
+              className="relative grid grid-cols-7 border-b border-edge-subtle [--lane:calc(20px+var(--ds-text-boost))] max-md:[--lane:8px]"
               style={{ gridTemplateRows: `28px repeat(${MAX_LANES}, calc(var(--lane) + 2px)) 22px` }}
             >
               {Array.from({ length: 7 }, (_, di) => {

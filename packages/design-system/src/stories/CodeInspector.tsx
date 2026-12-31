@@ -96,7 +96,7 @@ export function CodeInspector({ defaultDrawing = 'neighbours', defaultFile = 'Le
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-edge-default p-4">
         <h1 className="sr-only">Code inspector</h1>
         <Breadcrumbs items={[{ label: 'Parquet.SourceGenerator' }, { label: groupOf(file) }, { label: file }]} />
-        <SegmentedControl label="Drawing" hideLabel choices={DRAWINGS} value={drawing} onValueChange={setDrawing} />
+        <SegmentedControl className="[&>*]:flex-wrap" label="Drawing" hideLabel choices={DRAWINGS} value={drawing} onValueChange={setDrawing} />
       </header>
       <SplitPane
         label="Files"

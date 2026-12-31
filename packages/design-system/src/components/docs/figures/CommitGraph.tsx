@@ -140,7 +140,7 @@ export const CommitGraph = React.forwardRef<HTMLDivElement, CommitGraphProps>(fu
               <li key={commit.id} data-slot="commit-graph-commit" data-state={commit.state} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
                 <Lines row={row} width={width} />
                 <div className="min-w-0 py-1.5">
-                  <p className="m-0 flex min-w-0 flex-wrap items-baseline gap-x-2 leading-5 [overflow-wrap:anywhere]">
+                  <p className="m-0 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 leading-5 [overflow-wrap:anywhere]">
                     <span className={cn('min-w-0', commit.state === 'missing' && 'text-content-muted', !commit.subject && 'type-code', commit.state === 'current' && 'type-strong')}>
                       {commit.href ? (
                         <a href={commit.href} className="text-inherit underline decoration-edge-default underline-offset-2 hover:decoration-current">{commit.subject || id}</a>

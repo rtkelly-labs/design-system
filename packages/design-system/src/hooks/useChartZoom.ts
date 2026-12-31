@@ -1,0 +1,21 @@
+'use client';
+
+import { useReaderTextBoost } from '../components/A11yProvider';
+import { TYPE_ROLES } from '../theme/type';
+
+/** On the drawing: its text keeps its own size, because the whole of it is drawn larger. */
+export const CHART_TEXT = '[--ds-text-boost:0rem]';
+
+/**
+ * How much larger to draw a chart, so that its labels are the size the reader asked for. The chart lays
+ * itself out for that much less space, as it does on a narrow screen, and `chartFrame` draws it in the space it
+ * had. Its labels keep the room they were given, and nothing in it has to know the size of its text.
+ */
+export const useChartZoom = (): number => 1 + useReaderTextBoost() / (TYPE_ROLES.note.size.page[0] * 16);
+
+/** What goes on the `<svg>` of a chart laid out at `width` by `height`. */
+export const chartFrame = (zoom: number, width: number, height: number) => ({
+  width: width * zoom,
+  height: height * zoom,
+  viewBox: `0 0 ${width} ${height}`,
+});
