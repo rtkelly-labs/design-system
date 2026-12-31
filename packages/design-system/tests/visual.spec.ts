@@ -271,6 +271,10 @@ const CASES: readonly VisualCase[] = [
   // `InlineAction` in the table cells it was made for: the button form, a
   // disabled one, and the `href` form side by side.
   { id: 'components-actions-forms-inlineaction--in-table', snapshot: 'inlineaction-in-table.png' },
+  // `Link` in three sizes of text, the arrow on one that leaves, and beside the action it must match.
+  { id: 'components-actions-forms-link--in-sentence', snapshot: 'link-in-sentence.png' },
+  { id: 'components-actions-forms-link--external', snapshot: 'link-external.png' },
+  { id: 'components-actions-forms-link--beside-an-action', snapshot: 'link-beside-an-action.png' },
   // The weight ladder: quiet, secondary, primary, inverse in one row.
   // Baseline to be generated with `/update-snapshots` on the PR.
   { id: 'components-actions-forms-button--variants', snapshot: 'button-variants.png' },

@@ -93,7 +93,7 @@ provider so that Markdown looks the same everywhere, and wrap the application in
 router:
 
 ```tsx
-<DocsLinkProvider component={({ href, ...props }) => <Link to={href} {...props} />}>
+<DocsLinkProvider component={({ href, ...props }) => <RouterLink to={href} {...props} />}>
   <App />
 </DocsLinkProvider>
 ```

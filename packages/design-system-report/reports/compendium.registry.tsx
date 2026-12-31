@@ -139,6 +139,7 @@ import * as ChangeIndexStories from '../../design-system/src/stories/ChangeIndex
 import * as DiffViewStories from '../../design-system/src/stories/DiffView.stories';
 import * as KeyedDiffStories from '../../design-system/src/stories/KeyedDiff.stories';
 import * as InlineActionStories from '../../design-system/src/stories/InlineAction.stories';
+import * as LinkStories from '../../design-system/src/stories/Link.stories';
 import * as SliderStories from '../../design-system/src/stories/Slider.stories';
 import * as AccordionStories from '../../design-system/src/stories/Accordion.stories';
 import * as ComboboxStories from '../../design-system/src/stories/Combobox.stories';
@@ -345,6 +346,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'Toolbar', group: 'Layout', height: 31, layout: 'side', states: fromStories(ToolbarStories, ['Default']) },
   { component: 'FieldAction', group: 'Layout', height: 47, layout: 'side', states: fromStories(FieldActionStories, ['Default']) },
   { component: 'InlineAction', group: 'Primitives', height: 22, layout: 'side', states: fromStories(InlineActionStories, ['Tones']) },
+  { component: 'Link', group: 'Primitives', height: 40, layout: 'side', states: fromStories(LinkStories, ['InSentence']) },
   { component: 'Badge', group: 'Primitives', height: 40, layout: 'side', states: fromStories(BadgeStories, ['Emphasis', 'Intent']) },
   { component: 'Card', group: 'Primitives', height: 61, layout: 'side', states: fromStories(CardStories, ['FullCard']) },
 
