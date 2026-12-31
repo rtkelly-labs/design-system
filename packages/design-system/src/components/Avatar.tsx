@@ -1,7 +1,7 @@
 'use client';
 
 import { Avatar as BaseAvatar } from '@base-ui/react/avatar';
-import { forwardRef } from 'react';
+import type { RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import { accentVar } from '../lib/theme';
 import type { AccentToken } from '../lib/theme';
@@ -39,16 +39,18 @@ export interface AvatarProps extends React.HTMLAttributes<HTMLDivElement> {
  * actually loaded, and `Avatar.Fallback` covers every other case, including the
  * moment before it does.
  */
-export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(function Avatar({
+export function Avatar({
+  ref,
   src,
   alt = 'Avatar',
   fallback = 'RK',
   size = 'md',
   accent = 'primary',
+  /** Merged into the root's classes. */
   className = '',
   style,
   ...props
-}, ref) {
+}: AvatarProps & RefAttributes<HTMLDivElement>) {
   const getSizePx = () => {
     switch (size) {
       case 'sm': return '32px';
@@ -120,4 +122,4 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(function Avatar({
       </BaseAvatar.Fallback>
     </BaseAvatar.Root>
   );
-});
+}

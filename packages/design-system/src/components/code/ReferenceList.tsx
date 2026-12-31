@@ -1,4 +1,4 @@
-import { forwardRef, useId, type HTMLAttributes } from 'react';
+import { useId, type HTMLAttributes, type RefAttributes } from 'react';
 import { ChevronDownIcon, ChevronRightIcon } from '../../icons';
 import { groupReferences, type CodeReference } from '../../lib/code';
 import { CodeLines, CodePath } from '../../lib/CodeLines';
@@ -48,9 +48,8 @@ export interface ReferenceListProps extends Omit<HTMLAttributes<HTMLDivElement>,
  * ]} />
  * ```
  */
-export const ReferenceList = forwardRef<HTMLDivElement, ReferenceListProps>(function ReferenceList(
-  { references, openFiles = 3, noun = ['use', 'uses'], wrap = false, emptyText = 'Nothing uses it.', className, ...props },
-  ref,
+export function ReferenceList(
+  { ref, references, openFiles = 3, noun = ['use', 'uses'], wrap = false, emptyText = 'Nothing uses it.', className, ...props }: ReferenceListProps & RefAttributes<HTMLDivElement>,
 ) {
   const id = useId();
   const styles = referenceList();
@@ -88,6 +87,4 @@ export const ReferenceList = forwardRef<HTMLDivElement, ReferenceListProps>(func
       ) : null}
     </div>
   );
-});
-
-ReferenceList.displayName = 'ReferenceList';
+}

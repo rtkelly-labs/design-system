@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useContext, useEffect, useId } from 'react';
-import type { Ref } from 'react';
+import { useContext, useEffect, useId } from 'react';
+import type { ElementType, PropsWithoutRef, Ref, RefAttributes } from 'react';
 import type {
   AnchorHTMLAttributes,
   ButtonHTMLAttributes,
@@ -12,6 +12,7 @@ import type {
 import { recipe } from '../lib/recipe';
 import type { ControlSize } from '../theme/media';
 import { isExternalHref, useLinkComponent } from './LinkProvider';
+import type { LinkComponentProps } from './LinkProvider';
 import { Spinner } from './Spinner';
 import { buttonGroupContext } from './ButtonGroup';
 import { BUTTON_COLOUR_ROLE } from './buttonHues';
@@ -369,6 +370,11 @@ function recipeSize(size: ButtonOwnProps['size'], square: boolean) {
   return size ?? 'inherit';
 }
 
+/** The link itself. The element comes from context, so it is a prop here and not a component made while rendering. */
+function ButtonAnchor({ component: Component, ...props }: { component: ElementType<LinkComponentProps> } & LinkComponentProps & RefAttributes<HTMLAnchorElement>) {
+  return <Component {...props} />;
+}
+
 /**
  * A button, or a link that looks like one.
  *
@@ -406,8 +412,7 @@ function recipeSize(size: ButtonOwnProps['size'], square: boolean) {
  * component that drops the ref silently breaks positioning, focus return and
  * outside-click detection in every primitive that wraps it.
  */
-export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(
-  function Button(props, ref) {
+export function Button({ ref, ...props }: PropsWithoutRef<ButtonProps> & RefAttributes<HTMLButtonElement | HTMLAnchorElement>) {
   const {
     children,
     variant = 'quiet',
@@ -442,9 +447,10 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
       pendingLabel: _pendingLabel,
       ...anchorProps
     } = rest as Omit<ButtonLinkProps, keyof ButtonOwnProps>;
-    const Anchor = isExternalHref(props.href) ? 'a' : RouterLink;
     return (
-      <Anchor data-slot="button"
+      <ButtonAnchor
+        component={isExternalHref(props.href) ? 'a' : RouterLink}
+        data-slot="button"
         ref={ref as Ref<HTMLAnchorElement>}
         data-weight={weight}
         {...anchorProps}
@@ -460,7 +466,7 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
         className={button({ variant, size, asLink: true, class: className })}
       >
         {label}
-      </Anchor>
+      </ButtonAnchor>
     );
   }
 
@@ -526,7 +532,7 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
       </span>
     </>
   );
-});
+}
 
 /** Replaced by a consumer's bundler, so a production build has no check in it (see `ButtonGroup`). */
 declare const process: { env: { NODE_ENV?: string } };

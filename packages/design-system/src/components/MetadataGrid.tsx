@@ -1,4 +1,4 @@
-import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 
 export interface MetadataGridSeries {
@@ -51,9 +51,9 @@ export interface MetadataGridProps extends HTMLAttributes<HTMLDivElement> {
  * />
  * ```
  */
-export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
-  function MetadataGrid(
+export function MetadataGrid(
     {
+      ref,
       published,
       readTime,
       series,
@@ -61,8 +61,7 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
       items,
       className,
       ...props
-    },
-    ref,
+    }: MetadataGridProps & RefAttributes<HTMLDivElement>,
   ) {
     return (
       <div
@@ -216,7 +215,4 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
         </div>
       </div>
     );
-  },
-);
-
-MetadataGrid.displayName = 'MetadataGrid';
+}

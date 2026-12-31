@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '4e70c7a025b1',
+  reviewed: '8a2640347a57',
   entries: {
     Avatar: {
       summary: 'A person or a team as a picture, or as initials when there is none.',

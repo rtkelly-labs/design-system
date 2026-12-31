@@ -1,5 +1,5 @@
-import { forwardRef, useId } from 'react';
-import type { CSSProperties, HTMLAttributes, ReactElement, ReactNode } from 'react';
+import { useId } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactElement, ReactNode, RefAttributes } from 'react';
 import { Field as BaseField } from '@base-ui/react/field';
 import { Fieldset as BaseFieldset } from '@base-ui/react/fieldset';
 import { recipe } from '../lib/recipe';
@@ -236,8 +236,9 @@ export interface FieldFrameProps
  * a generated id while the label still points at it. The symptom is an `id`
  * prop that appears to do nothing.
  */
-export const FieldFrame = forwardRef<HTMLDivElement, FieldFrameProps>(function FieldFrame(
+export function FieldFrame(
   {
+    ref,
     label,
     error,
     helperText,
@@ -250,8 +251,7 @@ export const FieldFrame = forwardRef<HTMLDivElement, FieldFrameProps>(function F
     labelId,
     children,
     ...props
-  },
-  ref,
+  }: FieldFrameProps & RefAttributes<HTMLDivElement>,
 ) {
   const placement = layout === 'stack' && label ? labelPlacement : 'above';
   const styles = frame({ invalid: Boolean(error), layout, placement });
@@ -304,7 +304,7 @@ export const FieldFrame = forwardRef<HTMLDivElement, FieldFrameProps>(function F
       />
     </BaseField.Root>
   );
-});
+}
 
 export interface FieldMessageProps {
   error?: string;
@@ -430,9 +430,8 @@ export interface GroupFrameProps
  * `radiogroup` owns radios, and a message span among them is a child the role
  * does not allow.
  */
-export const GroupFrame = forwardRef<HTMLElement, GroupFrameProps>(function GroupFrame(
-  { legend, error, helperText, disabled, className, render, children, ...props },
-  ref,
+export function GroupFrame(
+  { ref, legend, error, helperText, disabled, className, render, children, ...props }: GroupFrameProps & RefAttributes<HTMLElement>,
 ) {
   const styles = frame({ invalid: Boolean(error) });
   const messageId = useId();
@@ -461,7 +460,7 @@ export const GroupFrame = forwardRef<HTMLElement, GroupFrameProps>(function Grou
       <FieldMessage error={error} helperText={helperText} id={messageId} slot="fieldset" />
     </BaseField.Root>
   );
-});
+}
 
 export interface FieldItemProps {
   label?: string;

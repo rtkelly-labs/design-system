@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { ForwardedRef, HTMLAttributes, ReactElement, ReactNode, RefAttributes } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 import { NoteBlock } from './NoteBlock';
 import { Skeleton } from './Skeleton';
@@ -45,8 +44,28 @@ const resourceState = recipe({
   },
 });
 
-function ResourceStateInner<T>(
+/**
+ * The loading, failed and stale states around a view of loaded data, so every
+ * panel says them the same way.
+ *
+ * - **Loading** — no data yet and no error: the `loading` slot, a `Skeleton`
+ *   unless overridden.
+ * - **Failed** — no data and an error: a `NoteBlock` warning, in the danger
+ *   role, carrying the error message under `errorTitle`.
+ * - **Stale** — data from an earlier load, and a later load failed: a
+ *   `NoteBlock` in the warning role, under `staleTitle`, then the data. The data
+ *   stays because an older answer is more use than none, and the note stays
+ *   because an older answer shown as current is a lie.
+ * - **Ready** — data and no error: `children(data)`.
+ *
+ * The region carries `aria-busy` while a load is in flight and `data-state`
+ * naming the state. Pair it with `usePolledResource`, and put a
+ * `FreshnessIndicator` fed its `updatedAt` near the view, to say how old the
+ * data on screen is as well as whether it is.
+ */
+export function ResourceState<T>(
   {
+    ref,
     state,
     children,
     loading,
@@ -54,8 +73,7 @@ function ResourceStateInner<T>(
     staleTitle = 'Showing the last good data',
     className,
     ...props
-  }: ResourceStateProps<T>,
-  ref: ForwardedRef<HTMLDivElement>,
+  }: ResourceStateProps<T> & RefAttributes<HTMLDivElement>,
 ) {
   const status = resourceStatus(state);
   const busy = state.loading ?? status === 'loading';
@@ -94,31 +112,3 @@ function ResourceStateInner<T>(
     </div>
   );
 }
-
-/** `forwardRef` erases a generic; this restores it, so `children` is typed by `state`. */
-export type ResourceStateComponent = (<T>(props: ResourceStateProps<T> & RefAttributes<HTMLDivElement>) => ReactElement | null) & {
-  displayName?: string;
-};
-
-/**
- * The loading, failed and stale states around a view of loaded data, so every
- * panel says them the same way.
- *
- * - **Loading** — no data yet and no error: the `loading` slot, a `Skeleton`
- *   unless overridden.
- * - **Failed** — no data and an error: a `NoteBlock` warning, in the danger
- *   role, carrying the error message under `errorTitle`.
- * - **Stale** — data from an earlier load, and a later load failed: a
- *   `NoteBlock` in the warning role, under `staleTitle`, then the data. The data
- *   stays because an older answer is more use than none, and the note stays
- *   because an older answer shown as current is a lie.
- * - **Ready** — data and no error: `children(data)`.
- *
- * The region carries `aria-busy` while a load is in flight and `data-state`
- * naming the state. Pair it with `usePolledResource`, and put a
- * `FreshnessIndicator` fed its `updatedAt` near the view, to say how old the
- * data on screen is as well as whether it is.
- */
-export const ResourceState = forwardRef(ResourceStateInner) as ResourceStateComponent;
-
-ResourceState.displayName = 'ResourceState';

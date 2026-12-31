@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { ArrowLeftIcon, ArrowRightIcon } from '../../icons';
 import { DocsLink } from './DocsLinkProvider';
 import { cn } from '../../lib/recipe';
@@ -26,7 +25,7 @@ export interface DocPagerProps extends Omit<HTMLAttributes<HTMLElement>, 'childr
  * Renders an empty spacer when only one side exists so `next` stays
  * right-aligned on a page with no predecessor.
  */
-export const DocPager = forwardRef<HTMLElement, DocPagerProps>(function DocPager({ prev, next, className, ...props }, ref) {
+export function DocPager({ ref, prev, next, className, ...props }: DocPagerProps & RefAttributes<HTMLElement>) {
   if (!prev && !next) return null;
 
   return (
@@ -54,4 +53,4 @@ export const DocPager = forwardRef<HTMLElement, DocPagerProps>(function DocPager
       )}
     </nav>
   );
-});
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, useId, useMemo, type HTMLAttributes, type KeyboardEvent } from 'react';
+import { useId, useMemo, type HTMLAttributes, type KeyboardEvent, type RefAttributes } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
 import { useRovingFocus } from '../hooks/useRovingFocus';
@@ -106,9 +106,8 @@ export interface DependencyCircleProps extends Omit<HTMLAttributes<HTMLDivElemen
  * The labels are one tab stop. Arrows go round the rim, Home and End go to its ends, Enter or Space
  * selects and Escape clears. It draws in full without client script, selection included.
  */
-export const DependencyCircle = forwardRef<HTMLDivElement, DependencyCircleProps>(function DependencyCircle(
-  { graph, selectedId: selectedProp, defaultSelectedId = null, onSelectedChange, onLinkSelect, title = 'Dependency circle', className, ...props },
-  ref,
+export function DependencyCircle(
+  { ref, graph, selectedId: selectedProp, defaultSelectedId = null, onSelectedChange, onLinkSelect, title = 'Dependency circle', className, ...props }: DependencyCircleProps & RefAttributes<HTMLDivElement>,
 ) {
   const layout = useMemo(() => layoutDependencyCircle(graph), [graph]);
   const { slots, links, arcs, radius } = layout;
@@ -340,6 +339,4 @@ export const DependencyCircle = forwardRef<HTMLDivElement, DependencyCircleProps
       </div>
     </div>
   );
-});
-
-DependencyCircle.displayName = 'DependencyCircle';
+}

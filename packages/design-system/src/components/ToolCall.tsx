@@ -2,7 +2,7 @@
 
 import { Collapsible } from '@base-ui/react/collapsible';
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, FailedIcon, MinusIcon } from '../icons';
-import { Children, cloneElement, forwardRef, isValidElement, useId, useMemo, useRef, useState, type HTMLAttributes, type ReactElement, type ReactNode } from 'react';
+import { Children, cloneElement, isValidElement, useId, useMemo, useRef, useState, type HTMLAttributes, type ReactElement, type ReactNode, type RefAttributes } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { recipe } from '../lib/recipe';
@@ -181,9 +181,8 @@ export function toolCallDuration({ status, startedAt, endedAt, duration, now }: 
  * props. The elapsed time is hidden from assistive technology: what a screen
  * reader hears is the state, once, in the trigger's name.
  */
-export const ToolCall = forwardRef<HTMLDivElement, ToolCallProps>(function ToolCall(
-  { name, summary, status, startedAt, endedAt, duration, now, args, result, error, onRetry, open, defaultOpen = false, onOpenChange, maxLines = 12, still = false, className, ...props },
-  ref,
+export function ToolCall(
+  { ref, name, summary, status, startedAt, endedAt, duration, now, args, result, error, onRetry, open, defaultOpen = false, onOpenChange, maxLines = 12, still = false, className, ...props }: ToolCallProps & RefAttributes<HTMLDivElement>,
 ) {
   const [isOpen, setOpen] = useControllableState(open, defaultOpen, onOpenChange);
   const styles = toolCall({ status, open: isOpen });
@@ -242,9 +241,7 @@ export const ToolCall = forwardRef<HTMLDivElement, ToolCallProps>(function ToolC
       </Collapsible.Panel>
     </Collapsible.Root>
   );
-});
-
-ToolCall.displayName = 'ToolCall';
+}
 
 const toolCallGroup = recipe({
   slots: {
@@ -295,9 +292,8 @@ export interface ToolCallGroupProps extends HTMLAttributes<HTMLDivElement> {
  * also owns the one polite live region, which speaks when the counts change
  * rather than once per row, so a burst of calls does not flood a screen reader.
  */
-export const ToolCallGroup = forwardRef<HTMLDivElement, ToolCallGroupProps>(function ToolCallGroup(
-  { children, open, defaultOpen = true, onOpenChange, className, ...props },
-  ref,
+export function ToolCallGroup(
+  { ref, children, open, defaultOpen = true, onOpenChange, className, ...props }: ToolCallGroupProps & RefAttributes<HTMLDivElement>,
 ) {
   const [isOpen, setOpen] = useControllableState(open, defaultOpen, onOpenChange);
   const listId = useId();
@@ -323,9 +319,7 @@ export const ToolCallGroup = forwardRef<HTMLDivElement, ToolCallGroupProps>(func
       </div>
     </div>
   );
-});
-
-ToolCallGroup.displayName = 'ToolCallGroup';
+}
 
 /**
  * A tool span from `buildTrace`, as `ToolCall` props: name, status, timing and

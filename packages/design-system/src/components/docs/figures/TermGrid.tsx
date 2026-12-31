@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '../../../lib/recipe';
 import { childItems, defineFigureItem } from './FigureFrame';
 
@@ -26,9 +26,8 @@ export interface TermGridProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /** A glossary of the words a page depends on, each with a plain-language scale. */
-export const TermGrid = React.forwardRef<HTMLDivElement, TermGridProps>(function TermGrid(
-  { label = 'Terms', terms: termsProp, children, className, ...rest },
-  ref,
+export function TermGrid(
+  { ref, label = 'Terms', terms: termsProp, children, className, ...rest }: TermGridProps & React.RefAttributes<HTMLDivElement>,
 ) {
   const terms = termsProp ?? childItems(children, Term);
   return (
@@ -45,4 +44,4 @@ export const TermGrid = React.forwardRef<HTMLDivElement, TermGridProps>(function
       <span className="sr-only">{terms.length === 0 ? 'No terms.' : `${terms.length} term${terms.length === 1 ? '' : 's'}.`}</span>
     </div>
   );
-});
+}

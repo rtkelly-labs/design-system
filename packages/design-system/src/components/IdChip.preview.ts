@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'd855b439fec6',
+  reviewed: '9cacb5508f30',
   entries: {
     IdChip: {
       summary: 'A trace, span or request id cut to eight characters, with a button that copies all of it.',

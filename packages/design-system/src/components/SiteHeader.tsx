@@ -1,7 +1,6 @@
 'use client';
 
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 import { SiteLink } from './LinkProvider';
 import { SiteHeaderCollapseContext, type SiteHeaderCollapse } from './siteNavContext';
@@ -124,8 +123,9 @@ const siteHeader = recipe({
  * <main id="main-content">…</main>
  * ```
  */
-export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function SiteHeader(
+export function SiteHeader(
   {
+    ref,
     brand,
     brandHref = '/',
     nav,
@@ -137,8 +137,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
     sticky = false,
     className,
     ...props
-  },
-  ref,
+  }: SiteHeaderProps & RefAttributes<HTMLElement>,
 ) {
   const styles = siteHeader({ collapseAt, sticky });
   const skipId = skipTo === false ? null : skipTo.replace(/^#/, '');
@@ -174,4 +173,4 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
       </div>
     </header>
   );
-});
+}

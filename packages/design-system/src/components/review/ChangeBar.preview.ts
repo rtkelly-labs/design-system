@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '089c95cdbb04',
+  reviewed: '21567a153288',
   entries: {
     ChangeBar: {
       summary: 'How much of a change was added and how much removed.',

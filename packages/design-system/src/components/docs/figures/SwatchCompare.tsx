@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '../../../lib/recipe';
 import type { ThemeLevel } from '../../../theme/levels';
 import { Swatch } from '../../Swatch';
@@ -42,9 +42,8 @@ const VERDICT: Record<VerdictTone, string> = {
 };
 
 /** Rows of colour across named columns, so a reader compares a palette before and after a change. */
-export const SwatchCompare = React.forwardRef<HTMLDivElement, SwatchCompareProps>(function SwatchCompare(
-  { label = 'Colour comparison', level, columns, rows, className, ...rest },
-  ref,
+export function SwatchCompare(
+  { ref, label = 'Colour comparison', level, columns, rows, className, ...rest }: SwatchCompareProps & React.RefAttributes<HTMLDivElement>,
 ) {
   // Focusable and named because it scrolls on a narrow screen; `Table` says why.
   return (
@@ -91,4 +90,4 @@ export const SwatchCompare = React.forwardRef<HTMLDivElement, SwatchCompareProps
       <span className="sr-only">{rows.length === 0 || columns.length === 0 ? 'No colours.' : `${rows.length} row${rows.length === 1 ? '' : 's'} of ${columns.length} colour${columns.length === 1 ? '' : 's'}.`}</span>
     </div>
   );
-});
+}

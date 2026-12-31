@@ -1,4 +1,4 @@
-import { forwardRef, type ButtonHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, RefAttributes } from 'react';
 import type { CodeSymbol } from '../../lib/code';
 import { recipe } from '../../lib/recipe';
 import { SymbolDetails } from '../../lib/SymbolDetails';
@@ -32,9 +32,8 @@ export interface SymbolPopoverProps
  * />
  * ```
  */
-export const SymbolPopover = forwardRef<HTMLButtonElement, SymbolPopoverProps>(function SymbolPopover(
-  { symbol, side, align, open, defaultOpen, onOpenChange, children, className, ...props },
-  ref,
+export function SymbolPopover(
+  { ref, symbol, side, align, open, defaultOpen, onOpenChange, children, className, ...props }: SymbolPopoverProps & RefAttributes<HTMLButtonElement>,
 ) {
   return (
     <Popover
@@ -53,6 +52,4 @@ export const SymbolPopover = forwardRef<HTMLButtonElement, SymbolPopoverProps>(f
       <SymbolDetails symbol={symbol} />
     </Popover>
   );
-});
-
-SymbolPopover.displayName = 'SymbolPopover';
+}

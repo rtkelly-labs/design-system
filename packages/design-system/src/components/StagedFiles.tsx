@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useEffect, useRef } from 'react';
-import type { HTMLAttributes, MouseEvent } from 'react';
+import { useEffect, useRef } from 'react';
+import type { HTMLAttributes, MouseEvent, RefAttributes } from 'react';
 import { CheckIcon, CloseIcon, RefreshIcon } from '../icons';
 import { cn } from '../lib/recipe';
 import { formatBytes } from '../lib/units';
@@ -85,9 +85,8 @@ function stayOnRow({ currentTarget }: MouseEvent<HTMLElement>) {
  * <StagedFiles label="Files to send" files={files} onRemove={remove} onRetry={send} />
  * ```
  */
-export const StagedFiles = forwardRef<HTMLDivElement, StagedFilesProps>(function StagedFiles(
-  { label, files, onRemove, onRetry, className, ...props },
-  ref,
+export function StagedFiles(
+  { ref, label, files, onRemove, onRetry, className, ...props }: StagedFilesProps & RefAttributes<HTMLDivElement>,
 ) {
   const empty = files.length === 0;
   const passFocusOn = usePassFocusOn();
@@ -128,4 +127,4 @@ export const StagedFiles = forwardRef<HTMLDivElement, StagedFilesProps>(function
       </ul>}
     </div>
   );
-});
+}

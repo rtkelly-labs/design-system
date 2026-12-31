@@ -6,7 +6,7 @@
  */
 
 import type { ReactNode } from 'react';
-import * as React from 'react';
+import type * as React from 'react';
 import {
   childItems,
   defineFigureItem,
@@ -75,7 +75,7 @@ function eventsOf(children: ReactNode): TimelineEvent[] {
 }
 
 /** Renders a dated sequence with explicit done, current, and upcoming states. */
-export const Timeline = React.forwardRef<HTMLDivElement, TimelineProps>(function Timeline({ label = 'Timeline', events: eventsProp, children, palette, className, ...rest }, ref) {
+export function Timeline({ ref, label = 'Timeline', events: eventsProp, children, palette, className, ...rest }: TimelineProps & React.RefAttributes<HTMLDivElement>) {
   const events = eventsProp ?? eventsOf(children);
   // A log of what has happened has one mark throughout, which says nothing.
   const mixed = events.some((event) => (event.state ?? 'done') !== 'done');
@@ -102,4 +102,4 @@ export const Timeline = React.forwardRef<HTMLDivElement, TimelineProps>(function
         <span className="sr-only">{events.length === 0 ? 'Empty timeline.' : `${events.length} timeline event${events.length === 1 ? '' : 's'}.`}</span>
       </FigureBody>
   );
-});
+}

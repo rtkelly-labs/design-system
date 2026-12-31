@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '../../lib/recipe';
 
 export interface ChangeCountProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, 'children'> {
@@ -23,9 +23,8 @@ export interface ChangeCountProps extends Omit<React.HTMLAttributes<HTMLSpanElem
  * Change, not meaning: the added count is green because it was added, not because adding is
  * good. Screen readers hear the words rather than the signs.
  */
-export const ChangeCount = React.forwardRef<HTMLSpanElement, ChangeCountProps>(function ChangeCount(
-  { added, removed, moved, noun, className, ...rest },
-  ref,
+export function ChangeCount(
+  { ref, added, removed, moved, noun, className, ...rest }: ChangeCountProps & React.RefAttributes<HTMLSpanElement>,
 ) {
   const say = (count: number, verb: string) => (noun ? `${count} ${count === 1 ? noun[0] : noun[1]} ${verb}` : `${count} ${verb}`);
   const spoken = [say(added, 'added'), say(removed, 'removed'), ...(moved != null ? [say(moved, 'moved')] : [])].join(', ');
@@ -37,4 +36,4 @@ export const ChangeCount = React.forwardRef<HTMLSpanElement, ChangeCountProps>(f
       <span className="sr-only">{spoken}</span>
     </span>
   );
-});
+}

@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 
 export interface FreshnessIndicatorProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
@@ -64,9 +63,8 @@ const freshness = recipe({
  * warning role once stale, and greys out when paused. The blink stops under
  * `prefers-reduced-motion`. It is decoration; the words carry the state.
  */
-export const FreshnessIndicator = forwardRef<HTMLSpanElement, FreshnessIndicatorProps>(function FreshnessIndicator(
-  { updatedAt, now, staleAfter = 60_000, live = false, paused = false, className, ...props },
-  ref,
+export function FreshnessIndicator(
+  { ref, updatedAt, now, staleAfter = 60_000, live = false, paused = false, className, ...props }: FreshnessIndicatorProps & RefAttributes<HTMLSpanElement>,
 ) {
   const age = Math.max(0, now - updatedAt);
   const state: FreshnessState = paused ? 'paused' : age > staleAfter ? 'stale' : 'fresh';
@@ -82,6 +80,4 @@ export const FreshnessIndicator = forwardRef<HTMLSpanElement, FreshnessIndicator
       </time>
     </span>
   );
-});
-
-FreshnessIndicator.displayName = 'FreshnessIndicator';
+}

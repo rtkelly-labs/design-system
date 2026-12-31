@@ -1,5 +1,5 @@
-import { forwardRef, useId } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import { useId } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { recipe } from '../../lib/recipe';
 import type { SectionAlign } from './SectionGrid';
 
@@ -64,9 +64,8 @@ const ctaSection = recipe({
  * </CTASection>
  * ```
  */
-export const CTASection = forwardRef<HTMLElement, CTASectionProps>(function CTASection(
-  { title, children, actions, accent = 'primary', align = 'center', className, ...props },
-  ref,
+export function CTASection(
+  { ref, title, children, actions, accent = 'primary', align = 'center', className, ...props }: CTASectionProps & RefAttributes<HTMLElement>,
 ) {
   const styles = ctaSection({ accent, align });
   const titleId = useId();
@@ -94,4 +93,4 @@ export const CTASection = forwardRef<HTMLElement, CTASectionProps>(function CTAS
       ) : null}
     </section>
   );
-});
+}

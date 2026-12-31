@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '291afe056aa4',
+  reviewed: '0982f7af22e0',
   entries: {
     TablePagination: {
       summary: 'The foot of a table: which rows these are, and the way to the others.',

@@ -1,7 +1,6 @@
 'use client';
 
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { CloseIcon } from '../icons';
 import { cn } from '../lib/recipe';
@@ -122,8 +121,9 @@ export interface DrawerProps
  * </Drawer>
  * ```
  */
-export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
+export function Drawer(
   {
+    ref,
     open,
     onOpenChange,
     title,
@@ -133,8 +133,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
     closeOnBackdropClick = true,
     className,
     ...props
-  },
-  ref,
+  }: DrawerProps & RefAttributes<HTMLDivElement>,
 ) {
   const slots = dialogSurface({ placement });
   const [popup, attachPopup] = usePopupRef(ref);
@@ -209,4 +208,4 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
       </Dialog.Portal>
     </Dialog.Root>
   );
-});
+}

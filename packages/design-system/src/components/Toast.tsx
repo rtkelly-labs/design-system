@@ -1,7 +1,7 @@
 'use client';
 
-import { createContext, forwardRef, useContext, useMemo } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import { createContext, useContext, useMemo } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { Toast as BaseToast } from '@base-ui/react/toast';
 import { CheckCircleIcon, CloseIcon, ErrorIcon, InfoIcon, WarningIcon } from '../icons';
 import { recipe } from '../lib/recipe';
@@ -354,9 +354,8 @@ function ToastList() {
  * toast.show({ intent: 'success', title: 'Saved', description: 'Draft saved 12:04.' });
  * ```
  */
-export const ToastProvider = forwardRef<HTMLDivElement, ToastProviderProps>(function ToastProvider(
-  { children, timeout = DEFAULT_TIMEOUT, limit = 3, label = 'Notifications', className, ...props },
-  ref,
+export function ToastProvider(
+  { ref, children, timeout = DEFAULT_TIMEOUT, limit = 3, label = 'Notifications', className, ...props }: ToastProviderProps & RefAttributes<HTMLDivElement>,
 ) {
   const styles = toast();
 
@@ -377,7 +376,7 @@ export const ToastProvider = forwardRef<HTMLDivElement, ToastProviderProps>(func
       </BaseToast.Portal>
     </BaseToast.Provider>
   );
-});
+}
 
 /**
  * Publishes {@link ToastApi} to everything below the provider.

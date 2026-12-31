@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '60aba01aeec4',
+  reviewed: 'e406a10b1b96',
   entries: {
     Divider: {
       summary: 'A line between two parts of a page.',

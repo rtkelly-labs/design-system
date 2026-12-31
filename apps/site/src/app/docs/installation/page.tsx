@@ -171,12 +171,12 @@ export default function Page() {
 
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
-import { forwardRef } from 'react';
+import type { RefAttributes } from 'react';
 import { LinkProvider, ThemeProvider, type LinkComponentProps } from '@rtkelly-labs/design-system';
 
-const RouterLink = forwardRef<HTMLAnchorElement, LinkComponentProps>(function RouterLink({ href, ...rest }, ref) {
+function RouterLink({ ref, href, ...rest }: LinkComponentProps & RefAttributes<HTMLAnchorElement>) {
   return <NextLink ref={ref} href={href} {...rest} />;
-});
+}
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();

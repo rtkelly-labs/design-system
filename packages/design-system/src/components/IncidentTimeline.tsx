@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, useMemo, type HTMLAttributes, type ReactNode } from 'react';
+import { useMemo, type HTMLAttributes, type ReactNode, type RefAttributes } from 'react';
 import { useRoom } from '../hooks/useRoom';
 import { cn, recipe } from '../lib/recipe';
 import { sentence } from '../lib/sentence';
@@ -135,9 +135,8 @@ const dash = (ms: number | null) => (ms === null ? '—' : formatRangeDuration(m
  * see `summariseIncident`. The events are an `<ol>` with `<time dateTime>`;
  * nothing is interactive unless `onEventSelect` is given.
  */
-export const IncidentTimeline = forwardRef<HTMLDivElement, IncidentTimelineProps>(function IncidentTimeline(
-  { events, title, severity, now, order = 'oldest-first', onEventSelect, label = 'Incident timeline', className, ...props },
-  ref,
+export function IncidentTimeline(
+  { ref, events, title, severity, now, order = 'oldest-first', onEventSelect, label = 'Incident timeline', className, ...props }: IncidentTimelineProps & RefAttributes<HTMLDivElement>,
 ) {
   const summary = useMemo(() => summariseIncident(events, now), [events, now]);
   const chronological = useMemo(() => [...events].sort((a, b) => a.time - b.time), [events]);
@@ -220,6 +219,4 @@ export const IncidentTimeline = forwardRef<HTMLDivElement, IncidentTimelineProps
       )}
     </div>
   );
-});
-
-IncidentTimeline.displayName = 'IncidentTimeline';
+}
