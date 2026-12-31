@@ -47,6 +47,8 @@ export interface TimelineProps extends React.HTMLAttributes<HTMLDivElement> {
 export const Event = defineFigureItem<TimelineEvent>('Event');
 
 const MARK: Record<TimelineState, string> = { done: '●', now: '●', next: '○' };
+/** The mark and its colour, in words. */
+const SAID: Record<TimelineState, string> = { done: 'done', now: 'happening now', next: 'still to come' };
 
 function stateClass(palette: FigurePalette | undefined, state: TimelineState): string {
   if (state === 'now') return 'text-accent-primary';
@@ -75,6 +77,8 @@ function eventsOf(children: ReactNode): TimelineEvent[] {
 /** Renders a dated sequence with explicit done, current, and upcoming states. */
 export const Timeline = React.forwardRef<HTMLDivElement, TimelineProps>(function Timeline({ label = 'Timeline', events: eventsProp, children, palette, className, ...rest }, ref) {
   const events = eventsProp ?? eventsOf(children);
+  // A log of what has happened has one mark throughout, which says nothing.
+  const mixed = events.some((event) => (event.state ?? 'done') !== 'done');
 
   return (
       <FigureBody data-slot="timeline" ref={ref} {...rest} className={className}>
@@ -85,10 +89,10 @@ export const Timeline = React.forwardRef<HTMLDivElement, TimelineProps>(function
             const label = event.label ?? '';
             return (
               <li className={cn('relative col-span-full grid grid-cols-subgrid', !last && 'pb-7')} key={`${event.date}-${label}-${index}`}>
-                <div className="col-span-full grid grid-cols-subgrid items-baseline" aria-label={`${event.date}: ${label}`}>
+                <div className="col-span-full grid grid-cols-subgrid items-baseline">
                   <span aria-hidden="true" className={cn('select-none text-center leading-none', stateClass(palette, state))}>{MARK[state]}</span>
-                  <span className={cn('tabular-nums', state === 'next' ? 'text-content-muted' : 'text-content-primary')}>{event.date}</span>
-                  <span className={cn('wrap-anywhere', stateClass(palette, state))}>{label}</span>
+                  <span className={cn('tabular-nums', state === 'next' ? 'text-content-muted' : 'text-content-primary')}>{event.date}</span>{' '}
+                  <span className={cn('wrap-anywhere', stateClass(palette, state))}>{label}{mixed ? <span className="sr-only">, {SAID[state]}</span> : null}</span>
                 </div>
                 {last ? null : <span aria-hidden="true" className="absolute top-7 bottom-1 left-2.5 border-l border-edge-default" />}
               </li>

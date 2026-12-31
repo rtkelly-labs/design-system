@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '429506946eee',
+  reviewed: 'a46626544a2f',
   entries: {
     DataTable: {
       summary: 'Records in rows, with sorting, selection and paging.',

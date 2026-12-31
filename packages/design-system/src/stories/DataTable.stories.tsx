@@ -262,7 +262,7 @@ export const SortedWithCaption: Story = {
 /** Direct use of compound <Table> primitives. */
 export const CompoundTable: Story = {
   render: () => (
-    <Table>
+    <Table label="Clusters">
       <TableHeader>
         <TableRow>
           <TableHead>Cluster</TableHead>
