@@ -419,7 +419,7 @@ export const PLATES: readonly PlateSpec[] = [
   {
     component: 'AnchorHeading',
     group: 'Content',
-    height: 148,
+    height: 152,
     layout: 'side',
     // Headings carry no type of their own: the level scale comes from `Prose`, which is where they live in a docs page,
     // so the story is shown inside it (bare, h1-h4 are four identical lines). The copy-link anchor is hidden until hover
