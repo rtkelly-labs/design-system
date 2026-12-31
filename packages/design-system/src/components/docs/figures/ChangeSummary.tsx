@@ -121,18 +121,46 @@ function judge(row: DiffRow & { label: string }, direction: MetricDirection | un
   return { row, sign, trend: deltaTrend(change, row.direction ?? direction), size: change === 0 ? 'noise' : deltaSignificance(row.relative, bands) };
 }
 
+interface Look {
+  /** The mark and the value. */
+  tone: string;
+  /** The bar, and the rule beside a major move. */
+  fill: string;
+  edge?: string;
+  mark: string;
+  /** What the row is, in words. */
+  verdict: string;
+}
+
+/** Undirected change keeps the `delta` roles: it is an addition or a removal, not better or worse. */
+const UNDIRECTED: Record<DiffSign, Look> = {
+  add: { tone: 'text-delta-added', fill: 'fill-delta-added', mark: '+', verdict: 'add' },
+  remove: { tone: 'text-delta-removed', fill: 'fill-delta-removed', mark: '-', verdict: 'remove' },
+  keep: { tone: 'text-content-primary', fill: '', mark: ' ', verdict: 'keep' },
+};
+
+function lookOf({ sign, trend, size }: Judged): Look {
+  if (trend == null) return UNDIRECTED[sign];
+  const against = trend === 'against';
+  const quiet = size === 'noise';
+  return {
+    tone: trendTone(trend, size),
+    fill: quiet ? 'fill-content-muted' : against ? 'fill-intent-danger' : 'fill-intent-success',
+    edge: against ? 'border-intent-danger' : 'border-intent-success',
+    mark: sign === 'add' ? '▲' : '▼',
+    verdict: quiet ? 'within noise' : against ? 'worse' : 'better',
+  };
+}
+
 function Row({ judged, scale, total = false }: { judged: Judged; scale: number; total?: boolean }) {
   const { row, sign, trend, size } = judged;
   const directed = trend != null;
-  // Undirected change keeps the `delta` roles: it is an addition or a removal, not better or worse.
-  const tone = directed ? trendTone(trend, size) : sign === 'add' ? 'text-delta-added' : sign === 'remove' ? 'text-delta-removed' : 'text-content-primary';
-  const mark = sign === 'keep' ? ' ' : directed ? (sign === 'add' ? '▲' : '▼') : sign === 'add' ? '+' : '-';
+  const { tone, fill, edge, mark, verdict } = lookOf(judged);
   const heavy = directed && size === 'major';
   const bar = !total && row.relative != null && sign !== 'keep' ? Math.max(0.04, Math.min(1, Math.abs(row.relative) / scale)) : 0;
-  const verdict = directed ? (size === 'noise' ? 'within noise' : trend === 'against' ? 'worse' : 'better') : sign;
   return (
     <li
-      className={cn(GRID, 'gap-y-1', heavy && '-ml-2 border-l-4 pl-1', heavy && (trend === 'against' ? 'border-intent-danger' : 'border-intent-success'))}
+      className={cn(GRID, 'gap-y-1', heavy && '-ml-2 border-l-4 pl-1', heavy && edge)}
       data-trend={trend}
       data-significance={directed ? size : undefined}
       aria-label={`${total ? 'total' : verdict}: ${lineText(row)}${row.relative != null ? ` (${percent(row.relative)})` : ''}`}
@@ -146,7 +174,7 @@ function Row({ judged, scale, total = false }: { judged: Judged; scale: number; 
       {bar > 0 ? (
         <svg aria-hidden="true" viewBox="0 0 100 1" preserveAspectRatio="none" className="col-start-2 col-end-4 block h-1.5 w-full fill-surface-sunken">
           <rect width="100" height="1" />
-          <rect width={bar * 100} height="1" className={directed ? (size === 'noise' ? 'fill-content-muted' : trend === 'against' ? 'fill-intent-danger' : 'fill-intent-success') : sign === 'add' ? 'fill-delta-added' : 'fill-delta-removed'} />
+          <rect width={bar * 100} height="1" className={fill} />
         </svg>
       ) : null}
     </li>

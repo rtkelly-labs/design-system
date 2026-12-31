@@ -84,6 +84,36 @@ const LABEL_DIGIT = 8;
 /** A leading hyphen as a true minus, which is how the axis prints it. */
 const withMinus = (text: string) => text.replace(/^-/, '−');
 
+/** The value axis's ends, and what the printed values need of the plot. `plot` is its length along that axis. */
+function valueRange({ data, valueDomain, printed, showValues, isHorizontal, plot }: {
+  data: readonly BarChartDatum[];
+  valueDomain: BarChartProps['valueDomain'];
+  printed: (value: number) => string;
+  showValues: boolean;
+  isHorizontal: boolean;
+  plot: number;
+}) {
+  const values = data.map((d) => d.value);
+  const low = Math.min(0, ...(valueDomain ?? values));
+  const signed = low < 0;
+  // Without negatives the scale never tops out below 1, so a row of zeros still has an axis.
+  const high = valueDomain ? Math.max(0, ...valueDomain) : Math.max(signed ? 0 : 1, ...values);
+  // Room past the last tick for the values printed under, or left of, the negative bars. A plot
+  // that would lose more than half of itself to it prints them across the zero line instead,
+  // where a negative bar leaves its row empty.
+  const labelSize = isHorizontal
+    ? LABEL_DIGIT * Math.max(0, ...[...values, ...(valueDomain ?? [])].filter((v) => v < 0).map((v) => printed(v).length))
+    : LABEL_HEIGHT;
+  const labelsBeyond = LABEL_GAP + labelSize <= plot / 2;
+  const domain: [number, number] = [low, high];
+  return { domain, signed, labelsBeyond, labelRoom: signed && showValues && labelsBeyond ? LABEL_GAP + labelSize : 0 };
+}
+
+function ZeroLine({ at, length, vertical }: { at: number; length: number; vertical: boolean }) {
+  const ends = vertical ? { x1: at, x2: at, y1: 0, y2: length } : { x1: 0, x2: length, y1: at, y2: at };
+  return <line {...ends} stroke="var(--ds-border-strong)" strokeWidth={2} />;
+}
+
 interface InternalCanvasProps extends Omit<BarChartProps, 'responsive'> {
   svgRef?: ForwardedRef<SVGSVGElement>;
 }
@@ -151,21 +181,9 @@ function BarChartCanvas({
     );
   }
 
-  const values = data.map((d) => d.value);
   const said = (d: BarChartDatum) => `${d.label}: ${formatValue(d.value)}`;
   const printed = (value: number) => withMinus(formatValue(value));
-  const minValue = Math.min(0, ...(valueDomain ?? values));
-  const signed = minValue < 0;
-  // Without negatives the scale never tops out below 1, so a row of zeros still has an axis.
-  const maxValue = valueDomain ? Math.max(0, ...valueDomain) : Math.max(signed ? 0 : 1, ...values);
-  // Room past the last tick for the values printed under, or left of, the negative bars. A plot
-  // that would lose more than half of itself to it prints them across the zero line instead,
-  // where a negative bar leaves its row empty.
-  const labelSize = isHorizontal
-    ? LABEL_DIGIT * Math.max(0, ...[...values, ...(valueDomain ?? [])].filter((v) => v < 0).map((v) => printed(v).length))
-    : LABEL_HEIGHT;
-  const labelsBeyond = LABEL_GAP + labelSize <= (isHorizontal ? xMax : yMax) / 2;
-  const labelRoom = signed && showValues && labelsBeyond ? LABEL_GAP + labelSize : 0;
+  const { domain, signed, labelsBeyond, labelRoom } = valueRange({ data, valueDomain, printed, showValues, isHorizontal, plot: isHorizontal ? xMax : yMax });
 
   const categoryScale = scaleBand<string>({
     domain: data.map((d) => d.label),
@@ -226,7 +244,7 @@ function BarChartCanvas({
       : {};
 
   const valueScale = scaleLinear<number>({
-    domain: [minValue, maxValue],
+    domain,
     range: isHorizontal ? [labelRoom, xMax] : [yMax - labelRoom, 0],
     nice: !valueDomain,
   });
@@ -344,16 +362,7 @@ function BarChartCanvas({
         })}
 
         {/* Zero is no longer an edge of the plot, so it is drawn as the line the bars leave from. */}
-        {signed && (
-          <line
-            x1={isHorizontal ? zero : 0}
-            x2={isHorizontal ? zero : xMax}
-            y1={isHorizontal ? 0 : zero}
-            y2={isHorizontal ? yMax : zero}
-            stroke="var(--ds-border-strong)"
-            strokeWidth={2}
-          />
-        )}
+        {signed && <ZeroLine at={zero} length={isHorizontal ? yMax : xMax} vertical={isHorizontal} />}
 
         {isHorizontal ? (
           <>

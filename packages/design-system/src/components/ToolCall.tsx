@@ -109,6 +109,18 @@ function Payload({ title, value, maxLines, tone }: { title: string; value: unkno
   );
 }
 
+function StatusMark({ status, still }: { status: ToolCallStatus; still: boolean }) {
+  if (status === 'running') {
+    return (
+      <span aria-hidden="true" className="inline-flex">
+        <Spinner size="sm" accent="current" still={still} label="" />
+      </span>
+    );
+  }
+  const Mark = status === 'ok' ? CheckIcon : status === 'error' ? FailedIcon : MinusIcon;
+  return <span aria-hidden="true"><Mark /></span>;
+}
+
 export interface ToolCallProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'onToggle'> {
   /** The tool's name as the agent calls it, `search_web`. Set in mono: it is an identifier. */
   name: string;
@@ -177,6 +189,7 @@ export const ToolCall = forwardRef<HTMLDivElement, ToolCallProps>(function ToolC
   const styles = toolCall({ status, open: isOpen });
   const elapsed = toolCallDuration({ status, startedAt, endedAt, duration, now });
   const time = elapsed === undefined ? '' : formatTraceDuration(elapsed);
+  const failure = status === 'error' && error ? error : null;
 
   return (
     <Collapsible.Root
@@ -198,16 +211,10 @@ export const ToolCall = forwardRef<HTMLDivElement, ToolCallProps>(function ToolC
           {isOpen ? <ChevronDownIcon size="sm" /> : <ChevronRightIcon size="sm" />}
         </span>
         <span data-slot="tool-call-name" className={styles.name()}>{name}</span>
-        <span data-slot="tool-call-summary" className={styles.summary()}>{status === 'error' && error && !isOpen ? error : summary}</span>
+        <span data-slot="tool-call-summary" className={styles.summary()}>{failure && !isOpen ? failure : summary}</span>
         <span data-slot="tool-call-state" className={styles.state()}>
           {/* Its own element, so the flex gap separates mark and word: two bare text nodes merge into one item. */}
-          {status === 'running' ? (
-            <span aria-hidden="true" className="inline-flex">
-              <Spinner size="sm" accent="current" still={still} label="" />
-            </span>
-          ) : (
-            <span aria-hidden="true">{status === 'ok' ? <CheckIcon /> : status === 'error' ? <FailedIcon /> : <MinusIcon />}</span>
-          )}
+          <StatusMark status={status} still={still} />
           <span>{STATUS_WORD[status]}</span>
         </span>
         <span aria-hidden={status === 'running' || !time ? true : undefined} data-slot="tool-call-time" className={styles.time()}>
@@ -216,11 +223,11 @@ export const ToolCall = forwardRef<HTMLDivElement, ToolCallProps>(function ToolC
         </span>
       </Collapsible.Trigger>
       <Collapsible.Panel data-slot="tool-call-panel" className={styles.panel()}>
-        {args !== undefined || result !== undefined || (status === 'error' && error) ? (
+        {args !== undefined || result !== undefined || failure ? (
           <div data-slot="tool-call-wells" className={styles.wells()}>
             {args !== undefined ? <Payload title="Arguments" value={args} maxLines={maxLines} /> : null}
-            {status === 'error' && error ? (
-              <Payload title="Error" value={error} maxLines={maxLines} tone="danger" />
+            {failure ? (
+              <Payload title="Error" value={failure} maxLines={maxLines} tone="danger" />
             ) : result !== undefined ? (
               <Payload title="Result" value={result} maxLines={maxLines} />
             ) : null}
