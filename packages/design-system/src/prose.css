@@ -190,16 +190,39 @@ html {
   background-color: var(--ds-surface-base);
 }
 
+/* Code colours, by role, for markup from Shiki's CSS variables theme. On the block and not on `:root`: a
+ * property that holds `var()` is worked out where it is declared, so a block on a panel of another level
+ * would keep the colours of the page. */
+.docs-codeblock {
+  --shiki-foreground: var(--ds-text-primary);
+  --shiki-background: transparent;
+  --shiki-token-keyword: var(--ds-syntax-keyword);
+  --shiki-token-constant: var(--ds-syntax-constant);
+  --shiki-token-string: var(--ds-syntax-string);
+  --shiki-token-string-expression: var(--ds-syntax-string);
+  --shiki-token-comment: var(--ds-syntax-comment);
+  --shiki-token-function: var(--ds-syntax-function);
+  --shiki-token-type: var(--ds-syntax-type);
+  --shiki-token-parameter: var(--ds-text-primary);
+  --shiki-token-punctuation: var(--ds-syntax-punctuation);
+  --shiki-token-link: var(--ds-accent-primary);
+  --shiki-token-inserted: var(--ds-delta-added);
+  --shiki-token-deleted: var(--ds-delta-removed);
+  --shiki-token-changed: var(--ds-intent-warning);
+}
+
+/* Without colour, weight does it (ADR 0018). */
+[data-a11y-colors='none'] .docs-codeblock [style*='token-keyword'] {
+  font-weight: 700;
+}
+
 .docs-codeblock-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
   padding: 0.4rem 0.85rem;
-  border-bottom: 1px solid var(--ds-border-default);
-  font-family: var(--ds-font-mono);
-  font-size: var(--ds-type-caption);
-  font-weight: 700;
+  border-bottom: 1px solid var(--ds-border-subtle);
 }
 
 .docs-codeblock-title {
@@ -210,17 +233,14 @@ html {
   color: var(--ds-text-muted);
 }
 
-.docs-codeblock-body {
-  position: relative;
-}
-
 .docs-codeblock-body pre {
+  flex: 1;
+  min-width: 0;
   margin: 0;
   padding: 1rem;
   overflow-x: auto;
-  font-family: var(--ds-font-mono);
-  font-size: 0.85rem;
-  line-height: 1.6;
+  /* The `type-code` role is on the body. An article has settings of its own for a `pre`. */
+  font: inherit;
   /*
    * `text.primary`, not `intent.success`. This rendered every code block in the
    * success green — a Role that means "this worked", used as body ink — and
@@ -238,54 +258,7 @@ html {
   border: 0;
   padding: 0;
   color: inherit;
-  white-space: pre;
-}
-
-.docs-codeblock-copy {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  /* Above the code it sits on. */
-  z-index: var(--ds-layer-raised);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.9rem;
-  height: 1.9rem;
-  border: 2px solid var(--ds-border-strong);
-  background-color: var(--ds-surface-base);
-  color: var(--ds-text-primary);
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
-}
-
-.docs-codeblock:hover .docs-codeblock-copy,
-.docs-codeblock-copy:focus-visible {
-  opacity: 1;
-}
-
-/* Skip the inverted hover fill once copied: `intent.success` on `text.primary`
- * drops to 1.39:1 on `slate` and 2.26:1 on `sketch` while the pointer stays
- * on the button. */
-.docs-codeblock-copy:hover:not([data-copied='true']) {
-  background-color: var(--ds-text-primary);
-  color: var(--ds-surface-base);
-}
-
-.docs-codeblock-copy[data-copied='true'] {
-  opacity: 1;
-  border-color: var(--ds-intent-success);
-  color: var(--ds-intent-success);
-}
-
-/* Same reasoning as `.docs-anchor-link` above: 0.6 composited to 2.64:1 on
- * `sketch`, so the copy button failed AA on every touch device. */
-@media (hover: none) {
-  .docs-codeblock-copy {
-    opacity: 1;
-    color: var(--ds-text-muted);
-  }
+  white-space: inherit;
 }
 
 /* ==========================================================================

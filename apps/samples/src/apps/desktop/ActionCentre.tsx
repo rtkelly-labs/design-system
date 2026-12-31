@@ -1,11 +1,7 @@
 'use client';
 
-import { Badge, Button, CloseIcon, Drawer, EmptyState, LEVELS, SegmentedControl, cn, useTheme } from '@rtkelly-labs/design-system';
-import type { ThemeLevel } from '@rtkelly-labs/design-system';
-import { useWeight } from '../../samples/useWeight';
+import { Badge, Button, CloseIcon, Drawer, EmptyState, cn } from '@rtkelly-labs/design-system';
 import { APPS } from './data';
-import { WALLPAPERS } from './Wallpaper';
-import type { WallpaperName } from './Wallpaper';
 import type { Notification, NotificationAction } from './notifications';
 
 const EDGE = {
@@ -18,50 +14,25 @@ const EDGE = {
 export interface ActionCentreProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  wallpaper: WallpaperName;
-  onWallpaper: (name: WallpaperName) => void;
   notifications: readonly Notification[];
   onAction: (action: NotificationAction) => void;
   onOpenApp: (id: string, item?: string) => void;
 }
 
 /**
- * What the apps have said, and how the desktop looks.
+ * What the apps have said.
  *
  * A toast is gone in seconds and is drawn in its app's window, which may be
  * covered. Here it is kept, and leads back to the app.
  */
-export function ActionCentre({ open, onOpenChange, wallpaper, onWallpaper, notifications, onAction, onOpenApp }: ActionCentreProps) {
-  const theme = useTheme();
-  const [weight, setWeight] = useWeight();
+export function ActionCentre({ open, onOpenChange, notifications, onAction, onOpenApp }: ActionCentreProps) {
   const change = (next: boolean) => {
     onOpenChange(next);
     // Read once they have been seen, so the marks stay while they are looked at.
     if (!next) onAction({ type: 'read' });
   };
   return (
-    <Drawer
-      open={open}
-      onOpenChange={change}
-      title="Notifications"
-      footer={(
-        <div className="flex flex-col gap-3">
-          <SegmentedControl
-            label="Theme"
-            value={theme.level}
-            choices={theme.levels.map((value) => ({ value, label: LEVELS[value].label }))}
-            onValueChange={(next) => theme.setLevel(next as ThemeLevel)}
-          />
-          <SegmentedControl
-            label="Weight"
-            value={weight}
-            choices={[{ value: 'strong', label: 'Strong' }, { value: 'quiet', label: 'Quiet' }]}
-            onValueChange={setWeight}
-          />
-          <SegmentedControl label="Wallpaper" value={wallpaper} choices={WALLPAPERS} onValueChange={(next) => onWallpaper(next as WallpaperName)} />
-        </div>
-      )}
-    >
+    <Drawer open={open} onOpenChange={change} title="Notifications">
       {notifications.length === 0 ? <EmptyState title="Nothing new" description="What the apps say is kept here." /> : (
         <div className="flex flex-col gap-3">
           <ul className="m-0 flex list-none flex-col gap-2 p-0">

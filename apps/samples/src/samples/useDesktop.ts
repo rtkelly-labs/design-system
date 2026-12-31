@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent } from 'react';
 import { THEME_ATTRIBUTE, WEIGHT_ATTRIBUTE, isThemeLevel, useTheme } from '@rtkelly-labs/design-system';
 import { joinDesktop } from './bridge';
-import type { Desktop } from './bridge';
+import type { BarItem, Desktop } from './bridge';
 import { listenForCopies } from './copies';
 import { aboutFolders, listenForFiles } from './files';
 import { listenForKeys } from './keys';
@@ -17,6 +17,9 @@ let desktop: Desktop | null = null;
 let here: { item: string; title: string } | null = null;
 /** What this page would do with files, for as long as it would. */
 let taker: { into: string; take: (files: File[]) => void } | null = null;
+/** What this page's own bar has. */
+let bar: { title: string; items: BarItem[]; pick: (id: string) => void } | null = null;
+const tellBar = () => bar && desktop?.tell({ type: 'bar', title: bar.title, items: bar.items });
 
 /**
  * Makes a sample an app of the desktop when it is in a window of one: it keeps
@@ -46,6 +49,12 @@ export function useDesktop(): void {
         case 'files':
           taker?.take(message.files);
           break;
+        case 'bar':
+          root.toggleAttribute('data-barred', message.drawn);
+          break;
+        case 'pick':
+          bar?.pick(message.id);
+          break;
         case 'look':
           root.setAttribute(WEIGHT_ATTRIBUTE, message.weight);
           if (!isThemeLevel(message.theme)) break;
@@ -57,6 +66,7 @@ export function useDesktop(): void {
     if (!joined) return;
     desktop = joined;
     if (taker) joined.tell({ type: 'takes', into: taker.into });
+    tellBar();
     const stops = [
       joined.leave,
       () => stopKeys(),
@@ -91,6 +101,26 @@ export function useTakesFiles(into: string | null, onFiles: (files: File[]) => v
       desktop?.tell({ type: 'takes', into: null });
     };
   }, [into]);
+}
+
+/** On the shell of an app with a bar of its own: leaves out what the desktop draws instead, and keeps the page's tools as a row. */
+export const BARRED = '[[data-barred]_&]:[&>[data-slot=app-shell-corner]]:hidden [[data-barred]_&]:[&_[data-slot=shell-page-header]]:pl-4 '
+  + '[[data-barred]_&]:[&_[data-slot=shell-page-header]>h1]:sr-only';
+
+/**
+ * What the page's own bar has. On a phone the desktop draws it as the one bar
+ * there, with `items` in its menu, and the page is then under `data-barred`.
+ * Memoise `items`.
+ */
+export function useBar(title: string, items: BarItem[], onPick: (id: string) => void): void {
+  const pick = useEffectEvent(onPick);
+  useEffect(() => {
+    bar = { title, items, pick: (id) => pick(id) };
+    tellBar();
+    return () => {
+      bar = null;
+    };
+  }, [title, items]);
 }
 
 /** Tells the desktop that this sample is staying where it is, though it was asked for `item`. */
