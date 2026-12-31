@@ -1,8 +1,19 @@
 'use client';
 
 import { createContext, useContext } from 'react';
-import type { SiteHeaderCollapse } from './SiteHeader';
-import type { SiteNavOrientation } from './SiteNav';
+
+/**
+ * The breakpoint at which a `SiteHeader` swaps its `mobileNav` for its `nav`.
+ * Tailwind's own names, and only the three a header plausibly collapses at.
+ */
+export type SiteHeaderCollapse = 'sm' | 'md' | 'lg';
+
+/**
+ * Which way a `SiteNav` lays its items out: a row, for a header, or a column,
+ * for a drawer, a footer or a sidebar. A plain string union, so no library's
+ * type reaches the published `.d.ts`.
+ */
+export type SiteNavOrientation = 'horizontal' | 'vertical';
 
 // Where a `SiteNavItem` is being rendered, which decides what it renders as.
 //

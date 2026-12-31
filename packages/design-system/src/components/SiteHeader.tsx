@@ -4,13 +4,9 @@ import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { recipe } from '../lib/recipe';
 import { SiteLink } from './LinkProvider';
-import { SiteHeaderCollapseContext } from './siteNavContext';
+import { SiteHeaderCollapseContext, type SiteHeaderCollapse } from './siteNavContext';
 
-/**
- * The breakpoint at which a `SiteHeader` swaps its `mobileNav` for its `nav`.
- * Tailwind's own names, and only the three a header plausibly collapses at.
- */
-export type SiteHeaderCollapse = 'sm' | 'md' | 'lg';
+export type { SiteHeaderCollapse } from './siteNavContext';
 
 export interface SiteHeaderProps
   extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'className'> {

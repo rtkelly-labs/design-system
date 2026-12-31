@@ -80,7 +80,7 @@ export interface Column<T> {
    * that takes its text as a prop cannot be read, so without this the column
    * has no sort control.
    */
-  sortValue?: (row: T) => any;
+  sortValue?: (row: T) => unknown;
   /**
    * The column that names each row — a hostname, a branch. Its body cells
    * render as `<th scope="row">`, so a screen reader announces the row by it
@@ -334,7 +334,7 @@ export function DataTable<T extends RowData>({
   const normalizedColumns = useMemo<DataTableColumnDef<T>[]>(() => {
     if (!columns) return [];
 
-    return columns.map((col: any) => {
+    return columns.map((col) => {
       // Check if it's already a TanStack ColumnDef
       if ('accessorKey' in col || 'accessorFn' in col || 'id' in col) {
         return col as DataTableColumnDef<T>;
