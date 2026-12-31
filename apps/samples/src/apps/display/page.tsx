@@ -1,7 +1,8 @@
 'use client';
 
-import { DisplaySettings } from '@rtkelly-labs/design-system';
+import { DisplaySettings, cn } from '@rtkelly-labs/design-system';
 import { SAMPLES } from '@/samples/registry';
+import { SAID_ABOVE } from '@/samples/useEmbedded';
 import { useWeightSetting } from '@/samples/useWeight';
 
 const nameOf = (path: string) => (path === '/' ? 'All samples' : SAMPLES.find(({ slug }) => path === `/${slug}`)?.title ?? path);
@@ -10,8 +11,8 @@ const nameOf = (path: string) => (path === '/' ? 'All samples' : SAMPLES.find(({
 export default function Display() {
   const weight = useWeightSetting();
   return (
-    <main id="main-content" className="mx-auto max-w-6xl p-6 [[data-barred]_&]:pt-4">
-      <h1 className="m-0 mb-6 type-heading-1 text-content-primary [[data-barred]_&]:sr-only">Display</h1>
+    <main id="main-content" className="mx-auto max-w-6xl p-6">
+      <h1 className={cn('m-0 mb-6 type-heading-1 text-content-primary', SAID_ABOVE)}>Display</h1>
       <DisplaySettings settings={[weight]} pageName={nameOf} />
     </main>
   );
