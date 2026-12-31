@@ -85,6 +85,12 @@ chooses it in the page's settings, and each choice is designed and measured like
    largest text even at Compact, so any size of text goes with any density. A browser's zoom is still there for
    somebody who wants everything larger. A chart is drawn larger as a whole, in the space it had
    (`useChartZoom`), so its labels keep their room. What a script lays out asks `useReaderTextBoost`.
+13. **Two or three quick options, and a page for the rest.** The theme, the text and the density are what
+   readers change while they work. A site with `DisplaySettings` at an address of its own gives it to
+   `A11yProvider` as `settingsHref`, and its panels then hold those three, whatever else is changed from
+   standard, and a link. What was changed stays in view because it is what a reader comes back to undo. A site
+   with no such page keeps every setting in the panel. The page is also the only place that lists the pages with
+   a density of their own.
 
 ## Consequences
 

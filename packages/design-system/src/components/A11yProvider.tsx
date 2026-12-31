@@ -69,6 +69,8 @@ export interface A11yContextValue {
   replace: (state: A11yState) => void;
   /** Back to the standard design and the system's requests, on every page. */
   reset: () => void;
+  /** The page that holds every setting, if the site has one. */
+  settingsHref?: string;
 }
 
 const A11yContext = createContext<A11yContextValue | undefined>(undefined);
@@ -79,6 +81,11 @@ export interface A11yProviderProps extends A11ySiteOptions {
   persist?: boolean;
   /** Keep them somewhere other than this device. Read once, on mount. */
   storage?: A11yStorage;
+  /**
+   * The address of the page with {@link DisplaySettings} on it. The panels behind a button then hold what is changed
+   * most, the theme, the text and the density, with a link to this page for the rest.
+   */
+  settingsHref?: string;
 }
 
 const matches = (query: string) => typeof window.matchMedia === 'function' && window.matchMedia(query).matches;
@@ -156,7 +163,7 @@ const onServer = () => A11Y_DEFAULT;
  * </ThemeProvider>
  * ```
  */
-export function A11yProvider({ children, density: siteDensity, persist = true, storage = DEVICE }: A11yProviderProps) {
+export function A11yProvider({ children, density: siteDensity, persist = true, storage = DEVICE, settingsHref }: A11yProviderProps) {
   const [choices] = useState(() => createChoices(persist ? storage : undefined));
   const state = useSyncExternalStore(choices.subscribe, choices.get, onServer);
   const page = useSyncExternalStore(onPageChange, thisPage, () => '');
@@ -201,8 +208,9 @@ export function A11yProvider({ children, density: siteDensity, persist = true, s
       },
       replace: commit,
       reset: () => commit(A11Y_DEFAULT),
+      settingsHref,
     }),
-    [state, pageDensity, density, choices, commit],
+    [state, pageDensity, density, choices, commit, settingsHref],
   );
 
   return <A11yContext.Provider value={value}>{children}</A11yContext.Provider>;

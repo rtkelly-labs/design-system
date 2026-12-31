@@ -14,7 +14,7 @@ export function Providers({ children }: { children: ReactNode }) {
   const persist = !useSyncExternalStore(never, pinned, () => false);
   return (
     <ThemeProvider defaultLevel="slate" persist={persist}>
-      <A11yProvider>
+      <A11yProvider settingsHref="/display/">
         <ToastProvider>{children}</ToastProvider>
       </A11yProvider>
     </ThemeProvider>

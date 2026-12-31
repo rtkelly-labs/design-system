@@ -442,6 +442,27 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
+    slug: 'display',
+    paths: [
+      {
+        id: 'default',
+        label: 'Nothing changed',
+        description: 'Every setting at its standard, beside a sample for the ones that change how things read.',
+        kind: 'default',
+      },
+      {
+        id: 'changed',
+        label: 'Larger text and high contrast',
+        description: 'Two settings chosen, so each group can go back to standard by itself.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('radio', { name: 'Larger' }).click();
+          await page.getByRole('radio', { name: 'High' }).click();
+        },
+      },
+    ],
+  },
+  {
     slug: 'colours',
     paths: [
       {
