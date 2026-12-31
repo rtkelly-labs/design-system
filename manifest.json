@@ -1,0 +1,26 @@
+{
+  "pr": "864",
+  "head": "241e4ede9924460afeaf41b5b004604250e022fa",
+  "base": "deb6c5f041f8b43822d42cc6343122b27ce39cea",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 455,
+  "baseStatus": "rendered",
+  "changed": [
+    "beforeafter-default",
+    "beforeafter-sketch",
+    "figurecompositions-editorial",
+    "figurecompositions-incident",
+    "ganttchart-editorial",
+    "ganttchart-sketch",
+    "timeline-shipped",
+    "timeline-sketch"
+  ],
+  "added": [
+    "beforeafter-long-names",
+    "ganttchart-on-a-phone",
+    "timeline-long-dates"
+  ],
+  "unavailable": [],
+  "failures": []
+}
