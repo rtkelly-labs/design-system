@@ -53,8 +53,10 @@ chooses it in the page's settings, and each choice is designed and measured like
    surface showed is outlined. Dividers stay quieter than outlines. Diff tints and filled statuses
    stay, because they carry meaning.
 7. **The settings are offered wherever there is an `A11yProvider`.** `AppShell` and `DocsHeader`
-   show them with nothing to pass. Elsewhere, place an `A11yMenu`. A page offers them once, so an
-   `AppShell` under a `DocsHeader` takes `accessibility={false}`.
+   show them with nothing to pass. Elsewhere, place an `A11yMenu`, or a `DisplayPanel` with a button of
+   your own. A page offers them once, so an `AppShell` under a `DocsHeader` takes `accessibility={false}`.
+   They are a popover, and on a phone a dialog. Closing it after a change offers to undo it for ten
+   seconds: the one toast with an action that goes by itself, because the settings are still there.
 8. **The theme is chosen in the same place, first.** A reader looks for one place that changes how
    the page looks, not two. It stays a Level and `ThemeProvider` still keeps it, so going back to
    standard leaves it alone. With no `A11yProvider`, `DocsHeader` keeps its menu of themes.

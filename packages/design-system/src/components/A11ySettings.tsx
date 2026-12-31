@@ -1,18 +1,22 @@
 'use client';
 
-import { forwardRef } from 'react';
-import type { ButtonHTMLAttributes, HTMLAttributes } from 'react';
+import { cloneElement, forwardRef, useState, useSyncExternalStore } from 'react';
+import type { ButtonHTMLAttributes, HTMLAttributes, MouseEvent, ReactElement, ReactNode } from 'react';
 import { AccessibilityIcon } from '../icons';
 import { cn, recipe } from '../lib/recipe';
 import { LEVELS, isThemeLevel } from '../theme/levels';
-import { useA11y } from './A11yProvider';
+import { useA11y, useOptionalA11y } from './A11yProvider';
 import { A11Y_CHOICES, A11Y_DEFAULT, A11Y_SETTINGS, serialiseA11yState } from './a11yInitScript';
 import type { A11ySetting, A11yState } from './a11yInitScript';
+import type { AppShellSetting } from './AppShell';
 import { Button } from './Button';
+import { Modal } from './Modal';
 import { Popover } from './Popover';
 import { SegmentedControl } from './SegmentedControl';
 import { Switch } from './Switch';
 import { useOptionalTheme } from './ThemeProvider';
+import { useOptionalToast } from './Toast';
+import type { OverlayAlign, OverlaySide } from './Tooltip';
 
 /** Each setting in a reader's words: its name, what it does, its choices, and each choice where its setting is not beside it. */
 const WORDS: { readonly [S in A11ySetting]: { label: string; help: string; choices: Record<A11yState[S], string>; alone: Partial<Record<A11yState[S], string>> } } = {
@@ -51,6 +55,11 @@ const WORDS: { readonly [S in A11ySetting]: { label: string; help: string; choic
 /** Whether the reader has chosen anything. */
 export const a11yChanged = (state: A11yState): boolean => serialiseA11yState(state) !== null;
 
+/** The names of the settings that are not the same in both. */
+const changedBetween = (a: A11yState, b: A11yState): string[] => A11Y_SETTINGS
+  .filter((setting) => a[setting] !== b[setting] || (setting === 'density' && JSON.stringify(a.pageDensity) !== JSON.stringify(b.pageDensity)))
+  .map((setting) => WORDS[setting].label);
+
 /** The settings in a few words, for a control that opens them: what was changed, or how many were. */
 export function describeA11y(state: A11yState): string {
   const changed = A11Y_SETTINGS.filter((setting) => state[setting] !== A11Y_DEFAULT[setting]);
@@ -65,7 +74,7 @@ const settings = recipe({
     root: 'grid gap-4 type-body',
     // On a phone four choices are two by two, so no name is broken over two lines.
     row:
-      'flex-wrap justify-between type-body type-strong text-content-primary '
+      'flex-wrap justify-between type-body type-strong text-content-primary max-sm:[&_[role=radio]]:min-h-control '
       + 'max-sm:[&_[role=radio]]:whitespace-nowrap max-sm:[&_[role=radiogroup]:has(>[role=radio]:nth-of-type(4))]:grid '
       + 'max-sm:[&_[role=radiogroup]:has(>[role=radio]:nth-of-type(4))]:grid-cols-2',
     help: 'm-0 mt-1 type-data text-content-secondary',
@@ -144,7 +153,143 @@ export const A11ySettings = forwardRef<HTMLDivElement, A11ySettingsProps>(functi
 A11ySettings.displayName = 'A11ySettings';
 
 /** The popover's width: four choices in a row, and never wider than a phone. */
-export const A11Y_PANEL = 'w-[34rem] max-w-(--available-width)';
+const A11Y_PANEL = 'w-[34rem] max-w-(--available-width)';
+
+/** A narrow phone, or one on its side: no room for a panel beside the button that opens it. */
+const PHONE = '(width < 40rem), (height < 30rem)';
+const canMatch = () => typeof window.matchMedia === 'function';
+const isPhone = () => canMatch() && window.matchMedia(PHONE).matches;
+const onPhoneChange = (listener: () => void) => {
+  if (!canMatch()) return () => {};
+  const query = window.matchMedia(PHONE);
+  query.addEventListener('change', listener);
+  return () => query.removeEventListener('change', listener);
+};
+
+/** Time to look at the page before deciding. The settings are still there afterwards. */
+const UNDO_MS = 10_000;
+
+export interface DisplayPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'className'> {
+  /** The button that opens it: one element that takes a ref and `onClick`. */
+  trigger: ReactElement<ButtonHTMLAttributes<HTMLButtonElement>>;
+  /** The heading, and the panel's accessible name. "Display" by default. */
+  title?: string;
+  /** Settings of your own, above the reader's. */
+  settings?: readonly AppShellSetting[];
+  /** Leave out the reader's settings, for a panel with only your own. They are left out with no `A11yProvider` too. */
+  accessibility?: boolean;
+  /** Anything else, below the settings. */
+  children?: ReactNode;
+  /** The side of the button it opens on, where it is a popover. */
+  side?: OverlaySide;
+  /** Which edge of the button it lines up with, where it is a popover. */
+  align?: OverlayAlign;
+  /** Open on first render, uncontrolled: for a story. */
+  defaultOpen?: boolean;
+  /** Merged into the panel's classes. */
+  className?: string;
+}
+
+/**
+ * The {@link A11ySettings} behind a button of your own: a popover, and on a
+ * phone a dialog over the whole page. `AppShell` and {@link A11yMenu} use it.
+ *
+ * Under a `ToastProvider`, closing it after a change shows a toast that undoes
+ * every change made while it was open. The toast goes by itself, since the
+ * settings are still where they were.
+ *
+ * @example
+ * ```tsx
+ * <DisplayPanel trigger={<Button>Display</Button>} />
+ * ```
+ */
+export const DisplayPanel = forwardRef<HTMLDivElement, DisplayPanelProps>(function DisplayPanel({
+  trigger, title = 'Display', settings: own = [], accessibility = true, children, side, align, defaultOpen = false, className, ...props
+}, ref) {
+  const phone = useSyncExternalStore(onPhoneChange, isPhone, () => false);
+  const reader = useOptionalA11y();
+  const a11y = accessibility ? reader : undefined;
+  const theme = useOptionalTheme();
+  const toast = useOptionalToast();
+  const now = { state: a11y?.state, level: theme?.level, own: own.map(({ value }) => value) };
+  const [open, setOpen] = useState(defaultOpen);
+  const [before, setBefore] = useState(now);
+
+  const change = (next: boolean) => {
+    setOpen(next);
+    if (next) {
+      setBefore(now);
+      return;
+    }
+    const changed = [
+      ...(before.level !== now.level ? ['Theme'] : []),
+      ...own.filter(({ value }, at) => value !== before.own[at]).map(({ label }) => label),
+      ...(a11y && before.state ? changedBetween(before.state, a11y.state) : []),
+    ];
+    if (changed.length === 0) return;
+    toast?.show({
+      id: 'ds-display',
+      title: `${changed.length === 1 ? changed[0] : `${changed.length} settings`} changed`,
+      description: changed.length > 1 ? changed.join(', ') : undefined,
+      timeout: UNDO_MS,
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          // Only if it was changed: setting it is a choice, and with none the theme follows the system.
+          if (before.level && before.level !== now.level) theme?.setLevel(before.level);
+          own.forEach(({ value, onValueChange }, at) => {
+            const was = before.own[at];
+            if (was !== undefined && was !== value) onValueChange(was);
+          });
+          if (before.state) a11y?.replace(before.state);
+        },
+      },
+    });
+  };
+
+  const content = (
+    <div data-slot="display-panel" className="grid gap-4 type-body">
+      {own.map((setting) => (
+        <SegmentedControl key={setting.label} {...setting} data-control-size="sm" className="flex-wrap justify-between type-body" />
+      ))}
+      {a11y && <A11ySettings className={cn(own.length > 0 && 'border-t-2 border-edge-subtle pt-4')} />}
+      {children}
+    </div>
+  );
+  if (!phone) {
+    return (
+      <Popover ref={ref} title={title} trigger={trigger} side={side} align={align} open={open} onOpenChange={change} className={cn(a11y && A11Y_PANEL, className)} {...props}>
+        {content}
+      </Popover>
+    );
+  }
+  return (
+    <>
+      {cloneElement(trigger, {
+        type: trigger.props.type ?? 'button',
+        onClick: (event: MouseEvent<HTMLButtonElement>) => {
+          trigger.props.onClick?.(event);
+          change(true);
+        },
+        'aria-haspopup': 'dialog',
+        'aria-expanded': open,
+      })}
+      <Modal
+        ref={ref}
+        title={title}
+        open={open}
+        onOpenChange={change}
+        footer={<Button variant="primary" onClick={() => change(false)}>Done</Button>}
+        className={className}
+        {...props}
+      >
+        {content}
+      </Modal>
+    </>
+  );
+});
+
+DisplayPanel.displayName = 'DisplayPanel';
 
 export interface A11yMenuProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type'> {
   /** Which edge of the button the panel lines up with. `end` by default, for the end of a header. */
@@ -171,19 +316,15 @@ export const A11yMenu = forwardRef<HTMLButtonElement, A11yMenuProps>(function A1
   ref,
 ) {
   return (
-    <Popover
-      title="Display"
+    <DisplayPanel
       align={align}
       defaultOpen={defaultOpen}
-      className={A11Y_PANEL}
       trigger={(
         <button ref={ref} type="button" data-slot="a11y-menu" aria-label="Display" className={cn(TRIGGER, className)} {...props}>
           <AccessibilityIcon size="md" />
         </button>
       )}
-    >
-      <A11ySettings />
-    </Popover>
+    />
   );
 });
 

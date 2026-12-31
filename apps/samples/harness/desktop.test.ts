@@ -275,7 +275,15 @@ test('a message is read only when it is one of ours and whole, and nothing else 
   assert.deepEqual(readFromApp({ mark, type: 'copied', text: 'x', item: 4, title: 'One' }), { type: 'copied', text: 'x' });
   assert.deepEqual(readFromApp({ mark, type: 'at', item: 'DS-1', title: 'x'.repeat(2001) }), { type: 'at', item: 'DS-1', title: 'x'.repeat(2000) }, 'a long title is cut');
   assert.deepEqual(readFromDesktop({ mark, type: 'look', theme: 'sketch', weight: 'quiet' }), { type: 'look', theme: 'sketch', weight: 'quiet' });
+  assert.deepEqual(
+    readFromApp({ mark, type: 'bar', title: 'Overview', items: [{ id: 'logs', label: 'Logs', current: true, href: 'x' }, { id: 'a', label: 'A', current: 1 }] }),
+    { type: 'bar', title: 'Overview', items: [{ id: 'logs', label: 'Logs', current: true }, { id: 'a', label: 'A' }] },
+  );
+  assert.deepEqual(readFromDesktop({ mark, type: 'bar', drawn: true }), { type: 'bar', drawn: true });
+  assert.deepEqual(readFromDesktop({ mark, type: 'pick', id: 'logs' }), { type: 'pick', id: 'logs' });
+  for (const junk of [{ mark, type: 'bar', drawn: 'yes' }, { mark, type: 'pick' }]) assert.equal(readFromDesktop(junk), null);
   for (const junk of [
+    { mark, type: 'bar', title: '', items: [] }, { mark, type: 'bar', title: 'x' }, { mark, type: 'bar', title: 'x', items: [null] }, { mark, type: 'bar', title: 'x', items: [{ id: 'a' }] },
     null, undefined, 'ready', 7, [], {}, { type: 'ready' }, { mark, type: 'item', item: 'DS-1' }, { mark, type: 'notify', title: 'x', intent: 'loud' },
     { mark, type: 'at', item: 'DS-1' }, { mark, type: 'at', item: 'x'.repeat(2001), title: 'One' }, { mark, type: 'refused' }, { mark, type: 'done' }, { mark, type: 'open', href: 4 }, { mark, type: 'open', href: 'x'.repeat(2001) },
   ]) assert.equal(readFromApp(junk), null, JSON.stringify(junk));

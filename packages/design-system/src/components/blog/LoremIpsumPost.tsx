@@ -1,6 +1,7 @@
 import type React from 'react';
 import { BlogPost } from './BlogPost';
 import { TLDR } from '../TLDR';
+import { CodeBlock } from '../docs/CodeBlock';
 import { NoteBlock } from '../NoteBlock';
 
 export const LoremIpsumPost: React.FC = () => {
@@ -19,32 +20,28 @@ export const LoremIpsumPost: React.FC = () => {
         we achieve an unmistakable visual identity that scales across every application.
       </TLDR>
 
-      <h2 style={{ fontFamily: 'var(--ds-font-display)', fontSize: '1.75rem', fontWeight: 800, marginTop: '2.5rem', color: 'var(--ds-accent-primary)' }}>
+      <h2 className="mt-10 type-heading-2 text-accent-primary">
         01. The Problem with Generic Web UI
       </h2>
-      <p style={{ marginTop: '1rem' }}>
+      <p className="mt-4">
         Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio. Praesent libero. Sed cursus ante dapibus diam.
         Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum. Praesent mauris. Fusce nec tellus sed augue semper porta.
       </p>
 
       <NoteBlock type="important" title="System rule enforcement">
         Never hardcode pixel border radii or hex literals inside downstream component code.
-        All colors must resolve through standard CSS tokens (<code style={{ color: 'var(--ds-accent-primary)' }}>--ds-accent-primary</code>, <code style={{ color: 'var(--ds-accent-tertiary)' }}>--ds-accent-tertiary</code>) to preserve paper-and-ink theme remapping.
+        All colors must resolve through standard CSS tokens (<code className="text-accent-primary">--ds-accent-primary</code>, <code className="text-accent-tertiary">--ds-accent-tertiary</code>) to preserve paper-and-ink theme remapping.
       </NoteBlock>
 
-      <h2 style={{ fontFamily: 'var(--ds-font-display)', fontSize: '1.75rem', fontWeight: 800, marginTop: '2.5rem', color: 'var(--ds-accent-tertiary)' }}>
+      <h2 className="mt-10 type-heading-2 text-accent-tertiary">
         02. Executable Design Tokens
       </h2>
-      <p style={{ marginTop: '1rem' }}>
+      <p className="mt-4">
         Below is an example of code block rendering within the design system:
       </p>
 
-      <div style={{ margin: '1.5rem 0', border: '1px solid var(--ds-border-default)', backgroundColor: 'var(--ds-surface-base)' }}>
-        <div style={{ padding: '0.75rem 1.25rem', backgroundColor: 'var(--ds-border-strong)', color: 'var(--ds-surface-base)', fontFamily: 'var(--ds-font-mono)', fontWeight: 800, fontSize: '0.875rem' }}>
-          // tailwind-preset.ts
-        </div>
-        {/* Scrollable at narrow widths — see `CodeBlock` for why this needs a tabIndex. */}
-        <pre tabIndex={0} role="region" aria-label="Code sample" style={{ padding: '1.25rem', fontFamily: 'var(--ds-font-mono)', fontSize: '0.875rem', color: 'var(--ds-intent-success)', overflowX: 'auto', margin: 0 }}>
+      <CodeBlock title="tailwind-preset.ts" language="ts">
+        <code>
 {`export const brutalistTailwindPreset = {
   theme: {
     extend: {
@@ -56,15 +53,15 @@ export const LoremIpsumPost: React.FC = () => {
     }
   }
 };`}
-        </pre>
-      </div>
+        </code>
+      </CodeBlock>
 
       <NoteBlock type="tip" title="Dual-mode theme synchronization">
         When cycling to <strong>Sketch</strong> mode, the dark screen transforms into a warm paper sheet,
         while cyan and pink re-map into rich blue and red pen inks.
       </NoteBlock>
 
-      <p style={{ marginTop: '1.5rem' }}>
+      <p className="mt-6">
         In conclusion, adopting this design system as a shared foundation guarantees that every website and project
         inherits a cohesive, high-performance visual surface.
       </p>

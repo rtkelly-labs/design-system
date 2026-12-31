@@ -21,7 +21,7 @@ import { AppsIcon, ArrowLeftIcon, ArrowRightIcon, ChevronDownIcon, CloseIcon, In
 import { accentFillClass } from '../lib/accentClasses';
 import { cn, recipe } from '../lib/recipe';
 import { shapeClass } from '../lib/shape';
-import { A11Y_PANEL, A11ySettings, a11yChanged, describeA11y } from './A11ySettings';
+import { DisplayPanel, a11yChanged, describeA11y } from './A11ySettings';
 import { useOptionalA11y } from './A11yProvider';
 import type { A11yContextValue } from './A11yProvider';
 import { MEDIA_DEFINITIONS } from '../theme/media';
@@ -31,7 +31,6 @@ import { SiteLink } from './LinkProvider';
 import { Menu, MenuRadioGroup, MenuRadioItem } from './Menu';
 import { Popover } from './Popover';
 import { PortalTypeSetContext } from './portalTheme';
-import { SegmentedControl } from './SegmentedControl';
 import type { SegmentedControlChoice } from './SegmentedControl';
 
 /** A choice about the application itself, for the menu's footer. It takes effect at once, and the application keeps it. */
@@ -849,7 +848,6 @@ const foot = recipe({
       'flex size-14 shrink-0 items-center justify-center border-t border-r strong:border-t-2 strong:border-r-2 border-edge-default strong:border-edge-strong bg-surface-base text-content-primary '
       + 'group-hover/foot:bg-surface-sunken group-hover/foot:text-accent-primary group-data-popup-open/foot:text-accent-primary',
     summary: 'flex items-center gap-3 pl-2 type-body text-content-secondary group-hover/foot:text-content-primary',
-    panel: 'grid gap-4 type-body',
     row: 'flex flex-wrap items-baseline justify-between gap-x-4',
     detail: 'mt-1 basis-full type-note text-content-secondary',
   },
@@ -892,10 +890,8 @@ function FooterBar({ settings, facts, a11y, open }: FooterProps & { open: boolea
         </Menu>
       ))}
       {a11y && (
-        <Popover
+        <DisplayPanel
           side="top"
-          title="Display"
-          className={A11Y_PANEL}
           trigger={(
             <button type="button" className={styles.segment({ class: styles.opens() })}>
               Display
@@ -903,9 +899,7 @@ function FooterBar({ settings, facts, a11y, open }: FooterProps & { open: boolea
               <strong>{describeA11y(a11y.state)}</strong>
             </button>
           )}
-        >
-          <A11ySettings />
-        </Popover>
+        />
       )}
       {facts.map((fact, at) => {
         const far = at === 0 && 'ml-auto';
@@ -940,10 +934,11 @@ function FooterCorner({ settings, facts, a11y, always }: FooterProps & { always:
   const styles = foot({ always });
   const urgent = facts.filter((fact) => fact.intent === 'danger' || fact.intent === 'warning');
   return (
-    <Popover
+    <DisplayPanel
       side="top"
       title="Options"
-      className={a11y && A11Y_PANEL}
+      settings={settings}
+      accessibility={a11y !== undefined}
       trigger={(
         <button type="button" data-slot="app-shell-options" className={styles.corner()}>
           <span className={styles.square()}><SlidersIcon size="md" /></span>
@@ -959,29 +954,18 @@ function FooterCorner({ settings, facts, a11y, always }: FooterProps & { always:
         </button>
       )}
     >
-      <div className={styles.panel()}>
-        {settings.map((setting) => (
-          <SegmentedControl key={setting.label} {...setting} data-control-size="sm" className="flex-wrap justify-between type-body" />
-        ))}
-        {a11y && (
-          <section aria-label="Display" className={cn(settings.length > 0 && 'border-t-2 border-edge-subtle pt-4')}>
-            <h4 className="m-0 mb-4 type-body type-strong">Display</h4>
-            <A11ySettings />
-          </section>
-        )}
-        {facts.length > 0 && (
-          <dl className={cn('m-0 grid gap-3', (settings.length > 0 || a11y) && 'border-t-2 border-edge-subtle pt-4')}>
-            {facts.map((fact) => (
-              <div key={fact.label} className={styles.row()}>
-                <dt className="text-content-secondary">{fact.label}</dt>
-                <dd className={cn('m-0 type-strong', fact.intent && ['px-1.5', accentFillClass(fact.intent)])}>{fact.value}</dd>
-                {fact.detail != null && <dd className={cn('m-0', styles.detail())}>{fact.detail}</dd>}
-              </div>
-            ))}
-          </dl>
-        )}
-      </div>
-    </Popover>
+      {facts.length > 0 && (
+        <dl className={cn('m-0 grid gap-3', (settings.length > 0 || a11y) && 'border-t-2 border-edge-subtle pt-4')}>
+          {facts.map((fact) => (
+            <div key={fact.label} className={styles.row()}>
+              <dt className="text-content-secondary">{fact.label}</dt>
+              <dd className={cn('m-0 type-strong', fact.intent && ['px-1.5', accentFillClass(fact.intent)])}>{fact.value}</dd>
+              {fact.detail != null && <dd className={cn('m-0', styles.detail())}>{fact.detail}</dd>}
+            </div>
+          ))}
+        </dl>
+      )}
+    </DisplayPanel>
   );
 }
 

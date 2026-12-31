@@ -25,7 +25,7 @@ const meta: Meta<typeof A11yMenu> = {
 export default meta;
 type Story = StoryObj<typeof A11yMenu>;
 
-/** The theme and four settings, each taking effect as it is chosen. Try one, and the page behind follows. */
+/** The theme and five settings, each taking effect as it is chosen. Try one, and the page behind follows. */
 export const Open: Story = { args: { defaultOpen: true } };
 
 /** Closed: one button, for the end of a header. `DocsHeader` and `AppShell` have the settings already. */
