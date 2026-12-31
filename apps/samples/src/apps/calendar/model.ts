@@ -15,17 +15,15 @@ export type CalendarRole = 'primary' | 'secondary' | 'tertiary' | 'success' | 'q
 export interface CalendarDef {
   id: CalendarId;
   label: string;
-  /** One letter that repeats the colour, so colour is never the only cue. */
-  code: string;
   role: CalendarRole;
 }
 
 export const CALENDARS: CalendarDef[] = [
-  { id: 'work', label: 'Work', code: 'W', role: 'primary' },
-  { id: 'team', label: 'Team', code: 'T', role: 'secondary' },
-  { id: 'personal', label: 'Personal', code: 'P', role: 'tertiary' },
-  { id: 'health', label: 'Health', code: 'H', role: 'success' },
-  { id: 'holiday', label: 'Holidays', code: 'D', role: 'quiet' },
+  { id: 'work', label: 'Work', role: 'primary' },
+  { id: 'team', label: 'Team', role: 'secondary' },
+  { id: 'personal', label: 'Personal', role: 'tertiary' },
+  { id: 'health', label: 'Health', role: 'success' },
+  { id: 'holiday', label: 'Holidays', role: 'quiet' },
 ];
 
 export interface CalEvent {
@@ -230,15 +228,16 @@ export interface Placed {
  * wide, then stretches right across columns that are free for its whole
  * duration. A minimum visual height keeps a 15 minute event legible, and
  * overlap is judged on the *displayed* extent so short blocks never overprint.
+ * One too near midnight to have that height starts earlier, never past the grid's end.
  */
 export function layoutDay(events: CalEvent[], day: number, minVisible: number): Placed[] {
   const base = day * MIN_DAY;
   const segs = events
     .filter((ev) => !ev.allDay && ev.e > base && ev.s < base + MIN_DAY)
     .map((ev) => {
-      const a = Math.max(ev.s, base) - base;
-      const b = Math.min(ev.e, base + MIN_DAY) - base;
-      return { ev, a, b: Math.max(b, a + minVisible), contFrom: ev.s < base, contTo: ev.e > base + MIN_DAY };
+      const from = Math.max(ev.s, base) - base;
+      const b = Math.min(MIN_DAY, Math.max(Math.min(ev.e, base + MIN_DAY) - base, from + minVisible));
+      return { ev, a: Math.min(from, b - minVisible), b, contFrom: ev.s < base, contTo: ev.e > base + MIN_DAY };
     })
     .sort((x, y) => x.a - y.a || y.b - x.b || x.ev.id.localeCompare(y.ev.id));
 
@@ -275,16 +274,28 @@ export function layoutDay(events: CalEvent[], day: number, minVisible: number): 
   return placed;
 }
 
-/**
- * Where a block sits across its day, in percent: its own columns, or with `cascade` a step in from
- * the block before it and on to the day's end, which covers the end of that block's title.
- */
-export function blockBox(p: Pick<Placed, 'col' | 'cols' | 'span'>, cascade: boolean): { left: number; width: number } {
-  if (cascade) {
-    const left = p.col * (100 / (p.cols + 2));
-    return { left, width: 100 - left };
-  }
+/** Where a block sits across its day, in percent: its own columns, so no block covers another. */
+export function blockBox(p: Pick<Placed, 'col' | 'cols' | 'span'>): { left: number; width: number } {
   return { left: (p.col / p.cols) * 100, width: (p.span / p.cols) * 100 };
+}
+
+/** The least a column of events may be drawn at, in px: the start of a word, and a target a finger can hit. */
+export const MIN_COL_PX = 44;
+/** The least a week is drawn at. A narrower screen scrolls it. */
+const MIN_WEEK_PX = 640;
+
+/**
+ * How the days on show divide the width, from the most events each holds side by side.
+ *
+ * In a week a busier day takes a larger share, so three at once stay readable without covering each
+ * other. Where even that would leave a column under `MIN_COL_PX`, the grid gets wider and scrolls.
+ */
+export function dayWidths(most: number[], gutter: number): { shares: number[]; minWidth: number } {
+  const week = most.length > 1;
+  const shares = most.map((n) => (!week || n < 2 ? 1 : n === 2 ? 1.25 : 0.7 * n));
+  const total = shares.reduce((sum, f) => sum + f, 0);
+  const perColumn = Math.min(...shares.map((f, i) => f / Math.max(1, most[i])));
+  return { shares, minWidth: Math.max(week ? MIN_WEEK_PX : 0, Math.ceil(gutter + (total * MIN_COL_PX) / perColumn)) };
 }
 
 export interface Lane {

@@ -37,8 +37,8 @@ import type { ControlSize } from '../theme/media';
  * Exported for `./Select` (#164), whose closed trigger has to look like the
  * native control it replaced — one recipe is what makes that true rather than
  * approximately true. `src/index.ts` names this module's exports rather than
- * re-exporting it wholesale, so the recipe, and the `tailwind-variants` type
- * it carries, stays out of the published `.d.ts`.
+ * re-exporting it wholesale, so the recipe, and the type it carries, stays out
+ * of the published `.d.ts`.
  */
 export const fieldControl = recipe({
   slots: {

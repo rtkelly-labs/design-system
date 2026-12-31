@@ -13,6 +13,7 @@ export const A11Y_CHOICES = {
   colors: ['standard', 'red-green', 'blue-yellow', 'none'],
   contrast: ['system', 'standard', 'high'],
   motion: ['system', 'full', 'reduced'],
+  targets: ['standard', 'large'],
 } as const satisfies { colors: readonly ('standard' | ReaderColorSet)[] } & Record<string, readonly string[]>;
 
 export type A11ySetting = keyof typeof A11Y_CHOICES;
@@ -23,7 +24,7 @@ export type A11yState = { readonly [S in A11ySetting]: (typeof A11Y_CHOICES)[S][
 export const A11Y_SETTINGS = Object.keys(A11Y_CHOICES) as readonly A11ySetting[];
 
 /** Nothing chosen: the standard design, and the system's own requests for contrast and motion. */
-export const A11Y_DEFAULT: A11yState = { colors: 'standard', contrast: 'system', motion: 'system' };
+export const A11Y_DEFAULT: A11yState = { colors: 'standard', contrast: 'system', motion: 'system', targets: 'standard' };
 
 /** Where the choices are kept, as one JSON object. */
 export const A11Y_STORAGE_KEY = 'ds-a11y';

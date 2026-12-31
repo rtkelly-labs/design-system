@@ -253,8 +253,8 @@ describe('Tabs', () => {
       </Tabs>,
     );
     const defaultTab = screen.getByRole('tab');
-    expect(defaultTab.className).toContain('font-sans');
-    expect(defaultTab.className).not.toContain('font-mono');
+    expect(defaultTab.className).toContain('type-data');
+    expect(defaultTab.className).not.toContain('type-code');
     unmount();
 
     render(
@@ -266,7 +266,7 @@ describe('Tabs', () => {
       </Tabs>,
     );
     const monoTab = screen.getByRole('tab');
-    expect(monoTab.className).toContain('font-mono');
+    expect(monoTab.className).toContain('type-code');
     // A tab is chosen, so it is in sentence case in both faces (DESIGN.md §7).
     expect(monoTab.className).not.toContain('uppercase');
   });
@@ -404,6 +404,18 @@ describe('TabsList actions', () => {
 });
 
 describe('the editor variant', () => {
+  it.each([['sans', 'type-data'], ['mono', 'type-code']] as const)('keeps the %s face it was given, at regular weight', (font, role) => {
+    render(
+      <Tabs defaultValue="a" variant="editor" font={font}>
+        <TabsList label="Open editors">
+          <TabsTab value="a">a.ts</TabsTab>
+        </TabsList>
+      </Tabs>,
+    );
+    const roles = screen.getByRole('tab', { name: 'a.ts' }).className.split(' ').filter((c) => c.startsWith('type-'));
+    expect(roles).toEqual([role, 'type-normal']);
+  });
+
   it('opens the selected tab into its content: the content ground, a 1px accent top, regular weight', () => {
     render(
       <Tabs defaultValue="a" variant="editor">
@@ -414,8 +426,8 @@ describe('the editor variant', () => {
       </Tabs>,
     );
     const [a, b] = screen.getAllByRole('tab').map((t) => t.className.split(/\s+/));
-    expect(a).toEqual(expect.arrayContaining(['bg-surface-base', 'border-t', 'border-t-[var(--tabs-accent)]', 'font-normal']));
-    expect(a).not.toContain('font-semibold');
+    expect(a).toEqual(expect.arrayContaining(['bg-surface-base', 'border-t', 'border-t-[var(--tabs-accent)]', 'type-normal']));
+    expect(a).not.toContain('type-strong');
     expect(b).toContain('border-t-transparent');
     expect(b).not.toContain('bg-surface-base');
   });

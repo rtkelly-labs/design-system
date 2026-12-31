@@ -21,7 +21,7 @@ export const Default: Story = {
  */
 export const Levels: Story = {
   render: () => (
-    <div>
+    <div className="grid gap-6">
       <AnchorHeading level={1} id="h1">Level one</AnchorHeading>
       <AnchorHeading level={2} id="h2">Level two</AnchorHeading>
       <AnchorHeading level={3} id="h3">Level three</AnchorHeading>

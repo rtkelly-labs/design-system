@@ -61,8 +61,9 @@ async function make(sha, name) {
   const run = (cwd, command, ...args) => execFileSync(command, args, { cwd: path.join(dir, cwd), stdio: ['ignore', 'ignore', 'pipe'], maxBuffer: 1 << 26 });
   try {
     git('worktree', 'add', '--detach', dir, sha);
-    // A newer pnpm fails when it skips a package's install script. Nothing here needs one.
-    run('.', 'pnpm', 'install', '--frozen-lockfile', '--prefer-offline', '--config.strict-dep-builds=false');
+    // A commit from before pnpm 11 does not say what pnpm-workspace.yaml says now:
+    // that a skipped install script and a day-old version are both fine.
+    run('.', 'pnpm', 'install', '--frozen-lockfile', '--prefer-offline', '--config.strict-dep-builds=false', '--config.minimum-release-age=0');
     run('packages/design-system', 'pnpm', 'build');
     run('packages/design-system-report', process.execPath, 'scripts/report.mjs', 'reports/compendium.tsx', '--no-typecheck', '--title', 'Compendium');
     return await readFile(path.join(dir, 'packages/design-system-report/reports/compendium.html'), 'utf8');

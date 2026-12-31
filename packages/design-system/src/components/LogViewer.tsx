@@ -378,9 +378,9 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
           onKeyDown={(event) => onRowKeyDown(event, index, entry)}
         >
           <span aria-hidden="true" className={styles.toggle()}>{open ? <ChevronDownIcon /> : <ChevronRightIcon />}</span>
-          <time dateTime={new Date(entry.time).toISOString()} className={styles.time()}>{stamp}</time>
-          <span className={styles.severity()}><SeverityBadge severity={entry.severity} className="px-1 py-0 border" /></span>
-          {hasServices ? <span className={styles.service()} title={entry.service}>{entry.service ?? ''}</span> : null}
+          <time dateTime={new Date(entry.time).toISOString()} className={styles.time()}>{stamp}</time>{' '}
+          <span className={styles.severity()}><SeverityBadge severity={entry.severity} className="px-1 py-0 border" /></span>{' '}
+          {hasServices ? <span className={styles.service()} title={entry.service}>{entry.service ?? ''}</span> : null}{' '}
           <Highlighted text={entry.message} query={query} className={styles.message()} />
         </button>
         {open ? (

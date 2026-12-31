@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '80ce638512f5',
+  reviewed: 'dd912f51778d',
   entries: {
     WorkingLine: {
       summary: 'One line that says an agent is still working, and on what.',

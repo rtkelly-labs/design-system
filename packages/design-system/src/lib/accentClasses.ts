@@ -111,6 +111,18 @@ const FILL_HOVER: Record<CanonicalAccent, string> = {
   'intent-danger': 'hover:bg-accent-primary',
 };
 
+/** The stripe down a card's left edge. */
+const STRIPE: Record<CanonicalAccent, string> = {
+  'accent-primary': 'border-l-accent-primary',
+  'accent-secondary': 'border-l-accent-secondary',
+  'accent-tertiary': 'border-l-accent-tertiary',
+  'accent-quiet': 'border-l-accent-quiet',
+  'intent-info': 'border-l-intent-info',
+  'intent-success': 'border-l-intent-success',
+  'intent-warning': 'border-l-intent-warning',
+  'intent-danger': 'border-l-intent-danger',
+};
+
 const HOVER_EDGE: Record<CanonicalAccent, string> = {
   'accent-primary': 'hover:border-accent-primary hover:shadow-hard-accent-primary',
   'accent-secondary': 'hover:border-accent-secondary hover:shadow-hard-accent-secondary',
@@ -125,6 +137,11 @@ const HOVER_EDGE: Record<CanonicalAccent, string> = {
 /** Foreground colour for an accent token. */
 export function accentTextClass(token: AccentToken | undefined, fallback?: AccentToken): string {
   return TEXT[canonicalAccent(token, fallback)];
+}
+
+/** Left edge colour for an accent token. */
+export function accentStripeClass(token: AccentToken | undefined, fallback?: AccentToken): string {
+  return STRIPE[canonicalAccent(token, fallback)];
 }
 
 /** Focus border + ring for form controls. */
@@ -147,4 +164,4 @@ export function accentFillClass(token: AccentToken | undefined, fallback?: Accen
   return `${FILL[role]} ${FILL_HOVER[role]}`;
 }
 
-export const ACCENT_CLASS_MAPS = { TEXT, FOCUS_RING, HOVER_EDGE, FILL, FILL_HOVER } as const;
+export const ACCENT_CLASS_MAPS = { TEXT, FOCUS_RING, STRIPE, HOVER_EDGE, FILL, FILL_HOVER } as const;

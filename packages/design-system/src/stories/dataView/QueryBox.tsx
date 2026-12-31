@@ -140,7 +140,7 @@ function Plate({ clause, fields }: { clause: Clause; fields: readonly Field[] })
   const said = describe(clause, fields);
   return (
     <>
-      <span className="flex shrink-0 items-center bg-content-primary px-2 type-status text-content-inverse">{said.field}</span>
+      <span className="flex shrink-0 items-center bg-content-primary px-2 type-status text-content-inverse">{said.field}</span>{' '}
       <span className="truncate px-2 leading-9 font-bold sm:px-2.5 sm:text-lg">{said.op && said.op !== 'is' ? `${said.op} ` : ''}{said.value}</span>
     </>
   );
@@ -262,10 +262,13 @@ export function QueryBox({ query, onQueryChange, fields, rows, now, views = [], 
           <ul aria-label="Conditions" className="contents">
             {query.clauses.map((clause, i) => {
               const field = fields.find((f) => f.key === clause.field);
-              const said = Object.values(describe(clause, fields)).filter(Boolean).join(' ');
+              const words = describe(clause, fields);
+              const said = Object.values(words).filter(Boolean).join(' ');
+              // A plate leaves `is` out, and its name says what it shows.
+              const shown = strong && words.op === 'is' ? `${words.field} ${words.value}` : said;
               return (
                 <li key={`${clause.field} ${i}`} className={styles.chip}>
-                  <Popover title={field?.label ?? 'Any column'} trigger={<button type="button" aria-label={`Change ${said}`} className={styles.chipText}>{strong ? <Plate clause={clause} fields={fields} /> : <Words clause={clause} fields={fields} />}</button>}>
+                  <Popover title={field?.label ?? 'Any column'} trigger={<button type="button" aria-label={`Change ${shown}`} className={styles.chipText}>{strong ? <Plate clause={clause} fields={fields} /> : <Words clause={clause} fields={fields} />}</button>}>
                     <ClauseEditor clause={clause} field={field} rows={rows} query={query} fields={fields} now={now} onChange={(to) => onQueryChange({ ...query, clauses: query.clauses.map((c) => (c === clause ? to : c)) })} />
                   </Popover>
                   <button type="button" aria-label={`Remove ${said}`} onClick={() => drop(clause)} className={styles.chipClose}><CloseIcon size={strong ? 'md' : 'sm'} /></button>

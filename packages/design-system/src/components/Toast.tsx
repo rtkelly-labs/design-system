@@ -118,8 +118,8 @@ interface ToastData {
 
 /**
  * The surface. A recipe in this file rather than a shared module because
- * nothing else wears it — and nothing exports it, so `tailwind-variants`' types
- * stay out of the `.d.ts`.
+ * nothing else wears it — and nothing exports it, so its slots and variants stay
+ * out of the `.d.ts`.
  *
  * The intent classes are the same `--ds-intent-*` custom properties
  * `semanticTokens.intent` names and `NoteBlock` paints inline: a toast and the
@@ -160,13 +160,13 @@ const toast = recipe({
       + 'data-[limited]:hidden motion-reduce:transition-none',
     icon: 'mt-0.5 h-4 w-4 shrink-0',
     content: 'flex min-w-0 flex-1 flex-col gap-1',
-    title: 'font-display text-sm font-extrabold',
-    description: 'font-sans text-sm leading-relaxed text-content-primary',
+    title: 'type-heading-4',
+    description: 'type-body text-content-primary',
     actions: 'mt-2 flex',
     // The dialogs' close control. A toast has no header for it to fill, so it is the icon alone, with room round it to press.
     close:
       '-m-2 flex size-9 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 '
-      + 'text-content-primary hover:bg-content-primary hover:text-surface-base [@media(any-pointer:coarse)]:-m-3 [@media(any-pointer:coarse)]:size-11',
+      + 'text-content-primary hover:bg-content-primary hover:text-surface-base touch-targets:-m-3 touch-targets:size-11',
   },
   variants: {
     intent: {

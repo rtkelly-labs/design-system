@@ -33,7 +33,7 @@ const runTree = recipe({
     state: 'inline-flex items-center gap-1 border border-current px-1.5 type-label whitespace-nowrap',
     money: 'flex min-w-[4.5rem] flex-col items-end',
     cost: 'type-data type-strong',
-    time: 'type-note tabular-nums text-content-muted',
+    time: 'relative type-note tabular-nums text-content-muted',
     folded: 'type-note text-content-muted',
     errors: 'type-note type-strong text-intent-danger',
     empty: 'px-3 py-4 type-data text-content-muted',
@@ -48,20 +48,6 @@ const runTree = recipe({
     },
   },
 });
-
-/** What a screen reader hears for one agent: the row, said in words. */
-export function describeRunNode(node: RunNode, currency?: string): string {
-  return [
-    node.name,
-    ...(node.model ? [node.model] : []),
-    STATUS_WORD[node.status],
-    node.task,
-    ...(node.cost !== undefined ? [`${formatTraceCost(node.cost, currency)}${node.partial ? ' so far' : ''}`] : []),
-    formatTraceDuration(node.duration),
-    ...(node.toolCalls ? [`${node.toolCalls} tool ${node.toolCalls === 1 ? 'call' : 'calls'}`] : []),
-    ...(node.errors ? [`${node.errors} failed below`] : []),
-  ].join(', ');
-}
 
 export interface RunTreeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSelect'> {
   /** The run's spans, or a model built with `buildTrace`. Only agent spans become rows. */
@@ -207,7 +193,6 @@ export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree
                 aria-level={node.depth + 1}
                 aria-expanded={hasChildren ? open : undefined}
                 aria-selected={selected}
-                aria-label={describeRunNode(node, currency)}
                 data-slot="run-tree-node"
                 data-run-id={node.id}
                 data-status={node.status}
@@ -228,7 +213,7 @@ export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree
                   <span data-slot="run-tree-label" className={styles.label()}>
                     <span>
                       <span data-slot="run-tree-name" className={styles.name()}>{node.name}</span> {node.model ? <span data-slot="run-tree-model" className={styles.model()}>{node.model}</span> : null}
-                    </span>
+                    </span>{' '}
                     <span data-slot="run-tree-task" className={styles.task()}>
                       {node.task}
                       {node.toolCalls ? ` · ${node.toolCalls} tool ${node.toolCalls === 1 ? 'call' : 'calls'}` : ''}
@@ -236,17 +221,19 @@ export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree
                       {node.errors ? <span data-slot="run-tree-errors" className={styles.errors()}> · {node.errors} failed below</span> : null}
                     </span>
                   </span>
-                </span>
-                <span aria-hidden="true" data-slot="run-tree-state" className={styles.state({ status: node.status })}>
+                </span>{' '}
+                <span data-slot="run-tree-state" className={styles.state({ status: node.status })}>
                   {/* Separate elements, so the flex gap separates mark and word. */}
-                  {node.status === 'running' ? <Spinner size="sm" accent="current" still label="" /> : <span>{node.status === 'waiting' ? <HandIcon /> : node.status === 'done' ? <CheckIcon /> : <FailedIcon />}</span>}
+                  {node.status === 'running' ? <Spinner size="sm" accent="current" still label="" aria-hidden="true" /> : <span>{node.status === 'waiting' ? <HandIcon /> : node.status === 'done' ? <CheckIcon /> : <FailedIcon />}</span>}
                   <span>{STATUS_WORD[node.status]}</span>
-                </span>
-                <span aria-hidden="true" data-slot="run-tree-cost" className={styles.money()}>
-                  {node.cost !== undefined ? <span data-slot="run-tree-amount" className={styles.cost()}>{formatTraceCost(node.cost, currency)}</span> : null}
+                </span>{' '}
+                <span data-slot="run-tree-cost" className={styles.money()}>
+                  {node.cost !== undefined ? <span data-slot="run-tree-amount" className={styles.cost()}>{formatTraceCost(node.cost, currency)}</span> : null}{' '}
                   <span data-slot="run-tree-time" className={styles.time()}>
                     {formatTraceDuration(node.duration)}
                     {node.tokens ? ` · ${formatTraceTokens(node.tokens)} tokens` : ''}
+                    {/* The row takes its name from its text, because the width decides how much of the task is in it. */}
+                    {node.cost !== undefined && node.partial ? <span className="sr-only">, cost so far</span> : null}
                   </span>
                 </span>
               </div>

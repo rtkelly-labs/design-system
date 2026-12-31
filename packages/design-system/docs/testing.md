@@ -31,8 +31,9 @@ gate nothing ([ADR 0009](./adr/0009-no-golden-images.md)).
 - **The types a consumer gets are tested from the build**, with `pnpm test:types`, because the bundler rewrites them on the
   way out. Keep it to promises a consumer leans on.
 
-Mutation testing (`pnpm test:mutation`) and random exploration (`pnpm test:explore`) are instruments, not gates. They
-run on a pull request that asks by label. Read what survived, not the score, and expect some of it not to matter.
+Mutation testing (`pnpm test:mutation`, and `pnpm test:mutation:logic` for pure modules with string literals mutated)
+and random exploration (`pnpm test:explore`) are instruments, not gates. They run on a pull request that asks by label.
+Read what survived, not the score, and expect some of it not to matter.
 
 ## Rules for putting parts together
 
