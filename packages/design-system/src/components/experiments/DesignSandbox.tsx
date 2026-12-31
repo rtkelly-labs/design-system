@@ -232,10 +232,10 @@ export const DesignSandbox: React.FC = () => {
           <PageHeader title="Brutalist hardware gear" subtitle="High-performance developer gear & edge modules" accent="tertiary" icon={ShoppingBagIcon} />
 
           <div className="flex gap-2 flex-wrap mb-4">
-            <Tag text="All gear" accent="tertiary" />
-            <Tag text="Edge nodes" accent="primary" />
-            <Tag text="Terminal hardware" accent="secondary" />
-            <Tag text="Security keys" accent="success" />
+            <Tag text="All gear" />
+            <Tag text="Edge nodes" />
+            <Tag text="Terminal hardware" />
+            <Tag text="Security keys" />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

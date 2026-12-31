@@ -2,7 +2,7 @@
  * Writes `src/apps/sandbox/props.ts`: for each component the sandbox draws, the
  * props that take one of a few values, read from the installed package's types.
  *
- *   node scripts/sandbox-props.mjs           write it (after `pnpm ds`)
+ *   node scripts/sandbox-props.mjs           write it (after building the package)
  *   node scripts/sandbox-props.mjs --check   fail if it is stale (in `pnpm test`)
  */
 
@@ -33,7 +33,7 @@ const program = ts.createProgram([ENTRY], {
 });
 const checker = program.getTypeChecker();
 const source = program.getSourceFile(ENTRY);
-if (!source) throw new Error('The design system is not installed. Run `pnpm ds` first.');
+if (!source) throw new Error('The design system is not built. Run `pnpm --filter @rtkelly-labs/design-system build` first.');
 const exported = new Map(checker.getExportsOfModule(checker.getSymbolAtLocation(source)).map((one) => [one.name, one]));
 
 /** The values a type allows, or `undefined` when it is not a short list of them. */

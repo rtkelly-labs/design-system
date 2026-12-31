@@ -41,11 +41,11 @@ test('a variant is exactly one of ref or url', () => {
   fails({ ...base(), variants: [{ id: 'a', ref: 'x', url: 'http://localhost:1' }, { id: 'b', ref: 'y' }] }, /exactly one of ref or url/);
 });
 
-test('a design-system source is npm or git, and only on a ref variant', () => {
-  fails({ ...base(), variants: [{ id: 'a', ref: 'x', designSystem: 'path:../ds' }, { id: 'b', ref: 'y' }] }, /npm:<version> or git:<ref>/);
-  fails({ ...base(), variants: [{ id: 'a', ref: 'x' }, { id: 'b', url: 'http://localhost:1', designSystem: 'npm:1.0.0' }] }, /no designSystem on a url variant/);
-  const e = parseExperiment({ ...base(), variants: [{ id: 'a', ref: 'x', designSystem: 'npm:0.20.0' }, { id: 'b', ref: 'x', designSystem: 'local' }] }, 'x.json', LEVELS);
-  assert.equal(e.variants[0]?.designSystem, 'npm:0.20.0');
+test('a design-system source is a commit, and only on a ref variant', () => {
+  fails({ ...base(), variants: [{ id: 'a', ref: 'x', designSystem: 'npm:0.20.0' }, { id: 'b', ref: 'y' }] }, /expected local or git:<ref>/);
+  fails({ ...base(), variants: [{ id: 'a', ref: 'x' }, { id: 'b', url: 'http://localhost:1', designSystem: 'git:main' }] }, /no designSystem on a url variant/);
+  const e = parseExperiment({ ...base(), variants: [{ id: 'a', ref: 'x', designSystem: 'git:v0.20.0' }, { id: 'b', ref: 'x', designSystem: 'local' }] }, 'x.json', LEVELS);
+  assert.equal(e.variants[0]?.designSystem, 'git:v0.20.0');
   assert.equal(e.variants[1]?.designSystem, 'local');
 });
 

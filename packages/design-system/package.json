@@ -122,6 +122,7 @@
     "prepublishOnly": "pnpm tokens:build && pnpm build",
     "walkthrough": "playwright test --config=playwright.walkthrough.config.ts",
     "walkthrough:show": "playwright show-report walkthrough-report",
+    "check:pack": "node scripts/check-pack.mjs",
     "check:import-graph": "node scripts/check-import-graph.mjs",
     "check:import-graph:list": "node scripts/check-import-graph.mjs --list",
     "evidence:bytes": "node scripts/evidence-bytes.mjs",

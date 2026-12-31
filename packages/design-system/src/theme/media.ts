@@ -77,6 +77,20 @@ export type ControlSize = (typeof CONTROL_SIZES)[number];
  */
 export const CONTROL_SIZE_ATTRIBUTE = 'data-control-size';
 
+/** How close together a reader can have a page. `standard` is as it was drawn. */
+export const READER_DENSITIES = ['compact', 'standard', 'roomy'] as const;
+
+export type ReaderDensity = (typeof READER_DENSITIES)[number];
+
+/**
+ * The step whose space a control has at a density (ADR 0018): the one below its
+ * own, its own, or the one above. The ends of the scale stay where they are.
+ */
+export function stepAtDensity(size: ControlSize, density: ReaderDensity): ControlSize {
+  const at = CONTROL_SIZES.indexOf(size) + READER_DENSITIES.indexOf(density) - 1;
+  return CONTROL_SIZES[Math.min(Math.max(at, 0), CONTROL_SIZES.length - 1)]!;
+}
+
 /** One step of the control scale. Every field is in the Medium's own unit. */
 interface ControlStep {
   /** The border box, edge included. */

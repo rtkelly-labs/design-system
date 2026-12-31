@@ -24,11 +24,14 @@ chooses it in the page's settings, and each choice is designed and measured like
 | Colours | Standard, Red-green, Blue-yellow, No colour | code, diffs, and dashes on chart lines |
 | Contrast | System, Standard, High | every surface is pure white or black, and lines are the ink |
 | Motion | System, Full, Reduced | what `motion-reduce:` already answers, and motion drawn by a script |
+| Density | Auto, Compact, Standard, Roomy | the space in controls, table rows, and the gaps between controls |
 | Targets | Standard, Large | buttons, fields, menu items and links outside a sentence take a press across at least 44px |
 
 1. **By default nothing is on.** A setting is a `data-a11y-*` attribute on the document, present
    only while it is chosen. The one thing followed without asking is the system's own request for
-   less motion or more contrast, because there the reader has already asked.
+   less motion or more contrast, because there the reader has already asked. Density is the one
+   setting whose `system` is a guess: a touch screen is roomy, because a finger needs the space. A
+   site that knows better gives `A11yProvider` a density.
 2. **Some things are never a setting.** Text meets the contrast floor, everything works from a
    keyboard and a screen reader, and colour is never the only sign of a state. A colour set is
    never the reason a page passes WCAG 1.4.1.
@@ -50,8 +53,10 @@ chooses it in the page's settings, and each choice is designed and measured like
    surface showed is outlined. Dividers stay quieter than outlines. Diff tints and filled statuses
    stay, because they carry meaning.
 7. **The settings are offered wherever there is an `A11yProvider`.** `AppShell` and `DocsHeader`
-   show them with nothing to pass. Elsewhere, place an `A11yMenu`. A page offers them once, so an
-   `AppShell` under a `DocsHeader` takes `accessibility={false}`.
+   show them with nothing to pass. Elsewhere, place an `A11yMenu`, or a `DisplayPanel` with a button of
+   your own. A page offers them once, so an `AppShell` under a `DocsHeader` takes `accessibility={false}`.
+   They are a popover, and on a phone a dialog. Closing it after a change offers to undo it for ten
+   seconds: the one toast with an action that goes by itself, because the settings are still there.
 8. **The theme is chosen in the same place, first.** A reader looks for one place that changes how
    the page looks, not two. It stays a Level and `ThemeProvider` still keeps it, so going back to
    standard leaves it alone. With no `A11yProvider`, `DocsHeader` keeps its menu of themes.
@@ -62,6 +67,15 @@ chooses it in the page's settings, and each choice is designed and measured like
    `large-targets:`. The a11y suite measures every asserted component story with the setting on. A
    link or an `InlineAction` in a line of text keeps the size of its line, as WCAG 2.5.5 allows. The
    default stays 24px or more, WCAG 2.5.8, so a dense screen stays dense for everybody else.
+10. **Density moves the control scale by one step.** At Roomy each step has the height and gap of
+   the one above, and is no wider, because a phone has no width to give. At Compact it has the height,
+   inset and gap of the one below. It keeps its own type size. So a control follows
+   whatever its size, and what was larger is never the smaller. What a script lays out asks
+   `useReaderDensity`. A component's `density` prop is the author's, and the reader's moves it.
+11. **Density can be a page's own.** It is the one setting that is about the work and not only the
+   reader: a long table wants to be compact on a screen where a form does not. "Only on this page"
+   keeps the choice for that address, and it goes before the site's. The others are the reader's
+   everywhere. A choice reaches the site's other open tabs and frames at once.
 
 ## Consequences
 

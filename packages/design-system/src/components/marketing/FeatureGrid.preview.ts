@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'b2e78b9b417a',
+  reviewed: '01525aafeacf',
   entries: {
     FeatureGrid: {
       summary: 'Features, or principles, in a grid under a heading.',

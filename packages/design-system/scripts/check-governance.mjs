@@ -577,31 +577,25 @@ for (const file of PROSE) {
 
 const RENDER_IMAGE = /^mcr\.microsoft\.com\/playwright:v(\d+\.\d+\.\d+)-noble@sha256:([0-9a-f]{64})$/;
 const RENDERS = /^\s*(?:-\s+)?run:.*(?:pnpm\s+(?:test:visual|test:a11y|walkthrough|manifesto|compendium)\b|playwright\s+test)/;
-const lockedPlaywright = /^ {2}'@playwright\/test@(\d+\.\d+\.\d+)':/m.exec(
-  readFileSync(path.join(GITHUB_ROOT, 'pnpm-lock.yaml'), 'utf8'),
-)?.[1];
+const ROOT_LOCK = readFileSync(path.join(GITHUB_ROOT, 'pnpm-lock.yaml'), 'utf8');
+const lockedPlaywright = /^ {2}'@playwright\/test@(\d+\.\d+\.\d+)':/m.exec(ROOT_LOCK)?.[1];
 /*
- * The samples (apps/samples) are their own pnpm root with their own lockfile
- * (ADR 0013), and `samples.yml` renders their compendium in the same image. Their
- * `playwright` looks for the Chromium of its own version, and the image carries
- * one: so the samples' lockfile must pin the root lockfile's version too.
+ * The samples (apps/samples) drive `playwright` itself, not `@playwright/test`, and
+ * `samples.yml` renders their compendium in the same image. `playwright` looks for
+ * the Chromium of its own version, and the image carries one: so every `playwright`
+ * the lockfile holds must be the version the image is built for.
  */
-const SAMPLES_LOCK = path.join(GITHUB_ROOT, 'apps/samples/pnpm-lock.yaml');
-const samplesPlaywright = (() => {
-  try {
-    return /^ {2}playwright@(\d+\.\d+\.\d+):/m.exec(readFileSync(SAMPLES_LOCK, 'utf8'))?.[1];
-  } catch {
-    return undefined;
-  }
-})();
-if (samplesPlaywright && samplesPlaywright !== lockedPlaywright) {
+const strayPlaywright = [...ROOT_LOCK.matchAll(/^ {2}playwright@(\d+\.\d+\.\d+):/gm)]
+  .map((match) => match[1])
+  .filter((version) => version !== lockedPlaywright);
+if (strayPlaywright.length) {
   problems.push(
-    `apps/samples/pnpm-lock.yaml pins playwright ${samplesPlaywright}, and the root lockfile ` +
-      `@playwright/test ${lockedPlaywright}. samples.yml renders in the image built for the root's ` +
-      `version, whose one Chromium is the only one there — bump both together.`,
+    `pnpm-lock.yaml has playwright ${[...new Set(strayPlaywright)].join(', ')} beside @playwright/test ${lockedPlaywright}. ` +
+      `The rendering jobs run in the image built for the second, whose one Chromium is the only one there — ` +
+      `bump \`playwright\` in apps/samples and \`@playwright/test\` together.`,
   );
 }
-note('render', !samplesPlaywright || samplesPlaywright === lockedPlaywright, `apps/samples playwright ${samplesPlaywright ?? '(no lockfile)'} = root ${lockedPlaywright}`);
+note('render', !strayPlaywright.length, `every playwright in the lockfile = @playwright/test ${lockedPlaywright}`);
 const images = new Map();
 
 for (const job of ALL_JOBS) {

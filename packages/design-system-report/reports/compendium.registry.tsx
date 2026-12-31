@@ -63,6 +63,7 @@ import * as ColorFieldStories from '../../design-system/src/stories/ColorField.s
 import * as FileDropStories from '../../design-system/src/stories/FileDrop.stories';
 import * as ContextMenuStories from '../../design-system/src/stories/ContextMenu.stories';
 import * as A11yMenuStories from '../../design-system/src/stories/A11yMenu.stories';
+import * as DisplayPanelStories from '../../design-system/src/stories/DisplayPanel.stories';
 import * as A11ySettingsStories from '../../design-system/src/stories/A11ySettings.stories';
 import * as SegmentedControlStories from '../../design-system/src/stories/SegmentedControl.stories';
 import * as FieldActionStories from '../../design-system/src/stories/FieldAction.stories';
@@ -452,7 +453,8 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'ColorField', group: 'Forms', height: 82, layout: 'side', states: fromStories(ColorFieldStories, ['Default', 'WithAnError', 'Disabled']) },
   { component: 'FileDrop', group: 'Forms', height: 90, layout: 'side', states: fromStories(FileDropStories, ['WithStagedFiles']) },
   { component: 'A11yMenu', group: 'Forms', height: 30, layout: 'side', states: fromStories(A11yMenuStories, ['InAHeader']) },
-  { component: 'A11ySettings', group: 'Forms', height: 90, layout: 'side', states: fromStories(A11ySettingsStories, ['Changed']) },
+  { component: 'DisplayPanel', group: 'Forms', height: 30, layout: 'side', states: fromStories(DisplayPanelStories, ['InAHeader']) },
+  { component: 'A11ySettings', group: 'Forms', height: 98, layout: 'side', states: fromStories(A11ySettingsStories, ['Changed']) },
   { component: 'SegmentedControl', group: 'Forms', height: 43, layout: 'side', states: fromStories(SegmentedControlStories, ['Default', 'HiddenLabel']) },
   { component: 'Switch', group: 'Forms', height: 47, layout: 'side', states: switchStates() },
   { component: 'RadioGroup', group: 'Forms', height: 69, layout: 'side', states: radioGroupStates() },
@@ -490,10 +492,10 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'FilterBar', group: 'Data display', height: 43, layout: 'stack', states: fromStories(FilterBarStories, ['Default']) },
   { component: 'ServiceMap', rungs: ['sketch'], group: 'Data display', height: 59, layout: 'stack', states: fromStories(ServiceMapStories, ['Checkout']) },
   { component: 'DependencyCircle', rungs: ['sketch'], group: 'Code', height: 152, layout: 'stack', states: fromStories(DependencyCircleStories, ['Selected']) },
-  { component: 'AlertList', rungs: ['sketch'], group: 'Data display', height: 94, layout: 'stack', states: fromStories(AlertListStories, ['Mixed']) },
+  { component: 'AlertList', rungs: ['sketch'], group: 'Data display', height: 145, layout: 'stack', states: fromStories(AlertListStories, ['Mixed']) },
   { component: 'IncidentTimeline', rungs: ['sketch'], group: 'Data display', height: 163, layout: 'stack', states: fromStories(IncidentTimelineStories, ['Resolved']) },
   { component: 'IdChip', group: 'Data display', height: 75, layout: 'stack', states: fromStories(IdChipStories, ['InTable']) },
-  { component: 'SeverityBadge', group: 'Feedback', height: 40, layout: 'side', states: fromStories(SeverityBadgeStories, ['LogLevels', 'AlertStates']) },
+  { component: 'SeverityBadge', group: 'Feedback', height: 88, layout: 'side', states: fromStories(SeverityBadgeStories, ['LogLevels', 'AlertStates', 'SeverityWithState']) },
   { component: 'FreshnessIndicator', group: 'Feedback', height: 38, layout: 'side', states: fromStories(FreshnessIndicatorStories, ['Fresh', 'Stale']) },
   { component: 'ResourceState', group: 'Feedback', height: 130, layout: 'side', states: fromStories(ResourceStateStories, ['Loading', 'Failed', 'Stale']) },
   { component: 'BulletChart', group: 'Data display', height: 24, layout: 'side', states: fromStories(BulletChartStories, ['PrimaryBenchmark']) },

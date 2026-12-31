@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 export interface BuildInfo {
   sha: string;
   dirty: boolean;
-  designSystem: { version: string; source: string | null };
+  designSystem: { version: string; source: string };
 }
 
 /** What this build was made from, once it has loaded; `null` before, and if it is not there. */

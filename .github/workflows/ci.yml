@@ -477,6 +477,13 @@ jobs:
       - name: Type Tests
         run: pnpm test:types
 
+      # Everything else in this repository links to the package's folder, where
+      # a file missing from `files` or `exports` is still there to be read. This
+      # packs it, compares the tarball with what package.json promises, and
+      # installs and imports it in an empty project.
+      - name: Packed Package
+        run: pnpm check:pack
+
       # `check:docs` (in `gates`) compares figures in prose; this compares the
       # props and level names in the code fences a consumer copies, against the
       # declarations a consumer installs — `dist/index.d.ts`, so it runs here,
@@ -1127,9 +1134,8 @@ jobs:
           pnpm exec tsc --noEmit
           pnpm exec next build
 
-  # The whole-page samples (apps/samples), built against the package packed
-  # from this commit and installed as a tarball (ADR 0013). Required: a broken
-  # example is a broken doc. Its compendium is evidence and fails nothing.
+  # The whole-page samples (apps/samples), built on this commit's package
+  # (ADR 0023). Required: a broken example is a broken doc. Its compendium is evidence and fails nothing.
   samples:
     name: samples
     needs: [queue, scope]

@@ -20,7 +20,7 @@ Who picks the step is [0012](./0012-the-container-owns-composition.md). How cont
 
 ## Consequences
 
-- `md` is below the 44px that a finger wants, so a touch surface declares `lg`. A reader can ask for 44px everywhere
+- `md` is below the 44px that a finger wants, so on a touch screen the scale is a step roomier. A reader can ask for 44px everywhere
   ([0018](./0018-accessibility-is-the-readers-choice.md)).
 - Rows are measured in a browser: one height, one centre and one type size to a line. Rows known to be wrong are kept
   beside them and must be flagged, so the check cannot pass by measuring nothing.

@@ -85,7 +85,7 @@ const incidentTimeline = recipe({
     header: 'flex flex-wrap items-center gap-2',
     title: 'mr-auto type-heading-3',
     summary: 'grid grid-cols-2 gap-px border strong:border-2 border-edge-default strong:border-edge-strong bg-edge-default strong:bg-edge-strong sm:grid-cols-5',
-    stat: 'flex flex-col gap-0.5 bg-surface-raised px-3 py-2',
+    stat: 'flex flex-col gap-0.5 bg-surface-base px-3 py-2',
     statLabel: 'type-note text-content-muted wrap-anywhere',
     statValue: 'type-strong',
     list: 'flex flex-col',
@@ -111,7 +111,7 @@ export interface IncidentTimelineProps extends Omit<HTMLAttributes<HTMLDivElemen
   events: readonly IncidentEvent[];
   /** The incident's name, shown above the summary. */
   title?: ReactNode;
-  /** The incident's severity, shown as a badge beside the title. */
+  /** The incident's severity, shown beside the title in one badge with its status. */
   severity?: AlertSeverity;
   /** The time an unresolved incident's duration runs to. Passed in, never read from the clock. */
   now?: number;
@@ -147,6 +147,7 @@ export const IncidentTimeline = forwardRef<HTMLDivElement, IncidentTimelineProps
   const [probe, wide] = useRoom();
   const styles = incidentTimeline();
 
+  const state = summary.status === 'resolved' ? 'resolved' : 'firing';
   const status = summary.status === 'resolved'
     ? 'Resolved'
     : `Ongoing${summary.duration === null ? '' : ` · ${formatRangeDuration(summary.duration)}`}`;
@@ -164,8 +165,7 @@ export const IncidentTimeline = forwardRef<HTMLDivElement, IncidentTimelineProps
       {title || severity ? (
         <div data-slot="incident-timeline-header" className={styles.header()}>
           {title ? <span className={styles.title()}>{title}</span> : null}
-          {severity ? <SeverityBadge severity={severity} /> : null}
-          <SeverityBadge severity={summary.status === 'resolved' ? 'resolved' : 'firing'}>{status}</SeverityBadge>
+          <SeverityBadge severity={severity ?? state} state={severity && state}>{status}</SeverityBadge>
         </div>
       ) : null}
       <div>

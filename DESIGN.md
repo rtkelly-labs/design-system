@@ -78,7 +78,7 @@ is a colour, so it survives greyscale, print and a reader who cannot tell the hu
 The standard look is chosen for how it reads and feels. It is not toned down to suit every reader at
 once.
 
-Every page has accessibility settings beside the theme: colours, contrast, motion and targets. Each is
+Every page has accessibility settings beside the theme: colours, contrast, motion, density and targets. Each is
 designed and tested as carefully as the standard look, and the choice is remembered.
 
 Some things are never left to a setting: text meets the contrast floor, everything works from a
@@ -209,8 +209,8 @@ Four grounds per theme, each answering a different question. Not decoration.
 
 | | What sits on it |
 |---|---|
-| `surface.base` | the page itself |
-| `surface.raised` | panels, cards, menus — above the page |
+| `surface.base` | the page itself, and the data on it: cards, tables, logs, charts, code and figures |
+| `surface.raised` | what is above the page or marks part of a panel: menus and popovers, a panel's header and toolbar, the row under the pointer |
 | `surface.sunken` | wells, inputs — recessed into it |
 | `surface.overlay` | the modal scrim; the only value carrying alpha |
 
@@ -218,6 +218,9 @@ A code block has a ground of its own, `codeGround`: recessed on `slate`, where i
 `sunken` slate, and a white sheet on `sketch`, where the pens read clearest. The prose around it
 stays on the page. It is one rule everywhere: a code block, an editor, the lines of a diff and a
 terminal all sit on `codeGround`, and what is around them takes the page.
+
+**A panel of data is flat.** Its frame says where it ends, so its ground is the page's. That leaves `raised` to
+mean something inside it: a header, a hovered row, a selected row. A raised panel would hide all three.
 
 Two things that are not obvious:
 
@@ -235,6 +238,9 @@ they are close in lightness: a chosen tab marked `base` among `raised` siblings 
 and is invisible on `sketch`. Change the text as well (`text.muted` to `text.primary`, or
 `text.inverse` on a fill), so the state is not only a colour. `pnpm check:contrast` holds every accent
 fill and edge to 3:1 against `base` and `raised`.
+
+A pressed control (a filter, a segment, a chip being edited) takes the fill. A selected row takes the edge,
+and a `raised` ground with it, the same ground a hovered row has.
 
 ## 6. Form
 
@@ -271,6 +277,9 @@ Four things may be strong, each by explicit opt-in:
 - **Table headers are never strong**: no capitals, no accent, at any weight. There is one on every table.
 - **Warning and danger are a ground, not an ink.** The word is printed on a fill (`statusGround`,
   `statusInk`) at every weight, so neither reads as the lesser. Success and info stay an ink.
+- **An alert has one badge**, for how bad it is and how live it is (`SeverityBadge` with `state`). The colour is
+  the severity. It is filled while firing, has a coloured edge while pending, and is plain after that. A bell, a
+  clock and a tick say firing, pending and resolved without the colour.
 - **States keep their fill at every weight.** A selected tab or the current page tells the reader where
   they are, which is not emphasis.
 - **A change of state keeps the size.** A card that turns strong or takes an accent is as large as it was,
@@ -320,7 +329,9 @@ default.
   one height, share a centre anyway.
 - **Marks keep their own size and centre on the line**: a `Badge`, a `Tag`, a `Checkbox` or a
   `Switch` beside controls is not stretched to their height.
-- A surface a finger uses takes `lg`.
+- **The reader's density moves the whole scale by one step.** They choose for the whole site or for one page, and until
+  they do it is the site's own, or roomy on a touch screen. So pick the step for the page as drawn, never a larger one
+  for a finger, and never write a control's height as a number.
 
 **The container owns the row, not the controls in it**
 ([ADR 0012](./packages/design-system/docs/adr/0012-the-container-owns-composition.md)). Declare the step once, on the

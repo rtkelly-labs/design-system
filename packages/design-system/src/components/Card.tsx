@@ -202,7 +202,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
           </h3>
         )}
         {description && (
-          <p className="type-body text-content-primary opacity-90">
+          <p className="type-body text-content-primary opacity-90 high-contrast:opacity-100">
             {description}
           </p>
         )}
@@ -263,7 +263,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
             </h2>
           )}
           {description && (
-            <p className="mb-3 type-body text-content-primary opacity-70">
+            <p className="mb-3 type-body text-content-primary opacity-70 high-contrast:opacity-100">
               {description}
             </p>
           )}

@@ -1,10 +1,10 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '3d38a32d13ce',
+  reviewed: '4b35c6e73ae0',
   entries: {
     A11ySettings: {
-      summary: "The theme and the reader's settings for colour, contrast, motion and target size, as a panel for a page.",
+      summary: "The theme and the reader's settings for colour, contrast, motion, density and target size, as a panel for a page.",
       drawing: {
         name: 'M8 17H26M8 39H30M8 61H24',
         box: boxes([42, 10, 54, 14], [54, 32, 42, 14], [54, 54, 42, 14]),
@@ -20,6 +20,16 @@ export const preview: Preview = {
         name: 'M25 31H50',
         text: 'M25 46.5H44M25 60.5H48',
         inkFill: boxes([58, 42, 11, 9], [58, 56, 11, 9]),
+      },
+    },
+    DisplayPanel: {
+      summary: 'The same settings behind a button of your own, with yours above them. A dialog on a phone, and a change can be undone.',
+      drawing: {
+        box: boxes([66, 6, 30, 12], [18, 24, 78, 46], [58, 32, 32, 9], [58, 54, 32, 9]),
+        line: 'M18 47.5H96',
+        name: 'M72 12H90',
+        text: 'M25 36.5H44M25 58.5H48',
+        inkFill: boxes([58, 32, 11, 9], [58, 54, 11, 9]),
       },
     },
   },
