@@ -13,6 +13,7 @@ import {
   CommandPalette,
   ContextMenu,
   DesktopIcon,
+  DisplayPanel,
   LEVELS,
   Menu,
   MenuItem,
@@ -20,12 +21,14 @@ import {
   MenuRadioItem,
   MenuSeparator,
   ShellPage,
+  SlidersIcon,
   cn,
+  useA11y,
   useFileDrop,
   useAppShell,
   useTheme,
 } from '@rtkelly-labs/design-system';
-import type { AppShellGroup, Command, ThemeLevel } from '@rtkelly-labs/design-system';
+import type { AppShellGroup, AppShellSetting, Command, ThemeLevel } from '@rtkelly-labs/design-system';
 import { formatForDisplay, useHotkeys } from '@tanstack/react-hotkeys';
 import { post, readFromApp } from '../../samples/bridge';
 import type { FromApp, FromDesktop } from '../../samples/bridge';
@@ -33,8 +36,10 @@ import { listenForFiles } from '../../samples/files';
 import { givesWay } from '../../samples/keys';
 import { readAppLink } from '../../samples/links';
 import { useEmbedded } from '../../samples/useEmbedded';
+import { PageSettingContext, usePageSetting } from '../../samples/usePageSetting';
 import { useWeight } from '../../samples/useWeight';
 import { ActionCentre } from './ActionCentre';
+import type { AppBar } from './Start';
 import { APPS, APP_IDS, CLOCK, EARLIER, FIRST_OPEN, addressOf } from './data';
 import type { DesktopApp } from './data';
 import { Clipboard } from './Clipboard';
@@ -88,10 +93,20 @@ export default function DesktopSample({ pageOf = addressOf }: DesktopProps) {
   const hydrated = useSyncExternalStore(never, () => true, () => false);
   const embedded = useEmbedded();
   const sited = useAppShell() !== null && !embedded;
+  const [own, setOwn] = useState<AppShellSetting | null>(null);
+  const weight = useWeightSetting();
   const desktop = <Desktop key={String(hydrated)} hydrated={hydrated} sited={sited} pageOf={pageOf} />;
   // On a phone the shell's menu is the dock, so with no site around it the desktop has a shell of its own.
   return sited ? desktop : (
-    <AppShell label="Desktop menu" groups={NO_PAGES} shortcut={false} className="[&:not(:has([data-phone]))>[data-slot=app-shell-corner]]:hidden">{desktop}</AppShell>
+    <AppShell
+      label="Desktop menu"
+      groups={NO_PAGES}
+      shortcut={false}
+      settings={own ? [weight, own] : [weight]}
+      className="[&:not(:has([data-phone]))>[data-slot=app-shell-corner]]:hidden"
+    >
+      <PageSettingContext value={setOwn}>{desktop}</PageSettingContext>
+    </AppShell>
   );
 }
 
@@ -100,6 +115,13 @@ const ON_ITS_SIDE = 'landscape:flex-row landscape:[&>header]:h-full landscape:[&
   + 'landscape:[&>header]:pt-17 landscape:[&>header]:border-b-0! landscape:[&>header]:border-r strong:landscape:[&>header]:border-r-2 landscape:[&_h1]:sr-only landscape:[&>header>*]:ml-0';
 
 const NO_PAGES: readonly AppShellGroup[] = [];
+
+function useWeightSetting(): AppShellSetting {
+  const [value, onValueChange] = useWeight();
+  return { label: 'Weight', value, choices: [{ value: 'strong', label: 'Strong' }, { value: 'quiet', label: 'Quiet' }], onValueChange };
+}
+
+const DENSITIES = { system: 'Automatic', compact: 'Compact', standard: 'Standard', roomy: 'Roomy' } as const;
 
 interface DesktopProps {
   /** What a window loads for an app, where that is not the address links to it have. */
@@ -116,6 +138,8 @@ function Desktop({ hydrated, sited, pageOf }: Required<DesktopProps> & { hydrate
   const tiled = isTiled(desktop);
   const menu = useAppShell()!;
   const theme = useTheme();
+  const reader = useA11y();
+  const weight = useWeightSetting();
   const [palette, setPalette] = useState(false);
   const [notifications, notify] = useReducer(reduceNotifications, EARLIER);
   const [wallpaper, setWallpaper] = useState(() => readWallpaper(hydrated ? new URLSearchParams(location.search).get('wallpaper') : null));
@@ -139,6 +163,8 @@ function Desktop({ hydrated, sited, pageOf }: Required<DesktopProps> & { hydrate
   const [clipboard, setClipboard] = useState<ClipboardTab | null>(null);
   /** The names of folders that were dropped, which cannot be sent. */
   const [folders, setFolders] = useState<readonly string[]>([]);
+  /** What each app has in a bar of its own, which on a phone is drawn here. */
+  const [bars, setBars] = useState<Readonly<Record<string, AppBar | null>>>({});
   /** Where files would go in each app, for the apps that have said. */
   const [takes, setTakes] = useState<Readonly<Record<string, Takes | null>>>({});
   const addFiles = (files: File[], left: readonly string[] = []) => {
@@ -189,6 +215,7 @@ function Desktop({ hydrated, sited, pageOf }: Required<DesktopProps> & { hydrate
       // Opened again it is a new page, which has not been asked for anything.
       setAsked((all) => ({ ...all, [action.id]: undefined }));
       setTakes((all) => ({ ...all, [action.id]: null }));
+      setBars((all) => ({ ...all, [action.id]: null }));
       setTrail((now) => leave(now, action.id));
     }
     return send(action);
@@ -204,12 +231,14 @@ function Desktop({ hydrated, sited, pageOf }: Required<DesktopProps> & { hydrate
     if (left.length > 0) focus(tabId((frontWindow(left) ?? left[0]!).id));
     else menu.setOpen(false);
   };
-  const hang = (name: WallpaperName) => {
-    setWallpaper(name);
+  const hang = useCallback((name: string) => {
+    setWallpaper(name as WallpaperName);
     const url = new URL(location.href);
     url.searchParams.set('wallpaper', name);
     history.replaceState(null, '', url);
-  };
+  }, []);
+  const paper = useMemo<AppShellSetting>(() => ({ label: 'Wallpaper', value: wallpaper, choices: WALLPAPERS, onValueChange: hang }), [wallpaper, hang]);
+  usePageSetting(paper);
   const arrange = (action: DesktopAction) => {
     setOverview(false);
     send(action);
@@ -280,6 +309,11 @@ function Desktop({ hydrated, sited, pageOf }: Required<DesktopProps> & { hydrate
     })),
     ...keyed.filter((one) => one.group === 'Desktop'),
     ...theme.levels.map((level) => command({ id: `theme-${level}`, label: `${LEVELS[level].label} theme`, group: 'Look', keywords: 'dark light colours' }, () => theme.setLevel(level as ThemeLevel))),
+    ...Object.entries(DENSITIES).map(([value, label]) => command({ id: `density-${value}`, label: `${label} density`, group: 'Look', keywords: 'space size touch' }, () => {
+      // The desktop as well, had it been given one of its own.
+      reader.setPageDensity(null);
+      reader.set('density', value as keyof typeof DENSITIES);
+    })),
     ...WALLPAPERS.map(({ value, label }) => command({ id: `wallpaper-${value}`, label: `${label} wallpaper`, group: 'Look', keywords: 'background' }, () => hang(value))),
   ];
 
@@ -287,7 +321,7 @@ function Desktop({ hydrated, sited, pageOf }: Required<DesktopProps> & { hydrate
 
   return (
     <ShellPage
-      title={phone && front ? nameOf({ app: front.id }) : 'Desktop'}
+      title={phone && front ? bars[front.id]?.title ?? nameOf({ app: front.id }) : 'Desktop'}
       layout="panes"
       context={!phone && (
         <nav aria-label="Open windows" data-control-size="sm" className="flex items-center gap-control">
@@ -346,6 +380,7 @@ function Desktop({ hydrated, sited, pageOf }: Required<DesktopProps> & { hydrate
                 <ClipboardIcon size="sm" />
                 {left > 0 && <span className="text-accent-primary">{left}</span>}
               </Button>
+              <DisplayPanel align="end" settings={[weight, paper]} trigger={<Button size="icon" variant="quiet" aria-label="Display"><SlidersIcon size="sm" /></Button>} />
             </>
           )}
           <Button size={phone ? 'md' : 'sm'} variant="quiet" className={cn(phone && 'landscape:w-11 landscape:px-0')} aria-label={`Notifications, ${unread} unread. ${CLOCK}`} onClick={() => setCentre(true)}>
@@ -363,6 +398,7 @@ function Desktop({ hydrated, sited, pageOf }: Required<DesktopProps> & { hydrate
         phone={phone}
         windows={windows}
         front={front}
+        bar={front && bars[front.id]}
         recent={recentPlaces}
         files={left}
         onOpen={open}
@@ -420,6 +456,8 @@ function Desktop({ hydrated, sited, pageOf }: Required<DesktopProps> & { hydrate
                       app={app}
                       page={pageOf(app)}
                       asked={asked[w.id]}
+                      barred={phone}
+                      onBar={(bar) => setBars((all) => ({ ...all, [w.id]: bar }))}
                       onCopied={(copy) => setCopies((all) => keep(all, copy))}
                       onFiles={(files) => addFiles(files)}
                       onTakes={(to) => setTakes((all) => ({ ...all, [w.id]: to }))}
@@ -466,11 +504,11 @@ function Desktop({ hydrated, sited, pageOf }: Required<DesktopProps> & { hydrate
           )}
           <MenuItem disabled={!front} onClick={() => arrange({ type: 'show-desktop' })}>Show the desktop</MenuItem>
           <MenuSeparator />
-          <MenuRadioGroup label="Wallpaper" value={wallpaper} onValueChange={(next) => hang(next as WallpaperName)}>
+          <MenuRadioGroup label="Wallpaper" value={wallpaper} onValueChange={hang}>
             {WALLPAPERS.map(({ value, label }) => <MenuRadioItem key={value} value={value}>{label}</MenuRadioItem>)}
           </MenuRadioGroup>
         </ContextMenu>
-        <ActionCentre open={centre} onOpenChange={setCentre} wallpaper={wallpaper} onWallpaper={hang} notifications={notifications} onAction={notify} onOpenApp={open} />
+        <ActionCentre open={centre} onOpenChange={setCentre} notifications={notifications} onAction={notify} onOpenApp={open} />
         <CommandPalette open={palette} onOpenChange={setPalette} commands={commands} title="Commands and keys" placeholder="Find a command, an app or a key" />
         <Clipboard
           tab={clipboard}
@@ -550,6 +588,9 @@ interface AppProps {
   /** What its window loads. */
   page: string;
   asked?: Asked;
+  /** Whether its bar is drawn by the desktop. */
+  barred: boolean;
+  onBar: (bar: AppBar | null) => void;
   onCopied: (copy: Copy) => void;
   /** Files dropped on it that it had no use for. */
   onFiles: (files: File[]) => void;
@@ -564,7 +605,7 @@ interface AppProps {
 }
 
 /** One app, on its own. */
-function App({ app, page, asked, onCopied, onFiles, onTakes, onKey, onSaid, onOpen, onRefused, onPlace }: AppProps) {
+function App({ app, page, asked, barred, onBar, onCopied, onFiles, onTakes, onKey, onSaid, onOpen, onRefused, onPlace }: AppProps) {
   const frame = useRef<HTMLIFrameElement>(null);
   const started = useRef(false);
   const { level } = useTheme();
@@ -591,9 +632,11 @@ function App({ app, page, asked, onCopied, onFiles, onTakes, onKey, onSaid, onOp
         // Every time, because an app that is loaded again is a new page.
         started.current = true;
         onTakes(null);
+        onBar(null);
         awaited.current = [];
         tell({ type: 'apps', hrefs: APPS.map(addressOf) });
         tell({ type: 'look', theme: level, weight });
+        tell({ type: 'bar', drawn: barred });
         tell({ type: 'keys', keys: KEYS.map((one) => one.hotkey) });
         return ask();
       case 'key':
@@ -604,6 +647,8 @@ function App({ app, page, asked, onCopied, onFiles, onTakes, onKey, onSaid, onOp
         return onCopied({ text: message.text, from: { app: app.id, item: message.item, title: message.title } });
       case 'takes':
         return onTakes(message.into === null ? null : { into: message.into, give: (files) => post(frame.current!.contentWindow!, new URL(src).origin, { type: 'files', files }) });
+      case 'bar':
+        return onBar({ title: message.title, items: message.items, pick: (id) => post(frame.current!.contentWindow!, new URL(src).origin, { type: 'pick', id }) });
       case 'files':
         return onFiles(message.files);
       case 'refused': {
@@ -641,6 +686,9 @@ function App({ app, page, asked, onCopied, onFiles, onTakes, onKey, onSaid, onOp
   useEffect(() => {
     if (started.current) tell({ type: 'look', theme: level, weight });
   }, [level, weight]);
+  useEffect(() => {
+    if (started.current) tell({ type: 'bar', drawn: barred });
+  }, [barred]);
   useEffect(() => {
     if (started.current) ask();
   }, [asked]);
