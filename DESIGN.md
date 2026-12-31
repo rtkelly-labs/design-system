@@ -277,6 +277,9 @@ Four things may be strong, each by explicit opt-in:
 - **Table headers are never strong**: no capitals, no accent, at any weight. There is one on every table.
 - **Warning and danger are a ground, not an ink.** The word is printed on a fill (`statusGround`,
   `statusInk`) at every weight, so neither reads as the lesser. Success and info stay an ink.
+- **An alert has one badge**, for how bad it is and how live it is (`SeverityBadge` with `state`). The colour is
+  the severity. It is filled while firing, has a coloured edge while pending, and is plain after that. A bell, a
+  clock and a tick say firing, pending and resolved without the colour.
 - **States keep their fill at every weight.** A selected tab or the current page tells the reader where
   they are, which is not emphasis.
 - **A change of state keeps the size.** A card that turns strong or takes an accent is as large as it was,

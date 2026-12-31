@@ -73,7 +73,8 @@ export const PROPS = {
     size: ['lg', 'md', 'sm', 'xs'],
   },
   SeverityBadge: {
-    severity: ['critical', 'debug', 'error', 'fatal', 'firing', 'info', 'pending', 'resolved', 'silenced', 'trace', 'warn', 'warning'],
+    severity: ['acknowledged', 'critical', 'debug', 'error', 'fatal', 'firing', 'info', 'pending', 'resolved', 'silenced', 'trace', 'warn', 'warning'],
+    state: ['acknowledged', 'firing', 'pending', 'resolved', 'silenced'],
     status: [false, true],
   },
   Skeleton: {

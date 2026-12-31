@@ -111,7 +111,7 @@ export interface IncidentTimelineProps extends Omit<HTMLAttributes<HTMLDivElemen
   events: readonly IncidentEvent[];
   /** The incident's name, shown above the summary. */
   title?: ReactNode;
-  /** The incident's severity, shown as a badge beside the title. */
+  /** The incident's severity, shown beside the title in one badge with its status. */
   severity?: AlertSeverity;
   /** The time an unresolved incident's duration runs to. Passed in, never read from the clock. */
   now?: number;
@@ -147,6 +147,7 @@ export const IncidentTimeline = forwardRef<HTMLDivElement, IncidentTimelineProps
   const [probe, wide] = useRoom();
   const styles = incidentTimeline();
 
+  const state = summary.status === 'resolved' ? 'resolved' : 'firing';
   const status = summary.status === 'resolved'
     ? 'Resolved'
     : `Ongoing${summary.duration === null ? '' : ` · ${formatRangeDuration(summary.duration)}`}`;
@@ -164,8 +165,7 @@ export const IncidentTimeline = forwardRef<HTMLDivElement, IncidentTimelineProps
       {title || severity ? (
         <div data-slot="incident-timeline-header" className={styles.header()}>
           {title ? <span className={styles.title()}>{title}</span> : null}
-          {severity ? <SeverityBadge severity={severity} /> : null}
-          <SeverityBadge severity={summary.status === 'resolved' ? 'resolved' : 'firing'}>{status}</SeverityBadge>
+          <SeverityBadge severity={severity ?? state} state={severity && state}>{status}</SeverityBadge>
         </div>
       ) : null}
       <div>
