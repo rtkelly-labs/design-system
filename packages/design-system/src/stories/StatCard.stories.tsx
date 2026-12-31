@@ -11,6 +11,7 @@ const meta: Meta<typeof StatCard> = {
 export default meta;
 type Story = StoryObj<typeof StatCard>;
 
+/** Every part at once: icon, figure, change and a line of context. */
 export const SystemHealth: Story = {
   args: {
     title: 'System health',
@@ -44,6 +45,7 @@ export const LongName: Story = {
   render: (args) => <div className="w-60"><StatCard {...args} /></div>,
 };
 
+/** A fall that is good news: `changeType` says so, and the sign does not decide the colour. */
 export const ComputeLatency: Story = {
   args: {
     title: 'Compute latency',
@@ -56,6 +58,7 @@ export const ComputeLatency: Story = {
   },
 };
 
+/** The change can be a word when there is no number to give. */
 export const SecurityAudit: Story = {
   args: {
     title: 'Security audit',

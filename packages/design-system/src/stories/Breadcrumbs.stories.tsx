@@ -33,9 +33,10 @@ export const WithUnlinkedGroup: Story = {
   },
 };
 
+/** The mark between crumbs is a prop, and hidden from a screen reader. */
 export const CustomSeparator: Story = {
   args: {
-    separator: '/',
+    separator: '›',
     items: [
       { label: 'Docs', href: '/docs' },
       { label: 'Components', href: '/docs/components' },

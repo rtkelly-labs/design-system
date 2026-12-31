@@ -16,6 +16,7 @@ const meta: Meta<typeof Swatch> = {
 export default meta;
 type Story = StoryObj<typeof Swatch>;
 
+/** One colour, with the role’s name and the variable behind it. */
 export const Single: Story = {
   args: { name: 'accent.primary', value: semanticTokens.accent.primary, detail: 'var(--ds-accent-primary)' },
 };
@@ -35,6 +36,7 @@ export const Group: StoryObj = {
   render: () => <SwatchGroup title="Intent — communicated meaning" entries={semanticTokens.intent} />,
 };
 
+/** A `SwatchGroup` at the small size, for a list beside other things. */
 export const Dense: StoryObj = {
   render: () => <SwatchGroup title="Surface — elevation" entries={semanticTokens.surface} size="sm" />,
 };

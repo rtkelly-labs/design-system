@@ -34,6 +34,7 @@ export interface DocsHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'titl
   searchShortcut?: string;
   /** Controls the mobile sidebar toggle. Omit to hide it. */
   onToggleSidebar?: () => void;
+  /** Whether the drawer the toggle controls is open. */
   sidebarOpen?: boolean;
   /** Extra trailing content — version switcher, repo link, and so on. */
   children?: ReactNode;

@@ -20,6 +20,7 @@ export interface AlertDialogProps
   onOpenChange: (open: boolean) => void;
   /** The destructive action. Called instead of, not as well as, `onOpenChange`. */
   onConfirm: () => void;
+  /** The question being asked, which is also the dialog’s accessible name. */
   title: string;
   /**
    * What the action does, and what it costs. Short: this is wired as the
@@ -27,7 +28,9 @@ export interface AlertDialogProps
    * after the title.
    */
   children: ReactNode;
+  /** The confirming button. Defaults to `Confirm`; name the action instead, as in `Delete domain`. */
   confirmLabel?: string;
+  /** The button that backs out. Defaults to `Cancel`. */
   cancelLabel?: string;
   /**
    * Replaces the cancel/confirm pair outright, for the rare confirmation with
@@ -35,6 +38,7 @@ export interface AlertDialogProps
    * dialog closes it.
    */
   footer?: ReactNode;
+  /** Added to the dialog itself. A `max-w-*` here wins over its own. */
   className?: string;
 }
 

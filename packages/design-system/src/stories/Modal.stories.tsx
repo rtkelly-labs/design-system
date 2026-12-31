@@ -23,6 +23,10 @@ export const Open: Story = {
   },
 };
 
+/**
+ * A `footer` in place of the Close button. For a question with a destructive answer, `AlertDialog`
+ * is the safer choice.
+ */
 export const WithFooter: Story = {
   args: {
     open: true,

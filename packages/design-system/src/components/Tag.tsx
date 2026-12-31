@@ -12,6 +12,7 @@ export interface TagProps extends Omit<HTMLAttributes<HTMLElement>, 'prefix'> {
   onClick?: MouseEventHandler<HTMLElement>;
   /** Prefix character, defaults to '#'. */
   prefix?: string;
+  /** Not drawn. The label is `text`. */
   children?: ReactNode;
 }
 

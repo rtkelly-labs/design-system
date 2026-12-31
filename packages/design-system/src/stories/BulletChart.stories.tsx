@@ -11,6 +11,7 @@ const meta: Meta<typeof BulletChart> = {
 export default meta;
 type Story = StoryObj<typeof BulletChart>;
 
+/** Just short of its target, inside the top band. */
 export const PrimaryBenchmark: Story = {
   args: {
     value: 82,
@@ -23,6 +24,7 @@ export const PrimaryBenchmark: Story = {
   },
 };
 
+/** Past its target, in the success accent. */
 export const TargetExceeded: Story = {
   args: {
     value: 96,
@@ -35,6 +37,7 @@ export const TargetExceeded: Story = {
   },
 };
 
+/** Well under its target and still in the lowest band, in the danger accent. */
 export const CriticalThreshold: Story = {
   args: {
     value: 38,
@@ -47,6 +50,7 @@ export const CriticalThreshold: Story = {
   },
 };
 
+/** On the light level, with a `summary` for a reader who cannot see the bar. */
 export const SketchTheme: Story = {
   render: (args) => (
     <ThemeProvider defaultLevel="sketch" scoped persist={false} followSystem={false}>

@@ -12,6 +12,7 @@ const meta: Meta<typeof Sparkline> = {
 export default meta;
 type Story = StoryObj<typeof Sparkline>;
 
+/** A rising series with its area filled, at the size of a table cell. */
 export const PrimaryTrend: Story = {
   args: {
     data: [12, 19, 14, 25, 22, 30, 28, 42],
@@ -22,6 +23,7 @@ export const PrimaryTrend: Story = {
   },
 };
 
+/** A spike that recovers. The danger accent is the caller’s: the line does not judge its data. */
 export const DangerLatencySpike: Story = {
   args: {
     data: [15, 14, 16, 18, 55, 62, 20, 18],
@@ -32,6 +34,7 @@ export const DangerLatencySpike: Story = {
   },
 };
 
+/** A steady climb in the success accent. */
 export const SuccessRecovery: Story = {
   args: {
     data: [5, 8, 12, 18, 24, 35, 48, 60],
@@ -99,6 +102,7 @@ export const BaselineEdgeCases: Story = {
   ),
 };
 
+/** No points. It keeps its width and height, so a row does not jump when data arrives. */
 export const Empty: Story = {
   args: {
     data: [],
@@ -107,6 +111,7 @@ export const Empty: Story = {
   },
 };
 
+/** The same series on the light level. */
 export const SketchTheme: Story = {
   render: (args) => (
     <ThemeProvider defaultLevel="sketch" scoped persist={false} followSystem={false}>

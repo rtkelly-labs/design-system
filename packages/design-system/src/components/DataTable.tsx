@@ -211,7 +211,9 @@ export type DataTableSharedProps<T> = Omit<ComponentPropsWithRef<'table'>, 'chil
    * which is otherwise named after the columns.
    */
   caption?: ReactNode;
+  /** Said in place of the rows when there are none. Defaults to `No items found.` */
   emptyText?: string;
+  /** Added to the box around the table, which is what scrolls sideways. */
   containerClassName?: string;
   /**
    * Window the body to the visible rows so a dataset of thousands renders as
@@ -270,9 +272,11 @@ export type DataTableProps<T extends RowData> = DataTableSharedProps<T> &
          * a new one on each render remounts its cells. Define those outside the component or memoise them.
          */
         columns: Column<T>[] | DataTableColumnDef<T>[];
+        /** The rows, in the order to show them until a reader sorts. */
         data: T[];
         /** `false` turns sorting off for every column. Defaults to `true`. */
         enableSorting?: boolean;
+        /** Rows to a page, with a pager underneath. Left out, every row is on one page. */
         pageSize?: number;
       }
   );

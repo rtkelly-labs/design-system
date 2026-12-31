@@ -12,12 +12,21 @@ import { NoteBlock } from '../components/NoteBlock';
 const meta: Meta = {
   title: 'Foundations/Semantic Tokens',
   tags: ['autodocs', 'stable'],
-  parameters: { layout: 'padded' },
+  parameters: {
+    layout: 'padded',
+    docs: {
+      description: {
+        component:
+          'Colours named for the job they do: emphasis, intent, surface, text and border. Build with these and not with a hue, so that a change of theme is a change to the tokens alone.',
+      },
+    },
+  },
 };
 
 export default meta;
 type Story = StoryObj;
 
+/** Every role, by the job it does. The colours follow the `Level` in the toolbar. */
 export const Roles: Story = {
   render: () => (
     <div style={{ maxWidth: '640px', color: semanticTokens.text.primary }}>
@@ -30,6 +39,7 @@ export const Roles: Story = {
   ),
 };
 
+/** The same roles as a component takes them: emphasis on the first row, intent on the second. */
 export const AppliedToComponents: Story = {
   render: () => (
     <div style={{ display: 'grid', gap: '1.5rem', maxWidth: '640px' }}>
@@ -49,6 +59,22 @@ export const AppliedToComponents: Story = {
 
       <NoteBlock type="note">Intent roles survive a retheme; hue names do not.</NoteBlock>
       <NoteBlock type="warning">Legacy palette names still resolve identically.</NoteBlock>
+    </div>
+  ),
+};
+
+/** Each text role on each surface it may sit on. */
+export const TextOnSurfaces: Story = {
+  render: () => (
+    <div className="grid max-w-2xl gap-4">
+      {(['bg-surface-base', 'bg-surface-raised', 'bg-surface-sunken'] as const).map((surface) => (
+        <div key={surface} className={`${surface} grid gap-1 border border-edge-default p-4 type-body`}>
+          <span className="type-code text-content-muted">{surface}</span>
+          <span className="text-content-primary">Primary: what the reader came for</span>
+          <span className="text-content-secondary">Secondary: what supports it</span>
+          <span className="text-content-muted">Muted: what they can skip</span>
+        </div>
+      ))}
     </div>
   ),
 };
