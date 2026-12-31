@@ -42,7 +42,7 @@ import {
   useToast,
 } from '@rtkelly-labs/design-system';
 import { EdgeRules, PanePager, useScrollCue } from '../scroll-cue';
-import { refused, shown } from '../../samples/useDesktop';
+import { refused, shown, useBar } from '../../samples/useDesktop';
 import { useLinkedItem } from '../../samples/useLinkedItem';
 import {
   ASSIGNEES,
@@ -144,7 +144,11 @@ interface Draft {
   assignee: string;
 }
 
+const TITLE = 'Sprint 42 board';
+const NOTHING: [] = [];
+
 export default function KanbanBoard() {
+  useBar(TITLE, NOTHING, () => {});
   const [state, setState] = useState<BoardState>(INITIAL);
   const [query, setQuery] = useState('');
   const [who, setWho] = useState('all');
@@ -430,9 +434,9 @@ export default function KanbanBoard() {
     <main data-type-set="dense" className="min-h-screen bg-surface-base p-4 type-body text-content-primary sm:p-6 print:p-0">
       <header className="mb-4 flex flex-col gap-4 print:mb-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
+          <div className="[[data-barred]_&]:sr-only">
             <p className="m-0 type-label text-content-secondary">DS Core</p>
-            <h1 className="m-0 type-heading-1">Sprint 42 board</h1>
+            <h1 className="m-0 type-heading-1">{TITLE}</h1>
           </div>
           <div className="w-full max-w-xs print:max-w-[16rem]">
             <Progress
