@@ -48,12 +48,12 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
     <SiteLink ref={ref} href={href} data-slot="link" {...props} className={link({ class: className })}>
       {children}
       {externalMark && opensNewTab(href, props.target) ? (
-        // The no-break space keeps the arrow on the line of the last word. It has no width, or the
-        // underline would run on under it.
+        // A line cannot break before a soft hyphen, nor after this one, so the arrow stays with the last
+        // word. It has no width, where a space would carry the underline on.
         <span className="whitespace-nowrap">
-          <span style={{ fontSize: 0 }}>{'\u00a0'}</span>
+          <span aria-hidden="true">{'\u00ad'}</span>
           <ArrowUpRightIcon className="ms-[0.1em] size-[0.9em] align-[-0.1em]" />
-          <span className="sr-only">(opens in a new tab)</span>
+          <span className="sr-only"> (opens in a new tab)</span>
         </span>
       ) : null}
     </SiteLink>
