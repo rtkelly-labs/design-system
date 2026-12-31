@@ -29,7 +29,7 @@ const meta: Meta<typeof DisplaySettings> = {
   args: { pageName: nameOf },
   argTypes: {
     settings: { control: false, description: 'Settings of your own, first under Appearance.' },
-    pageName: { control: false, description: 'What to call a page that has a density of its own, from its path.' },
+    pageName: { control: false, description: 'What to call a page that has settings of its own, from its path.' },
     className: { control: false, description: "Merged into the root's classes." },
   },
   render: withChoices({}),
@@ -44,14 +44,14 @@ export const Default: Story = {};
 /** With choices made: each group can go back to standard by itself. The sample is where to see what a colour set or high contrast does. */
 export const Changed: Story = { render: withChoices({ text: 'large', colors: 'red-green', contrast: 'high' }) };
 
-/** Two pages have a density of their own, which nothing on them has to say. Removing one gives it the site's again. */
+/** Two pages have text and density of their own, which nothing on them has to say. Removing one gives it the site's again. */
 export const PagesWithTheirOwn: Story = {
-  render: withChoices({ pageDensity: { '/orders': 'compact', '/stock/count': 'roomy' } }),
+  render: withChoices({ pages: { '/orders': { text: 'standard', density: 'compact' }, '/stock/count': { text: 'large', density: 'roomy' } } }),
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Remove the density of Orders' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Remove the settings of Orders' }));
     await expect(canvas.queryByRole('link', { name: 'Orders' })).toBeNull();
     await expect(canvas.getByRole('link', { name: 'Stock count' })).toBeVisible();
-    await expect(canvas.getByRole('heading', { name: 'Pages with their own density' })).toHaveFocus();
+    await expect(canvas.getByRole('heading', { name: 'Pages with their own settings' })).toHaveFocus();
   },
 };
 

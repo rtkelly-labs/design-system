@@ -15,6 +15,7 @@ import {
   A11Y_STORAGE_KEY,
   a11yAttribute,
   getA11yInitScript,
+  siteDensityOf,
   parseA11yState,
   resolveA11yAttribute,
   serialiseA11yState,
@@ -199,12 +200,12 @@ describe('A11yProvider and A11ySettings', () => {
     expect(screen.getByRole('status').textContent).toBe('standard');
   });
 
-  describe('one page with a density of its own', () => {
+  describe('one page with text and density of its own', () => {
     const go = (path: string) => act(() => {
       window.history.pushState(null, '', path);
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
-    const only = () => screen.getByRole('switch', { name: 'Only on this page' });
+    const only = () => screen.getByRole('switch', { name: 'Text and density only on this page' });
     beforeEach(() => window.history.replaceState(null, '', '/inbox/'));
     afterEach(() => window.history.replaceState(null, '', '/'));
 
@@ -213,41 +214,88 @@ describe('A11yProvider and A11ySettings', () => {
       pick('Density', 'Roomy');
       fireEvent.click(only());
       pick('Density', 'Compact');
-      expect(applied().density).toBe('compact');
+      pick('Text', 'Large');
+      expect(applied()).toMatchObject({ density: 'compact', text: 'large' });
       go('/board/');
-      expect(applied().density).toBe('roomy');
+      expect(applied()).toMatchObject({ density: 'roomy', text: null });
       expect(only().getAttribute('aria-checked')).toBe('false');
       pick('Density', 'Standard');
       go('/inbox');
-      expect(applied().density).toBe('compact');
-      expect(JSON.parse(window.localStorage.getItem(A11Y_STORAGE_KEY)!)).toEqual({ density: 'standard', pageDensity: { '/inbox': 'compact' } });
+      expect(applied()).toMatchObject({ density: 'compact', text: 'large' });
+      expect(JSON.parse(window.localStorage.getItem(A11Y_STORAGE_KEY)!)).toEqual({ density: 'standard', pages: { '/inbox': { text: 'large', density: 'compact' } } });
       fireEvent.click(only());
       expect(applied().density).toBeNull();
       expect(JSON.parse(window.localStorage.getItem(A11Y_STORAGE_KEY)!)).toEqual({ density: 'standard' });
     });
 
     it('is there from the first paint, and can be standard on a touch screen', () => {
-      store({ density: 'roomy', pageDensity: { '/inbox': 'compact', '/board': 'standard', '/console': 'sideways' } });
+      store({
+        density: 'roomy',
+        pages: { '/inbox': { text: 'larger', density: 'compact' }, '/board': { density: 'standard' }, '/console': { density: 'sideways', text: 4 }, '/none': null },
+      });
       const at = (path: string) => {
         clear();
         window.history.replaceState(null, '', path);
         runScript();
-        const { density } = applied();
+        const painted = applied();
         clear();
         const { unmount } = render(<A11yProvider><span /></A11yProvider>);
-        expect(applied().density, path).toBe(density);
+        expect(applied(), path).toEqual(painted);
         unmount();
-        return density;
+        return [painted.density, painted.text];
       };
       system(TOUCH);
-      expect(['/inbox/', '/inbox', '/board/', '/console/', '/'].map(at)).toEqual(['compact', 'compact', null, 'roomy', 'roomy']);
+      // What cannot be read is what it is until a reader chooses, which on a touch screen is roomy.
+      expect(['/inbox/', '/inbox', '/board/', '/console/', '/none', '/'].map(at)).toEqual([['compact', 'larger'], ['compact', 'larger'], [null, null], ['roomy', null], ['roomy', null], ['roomy', null]]);
     });
 
     it('goes with everything else on the way back to standard', () => {
-      store({ pageDensity: { '/board': 'compact' } });
+      store({ pages: { '/board': { density: 'compact' } } });
       render(<A11yProvider><A11ySettings /></A11yProvider>);
       fireEvent.click(screen.getByRole('button', { name: 'Back to standard' }));
       expect(window.localStorage.getItem(A11Y_STORAGE_KEY)).toBeNull();
+    });
+  });
+
+  describe('a page that starts at a density of its own', () => {
+    const site = { density: 'standard', pageDensity: { '/board': 'compact', '/orders/*': 'roomy', '/orders/new': 'compact', '/orders/old/*': 'standard' } } as const;
+    afterEach(() => window.history.replaceState(null, '', '/'));
+
+    it('is found by its path, and then by the nearest page over it', () => {
+      expect(['/board/', '/board/1', '/orders', '/orders/7', '/orders/7/edit', '/orders/new', '/orders/old/7', '/'].map((path) => siteDensityOf(site, path, false)))
+        .toEqual(['compact', 'standard', 'standard', 'roomy', 'roomy', 'compact', 'standard', 'standard']);
+      expect(['/', '/a/b'].map((path) => siteDensityOf({ pageDensity: { '/*': 'compact' } }, path, false))).toEqual(['compact', 'compact']);
+      expect(siteDensityOf({ pageDensity: { '/board': 'compact' } }, '/', false)).toBeUndefined();
+    });
+
+    it('is the same in the script and in the provider, before and after the reader chooses', () => {
+      for (const [options, touch, chosen] of [[site, false, {}], [site, true, {}], [{ pageDensity: site.pageDensity }, true, {}], [site, false, { density: 'roomy' }], [site, false, { pages: { '/board': { density: 'standard' }, '/orders/new': {} } }]] as const) {
+        for (const path of ['/board/', '/orders/7/edit', '/orders/new', '/orders/old/7', '/']) {
+          store(chosen);
+          system(...(touch ? [TOUCH] : []));
+          clear();
+          window.history.replaceState(null, '', path);
+          new Function(getA11yInitScript(options))();
+          const painted = applied();
+          clear();
+          const { unmount } = render(<A11yProvider {...options}><span /></A11yProvider>);
+          expect(applied(), `${path} ${JSON.stringify(chosen)}`).toEqual(painted);
+          unmount();
+        }
+      }
+    });
+
+    it('is only where the reader has not chosen, and not on a touch screen', () => {
+      const change = system();
+      window.history.replaceState(null, '', '/board');
+      render(<A11yProvider {...site}><A11ySettings /></A11yProvider>);
+      expect(applied().density).toBe('compact');
+      pick('Density', 'Roomy');
+      expect(applied().density).toBe('roomy');
+      pick('Density', 'Auto');
+      expect(applied().density).toBe('compact');
+      act(() => change(TOUCH));
+      expect(applied().density).toBeNull();
     });
   });
 

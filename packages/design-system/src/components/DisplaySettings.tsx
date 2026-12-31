@@ -70,7 +70,7 @@ function Sample({ className }: { className: string }) {
 export interface DisplaySettingsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'> {
   /** Settings of your own, first under Appearance. */
   settings?: readonly AppShellSetting[];
-  /** What to call a page that has a density of its own, from its path. The path itself by default. */
+  /** What to call a page that has settings of its own, from its path. The path itself by default. */
   pageName?: (path: string) => string;
   /** Merged into the root's classes. */
   className?: string;
@@ -78,7 +78,7 @@ export interface DisplaySettingsProps extends Omit<HTMLAttributes<HTMLDivElement
 
 /**
  * Every setting a reader has, as the body of a page: the look of the site, what makes it easier to read and use beside
- * a sample that shows it, and the pages with a density of their own. Each takes effect as it is chosen, so there is
+ * a sample that shows it, and the pages with settings of their own. Each takes effect as it is chosen, so there is
  * nothing to save.
  *
  * Put it under a title at an address of its own and give that address to the `A11yProvider` as `settingsHref`: the
@@ -98,7 +98,7 @@ export const DisplaySettings = forwardRef<HTMLDivElement, DisplaySettingsProps>(
   const id = useId();
   const pagesTitle = useRef<HTMLHeadingElement>(null);
   const styles = displaySettings();
-  const pages = Object.entries(state.pageDensity ?? {}).sort(([a], [b]) => a.localeCompare(b));
+  const pages = Object.entries(state.pages ?? {}).sort(([a], [b]) => a.localeCompare(b));
 
   /** A heading, with a button that puts back the settings under it. */
   const head = (name: string, group: readonly A11ySetting[]) => (
@@ -132,24 +132,24 @@ export const DisplaySettings = forwardRef<HTMLDivElement, DisplaySettingsProps>(
         </section>
         <Sample className={styles.sample()} />
         <section aria-labelledby={`${id}-pages`} className={styles.section()}>
-          <h2 id={`${id}-pages`} ref={pagesTitle} tabIndex={-1} className={styles.title()}>Pages with their own density</h2>
+          <h2 id={`${id}-pages`} ref={pagesTitle} tabIndex={-1} className={styles.title()}>Pages with their own settings</h2>
           {pages.length === 0 ? (
-            <p className={styles.note()}>None. Choose “Only on this page” beside the density on any page to give it one.</p>
+            <p className={styles.note()}>None. Turn on “Text and density only on this page” in the settings of any page to give it its own.</p>
           ) : (
             <ul className={styles.pages()}>
-              {pages.map(([path, density]) => (
+              {pages.map(([path, { text, density }]) => (
                 <li key={path} className={styles.page()}>
                   <SiteLink href={path} className={styles.name()}>{pageName(path)}</SiteLink>
-                  <span className="text-content-secondary">{WORDS.density.choices[density]}</span>
+                  <span className="text-content-secondary">{WORDS.text.choices[text]} text, {WORDS.density.choices[density].toLowerCase()} density</span>
                   <Button
                     size="sm"
                     variant="quiet"
                     onClick={() => {
-                      const { [path]: _, ...others } = state.pageDensity ?? {};
-                      replace({ ...state, pageDensity: others });
+                      const { [path]: _, ...others } = state.pages ?? {};
+                      replace({ ...state, pages: others });
                       pagesTitle.current?.focus();
                     }}
-                    aria-label={`Remove the density of ${pageName(path)}`}
+                    aria-label={`Remove the settings of ${pageName(path)}`}
                   >
                     Remove
                   </Button>

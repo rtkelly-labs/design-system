@@ -73,9 +73,10 @@ chooses it in the page's settings, and each choice is designed and measured like
    inset and gap of the one below. It keeps its own type size. So a control follows
    whatever its size, and what was larger is never the smaller. What a script lays out asks
    `useReaderDensity`. A component's `density` prop is the author's, and the reader's moves it.
-11. **Density can be a page's own.** It is the one setting that is about the work and not only the
-   reader: a long table wants to be compact on a screen where a form does not. "Only on this page"
-   keeps the choice for that address, and it goes before the site's. The others are the reader's
+11. **Text and density can be a page's own.** They are the two settings that are about the work and not only
+   the reader: a long table wants to be compact on a screen where a form does not, and an article wants
+   larger text than the list that led to it. "Text and density only on this page" keeps both for that
+   address, and they go before the site's. The others are the reader's
    everywhere. A choice reaches the site's other open tabs and frames at once.
 
 12. **Larger text adds the same to every size, and nothing to the space.** One variable,
@@ -90,7 +91,13 @@ chooses it in the page's settings, and each choice is designed and measured like
    `A11yProvider` as `settingsHref`, and its panels then hold those three, whatever else is changed from
    standard, and a link. What was changed stays in view because it is what a reader comes back to undo. A site
    with no such page keeps every setting in the panel. The page is also the only place that lists the pages with
-   a density of their own.
+   settings of their own.
+14. **A page can start at a density, and the reader still decides.** A board is read a screenful at a time, so
+   its author can have it open at Compact: `pageDensity`, by path, on `A11yProvider` and in
+   `getA11yInitScript`. It stands in for the site's `density` on that page, except on a touch
+   screen, where the room is for a finger and not for the work. The order is the reader's choice for the page, the reader's choice for the site, the page's start, the
+   site's, and then the device's. It is a table and not a prop of the page because the first paint needs it
+   before any component has run. Text has no such start: how large it should be is only the reader's to say.
 
 ## Consequences
 

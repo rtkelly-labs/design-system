@@ -4,7 +4,7 @@
 import { recipe } from '../lib/recipe';
 import { LEVELS, isThemeLevel } from '../theme/levels';
 import { useA11y } from './A11yProvider';
-import { A11Y_CHOICES, A11Y_SETTINGS } from './a11yInitScript';
+import { A11Y_CHOICES, A11Y_SETTINGS, PAGE_SETTINGS } from './a11yInitScript';
 import type { A11ySetting, A11yState } from './a11yInitScript';
 import { SegmentedControl } from './SegmentedControl';
 import { Switch } from './Switch';
@@ -62,7 +62,7 @@ const settings = recipe({
 });
 
 /** What a reader changes most, and so what a panel has beside the link to all of it. */
-export const QUICK_SETTINGS: readonly A11ySetting[] = ['text', 'density'];
+export const QUICK_SETTINGS: readonly A11ySetting[] = PAGE_SETTINGS;
 export const OTHER_SETTINGS = A11Y_SETTINGS.filter((setting) => !QUICK_SETTINGS.includes(setting));
 
 interface SettingRowsProps {
@@ -70,13 +70,14 @@ interface SettingRowsProps {
   only?: readonly A11ySetting[];
   /** The theme first, under a `ThemeProvider`. */
   theme?: boolean;
-  /** Whether a density can be for this page alone. */
+  /** Whether the text and the density can be for this page alone. */
   perPage?: boolean;
 }
 
 /** A row for each setting: its name, its choices and what it does. */
 export function SettingRows({ only = A11Y_SETTINGS, theme: withTheme = true, perPage = true }: SettingRowsProps) {
-  const { state, set, pageDensity, setPageDensity } = useA11y();
+  const { state, set, page, setPage } = useA11y();
+  const own = perPage ? page : undefined;
   const theme = useOptionalTheme();
   const styles = settings();
   return (
@@ -98,15 +99,16 @@ export function SettingRows({ only = A11Y_SETTINGS, theme: withTheme = true, per
       )}
       {only.map((setting) => {
         const { label, help, choices } = WORDS[setting];
+        const ofPage = own && QUICK_SETTINGS.includes(setting);
         return (
           <div key={setting}>
             <SegmentedControl
               label={label}
               data-control-size="sm"
-              value={(perPage && setting === 'density' && pageDensity) || state[setting]}
+              value={(ofPage ? { ...state, ...own } : state)[setting]}
               choices={A11Y_CHOICES[setting].map((value) => ({ value, label: (choices as Record<string, string>)[value]! }))}
               onValueChange={(next) => {
-                if (perPage && setting === 'density' && pageDensity) setPageDensity(next as A11yState['density']);
+                if (ofPage) setPage({ ...own, [setting]: next });
                 else set(setting, next as A11yState[typeof setting]);
               }}
               className={styles.row()}
@@ -114,9 +116,9 @@ export function SettingRows({ only = A11Y_SETTINGS, theme: withTheme = true, per
             <p className={styles.help()}>{help}</p>
             {perPage && setting === 'density' && (
               <Switch
-                label="Only on this page"
-                checked={pageDensity !== undefined}
-                onCheckedChange={(only) => setPageDensity(only ? state.density : null)}
+                label="Text and density only on this page"
+                checked={own !== undefined}
+                onCheckedChange={(alone) => setPage(alone ? { text: state.text, density: state.density } : null)}
               />
             )}
           </div>

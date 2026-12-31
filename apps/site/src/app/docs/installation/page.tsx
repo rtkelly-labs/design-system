@@ -117,6 +117,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <p>
         Until a reader chooses, controls are roomier on a touch screen. To decide the density of your site yourself, give
         the same one to <code>{'<A11yProvider density="compact">'}</code> and <code>{"getA11yInitScript({ density: 'compact' })"}</code>.
+        For a page that should start at another, give both <code>{"pageDensity: { '/board': 'compact' }"}</code>; <code>/boards/*</code> is
+        every page under <code>/boards</code>. A touch screen keeps its room, and what a reader chooses always goes first.
       </p>
       <Code
         title="app/providers.tsx"
