@@ -23,6 +23,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ComponentPropsWithRef,
   type ReactNode,
   type RefObject,
 } from 'react';
@@ -187,7 +188,8 @@ export interface DataTableVirtualization {
   scrollElementRef?: RefObject<HTMLElement | null>;
 }
 
-export type DataTableSharedProps<T> = {
+/** A `ref`, `className`, `style` and any other attribute go to the `<table>`, as `Table`'s do; `containerClassName` goes to the box around it. */
+export type DataTableSharedProps<T> = Omit<ComponentPropsWithRef<'table'>, 'children'> & {
   /**
    * `grid` keeps the framed default, `quiet` removes the full cell grid, and
    * `index` adds a keyline to row headers for catalog-style scanning.
@@ -210,7 +212,6 @@ export type DataTableSharedProps<T> = {
    */
   caption?: ReactNode;
   emptyText?: string;
-  className?: string;
   containerClassName?: string;
   /**
    * Window the body to the visible rows so a dataset of thousands renders as
@@ -291,7 +292,7 @@ export function DataTable<T extends RowData>({
   appearance = 'grid',
   density = 'comfortable',
   emptyText = 'No items found.',
-  className = '',
+  className,
   containerClassName = '',
   virtualize,
   selectedKeys = EMPTY_KEYS,
@@ -300,6 +301,8 @@ export function DataTable<T extends RowData>({
   selectionLabel,
   ...rest
 }: DataTableProps<T>) {
+  // The two the caller-owned form does not have, so they cannot be named above.
+  const { enableSorting: _sorting, pageSize: _size, ...tableProps } = rest as typeof rest & { enableSorting?: boolean; pageSize?: number };
   const [sorting, setSorting] = useState<SortingState>([]);
   const uid = useId();
   // Memoized (the exhaustive-deps rule's own suggestion): a caller passing a
@@ -578,6 +581,7 @@ export function DataTable<T extends RowData>({
 
   const table = (
     <Table
+      {...tableProps}
       className={className}
       label={ownsScroll ? null : regionLabel}
       appearance={appearance}

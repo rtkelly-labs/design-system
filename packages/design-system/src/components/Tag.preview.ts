@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '204a87ea4e39',
+  reviewed: '908f1772b99f',
   entries: {
     Tag: {
       summary: 'A topic or a label, often a link to everything that shares it.',
