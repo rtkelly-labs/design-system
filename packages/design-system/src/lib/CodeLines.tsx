@@ -33,12 +33,18 @@ export function CodePath({ path }: { path: string }) {
 
 /** Code as a highlighter cut it up, without line numbers. `CodeBlock` draws it. */
 export function CodeText({ text, tokens }: { text: string; tokens: readonly (readonly CodeToken[])[] }) {
-  return codeLines({ from: 1, text, tokens }).map((line) => (
-    <Fragment key={line.number}>
-      {line.number > 1 ? '\n' : null}
-      {codePieces(line).map((piece, at) => (piece.role ? <span key={at} className={ROLE[piece.role]}>{piece.text}</span> : piece.text))}
-    </Fragment>
-  ));
+  return (
+    <>
+      {codeLines({ from: 1, text, tokens }).map((line) => (
+        <Fragment key={line.number}>
+          {line.number > 1 ? '\n' : null}
+          {codePieces(line).map((piece, at) => (piece.role ? <span key={at} className={ROLE[piece.role]}>{piece.text}</span> : piece.text))}
+        </Fragment>
+      ))}
+      {/* `codeLines` leaves out the empty line after it, and this is copied as it was written. */}
+      {text.endsWith('\n') ? '\n' : null}
+    </>
+  );
 }
 
 export interface CodeLinesProps {
