@@ -518,7 +518,7 @@ function TimeGrid({
                               <EventButton
                                 ev={p.ev}
                                 shape="block"
-                                showTime={p.height >= 30 && !p.contFrom}
+                                showTime={!p.contFrom}
                                 continuesLeft={p.contFrom}
                                 continuesRight={p.contTo}
                                 lines={Math.max(1, Math.floor((px + LINE_GAP) / LINE_PX))}
