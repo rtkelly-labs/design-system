@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '729f18e63d6e',
+  reviewed: '4f70ebb24559',
   entries: {
     SymbolPopover: {
       summary: 'A name in text or code that says what it is when pressed.',

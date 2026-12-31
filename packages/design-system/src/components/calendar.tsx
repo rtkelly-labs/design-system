@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useId, useLayoutEffect, useRef, useState } from 'react';
-import type { ComponentPropsWithoutRef, KeyboardEvent } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
+import type { ComponentPropsWithoutRef, KeyboardEvent, RefAttributes } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon } from '../icons';
 import { addDays, addMonths, clampDate, dayOfMonth, formatDate, monthWeeks, startOfWeek } from '../lib/calendarDate';
 import { recipe } from '../lib/recipe';
@@ -91,9 +91,8 @@ interface CalendarProps extends CalendarOptions, Omit<ComponentPropsWithoutRef<'
 export const inOrder = (one: string, other: string): [first: string, last: string] => (other < one ? [other, one] : [one, other]);
 
 /** One month, and the day the keyboard is on. Mounted each time the calendar opens, so it always opens at the value. */
-export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calendar(
-  { value, anchor = '', min, max, isDateDisabled, weekStartsOn = 1, locale, today, onChoose, labels, className, ...props },
-  ref,
+export function Calendar(
+  { ref, value, anchor = '', min, max, isDateDisabled, weekStartsOn = 1, locale, today, onChoose, className, labels, ...props }: CalendarProps & RefAttributes<HTMLDivElement>,
 ) {
   const messages = useMessages('calendar', calendarMessages, labels);
   const range = typeof value !== 'string';
@@ -212,4 +211,4 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
       </table>
     </div>
   );
-});
+}

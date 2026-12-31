@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '84e78149fcb4',
+  reviewed: '3edf4d708244',
   entries: {
     ChartTooltip: {
       summary: 'The box a chart shows beside the point under the pointer.',

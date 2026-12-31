@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '145918bde5cb',
+  reviewed: 'c820c11f8374',
   entries: {
     RadioGroup: {
       summary: 'Exactly one choice from a few, all of them visible.',

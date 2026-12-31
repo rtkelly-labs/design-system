@@ -1,4 +1,4 @@
-import { forwardRef, type HTMLAttributes } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import type { CodeExcerpt, CodeMark } from '../../lib/code';
 import { CodeLines, CodePath } from '../../lib/CodeLines';
 import { recipe } from '../../lib/recipe';
@@ -50,9 +50,8 @@ export interface CodeViewProps extends Omit<HTMLAttributes<HTMLElement>, 'childr
  * />
  * ```
  */
-export const CodeView = forwardRef<HTMLElement, CodeViewProps>(function CodeView(
-  { code, path, href, marks, wrap = false, label, className, ...props },
-  ref,
+export function CodeView(
+  { ref, code, path, href, marks, wrap = false, label, className, ...props }: CodeViewProps & RefAttributes<HTMLElement>,
 ) {
   const excerpts = typeof code !== 'string' ? code : code === '' ? [] : [{ from: 1, text: code }];
   const styles = codeView();
@@ -66,6 +65,4 @@ export const CodeView = forwardRef<HTMLElement, CodeViewProps>(function CodeView
       {excerpts.length ? <CodeLines label={label ?? path ?? 'Code'} excerpts={excerpts} marks={marks} wrap={wrap} /> : <p className={styles.empty()}>No code to show.</p>}
     </figure>
   );
-});
-
-CodeView.displayName = 'CodeView';
+}

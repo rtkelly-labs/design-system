@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '../../lib/recipe';
 import { ChangeBar } from './ChangeBar';
 import { ChangeCount } from './ChangeCount';
@@ -53,9 +53,8 @@ function PathLabel({ path }: { path: string }) {
  * than `FileChangeTree`'s drawn directory layout: that figure explains a small changeset's shape,
  * this one indexes a large one.
  */
-export const ChangeIndex = React.forwardRef<HTMLElement, ChangeIndexProps>(function ChangeIndex(
-  { label = 'Changed files', groups, emptyText = 'No files changed.', className, ...rest },
-  ref,
+export function ChangeIndex(
+  { ref, label = 'Changed files', groups, emptyText = 'No files changed.', className, ...rest }: ChangeIndexProps & React.RefAttributes<HTMLElement>,
 ) {
   const files = groups.flatMap((group) => group.files);
   const max = Math.max(1, ...files.map((file) => file.added + file.removed));
@@ -94,4 +93,4 @@ export const ChangeIndex = React.forwardRef<HTMLElement, ChangeIndexProps>(funct
         })}
     </nav>
   );
-});
+}

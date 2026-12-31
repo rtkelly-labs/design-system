@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 import { controlSizeAttribute, GAP_CLASS } from '../lib/composition';
 import type { CompositionGap } from '../lib/composition';
@@ -112,9 +111,8 @@ const inline = recipe({
  * shadow and no weight, so it never says how loud what it holds is. A server
  * component — it reads no context.
  */
-export const Inline = forwardRef<HTMLElement, InlineProps>(function Inline(
-  { as: Element = 'div', controlSize, gap, align, justify, wrap, className, children, ...props },
-  ref,
+export function Inline(
+  { ref, as: Element = 'div', controlSize, gap, align, justify, wrap, className, children, ...props }: InlineProps & RefAttributes<HTMLElement>,
 ) {
   return (
     <Element
@@ -129,4 +127,4 @@ export const Inline = forwardRef<HTMLElement, InlineProps>(function Inline(
       {children}
     </Element>
   );
-});
+}

@@ -1,4 +1,4 @@
-import { forwardRef, type HTMLAttributes } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import type { AccentToken } from '../lib/theme';
 import { telemetryGauge as telemetryGaugeMessages } from '../messages/en/observability';
@@ -87,9 +87,9 @@ const STATE_BADGE_STYLES: Record<TelemetryMachineState, StateBadgeConfig> = {
  * <TelemetryGauge state="cruise" value={52} metricLabel="52px/s" target={80} />
  * ```
  */
-export const TelemetryGauge = forwardRef<HTMLDivElement, TelemetryGaugeProps>(
-  function TelemetryGauge(
+export function TelemetryGauge(
     {
+      ref,
       state = 'cruise',
       stateLabel,
       value,
@@ -102,60 +102,56 @@ export const TelemetryGauge = forwardRef<HTMLDivElement, TelemetryGaugeProps>(
       labels,
       className,
       ...props
-    },
-    ref,
-  ) {
-    const messages = withLabels(telemetryGaugeMessages, labels);
-    // A state it does not know is drawn as cruise.
-    const known = STATE_BADGE_STYLES[state] ? state : 'cruise';
-    const badgeConfig = STATE_BADGE_STYLES[known];
-    const displayLabel = stateLabel ?? messages.state(known);
-    const displayMetric = metricLabel ?? `${Math.round(value)}%`;
+    }: TelemetryGaugeProps & RefAttributes<HTMLDivElement>,
+) {
+  const messages = withLabels(telemetryGaugeMessages, labels);
+  // A state it does not know is drawn as cruise.
+  const known = STATE_BADGE_STYLES[state] ? state : 'cruise';
+  const badgeConfig = STATE_BADGE_STYLES[known];
+  const displayLabel = stateLabel ?? messages.state(known);
+  const displayMetric = metricLabel ?? `${Math.round(value)}%`;
 
-    return (
-      <div
-        ref={ref}
-        data-slot="telemetry-gauge"
-        className={cn(
-          'inline-flex items-center gap-2.5 px-2.5 py-1 border border-edge-subtle bg-surface-raised type-note tabular-nums select-none strong:shadow-hard-sm',
-          className,
-        )}
-        {...props}
-      >
-        {/* State badge pill */}
-        {!compact && (
-          <span
-            data-slot="telemetry-gauge-pill"
-            className={cn(
-              'px-1.5 py-0.5 type-status',
-              badgeConfig.bg,
-              badgeConfig.text,
-            )}
-          >
-            {displayLabel}
-          </span>
-        )}
-
-        {/* Numeric readout */}
+  return (
+    <div
+      ref={ref}
+      data-slot="telemetry-gauge"
+      className={cn(
+        'inline-flex items-center gap-2.5 px-2.5 py-1 border border-edge-subtle bg-surface-raised type-note tabular-nums select-none strong:shadow-hard-sm',
+        className,
+      )}
+      {...props}
+    >
+      {/* State badge pill */}
+      {!compact && (
         <span
-          data-slot="telemetry-gauge-metric"
-          className="type-label tabular-nums text-content-primary min-w-[32px] text-right"
+          data-slot="telemetry-gauge-pill"
+          className={cn(
+            'px-1.5 py-0.5 type-status',
+            badgeConfig.bg,
+            badgeConfig.text,
+          )}
         >
-          {displayMetric}
+          {displayLabel}
         </span>
+      )}
 
-        {/* Meter */}
-        <Gauge
-          value={value}
-          target={target}
-          length={barSegments}
-          variant={gaugeVariant}
-          accent={accent ?? badgeConfig.accent}
-          className="text-xs"
-        />
-      </div>
-    );
-  },
-);
+      {/* Numeric readout */}
+      <span
+        data-slot="telemetry-gauge-metric"
+        className="type-label tabular-nums text-content-primary min-w-[32px] text-right"
+      >
+        {displayMetric}
+      </span>
 
-TelemetryGauge.displayName = 'TelemetryGauge';
+      {/* Meter */}
+      <Gauge
+        value={value}
+        target={target}
+        length={barSegments}
+        variant={gaugeVariant}
+        accent={accent ?? badgeConfig.accent}
+        className="text-xs"
+      />
+    </div>
+  );
+}

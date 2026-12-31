@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { MenuIcon } from '../icons';
 import { useControllableState } from '../hooks/useControllableState';
 import { cn } from '../lib/recipe';
@@ -89,8 +89,9 @@ export interface MobileNavProps
  * </MobileNav>
  * ```
  */
-export const MobileNav = forwardRef<HTMLDivElement, MobileNavProps>(function MobileNav(
+export function MobileNav(
   {
+    ref,
     label,
     children,
     title = 'Menu',
@@ -101,8 +102,7 @@ export const MobileNav = forwardRef<HTMLDivElement, MobileNavProps>(function Mob
     footer,
     className,
     ...props
-  },
-  ref,
+  }: MobileNavProps & RefAttributes<HTMLDivElement>,
 ) {
   const [isOpen, setOpen] = useControllableState(open, defaultOpen, onOpenChange);
   // Inside a `SiteHeader`, past its `collapseAt` the trigger is hidden by CSS
@@ -162,4 +162,4 @@ export const MobileNav = forwardRef<HTMLDivElement, MobileNavProps>(function Mob
       </Drawer>
     </>
   );
-});
+}

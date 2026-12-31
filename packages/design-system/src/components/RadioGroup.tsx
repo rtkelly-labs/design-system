@@ -1,7 +1,6 @@
 'use client';
 
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode, Ref } from 'react';
+import type { HTMLAttributes, ReactNode, Ref, RefAttributes } from 'react';
 import { Radio as BaseRadio } from '@base-ui/react/radio';
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import { cn } from '../lib/recipe';
@@ -89,8 +88,9 @@ export interface RadioGroupProps
  * </RadioGroup>
  * ```
  */
-export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(function RadioGroup(
+export function RadioGroup(
   {
+    ref,
     legend,
     error,
     helperText,
@@ -106,8 +106,7 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(function R
     required,
     children,
     ...props
-  },
-  ref,
+  }: RadioGroupProps & RefAttributes<HTMLDivElement>,
 ) {
   return (
     <GroupFrame
@@ -135,7 +134,7 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(function R
       {children}
     </GroupFrame>
   );
-});
+}
 
 export interface RadioProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'className' | 'onChange'> {
   /** What the group's `value` becomes, and what a form submits, when this option is chosen. */
@@ -169,9 +168,8 @@ export interface RadioProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'class
  * <Radio value="hybrid" label="Hybrid" helperText="Control plane in our cloud" />
  * ```
  */
-export const Radio = forwardRef<HTMLSpanElement, RadioProps>(function Radio(
-  { value, label, helperText, disabled, className, ...props },
-  ref,
+export function Radio(
+  { ref, value, label, helperText, disabled, className, ...props }: RadioProps & RefAttributes<HTMLSpanElement>,
 ) {
   const styles = booleanControl({ shape: 'dot' });
 
@@ -189,4 +187,4 @@ export const Radio = forwardRef<HTMLSpanElement, RadioProps>(function Radio(
       </BaseRadio.Root>
     </FieldItem>
   );
-});
+}

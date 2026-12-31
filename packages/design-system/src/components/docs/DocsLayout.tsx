@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { useOnWiden, useWideViewport } from '../../hooks/useWideViewport';
 import { cn } from '../../lib/recipe';
 import { Drawer } from '../Drawer';
@@ -61,8 +61,9 @@ function DrawerSidebar({ onPresence, children }: { onPresence: (present: boolean
  * A skip link to the content is the first thing a keyboard reaches, before the
  * header.
  */
-export const DocsLayout = forwardRef<HTMLDivElement, DocsLayoutProps>(function DocsLayout(
+export function DocsLayout(
   {
+    ref,
     header,
     sidebar,
     toc,
@@ -72,8 +73,7 @@ export const DocsLayout = forwardRef<HTMLDivElement, DocsLayoutProps>(function D
     sidebarTitle = 'Navigation',
     className = '',
     ...props
-  },
-  ref,
+  }: DocsLayoutProps & RefAttributes<HTMLDivElement>,
 ) {
   const wide = useWideViewport();
   const drawerOpen = sidebarOpen && !wide;
@@ -130,4 +130,4 @@ export const DocsLayout = forwardRef<HTMLDivElement, DocsLayoutProps>(function D
       </div>
     </div>
   );
-});
+}

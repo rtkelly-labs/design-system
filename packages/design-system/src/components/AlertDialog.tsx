@@ -1,7 +1,6 @@
 'use client';
 
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { AlertDialog as BaseAlertDialog } from '@base-ui/react/alert-dialog';
 import { cn } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
@@ -75,8 +74,9 @@ export interface AlertDialogProps
  * safe answer ambiguous. Cancel is `AlertDialog.Close`, so it is also what a
  * touch screen reader finds when it looks for the way out.
  */
-export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function AlertDialog(
+export function AlertDialog(
   {
+    ref,
     open,
     onOpenChange,
     onConfirm,
@@ -88,8 +88,7 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
     className,
     labels,
     ...props
-  },
-  ref,
+  }: AlertDialogProps & RefAttributes<HTMLDivElement>,
 ) {
   const messages = useMessages('alertDialog', alertDialogMessages, labels);
   const slots = dialogSurface();
@@ -166,4 +165,4 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
       </BaseAlertDialog.Portal>
     </BaseAlertDialog.Root>
   );
-});
+}

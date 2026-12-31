@@ -111,7 +111,7 @@ const FRAME = {
  * Shared frame and title for one or more documentation renderers.
  * Renderers own their data and can also appear without a frame.
  */
-export const FigureFrame = React.forwardRef<HTMLElement, FigureFrameProps>(function FigureFrame({ title, form, weight = DEFAULT_WEIGHT, className, children, ...rest }, ref) {
+export function FigureFrame({ ref, title, form, weight = DEFAULT_WEIGHT, className, children, ...rest }: FigureFrameProps & React.RefAttributes<HTMLElement>) {
   const resolved = form ?? 'auto';
   const look = FRAME[resolved];
   return (
@@ -127,13 +127,13 @@ export const FigureFrame = React.forwardRef<HTMLElement, FigureFrameProps>(funct
       <div data-framed={resolved === 'line' ? undefined : ''} className={cn('flex min-w-0 flex-col gap-6', look.body, title && look.titled)}>{children}</div>
     </figure>
   );
-});
+}
 
 /** Internal root for a renderer. The frame owns the inset. */
-export const FigureBody = React.forwardRef<HTMLDivElement, React.ComponentProps<'div'>>(function FigureBody({ className, ...props }, ref) {
+export function FigureBody({ ref, className, ...props }: React.ComponentProps<'div'> & React.RefAttributes<HTMLDivElement>) {
   // A figure draws its own `code` and lists, so an article's rules stop here.
   return <div data-slot="figure-body" ref={ref} className={cn('not-prose min-w-0', className)} {...props} />;
-});
+}
 
 /** Markdown children inside a documentation visual. */
 export function FigureProse({ className, ...props }: React.ComponentProps<'div'>) {

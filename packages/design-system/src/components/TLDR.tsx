@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { BoltIcon } from '../icons';
 import { cn } from '../lib/recipe';
 import { tldr as tldrMessages } from '../messages/en/controls';
@@ -14,9 +13,8 @@ export interface TLDRProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** A short summary at the head of an article. `className`, `style`, `ref` and `div` attributes go to its frame. */
-export const TLDR = forwardRef<HTMLDivElement, TLDRProps>(function TLDR(
-  { children, className, style, labels, ...props },
-  ref,
+export function TLDR(
+  { ref, children, className, style, labels, ...props }: TLDRProps & RefAttributes<HTMLDivElement>,
 ) {
   const messages = withLabels(tldrMessages, labels);
   return (
@@ -43,4 +41,4 @@ export const TLDR = forwardRef<HTMLDivElement, TLDRProps>(function TLDR(
       </div>
     </div>
   );
-});
+}

@@ -49,7 +49,7 @@ export default defineConfig({
    * One output file per source module (#301). A single flat `dist/index.js`
    * made `sideEffects` useless — it works at module granularity, and the whole
    * library was one module — so a consumer importing `Button` kept every
-   * module-level `forwardRef`, `recipe` and `createContext` call in the
+   * module-level `memo`, `recipe` and `createContext` call in the
    * package, and with them Base UI, visx and d3: 515 KB minified for any
    * subset at all. Per module, a bundler drops every file the consumer's
    * imports do not reach without having to prove a single statement pure.

@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '../../../lib/recipe';
 import { Swatch } from '../../Swatch';
 
@@ -36,9 +36,8 @@ function Chip({ value }: { value: string | null | undefined }) {
 }
 
 /** Tokens with their values and measurements side by side, so a change is read as numbers, not taste. */
-export const TokenTable = React.forwardRef<HTMLDivElement, TokenTableProps>(function TokenTable(
-  { label = 'Tokens', measures = [], rows, className, ...rest },
-  ref,
+export function TokenTable(
+  { ref, label = 'Tokens', measures = [], rows, className, ...rest }: TokenTableProps & React.RefAttributes<HTMLDivElement>,
 ) {
   const hasBefore = rows.some((r) => r.before !== undefined);
   const hasNote = rows.some((r) => r.note);
@@ -70,4 +69,4 @@ export const TokenTable = React.forwardRef<HTMLDivElement, TokenTableProps>(func
       <span className="sr-only">{rows.length === 0 ? 'No tokens.' : `${rows.length} token${rows.length === 1 ? '' : 's'}.`}</span>
     </div>
   );
-});
+}

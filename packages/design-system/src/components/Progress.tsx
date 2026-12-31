@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { Progress as BaseProgress } from '@base-ui/react/progress';
 import { recipe } from '../lib/recipe';
 import { accentTextClass } from '../lib/accentClasses';
@@ -113,8 +112,9 @@ export interface ProgressProps
  * package's own, and the parts are an implementation detail — one wrapper, per
  * the Base UI confinement rule.
  */
-export const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progress(
+export function Progress(
   {
+    ref,
     value = null,
     max = 100,
     label,
@@ -123,8 +123,7 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progr
     accent = 'primary',
     className,
     ...props
-  },
-  ref,
+  }: ProgressProps & RefAttributes<HTMLDivElement>,
 ) {
   const styles = progress();
 
@@ -162,4 +161,4 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progr
       </BaseProgress.Track>
     </BaseProgress.Root>
   );
-});
+}

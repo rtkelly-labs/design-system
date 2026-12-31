@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useCallback, useMemo } from 'react';
-import type { HTMLAttributes, MouseEvent } from 'react';
+import { useCallback, useMemo } from 'react';
+import type { HTMLAttributes, MouseEvent, RefAttributes } from 'react';
 import { useActiveHeading } from '../../hooks/useActiveHeading';
 import { cn } from '../../lib/recipe';
 
@@ -36,8 +36,9 @@ export interface TableOfContentsProps extends Omit<HTMLAttributes<HTMLElement>, 
  * contents list would otherwise stack a history entry per section and turn the
  * browser back button into a section-by-section rewind.
  */
-export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(function TableOfContents(
+export function TableOfContents(
   {
+    ref,
     toc,
     fromDepth = 2,
     toDepth = 3,
@@ -46,8 +47,7 @@ export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(fun
     className = '',
     'aria-label': ariaLabel = 'Table of contents',
     ...props
-  },
-  ref,
+  }: TableOfContentsProps & RefAttributes<HTMLElement>,
 ) {
   const visible = useMemo(
     () => toc.filter((e) => e.depth >= fromDepth && e.depth <= toDepth),
@@ -100,7 +100,7 @@ export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(fun
       </ul>
     </nav>
   );
-});
+}
 
 /**
  * Build a {@link TocEntry} list by reading headings out of the rendered DOM.

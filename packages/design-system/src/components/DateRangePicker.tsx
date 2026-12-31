@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useRef, useState } from 'react';
-import type { HTMLAttributes, RefObject } from 'react';
+import { useRef, useState } from 'react';
+import type { HTMLAttributes, RefAttributes, RefObject } from 'react';
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { useControllableState } from '../hooks/useControllableState';
 import { CalendarIcon } from '../icons';
@@ -70,11 +70,13 @@ export interface DateRangePickerProps
  * <DateRangePicker label="Away" names={['from', 'to']} min="2026-01-01" />
  * ```
  */
-export const DateRangePicker = forwardRef<HTMLFieldSetElement, DateRangePickerProps>(function DateRangePicker(
+export function DateRangePicker(
   {
+    ref,
     label,
     error,
     helperText,
+    /** Semantic accent for the focus border and the chosen days. */
     accent = 'primary',
     style,
     size,
@@ -95,8 +97,7 @@ export const DateRangePicker = forwardRef<HTMLFieldSetElement, DateRangePickerPr
     readOnly,
     labels,
     ...props
-  },
-  ref,
+  }: DateRangePickerProps & RefAttributes<HTMLFieldSetElement>,
 ) {
   const messages = useMessages('dateRangePicker', dateRangePickerMessages, labels);
   const [value, setValue] = useControllableState(valueProp, defaultValue, onValueChange);
@@ -204,4 +205,4 @@ export const DateRangePicker = forwardRef<HTMLFieldSetElement, DateRangePickerPr
       </BasePopover.Root>
     </Fieldset>
   );
-});
+}

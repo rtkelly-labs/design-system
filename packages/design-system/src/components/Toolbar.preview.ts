@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'd570442579ae',
+  reviewed: 'bfa554d9261a',
   entries: {
     Toolbar: {
       summary: "A row with a leading group and a trailing one, such as a panel's title and its actions.",

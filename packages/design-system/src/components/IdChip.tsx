@@ -1,8 +1,7 @@
 'use client';
 
 import { CheckIcon, CopyIcon, FailedIcon } from '../icons';
-import { forwardRef } from 'react';
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { SiteLink } from './LinkProvider';
@@ -53,9 +52,8 @@ const idChip = recipe({
  * never navigates. After a copy the button reads `Copied` for two seconds,
  * announced as a status.
  */
-export const IdChip = forwardRef<HTMLSpanElement, IdChipProps>(function IdChip(
-  { value, label, truncate = 8, href, copyable = true, onCopy, labels, className, ...props },
-  ref,
+export function IdChip(
+  { ref, value, label, truncate = 8, href, copyable = true, onCopy, className, labels, ...props }: IdChipProps & RefAttributes<HTMLSpanElement>,
 ) {
   const messages = useMessages('idChip', idChipMessages, labels);
   const styles = idChip();
@@ -111,6 +109,4 @@ export const IdChip = forwardRef<HTMLSpanElement, IdChipProps>(function IdChip(
       ) : null}
     </span>
   );
-});
-
-IdChip.displayName = 'IdChip';
+}

@@ -8,9 +8,9 @@ import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
 import { scaleBand, scaleLinear } from '@visx/scale';
 import { Bar } from '@visx/shape';
 import {
-  type ForwardedRef,
-  forwardRef,
   type KeyboardEvent,
+  type Ref,
+  type RefAttributes,
   type SVGProps,
   useId,
   useRef,
@@ -120,7 +120,7 @@ function ZeroLine({ at, length, vertical }: { at: number; length: number; vertic
 }
 
 interface InternalCanvasProps extends Omit<BarChartProps, 'responsive'> {
-  svgRef?: ForwardedRef<SVGSVGElement>;
+  svgRef?: Ref<SVGSVGElement>;
 }
 
 function BarChartCanvas({
@@ -456,9 +456,8 @@ function BarChartCanvas({
  * and monospace axis coordinates. Supports vertical and horizontal layouts and
  * responds dynamically to theme ladder swaps without canvas re-renders.
  */
-export const BarChart = forwardRef<SVGSVGElement, BarChartProps>(function BarChart(
-  { responsive = false, ...props },
-  ref,
+export function BarChart(
+  { ref, responsive = false, ...props }: BarChartProps & RefAttributes<SVGSVGElement>,
 ) {
   if (responsive) {
     return (
@@ -480,6 +479,4 @@ export const BarChart = forwardRef<SVGSVGElement, BarChartProps>(function BarCha
   }
 
   return <BarChartCanvas {...props} svgRef={ref} />;
-});
-
-BarChart.displayName = 'BarChart';
+}
