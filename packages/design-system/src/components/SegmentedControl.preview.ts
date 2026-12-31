@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '9eb339e017cf',
+  reviewed: '8d89862989e8',
   entries: {
     SegmentedControl: {
       summary: 'Switches between a few ways to see the same thing, such as a unit or a density.',
