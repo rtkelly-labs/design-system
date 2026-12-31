@@ -64,6 +64,8 @@ export interface A11yContextValue {
   setPageDensity: (value: A11yState['density'] | null) => void;
   /** The density this page is drawn at, with everything decided. */
   density: ReaderDensity;
+  /** Choose everything at once, such as to put back a `state` from before. */
+  replace: (state: A11yState) => void;
   /** Back to the standard design and the system's requests, on every page. */
   reset: () => void;
 }
@@ -196,6 +198,7 @@ export function A11yProvider({ children, density: siteDensity, persist = true, s
         const { [thisPage()]: _, ...others } = pageDensity ?? {};
         commit({ ...rest, pageDensity: choice ? { ...others, [thisPage()]: choice } : others });
       },
+      replace: commit,
       reset: () => commit(A11Y_DEFAULT),
     }),
     [state, pageDensity, density, choices, commit],

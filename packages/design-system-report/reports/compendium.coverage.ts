@@ -37,5 +37,6 @@ export const EXEMPT: Readonly<Record<string, { kind: ExemptionKind; reason: stri
  */
 export const CLIENT_ONLY_PARTS: Readonly<Record<string, string>> = {
   ContextMenu: 'The menu opens in a portal on a right click. Its plate shows the area it belongs to.',
+  DisplayPanel: 'Opens in a portal. Its plate shows the button it opens from, and the plate of `A11ySettings` what is in it.',
   ShellPanel: 'Adds itself to the index in an effect and draws through a portal into it.',
 };
