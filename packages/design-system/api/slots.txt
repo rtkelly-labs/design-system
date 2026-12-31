@@ -233,6 +233,7 @@ inline-action	InlineAction
 keyed-diff	KeyedDiff
 latency-heatmap	LatencyHeatmap
 latency-histogram	LatencyHistogram
+link	Link
 log-viewer	LogViewer
 log-viewer-detail	LogViewer
 log-viewer-header	LogViewer

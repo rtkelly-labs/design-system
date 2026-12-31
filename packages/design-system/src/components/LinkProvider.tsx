@@ -80,6 +80,11 @@ export function isExternalHref(href: string): boolean {
   return EXTERNAL.test(href) || NON_ROUTED.test(href);
 }
 
+/** Whether a link opens a new tab: one that leaves the site does, unless the caller's `target` says otherwise. */
+export function opensNewTab(href: string, target?: string): boolean {
+  return (target ?? (EXTERNAL.test(href) ? '_blank' : undefined)) === '_blank';
+}
+
 /**
  * Whether `href` is the current page, by the provider's `isCurrent`.
  *
