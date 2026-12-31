@@ -1,4 +1,7 @@
 import {
+  columnOrderingFeature,
+  columnPinningFeature,
+  columnVisibilityFeature,
   createExpandedRowModel,
   createPaginatedRowModel,
   createSortedRowModel,
@@ -13,6 +16,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { A11yProvider, useA11y } from './A11yProvider';
 import { DataTable } from './DataTable';
 
 interface TestItem {
@@ -27,6 +31,13 @@ const testData: TestItem[] = [
   { id: '3', name: 'Beta', count: 99 },
 ];
 
+const PINNING = tableFeatures({ columnPinningFeature });
+const ORDERING = tableFeatures({ columnOrderingFeature });
+const VISIBILITY = tableFeatures({ columnVisibilityFeature });
+const NAME_COUNT = [
+  { accessorKey: 'name', header: 'Name' },
+  { accessorKey: 'count', header: 'Count' },
+];
 const SORTING = tableFeatures({ rowSortingFeature, sortedRowModel: createSortedRowModel(), sortFns });
 const PAGING = tableFeatures({ rowPaginationFeature, paginatedRowModel: createPaginatedRowModel() });
 const EXPANDING = tableFeatures({ rowExpandingFeature, expandedRowModel: createExpandedRowModel() });
@@ -124,6 +135,19 @@ describe('DataTable', () => {
     expect(screen.getByText('Cluster Node')).toBeDefined();
     expect(screen.getByText('Zeta')).toBeDefined();
     expect(screen.getByText('42')).toBeDefined();
+  });
+
+  it.each([
+    ['pinned', () => useTable({ features: PINNING, data: testData.slice(0, 1), columns: NAME_COUNT, initialState: { columnPinning: { start: ['count'], end: [] } } }), ['Count', 'Name'], ['42', 'Zeta']],
+    ['moved', () => useTable({ features: ORDERING, data: testData.slice(0, 1), columns: NAME_COUNT, initialState: { columnOrder: ['count', 'name'] } }), ['Count', 'Name'], ['42', 'Zeta']],
+    ['hidden', () => useTable({ features: VISIBILITY, data: testData.slice(0, 1), columns: NAME_COUNT, initialState: { columnVisibility: { name: false } } }), ['Count'], ['42']],
+  ])('keeps each cell under its header when a column is %s', (_, useOwnTable, headers, cells) => {
+    function OwnTable() {
+      return <DataTable table={useOwnTable()} />;
+    }
+    render(<OwnTable />);
+    expect(screen.getAllByRole('columnheader').map((th) => th.textContent)).toEqual(headers);
+    expect(screen.getAllByRole('cell').map((cell) => cell.textContent)).toEqual(cells);
   });
 
   it('draws a table that was given no features: plain headers, and every row', () => {
@@ -602,11 +626,15 @@ describe('DataTable virtualized row count', () => {
     count: i,
   }));
 
-  function renderVirtualized() {
+  function stubLayout() {
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(480);
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(480);
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(800);
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800);
+  }
+
+  function renderVirtualized() {
+    stubLayout();
     return render(
       <DataTable
         columns={[{ header: 'Name', accessor: 'name' }]}
@@ -635,6 +663,34 @@ describe('DataTable virtualized row count', () => {
     const indices = dataRows().map((r) => Number(r.getAttribute('aria-rowindex')));
     expect(indices[0]).toBe(2);
     expect(indices).toEqual(indices.map((_, i) => i + 2));
+  });
+
+  it('plans rows at 44px once the reader asks for large targets', () => {
+    stubLayout();
+    function Targets() {
+      const { set } = useA11y();
+      return <button type="button" onClick={() => set('targets', 'large')}>Large targets</button>;
+    }
+    const { container } = render(
+      <A11yProvider persist={false}>
+        <Targets />
+        <DataTable
+          columns={[{ header: 'Name', accessor: 'name' }]}
+          data={bigData}
+          keyExtractor={(row) => row.id}
+          density="compact"
+          virtualize
+        />
+      </A11yProvider>,
+    );
+    // At the top the only spacer stands for every row below the window.
+    const plannedHeight = () => {
+      const spacer = container.querySelector<HTMLElement>('tbody tr:last-child td');
+      return (parseFloat(spacer?.style.height ?? '') || 0) / (bigData.length - dataRows().length);
+    };
+    expect(plannedHeight()).toBe(32);
+    fireEvent.click(screen.getByRole('button', { name: 'Large targets' }));
+    expect(plannedHeight()).toBe(44);
   });
 
   it('keeps the count and the numbering true after a sort', () => {

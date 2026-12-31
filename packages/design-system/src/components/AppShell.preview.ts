@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '72c5825061f4',
+  reviewed: '45dc9712791d',
   entries: {
     AppShell: {
       summary: "An app's frame with no fixed navigation. A corner button opens a list or tiles; a dock can wait under the edge.",

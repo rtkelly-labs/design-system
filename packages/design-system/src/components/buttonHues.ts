@@ -88,7 +88,6 @@ export function findHueCollisions(
  */
 export const BUTTON_COLOUR_ROLE = {
   primary: { kind: 'accent', role: 'primary' },
-  default: { kind: 'accent', role: 'primary' },
   tertiary: { kind: 'accent', role: 'tertiary' },
   danger: { kind: 'intent', role: 'danger' },
   secondary: { kind: 'neutral' },

@@ -42,25 +42,27 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       /*
-       * Components are in scope, and were not.
+       * Components, theme engine, and CLI are all in scope.
        *
-       * `include` was `['src/lib/**', 'src/hooks/**']`, so coverage reported a
-       * healthy number for the two directories that were tested and said nothing
-       * about the 32 of 43 components that had no test at all. A measurement
-       * scoped to exclude the gap is worse than no measurement: it reads as
-       * reassurance.
+       * `include` used to be `['src/lib/**', 'src/hooks/**']` (and later added
+       * `src/components/**` while still omitting `src/theme/**` and `src/cli/**`).
+       * A measurement scoped to exclude live runtime code reads as reassurance
+       * instead of evidence. (`src/tokens.ts` is omitted because it holds only a
+       * deprecated type alias and emits no runtime code.)
        */
-      include: ['src/lib/**', 'src/hooks/**', 'src/components/**'],
+      include: ['src/lib/**', 'src/hooks/**', 'src/components/**', 'src/theme/**', 'src/cli/**'],
       exclude: ['**/*.test.{ts,tsx}', '**/*.preview.ts', 'src/components/**/*.stories.tsx'],
       reporter: ['text', 'lcov'],
-      // Ratchet the measured surface from the first component-inclusive run.
+      // Ratchet the measured surface (re-baselined at 96.66% statements,
+      // 92.14% branches, 97.28% functions, 97.85% lines; floors set to
+      // Math.floor(actual) - 1 to absorb minor fast-check/v8 variance).
       // These are floors, not an aspirational target: raise them when
       // behavioural tests grow, never lower them to make a regression green.
       thresholds: {
-        statements: 70,
-        branches: 58,
-        functions: 65,
-        lines: 71,
+        statements: 95,
+        branches: 91,
+        functions: 96,
+        lines: 96,
       },
     },
   },

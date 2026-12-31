@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '8b6c248c5d32',
+  reviewed: '361116974fa1',
   entries: {
     ColophonCard: {
       summary: 'Who wrote this, in a card with their links.',

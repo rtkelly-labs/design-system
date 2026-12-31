@@ -36,7 +36,7 @@ export const EmptySearchResult: Story = {
         }
         action={
           <>
-            <Button variant="default" size="sm">
+            <Button variant="primary" size="sm">
               Clear filters
             </Button>
             <Button variant="primary" size="sm">

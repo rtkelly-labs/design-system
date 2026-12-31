@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { IS_STORY_SURFACE, waitForStoryRendered } from './story-ready';
+import { smallTargets } from './targets';
 
 /**
  * An axe pass over every asserted story, on both Levels.
@@ -231,6 +232,12 @@ test.describe('Accessibility', () => {
         expect(
           overBudget.map((v) => `${v.id} (${v.impact}, ${v.nodes.length}): ${v.help}`),
         ).toEqual([]);
+
+        // Sizes are the same on every Level, so one pass is enough. A showcase
+        // draws controls of its own, which the package cannot size.
+        if (level === LEVELS[0] && !id.startsWith('showcase-')) {
+          expect(await smallTargets(page, '[data-a11y-scope]'), 'controls under 44px with Large targets on').toEqual([]);
+        }
       });
     }
   }

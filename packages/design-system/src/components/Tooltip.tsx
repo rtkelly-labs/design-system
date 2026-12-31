@@ -63,7 +63,7 @@ const tooltip = recipe({
   extend: floatingSurface,
   slots: {
     popup:
-      'max-w-[min(20rem,var(--available-width))] px-2 py-1 text-xs font-bold '
+      'max-w-[min(20rem,var(--available-width))] px-2 py-1 type-label '
       + 'shadow-hard-sm data-[instant]:transition-none',
   },
 });

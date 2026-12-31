@@ -5,7 +5,8 @@ import { Checkbox } from '../../components/Checkbox';
 import { ErrorSummary } from '../../components/ErrorSummary';
 import type { ErrorSummaryError } from '../../components/ErrorSummary';
 import { Input } from '../../components/Input';
-import { AuthFrame, TEXT_LINK, looksLikeEmail, respondAfter } from './AuthFrame';
+import { Link } from '../../components/Link';
+import { AuthFrame, looksLikeEmail, respondAfter } from './AuthFrame';
 
 // Sign in (#252): two text fields, a remember-me `Checkbox`, a submit that is
 // `pending` while the request is in flight, and a form-level error for the
@@ -138,9 +139,9 @@ export function SignInForm({
       footer={
         <>
           No account yet?{' '}
-          <a href="#create-account" className={TEXT_LINK}>
+          <Link href="#create-account">
             Create one
-          </a>
+          </Link>
         </>
       }
     >
@@ -175,9 +176,9 @@ export function SignInForm({
             error={fieldErrors.password}
           />
           <p className="font-mono text-sm">
-            <a href="#reset-password" className={TEXT_LINK}>
+            <Link href="#reset-password">
               Forgotten your password?
-            </a>
+            </Link>
           </p>
         </div>
         <Checkbox

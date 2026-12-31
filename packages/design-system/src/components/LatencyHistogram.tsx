@@ -4,6 +4,7 @@ import { scaleLinear, scaleLog } from '@visx/scale';
 import { forwardRef, useCallback, useEffect, useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent } from 'react';
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
 import { cn, recipe } from '../lib/recipe';
+import type { Density } from '../lib/theme';
 import {
   bucketPercentile,
   formatCount,
@@ -26,7 +27,7 @@ const FALLBACK_WIDTH = 640;
 /** A module constant, so omitting `percentiles` keeps the markers memo stable across renders. */
 const DEFAULT_PERCENTILES: readonly number[] = [50, 90, 99];
 const LAYOUT = {
-  regular: { margin: { top: 51, right: 22, bottom: 26, left: 52 }, line: 15, height: 189, tickGap: 18 },
+  comfortable: { margin: { top: 51, right: 22, bottom: 26, left: 52 }, line: 15, height: 189, tickGap: 18 },
   compact: { margin: { top: 47, right: 22, bottom: 21, left: 46 }, line: 15, height: 138, tickGap: 16 },
 } as const;
 
@@ -36,7 +37,7 @@ export const LATENCY_HISTOGRAM_VARIANTS = {
   binning: ['log', 'linear'],
   bar: ['bars', 'steps', 'outline'],
   markers: ['lines', 'labels', 'none'],
-  density: ['regular', 'compact'],
+  density: ['comfortable', 'compact'],
   cumulative: [false, true],
 } as const satisfies Record<string, readonly unknown[]>;
 
@@ -107,8 +108,8 @@ export interface LatencyHistogramProps extends HTMLAttributes<HTMLDivElement> {
   cumulative?: boolean;
   /** Percentile markers: full-height `lines` with labels (default), `labels` with a short tick only, or `none`. The summary still says them. */
   markers?: 'lines' | 'labels' | 'none';
-  /** `compact` tightens margins and type and lowers the default height to 120. Default `regular`. */
-  density?: 'regular' | 'compact';
+  /** `compact` tightens margins and type and lowers the default height to 120. Default `comfortable`. */
+  density?: Density;
 }
 
 /**
@@ -138,14 +139,14 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
     bar = 'bars',
     cumulative = false,
     markers: markerStyle = 'lines',
-    density = 'regular',
+    density = 'comfortable',
     className,
     ...props
   },
   ref,
 ) {
   const id = useId();
-  const layout = LAYOUT[density] ?? LAYOUT.regular;
+  const layout = LAYOUT[density] ?? LAYOUT.comfortable;
   const bucketing = binning ?? scale;
   const styles = latencyHistogram();
   const [measureRef, width] = useMeasuredWidth(FALLBACK_WIDTH);

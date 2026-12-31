@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '422b31ea85b0',
+  reviewed: '1b3697fae6df',
   entries: {
     DocsSidebar: {
       summary: "The documentation's pages as a tree that folds.",

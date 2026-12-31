@@ -66,8 +66,10 @@ packages/design-system-report/reports/*.pdf
 # Scratch output of pdf.e2e.test.ts when a run is interrupted.
 packages/design-system-report/.pdf-e2e-tmp/
 
-# Mutation testing (stryker.config.mjs) reports. Its scratch goes under /temp/.
+# Mutation testing (stryker.config.mjs) reports and worker setup shims. Its scratch goes under /temp/.
 reports/mutation/
+packages/design-system/reports/mutation/
+packages/design-system/stryker-setup-*.js
 
 # Visual renders are PR evidence, never committed baselines (packages/design-system ADR 0009).
 packages/design-system/tests/__snapshots__/
