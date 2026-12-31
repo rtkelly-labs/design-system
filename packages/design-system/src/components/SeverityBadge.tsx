@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import type { RefAttributes } from 'react';
 import { BellIcon, CheckIcon, ClockIcon } from '../icons';
 import { cn } from '../lib/recipe';
 import { severityAccent, severityLabel, type AlertState, type Severity } from '../lib/severity';
@@ -45,9 +45,8 @@ const STATE_ICON = { firing: BellIcon, pending: ClockIcon, resolved: CheckIcon, 
  * and is plain after that. An acknowledged alert keeps its severity's colour
  * on the word; a silenced or resolved one does not.
  */
-export const SeverityBadge = forwardRef<HTMLSpanElement, SeverityBadgeProps>(function SeverityBadge(
-  { severity, state, children, className, ...props },
-  ref,
+export function SeverityBadge(
+  { ref, severity, state, children, className, ...props }: SeverityBadgeProps & RefAttributes<HTMLSpanElement>,
 ) {
   const accent = severityAccent(severity);
   if (!state) {
@@ -83,6 +82,4 @@ export const SeverityBadge = forwardRef<HTMLSpanElement, SeverityBadgeProps>(fun
       </span>
     </Badge>
   );
-});
-
-SeverityBadge.displayName = 'SeverityBadge';
+}

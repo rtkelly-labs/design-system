@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '2b59fc6ac7cc',
+  reviewed: '657fd6ac5169',
   entries: {
     ScatterChart: {
       summary: 'Things measured two ways, to find the ones that are high on both.',

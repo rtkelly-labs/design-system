@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { CheckCircleIcon, ErrorIcon, InfoIcon, WarningIcon } from '../icons';
 import { semanticTokens } from '../lib/theme';
 import { cn } from '../lib/recipe';
@@ -32,9 +31,8 @@ export interface NoteBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ti
 }
 
 /** An aside set apart from running text. `className`, `style`, `ref` and `div` attributes go to its frame. */
-export const NoteBlock = forwardRef<HTMLDivElement, NoteBlockProps>(function NoteBlock(
-  { type = 'note', title, children, className, style, labels, ...props },
-  ref,
+export function NoteBlock(
+  { ref, type = 'note', title, children, className, style, labels, ...props }: NoteBlockProps & RefAttributes<HTMLDivElement>,
 ) {
   const messages = withLabels(noteBlockMessages, labels);
   const getStyle = () => {
@@ -96,4 +94,4 @@ export const NoteBlock = forwardRef<HTMLDivElement, NoteBlockProps>(function Not
       </div>
     </div>
   );
-});
+}

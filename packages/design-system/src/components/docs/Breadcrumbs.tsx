@@ -1,5 +1,5 @@
-import { Fragment, forwardRef } from 'react';
-import type { HTMLAttributes } from 'react';
+import { Fragment, } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { DocsLink } from './DocsLinkProvider';
 import { cn } from '../../lib/recipe';
 import { breadcrumbs as breadcrumbsMessages } from '../../messages/en/shell';
@@ -30,9 +30,8 @@ export interface BreadcrumbsProps extends Omit<HTMLAttributes<HTMLElement>, 'chi
  * even when it carries an `href` — self-links read as navigation to assistive
  * tech but go nowhere.
  */
-export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(function Breadcrumbs(
-  { items, separator = '/', className = '', 'aria-label': ariaLabel, labels, ...props },
-  ref,
+export function Breadcrumbs(
+  { ref, items, separator = '/', className = '', 'aria-label': ariaLabel, labels, ...props }: BreadcrumbsProps & RefAttributes<HTMLElement>,
 ) {
   if (items.length === 0) return null;
   const messages = withLabels(breadcrumbsMessages, labels);
@@ -70,4 +69,4 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(function Br
       </ol>
     </nav>
   );
-});
+}

@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'b08589085954',
+  reviewed: '661c79b88fe1',
   entries: {
     SeverityBadge: {
       summary: 'A log level, alert state or severity, always in the same colour.',

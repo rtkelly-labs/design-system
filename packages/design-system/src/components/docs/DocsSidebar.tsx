@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useCallback, useContext, useMemo, useState } from 'react';
-import type { HTMLAttributes } from 'react';
+import { useCallback, useContext, useMemo, useState } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { ChevronRightIcon } from '../../icons';
 import { DocsLink } from './DocsLinkProvider';
 import { cn } from '../../lib/recipe';
@@ -46,7 +46,8 @@ function containsPath(node: DocsNavNode, path: string | undefined): boolean {
  * force-collapsed by stale state — expansion is stored as an override keyed by
  * group path, so navigating into a collapsed section still reveals it.
  */
-export const DocsSidebar = forwardRef<HTMLElement, DocsSidebarProps>(function DocsSidebar({
+export function DocsSidebar({
+  ref,
   nav,
   currentPath,
   label,
@@ -54,7 +55,7 @@ export const DocsSidebar = forwardRef<HTMLElement, DocsSidebarProps>(function Do
   className,
   labels,
   ...props
-}, ref) {
+}: DocsSidebarProps & RefAttributes<HTMLElement>) {
   const messages = useMessages('docsSidebar', docsSidebarMessages, labels);
   const heading = label === undefined ? messages.label : label;
   const own = useState<SectionOverrides>({});
@@ -79,7 +80,7 @@ export const DocsSidebar = forwardRef<HTMLElement, DocsSidebarProps>(function Do
       />
     </nav>
   );
-});
+}
 
 interface NodeListProps {
   nodes: readonly DocsNavNode[];

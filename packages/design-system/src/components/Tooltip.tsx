@@ -1,7 +1,6 @@
 'use client';
 
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactElement, ReactNode } from 'react';
+import type { HTMLAttributes, ReactElement, ReactNode, RefAttributes } from 'react';
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import { recipe } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
@@ -91,8 +90,9 @@ const tooltip = recipe({
  * </Tooltip>
  * ```
  */
-export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip(
+export function Tooltip(
   {
+    ref,
     content,
     children,
     side = 'top',
@@ -104,8 +104,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
     disabled,
     className,
     ...props
-  },
-  ref,
+  }: TooltipProps & RefAttributes<HTMLDivElement>,
 ) {
   const styles = tooltip();
 
@@ -140,4 +139,4 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
       </BaseTooltip.Portal>
     </BaseTooltip.Root>
   );
-});
+}

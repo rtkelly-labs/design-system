@@ -2,7 +2,6 @@
 
 import {
   createContext,
-  forwardRef,
   Fragment,
   Suspense,
   useCallback,
@@ -15,7 +14,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import type { ElementType, HTMLAttributes, KeyboardEvent, MouseEvent, ReactElement, ReactNode, Ref } from 'react';
+import type { ElementType, HTMLAttributes, KeyboardEvent, MouseEvent, ReactElement, ReactNode, Ref, RefAttributes } from 'react';
 import { createPortal } from 'react-dom';
 import { AppsIcon, ArrowLeftIcon, ArrowRightIcon, ChevronDownIcon, CloseIcon, IndexIcon, SlidersIcon } from '../icons';
 import { accentFillClass } from '../lib/accentClasses';
@@ -1169,8 +1168,9 @@ function MoreBelow({ scroller, messages }: { scroller: HTMLElement | null; messa
  * </AppShell>
  * ```
  */
-export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppShell(
+export function AppShell(
   {
+    ref,
     label,
     groups,
     activeId,
@@ -1194,8 +1194,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
     labels,
     [TYPE_SET_ATTRIBUTE]: typeSet,
     ...props
-  },
-  ref,
+  }: AppShellProps & RefAttributes<HTMLDivElement>,
 ) {
   const messages = useMessages('appShell', appShellMessages, labels);
   const inheritedTypeSet = useContext(PortalTypeSetContext);
@@ -1854,7 +1853,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
     </div>
     </PortalTypeSetContext.Provider>
   );
-});
+}
 
 interface ShellPageContextValue {
   title: string;
@@ -1963,9 +1962,8 @@ export interface ShellPageProps extends Omit<HTMLAttributes<HTMLElement>, 'class
  * </ShellPage>
  * ```
  */
-export const ShellPage = forwardRef<HTMLElement, ShellPageProps>(function ShellPage(
-  { title, count, actions, context, layout = 'flow', titlePlacement = 'header', children, className, labels, ...props },
-  ref,
+export function ShellPage(
+  { ref, title, count, actions, context, layout = 'flow', titlePlacement = 'header', children, className, labels, ...props }: ShellPageProps & RefAttributes<HTMLElement>,
 ) {
   const messages = useMessages('appShell', appShellMessages, labels);
   const hasContext = context != null && context !== false;
@@ -2023,7 +2021,7 @@ export const ShellPage = forwardRef<HTMLElement, ShellPageProps>(function ShellP
       </main>
     </ShellPageContext.Provider>
   );
-});
+}
 
 export interface ShellPageTitleProps extends Omit<HTMLAttributes<HTMLElement>, 'className' | 'children'> {
   /** Merged into the row's classes. */
@@ -2036,9 +2034,8 @@ export interface ShellPageTitleProps extends Omit<HTMLAttributes<HTMLElement>, '
  * corner for the shell's control. Where the page has a bar the title is there
  * already, and this one does not show.
  */
-export const ShellPageTitle = forwardRef<HTMLElement, ShellPageTitleProps>(function ShellPageTitle(
-  { className, ...props },
-  ref,
+export function ShellPageTitle(
+  { ref, className, ...props }: ShellPageTitleProps & RefAttributes<HTMLElement>,
 ) {
   const context = useContext(ShellPageContext);
   if (!context?.titleInContent) return null;
@@ -2052,7 +2049,7 @@ export const ShellPageTitle = forwardRef<HTMLElement, ShellPageTitleProps>(funct
       {context.actions != null && <div data-slot="shell-page-actions" className={styles.actions()}>{context.actions}</div>}
     </header>
   );
-});
+}
 
 export interface ShellPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 'className'> {
   /** The panel's heading: "This order", "On this page". Its entries are found by it too. */
@@ -2097,9 +2094,8 @@ export interface ShellPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
  * </ShellPage>
  * ```
  */
-export const ShellPanel = forwardRef<HTMLDivElement, ShellPanelProps>(function ShellPanel(
-  { label, items = NO_ITEMS, accent, children, className, ...props },
-  ref,
+export function ShellPanel(
+  { ref, label, items = NO_ITEMS, accent, children, className, ...props }: ShellPanelProps & RefAttributes<HTMLDivElement>,
 ) {
   const id = useId();
   const panels = useContext(PanelsContext);
@@ -2113,4 +2109,4 @@ export const ShellPanel = forwardRef<HTMLDivElement, ShellPanelProps>(function S
   return host && hasContent
     ? createPortal(<div ref={ref} data-slot="shell-panel" className={cn('min-w-0', className)} {...props}>{children}</div>, host)
     : null;
-});
+}

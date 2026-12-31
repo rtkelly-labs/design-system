@@ -1,7 +1,7 @@
 'use client';
 
-import { Children, Fragment, forwardRef, isValidElement } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import { Children, Fragment, isValidElement } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { cn } from '../../lib/recipe';
 import type { AccentToken } from '../../lib/theme';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '../Tabs';
@@ -148,9 +148,8 @@ export interface CodeTabsProps
  * One snippet in several forms, one tab each: a package manager, a language, a shell. Every form
  * stays in the page, and blocks sharing a `group` switch together.
  */
-export const CodeTabs = forwardRef<HTMLDivElement, CodeTabsProps>(function CodeTabs(
-  { children, group, variant = 'merged', accent = 'primary', label, className = '', labels, ...props },
-  ref,
+export function CodeTabs(
+  { ref, children, group, variant = 'merged', accent = 'primary', label, className = '', labels, ...props }: CodeTabsProps & RefAttributes<HTMLDivElement>,
 ) {
   const messages = useMessages('codeTabs', codeTabsMessages, labels);
   const tabs = flattenFragments(children)
@@ -214,4 +213,4 @@ export const CodeTabs = forwardRef<HTMLDivElement, CodeTabsProps>(function CodeT
       </CodeBlockAttachment>
     </Tabs>
   );
-});
+}

@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { ChevronDownIcon, ChevronRightIcon } from '../icons';
 import { cn, recipe } from '../lib/recipe';
 import { childrenToText, slugify } from '../lib/slug';
@@ -82,9 +81,8 @@ export interface ReportDocumentProps extends Omit<HTMLAttributes<HTMLElement>, '
  * Use `ReportSection` for its parts and `ReportDetails` for anything folded
  * away; both are documented on this page.
  */
-export const ReportDocument = forwardRef<HTMLElement, ReportDocumentProps>(function ReportDocument(
-  { title, subtitle, meta, children, className, ...props },
-  ref,
+export function ReportDocument(
+  { ref, title, subtitle, meta, children, className, ...props }: ReportDocumentProps & RefAttributes<HTMLElement>,
 ) {
   const styles = document_();
 
@@ -107,7 +105,7 @@ export const ReportDocument = forwardRef<HTMLElement, ReportDocumentProps>(funct
       <div className={styles.body()}>{children}</div>
     </article>
   );
-});
+}
 
 /**
  * A titled section inside a report. Headings carry the display font from
@@ -128,9 +126,8 @@ export interface ReportSectionProps extends Omit<HTMLAttributes<HTMLElement>, 't
   className?: string;
 }
 
-export const ReportSection = forwardRef<HTMLElement, ReportSectionProps>(function ReportSection(
-  { title, id, children, className, ...props },
-  ref,
+export function ReportSection(
+  { ref, title, id, children, className, ...props }: ReportSectionProps & RefAttributes<HTMLElement>,
 ) {
   const styles = document_();
   const anchor = id ?? slugify(childrenToText(title));
@@ -140,7 +137,7 @@ export const ReportSection = forwardRef<HTMLElement, ReportSectionProps>(functio
       <div className={styles.sectionBody()}>{children}</div>
     </section>
   );
-});
+}
 
 /**
  * A collapsible block, built on `<details>`.
@@ -169,8 +166,7 @@ export interface ReportDetailsProps extends HTMLAttributes<HTMLDetailsElement> {
   className?: string;
 }
 
-export const ReportDetails = forwardRef<HTMLDetailsElement, ReportDetailsProps>(
-  function ReportDetails({ summary, note, open, children, className, ...props }, ref) {
+export function ReportDetails({ ref, summary, note, open, children, className, ...props }: ReportDetailsProps & RefAttributes<HTMLDetailsElement>) {
     const styles = document_();
     return (
       <details data-slot="report-details" ref={ref} open={open} className={cn(styles.details(), className)} {...props}>
@@ -186,14 +182,4 @@ export const ReportDetails = forwardRef<HTMLDetailsElement, ReportDetailsProps>(
         <div className={styles.detailsBody()}>{children}</div>
       </details>
     );
-  },
-);
-
-/*
- * `forwardRef` requires these: `check:component-contract` gates displayName at
- * budget 0, and without them a ref-forwarding component shows as
- * `ForwardRef(...)` in React DevTools and in a failing test's output.
- */
-ReportDocument.displayName = 'ReportDocument';
-ReportSection.displayName = 'ReportSection';
-ReportDetails.displayName = 'ReportDetails';
+}

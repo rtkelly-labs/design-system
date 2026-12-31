@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { MenuIcon } from '../icons';
 import { useControllableState } from '../hooks/useControllableState';
 import { cn } from '../lib/recipe';
@@ -94,8 +94,9 @@ export interface MobileNavProps
  * </MobileNav>
  * ```
  */
-export const MobileNav = forwardRef<HTMLDivElement, MobileNavProps>(function MobileNav(
+export function MobileNav(
   {
+    ref,
     label,
     children,
     title,
@@ -107,8 +108,7 @@ export const MobileNav = forwardRef<HTMLDivElement, MobileNavProps>(function Mob
     className,
     labels,
     ...props
-  },
-  ref,
+  }: MobileNavProps & RefAttributes<HTMLDivElement>,
 ) {
   const messages = useMessages('mobileNav', mobileNavMessages, labels);
   const [isOpen, setOpen] = useControllableState(open, defaultOpen, onOpenChange);
@@ -169,4 +169,4 @@ export const MobileNav = forwardRef<HTMLDivElement, MobileNavProps>(function Mob
       </Drawer>
     </>
   );
-});
+}

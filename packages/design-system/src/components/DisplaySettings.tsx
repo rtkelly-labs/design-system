@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useId, useRef } from 'react';
-import type { HTMLAttributes } from 'react';
+import { useId, useRef } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 import { a11yChanged } from './A11ySettings';
 import { useA11y } from './A11yProvider';
@@ -101,9 +101,8 @@ export interface DisplaySettingsProps extends Omit<HTMLAttributes<HTMLDivElement
  * <DisplaySettings />
  * ```
  */
-export const DisplaySettings = forwardRef<HTMLDivElement, DisplaySettingsProps>(function DisplaySettings(
-  { settings: own = [], pageName = (path) => path, className, labels, ...props },
-  ref,
+export function DisplaySettings(
+  { ref, settings: own = [], pageName = (path) => path, className, labels, ...props }: DisplaySettingsProps & RefAttributes<HTMLDivElement>,
 ) {
   const messages = useMessages('displaySettings', displaySettingsMessages, labels);
   const rows = useMessages('a11ySettings', a11ySettingsMessages, labels);
@@ -175,6 +174,4 @@ export const DisplaySettings = forwardRef<HTMLDivElement, DisplaySettingsProps>(
       </div>
     </div>
   );
-});
-
-DisplaySettings.displayName = 'DisplaySettings';
+}

@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 
 /**
@@ -93,9 +92,8 @@ export interface SkeletonProps extends Omit<HTMLAttributes<HTMLDivElement>, 'cla
  * box. See the note on the recipe for why this component stops and `Spinner`
  * only slows.
  */
-export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(function Skeleton(
-  { shape = 'text', className, ...props },
-  ref,
+export function Skeleton(
+  { ref, shape = 'text', className, ...props }: SkeletonProps & RefAttributes<HTMLDivElement>,
 ) {
   const styles = skeleton({ shape });
 
@@ -108,4 +106,4 @@ export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(function Skele
       {...props}
     />
   );
-});
+}

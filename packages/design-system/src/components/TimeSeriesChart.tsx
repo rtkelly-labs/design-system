@@ -2,7 +2,6 @@
 
 import { scaleLinear, scaleLog, scaleTime } from '@visx/scale';
 import {
-  forwardRef,
   useCallback,
   useId,
   useMemo,
@@ -12,6 +11,7 @@ import {
   type HTMLAttributes,
   type KeyboardEvent,
   type PointerEvent,
+  type RefAttributes,
 } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
@@ -298,8 +298,9 @@ export interface TimeSeriesChartProps extends Omit<HTMLAttributes<HTMLDivElement
  * never used, so danger keeps its meaning. Every design choice — curve, markers, grid, scale, domain, legend,
  * colouring, density — is a prop; `TIME_SERIES_VARIANTS` lists their values.
  */
-export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(function TimeSeriesChart(
+export function TimeSeriesChart(
   {
+    ref,
     series,
     variant = 'line',
     curve = 'linear',
@@ -330,8 +331,7 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
     labels,
     className,
     ...props
-  },
-  ref,
+  }: TimeSeriesChartProps & RefAttributes<HTMLDivElement>,
 ) {
   const messages = useMessages('timeSeriesChart', timeSeriesChartMessages, labels);
   const shared = useTimeRange();
@@ -786,6 +786,4 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
       {hasData ? <p id={summaryId} className="sr-only">{summary}</p> : null}
     </div>
   );
-});
-
-TimeSeriesChart.displayName = 'TimeSeriesChart';
+}

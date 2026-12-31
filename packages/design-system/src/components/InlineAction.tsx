@@ -1,10 +1,11 @@
-import { forwardRef } from 'react';
 import type {
   AnchorHTMLAttributes,
   ButtonHTMLAttributes,
   DetailedHTMLProps,
   ReactNode,
+  PropsWithoutRef,
   Ref,
+  RefAttributes,
 } from 'react';
 import { recipe } from '../lib/recipe';
 import { SiteLink } from './LinkProvider';
@@ -123,45 +124,41 @@ const inlineAction = recipe({
  * <InlineAction tone="quiet" onClick={clear}>clear</InlineAction>
  * ```
  */
-export const InlineAction = forwardRef<HTMLButtonElement | HTMLAnchorElement, InlineActionProps>(
-  function InlineAction(props, ref) {
-    const { children, tone = 'accent', className, ...rest } = props;
-    const classes = inlineAction({ tone, class: className });
+export function InlineAction({ ref, ...props }: PropsWithoutRef<InlineActionProps> & RefAttributes<HTMLButtonElement | HTMLAnchorElement>) {
+  const { children, tone = 'accent', className, ...rest } = props;
+  const classes = inlineAction({ tone, class: className });
 
-    if (typeof props.href === 'string') {
-      const {
-        href,
-        disabled: _disabled,
-        ...anchorProps
-      } = rest as Omit<InlineActionLinkProps, keyof InlineActionOwnProps>;
-      return (
-        <SiteLink
-          ref={ref as Ref<HTMLAnchorElement>}
-          href={href}
-          data-slot="inline-action"
-          {...anchorProps}
-          className={classes}
-        >
-          {children}
-        </SiteLink>
-      );
-    }
-
-    const buttonProps = rest as Omit<InlineActionButtonProps, keyof InlineActionOwnProps>;
+  if (typeof props.href === 'string') {
+    const {
+      href,
+      disabled: _disabled,
+      ...anchorProps
+    } = rest as Omit<InlineActionLinkProps, keyof InlineActionOwnProps>;
     return (
-      <button
-        // A bare `<button>` inside a form is a submit button. This one acts on
-        // its row, so it says so unless the caller asks for a submit.
-        type="button"
+      <SiteLink
+        ref={ref as Ref<HTMLAnchorElement>}
+        href={href}
         data-slot="inline-action"
-        ref={ref as Ref<HTMLButtonElement>}
-        {...buttonProps}
+        {...anchorProps}
         className={classes}
       >
         {children}
-      </button>
+      </SiteLink>
     );
-  },
-);
+  }
 
-InlineAction.displayName = 'InlineAction';
+  const buttonProps = rest as Omit<InlineActionButtonProps, keyof InlineActionOwnProps>;
+  return (
+    <button
+      // A bare `<button>` inside a form is a submit button. This one acts on
+      // its row, so it says so unless the caller asks for a submit.
+      type="button"
+      data-slot="inline-action"
+      ref={ref as Ref<HTMLButtonElement>}
+      {...buttonProps}
+      className={classes}
+    >
+      {children}
+    </button>
+  );
+}

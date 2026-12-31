@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronDownIcon, ChevronRightIcon, DiamondIcon, HandIcon, type Icon, MessageTextIcon, WorkflowIcon, WrenchIcon } from '../icons';
-import { Fragment, forwardRef, useId, useMemo, type HTMLAttributes, type KeyboardEvent } from 'react';
+import { Fragment, useId, useMemo, type HTMLAttributes, type KeyboardEvent, type RefAttributes } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { nearestShown, useRovingFocus } from '../hooks/useRovingFocus';
 import { cn, recipe } from '../lib/recipe';
@@ -172,8 +172,9 @@ export interface TraceWaterfallProps extends Omit<HTMLAttributes<HTMLDivElement>
  * calls, and its state in the bar's shape: hatched in flight, an outline while
  * a decision waits on a person. Any other trace draws exactly as before.
  */
-export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(function TraceWaterfall(
+export function TraceWaterfall(
   {
+    ref,
     spans,
     now,
     selectedId: selectedProp,
@@ -194,8 +195,7 @@ export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(fu
     currency,
     className,
     ...props
-  },
-  ref,
+  }: TraceWaterfallProps & RefAttributes<HTMLDivElement>,
 ) {
   const model = useMemo(() => buildTrace(spans, { now, price, costAttribute }), [spans, now, price, costAttribute]);
   const hatchId = `${useId()}hatch`;
@@ -363,6 +363,4 @@ export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(fu
       </div>
     </div>
   );
-});
-
-TraceWaterfall.displayName = 'TraceWaterfall';
+}

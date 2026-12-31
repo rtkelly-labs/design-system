@@ -1,5 +1,5 @@
-import { forwardRef, useId } from 'react';
-import type { HTMLAttributes } from 'react';
+import { useId } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 import { accentTextClass } from '../lib/accentClasses';
 import type { AccentToken } from '../lib/theme';
@@ -123,9 +123,8 @@ export interface SpinnerProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'cla
  * The mark itself is `aria-hidden`. It is the same fact twice otherwise, once
  * as a name and once as an unlabelled box.
  */
-export const Spinner = forwardRef<HTMLSpanElement, SpinnerProps>(function Spinner(
-  { label, labels, size = 'md', accent = 'primary', still = false, className, ...props },
-  ref,
+export function Spinner(
+  { ref, label, size = 'md', accent = 'primary', still = false, className, labels, ...props }: SpinnerProps & RefAttributes<HTMLSpanElement>,
 ) {
   const messages = withLabels(spinnerMessages, labels);
   const styles = spinner({ size, still });
@@ -175,4 +174,4 @@ export const Spinner = forwardRef<HTMLSpanElement, SpinnerProps>(function Spinne
       <span className="sr-only">{label ?? messages.loading}</span>
     </span>
   );
-});
+}

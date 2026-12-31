@@ -1,4 +1,4 @@
-import { forwardRef, type HTMLAttributes } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import type { CodeSymbol } from '../../lib/code';
 import { recipe } from '../../lib/recipe';
 import { SymbolDetails } from '../../lib/SymbolDetails';
@@ -28,7 +28,7 @@ export interface SymbolCardProps extends Omit<HTMLAttributes<HTMLElement>, 'chil
  * <SymbolCard symbol={{ name: 'total', kind: 'function', path: 'src/cart.ts', line: 12, uses: { count: 9, files: 3 } }} />
  * ```
  */
-export const SymbolCard = forwardRef<HTMLElement, SymbolCardProps>(function SymbolCard({ symbol, className, ...props }, ref) {
+export function SymbolCard({ ref, symbol, className, ...props }: SymbolCardProps & RefAttributes<HTMLElement>) {
   const styles = symbolCard();
   return (
     <section ref={ref} data-slot="symbol-card" aria-label={symbol.name} {...props} className={styles.root({ className })}>
@@ -36,6 +36,4 @@ export const SymbolCard = forwardRef<HTMLElement, SymbolCardProps>(function Symb
       <SymbolDetails symbol={symbol} />
     </section>
   );
-});
-
-SymbolCard.displayName = 'SymbolCard';
+}

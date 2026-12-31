@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useMemo } from 'react';
-import type { AnchorHTMLAttributes, HTMLAttributes, MouseEvent, ReactNode, Ref } from 'react';
+import { useMemo } from 'react';
+import type { AnchorHTMLAttributes, HTMLAttributes, MouseEvent, ReactNode, Ref, RefAttributes } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { ChevronDownIcon } from '../icons';
 import { cn, recipe } from '../lib/recipe';
@@ -90,9 +90,8 @@ const siteNav = recipe({
  * </SiteNav>
  * ```
  */
-export const SiteNav = forwardRef<HTMLElement, SiteNavProps>(function SiteNav(
-  { label, children, orientation = 'horizontal', className, ...props },
-  ref,
+export function SiteNav(
+  { ref, label, children, orientation = 'horizontal', className, ...props }: SiteNavProps & RefAttributes<HTMLElement>,
 ) {
   const parent = useSiteNavContext();
   const styles = siteNav({ orientation });
@@ -116,7 +115,7 @@ export const SiteNav = forwardRef<HTMLElement, SiteNavProps>(function SiteNav(
       </ul>
     </nav>
   );
-});
+}
 
 /** A link item — `href` and a label. */
 export interface SiteNavLinkItemProps
@@ -170,8 +169,7 @@ export type SiteNavItemProps = SiteNavLinkItemProps | SiteNavGroupItemProps;
  * Forwards its ref to the element it renders: the anchor for a link, the
  * trigger button for a group.
  */
-export const SiteNavItem = forwardRef<HTMLAnchorElement | HTMLButtonElement, SiteNavItemProps>(
-  function SiteNavItem(props, ref) {
+export function SiteNavItem({ ref, ...props }: SiteNavItemProps & RefAttributes<HTMLAnchorElement | HTMLButtonElement>) {
     const context = useSiteNavContext();
     const styles = siteNav({ orientation: context.orientation });
 
@@ -239,8 +237,7 @@ export const SiteNavItem = forwardRef<HTMLAnchorElement | HTMLButtonElement, Sit
         </SiteLink>
       </li>
     );
-  },
-);
+}
 
 // A link inside a group's menu: Base UI's menu link item, which keeps the
 // arrow keys and typeahead of the menu, rendered through `SiteLink` so it goes
@@ -250,9 +247,8 @@ type MenuLinkProps = Omit<SiteNavLinkItemProps, 'onClick'> & {
   onClick: (event: MouseEvent<HTMLAnchorElement>) => void;
 };
 
-const MenuLink = forwardRef<HTMLAnchorElement, MenuLinkProps>(function MenuLink(
-  { href, current, className, children, ...rest },
-  ref,
+function MenuLink(
+  { ref, href, current, className, children, ...rest }: MenuLinkProps & RefAttributes<HTMLAnchorElement>,
 ) {
   const parts = floatingParts();
   return (
@@ -271,4 +267,4 @@ const MenuLink = forwardRef<HTMLAnchorElement, MenuLinkProps>(function MenuLink(
       {children}
     </BaseMenu.LinkItem>
   );
-});
+}

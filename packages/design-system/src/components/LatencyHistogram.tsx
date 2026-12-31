@@ -1,7 +1,7 @@
 'use client';
 
 import { scaleLinear, scaleLog } from '@visx/scale';
-import { forwardRef, useCallback, useEffect, useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent } from 'react';
+import { useCallback, useEffect, useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type RefAttributes } from 'react';
 import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
 import { cn, recipe } from '../lib/recipe';
@@ -128,8 +128,9 @@ export interface LatencyHistogramProps extends HTMLAttributes<HTMLDivElement> {
  * `120–180ms · 342 requests`. A screen reader gets the count, the percentiles
  * and the share over the SLO as a summary. Geometry is SVG attributes only.
  */
-export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps>(function LatencyHistogram(
+export function LatencyHistogram(
   {
+    ref,
     samples,
     buckets: bucketsProp,
     percentiles: ps = DEFAULT_PERCENTILES,
@@ -149,8 +150,7 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
     labels: words,
     className,
     ...props
-  },
-  ref,
+  }: LatencyHistogramProps & RefAttributes<HTMLDivElement>,
 ) {
   const id = useId();
   const zoom = useChartZoom();
@@ -404,6 +404,4 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
       </p>
     </div>
   );
-});
-
-LatencyHistogram.displayName = 'LatencyHistogram';
+}

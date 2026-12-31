@@ -103,7 +103,7 @@ function flatten(nodes: TreeNode[], prefix = '', trail = 'root', isRoot = true):
 }
 
 /** Renders a nested file-like tree and keeps the node count available to screen readers. */
-export const TreeDiagram = React.forwardRef<HTMLDivElement, TreeDiagramProps>(function TreeDiagram({ label, nodes, children, labels, className, ...rest }, ref) {
+export function TreeDiagram({ ref, label, nodes, children, className, labels, ...rest }: TreeDiagramProps & React.RefAttributes<HTMLDivElement>) {
   const messages = withLabels(treeDiagramMessages, labels);
   const rows = flatten(nodes ?? nodesOf(children));
   const hasAccent = rows.some((row) => row.accent);
@@ -122,4 +122,4 @@ export const TreeDiagram = React.forwardRef<HTMLDivElement, TreeDiagramProps>(fu
         <span className="sr-only">{messages.summary(rows.length)}</span>
       </FigureBody>
   );
-});
+}

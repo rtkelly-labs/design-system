@@ -1,7 +1,7 @@
 'use client';
 
 import { scaleLinear } from '@visx/scale';
-import { forwardRef, useCallback, useEffect, useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent } from 'react';
+import { useCallback, useEffect, useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type RefAttributes } from 'react';
 import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
 import { recipe } from '../lib/recipe';
@@ -129,8 +129,9 @@ export interface LatencyHeatmapProps extends HTMLAttributes<HTMLDivElement> {
  * The grid is one tab stop. Arrow keys move a focus cell (Up is slower), Home
  * and End jump along the row, and Enter or Space selects it.
  */
-export const LatencyHeatmap = forwardRef<HTMLDivElement, LatencyHeatmapProps>(function LatencyHeatmap(
+export function LatencyHeatmap(
   {
+    ref,
     points,
     range: rangeProp,
     columns: columnsProp = 60,
@@ -152,8 +153,7 @@ export const LatencyHeatmap = forwardRef<HTMLDivElement, LatencyHeatmapProps>(fu
     labels,
     className,
     ...props
-  },
-  ref,
+  }: LatencyHeatmapProps & RefAttributes<HTMLDivElement>,
 ) {
   const id = useId();
   const zoom = useChartZoom();
@@ -463,6 +463,4 @@ export const LatencyHeatmap = forwardRef<HTMLDivElement, LatencyHeatmapProps>(fu
       </div>
     </div>
   );
-});
-
-LatencyHeatmap.displayName = 'LatencyHeatmap';
+}

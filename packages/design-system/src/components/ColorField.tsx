@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import type { InputHTMLAttributes } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import type { InputHTMLAttributes, RefAttributes } from 'react';
 import { Field as BaseField } from '@base-ui/react/field';
 import { PipetteIcon } from '../icons';
 import { toHex } from '../theme/contrast';
@@ -48,9 +48,26 @@ export interface ColorFieldProps
  * <ColorField label="Label colour" value={color} onValueChange={setColor} error={toHex(color) ? undefined : 'Enter hex or rgb()'} />
  * ```
  */
-export const ColorField = forwardRef<HTMLInputElement, ColorFieldProps>(function ColorField(
-  { label, error, helperText, accent = 'primary', value, onValueChange, disabled = false, readOnly = false, labels, className, id, style, ...props },
-  ref,
+export function ColorField(
+  {
+    ref,
+    label,
+    error,
+    helperText,
+    /** Semantic accent for the focus border. */
+    accent = 'primary',
+    value,
+    onValueChange,
+    /** Ignores the reader, and greys the label with the field. */
+    disabled = false,
+    /** Shows the colour, and refuses to change it. */
+    readOnly = false,
+    className,
+    id,
+    style,
+    labels,
+    ...props
+  }: ColorFieldProps & RefAttributes<HTMLInputElement>,
 ) {
   const hex = toHex(value);
   // The well keeps its colour while another is typed.
@@ -110,4 +127,4 @@ export const ColorField = forwardRef<HTMLInputElement, ColorFieldProps>(function
       </div>
     </FieldFrame>
   );
-});
+}

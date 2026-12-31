@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { ElementType, HTMLAttributes } from 'react';
+import type { ElementType, HTMLAttributes, RefAttributes } from 'react';
 import { accentHoverEdgeClass, accentTextClass } from '../lib/accentClasses';
 import { cn } from '../lib/recipe';
 import { shapeClass } from '../lib/shape';
@@ -53,7 +52,8 @@ const CHANGE_CLASS: Record<NonNullable<StatCardProps['changeType']>, string> = {
 };
 
 /** One figure with its label, and optionally its change. `className`, `ref` and `div` attributes go to its root. */
-export const StatCard = forwardRef<HTMLDivElement, StatCardProps>(function StatCard({
+export function StatCard({
+  ref,
   title,
   value,
   change,
@@ -64,7 +64,7 @@ export const StatCard = forwardRef<HTMLDivElement, StatCardProps>(function StatC
   appearance = 'boxed',
   className,
   ...props
-}, ref) {
+}: StatCardProps & RefAttributes<HTMLDivElement>) {
   return (
     <div
       ref={ref}
@@ -107,4 +107,4 @@ export const StatCard = forwardRef<HTMLDivElement, StatCardProps>(function StatC
       )}
     </div>
   );
-});
+}

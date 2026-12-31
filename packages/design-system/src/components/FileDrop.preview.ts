@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '9fac568e482a',
+  reviewed: 'bf1bf8946440',
   entries: {
     FileDrop: {
       summary: 'Somewhere to give a page files: choose them, or drop them on it.',

@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import * as React from 'react';
+import type * as React from 'react';
 import { useControllableState } from '../../../hooks/useControllableState';
 import { FigureBody } from './FigureFrame';
 import { cn } from '../../../lib/recipe';
@@ -142,9 +142,8 @@ function Entries({ nodes, view, changeLabels }: { nodes: FileChangeNode[]; view:
  *
  * Stacks into one column below the `sm` breakpoint, where the connector is dropped.
  */
-export const FileChangeTree = React.forwardRef<HTMLDivElement, FileChangeTreeProps>(function FileChangeTree(
-  { label, nodes, view: viewProp, defaultView = 'changes', onViewChange, hideFooter = false, viewGroupLabel, viewLabels, changeLabels, labels, className, ...rest },
-  ref,
+export function FileChangeTree(
+  { ref, label, nodes, view: viewProp, defaultView = 'changes', onViewChange, hideFooter = false, viewGroupLabel, viewLabels, changeLabels, className, labels, ...rest }: FileChangeTreeProps & React.RefAttributes<HTMLDivElement>,
 ) {
   const messages = useMessages('fileChangeTree', fileChangeTreeMessages, labels);
   const [view, pick] = useControllableState<FileChangeView>(viewProp, defaultView, onViewChange);
@@ -216,4 +215,4 @@ export const FileChangeTree = React.forwardRef<HTMLDivElement, FileChangeTreePro
       )}
     </FigureBody>
   );
-});
+}

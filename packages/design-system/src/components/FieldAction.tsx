@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import { frame } from './fieldFrame';
 
@@ -26,9 +25,8 @@ export interface FieldActionProps extends HTMLAttributes<HTMLDivElement> {
  * level and nothing has to know how tall a label is (ADR 0012). The empty line
  * is hidden from assistive technology. Labels in the row must stay on one line.
  */
-export const FieldAction = forwardRef<HTMLDivElement, FieldActionProps>(function FieldAction(
-  { className, children, ...props },
-  ref,
+export function FieldAction(
+  { ref, className, children, ...props }: FieldActionProps & RefAttributes<HTMLDivElement>,
 ) {
   const styles = frame();
   return (
@@ -39,4 +37,4 @@ export const FieldAction = forwardRef<HTMLDivElement, FieldActionProps>(function
       {children}
     </div>
   );
-});
+}

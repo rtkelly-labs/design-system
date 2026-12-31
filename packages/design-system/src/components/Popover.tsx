@@ -1,7 +1,6 @@
 'use client';
 
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactElement, ReactNode } from 'react';
+import type { HTMLAttributes, ReactElement, ReactNode, RefAttributes } from 'react';
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { CloseIcon } from '../icons';
 import { useMessages } from './LocaleProvider';
@@ -78,8 +77,9 @@ const popover = recipe({
  * </Popover>
  * ```
  */
-export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover(
+export function Popover(
   {
+    ref,
     trigger,
     title,
     children,
@@ -91,8 +91,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
     labels,
     className,
     ...props
-  },
-  ref,
+  }: PopoverProps & RefAttributes<HTMLDivElement>,
 ) {
   const styles = popover();
   const parts = floatingParts();
@@ -147,4 +146,4 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
       </BasePopover.Portal>
     </BasePopover.Root>
   );
-});
+}

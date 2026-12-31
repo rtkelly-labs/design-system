@@ -1,5 +1,5 @@
 import { Bullet as MicroBullet } from '@microcharts/react/bullet';
-import { forwardRef, type HTMLAttributes } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import { type AccentToken, accentVar } from '../lib/theme';
 
@@ -34,8 +34,9 @@ const NO_NUMBERS = 'none';
  * comparison. Sits cleanly inside StatCards, table cells, or dashboard summaries
  * with zero client JS runtime requirements and theme ladder token awareness.
  */
-export const BulletChart = forwardRef<HTMLDivElement, BulletChartProps>(function BulletChart(
+export function BulletChart(
   {
+    ref,
     value,
     target,
     bands,
@@ -47,8 +48,7 @@ export const BulletChart = forwardRef<HTMLDivElement, BulletChartProps>(function
     label = NO_NUMBERS,
     className,
     ...props
-  },
-  ref,
+  }: BulletChartProps & RefAttributes<HTMLDivElement>,
 ) {
   const barColor = accentVar(accent);
 
@@ -73,6 +73,4 @@ export const BulletChart = forwardRef<HTMLDivElement, BulletChartProps>(function
       />
     </div>
   );
-});
-
-BulletChart.displayName = 'BulletChart';
+}
