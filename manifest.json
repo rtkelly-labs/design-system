@@ -1,0 +1,21 @@
+{
+  "pr": "819",
+  "head": "8dc5e13abf4eaf450a57548322d727bb5df7df79",
+  "base": "20f302c160d4694df95afbd3db4b8b25cf407934",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 439,
+  "baseStatus": "rendered",
+  "changed": [
+    "blog-post-foundational",
+    "blogpost-custom-author-card",
+    "blogpost-full-metadata",
+    "blogpost-guest-author",
+    "blogpost-with-avatar"
+  ],
+  "added": [
+    "blogpost-long-everything"
+  ],
+  "unavailable": [],
+  "failures": []
+}
