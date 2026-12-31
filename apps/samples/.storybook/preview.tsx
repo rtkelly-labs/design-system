@@ -7,8 +7,8 @@ import type { ReactNode } from 'react';
 import './keys';
 import './links';
 
-// The sample alone, as `?embed=1` has it.
-document.documentElement.setAttribute('data-embed', '');
+// The sample alone, as `?embed=1` has it, or in a window of the desktop.
+document.documentElement.setAttribute('data-embed', new URLSearchParams(location.search).get('embed') === 'window' ? 'window' : '');
 
 /** Keeps the page on the toolbar's level without starting it again, which would load every window of the desktop again. */
 function OnLevel({ level, children }: { level: ThemeLevel; children: ReactNode }) {
