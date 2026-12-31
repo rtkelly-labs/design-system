@@ -366,8 +366,13 @@ row. A control's own `size` is an override.
 ## 7. Type
 
 Barlow for headings and reading, JetBrains Mono for code. Both ship with the package, and so do the symbols they lack:
-**no character is ever left to the reader's operating system**, because it would draw a different one, or none.
-`pnpm check:fonts` holds that. A component uses one of the three stacks and never writes its own.
+**no character the system draws itself is ever left to the reader's operating system**, because it would draw a
+different one, or none. `pnpm check:fonts` holds that. A component uses one of the three stacks and never writes its own.
+
+**Barlow draws Latin and Vietnamese, and JetBrains Mono adds Cyrillic and Greek.** A page in another script names a face
+for it in `--ds-font-body-more`, `--ds-font-display-more` and `--ds-font-mono-more`. That face comes after the system's
+own and its symbols, so it draws only what they lack, and before the operating system's. `--font-barlow` and
+`--font-jetbrains-mono` replace a face outright.
 
 The title of a front page has a face of its own (§10).
 

@@ -340,3 +340,21 @@ describe('large targets', () => {
     expect(Object.entries(at).filter(([, px]) => px < 44)).toEqual([]);
   });
 });
+
+describe('a place for a face for another script (ADR 0024)', () => {
+  const stack = (name: string) => css.match(new RegExp(`--ds-font-${name}: ([^;]+);`))?.[1] ?? '';
+
+  it.each(['display', 'body', 'mono'])('%s has one after the symbols and before the system', (name) => {
+    const families = stack(name);
+    const symbols = families.indexOf('"DS Symbols"');
+    const more = families.indexOf(`var(--ds-font-${name}-more,`);
+    expect(symbols).toBeGreaterThan(-1);
+    expect(more).toBeGreaterThan(symbols);
+    expect(families.lastIndexOf('serif') > more || families.lastIndexOf('monospace') > more).toBe(true);
+  });
+
+  it.each(['display', 'body', 'mono'])('%s repeats its first face when nothing is given, which adds nothing', (name) => {
+    const [first] = stack(name).split(/,\s*"Symbols/);
+    expect(stack(name)).toContain(`var(--ds-font-${name}-more, ${first})`);
+  });
+});
