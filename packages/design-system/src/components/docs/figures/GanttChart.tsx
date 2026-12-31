@@ -61,8 +61,8 @@ const WIDTHS = [
   [60, 'hidden @min-[60rem]:block'],
   [72, 'hidden @min-[72rem]:block'],
 ] as const;
-/** Room for a date such as `Mar 23` and a space after it, in rem. */
-const LABEL = 3;
+/** Room for a date such as `Mar 23` at the largest text a reader can choose, and a space after it, in rem. */
+const LABEL = 3.4;
 
 /** A date this near the end is drawn to the left of its place, so it stays inside the chart. */
 const atTheEnd = (cell: number, cells: number) => cell > cells * 0.84;
