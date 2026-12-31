@@ -1,0 +1,17 @@
+{
+  "pr": "845",
+  "head": "74bd5d190225d4c750702d8b83562f64bc4528ac",
+  "base": "037e0596de143fd480e1e66edce5414145825f91",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 441,
+  "baseStatus": "rendered",
+  "changed": [
+    "appshell-footer-with-options-mobile",
+    "a11ymenu-open",
+    "a11ysettings-changed"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
