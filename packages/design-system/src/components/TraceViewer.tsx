@@ -28,7 +28,7 @@ const traceViewer = recipe({
     transport: 'flex flex-wrap items-center gap-2 bg-surface-sunken px-2 py-1.5',
     speeds: 'flex border border-edge-default',
     speed: 'cursor-pointer border-l border-edge-default px-2 py-1 type-note tabular-nums text-content-secondary first:border-l-0 hover:bg-surface-raised hover:text-content-primary aria-pressed:bg-accent-primary aria-pressed:text-content-inverse',
-    scrubber: 'min-w-32 flex-1 accent-accent-primary',
+    scrubber: 'min-w-32 flex-1 large-targets:h-11 accent-accent-primary',
     clock: 'type-note tabular-nums text-content-secondary',
   },
   variants: {

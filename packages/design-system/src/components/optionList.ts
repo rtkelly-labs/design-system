@@ -22,7 +22,7 @@ export const optionList = recipe({
       + 'text-content-primary shadow-hard-md',
     list: 'max-h-[min(var(--available-height),20rem)] overflow-y-auto py-1',
     item:
-      'group flex cursor-pointer items-center gap-2 px-3 py-2 select-none '
+      'group flex cursor-pointer items-center gap-2 px-3 py-2 select-none large-targets:min-h-11 '
       + 'data-[highlighted]:bg-[var(--field-accent)] data-[highlighted]:text-content-inverse '
       + 'data-[selected]:type-strong '
       // Forced colours drop the fill, and draw a plate behind the words of whatever puts it back.

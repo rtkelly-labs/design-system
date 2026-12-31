@@ -4,7 +4,7 @@ export const preview: Preview = {
   reviewed: '20fe3316940c',
   entries: {
     A11ySettings: {
-      summary: "The theme and the reader's settings for colour, contrast and motion, as a panel for a page.",
+      summary: "The theme and the reader's settings for colour, contrast, motion and target size, as a panel for a page.",
       drawing: {
         name: 'M8 17H26M8 39H30M8 61H24',
         box: boxes([42, 10, 54, 14], [54, 32, 42, 14], [54, 54, 42, 14]),

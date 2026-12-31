@@ -112,7 +112,7 @@ const REVIEWER: Record<ReviewerState, { glyph: Icon | string; tone: StatusTone; 
 const label = 'type-label text-content-muted';
 
 /** A section link above the header's own rule: an accent underline on hover, not a boxed tab. */
-const TAB = 'pb-3 pt-1 text-content-primary no-underline decoration-accent-primary decoration-[3px] underline-offset-[0.6rem] hover:underline focus-visible:underline';
+const TAB = 'pb-3 pt-1 large-targets:pt-4 text-content-primary no-underline decoration-accent-primary decoration-[3px] underline-offset-[0.6rem] hover:underline focus-visible:underline';
 
 /** A comment is a quoted voice, not a panel: a rule beside it, the author above it, no box. */
 function Comment({ author, meta, children }: { author: string; meta?: string; children: ReactNode }) {

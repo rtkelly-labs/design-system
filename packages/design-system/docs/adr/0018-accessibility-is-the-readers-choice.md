@@ -24,6 +24,7 @@ chooses it in the page's settings, and each choice is designed and measured like
 | Colours | Standard, Red-green, Blue-yellow, No colour | code, diffs, and dashes on chart lines |
 | Contrast | System, Standard, High | every surface is pure white or black, and lines are the ink |
 | Motion | System, Full, Reduced | what `motion-reduce:` already answers, and motion drawn by a script |
+| Targets | Standard, Large | buttons, fields, menu items and links outside a sentence take a press across at least 44px |
 
 1. **By default nothing is on.** A setting is a `data-a11y-*` attribute on the document, present
    only while it is chosen. The one thing followed without asking is the system's own request for
@@ -54,6 +55,13 @@ chooses it in the page's settings, and each choice is designed and measured like
 8. **The theme is chosen in the same place, first.** A reader looks for one place that changes how
    the page looks, not two. It stays a Level and `ThemeProvider` still keeps it, so going back to
    standard leaves it alone. With no `A11yProvider`, `DocsHeader` keeps its menu of themes.
+
+9. **A large target is the control scale raised, not a second design.** Every step under 44px is
+   raised to it, so a control follows whatever its size. A checkbox, switch or slider looks the same
+   and takes the press from the 44px around it. A control off the scale says its own with
+   `large-targets:`. The a11y suite measures every asserted component story with the setting on. A
+   link or an `InlineAction` in a line of text keeps the size of its line, as WCAG 2.5.5 allows. The
+   default stays 24px or more, WCAG 2.5.8, so a dense screen stays dense for everybody else.
 
 ## Consequences
 

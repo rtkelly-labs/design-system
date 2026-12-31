@@ -47,7 +47,7 @@ const terminal = recipe({
     prompt: 'text-center type-strong text-accent-primary select-none',
     exit: 'ml-4 type-normal text-intent-danger',
     // Its caret is its focus mark, and the prompt beside it lights: a ring would make a field of it. Transparent, so forced colours still draw one.
-    input: 'min-w-0 border-0 bg-transparent p-0 type-code type-strong text-content-primary caret-accent-primary focus-visible:outline-transparent!',
+    input: 'min-w-0 large-targets:h-11 border-0 bg-transparent p-0 type-code type-strong text-content-primary caret-accent-primary focus-visible:outline-transparent!',
     cursor: 'inline-block h-[1.2em] w-[0.6em] animate-ds-blink bg-accent-primary align-text-bottom motion-reduce:animate-none',
   },
   variants: {

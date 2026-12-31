@@ -87,7 +87,7 @@ export const SocialIcon = forwardRef<SVGSVGElement | HTMLAnchorElement, SocialIc
         target={target}
         rel={rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined)}
         aria-label={accessibleName}
-        className="inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+        className="inline-flex items-center justify-center large-targets:min-h-11 large-targets:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
       >
         {svg}
       </a>

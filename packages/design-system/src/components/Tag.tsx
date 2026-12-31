@@ -34,7 +34,7 @@ export const Tag = forwardRef<HTMLAnchorElement | HTMLButtonElement | HTMLSpanEl
 
   if (href) {
     return (
-      <a data-slot="tag" ref={ref as Ref<HTMLAnchorElement>} href={href} className={combinedClasses} onClick={onClick}>
+      <a data-slot="tag" ref={ref as Ref<HTMLAnchorElement>} href={href} className={cn('large-targets:min-h-11 large-targets:min-w-11 large-targets:content-center large-targets:text-center', combinedClasses)} onClick={onClick}>
         {label}
       </a>
     );

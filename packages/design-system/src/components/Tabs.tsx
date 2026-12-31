@@ -70,7 +70,7 @@ const tabs_ = recipe({
     // Siblings, not nested: a button inside `role="tab"` is invalid HTML.
     frame: 'group/tab relative inline-flex shrink-0 items-stretch',
     // Above the tab it overlays: a selected `merged` tab is `relative z-10` on an opaque fill.
-    close: 'absolute right-1 top-1/2 z-20 flex size-5 -translate-y-1/2 items-center justify-center text-content-muted after:absolute after:-inset-0.5 hover:bg-surface-sunken hover:text-content-primary',
+    close: 'absolute right-1 top-1/2 z-20 flex size-5 -translate-y-1/2 items-center justify-center text-content-muted after:absolute after:-inset-0.5 large-targets:right-0 hover:bg-surface-sunken hover:text-content-primary',
     // Square, as every mark here is: the radius is zero everywhere (DESIGN.md).
     dirty: 'size-2 bg-content-primary',
   },
@@ -676,7 +676,7 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
         moveBetweenTabs(event, context.orientation, context.select);
       }}
       // A closable tab keeps its trailing inset clear for the close button.
-      className={cn(styles.tab(), onClose && 'pr-7', className)}
+      className={cn(styles.tab(), onClose && 'pr-7 large-targets:pr-12', className)}
     >
       {children}
       {dirty ? <span id={dirtyId} className="sr-only">, unsaved changes</span> : null}
