@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { CodeTab, CodeTabs } from '@rtkelly-labs/design-system';
 import { Article, Heading } from '@/components/docs/Article';
 import { Code } from '@/components/docs/Code';
@@ -120,9 +121,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <Code
         title="app/providers.tsx"
         code={`<ThemeProvider defaultLevel="slate">
-  <A11yProvider>{children}</A11yProvider>
+  <A11yProvider settingsHref="/display">{children}</A11yProvider>
 </ThemeProvider>`}
       />
+      <p>
+        <code>settingsHref</code> is optional. It is the address of a page of yours with <code>{'<DisplaySettings />'}</code> on
+        it, such as <Link href="/display">the one here</Link>. The panels then hold the theme, the text and the density, whatever
+        else the reader has changed, and a link to that page. Without it they hold every setting.
+      </p>
 
       <Heading article={article} id="nextjs" />
       <p>

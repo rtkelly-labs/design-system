@@ -10,6 +10,7 @@ import { listenForKeys } from './keys';
 import { listenForLinks } from './links';
 import { listenForToasts } from './toasts';
 import { linkTo } from './useLinkedItem';
+import { useWeight } from './useWeight';
 
 /** The desktop this page is in a window of, and there is only ever one. */
 let desktop: Desktop | null = null;
@@ -19,6 +20,13 @@ let here: { item: string; title: string } | null = null;
 let taker: { into: string; take: (files: File[]) => void } | null = null;
 /** What this page's own bar has. */
 let bar: { title: string; items: BarItem[]; pick: (id: string) => void } | null = null;
+/** The look this page and the desktop last agreed on. */
+let look: { theme: string; weight: string } | null = null;
+const tellLook = (chosen: { theme?: string; weight?: string }) => {
+  if (!look || Object.entries(chosen).every(([name, value]) => look![name as keyof typeof look] === value)) return;
+  look = { ...look, ...chosen };
+  desktop?.tell({ type: 'look', ...look });
+};
 const tellBar = () => bar && desktop?.tell({ type: 'bar', title: bar.title, items: bar.items });
 
 /**
@@ -29,7 +37,11 @@ const tellBar = () => bar && desktop?.tell({ type: 'bar', title: bar.title, item
  * Only for a desktop on this site. In a blind trial's panes a sample keeps what its address pins.
  */
 export function useDesktop(): void {
-  const { setLevel } = useTheme();
+  const { level, setLevel } = useTheme();
+  const [weight] = useWeight();
+  // Each by itself: a look from the desktop changes one and then the other, and neither was chosen here.
+  useEffect(() => tellLook({ theme: level }), [level]);
+  useEffect(() => tellLook({ weight }), [weight]);
   useEffect(() => {
     let apps: readonly string[] = [];
     let stopKeys = () => {};
@@ -56,6 +68,7 @@ export function useDesktop(): void {
           bar?.pick(message.id);
           break;
         case 'look':
+          look = { theme: message.theme, weight: message.weight };
           root.setAttribute(WEIGHT_ATTRIBUTE, message.weight);
           if (!isThemeLevel(message.theme)) break;
           // The attribute as well: `ThemeProvider` starts from it, and starts after this.
@@ -84,6 +97,7 @@ export function useDesktop(): void {
     ];
     return () => {
       desktop = null;
+      look = null;
       stops.forEach((stop) => stop());
     };
   }, [setLevel]);

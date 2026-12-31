@@ -23,6 +23,7 @@ import {
   ShellPage,
   SlidersIcon,
   cn,
+  isThemeLevel,
   useA11y,
   useFileDrop,
   useAppShell,
@@ -34,13 +35,13 @@ import { post, readFromApp } from '../../samples/bridge';
 import type { FromApp, FromDesktop } from '../../samples/bridge';
 import { listenForFiles } from '../../samples/files';
 import { givesWay } from '../../samples/keys';
-import { readAppLink } from '../../samples/links';
+import { listenForLinks, readAppLink } from '../../samples/links';
 import { useEmbedded } from '../../samples/useEmbedded';
 import { PageSettingContext, usePageSetting } from '../../samples/usePageSetting';
-import { useWeight } from '../../samples/useWeight';
+import { useWeight, useWeightSetting } from '../../samples/useWeight';
 import { ActionCentre } from './ActionCentre';
 import type { AppBar } from './Start';
-import { APPS, APP_IDS, CLOCK, EARLIER, FIRST_OPEN, addressOf, titleOf } from './data';
+import { APPS, APP_IDS, CLOCK, DISPLAY, EARLIER, FIRST_OPEN, addressOf, titleOf } from './data';
 import type { DesktopApp } from './data';
 import { Clipboard } from './Clipboard';
 import type { ClipboardTab, Taker, Takes } from './Clipboard';
@@ -116,11 +117,6 @@ const ON_ITS_SIDE = 'landscape:flex-row landscape:[&>header]:h-full landscape:[&
 
 const NO_PAGES: readonly AppShellGroup[] = [];
 
-function useWeightSetting(): AppShellSetting {
-  const [value, onValueChange] = useWeight();
-  return { label: 'Weight', value, choices: [{ value: 'strong', label: 'Strong' }, { value: 'quiet', label: 'Quiet' }], onValueChange };
-}
-
 const DENSITIES = { system: 'Automatic', compact: 'Compact', standard: 'Standard', roomy: 'Roomy' } as const;
 
 interface DesktopProps {
@@ -191,6 +187,11 @@ function Desktop({ hydrated, sited, pageOf }: Required<DesktopProps> & { hydrate
     show(id, item);
     setTrail((now) => visit(now, item ? { app: id, item } : lastIn(now, id)));
   }, [show, setTrail]);
+  // The settings page is an app here. A step later, when the panel its link is in has closed and given focus back.
+  useEffect(() => listenForLinks(document, () => [addressOf(DISPLAY)], () => setTimeout(() => {
+    menu.setOpen(false);
+    open(DISPLAY.id);
+  }), true), [menu, open]);
   const go = (by: -1 | 1) => {
     const next = step(trail, by);
     const place = next.places[next.at]!;
@@ -608,8 +609,8 @@ interface AppProps {
 function App({ app, page, asked, barred, onBar, onCopied, onFiles, onTakes, onKey, onSaid, onOpen, onRefused, onPlace }: AppProps) {
   const frame = useRef<HTMLIFrameElement>(null);
   const started = useRef(false);
-  const { level } = useTheme();
-  const [weight] = useWeight();
+  const { level, setLevel } = useTheme();
+  const [weight, setWeight] = useWeight();
   // What the app has yet to answer, oldest first. An answer is not somewhere new.
   const awaited = useRef<Asked[]>([]);
   // Kept from the first render: a new `src` would load the app again and lose what is in it.
@@ -651,6 +652,10 @@ function App({ app, page, asked, barred, onBar, onCopied, onFiles, onTakes, onKe
         return onBar({ title: message.title, items: message.items, pick: (id) => post(frame.current!.contentWindow!, new URL(src).origin, { type: 'pick', id }) });
       case 'files':
         return onFiles(message.files);
+      case 'look':
+        if (isThemeLevel(message.theme)) setLevel(message.theme);
+        if (message.weight === 'strong' || message.weight === 'quiet') setWeight(message.weight);
+        return;
       case 'refused': {
         const question = awaited.current.find((one) => one.item === message.item);
         return question && onRefused(question);
