@@ -1,8 +1,10 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect } from 'storybook/test';
 import { BlogPost } from '../components/blog/BlogPost';
 import { Avatar } from '../components/Avatar';
 import { Card } from '../components/Card';
+import { Prose } from '../components/docs/Prose';
 
 const meta: Meta<typeof BlogPost> = {
   title: 'Blog/BlogPost',
@@ -52,6 +54,35 @@ export const FullMetadata: Story = {
         <p>Without it, utilities resolve to whatever the root theme happened to compute.</p>
       </>
     ),
+  },
+};
+
+/**
+ * Every field as long as it gets, on a post whose body is in a `Prose`. The byline and the tags wrap, and
+ * text beside the article is the size of the text in it.
+ */
+export const LongEverything: Story = {
+  args: {
+    title: 'What a counterrevolutionary misregistration teaches about setting up a press',
+    subtitle: 'Four weeks of notes from the shop floor, with the sheets that went wrong kept beside the ones that did not',
+    author: { name: 'Wilhelmina Featherstonehaugh-Cholmondeley', url: '#author', description: 'Head of the pressroom, and the person who is asked when nobody else knows' },
+    date: 'Wednesday 30 September 2026',
+    readingTime: '24 min read',
+    tags: ['letterpress', 'registration', 'paper-stock', 'pressroom'],
+    children: (
+      <>
+        <p>This line is outside the article&rsquo;s <code>Prose</code>.</p>
+        <Prose>
+          <p>This one is inside it, and they are the same size.</p>
+          <h2>Before the first sheet</h2>
+          <p>Check the paper against the order, and leave the rollers to dry.</p>
+        </Prose>
+      </>
+    ),
+  },
+  play: async ({ canvas }) => {
+    const size = (text: RegExp) => getComputedStyle(canvas.getByText(text)).fontSize;
+    await expect(size(/outside the article/)).toBe(size(/inside it/));
   },
 };
 
