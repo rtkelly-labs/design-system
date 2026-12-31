@@ -301,6 +301,9 @@ const CASES: readonly VisualCase[] = [
     snapshot: 'account-flows-account-settings-failed.png',
     fullPage: true,
   },
+  { id: 'components-data-sparkline--against-a-baseline', snapshot: 'sparkline-against-a-baseline.png' },
+  { id: 'components-data-sparkline--beside-its-delta', snapshot: 'sparkline-beside-its-delta.png' },
+  { id: 'components-data-sparkline--baseline-edge-cases', snapshot: 'sparkline-baseline-edge-cases.png' },
   { id: 'components-data-statcard--system-health', snapshot: 'statcard-system-health.png' },
   { id: 'components-data-datatable--virtualized', snapshot: 'datatable-virtualized.png' },
   // The semantics at rest (#245): a caption, a row-header column in the body
