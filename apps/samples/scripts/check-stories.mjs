@@ -79,10 +79,10 @@ async function densities() {
     const say = (what) => problems.push(`${sample.slug} at ${viewport.width}px: ${what}`);
     if (apps.includes(sample.slug) && standard.high > 0 && !(compact.high < standard.high && standard.high < roomy.high)) say(`its controls do not follow the density (${compact.high}, ${standard.high} and ${roomy.high}px in all)`);
     if (Math.max(compact.past, roomy.past) > Math.max(standard.past, 0)) say('a density makes the page wider than the window');
-    const said = apps.includes(sample.slug) && await page.evaluate((title) => {
+    const said = apps.includes(sample.slug) && await page.evaluate((titles) => {
       document.documentElement.setAttribute('data-embed', 'window');
-      return [...document.querySelectorAll('h1, h2')].some((one) => one.offsetHeight > 1 && one.textContent.trim().toLowerCase() === title);
-    }, sample.title.toLowerCase());
+      return [...document.querySelectorAll('h1, h2')].some((one) => one.offsetHeight > 1 && titles.includes(one.textContent.trim().toLowerCase()));
+    }, [sample.title, sample.heading ?? sample.title].map((title) => title.toLowerCase()));
     if (said) say("its title repeats the window's (`SAID_ABOVE`)");
     await page.close();
   }
