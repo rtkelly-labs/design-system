@@ -63,6 +63,7 @@ import * as ColorFieldStories from '../../design-system/src/stories/ColorField.s
 import * as FileDropStories from '../../design-system/src/stories/FileDrop.stories';
 import * as ContextMenuStories from '../../design-system/src/stories/ContextMenu.stories';
 import * as A11yMenuStories from '../../design-system/src/stories/A11yMenu.stories';
+import * as DisplayPanelStories from '../../design-system/src/stories/DisplayPanel.stories';
 import * as A11ySettingsStories from '../../design-system/src/stories/A11ySettings.stories';
 import * as SegmentedControlStories from '../../design-system/src/stories/SegmentedControl.stories';
 import * as FieldActionStories from '../../design-system/src/stories/FieldAction.stories';
@@ -452,6 +453,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'ColorField', group: 'Forms', height: 82, layout: 'side', states: fromStories(ColorFieldStories, ['Default', 'WithAnError', 'Disabled']) },
   { component: 'FileDrop', group: 'Forms', height: 90, layout: 'side', states: fromStories(FileDropStories, ['WithStagedFiles']) },
   { component: 'A11yMenu', group: 'Forms', height: 30, layout: 'side', states: fromStories(A11yMenuStories, ['InAHeader']) },
+  { component: 'DisplayPanel', group: 'Forms', height: 30, layout: 'side', states: fromStories(DisplayPanelStories, ['InAHeader']) },
   { component: 'A11ySettings', group: 'Forms', height: 98, layout: 'side', states: fromStories(A11ySettingsStories, ['Changed']) },
   { component: 'SegmentedControl', group: 'Forms', height: 43, layout: 'side', states: fromStories(SegmentedControlStories, ['Default', 'HiddenLabel']) },
   { component: 'Switch', group: 'Forms', height: 47, layout: 'side', states: switchStates() },
