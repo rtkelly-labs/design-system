@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ReactNode } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { A11yMenu, A11ySettings, DisplayPanel, describeA11y } from './A11ySettings';
@@ -8,6 +8,7 @@ import { A11Y_DEFAULT } from './a11yInitScript';
 import { DocsHeader } from './docs/DocsHeader';
 import { AppShell } from './AppShell';
 import { ThemeProvider } from './ThemeProvider';
+import { THEME_STORAGE_KEY } from './themeInitScript';
 import { ToastProvider } from './Toast';
 
 describe('where the settings are offered', () => {
@@ -130,6 +131,31 @@ describe('the panel', () => {
     open();
     await screen.findByRole('dialog', { name: 'Display' });
     expect(within(screen.getByRole('radiogroup', { name: 'Weight' })).getByRole('radio', { name: 'Quiet' }).getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('leaves the theme to the system when only something else is undone', async () => {
+    window.localStorage.removeItem(THEME_STORAGE_KEY);
+    render(
+      <ThemeProvider>
+        <A11yProvider persist={false}>
+          <ToastProvider><DisplayPanel trigger={<button type="button">Look</button>} defaultOpen /></ToastProvider>
+        </A11yProvider>
+      </ThemeProvider>,
+    );
+    await screen.findByRole('dialog', { name: 'Display' });
+    pick('Density', 'Compact');
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo', hidden: true }));
+    expect(document.documentElement.getAttribute('data-a11y-density')).toBeNull();
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+  });
+
+  it.each([['a desktop', false], ['a phone', true]])('does not send the form it is in, on %s', (_, phone) => {
+    if (phone) onPhone();
+    const sent = vi.fn((event: FormEvent) => event.preventDefault());
+    render(<form onSubmit={sent}><DisplayPanel trigger={<button>Look</button>} /></form>);
+    fireEvent.click(screen.getByRole('button', { name: 'Look' }));
+    expect(sent).not.toHaveBeenCalled();
   });
 
   it('says nothing when it is closed as it was opened', async () => {
