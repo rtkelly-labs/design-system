@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '34d8f8cc8254',
+  reviewed: '71cea274e6ea',
   entries: {
     SymbolCard: {
       summary: 'What a name in code is, where it is declared, and how much uses it.',
