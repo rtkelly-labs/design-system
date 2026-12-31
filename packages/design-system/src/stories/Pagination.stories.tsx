@@ -104,7 +104,7 @@ export const UnknownLength: Story = {
  * so dropping this inside a `<form>` never submits it.
  */
 export const Interactive: Story = {
-  render: () => {
+  render: function Render() {
     const [page, setPage] = useState(1);
     return <Pagination totalPages={20} currentPage={page} onPageChange={setPage} />;
   },

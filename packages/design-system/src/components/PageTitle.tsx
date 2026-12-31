@@ -2,16 +2,23 @@ import type { ReactNode, HTMLAttributes } from 'react';
 import { cn } from '../lib/recipe';
 
 export interface PageTitleProps extends HTMLAttributes<HTMLHeadingElement> {
+  /** The title. It is the page’s `h1`, so use one to a page. */
   children: ReactNode;
+  /** A line under the title, in the primary accent. */
   subtitle?: string;
   /**
    * Draw the title in a double-ruled box and not over a line. For a page whose headline is its one
    * heavy object (DESIGN.md §6).
    */
   framed?: boolean;
+  /** Added to the `h1`, not to the block around it. */
   className?: string;
 }
 
+/**
+ * The one `h1` of a page: ruled underneath, or `framed` in a double rule where the headline is the
+ * page’s one heavy object. For a heading inside a page use `AnchorHeading` or a type role.
+ */
 export function PageTitle({
   children,
   subtitle,

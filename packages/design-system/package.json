@@ -127,6 +127,7 @@
     "check:import-graph:list": "node scripts/check-import-graph.mjs --list",
     "evidence:bytes": "node scripts/evidence-bytes.mjs",
     "evidence:api": "node scripts/evidence-api.mjs",
+    "score": "node scripts/score.mjs",
     "check:fonts": "node scripts/check-fonts.mjs",
     "check:fonts:list": "node scripts/check-fonts.mjs --list",
     "check:visible-text": "node scripts/check-visible-text.mjs",

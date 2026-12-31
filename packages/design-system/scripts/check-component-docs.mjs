@@ -58,7 +58,7 @@ const EXCLUDED = {
  * semantics. Lowered to 7: tightened to the current undocumented count.
  * Lowered to 6 with #831: `Tag`.
  */
-const BUDGET = 6;
+const BUDGET = 0;
 
 function componentFiles(dir = COMPONENTS) {
   return readdirSync(dir).flatMap((entry) => {

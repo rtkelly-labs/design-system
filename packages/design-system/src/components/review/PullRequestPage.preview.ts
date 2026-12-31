@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'a203c60b944c',
+  reviewed: '640ade423bcb',
   entries: {
     PullRequest: {
       summary: 'A pull request page: its state, its checks and its changes.',

@@ -1,3 +1,4 @@
+import { createRef } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CodeBlock } from './CodeBlock';
@@ -110,5 +111,17 @@ describe('CodeBlock copy feedback', () => {
     expect(status.textContent).toBe('');
     await act(async () => answer());
     expect(status.textContent).toBe(message);
+  });
+});
+
+describe('CodeBlock root', () => {
+  it('gives a ref the frame, and still copies the code alone', async () => {
+    const ref = createRef<HTMLDivElement>();
+    render(<CodeBlock ref={ref} title="install" id="frame" preProps={{ id: 'code' }}>pnpm add x</CodeBlock>);
+    expect(ref.current?.dataset.slot).toBe('code-block');
+    expect(ref.current?.id).toBe('frame');
+    expect(screen.getByRole('region').id).toBe('code');
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Copy code' })); });
+    expect(writeText).toHaveBeenCalledWith('pnpm add x');
   });
 });

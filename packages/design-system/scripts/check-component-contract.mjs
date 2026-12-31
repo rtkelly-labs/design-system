@@ -56,6 +56,7 @@ const LIB = path.join(ROOT, 'src/lib');
  */
 const PROVIDERS = {
   'backgroundMotion.tsx': 'Internal to GeneratedBackground, which holds the contract. Its element only holds the canvas.',
+  'displaySettingRows.tsx': 'Internal to A11ySettings and DisplaySettings, which hold the contract. It is the rows inside them.',
   'ThemeProvider.tsx': 'A context provider. Its children render, it does not.',
   'A11yProvider.tsx': 'A context provider. Its children render, it does not.',
   'LocaleProvider.tsx': 'A context provider. Its children render, it does not.',
@@ -65,8 +66,8 @@ const PROVIDERS = {
 
 /** Counts on the day this landed. Lower a line in the same commit as it is paid down; delete at zero. */
 const BUDGET = {
-  untested: 13,
-  inlineStyle: 42,
+  untested: 0,
+  inlineStyle: 26,
   classCalc: 1,
   slotReach: 3,
 };
@@ -90,15 +91,9 @@ const KNOWN_GAPS = {
   Slide: CLOSED,
   SlideDeck: CLOSED,
 
-  DataTable: CLASS_ONLY,
-  DocPager: CLASS_ONLY,
-  DocsHeader: CLASS_ONLY,
-  DocsSidebar: CLASS_ONLY,
-  PageHeader: CLASS_ONLY,
-
   AnchorHeading: ['ref'],
   BlueskyIcon: ['ref'],
-  CodeBlock: ['ref'],
+  DataTable: ['ref'],
   GitHubIcon: ['ref'],
   Glyph: ['ref'],
   LinkedInIcon: ['ref'],
@@ -114,8 +109,6 @@ const KNOWN_GAPS = {
   TableHead: ['ref'],
   TableHeader: ['ref'],
   XIcon: ['ref'],
-
-  Tag: ['spread'],
 
   // Parts the package keeps to itself.
   FigureArrow: CLASS_ONLY,

@@ -1,7 +1,8 @@
-import { createRef } from 'react';
+import { createRef, forwardRef } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { Button } from './Button';
+import { LinkProvider, type LinkComponentProps } from './LinkProvider';
 
 /**
  * The element, not the styling, is what this component decides.
@@ -22,6 +23,20 @@ describe('Button', () => {
     const link = screen.getByRole('link', { name: 'See pricing' });
     expect(link.tagName).toBe('A');
     expect(link.getAttribute('href')).toBe('/pricing');
+  });
+
+  it("goes through the site's router inside the site, and past it outside", () => {
+    const ref = createRef<HTMLButtonElement | HTMLAnchorElement>();
+    const Router = forwardRef<HTMLAnchorElement, LinkComponentProps>(function Router({ href, ...props }, to) {
+      return <a ref={to} {...props} href={`/site${href}`}>{props.children}</a>;
+    });
+    render(<LinkProvider component={Router}><Button ref={ref} href="/pricing" variant="primary">In</Button><Button href="https://example.com">Out</Button></LinkProvider>);
+    const link = screen.getByRole('link', { name: 'In' });
+    expect(link.getAttribute('href')).toBe('/site/pricing');
+    expect(link.getAttribute('data-slot')).toBe('button');
+    expect(ref.current).toBe(link);
+    expect(screen.getByRole('link', { name: 'Out' }).outerHTML).toMatch(/href="https:\/\/example.com"/);
+    expect(screen.getByRole('link', { name: 'Out' }).getAttribute('target')).toBeNull();
   });
 
   /**

@@ -1,3 +1,4 @@
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   bucketIndex,
@@ -154,5 +155,65 @@ describe('formatting', () => {
     expect(formatLatencyRange(850, 1200)).toBe('850ms–1.2s');
     expect(formatRequests(1)).toBe('1 request');
     expect(formatRequests(342)).toBe('342 requests');
+  });
+});
+
+describe('for any samples', () => {
+  const samples = fc.array(fc.oneof(fc.double({ min: 0.001, max: 1e6, noNaN: true }), fc.constantFrom(NaN, Infinity, -Infinity)), { maxLength: 40 });
+  // To the microsecond: ends closer than that leave no numbers between them to put edges at.
+  const ms = fc.integer({ min: 1, max: 1e9 }).map((microseconds) => microseconds / 1000);
+  const span = fc.tuple(ms, ms, fc.integer({ min: 1, max: 24 }));
+
+  it('draws edges that rise, and cover the span whichever end is given first', async () => {
+    await fc.assert(fc.property(span, ([one, other, count]) => {
+      for (const buckets of [latencyBuckets, linearBuckets]) {
+        const edges = buckets(one, other, count);
+        expect(edges).toHaveLength(count + 1);
+        expect(edges.every((edge, index) => index === 0 || edge > edges[index - 1]!)).toBe(true);
+        expect(edges[0]).toBeLessThanOrEqual(Math.min(one, other));
+        // An even split is worked out from the low end, so its last edge can be a rounding error short.
+        expect(edges[count]! * (1 + 1e-12)).toBeGreaterThanOrEqual(Math.max(one, other));
+      }
+    }));
+  });
+
+  it('counts every finite sample once, in the bucket a plain search finds', async () => {
+    await fc.assert(fc.property(samples, span, (values, [one, other, count]) => {
+      const edges = latencyBuckets(one, other, count);
+      const finite = values.filter(Number.isFinite);
+      expect(histogram(values, edges).reduce((sum, bucket) => sum + bucket.count, 0)).toBe(finite.length);
+      for (const value of finite) {
+        const found = edges.slice(1, -1).filter((edge) => edge <= value).length;
+        expect(bucketIndex(value, edges)).toBe(found);
+      }
+    }));
+  });
+
+  it('keeps percentiles in order and inside the samples', async () => {
+    await fc.assert(fc.property(samples, fc.double({ min: 0, max: 100, noNaN: true }), fc.double({ min: 0, max: 100, noNaN: true }), (values, one, other) => {
+      const extent = latencyExtent(values);
+      const [low, high] = percentiles(values, [Math.min(one, other), Math.max(one, other)]) as [number, number];
+      if (!extent) {
+        expect(low).toBeNaN();
+        return;
+      }
+      // Interpolating between two equal samples can round either way.
+      const slack = extent.max * 1e-12;
+      expect(low).toBeLessThanOrEqual(high + slack);
+      expect(low).toBeGreaterThanOrEqual(extent.min - slack);
+      expect(high).toBeLessThanOrEqual(extent.max + slack);
+      expect(percentile(values, 0)).toBe(extent.min);
+      expect(percentile(values, 100)).toBe(extent.max);
+    }));
+  });
+
+  it('never draws a busier cell in a lighter step', async () => {
+    const counts = fc.array(fc.nat(5000), { minLength: 1, maxLength: 40 });
+    await fc.assert(fc.property(counts, fc.integer({ min: 1, max: 9 }), fc.constantFrom('sqrt', 'linear', 'log', 'quantile'), (all, levels, scale) => {
+      const thresholds = intensityThresholds(all, levels, scale);
+      const steps = [...all].sort((a, b) => a - b).map((count) => intensityLevel(count, thresholds));
+      expect(steps).toEqual([...steps].sort((a, b) => a - b));
+      expect(all.every((count) => (intensityLevel(count, thresholds) === 0) === (count === 0))).toBe(true);
+    }));
   });
 });

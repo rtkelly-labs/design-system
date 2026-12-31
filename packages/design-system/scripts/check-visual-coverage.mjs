@@ -34,9 +34,12 @@
 import { readFileSync, statSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const INDEX = path.join(ROOT, 'storybook-static', 'index.json');
+// `--index` reads another copy, for a caller that ran `storybook index` instead of a whole build.
+const { values: options } = parseArgs({ options: { list: { type: 'boolean' }, index: { type: 'string' } } });
+const INDEX = path.resolve(ROOT, options.index ?? path.join('storybook-static', 'index.json'));
 const SPEC = path.join(ROOT, 'tests', 'visual.spec.ts');
 
 /**

@@ -23,10 +23,16 @@ export type A11ySetting = keyof typeof A11Y_CHOICES;
 
 type Choices = { readonly [S in A11ySetting]: (typeof A11Y_CHOICES)[S][number] };
 
+/** The settings a page can have a choice of its own for: what depends on the work on it, and not only on who is reading. */
+export const PAGE_SETTINGS = ['text', 'density'] as const satisfies readonly A11ySetting[];
+
+/** What a reader has chosen for one page, which goes before what they chose for the site. */
+export type A11yPageState = Pick<Choices, (typeof PAGE_SETTINGS)[number]>;
+
 /** What a reader has chosen, one value for each setting. */
 export type A11yState = Choices & {
-  /** Density again, for the pages that have one of their own, by {@link pageKey}. Such a page goes by this and not by `density`. */
-  readonly pageDensity?: Readonly<Record<string, Choices['density']>>;
+  /** The pages with choices of their own, by {@link pageKey}. */
+  readonly pages?: Readonly<Record<string, A11yPageState>>;
 };
 
 /** The name a page's own choice is kept under: its path, the same with and without a slash at the end. */
@@ -65,17 +71,16 @@ export function parseA11yState(raw: string | null | undefined): A11yState {
     // Not ours, or cut short.
   }
   const known = (setting: A11ySetting, value: unknown) => (A11Y_CHOICES[setting] as readonly unknown[]).includes(value);
-  const pages = Object.entries(stored.pageDensity ?? {}).filter(([, value]) => known('density', value));
-  return {
-    ...Object.fromEntries(A11Y_SETTINGS.map((setting) => [setting, known(setting, stored[setting]) ? stored[setting] : A11Y_DEFAULT[setting]])),
-    ...(pages.length > 0 && { pageDensity: Object.fromEntries(pages) }),
-  } as unknown as A11yState;
+  const read = (settings: readonly A11ySetting[], from: Record<string, unknown>) =>
+    Object.fromEntries(settings.map((setting) => [setting, known(setting, from[setting]) ? from[setting] : A11Y_DEFAULT[setting]]));
+  const pages = Object.entries(stored.pages ?? {}).filter(([, own]) => own).map(([path, own]) => [path, read(PAGE_SETTINGS, own as Record<string, unknown>)]);
+  return { ...read(A11Y_SETTINGS, stored), ...(pages.length > 0 && { pages: Object.fromEntries(pages) }) } as unknown as A11yState;
 }
 
 /** The JSON to keep: only what differs from the default, and `null` when nothing does. */
 export function serialiseA11yState(state: A11yState): string | null {
   const chosen: [string, unknown][] = A11Y_SETTINGS.filter((setting) => state[setting] !== A11Y_DEFAULT[setting]).map((setting) => [setting, state[setting]]);
-  if (Object.keys(state.pageDensity ?? {}).length > 0) chosen.push(['pageDensity', state.pageDensity]);
+  if (Object.keys(state.pages ?? {}).length > 0) chosen.push(['pages', state.pages]);
   return chosen.length === 0 ? null : JSON.stringify(Object.fromEntries(chosen));
 }
 
@@ -99,6 +104,16 @@ export function resolveA11yAttribute(setting: A11ySetting, choice: string, match
 export interface A11ySiteOptions {
   /** The density of the site. Without one it is roomy on a touch screen and standard anywhere else. */
   density?: ReaderDensity;
+  /** The density of the pages that start at another, by path, such as `{ '/board': 'compact' }`. `/boards/*` is every page under `/boards`. Not on a touch screen, which keeps the room for a finger. */
+  pageDensity?: Readonly<Record<string, ReaderDensity>>;
+}
+
+/** The density the site has given the page at `path`: its own, or that of the nearest `*` over it, or the site's, which is the only one on a touch screen. */
+export function siteDensityOf({ density, pageDensity = {} }: A11ySiteOptions, path: string, touch: boolean): ReaderDensity | undefined {
+  if (touch) return density;
+  const page = pageKey(path);
+  const over = page.split('/').map((_, at, parts) => `${parts.slice(0, at).join('/')}/*`).slice(1);
+  return [page, ...over.reverse()].map((key) => pageDensity[key]).find(Boolean) ?? density;
 }
 
 /**
@@ -109,6 +124,9 @@ export interface A11ySiteOptions {
  * <script dangerouslySetInnerHTML={{ __html: getThemeInitScript() + getA11yInitScript() }} />
  * ```
  */
-export function getA11yInitScript({ density }: A11ySiteOptions = {}): string {
-  return `(function(){try{var c=${JSON.stringify(A11Y_CHOICES)},y=${JSON.stringify(A11Y_SYSTEM)},s={};try{s=JSON.parse(localStorage.getItem(${JSON.stringify(A11Y_STORAGE_KEY)})||"{}")||{}}catch(e){}var p=(s.pageDensity||{})[location.pathname.replace(/\\/+$/,"")||"/"];if(c.density.indexOf(p)!==-1)s.density=p;for(var k in c){var v=c[k].indexOf(s[k])===-1?c[k][0]:s[k];${density ? `if(k==="density"&&v==="system")v=${JSON.stringify(density)};` : ''}if(v==="system")v=y[k]&&window.matchMedia&&window.matchMedia(y[k].query).matches?y[k].choice:null;if(v&&v!=="standard")document.documentElement.setAttribute("data-a11y-"+k,v)}}catch(e){}})();`;
+export function getA11yInitScript({ density, pageDensity }: A11ySiteOptions = {}): string {
+  const json = JSON.stringify;
+  // `siteDensityOf` again, in a browser's own words.
+  const site = !density && !pageDensity ? '' : `var m=window.matchMedia&&window.matchMedia(${json(TOUCH_QUERY)}).matches?{}:${json(pageDensity ?? {})},q=p,d=m[p];while(!d&&q){q=q.slice(0,q.lastIndexOf("/"));d=m[q+"/*"]}d=d||${json(density ?? '')};if(d&&s.density===c.density[0])s.density=d;`;
+  return `(function(){try{var c=${json(A11Y_CHOICES)},y=${json(A11Y_SYSTEM)},s={},k;try{s=JSON.parse(localStorage.getItem(${json(A11Y_STORAGE_KEY)})||"{}")||{}}catch(e){}var p=location.pathname.replace(/\\/+$/,"")||"/",g=(s.pages||{})[p];if(g)${json(PAGE_SETTINGS)}.forEach(function(k){s[k]=g[k]});for(k in c)if(c[k].indexOf(s[k])===-1)s[k]=c[k][0];${site}for(k in c){var v=s[k];if(v==="system")v=y[k]&&window.matchMedia&&window.matchMedia(y[k].query).matches?y[k].choice:null;if(v&&v!=="standard")document.documentElement.setAttribute("data-a11y-"+k,v)}}catch(e){}})();`;
 }
