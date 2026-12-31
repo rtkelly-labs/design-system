@@ -2,6 +2,7 @@
 
 import { forwardRef, useId, useMemo, type HTMLAttributes, type KeyboardEvent } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
+import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
 import { useRovingFocus } from '../hooks/useRovingFocus';
 import { circlePoint, layoutDependencyCircle, linkThickness, type DependencyCircleLink, type DependencyCircleSlot, type DependencyGraph } from '../lib/dependencyGraph';
 import { recipe } from '../lib/recipe';
@@ -39,7 +40,7 @@ const dependencyCircle = recipe({
   variants: {
     heading: { true: { label: 'fill-content-primary type-data type-strong' } },
     selected: { true: { label: 'fill-accent-primary', ring: 'stroke-accent-primary' } },
-    wide: { true: { canvas: 'min-w-2xl' } },
+    wide: { true: { canvas: 'min-w-2xl' }, larger: { canvas: 'min-w-4xl' } },
   },
 });
 
@@ -98,6 +99,7 @@ export const DependencyCircle = forwardRef<HTMLDivElement, DependencyCircleProps
 
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const styles = dependencyCircle();
+  const zoom = useChartZoom();
 
   if (!slots.length) {
     return (
@@ -240,10 +242,9 @@ export const DependencyCircle = forwardRef<HTMLDivElement, DependencyCircleProps
               role="group"
               aria-label={title}
               aria-describedby={`${uid}-summary`}
+              {...chartFrame(zoom, width, height)}
               viewBox={`${left} ${top} ${width} ${height}`}
-              width={width}
-              height={height}
-              className={styles.canvas({ wide: width > MIN_WIDTH })}
+              className={styles.canvas({ wide: width > MIN_WIDTH && (zoom === 1 || 'larger'), class: CHART_TEXT })}
             >
               <g data-part="links">
                 {drawn.map(({ link, tone, dimmed }) => (

@@ -33,7 +33,7 @@ describe('where the settings are offered', () => {
     render(<A11yProvider persist={false}><A11yMenu /></A11yProvider>);
     fireEvent.click(screen.getByRole('button', { name: 'Display' }));
     expect(await screen.findByRole('dialog', { name: 'Display' })).toBeTruthy();
-    expect(screen.getAllByRole('radiogroup')).toHaveLength(5);
+    expect(screen.getAllByRole('radiogroup')).toHaveLength(6);
   });
 
   it('says what was changed', () => {

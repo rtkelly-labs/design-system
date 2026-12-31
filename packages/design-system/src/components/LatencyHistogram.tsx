@@ -2,6 +2,7 @@
 
 import { scaleLinear, scaleLog } from '@visx/scale';
 import { forwardRef, useCallback, useEffect, useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent } from 'react';
+import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
 import { cn, recipe } from '../lib/recipe';
 import type { Density } from '../lib/theme';
@@ -146,10 +147,12 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
   ref,
 ) {
   const id = useId();
+  const zoom = useChartZoom();
   const layout = LAYOUT[density] ?? LAYOUT.comfortable;
   const bucketing = binning ?? scale;
   const styles = latencyHistogram();
-  const [measureRef, width] = useMeasuredWidth(FALLBACK_WIDTH);
+  const [measureRef, measured] = useMeasuredWidth(FALLBACK_WIDTH);
+  const width = Math.floor(measured / zoom);
 
   const buckets = useMemo<LatencyBucket[]>(() => {
     if (bucketsProp) return bucketsProp.filter((bucket) => Number.isFinite(bucket.from) && Number.isFinite(bucket.to) && bucket.to > bucket.from).map((bucket) => ({ ...bucket }));
@@ -181,7 +184,7 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
   const drawnMarkers = markerStyle === 'none' ? [] : markers;
   const labelRows = drawnMarkers.length + (sloShown ? 1 : 0);
   const wantedTop = Math.max(0, labelRows - LABEL_ROWS) * layout.line;
-  const height = heightProp ?? layout.height + wantedTop;
+  const height = heightProp === undefined ? layout.height + wantedTop : heightProp / zoom;
   // A `height` too small for every row keeps the axis inside the chart, and the rows close up instead.
   const extraTop = Math.max(0, Math.min(wantedTop, height - layout.margin.top - layout.margin.bottom - MIN_PLOT));
   const rowStep = extraTop < wantedTop ? (layout.margin.top + extraTop - 4) / labelRows : layout.line;
@@ -289,10 +292,8 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
           aria-label={label}
           aria-describedby={`${id}-summary`}
           aria-activedescendant={focused && activeIndex !== null ? `${id}-b${activeIndex}` : undefined}
-          width={width}
-          height={height}
-          viewBox={`0 0 ${width} ${height}`}
-          className={styles.chart()}
+          {...chartFrame(zoom, width, height)}
+          className={styles.chart({ class: CHART_TEXT })}
           onKeyDown={onKeyDown}
           onFocus={() => { setFocused(true); if (activeIndex === null) setActive(busiest); }}
           onBlur={() => setFocused(false)}

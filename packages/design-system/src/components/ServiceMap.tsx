@@ -34,7 +34,8 @@ const serviceMap = recipe({
   slots: {
     root: '@container min-w-0 max-w-full [contain-intrinsic-inline-size:48rem] type-data text-content-primary',
     layout: 'flex min-w-0 flex-col gap-3 @3xl:flex-row @3xl:items-start',
-    canvas: 'block h-auto w-full min-w-0 flex-1 overflow-visible',
+    // The whole map is drawn to fit, so its text is the size of the map's and not of the page's.
+    canvas: 'block h-auto w-full min-w-0 flex-1 overflow-visible [--ds-text-boost:0rem]',
     node: 'cursor-pointer',
     name: 'fill-content-primary type-label',
     kind: 'fill-content-muted type-note',

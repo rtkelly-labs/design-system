@@ -222,7 +222,7 @@ html {
   padding: 1rem;
   overflow-x: auto;
   font-family: var(--ds-font-mono);
-  font-size: 0.85rem;
+  font-size: calc(0.85rem + var(--ds-text-boost, 0rem));
   line-height: 1.6;
   /*
    * `text.primary`, not `intent.success`. This rendered every code block in the
@@ -399,7 +399,7 @@ html {
   align-items: center;
   gap: 0.5rem;
   font-family: var(--ds-font-display);
-  font-size: 1rem;
+  font-size: calc(1rem + var(--ds-text-boost, 0rem));
   font-weight: 800;
   text-decoration: none;
   color: var(--ds-text-primary);
@@ -733,7 +733,7 @@ html {
 
 .docs-pager-label {
   font-family: var(--ds-font-display);
-  font-size: 0.95rem;
+  font-size: calc(0.95rem + var(--ds-text-boost, 0rem));
   font-weight: 800;
   line-height: 1.25;
 }
