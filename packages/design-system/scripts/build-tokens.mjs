@@ -581,13 +581,16 @@ function controlStepsAt(medium, density) {
   }).join('\n');
 }
 
-/** The height of every step that is under {@link LARGE_TARGET_PX} at the standard density: that, or what `density` already makes it. */
+/** The steps large targets raise to {@link LARGE_TARGET_PX}, and at a density only those the rule for the standard one leaves wrong. */
 function largeControlSteps(medium, density = 'standard') {
   const { control, unit } = MEDIA_DEFINITIONS[medium];
   const least = LARGE_TARGET_PX / 16;
-  return CONTROL_SIZES.filter((size) => control[size].height < least)
-    .map((size) => [size, Math.max(least, control[stepAtDensity(size, density)].height)])
-    .filter(([, height]) => density === 'standard' || height > least)
+  return CONTROL_SIZES.map((size) => {
+    const drawn = control[stepAtDensity(size, density)].height;
+    const already = density !== 'standard' && control[size].height < least ? least : drawn;
+    return [size, Math.max(least, drawn), already];
+  })
+    .filter(([, height, already]) => height !== already)
     .map(([size, height]) => `  --ds-control-${size}-height: ${height}${unit};`)
     .join('\n');
 }
@@ -662,9 +665,7 @@ ${['compact', 'roomy'].map((density) => `:root[data-a11y-density="${density}"] {
 ${largeControlSteps(CSS_MEDIUM)}
 }
 
-:root[data-a11y-targets="large"][data-a11y-density="roomy"] {
-${largeControlSteps(CSS_MEDIUM, 'roomy')}
-}
+${['compact', 'roomy'].map((density) => `:root[data-a11y-targets="large"][data-a11y-density="${density}"] {\n${largeControlSteps(CSS_MEDIUM, density)}\n}`).join('\n\n')}
 
 /* In \`base\`, so a utility on the control still wins. An \`sr-only\` one has no target to size. */
 @layer base {
