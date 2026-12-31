@@ -6,6 +6,7 @@
  */
 
 import * as React from 'react';
+import { formatDateTime } from '../../../lib/format';
 import { cn } from '../../../lib/recipe';
 import { ganttChart as ganttChartMessages } from '../../../messages/en/figures';
 import { withLabels } from '../../../messages/messages';
@@ -34,6 +35,8 @@ export interface GanttChartProps extends React.HTMLAttributes<HTMLElement> {
   columns?: number;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). */
   labels?: Labels<'ganttChart'>;
+  /** The locale dates are written for. English when left out, so a server and a browser write the same. */
+  locale?: string;
   /** Additional classes for the renderer root. */
   className?: string;
 }
@@ -48,10 +51,10 @@ function parseDate(value: string): number | null {
   return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d ? date.getTime() : null;
 }
 function iso(time: number): string { return new Date(time).toISOString().slice(0, 10); }
-function shortDate(time: number): string { return new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(time)); }
+function shortDate(time: number, locale?: string): string { return formatDateTime(time, locale, { month: 'short', day: 'numeric', timeZone: 'UTC' }); }
 
 /** Renders a dated schedule on a bounded, fixed-cell calendar scale. */
-export const GanttChart = React.forwardRef<HTMLElement, GanttChartProps>(function GanttChart({ items, range, columns = 48, labels, className, ...rest }, ref) {
+export const GanttChart = React.forwardRef<HTMLElement, GanttChartProps>(function GanttChart({ items, range, columns = 48, labels, locale, className, ...rest }, ref) {
   const messages = withLabels(ganttChartMessages, labels);
   const valid = items.map((item) => ({ ...item, startTime: parseDate(item.start), endTime: parseDate(item.end) }))
     .filter((item): item is GanttItem & { startTime: number; endTime: number } => item.startTime !== null && item.endTime !== null && item.startTime <= item.endTime);
@@ -76,8 +79,8 @@ export const GanttChart = React.forwardRef<HTMLElement, GanttChartProps>(functio
     // month-start tick beside "May 4" printed as "May May 4". Longer ranges
     // tick on month starts and name the month.
     const label = new Date(time).getUTCDate() === 1 && days > 42
-      ? new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' }).format(new Date(time))
-      : shortDate(time);
+      ? formatDateTime(time, locale, { month: 'short', timeZone: 'UTC' })
+      : shortDate(time, locale);
     tickLabels.set(cell, label);
   }
 

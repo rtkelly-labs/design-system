@@ -234,7 +234,7 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
     return index < 0 ? null : index;
   }, [width, innerWidth, xScale, buckets, MARGIN]);
 
-  const describe = (bucket: LatencyBucket) => `${formatLatencyRange(bucket.from, bucket.to, formatValue)} · ${formatRequests(bucket.count)}`;
+  const describe = (bucket: LatencyBucket) => `${formatLatencyRange(bucket.from, bucket.to, formatValue)} · ${formatRequests(bucket.count, messages.requests)}`;
 
   const onKeyDown = (event: KeyboardEvent<SVGSVGElement>) => {
     const current = activeIndex ?? busiest;
@@ -262,7 +262,7 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
 
   const markerText = (marker: { p: number; value: number }) => messages.marker(marker.p, formatValue(marker.value));
   const summary = [
-    messages.summaryTotal(formatRequests(total)),
+    messages.summaryTotal(formatRequests(total, messages.requests)),
     markers.length ? messages.summaryMarkers(markers.map(markerText)) : '',
     slo && overSlo !== null ? messages.summaryOverSlo(formatShare(overSlo), formatValue(slo.value)) : '',
   ].filter(Boolean).join(' ');
@@ -400,7 +400,7 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
         </svg>
       </div>
       <p aria-hidden="true" data-part="readout" className={styles.readout()}>
-        {shown !== null && buckets[shown] ? describe(buckets[shown]) : messages.readout(formatRequests(total), markers.map(markerText), slo && overSlo !== null ? formatShare(overSlo) : null)}
+        {shown !== null && buckets[shown] ? describe(buckets[shown]) : messages.readout(formatRequests(total, messages.requests), markers.map(markerText), slo && overSlo !== null ? formatShare(overSlo) : null)}
       </p>
     </div>
   );

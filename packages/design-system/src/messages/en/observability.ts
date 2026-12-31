@@ -145,6 +145,8 @@ export const incidentTimeline = {
 };
 
 export const latencyHeatmap = {
+  /** How many requests, with the count as it is written (`1.2k`) and the count itself for the plural. */
+  requests: (written: string, count: number) => `${written} ${plural(count, 'request', 'requests')}`,
   /** The name of the chart, when it has no title. */
   label: 'Latency heatmap',
   /** In place of the chart, when there is no sample. */
@@ -167,6 +169,8 @@ export const latencyHeatmap = {
 };
 
 export const latencyHistogram = {
+  /** How many requests, with the count as it is written (`1.2k`) and the count itself for the plural. */
+  requests: (written: string, count: number) => `${written} ${plural(count, 'request', 'requests')}`,
   /** The name of the chart, when it has no title. */
   label: 'Latency distribution',
   /** In place of the chart, when there is no sample. */

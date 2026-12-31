@@ -372,7 +372,7 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
           tabIndex={index === activeIndex ? 0 : -1}
           aria-expanded={open}
           aria-controls={open ? detailId : undefined}
-          aria-label={describeLogEntry(entry)}
+          aria-label={describeLogEntry(entry, messages.timeZone)}
           className={styles.summary()}
           onClick={() => {
             setActiveId(entry.id);

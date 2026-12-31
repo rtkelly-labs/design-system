@@ -18,6 +18,7 @@ import {
   textOf,
   type FigurePalette,
 } from './FigureFrame';
+import { formatNumber } from '../../../lib/format';
 import { cn } from '../../../lib/recipe';
 import { beforeAfter as beforeAfterMessages } from '../../../messages/en/figures';
 import { withLabels } from '../../../messages/messages';
@@ -45,6 +46,8 @@ export interface BeforeAfterProps extends React.HTMLAttributes<HTMLDivElement> {
   palette?: FigurePalette;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). */
   labels?: Labels<'beforeAfter'>;
+  /** The locale numbers and dates are written for. English when left out, so a server and a browser write the same. */
+  locale?: string;
   /** Additional classes for this comparison. */
   className?: string;
 }
@@ -54,12 +57,12 @@ export const Slope = defineFigureItem<SlopeItem>('Slope');
 
 type SlopeRow = { label: string; from: number; to: number; fromDisplay: string; toDisplay: string };
 
-function format(value: number): string {
-  return value.toLocaleString('en-US', { maximumFractionDigits: Number.isInteger(value) ? 0 : 1 });
+function format(value: number, locale?: string): string {
+  return formatNumber(value, locale, { maximumFractionDigits: Number.isInteger(value) ? 0 : 1 });
 }
 
-function displayOf(value: number | string): string {
-  return typeof value === 'number' ? format(value) : value.trim();
+function displayOf(value: number | string, locale?: string): string {
+  return typeof value === 'number' ? format(value, locale) : value.trim();
 }
 
 function itemsOf(children: ReactNode): SlopeItem[] {
@@ -73,14 +76,14 @@ function itemsOf(children: ReactNode): SlopeItem[] {
 }
 
 /** Renders paired values with directional change and an accessible row label. */
-export const BeforeAfter = React.forwardRef<HTMLDivElement, BeforeAfterProps>(function BeforeAfter({ label, fromLabel, toLabel, items: itemsProp, children, palette, labels, className, ...rest }, ref) {
+export const BeforeAfter = React.forwardRef<HTMLDivElement, BeforeAfterProps>(function BeforeAfter({ label, fromLabel, toLabel, items: itemsProp, children, palette, labels, locale, className, ...rest }, ref) {
   const messages = withLabels(beforeAfterMessages, labels);
   const items: SlopeRow[] = (itemsProp ?? itemsOf(children)).map((entry) => ({
     label: entry.label ?? '',
     from: numberOf(entry.from),
     to: numberOf(entry.to),
-    fromDisplay: displayOf(entry.from),
-    toDisplay: displayOf(entry.to),
+    fromDisplay: displayOf(entry.from, locale),
+    toDisplay: displayOf(entry.to, locale),
   }));
 
   return (

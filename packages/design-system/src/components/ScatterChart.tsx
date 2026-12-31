@@ -1,14 +1,15 @@
 'use client';
 
 import { scaleLinear } from '@visx/scale';
-import { forwardRef, useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent } from 'react';
+import { forwardRef, useCallback, useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
 import { cn, recipe } from '../lib/recipe';
 import { scatterChart as scatterChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
-import { useMessages } from './LocaleProvider';
+import { formatNumber } from '../lib/format';
+import { useLocale, useMessages } from './LocaleProvider';
 
 /** Width used before (or without) a measurement: jsdom, a server render. */
 const FALLBACK_WIDTH = 640;
@@ -69,7 +70,8 @@ export interface ScatterChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 
 }
 
 /** A value under one keeps three digits that say something, or a small one would read as 0. */
-const format = (value: number) => value.toLocaleString('en', Math.abs(value) < 1 ? { maximumSignificantDigits: 3 } : undefined);
+const SMALL = { maximumSignificantDigits: 3 };
+const format = (value: number, locale?: string) => formatNumber(value, locale, Math.abs(value) < 1 ? SMALL : undefined);
 
 /** About how wide the widest of some labels is. */
 const widest = (labels: readonly string[]) => Math.max(0, ...labels.map((label) => label.length)) * CHAR;
@@ -122,8 +124,8 @@ export const ScatterChart = forwardRef<HTMLDivElement, ScatterChartProps>(functi
     defaultSelectedId = null,
     onSelectedChange,
     noun: nounProp,
-    formatX = format,
-    formatY = format,
+    formatX: givenFormatX,
+    formatY: givenFormatY,
     height: outerHeight = 280,
     title: titleProp,
     labels,
@@ -134,6 +136,10 @@ export const ScatterChart = forwardRef<HTMLDivElement, ScatterChartProps>(functi
 ) {
   const id = useId();
   const messages = useMessages('scatterChart', scatterChartMessages, labels);
+  const locale = useLocale();
+  const written = useCallback((value: number) => format(value, locale), [locale]);
+  const formatX = givenFormatX ?? written;
+  const formatY = givenFormatY ?? written;
   const noun = nounProp ?? [messages.nounOne, messages.nounSeveral];
   const title = titleProp ?? messages.title(yLabel, xLabel);
   const styles = scatterChart();

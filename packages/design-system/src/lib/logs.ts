@@ -147,6 +147,6 @@ export function nearestLogIndex(entries: readonly LogEntry[], time: number | nul
 }
 
 /** What a screen reader hears for one line: what it shows, in its order, then the time zone. */
-export function describeLogEntry(entry: LogEntry): string {
-  return [formatTimestamp(entry.time, 'millisecond'), severityLabel(entry.severity), entry.service, entry.message, 'time in UTC'].filter(Boolean).join(', ');
+export function describeLogEntry(entry: LogEntry, timeZone = 'time in UTC'): string {
+  return [formatTimestamp(entry.time, 'millisecond'), severityLabel(entry.severity), entry.service, entry.message, timeZone].filter(Boolean).join(', ');
 }

@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'cc83afa0012c',
+  reviewed: '8a27f3e6deed',
   entries: {
     RunTree: {
       summary: "An agent and the agents it started, with each one's state, cost and time.",

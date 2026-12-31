@@ -9,7 +9,7 @@ import { buildRunTree, visibleRunNodes, type RunNode, type RunNodeStatus } from 
 import { buildTrace, formatTraceCost, formatTraceDuration, formatTraceTokens, type BuildTraceOptions, type TraceModel, type TraceSpanInput } from '../lib/trace';
 import { runTree as runTreeMessages } from '../messages/en/traces';
 import type { Labels, MessagesOf } from '../messages/messages';
-import { useMessages } from './LocaleProvider';
+import { useLocale, useMessages } from './LocaleProvider';
 import { Spinner } from './Spinner';
 
 /** Which message is the word for a status. */
@@ -125,6 +125,7 @@ export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree
   const rows = useMemo(() => visibleRunNodes(tree, collapsed), [tree, collapsed]);
   const styles = runTree();
   const messages = useMessages('runTree', runTreeMessages, labels);
+  const locale = useLocale();
 
   // A row hidden by a fold, controlled or not, hands the tab stop to its nearest visible ancestor.
   const { tabStop, moveTo, itemProps } = useRovingFocus<HTMLDivElement>((activeId) =>
@@ -169,7 +170,7 @@ export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree
   return (
     <div ref={ref} data-slot="run-tree" {...props} className={styles.root({ className })}>
       <div data-slot="run-tree-header" className={styles.header()}>
-        {summary.cost !== undefined ? <span data-slot="run-tree-total" className={styles.total()}>{formatTraceCost(summary.cost, currency)}</span> : null}
+        {summary.cost !== undefined ? <span data-slot="run-tree-total" className={styles.total()}>{formatTraceCost(summary.cost, currency, locale)}</span> : null}
         <span data-slot="run-tree-count" className={styles.count()}>
           {messages.agents(summary.agents)}
         </span>
@@ -236,7 +237,7 @@ export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree
                   <span>{messages[STATUS_WORD[node.status]]}</span>
                 </span>{' '}
                 <span data-slot="run-tree-cost" className={styles.money()}>
-                  {node.cost !== undefined ? <span data-slot="run-tree-amount" className={styles.cost()}>{formatTraceCost(node.cost, currency)}</span> : null}{' '}
+                  {node.cost !== undefined ? <span data-slot="run-tree-amount" className={styles.cost()}>{formatTraceCost(node.cost, currency, locale)}</span> : null}{' '}
                   <span data-slot="run-tree-time" className={styles.time()}>
                     {formatTraceDuration(node.duration)}
                     {node.tokens ? ` · ${messages.tokens(formatTraceTokens(node.tokens))}` : ''}

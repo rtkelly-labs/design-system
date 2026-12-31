@@ -10,7 +10,8 @@ import { formatRangeDuration } from '../lib/timeRange';
 import { severityAccent, type AlertSeverity, type AlertState } from '../lib/severity';
 import { alertList as alertListMessages } from '../messages/en/observability';
 import type { Labels, MessagesOf } from '../messages/messages';
-import { useMessages } from './LocaleProvider';
+import { compareText } from '../lib/format';
+import { useLocale, useMessages } from './LocaleProvider';
 import { SeverityBadge } from './SeverityBadge';
 import { Sparkline } from './Sparkline';
 
@@ -48,7 +49,8 @@ const SEVERITY_ORDER: readonly AlertSeverity[] = ['critical', 'warning', 'info']
  * for an active alert, the most recently resolved first for a resolved one.
  * Ties fall back to the name, so the order is total and stable.
  */
-export function sortAlerts(alerts: readonly Alert[]): Alert[] {
+export function sortAlerts(alerts: readonly Alert[], locale?: string): Alert[] {
+  const byName = compareText(locale);
   return [...alerts].sort((a, b) => {
     const state = ALERT_STATE_ORDER.indexOf(a.state) - ALERT_STATE_ORDER.indexOf(b.state);
     if (state) return state;
@@ -56,7 +58,7 @@ export function sortAlerts(alerts: readonly Alert[]): Alert[] {
     if (severity) return severity;
     const since = a.state === 'resolved' ? b.since - a.since : a.since - b.since;
     if (since) return since;
-    return a.name.localeCompare(b.name);
+    return byName(a.name, b.name);
   });
 }
 
@@ -207,7 +209,8 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
   const [selectedId, setSelectedId] = useControllableState<string | null>(selectedProp, defaultSelectedId ?? null, onSelectedChange);
   const selectable = selectedProp !== undefined || defaultSelectedId !== undefined || onSelectedChange !== undefined;
 
-  const sorted = useMemo(() => sortAlerts(alerts), [alerts]);
+  const locale = useLocale();
+  const sorted = useMemo(() => sortAlerts(alerts, locale), [alerts, locale]);
   const counts = useMemo(() => {
     const out: Record<AlertState, number> = { firing: 0, pending: 0, acknowledged: 0, silenced: 0, resolved: 0 };
     for (const alert of alerts) out[alert.state] += 1;

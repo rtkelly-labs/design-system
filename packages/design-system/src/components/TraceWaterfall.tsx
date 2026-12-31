@@ -20,7 +20,7 @@ import {
 } from '../lib/trace';
 import { traceWaterfall as traceWaterfallMessages } from '../messages/en/traces';
 import type { Labels, MessagesOf } from '../messages/messages';
-import { useMessages } from './LocaleProvider';
+import { useLocale, useMessages } from './LocaleProvider';
 
 /** The bar's drawing width in SVG user units; the SVG stretches it to the cell. */
 const SCALE = 1000;
@@ -200,6 +200,7 @@ export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(fu
   const model = useMemo(() => buildTrace(spans, { now, price, costAttribute }), [spans, now, price, costAttribute]);
   const hatchId = `${useId()}hatch`;
   const messages = useMessages('traceWaterfall', traceWaterfallMessages, labels);
+  const locale = useLocale();
   const agentic = model.agentic;
   const [selectedId, setSelectedId] = useControllableState<string | null>(selectedProp, defaultSelectedId, onSelectedChange);
   const [collapsedList, setCollapsedList] = useControllableState<readonly string[], string[]>(collapsedProp, defaultCollapsed, onCollapsedChange);
@@ -347,13 +348,13 @@ export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(fu
                 ) : (
                   <>
                     {formatTraceDuration(span.duration)}{span.inFlight ? '…' : ''}
-                    {agentic && span.total.cost !== undefined ? <>{' '}<span className="text-content-muted">· {formatTraceCost(span.total.cost, currency)}</span></> : null}
+                    {agentic && span.total.cost !== undefined ? <>{' '}<span className="text-content-muted">· {formatTraceCost(span.total.cost, currency, locale)}</span></> : null}
                   </>
                 )}
                 {/* The row takes its name from its text, because the width decides whether the marks are in it. */}
                 <span className="sr-only">
                   , {unseen(span, messages)}
-                  {!agentic && span.total.cost !== undefined ? `, ${messages.costs(formatTraceCost(span.total.cost, currency))}` : null}
+                  {!agentic && span.total.cost !== undefined ? `, ${messages.costs(formatTraceCost(span.total.cost, currency, locale))}` : null}
                   {marks.length ? <span className={styles.unmarked()}>, {marks.join(', ')}</span> : null}
                 </span>
               </span>

@@ -8,7 +8,7 @@ import { recipe } from '../lib/recipe';
 import { buildTrace, formatTraceCost, formatTraceDuration, formatTraceTokens, replayTrace, type BuildTraceOptions, type TraceModel, type TraceSpanInput } from '../lib/trace';
 import { traceViewer as traceViewerMessages } from '../messages/en/traces';
 import type { Labels } from '../messages/messages';
-import { useMessages } from './LocaleProvider';
+import { useLocale, useMessages } from './LocaleProvider';
 import { TraceWaterfall } from './TraceWaterfall';
 
 const traceViewer = recipe({
@@ -95,6 +95,7 @@ export const TraceViewer = forwardRef<HTMLElement, TraceViewerProps>(function Tr
   ref,
 ) {
   const messages = useMessages('traceViewer', traceViewerMessages, labels);
+  const locale = useLocale();
   const title = titleProp ?? messages.title;
   const full = useMemo(() => buildTrace(spans, { now, price, costAttribute }), [spans, now, price, costAttribute]);
   const player = useTraceReplay(full.duration, { autoPlay: replay && autoPlay, loop, speed: defaultSpeed });
@@ -120,7 +121,7 @@ export const TraceViewer = forwardRef<HTMLElement, TraceViewerProps>(function Tr
   const stats: Array<[key: string, term: string, value: string]> = model.agentic
     ? [
         ['duration', messages.statDuration, formatTraceDuration(model.duration)],
-        ...(model.usage.cost !== undefined ? [['cost', messages.statCost, partial(formatTraceCost(model.usage.cost, currency))] as [string, string, string]] : []),
+        ...(model.usage.cost !== undefined ? [['cost', messages.statCost, partial(formatTraceCost(model.usage.cost, currency, locale))] as [string, string, string]] : []),
         ['tokens', messages.statTokens, partial(formatTraceTokens(model.usage.inputTokens + model.usage.outputTokens))],
         ['model-calls', messages.statModelCalls, String(model.usage.modelCalls)],
         ['tool-calls', messages.statToolCalls, String(model.usage.toolCalls)],
@@ -210,14 +211,14 @@ export const TraceViewer = forwardRef<HTMLElement, TraceViewerProps>(function Tr
                   {selected.usage.inputTokens || selected.usage.outputTokens ? (
                     <><dt className={styles.term()}>{messages.tokens}</dt><dd className={styles.value()}>{messages.tokensValue(formatTraceTokens(selected.usage.inputTokens), formatTraceTokens(selected.usage.outputTokens))}</dd></>
                   ) : null}
-                  {selected.usage.cost !== undefined ? <><dt className={styles.term()}>{messages.cost}</dt><dd className={styles.value()}>{formatTraceCost(selected.usage.cost, currency)}</dd></> : null}
+                  {selected.usage.cost !== undefined ? <><dt className={styles.term()}>{messages.cost}</dt><dd className={styles.value()}>{formatTraceCost(selected.usage.cost, currency, locale)}</dd></> : null}
                   {selected.children.length && (selected.total.inputTokens || selected.total.outputTokens) ? (
                     <>
                       <dt className={styles.term()}>{messages.subtree}</dt>
                       <dd className={styles.value()}>
                         {messages.subtreeValue(
                           formatTraceTokens(selected.total.inputTokens + selected.total.outputTokens),
-                          selected.total.cost !== undefined ? formatTraceCost(selected.total.cost, currency) : undefined,
+                          selected.total.cost !== undefined ? formatTraceCost(selected.total.cost, currency, locale) : undefined,
                           selected.total.partial,
                         )}
                       </dd>

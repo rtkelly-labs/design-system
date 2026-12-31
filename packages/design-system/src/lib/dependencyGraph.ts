@@ -1,3 +1,4 @@
+import { compareText } from './format';
 /**
  * A dependency graph, and the circle that draws it.
  *
@@ -212,7 +213,8 @@ export interface DependencyNeighbourhood {
 }
 
 /** One node and what is a single link away from it, or `undefined` when the graph has no such node. */
-export function dependencyNeighbours(graph: DependencyGraph, id: string): DependencyNeighbourhood | undefined {
+export function dependencyNeighbours(graph: DependencyGraph, id: string, locale?: string): DependencyNeighbourhood | undefined {
+  const byLabel = compareText(locale);
   const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
   const node = nodes.get(id);
   if (!node) return undefined;
@@ -222,7 +224,7 @@ export function dependencyNeighbours(graph: DependencyGraph, id: string): Depend
     return edges
       .filter((edge) => edge[near] === id)
       .map((edge): DependencyNeighbour => ({ id: edge[far], label: nodes.get(edge[far])!.label ?? edge[far], weight: edge.weight, inferred: edge.inferred, mutual: across.has(edge[far]) }))
-      .sort((a, b) => b.weight - a.weight || a.label.localeCompare(b.label, 'en'));
+      .sort((a, b) => b.weight - a.weight || byLabel(a.label, b.label));
   };
   const group = node.group === undefined ? undefined : (graph.groups?.find((entry) => entry.id === node.group)?.label ?? node.group);
   return { node: { id, label: node.label ?? id, ...(group === undefined ? {} : { group }) }, uses: side('from', 'to'), usedBy: side('to', 'from') };
