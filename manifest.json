@@ -1,0 +1,24 @@
+{
+  "pr": "827",
+  "head": "353bfd52da166f7c1be8787804fd96644870f1e2",
+  "base": "1f4972473fc17a408b643f7a98584fe2f20fec3f",
+  "baseRef": "claude/code-block-colour",
+  "status": "rendered",
+  "total": 441,
+  "baseStatus": "rendered",
+  "changed": [
+    "saas-landing-project-site-mobile",
+    "codeblock-from-shiki",
+    "codeblock-long-path-and-line",
+    "codeblock-with-title-and-language",
+    "codetabs-merged",
+    "portal-full",
+    "reportdocument-quality-gate",
+    "saas-landing-project-site"
+  ],
+  "added": [
+    "codeblock-one-long-line"
+  ],
+  "unavailable": [],
+  "failures": []
+}
