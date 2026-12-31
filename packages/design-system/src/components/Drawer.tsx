@@ -64,9 +64,9 @@ export interface DrawerProps
    * Merged into the panel's classes rather than appended, so a caller's width
    * genuinely wins over the default `max-w-sm`.
    */
+  className?: string;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). */
   labels?: Labels<'drawer'>;
-  className?: string;
 }
 
 /**

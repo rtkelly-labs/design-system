@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'd7d4e3033ba9',
+  reviewed: '3888f8c64cb5',
   entries: {
     Drawer: {
       summary: 'A panel that slides in from an edge and holds focus until it closes.',

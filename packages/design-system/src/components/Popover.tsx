@@ -39,9 +39,9 @@ export interface PopoverProps
   /** Called with the next open state, whatever caused the change. */
   onOpenChange?: (open: boolean) => void;
   /** Merged into the popup's classes — a caller's `w-96` wins over `w-80`. */
+  className?: string;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). */
   labels?: Labels<'popover'>;
-  className?: string;
 }
 
 // A panel: a reading width, and a height capped at the room below (or above)
