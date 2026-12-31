@@ -88,7 +88,7 @@ export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(fun
             <a
               href={`#${entry.id}`}
               onClick={(event) => onClick(event, entry.id)}
-              className="docs-toc-link"
+              className="docs-toc-link large-targets:min-h-11 large-targets:content-center"
               data-active={active === entry.id ? 'true' : undefined}
               {...(active === entry.id ? { 'aria-current': 'location' as const } : {})}
             >

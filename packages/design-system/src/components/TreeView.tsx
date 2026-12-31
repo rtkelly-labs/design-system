@@ -87,7 +87,7 @@ const treeView = recipe({
       'flex min-h-control-sm min-w-0 cursor-pointer items-center gap-1.5 border-l-4 border-transparent pr-2 pl-1 type-data select-none '
       + '[--ds-focus-offset:-2px] hover:bg-surface-raised aria-selected:border-accent-primary aria-selected:type-strong '
       + 'forced-colors:border-l-[Canvas] forced-colors:aria-selected:border-l-[Highlight] '
-      + 'aria-disabled:cursor-not-allowed aria-disabled:text-content-muted [@media(any-pointer:coarse)]:min-h-11',
+      + 'aria-disabled:cursor-not-allowed aria-disabled:text-content-muted touch-targets:min-h-11',
     guide: 'ml-2 w-2 shrink-0 self-stretch border-l border-edge-subtle',
     toggle: 'flex size-4 shrink-0 items-center justify-center text-content-secondary',
     icon: 'flex shrink-0 items-center text-content-secondary',

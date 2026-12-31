@@ -61,7 +61,7 @@ const filterBar = recipe({
     chipValue: 'text-content-primary',
     chipRemove:
       'cursor-pointer border-l border-edge-default px-1.5 text-content-secondary hover:bg-surface-sunken hover:text-intent-danger',
-    input: 'min-w-[12ch] flex-1 bg-transparent py-0.5 type-note text-content-primary placeholder:text-content-muted',
+    input: 'min-w-[12ch] flex-1 large-targets:h-11 bg-transparent py-0.5 type-note text-content-primary placeholder:text-content-muted',
     clear:
       'shrink-0 cursor-pointer px-1 text-content-secondary underline decoration-dotted underline-offset-2 hover:text-content-primary',
     summary: 'ml-auto shrink-0 pl-2 tabular-nums text-content-secondary',

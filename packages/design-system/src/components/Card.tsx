@@ -271,7 +271,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
           {href && (
             <a
               href={href}
-              className="inline-block type-body type-strong text-accent-primary no-underline! transition-transform duration-150 ease-[ease]"
+              className="inline-block type-body type-strong large-targets:py-2.5 text-accent-primary no-underline! transition-transform duration-150 ease-[ease]"
               aria-label={title ? `Learn more about ${title}` : 'Learn more'}
             >
               Learn more &rarr;
