@@ -199,7 +199,8 @@ export type DataTableSharedProps<T> = {
   keyExtractor?: (row: T, index: number) => string | number;
   /**
    * What the table is a table of. Rendered as the `<caption>`, which is the
-   * table's accessible name; a string caption also names the scroll regions.
+   * table's accessible name; a string caption also names the scroll region,
+   * which is otherwise named after the columns.
    */
   caption?: ReactNode;
   emptyText?: string;
@@ -553,17 +554,22 @@ export function DataTable<T extends RowData>({
       ? virtualizer.getTotalSize() - lastItem.end
       : 0;
 
-  const regionLabel = typeof caption === 'string' ? caption : undefined;
+  const ownsScroll = Boolean(virtualization) && !scrollElementRef;
+  const headings = (headerGroups[headerGroups.length - 1]?.headers ?? [])
+    .map((header) => header.column.columnDef.header)
+    .filter((heading): heading is string => typeof heading === 'string' && heading !== '');
+  const regionLabel =
+    typeof caption === 'string' ? caption : headings.length ? `Table of ${headings.join(', ')}` : 'Table';
 
   const table = (
     <Table
       className={className}
-      label={regionLabel}
+      label={ownsScroll ? null : regionLabel}
       appearance={appearance}
       density={density}
       aria-rowcount={windowed ? headerGroups.length + totalRows : undefined}
       containerClassName={
-        virtualization && !scrollElementRef
+        ownsScroll
           ? cn(containerClassName, 'border-0 overflow-x-visible')
           : containerClassName
       }
@@ -718,7 +724,7 @@ export function DataTable<T extends RowData>({
       data-slot="table-virtual-scroll"
       tabIndex={0}
       role="region"
-      aria-label={regionLabel ?? 'Table contents'}
+      aria-label={regionLabel}
       className="relative w-full overflow-y-auto"
       style={scrollBoxStyle(height)}
     >

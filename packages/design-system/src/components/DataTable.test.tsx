@@ -591,6 +591,18 @@ describe('DataTable semantics', () => {
     expect(screen.getByRole('region', { name: 'Cluster nodes' })).toBeDefined();
   });
 
+  it('names its scroll region after the columns without one, and is one tab stop', () => {
+    const { container } = render(<DataTable columns={[{ header: 'Name', accessor: 'name' }, { header: 'Count', accessor: 'count' }]} data={testData} enableSorting={false} />);
+    expect(screen.getByRole('region', { name: 'Table of Name, Count' }).tabIndex).toBe(0);
+    expect(container.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
+  });
+
+  it('is one tab stop when virtualized, though it has two boxes', () => {
+    const { container } = render(<DataTable columns={[{ header: 'Name', accessor: 'name' }]} data={testData} caption="Cluster nodes" enableSorting={false} virtualize />);
+    expect(screen.getAllByRole('region', { name: 'Cluster nodes' })).toHaveLength(1);
+    expect(container.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
+  });
+
   it('keeps an index-built key with its row through a sort', () => {
     const keyExtractor = vi.fn((_row: TestItem, index: number) => index);
     render(<DataTable columns={columns} data={testData} keyExtractor={keyExtractor} />);

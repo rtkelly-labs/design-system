@@ -89,7 +89,7 @@ const ORDERS = Array.from({ length: 28 }, (_, index) => ({
 
 function Orders({ rows = ORDERS }: { rows?: typeof ORDERS }) {
   return (
-    <Table>
+    <Table label="Orders">
       <TableHeader>
         <TableRow>
           <TableHead>Order</TableHead>

@@ -21,7 +21,7 @@ describe('TraceWaterfall', () => {
     expect(ref.current?.getAttribute('data-slot')).toBe('trace-waterfall');
     const tree = screen.getByRole('tree', { name: 'Trace waterfall' });
     expect(within(tree).getAllByRole('treeitem')).toHaveLength(4);
-    expect(screen.getByRole('treeitem', { name: 'payment.authorize 230ms, payments, starts at 160ms, error, on the critical path' })).toBeTruthy();
+    expect(screen.getByRole('treeitem', { name: 'payment.authorize 230ms, error, payments, starts at 160ms, on the critical path' })).toBeTruthy();
     expect(screen.getByText('4 spans across 4 services over 400ms, 1 with errors.')).toBeTruthy();
     expect(screen.getByRole('treeitem', { name: /^SELECT cart_items/ }).getAttribute('aria-level')).toBe('3');
   });

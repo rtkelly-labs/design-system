@@ -185,7 +185,7 @@ export const BlogPost: React.FC<BlogPostProps> = ({
                   </div>
                 )}
                 <div>
-                  <h4 style={{ fontFamily: 'var(--ds-font-display)', margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>
+                  <h2 style={{ fontFamily: 'var(--ds-font-display)', margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>
                     Written by {author.url ? (
                       <SiteLink href={author.url} className="text-inherit underline decoration-2 underline-offset-4">
                         {author.name}
@@ -193,7 +193,7 @@ export const BlogPost: React.FC<BlogPostProps> = ({
                     ) : (
                       author.name
                     )}
-                  </h4>
+                  </h2>
                   {author.description ? (
                     <span style={{ fontFamily: 'var(--ds-font-body)', fontSize: 'var(--ds-type-caption)', color: 'var(--ds-accent-secondary)' }}>
                       {author.description}
