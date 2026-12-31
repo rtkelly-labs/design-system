@@ -2,6 +2,7 @@
 
 import { scaleLinear } from '@visx/scale';
 import { forwardRef, useCallback, useEffect, useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent } from 'react';
+import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
 import { recipe } from '../lib/recipe';
 import type { Density } from '../lib/theme';
@@ -149,12 +150,14 @@ export const LatencyHeatmap = forwardRef<HTMLDivElement, LatencyHeatmapProps>(fu
   ref,
 ) {
   const id = useId();
+  const zoom = useChartZoom();
   const layout = LAYOUT[density] ?? LAYOUT.comfortable;
   const MARGIN = layout.margin;
-  const height = heightProp ?? layout.height;
+  const height = heightProp === undefined ? layout.height : heightProp / zoom;
   const steps = Math.max(3, Math.min(9, Math.round(Number.isFinite(colorSteps) ? colorSteps : 6)));
   const styles = latencyHeatmap();
-  const [measureRef, width] = useMeasuredWidth(FALLBACK_WIDTH);
+  const [measureRef, measured] = useMeasuredWidth(FALLBACK_WIDTH);
+  const width = Math.floor(measured / zoom);
   const shared = useTimeRange();
   const sharedCursor = useTimeCursor();
 
@@ -374,10 +377,8 @@ export const LatencyHeatmap = forwardRef<HTMLDivElement, LatencyHeatmapProps>(fu
           aria-label={label}
           aria-describedby={`${id}-summary`}
           aria-activedescendant={activeFocus ? `${id}-c${activeFocus.column}-${activeFocus.row}` : undefined}
-          width={width}
-          height={height}
-          viewBox={`0 0 ${width} ${height}`}
-          className={styles.chart()}
+          {...chartFrame(zoom, width, height)}
+          className={styles.chart({ class: CHART_TEXT })}
           onKeyDown={onKeyDown}
           onFocus={() => {
             setFocused(true);

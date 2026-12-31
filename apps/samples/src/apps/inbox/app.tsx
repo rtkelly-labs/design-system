@@ -529,7 +529,7 @@ export default function InboxApp() {
                             <Badge
                               key={l}
                               accent="quiet"
-                              className="hidden shrink-0 border px-1.5 py-0 text-[0.65rem] 2xl:inline-flex"
+                              className="hidden shrink-0 border px-1.5 py-0 text-[calc(0.65rem+var(--ds-text-boost))] 2xl:inline-flex"
                             >
                               {l}
                             </Badge>

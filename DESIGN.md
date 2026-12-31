@@ -78,7 +78,7 @@ is a colour, so it survives greyscale, print and a reader who cannot tell the hu
 The standard look is chosen for how it reads and feels. It is not toned down to suit every reader at
 once.
 
-Every page has accessibility settings beside the theme: colours, contrast, motion, density and targets. Each is
+Every page has accessibility settings beside the theme: colours, contrast, motion, text, density and targets. Each is
 designed and tested as carefully as the standard look, and the choice is remembered.
 
 Some things are never left to a setting: text meets the contrast floor, everything works from a
@@ -332,6 +332,8 @@ default.
 - **The reader's density moves the whole scale by one step.** They choose for the whole site or for one page, and until
   they do it is the site's own, or roomy on a touch screen. So pick the step for the page as drawn, never a larger one
   for a finger, and never write a control's height as a number.
+- **The reader's text size is added to every size of text**, and the space around it stays. So never write a font size as a
+  number, and give a box that holds a line of text a height in `em`, or none.
 
 **The container owns the row, not the controls in it**
 ([ADR 0012](./packages/design-system/docs/adr/0012-the-container-owns-composition.md)). Declare the step once, on the

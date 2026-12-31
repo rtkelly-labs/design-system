@@ -4,6 +4,7 @@ import { AxisBottom, AxisLeft } from '@visx/axis';
 import { GridColumns, GridRows } from '@visx/grid';
 import { Group } from '@visx/group';
 import { ParentSize } from '@visx/responsive';
+import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
 import { scaleBand, scaleLinear } from '@visx/scale';
 import { Bar } from '@visx/shape';
 import {
@@ -88,8 +89,8 @@ interface InternalCanvasProps extends Omit<BarChartProps, 'responsive'> {
 
 function BarChartCanvas({
   data,
-  width = 500,
-  height = 260,
+  width: outerWidth = 500,
+  height: outerHeight = 260,
   orientation = 'vertical',
   accent = 'primary',
   showGrid = true,
@@ -104,6 +105,9 @@ function BarChartCanvas({
   svgRef,
   ...props
 }: InternalCanvasProps) {
+  const zoom = useChartZoom();
+  const width = outerWidth / zoom;
+  const height = outerHeight / zoom;
   // Roving tabindex: one bar is the tab stop, the arrows move it.
   const [active, setActive] = useState(0);
   const bars = useRef<(SVGRectElement | null)[]>([]);
@@ -121,13 +125,12 @@ function BarChartCanvas({
       <svg
         ref={svgRef}
         data-slot="barchart"
-        width={width}
-        height={height}
-        viewBox={`0 0 ${width} ${height}`}
+        {...chartFrame(zoom, width, height)}
         role="img"
         aria-label={ariaLabel ?? 'Empty chart'}
         className={cn(
           'w-full max-w-full overflow-visible border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base',
+          CHART_TEXT,
           className,
         )}
         {...props}
@@ -230,15 +233,14 @@ function BarChartCanvas({
     <svg
       ref={svgRef}
       data-slot="barchart"
-      width={width}
-      height={height}
-      viewBox={`0 0 ${width} ${height}`}
+      {...chartFrame(zoom, width, height)}
       // A picture until the bars take input; then a group of buttons, since an
       // `img` hides its children from assistive technology.
       role={interactive ? 'group' : 'img'}
       aria-label={ariaLabel ?? `Bar chart with ${data.length} categories`}
       className={cn(
         'w-full max-w-full overflow-visible border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base',
+        CHART_TEXT,
         className,
       )}
       {...props}

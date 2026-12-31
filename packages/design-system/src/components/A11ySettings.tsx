@@ -38,6 +38,12 @@ const WORDS: { readonly [S in A11ySetting]: { label: string; help: string; choic
     choices: { system: 'System', full: 'Full', reduced: 'Reduced' },
     alone: { full: 'Full motion', reduced: 'Reduced motion' },
   },
+  text: {
+    label: 'Text',
+    help: 'Makes all text bigger, and leaves the space around it.',
+    choices: { standard: 'Standard', large: 'Large', larger: 'Larger' },
+    alone: { large: 'Large text', larger: 'Larger text' },
+  },
   density: {
     label: 'Density',
     help: 'How close together things are. Auto leaves it to the site.',
@@ -87,8 +93,8 @@ export type A11ySettingsProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' 
 };
 
 /**
- * The reader's accessibility settings: colours, contrast, motion and
- * density and the size of targets, each taking effect as it is chosen. Needs an `A11yProvider`.
+ * The reader's accessibility settings: colours, contrast, motion, the
+ * size of text, density and the size of targets, each taking effect as it is chosen. Needs an `A11yProvider`.
  *
  * Under a `ThemeProvider` the theme comes first, so everything a reader can
  * change about the look of a page is in one place. The theme is still the

@@ -224,6 +224,7 @@
    artifacts rather than to a selector here. */
 
 :root {
+  --ds-text-boost: 0rem;
   --ds-space-0: 0;
   --ds-space-1: 0.25rem;
   --ds-space-2: 0.5rem;
@@ -235,17 +236,17 @@
   --ds-space-8: 4rem;
   --ds-space-9: 6rem;
   --ds-space-10: 8rem;
-  --ds-type-caption: 0.8125rem;
+  --ds-type-caption: calc(0.8125rem + var(--ds-text-boost));
   --ds-leading-caption: 1.4;
-  --ds-type-body: 1rem;
+  --ds-type-body: calc(1rem + var(--ds-text-boost));
   --ds-leading-body: 1.6;
-  --ds-type-lead: 1.125rem;
+  --ds-type-lead: calc(1.125rem + var(--ds-text-boost));
   --ds-leading-lead: 1.55;
-  --ds-type-title: 1.5rem;
+  --ds-type-title: calc(1.5rem + var(--ds-text-boost));
   --ds-leading-title: 1.2;
-  --ds-type-display: 2.25rem;
+  --ds-type-display: calc(2.25rem + var(--ds-text-boost));
   --ds-leading-display: 1.05;
-  --ds-type-hero: 3rem;
+  --ds-type-hero: calc(3rem + var(--ds-text-boost));
   --ds-leading-hero: 0.95;
   --ds-weight-regular: 400;
   --ds-weight-bold: 700;
@@ -270,27 +271,27 @@
   --ds-focus-offset: 2px;
   --ds-control-xs-height: 1.75rem;
   --ds-control-xs-inset: 0.5rem;
-  --ds-control-xs-size: 0.8125rem;
-  --ds-control-xs-leading: 1rem;
-  --ds-control-xs-glyph: 0.75rem;
+  --ds-control-xs-size: calc(0.8125rem + var(--ds-text-boost));
+  --ds-control-xs-leading: calc(1rem + var(--ds-text-boost));
+  --ds-control-xs-glyph: calc(0.75rem + var(--ds-text-boost));
   --ds-control-xs-gap: 0.25rem;
   --ds-control-sm-height: 2rem;
   --ds-control-sm-inset: 0.75rem;
-  --ds-control-sm-size: 0.875rem;
-  --ds-control-sm-leading: 1.25rem;
-  --ds-control-sm-glyph: 0.875rem;
+  --ds-control-sm-size: calc(0.875rem + var(--ds-text-boost));
+  --ds-control-sm-leading: calc(1.25rem + var(--ds-text-boost));
+  --ds-control-sm-glyph: calc(0.875rem + var(--ds-text-boost));
   --ds-control-sm-gap: 0.5rem;
   --ds-control-md-height: 2.5rem;
   --ds-control-md-inset: 1rem;
-  --ds-control-md-size: 1rem;
-  --ds-control-md-leading: 1.5rem;
-  --ds-control-md-glyph: 1rem;
+  --ds-control-md-size: calc(1rem + var(--ds-text-boost));
+  --ds-control-md-leading: calc(1.5rem + var(--ds-text-boost));
+  --ds-control-md-glyph: calc(1rem + var(--ds-text-boost));
   --ds-control-md-gap: 0.75rem;
   --ds-control-lg-height: 3rem;
   --ds-control-lg-inset: 1.25rem;
-  --ds-control-lg-size: 1.125rem;
-  --ds-control-lg-leading: 1.75rem;
-  --ds-control-lg-glyph: 1.25rem;
+  --ds-control-lg-size: calc(1.125rem + var(--ds-text-boost));
+  --ds-control-lg-leading: calc(1.75rem + var(--ds-text-boost));
+  --ds-control-lg-glyph: calc(1.25rem + var(--ds-text-boost));
   --ds-control-lg-gap: 1rem;
   --ds-word-text: 0.06rem;
   --ds-word-code: 0rem;
@@ -310,6 +311,13 @@
   --text-hero: var(--ds-type-hero);
   --text-hero--line-height: var(--ds-leading-hero);
   --text-xs: var(--ds-type-caption);
+  --text-sm: calc(0.875rem + var(--ds-text-boost));
+  --text-base: calc(1rem + var(--ds-text-boost));
+  --text-lg: calc(1.125rem + var(--ds-text-boost));
+  --text-xl: calc(1.25rem + var(--ds-text-boost));
+  --text-2xl: calc(1.5rem + var(--ds-text-boost));
+  --text-3xl: calc(1.875rem + var(--ds-text-boost));
+  --text-4xl: calc(2.25rem + var(--ds-text-boost));
   --font-weight-regular: var(--ds-weight-regular);
   --font-weight-bold: var(--ds-weight-bold);
   --font-weight-black: var(--ds-weight-black);
@@ -486,7 +494,7 @@
 
 @utility type-heading-1 {
   font-family: var(--ds-role-heading-1-face, var(--ds-font-display)) !important;
-  font-size: var(--ds-role-heading-1-size, 2.25rem);
+  font-size: calc(var(--ds-role-heading-1-size, 2.25rem) + var(--ds-text-boost));
   line-height: var(--ds-role-heading-1-leading, 1.15);
   font-weight: var(--ds-role-heading-1-strength, var(--ds-weight-bold));
   letter-spacing: var(--ds-role-heading-1-tracking, normal);
@@ -497,7 +505,7 @@
 
 @utility type-heading-2 {
   font-family: var(--ds-role-heading-2-face, var(--ds-font-display)) !important;
-  font-size: var(--ds-role-heading-2-size, 1.75rem);
+  font-size: calc(var(--ds-role-heading-2-size, 1.75rem) + var(--ds-text-boost));
   line-height: var(--ds-role-heading-2-leading, 1.2);
   font-weight: var(--ds-role-heading-2-strength, var(--ds-weight-bold));
   letter-spacing: var(--ds-role-heading-2-tracking, normal);
@@ -508,7 +516,7 @@
 
 @utility type-heading-3 {
   font-family: var(--ds-role-heading-3-face, var(--ds-font-display)) !important;
-  font-size: var(--ds-role-heading-3-size, 1.25rem);
+  font-size: calc(var(--ds-role-heading-3-size, 1.25rem) + var(--ds-text-boost));
   line-height: var(--ds-role-heading-3-leading, 1.3);
   font-weight: var(--ds-role-heading-3-strength, var(--ds-weight-bold));
   letter-spacing: var(--ds-role-heading-3-tracking, normal);
@@ -519,7 +527,7 @@
 
 @utility type-heading-4 {
   font-family: var(--ds-role-heading-4-face, var(--ds-font-display)) !important;
-  font-size: var(--ds-role-heading-4-size, 1rem);
+  font-size: calc(var(--ds-role-heading-4-size, 1rem) + var(--ds-text-boost));
   line-height: var(--ds-role-heading-4-leading, 1.4);
   font-weight: var(--ds-role-heading-4-strength, var(--ds-weight-bold));
   letter-spacing: var(--ds-role-heading-4-tracking, normal);
@@ -530,7 +538,7 @@
 
 @utility type-body {
   font-family: var(--ds-role-body-face, var(--ds-font-body)) !important;
-  font-size: var(--ds-role-body-size, 1rem);
+  font-size: calc(var(--ds-role-body-size, 1rem) + var(--ds-text-boost));
   line-height: var(--ds-role-body-leading, 1.6);
   font-weight: var(--ds-role-body-strength, var(--ds-ink-weight));
   letter-spacing: var(--ds-role-body-tracking, normal);
@@ -541,7 +549,7 @@
 
 @utility type-label {
   font-family: var(--ds-role-label-face, var(--ds-font-body)) !important;
-  font-size: var(--ds-role-label-size, 0.8125rem);
+  font-size: calc(var(--ds-role-label-size, 0.8125rem) + var(--ds-text-boost));
   line-height: var(--ds-role-label-leading, 1.4);
   font-weight: var(--ds-role-label-strength, var(--ds-weight-bold));
   letter-spacing: var(--ds-role-label-tracking, normal);
@@ -552,7 +560,7 @@
 
 @utility type-note {
   font-family: var(--ds-role-note-face, var(--ds-font-body)) !important;
-  font-size: var(--ds-role-note-size, 0.8125rem);
+  font-size: calc(var(--ds-role-note-size, 0.8125rem) + var(--ds-text-boost));
   line-height: var(--ds-role-note-leading, 1.4);
   font-weight: var(--ds-role-note-strength, var(--ds-ink-weight));
   letter-spacing: var(--ds-role-note-tracking, normal);
@@ -563,7 +571,7 @@
 
 @utility type-data {
   font-family: var(--ds-role-data-face, var(--ds-font-body)) !important;
-  font-size: var(--ds-role-data-size, 0.875rem);
+  font-size: calc(var(--ds-role-data-size, 0.875rem) + var(--ds-text-boost));
   line-height: var(--ds-role-data-leading, 1.4);
   font-weight: var(--ds-role-data-strength, var(--ds-ink-weight));
   letter-spacing: var(--ds-role-data-tracking, normal);
@@ -574,7 +582,7 @@
 
 @utility type-stat {
   font-family: var(--ds-role-stat-face, var(--ds-font-display)) !important;
-  font-size: var(--ds-role-stat-size, 1.875rem);
+  font-size: calc(var(--ds-role-stat-size, 1.875rem) + var(--ds-text-boost));
   line-height: var(--ds-role-stat-leading, 1.2);
   font-weight: var(--ds-role-stat-strength, var(--ds-weight-bold));
   letter-spacing: var(--ds-role-stat-tracking, -0.025em);
@@ -585,7 +593,7 @@
 
 @utility type-code {
   font-family: var(--ds-role-code-face, var(--ds-font-mono)) !important;
-  font-size: var(--ds-role-code-size, 0.875rem);
+  font-size: calc(var(--ds-role-code-size, 0.875rem) + var(--ds-text-boost));
   line-height: var(--ds-role-code-leading, 1.5);
   font-weight: var(--ds-role-code-strength, var(--ds-ink-weight));
   letter-spacing: var(--ds-role-code-tracking, normal);
@@ -596,7 +604,7 @@
 
 @utility type-status {
   font-family: var(--ds-role-status-face, var(--ds-font-body)) !important;
-  font-size: var(--ds-role-status-size, 0.8125rem);
+  font-size: calc(var(--ds-role-status-size, 0.8125rem) + var(--ds-text-boost));
   line-height: var(--ds-role-status-leading, 1.3);
   font-weight: var(--ds-role-status-strength, var(--ds-weight-bold));
   letter-spacing: var(--ds-role-status-tracking, 0.06em);
@@ -607,7 +615,7 @@
 
 @utility type-group {
   font-family: var(--ds-role-group-face, var(--ds-font-body)) !important;
-  font-size: var(--ds-role-group-size, 0.8125rem);
+  font-size: calc(var(--ds-role-group-size, 0.8125rem) + var(--ds-text-boost));
   line-height: var(--ds-role-group-leading, 1.3);
   font-weight: var(--ds-role-group-strength, var(--ds-weight-bold));
   letter-spacing: var(--ds-role-group-tracking, normal);
@@ -1124,6 +1132,15 @@
 /* Motion is `motion-reduce:`, above. This is the one movement no class asks for. */
 :root[data-a11y-motion="reduced"] {
   scroll-behavior: auto;
+}
+
+/* Text. Every size of text has this in it, and nothing else does. */
+:root[data-a11y-text="large"] {
+  --ds-text-boost: 0.125rem;
+}
+
+:root[data-a11y-text="larger"] {
+  --ds-text-boost: 0.25rem;
 }
 
 /* Density. Every step of the control scale takes the space of the next one down

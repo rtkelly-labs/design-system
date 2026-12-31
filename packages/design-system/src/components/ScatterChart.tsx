@@ -3,6 +3,7 @@
 import { scaleLinear } from '@visx/scale';
 import { forwardRef, useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
+import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
 import { cn, recipe } from '../lib/recipe';
 
@@ -118,7 +119,7 @@ export const ScatterChart = forwardRef<HTMLDivElement, ScatterChartProps>(functi
     noun = ['point', 'points'],
     formatX = format,
     formatY = format,
-    height = 280,
+    height: outerHeight = 280,
     title = `${yLabel} by ${xLabel}`,
     className,
     ...props
@@ -127,7 +128,10 @@ export const ScatterChart = forwardRef<HTMLDivElement, ScatterChartProps>(functi
 ) {
   const id = useId();
   const styles = scatterChart();
-  const [measureRef, width] = useMeasuredWidth(FALLBACK_WIDTH);
+  const zoom = useChartZoom();
+  const [measureRef, measured] = useMeasuredWidth(FALLBACK_WIDTH);
+  const width = Math.floor(measured / zoom);
+  const height = outerHeight / zoom;
   const [selectedId, setSelectedId] = useControllableState<string | null>(selectedProp, defaultSelectedId, onSelectedChange);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
@@ -253,10 +257,8 @@ export const ScatterChart = forwardRef<HTMLDivElement, ScatterChartProps>(functi
           aria-label={title}
           aria-describedby={`${id}-summary`}
           aria-activedescendant={focused ? `${id}-p${points.indexOf(active)}` : undefined}
-          width={width}
-          height={height}
-          viewBox={`0 0 ${width} ${height}`}
-          className={styles.chart()}
+          {...chartFrame(zoom, width, height)}
+          className={styles.chart({ class: CHART_TEXT })}
           onKeyDown={onKeyDown}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}

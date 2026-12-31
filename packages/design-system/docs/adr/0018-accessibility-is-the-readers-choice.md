@@ -24,6 +24,7 @@ chooses it in the page's settings, and each choice is designed and measured like
 | Colours | Standard, Red-green, Blue-yellow, No colour | code, diffs, and dashes on chart lines |
 | Contrast | System, Standard, High | every surface is pure white or black, and lines are the ink |
 | Motion | System, Full, Reduced | what `motion-reduce:` already answers, and motion drawn by a script |
+| Text | Standard, Large, Larger | the size of every text, by the same 2 or 4 pixels |
 | Density | Auto, Compact, Standard, Roomy | the space in controls, table rows, and the gaps between controls |
 | Targets | Standard, Large | buttons, fields, menu items and links outside a sentence take a press across at least 44px |
 
@@ -76,6 +77,14 @@ chooses it in the page's settings, and each choice is designed and measured like
    reader: a long table wants to be compact on a screen where a form does not. "Only on this page"
    keeps the choice for that address, and it goes before the site's. The others are the reader's
    everywhere. A choice reaches the site's other open tabs and frames at once.
+
+12. **Larger text adds the same to every size, and nothing to the space.** One variable,
+   `--ds-text-boost`, is in every size of text, and a control's line and icon. It adds 2px or 4px, not a
+   percentage: small text is what is hard to read, and it grows by a third where a title grows by a
+   twelfth, so a title still fits a phone. The spacing and the control heights stay, and hold the
+   largest text even at Compact, so any size of text goes with any density. A browser's zoom is still there for
+   somebody who wants everything larger. A chart is drawn larger as a whole, in the space it had
+   (`useChartZoom`), so its labels keep their room. What a script lays out asks `useReaderTextBoost`.
 
 ## Consequences
 

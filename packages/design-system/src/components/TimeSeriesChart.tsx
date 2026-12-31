@@ -14,6 +14,7 @@ import {
   type PointerEvent,
 } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
+import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
 import { cn, recipe } from '../lib/recipe';
 import type { Density } from '../lib/theme';
@@ -167,7 +168,7 @@ const timeSeriesChart = recipe({
     root: 'flex min-w-0 flex-col gap-2 type-note tabular-nums text-content-primary',
     title: 'type-label text-content-secondary',
     frame: 'w-full min-w-0',
-    plot: 'relative block w-full touch-pan-y select-none',
+    plot: 'relative block w-full touch-pan-y touch-pinch-zoom select-none',
     svg: 'block max-w-full overflow-visible',
     tick: 'fill-content-muted type-note tabular-nums',
     mark: 'type-label tabular-nums',
@@ -318,7 +319,7 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
     onHiddenSeriesChange,
     onRangeSelect,
     zoomable = true,
-    height = 220,
+    height: outerHeight = 220,
     title,
     showTitle = true,
     className,
@@ -371,7 +372,10 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
   );
 
   const margin = plotMargin(compact, showAxes, inline, annotationsInDomain.length > 0);
-  const [parentRef, width] = useMeasuredWidth(FALLBACK_WIDTH);
+  const zoom = useChartZoom();
+  const [parentRef, measured] = useMeasuredWidth(FALLBACK_WIDTH);
+  const width = Math.floor(measured / zoom);
+  const height = outerHeight / zoom;
   const innerWidth = Math.max(1, width - margin.left - margin.right);
   const innerHeight = Math.max(1, height - margin.top - margin.bottom);
 
@@ -612,7 +616,7 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
       {legend === 'top' ? legendButtons : null}
       <div ref={parentRef} className={styles.frame()}>
         {!hasData || !domain ? (
-          <svg role="img" aria-label={`${label}: no data in this range.`} width={width} height={height} viewBox={`0 0 ${width} ${height}`} className={styles.svg()}>
+          <svg role="img" aria-label={`${label}: no data in this range.`} {...chartFrame(zoom, width, height)} className={styles.svg({ class: CHART_TEXT })}>
             <rect x={0.5} y={0.5} width={width - 1} height={height - 1} className="fill-none stroke-edge-subtle" strokeDasharray="4 3" />
             <text aria-hidden="true" x={width / 2} y={height / 2} textAnchor="middle" dominantBaseline="central" className="fill-content-muted type-note">No data in this range.</text>
           </svg>
@@ -637,10 +641,8 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
             <svg
               ref={svgRef}
               aria-hidden="true"
-              width={width}
-              height={height}
-              viewBox={`0 0 ${width} ${height}`}
-              className={styles.svg()}
+              {...chartFrame(zoom, width, height)}
+              className={styles.svg({ class: CHART_TEXT })}
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
