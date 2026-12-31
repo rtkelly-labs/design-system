@@ -100,23 +100,28 @@ export interface LogHighlightPart {
   match: boolean;
 }
 
-/** Lower case with every character where it was: `İ` is the one that would become two, so it is left alone. */
-const lowerInPlace = (text: string) => text.replace(/[^İ]+/g, (run) => run.toLowerCase());
-
 /**
  * Split `text` into runs around every case-insensitive occurrence of `query`.
  * An empty query is one unmatched run.
  */
 export function highlightLogText(text: string, query: string | undefined): LogHighlightPart[] {
-  const needle = lowerInPlace(query?.trim() ?? '');
+  const needle = query?.trim().toLowerCase();
   if (!needle) return [{ text, match: false }];
-  const haystack = lowerInPlace(text);
+  const haystack = text.toLowerCase();
+  // Where each lower-case character came from: `İ` becomes two, and everything after it moves along by one.
+  const origin = text.split('').flatMap((character, index) => (character === 'İ' ? [index, index] : [index]));
   const parts: LogHighlightPart[] = [];
   let at = 0;
-  for (let hit = haystack.indexOf(needle); hit !== -1; hit = haystack.indexOf(needle, at)) {
-    if (hit > at) parts.push({ text: text.slice(at, hit), match: false });
-    parts.push({ text: text.slice(hit, hit + needle.length), match: true });
-    at = hit + needle.length;
+  let from = 0;
+  for (let hit = haystack.indexOf(needle); hit !== -1; hit = haystack.indexOf(needle, from)) {
+    const start = origin[hit]!;
+    const end = origin[hit + needle.length - 1]! + 1;
+    if (start > at) parts.push({ text: text.slice(at, start), match: false });
+    parts.push({ text: text.slice(start, end), match: true });
+    at = end;
+    from = hit + needle.length;
+    // Half of an `İ` marks all of it, so the other half cannot match again.
+    if (origin[from] === end - 1) from += 1;
   }
   if (at < text.length) parts.push({ text: text.slice(at), match: false });
   return parts.length ? parts : [{ text, match: false }];

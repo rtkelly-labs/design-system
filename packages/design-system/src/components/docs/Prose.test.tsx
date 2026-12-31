@@ -10,9 +10,9 @@ describe('Prose', () => {
 
   it('puts the house typography on, until it is turned off', () => {
     const { container, rerender } = render(<Prose>Text</Prose>);
-    expect(container.firstElementChild?.className).toContain('prose-headings:font-display');
+    expect(container.firstElementChild?.className).toContain('prose-h1:type-heading-1');
     rerender(<Prose brutalist={false}>Text</Prose>);
-    expect(container.firstElementChild?.className).not.toContain('prose-headings:font-display');
+    expect(container.firstElementChild?.className).not.toContain('prose-h1:type-heading-1');
     expect(container.firstElementChild?.className).toContain('prose-ladder');
   });
 

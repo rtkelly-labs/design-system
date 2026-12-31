@@ -13,6 +13,6 @@ describe('LoremIpsumPost', () => {
 
   it('lets a keyboard reach the code, which scrolls on a narrow screen', () => {
     render(<LoremIpsumPost />);
-    expect(screen.getByRole('region', { name: 'Code sample' }).tabIndex).toBe(0);
+    expect(screen.getByRole('region', { name: 'tailwind-preset.ts' }).tabIndex).toBe(0);
   });
 });

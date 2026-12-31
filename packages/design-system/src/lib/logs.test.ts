@@ -93,11 +93,15 @@ describe('a capital that grows in lower case', () => {
     expect(highlightLogText('İstanbul timeout', 'TIMEOUT')).toEqual([{ text: 'İstanbul ', match: false }, { text: 'timeout', match: true }]);
     expect(highlightLogText('İstanbul', 'İST')).toEqual([{ text: 'İst', match: true }, { text: 'anbul', match: false }]);
   });
+
+  it('marks what a search for part of it finds', () => {
+    expect(highlightLogText('İstanbul', 'i')).toEqual([{ text: 'İ', match: true }, { text: 'stanbul', match: false }]);
+    expect(highlightLogText('aİİb', '\u0307i')).toEqual([{ text: 'a', match: false }, { text: 'İİ', match: true }, { text: 'b', match: false }]);
+  });
 });
 
 describe('for any lines', () => {
   // Few letters, so a query is often found, and some whose lower case is a different length.
-  const lower = (text: string) => [...text].map((char) => (char === 'İ' ? char : char.toLowerCase())).join('');
   const words = fc.string({ unit: fc.constantFrom('a', 'A', 'b', 'B', ' ', 'İ', 'ß', 'é', '😀'), maxLength: 16 });
   const lines = fc.array(fc.record({
     id: fc.uuid(),
@@ -106,13 +110,13 @@ describe('for any lines', () => {
     message: words,
   }), { maxLength: 12 });
 
-  it('marks a query without losing or changing any of the text', async () => {
+  it('marks a line that a search finds, and loses or changes none of its text', async () => {
     await fc.assert(fc.property(words, words, (text, query) => {
       const parts = highlightLogText(text, query);
-      const needle = lower(query.trim());
+      const needle = query.trim().toLowerCase();
       expect(parts.map((part) => part.text).join('')).toBe(text);
-      expect(parts.filter((part) => part.match).every((part) => lower(part.text) === needle)).toBe(true);
-      expect(parts.some((part) => part.match)).toBe(needle !== '' && lower(text).includes(needle));
+      expect(parts.filter((part) => part.match).every((part) => part.text.toLowerCase().includes(needle))).toBe(true);
+      expect(parts.some((part) => part.match)).toBe(needle !== '' && matchLogEntry({ id: 'a', time: NOW, severity: 'info', message: text }, query));
     }), { numRuns: 500 });
   });
 
