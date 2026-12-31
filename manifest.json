@@ -1,0 +1,29 @@
+{
+  "pr": "836",
+  "head": "b8169a405372546df6bebe8a5425f874774e135f",
+  "base": "d255741dc09f657e3928566fa6f1a4a211118675",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 434,
+  "baseStatus": "rendered",
+  "changed": [
+    "account-flows-create-account-failed-mobile",
+    "account-flows-sign-in-rejected-mobile",
+    "errorsummary-account-settings-mobile",
+    "account-flows-create-account",
+    "account-flows-create-account-failed",
+    "account-flows-reset-password",
+    "account-flows-reset-password-mismatch",
+    "account-flows-reset-password-sent",
+    "account-flows-sign-in",
+    "account-flows-sign-in-rejected",
+    "errorsummary-account-settings"
+  ],
+  "added": [
+    "link-beside-an-action",
+    "link-external",
+    "link-in-sentence"
+  ],
+  "unavailable": [],
+  "failures": []
+}
