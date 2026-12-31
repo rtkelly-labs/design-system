@@ -79,7 +79,7 @@ const focus = (...ids: string[]) => ids.map((id) => document.getElementById(id))
 /**
  * Every sample as a window on one desktop.
  *
- * Each window is an iframe of a sample with `?embed=1`, because the samples
+ * Each window is an iframe of a sample with `?embed=window`, because the samples
  * are pages: their breakpoints, their `vh` and their dialogs all measure the
  * browser window. In an iframe the window is that browser window, so a narrow
  * one gets the phone's layout and a dialog dims only its own app. Rendered
@@ -617,7 +617,7 @@ function App({ app, page, asked, barred, onBar, onCopied, onFiles, onTakes, onKe
   const [src] = useState(() => {
     const { theme, weight: drawn } = document.documentElement.dataset;
     const url = new URL(page);
-    for (const [name, value] of Object.entries({ embed: '1', level: theme, weight: drawn })) if (value) url.searchParams.set(name, value);
+    for (const [name, value] of Object.entries({ embed: 'window', level: theme, weight: drawn })) if (value) url.searchParams.set(name, value);
     return url.href;
   });
 
