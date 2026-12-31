@@ -27,7 +27,7 @@ export const Tag = forwardRef<HTMLAnchorElement | HTMLButtonElement | HTMLSpanEl
   ref,
 ) {
   const baseClasses =
-    'inline-block wrap-break-word font-sans text-xs font-bold border border-edge-default px-2 py-1 transition-all';
+    'inline-block wrap-break-word type-label border border-edge-default px-2 py-1 transition-all';
   const accentClass = accentFillClass(accent, 'secondary');
   const combinedClasses = cn(baseClasses, accentClass, className);
   const label = text.startsWith(prefix) ? text : `${prefix}${text.split(' ').join('-')}`;

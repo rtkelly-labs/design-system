@@ -18,7 +18,7 @@ export const calendar = recipe({
     header: 'mb-2 flex items-center justify-between gap-2',
     month: 'type-label text-content-primary',
     grid: 'border-collapse',
-    weekday: 'size-9 p-0 text-center type-note font-normal text-content-muted [@media(any-pointer:coarse)]:size-11',
+    weekday: 'size-9 p-0 text-center type-note type-normal text-content-muted [@media(any-pointer:coarse)]:size-11',
     cell: 'p-0',
     /*
      * Chosen is the accent fill, today a line under the number, and a day of

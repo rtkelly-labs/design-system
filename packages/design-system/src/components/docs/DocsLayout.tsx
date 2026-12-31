@@ -93,7 +93,7 @@ export const DocsLayout = forwardRef<HTMLDivElement, DocsLayoutProps>(function D
     <div ref={ref} {...props} data-slot="docs-layout" className={cn('docs-layout', className)}>
       <a
         href="#docs-content"
-        className="docs-skip-link sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:border-2 focus:border-edge-strong focus:bg-surface-base focus:px-4 focus:py-2 focus:font-bold focus:text-content-primary"
+        className="docs-skip-link sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:border-2 focus:border-edge-strong focus:bg-surface-base focus:px-4 focus:py-2 focus:type-strong focus:text-content-primary"
       >
         Skip to content
       </a>

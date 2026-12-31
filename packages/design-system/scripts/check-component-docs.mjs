@@ -17,8 +17,8 @@
  *
  * 19 of 42 are bare today. A gate that cannot pass on the day it lands does not
  * land — PR #58 is the proof, and #149 the argument. So BUDGET is the count now
- * and CI fails only if it rises. Lower it as components are documented; delete
- * the line at zero.
+ * and CI fails if it rises or drops below budget. Lower it in the same commit as
+ * components are documented; delete the line at zero.
  *
  * ## What counts
  *
@@ -55,9 +55,9 @@ const EXCLUDED = {
  * shrank rather than merely not growing. Lowered to 14 with #244: `Pagination`
  * gained its JSDoc when it gained a page list. Lowered to 12 with #245:
  * `DataTable` and `Table` (on `TableHead`) were documented with their
- * semantics.
+ * semantics. Lowered to 7: tightened to the current undocumented count.
  */
-const BUDGET = 11;
+const BUDGET = 7;
 
 function componentFiles(dir = COMPONENTS) {
   return readdirSync(dir).flatMap((entry) => {
@@ -157,5 +157,9 @@ if (bare.length > BUDGET) {
 }
 
 if (bare.length < BUDGET) {
-  console.log(`  ${BUDGET - bare.length} below budget — lower BUDGET to ${bare.length}.`);
+  console.error(
+    `\nComponent docs check failed — ${bare.length} undocumented and BUDGET is still ${BUDGET}.\n` +
+      `Lower BUDGET to ${bare.length} in scripts/check-component-docs.mjs in the commit that earned it.`,
+  );
+  process.exit(1);
 }

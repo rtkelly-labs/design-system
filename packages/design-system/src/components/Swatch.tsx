@@ -42,7 +42,7 @@ export const Swatch = forwardRef<HTMLDivElement, SwatchProps>(function Swatch(
     <div
       ref={ref}
       data-slot="swatch"
-      className={cn('flex font-mono', layout === 'stacked' ? 'flex-col items-start gap-1' : 'items-center gap-3', className)}
+      className={cn('flex', layout === 'stacked' ? 'flex-col items-start gap-1' : 'items-center gap-3', className)}
       {...props}
     >
       <span
@@ -57,8 +57,8 @@ export const Swatch = forwardRef<HTMLDivElement, SwatchProps>(function Swatch(
         style={value === null ? undefined : { backgroundColor: value }}
       />
       <span data-slot="swatch-label" className={value === null ? 'sr-only' : 'flex min-w-0 flex-col'}>
-        <span className="truncate text-xs text-content-secondary">{name}</span>
-        {detail && <span className="truncate text-xs text-content-muted">{detail}</span>}
+        <span className="truncate type-code text-content-secondary">{name}</span>
+        {detail && <span className="truncate type-code text-content-muted">{detail}</span>}
       </span>
     </div>
   );

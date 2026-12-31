@@ -137,11 +137,11 @@ function Row({ judged, scale, total = false }: { judged: Judged; scale: number; 
       data-significance={directed ? size : undefined}
       aria-label={`${total ? 'total' : verdict}: ${lineText(row)}${row.relative != null ? ` (${percent(row.relative)})` : ''}`}
     >
-      <span aria-hidden="true" className={cn('select-none text-center text-xs', sign === 'keep' ? 'text-content-muted' : tone)}>{mark}</span>
-      <span className={cn(directed ? 'text-content-primary' : tone, heavy && 'font-bold', directed && size === 'noise' && 'text-content-secondary')}>{row.label}</span>
+      <span aria-hidden="true" className={cn('select-none text-center type-note', sign === 'keep' ? 'text-content-muted' : tone)}>{mark}</span>
+      <span className={cn(directed ? 'text-content-primary' : tone, heavy && 'type-strong', directed && size === 'noise' && 'text-content-secondary')}>{row.label}</span>
       <span className="flex items-baseline justify-end gap-2 whitespace-nowrap tabular-nums">
-        <span className={cn(tone, heavy && 'text-lg font-bold')}>{row.value}</span>
-        {row.relative != null ? <span className={cn('text-xs', directed && size !== 'noise' ? tone : 'text-content-muted')}>{percent(row.relative)}</span> : null}
+        <span className={cn(tone, heavy && 'type-heading-3')}>{row.value}</span>
+        {row.relative != null ? <span className={cn('type-note', directed && size !== 'noise' ? tone : 'text-content-muted')}>{percent(row.relative)}</span> : null}
       </span>
       {bar > 0 ? (
         <svg aria-hidden="true" viewBox="0 0 100 1" preserveAspectRatio="none" className="col-start-2 col-end-4 block h-1.5 w-full fill-surface-sunken">
@@ -179,10 +179,10 @@ export const ChangeSummary = React.forwardRef<HTMLDivElement, ChangeSummaryProps
   return (
       <FigureBody data-slot="change-summary" ref={ref} {...rest} className={cn('flex flex-col gap-3', className)}>
         {tally.length > 0 ? (
-          <p data-slot="change-summary-tally" className="m-0 flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold">
+          <p data-slot="change-summary-tally" className="m-0 flex flex-wrap gap-x-4 gap-y-1 type-label">
             {tally.map((t) => (
               <span key={t.word} className={t.tone}>
-                <span className="text-base tabular-nums">{t.count}</span> {t.word}
+                <span className="type-body type-strong tabular-nums">{t.count}</span> {t.word}
               </span>
             ))}
           </p>

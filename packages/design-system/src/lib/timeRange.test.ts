@@ -35,13 +35,16 @@ describe('timeRange', () => {
     expect(formatTimeTick(NOW, 7 * 24 * HOUR)).toBe('Oct 22');
     expect(formatRange({ from: NOW - HOUR, to: NOW })).toBe('13:07 – 14:07');
     expect(formatRange({ from: NOW - 3 * 24 * HOUR, to: NOW })).toBe('Oct 19 14:07 – Oct 22 14:07');
-    expect([15 * 60_000, 90 * 60_000, 2 * 24 * HOUR + 5 * 60_000, 0].map(formatRangeDuration)).toEqual(['15m', '1h 30m', '2d 5m', '0m']);
+    expect([15 * 60_000, 90 * 60_000, 2 * 24 * HOUR + 5 * 60_000, 24 * HOUR + 2 * HOUR + 30 * 60_000, 500, 0].map(formatRangeDuration)).toEqual(['15m', '1h 30m', '2d 5m', '1d 2h', '500ms', '0m']);
   });
 
   it('ticks on round UTC times', () => {
     const ticks = timeTicks({ from: NOW - HOUR, to: NOW }, 5);
     expect(ticks.map((tick) => formatClock(tick))).toEqual(['13:15', '13:30', '13:45', '14:00']);
     expect(timeTicks({ from: 5, to: 5 })).toEqual([5]);
+    const day = 24 * HOUR;
+    const longTicks = timeTicks({ from: 0, to: 60 * day }, 5);
+    expect(longTicks[1]! - longTicks[0]!).toBe(12 * day);
   });
 
   it('splits a range into equal buckets that cover it exactly', () => {

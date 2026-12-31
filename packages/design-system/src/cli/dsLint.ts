@@ -24,10 +24,15 @@
  *   ds-lint --no-inline-exceptions \
  *           --exceptions-file ds-exceptions.json web
  *
+ * `--roles-only` also refuses what a consumer may otherwise use: a face
+ * (`font-mono`), a weight (`font-bold`) or a size (`text-body`) of the scale
+ * without a role. This package's own components are held to it.
+ *
  * The exceptions file is a JSON array of `{ "file", "match", "reason" }`, where
  * `file` is the path ds-lint prints and `match` is the text it prints for the
  * finding. Line numbers are left out on purpose: they move with every edit. So an
- * entry excuses every finding in that file with the same text.
+ * entry excuses every finding in that file with the same text, or, with a
+ * `"count"`, exactly that many: one more fails, and so does one fewer.
  *
  * Exits 0 when clean, 1 on a finding, and 2 when it could not do what was asked.
  */
@@ -37,7 +42,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { TOKEN_RULES, scanTokenRules } from '../lib/tokenRules.ts';
-import { TYPE_RULES, scanTypeRules, typeExceptions } from '../lib/typeRules.ts';
+import { ROLE_ONLY_RULES, TYPE_RULES, scanTypeRules, typeExceptions } from '../lib/typeRules.ts';
 import { withoutNonColours } from './colourContext.ts';
 
 /** The command was asked for something it cannot do. Exits 2, so CI can tell it from a finding. */
@@ -65,10 +70,12 @@ export interface FileException {
   file: string;
   match: string;
   reason: string;
+  /** How many findings it excuses. Without it, every one with this text. */
+  count?: number;
 }
 
 const FIXES: Record<string, string> = Object.fromEntries(
-  [...TYPE_RULES, ...TOKEN_RULES].map((rule) => [rule.id, rule.fix]),
+  [...TYPE_RULES, ...ROLE_ONLY_RULES, ...TOKEN_RULES].map((rule) => [rule.id, rule.fix]),
 );
 
 /** Files a rule can be broken in: markup and styles, not data. Not `.md`, where `#525` is an issue and not a colour. */
@@ -82,10 +89,11 @@ export function lintSource(
   file: string,
   source: string,
   families: readonly RuleFamily[] = ['type', 'tokens'],
+  options: { rolesOnly?: boolean } = {},
 ): { findings: LintFinding[]; exceptions: LintException[] } {
   const findings: LintFinding[] = [];
   if (families.includes('type')) {
-    for (const f of scanTypeRules(source)) {
+    for (const f of scanTypeRules(source, options)) {
       findings.push({ file, line: f.line, family: 'type', ruleId: f.ruleId, match: f.match, fix: FIXES[f.ruleId] });
     }
   }
@@ -109,14 +117,14 @@ export function applyExceptionsFile(
   entries: readonly FileException[],
 ): { remaining: LintFinding[]; excused: LintFinding[]; problems: string[] } {
   const problems: string[] = [];
-  const used = new Set<number>();
+  const used = new Map<number, number>();
   const remaining: LintFinding[] = [];
   const excused: LintFinding[] = [];
   for (const finding of findings) {
     const at = entries.findIndex((e) => e.file === finding.file && typeof e.match === 'string' && e.match.trim() === finding.match.trim());
     if (at < 0) remaining.push(finding);
     else {
-      used.add(at);
+      used.set(at, (used.get(at) ?? 0) + 1);
       excused.push(finding);
     }
   }
@@ -128,6 +136,8 @@ export function applyExceptionsFile(
       problems.push(`${where} needs a reason.`);
     } else if (!used.has(index)) {
       problems.push(`${where} excuses nothing any more: delete it.`);
+    } else if (entry.count !== undefined && entry.count !== used.get(index)) {
+      problems.push(`${where} says "count": ${entry.count}, and there are ${used.get(index)}.`);
     }
   });
   return { remaining, excused, problems };
@@ -170,7 +180,7 @@ function parseExceptionsPath(value: string | undefined): string {
 }
 
 const USAGE = [
-  'Usage: ds-lint [--only type|tokens] [--exceptions] [--no-inline-exceptions] [--exceptions-file <json>] <file-or-dir>...',
+  'Usage: ds-lint [--only type|tokens] [--roles-only] [--exceptions] [--no-inline-exceptions] [--exceptions-file <json>] <file-or-dir>...',
   "Runs the design system's published type and colour rules at budget zero.",
 ];
 
@@ -188,6 +198,7 @@ export function main(argv: readonly string[], log = console.log, error = console
 function lint(argv: readonly string[], log: typeof console.log, error: typeof console.error): number {
   const targets: string[] = [];
   let families: RuleFamily[] = ['type', 'tokens'];
+  let rolesOnly = false;
   let showExceptions = false;
   let inlineAllowed = true;
   let exceptionsFile: string | undefined;
@@ -195,6 +206,7 @@ function lint(argv: readonly string[], log: typeof console.log, error: typeof co
     const arg = argv[i];
     if (arg === '--only') families = parseFamilies(argv[++i]);
     else if (arg.startsWith('--only=')) families = parseFamilies(arg.slice('--only='.length));
+    else if (arg === '--roles-only') rolesOnly = true;
     else if (arg === '--exceptions') showExceptions = true;
     else if (arg === '--no-inline-exceptions') inlineAllowed = false;
     else if (arg === '--exceptions-file') exceptionsFile = parseExceptionsPath(argv[++i]);
@@ -214,7 +226,7 @@ function lint(argv: readonly string[], log: typeof console.log, error: typeof co
     for (const file of collect(target)) {
       const rel = path.relative(process.cwd(), file).split(path.sep).join('/');
       // Both families are read whatever --only says, so an entry for the other one is not called stale.
-      const result = lintSource(rel, readFileSync(file, 'utf8'));
+      const result = lintSource(rel, readFileSync(file, 'utf8'), undefined, { rolesOnly });
       findings.push(...result.findings);
       if (families.includes('type')) inline.push(...result.exceptions);
     }

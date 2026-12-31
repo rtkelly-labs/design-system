@@ -48,7 +48,7 @@ const hosts: Host[] = [{ name: 'web-1', region: 'eu', p99: 120 }];
 describe('variant props are closed unions', () => {
   it('names Button looks by job, and rejects anything else', () => {
     expectTypeOf<ButtonVariant>().toEqualTypeOf<
-      'quiet' | 'primary' | 'secondary' | 'tertiary' | 'inverse' | 'danger' | 'default' | 'bare'
+      'quiet' | 'primary' | 'secondary' | 'tertiary' | 'inverse' | 'danger' | 'bare'
     >();
     // @ts-expect-error — not a variant; a closed union is what makes a typo a compile error.
     assertType(<Button variant="ghost">Go</Button>);
