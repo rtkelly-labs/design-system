@@ -3,6 +3,9 @@
  * no toLocaleString, so server and client render the same markup.
  */
 
+/** The board that is open, which is what the bar or the window over it says. */
+export const BOARD = 'Sprint 42 board';
+
 export type ColumnId = 'backlog' | 'doing' | 'review' | 'done' | 'blocked';
 export type Priority = 'P0' | 'P1' | 'P2' | 'P3';
 export type LabelId = 'ui' | 'api' | 'infra' | 'docs' | 'a11y' | 'perf';
