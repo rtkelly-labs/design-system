@@ -136,9 +136,9 @@ export function FigureBody({ ref, className, ...props }: React.ComponentProps<'d
 }
 
 /** Markdown children inside a documentation visual. */
-export function FigureProse({ className, ...props }: React.ComponentProps<'div'>) {
+export function FigureProse({ ref, className, ...props }: React.ComponentProps<'div'>) {
   return (
-    <div data-slot="figure-prose"
+    <div ref={ref} data-slot="figure-prose"
       className={cn(
         'flex min-w-0 flex-col gap-3 leading-relaxed',
         '[&_p]:m-0 [&_p]:text-pretty',
@@ -158,29 +158,29 @@ export function FigureProse({ className, ...props }: React.ComponentProps<'div'>
 }
 
 /** A horizontal line inside a documentation visual. */
-export function FigureRule({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div data-slot="figure-rule" aria-hidden="true" className={cn('my-1 h-px w-full border-t border-edge-subtle', className)} {...props} />;
+export function FigureRule({ ref, className, ...props }: React.ComponentProps<'div'>) {
+  return <div ref={ref} data-slot="figure-rule" aria-hidden="true" className={cn('my-1 h-px w-full border-t border-edge-subtle', className)} {...props} />;
 }
 
 /** A vertical line inside a documentation visual. */
-export function FigureRuleY({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div data-slot="figure-rule-y" aria-hidden="true" className={cn('w-px self-stretch border-l border-edge-subtle', className)} {...props} />;
+export function FigureRuleY({ ref, className, ...props }: React.ComponentProps<'div'>) {
+  return <div ref={ref} data-slot="figure-rule-y" aria-hidden="true" className={cn('w-px self-stretch border-l border-edge-subtle', className)} {...props} />;
 }
 
 /** A full-width character track used by uptime and related figures. */
-export function FigureTrack({ className, ...props }: React.ComponentProps<'span'>) {
-  return <span data-slot="figure-track" aria-hidden="true" className={cn('flex w-full min-w-0 select-none', className)} {...props} />;
+export function FigureTrack({ ref, className, ...props }: React.ComponentProps<'span'>) {
+  return <span ref={ref} data-slot="figure-track" aria-hidden="true" className={cn('flex w-full min-w-0 select-none', className)} {...props} />;
 }
 
 /** One flexible cell in a character track. */
-export function FigureTick({ className, ...props }: React.ComponentProps<'span'>) {
-  return <span data-slot="figure-tick" className={cn('min-w-0 flex-1 overflow-hidden text-center', className)} {...props} />;
+export function FigureTick({ ref, className, ...props }: React.ComponentProps<'span'>) {
+  return <span ref={ref} data-slot="figure-tick" className={cn('min-w-0 flex-1 overflow-hidden text-center', className)} {...props} />;
 }
 
 /** An arrow between two nodes of a flow: a line that takes the room there is, and its head. */
-export function FigureArrow({ accent = false, stretch = false, className }: { accent?: boolean; stretch?: boolean; className?: string }) {
+export function FigureArrow({ ref, accent = false, stretch = false, className, ...props }: React.ComponentProps<'span'> & { accent?: boolean; stretch?: boolean }) {
   return (
-    <span data-slot="figure-arrow" aria-hidden="true" className={cn('flex min-w-8 items-center', accent ? 'text-accent-primary' : 'text-content-muted', stretch && 'flex-1', className)}>
+    <span ref={ref} data-slot="figure-arrow" aria-hidden="true" className={cn('flex min-w-8 items-center', accent ? 'text-accent-primary' : 'text-content-muted', stretch && 'flex-1', className)} {...props}>
       <span className="flex-1 border-t border-current" />
       <svg viewBox="0 0 8 6" className="h-1.5 w-2 shrink-0 fill-current"><path d="M0 0 8 3 0 6z" /></svg>
     </span>
