@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 import { LEVELS, THEME_LEVELS, FIXED_COLOURS, INK_WEIGHT, READER_COLOR_SETS } from '../src/theme/levels.ts';
 import { applyHighContrast, applyReaderColors } from '../src/theme/preferences.ts';
-import { CONTROL_SIZE_ATTRIBUTE, CSS_MEDIUM, LOOPS, LOOP_KEYFRAMES, MEDIA_DEFINITIONS } from '../src/theme/media.ts';
+import { CONTROL_SIZES, CONTROL_SIZE_ATTRIBUTE, CSS_MEDIUM, LOOPS, LOOP_KEYFRAMES, MEDIA_DEFINITIONS, stepAtDensity } from '../src/theme/media.ts';
 import { FACE_SETTING, STRENGTH_SETTING, TYPE_ROLES, TYPE_SETS, TYPE_SET_ATTRIBUTE, WORD_SPACE } from '../src/theme/type.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -568,13 +568,27 @@ function changedVariables(definition, changed) {
 const LARGE_TARGET_PX = 44;
 const LARGE_TARGET = `${LARGE_TARGET_PX / 16}rem`;
 
-/** The control scale with every step under {@link LARGE_TARGET_PX} raised to it. */
-function largeControlSteps(medium) {
-  const def = MEDIA_DEFINITIONS[medium];
+/** The control scale at a density: each step with the space of the one it becomes, and its own type. Never a wider inset: a phone has height to give, and no width. */
+function controlStepsAt(medium, density) {
+  const { control, unit } = MEDIA_DEFINITIONS[medium];
+  return CONTROL_SIZES.flatMap((size) => {
+    const to = stepAtDensity(size, density);
+    const { height, gap } = control[to];
+    const moved = { height, inset: Math.min(control[size].inset, control[to].inset), gap };
+    return Object.entries(moved)
+      .filter(([field, value]) => value !== control[size][field])
+      .map(([field, value]) => `  --ds-control-${size}-${field}: ${value}${unit};`);
+  }).join('\n');
+}
+
+/** The height of every step that is under {@link LARGE_TARGET_PX} at the standard density: that, or what `density` already makes it. */
+function largeControlSteps(medium, density = 'standard') {
+  const { control, unit } = MEDIA_DEFINITIONS[medium];
   const least = LARGE_TARGET_PX / 16;
-  return Object.entries(def.control)
-    .filter(([, step]) => step.height < least)
-    .map(([name]) => `  --ds-control-${name}-height: ${least}${def.unit};`)
+  return CONTROL_SIZES.filter((size) => control[size].height < least)
+    .map((size) => [size, Math.max(least, control[stepAtDensity(size, density)].height)])
+    .filter(([, height]) => density === 'standard' || height > least)
+    .map(([size, height]) => `  --ds-control-${size}-height: ${height}${unit};`)
     .join('\n');
 }
 
@@ -637,10 +651,19 @@ ${blocks('[data-a11y-contrast="high"]', (_, def) => applyHighContrast(def))}
   scroll-behavior: auto;
 }
 
+/* Density. Every step of the control scale takes the space of the next one down
+ * or up, and keeps its type, so a control follows whatever its size. Roomy makes
+ * none wider. */
+${['compact', 'roomy'].map((density) => `:root[data-a11y-density="${density}"] {\n${controlStepsAt(CSS_MEDIUM, density)}\n}`).join('\n\n')}
+
 /* Targets. Every step of the control scale under 44px is raised to it, so a
  * control follows whatever its size. One off the scale uses \`large-targets:\`. */
 :root[data-a11y-targets="large"] {
 ${largeControlSteps(CSS_MEDIUM)}
+}
+
+:root[data-a11y-targets="large"][data-a11y-density="roomy"] {
+${largeControlSteps(CSS_MEDIUM, 'roomy')}
 }
 
 /* In \`base\`, so a utility on the control still wins. An \`sr-only\` one has no target to size. */
@@ -725,7 +748,8 @@ ${['strong', 'quiet'].map((weight) => `@custom-variant ${weight} (${weightVarian
  * for what colour alone was telling apart, while any reader colour set is on, and
  * \`high-contrast:\` for what one surface against another was.
  * \`large-targets:\` is for a control off the control scale, while the reader asks
- * for large ones, and \`touch-targets:\` for one that a touch screen makes large too. */
+ * for large ones, and \`touch-targets:\` for one that a touch screen makes large too.
+ * \`roomy:\` is for one off the scale while the page is roomy. */
 @custom-variant motion-reduce {
   @media (prefers-reduced-motion: reduce) {
     &:where(:root:not([data-a11y-motion="full"]), :root:not([data-a11y-motion="full"]) *) {
@@ -739,6 +763,7 @@ ${['strong', 'quiet'].map((weight) => `@custom-variant ${weight} (${weightVarian
 @custom-variant reader-colors (&:where(:root[data-a11y-colors] *));
 @custom-variant high-contrast (&:where(:root[data-a11y-contrast="high"] *));
 @custom-variant large-targets (&:where(:root[data-a11y-targets="large"] *));
+@custom-variant roomy (&:where(:root[data-a11y-density="roomy"] *));
 @custom-variant touch-targets {
   @media (any-pointer: coarse) {
     @slot;

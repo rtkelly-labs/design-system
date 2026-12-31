@@ -107,11 +107,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
       <Heading article={article} id="accessibility" />
       <p>
-        <code>A11yProvider</code> gives every reader settings for colours, contrast, motion and the size of targets, and keeps what
-        they choose. Mount it inside <code>ThemeProvider</code>, and add <code>getA11yInitScript()</code> to the script
+        <code>A11yProvider</code> gives every reader settings for colours, contrast, motion, density and the size of targets, and keeps
+        what they choose. Mount it inside <code>ThemeProvider</code>, and add <code>getA11yInitScript()</code> to the script
         in the head, so a choice is there from the first paint. <code>AppShell</code> and <code>DocsHeader</code> then
         show the settings by themselves, with the theme first. In a header of your own, place
         an <code>A11yMenu</code>.
+      </p>
+      <p>
+        Until a reader chooses, controls are roomier on a touch screen. To decide the density of your site yourself, give
+        the same one to <code>{'<A11yProvider density="compact">'}</code> and <code>{"getA11yInitScript({ density: 'compact' })"}</code>.
       </p>
       <Code
         title="app/providers.tsx"

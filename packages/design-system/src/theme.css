@@ -71,7 +71,8 @@
  * for what colour alone was telling apart, while any reader colour set is on, and
  * `high-contrast:` for what one surface against another was.
  * `large-targets:` is for a control off the control scale, while the reader asks
- * for large ones, and `touch-targets:` for one that a touch screen makes large too. */
+ * for large ones, and `touch-targets:` for one that a touch screen makes large too.
+ * `roomy:` is for one off the scale while the page is roomy. */
 @custom-variant motion-reduce {
   @media (prefers-reduced-motion: reduce) {
     &:where(:root:not([data-a11y-motion="full"]), :root:not([data-a11y-motion="full"]) *) {
@@ -85,6 +86,7 @@
 @custom-variant reader-colors (&:where(:root[data-a11y-colors] *));
 @custom-variant high-contrast (&:where(:root[data-a11y-contrast="high"] *));
 @custom-variant large-targets (&:where(:root[data-a11y-targets="large"] *));
+@custom-variant roomy (&:where(:root[data-a11y-density="roomy"] *));
 @custom-variant touch-targets {
   @media (any-pointer: coarse) {
     @slot;
@@ -1115,12 +1117,40 @@
   scroll-behavior: auto;
 }
 
+/* Density. Every step of the control scale takes the space of the next one down
+ * or up, and keeps its type, so a control follows whatever its size. Roomy makes
+ * none wider. */
+:root[data-a11y-density="compact"] {
+  --ds-control-sm-height: 1.75rem;
+  --ds-control-sm-inset: 0.5rem;
+  --ds-control-sm-gap: 0.25rem;
+  --ds-control-md-height: 2rem;
+  --ds-control-md-inset: 0.75rem;
+  --ds-control-md-gap: 0.5rem;
+  --ds-control-lg-height: 2.5rem;
+  --ds-control-lg-inset: 1rem;
+  --ds-control-lg-gap: 0.75rem;
+}
+
+:root[data-a11y-density="roomy"] {
+  --ds-control-xs-height: 2rem;
+  --ds-control-xs-gap: 0.5rem;
+  --ds-control-sm-height: 2.5rem;
+  --ds-control-sm-gap: 0.75rem;
+  --ds-control-md-height: 3rem;
+  --ds-control-md-gap: 1rem;
+}
+
 /* Targets. Every step of the control scale under 44px is raised to it, so a
  * control follows whatever its size. One off the scale uses `large-targets:`. */
 :root[data-a11y-targets="large"] {
   --ds-control-xs-height: 2.75rem;
   --ds-control-sm-height: 2.75rem;
   --ds-control-md-height: 2.75rem;
+}
+
+:root[data-a11y-targets="large"][data-a11y-density="roomy"] {
+  --ds-control-md-height: 3rem;
 }
 
 /* In `base`, so a utility on the control still wins. An `sr-only` one has no target to size. */

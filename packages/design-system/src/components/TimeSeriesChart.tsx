@@ -172,7 +172,7 @@ const timeSeriesChart = recipe({
     tick: 'fill-content-muted type-note tabular-nums',
     mark: 'type-label tabular-nums',
     legend: 'flex flex-wrap gap-1.5',
-    toggle: 'inline-flex cursor-pointer items-center gap-1.5 border border-edge-default px-2 py-0.5 text-content-primary transition-colors hover:bg-surface-raised motion-reduce:transition-none aria-[pressed=false]:text-content-muted aria-[pressed=false]:line-through',
+    toggle: 'inline-flex cursor-pointer items-center gap-1.5 border border-edge-default px-2 py-0.5 roomy:min-h-control-xs text-content-primary transition-colors hover:bg-surface-raised motion-reduce:transition-none aria-[pressed=false]:text-content-muted aria-[pressed=false]:line-through',
     readout: 'flex items-center justify-between gap-3 tabular-nums',
   },
   variants: {
