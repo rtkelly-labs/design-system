@@ -4,6 +4,9 @@ import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { CloseIcon } from '../icons';
+import { useMessages } from './LocaleProvider';
+import { drawer as drawerMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 import { cn } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
 import { dialogSurface } from './dialogSurface';
@@ -61,6 +64,8 @@ export interface DrawerProps
    * Merged into the panel's classes rather than appended, so a caller's width
    * genuinely wins over the default `max-w-sm`.
    */
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'drawer'>;
   className?: string;
 }
 
@@ -131,6 +136,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
     placement = 'right',
     footer,
     closeOnBackdropClick = true,
+    labels,
     className,
     ...props
   },
@@ -140,6 +146,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
   const [popup, attachPopup] = usePopupRef(ref);
 
   const portalTheme = usePortalThemeAttribute();
+  const messages = useMessages('drawer', drawerMessages, labels);
   return (
     <Dialog.Root
       open={open}
@@ -187,7 +194,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
               <Dialog.Close
                 data-slot="drawer-close"
                 className={slots.close()}
-                aria-label="Close drawer"
+                aria-label={messages.close}
               >
                 <CloseIcon size="md" />
               </Dialog.Close>
@@ -200,7 +207,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
             <div data-slot="drawer-footer" data-control-size="sm" className={slots.footer()}>
               {footer || (
                 <Button onClick={() => onOpenChange(false)}>
-                  Close
+                  {messages.dismiss}
                 </Button>
               )}
             </div>

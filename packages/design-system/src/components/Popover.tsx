@@ -4,6 +4,9 @@ import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactElement, ReactNode } from 'react';
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { CloseIcon } from '../icons';
+import { useMessages } from './LocaleProvider';
+import { popover as popoverMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 import { recipe } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
 import { floatingSurface, floatingParts } from './floatingSurface';
@@ -36,6 +39,8 @@ export interface PopoverProps
   /** Called with the next open state, whatever caused the change. */
   onOpenChange?: (open: boolean) => void;
   /** Merged into the popup's classes — a caller's `w-96` wins over `w-80`. */
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'popover'>;
   className?: string;
 }
 
@@ -83,6 +88,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
     open,
     defaultOpen,
     onOpenChange,
+    labels,
     className,
     ...props
   },
@@ -90,6 +96,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
 ) {
   const styles = popover();
   const parts = floatingParts();
+  const messages = useMessages('popover', popoverMessages, labels);
 
   const portalTheme = usePortalThemeAttribute();
   return (
@@ -127,7 +134,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
               <BasePopover.Close
                 data-slot="popover-close"
                 className={parts.close()}
-                aria-label="Close"
+                aria-label={messages.close}
               >
                 <CloseIcon size="sm" />
               </BasePopover.Close>

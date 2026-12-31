@@ -336,6 +336,11 @@ jobs:
       - name: Type by role
         run: pnpm check:type
 
+      # A word a reader meets comes from the catalogue, so a consumer can replace it (ADR 0024). A file that
+      # still writes its own is a line in visible-text-budget.json, with how many, and the count only falls.
+      - name: Words from the catalogue
+        run: pnpm check:visible-text
+
       # Slot coverage and the committed fixture diff — the two gates ADR 0001
       # says a fan-out map requires, because a wrong map emits confidently: a
       # terminal renders an unfilled slot as the foreground rather than erroring.

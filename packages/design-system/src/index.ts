@@ -86,6 +86,12 @@ export * from './components/ThemeProvider';
 export * from './components/themeInitScript';
 export * from './components/a11yInitScript';
 export * from './components/A11yProvider';
+// Language (ADR 0024): the locale the components format for, and the words they say by themselves. `en` is the whole
+// English catalogue, which a translation has the shape of.
+export { LocaleProvider, useLocale } from './components/LocaleProvider';
+export type { LocaleProviderProps } from './components/LocaleProvider';
+export { en } from './messages/en';
+export type { Labels, Messages, MessagesOverride } from './messages/messages';
 export { A11yMenu, A11ySettings, DisplayPanel } from './components/A11ySettings';
 export type { A11yMenuProps, A11ySettingsProps, DisplayPanelProps } from './components/A11ySettings';
 export * from './components/NoteBlock';

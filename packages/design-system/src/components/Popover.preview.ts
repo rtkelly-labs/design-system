@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '9cc9dd50fa2b',
+  reviewed: 'a31606270302',
   entries: {
     Popover: {
       summary: 'More about one thing, anchored to the control that asked for it.',

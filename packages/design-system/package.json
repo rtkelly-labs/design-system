@@ -129,6 +129,8 @@
     "evidence:api": "node scripts/evidence-api.mjs",
     "check:fonts": "node scripts/check-fonts.mjs",
     "check:fonts:list": "node scripts/check-fonts.mjs --list",
+    "check:visible-text": "node scripts/check-visible-text.mjs",
+    "check:visible-text:list": "node scripts/check-visible-text.mjs --list",
     "check:type": "node scripts/check-type.mjs",
     "check:type:list": "node scripts/check-type.mjs --list",
     "check:tokens": "node scripts/check-tokens.mjs",
