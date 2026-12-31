@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '69ba91f82906',
+  reviewed: '37756590c485',
   entries: {
     Badge: {
       summary: 'A state, a count or a category in a word or two.',

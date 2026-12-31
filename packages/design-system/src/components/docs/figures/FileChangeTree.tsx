@@ -93,7 +93,7 @@ function ChangeMark({ change }: { change: FileChange }) {
     <span
       aria-hidden="true"
       data-slot="file-change-tree-mark"
-      className={cn('inline-flex size-4 shrink-0 select-none items-center justify-center text-[length:var(--ds-type-caption)] font-bold leading-none text-content-inverse', TONE[change].fill)}
+      className={cn('inline-flex size-4 shrink-0 select-none items-center justify-center type-label leading-none text-content-inverse', TONE[change].fill)}
     >
       {GLYPH[change]}
     </span>
@@ -114,7 +114,7 @@ function Entries({ nodes, view, changeLabels }: { nodes: FileChangeNode[]; view:
             <span aria-hidden="true" className="absolute left-0 top-[0.8em] w-4 border-t strong:border-t-2 border-edge-default strong:border-edge-strong" />
             <div className="flex items-center gap-2">
               {change ? <ChangeMark change={change} /> : null}
-              <span data-slot="file-change-tree-name" className={cn('min-w-0 break-all font-mono', change ? TONE[change].text : 'text-content-primary', change === 'remove' && 'line-through')}>
+              <span data-slot="file-change-tree-name" className={cn('min-w-0 break-all', change ? TONE[change].text : 'text-content-primary', change === 'remove' && 'line-through')}>
                 {node.name}
               </span>
               {change ? <span className="sr-only">({changeLabels[change]})</span> : null}
@@ -151,7 +151,7 @@ export const FileChangeTree = React.forwardRef<HTMLDivElement, FileChangeTreePro
   const connected = columns.length > 1;
 
   return (
-    <FigureBody ref={ref} {...rest} data-slot="file-change-tree" className={cn('@container min-w-0 max-w-full [contain-intrinsic-inline-size:36rem] flex flex-col gap-6 font-mono text-sm', className)}>
+    <FigureBody ref={ref} {...rest} data-slot="file-change-tree" className={cn('@container min-w-0 max-w-full [contain-intrinsic-inline-size:36rem] flex flex-col gap-6 type-code', className)}>
       <div role="list" aria-label={label} className="flex flex-col gap-8 @xl:flex-row @xl:gap-6">
         {columns.map((column, index) => {
           const first = index === 0;
@@ -166,7 +166,7 @@ export const FileChangeTree = React.forwardRef<HTMLDivElement, FileChangeTreePro
                   <span className="absolute left-1/2 top-0 h-full border-l strong:border-l-2 border-edge-default strong:border-edge-strong" />
                 </span>
               ) : null}
-              <div className="flex items-center justify-center gap-2 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base px-3 py-2 font-semibold text-content-primary" data-slot="file-change-tree-root">
+              <div className="flex items-center justify-center gap-2 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base px-3 py-2 type-strong text-content-primary" data-slot="file-change-tree-root">
                 {marked && column.change ? <ChangeMark change={column.change} /> : null}
                 <span className={cn('break-all', marked && column.change ? TONE[column.change].text : undefined)}>{column.name}</span>
                 {marked && column.change ? <span className="sr-only">({changes[column.change]})</span> : null}
@@ -183,7 +183,7 @@ export const FileChangeTree = React.forwardRef<HTMLDivElement, FileChangeTreePro
       </div>
       {hideFooter ? null : (
         <div className="flex flex-wrap items-center justify-between gap-4" data-slot="file-change-tree-footer">
-          <p className="m-0 flex flex-wrap gap-x-5 gap-y-1 font-mono tabular-nums" data-slot="file-change-tree-tally">
+          <p className="m-0 flex flex-wrap gap-x-5 gap-y-1 tabular-nums" data-slot="file-change-tree-tally">
             {CHANGES.filter((change) => counts[change] > 0).map((change) => (
               <span key={change} className={TONE[change].text}>
                 <span aria-hidden="true">{GLYPH[change]}</span>
@@ -201,7 +201,7 @@ export const FileChangeTree = React.forwardRef<HTMLDivElement, FileChangeTreePro
                 className={cn(
                   'px-4 py-1.5 text-content-secondary hover:bg-surface-raised',
                   index > 0 && 'border-l-2 border-edge-default',
-                  view === option && 'bg-content-primary font-semibold text-content-inverse hover:bg-content-primary',
+                  view === option && 'bg-content-primary type-strong text-content-inverse hover:bg-content-primary',
                 )}
               >
                 {views[option]}

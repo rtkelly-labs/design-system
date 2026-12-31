@@ -253,8 +253,8 @@ describe('Tabs', () => {
       </Tabs>,
     );
     const defaultTab = screen.getByRole('tab');
-    expect(defaultTab.className).toContain('font-sans');
-    expect(defaultTab.className).not.toContain('font-mono');
+    expect(defaultTab.className).toContain('type-data');
+    expect(defaultTab.className).not.toContain('type-code');
     unmount();
 
     render(
@@ -266,7 +266,7 @@ describe('Tabs', () => {
       </Tabs>,
     );
     const monoTab = screen.getByRole('tab');
-    expect(monoTab.className).toContain('font-mono');
+    expect(monoTab.className).toContain('type-code');
     // A tab is chosen, so it is in sentence case in both faces (DESIGN.md §7).
     expect(monoTab.className).not.toContain('uppercase');
   });
@@ -414,8 +414,8 @@ describe('the editor variant', () => {
       </Tabs>,
     );
     const [a, b] = screen.getAllByRole('tab').map((t) => t.className.split(/\s+/));
-    expect(a).toEqual(expect.arrayContaining(['bg-surface-base', 'border-t', 'border-t-[var(--tabs-accent)]', 'font-normal']));
-    expect(a).not.toContain('font-semibold');
+    expect(a).toEqual(expect.arrayContaining(['bg-surface-base', 'border-t', 'border-t-[var(--tabs-accent)]', 'type-normal']));
+    expect(a).not.toContain('type-strong');
     expect(b).toContain('border-t-transparent');
     expect(b).not.toContain('bg-surface-base');
   });

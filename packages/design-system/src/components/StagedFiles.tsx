@@ -100,7 +100,7 @@ export const StagedFiles = forwardRef<HTMLDivElement, StagedFilesProps>(function
           <li key={id} tabIndex={-1} data-slot="staged-file" data-state={state} className="flex items-center gap-3 px-3 py-2">
             <div className="grid min-w-0 flex-1 grid-cols-1 gap-1">
               <div className="flex items-baseline gap-3">
-                <span className="min-w-0 flex-1 truncate type-body text-sm text-content-primary" title={name}>{name}</span>
+                <span className="min-w-0 flex-1 truncate type-data text-content-primary" title={name}>{name}</span>
                 <span className="shrink-0 type-note text-content-muted">
                   {state === 'sent' ? <span className="inline-flex items-center gap-1 text-intent-success"><CheckIcon /><span className="self-baseline">Sent</span></span> : formatBytes(bytes)}
                 </span>

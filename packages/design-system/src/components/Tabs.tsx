@@ -58,7 +58,7 @@ const tabs_ = recipe({
     // Never wider than what it is in, a wrapping row included, so that it is the strip that scrolls.
     root: 'min-w-0 max-w-full',
     strip: 'relative z-10 flex border strong:border-2 border-edge-default strong:border-edge-strong',
-    caption: 'truncate text-xs text-content-secondary',
+    caption: 'truncate type-note text-content-secondary',
     actions: 'ml-auto flex shrink-0 items-center gap-1 self-center pl-2',
     list: 'flex items-end',
     // Focus is the global outline, pulled inside: the strip scrolls, so it clips anything drawn
@@ -77,12 +77,12 @@ const tabs_ = recipe({
   variants: {
     font: {
       sans: {
-        tab: 'font-sans text-sm font-semibold tracking-normal normal-case',
-        caption: 'font-sans text-xs font-semibold',
+        tab: 'type-data type-strong',
+        caption: 'type-label',
       },
       mono: {
-        tab: 'font-mono text-xs font-bold',
-        caption: 'font-mono text-xs font-bold',
+        tab: 'type-code type-strong',
+        caption: 'type-code type-strong',
       },
     },
     variant: {
@@ -107,7 +107,7 @@ const tabs_ = recipe({
       editor: {
         strip: 'items-stretch overflow-x-auto bg-surface-raised border-0 border-b border-edge-subtle strong:border-b-2 strong:border-edge-strong',
         list: 'gap-0',
-        tab: '-mb-px strong:-mb-0.5 h-control border-x border-x-transparent border-t strong:border-t-2 border-b strong:border-b-2 px-control text-sm',
+        tab: '-mb-px strong:-mb-0.5 h-control border-x border-x-transparent border-t strong:border-t-2 border-b strong:border-b-2 px-control type-data',
       },
       // A title bar with a caption slot; the tabs are a segmented control.
       segmented: {
@@ -174,7 +174,7 @@ const tabs_ = recipe({
     },
     // Regular weight in a tool: VS Code, Zed and JetBrains all draw tab labels
     // at their body weight.
-    { variant: 'editor', class: { tab: 'font-normal' } },
+    { variant: 'editor', class: { tab: 'type-normal' } },
     {
       variant: 'editor',
       selected: true,

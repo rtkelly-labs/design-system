@@ -87,7 +87,7 @@ const DIRECTION_MARK: Record<MetricDirection, string> = { 'lower-is-better': '�
 
 function ColumnHead({ column }: { column: ReviewColumn }) {
   return (
-    <th scope="col" className="whitespace-nowrap border-b border-edge-default px-3 py-2 text-right font-sans text-xs font-bold text-content-muted">
+    <th scope="col" className="whitespace-nowrap border-b border-edge-default px-3 py-2 text-right type-label text-content-muted">
       {column.label}
       {column.direction ? (
         <>
@@ -116,11 +116,11 @@ function MeasurementTable({ table }: { table: ReviewMeasurementTable }) {
   return (
     // A wide table scrolls sideways; the region takes focus so the keyboard can scroll it too.
     <div data-slot="review-report-measurements" role="region" tabIndex={0} aria-labelledby={captionId} className="overflow-x-auto border-t-2 border-edge-strong">
-      <table className="w-full border-collapse text-sm [&_tbody_tr:last-child>*]:border-b-0">
-        <caption id={captionId} className="px-3 py-2.5 text-left font-sans text-xs font-bold text-content-muted">{table.caption}</caption>
+      <table className="w-full border-collapse type-data [&_tbody_tr:last-child>*]:border-b-0">
+        <caption id={captionId} className="px-3 py-2.5 text-left type-label text-content-muted">{table.caption}</caption>
         <thead>
           <tr>
-            <th scope="col" className="border-b border-edge-default px-3 py-2 text-left font-sans text-xs font-bold text-content-muted">{table.identityLabel}</th>
+            <th scope="col" className="border-b border-edge-default px-3 py-2 text-left type-label text-content-muted">{table.identityLabel}</th>
             {table.columns.map((column) => (
               <ColumnHead key={column.label} column={column} />
             ))}
@@ -129,7 +129,7 @@ function MeasurementTable({ table }: { table: ReviewMeasurementTable }) {
         <tbody>
           {table.rows.map((row) => (
             <tr key={row.identity}>
-              <th scope="row" className="border-b border-edge-subtle px-3 py-2 text-left font-mono font-normal text-content-primary">{row.identity}</th>
+              <th scope="row" className="border-b border-edge-subtle px-3 py-2 text-left type-code text-content-primary">{row.identity}</th>
               {table.columns.map((column, c) => (
                 <td key={column.label} className="border-b border-edge-subtle px-3 py-2 text-right">{valueCell(column, row.values[c], c)}</td>
               ))}
@@ -182,9 +182,9 @@ export const ReviewReportPage = React.forwardRef<HTMLElement, ReviewReportPagePr
         <dl data-slot="review-report-figures" className="m-0 grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] border-y border-edge-subtle">
           {report.figures.map((figure) => (
             <div key={figure.label} className="flex flex-col-reverse gap-1.5 border-l border-dashed border-edge-subtle px-4 py-3.5 first:border-l-0 first:pl-0">
-              {figure.note ? <dd className="m-0 text-xs text-content-secondary">{figure.note}</dd> : null}
-              <dd className="m-0 font-display text-2xl font-bold tabular-nums">{figure.value}</dd>
-              <dt className="font-sans text-xs font-bold text-content-muted">{figure.label}</dt>
+              {figure.note ? <dd className="m-0 type-note text-content-secondary">{figure.note}</dd> : null}
+              <dd className="m-0 type-stat">{figure.value}</dd>
+              <dt className="type-label text-content-muted">{figure.label}</dt>
             </div>
           ))}
         </dl>
@@ -195,7 +195,7 @@ export const ReviewReportPage = React.forwardRef<HTMLElement, ReviewReportPagePr
       {measured || (report.caveats?.length ?? 0) > 0 ? (
         <ReportSection title={measured ? 'Measured drift' : 'Caveats'}>
           {measured ? (
-            <p className="m-0 max-w-3xl text-sm text-content-secondary">
+            <p className="m-0 max-w-3xl type-data text-content-secondary">
               Each measurement with its direction. Red with ▲ or ▼ in bold marks a move against the preferred direction, green a move with it; a move under 2% stays uncoloured as noise. That says which way the number went, not whether it is acceptable: that is for a policy to decide.
             </p>
           ) : null}
@@ -204,8 +204,8 @@ export const ReviewReportPage = React.forwardRef<HTMLElement, ReviewReportPagePr
           ))}
           {report.caveats?.map((caveat) => (
             <div key={caveat.title} data-slot="review-report-caveat" className="flex flex-col gap-1.5 border-l-4 border-accent-quiet bg-surface-sunken px-4 py-3">
-              <p className="m-0 font-sans text-xs font-bold text-content-primary">{caveat.title}</p>
-              <div className="text-sm text-content-secondary">{caveat.body}</div>
+              <p className="m-0 type-label text-content-primary">{caveat.title}</p>
+              <div className="type-data text-content-secondary">{caveat.body}</div>
             </div>
           ))}
         </ReportSection>
