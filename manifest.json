@@ -1,0 +1,32 @@
+{
+  "pr": "831",
+  "head": "979e9bb1adf9fd633e7781b6e826bfa32799a185",
+  "base": "20f302c160d4694df95afbd3db4b8b25cf407934",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 440,
+  "baseStatus": "rendered",
+  "changed": [
+    "a11ymenu-open",
+    "a11ysettings-changed",
+    "a11ysettings-large-targets",
+    "code-inspector-circle",
+    "code-inspector-circular-use",
+    "code-inspector-hotspots",
+    "control-rows-composition",
+    "control-rows-scale",
+    "logviewer-tail",
+    "runtree-waiting",
+    "segmentedcontrol-default",
+    "tag-row",
+    "traceviewer-agent-run",
+    "traceviewer-checkout",
+    "tracewaterfall-checkout"
+  ],
+  "added": [
+    "alertlist-filtered",
+    "filterbar-editing-a-chip"
+  ],
+  "unavailable": [],
+  "failures": []
+}
