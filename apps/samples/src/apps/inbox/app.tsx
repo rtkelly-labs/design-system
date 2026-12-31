@@ -38,10 +38,12 @@ import {
   TabsList,
   TabsPanel,
   TabsTab,
+  cn,
   useToast,
 } from '@rtkelly-labs/design-system';
 import type { AccentToken, StagedFile } from '@rtkelly-labs/design-system';
 import { shown, useTakesFiles } from '../../samples/useDesktop';
+import { SAID_ABOVE } from '../../samples/useEmbedded';
 import { reveal, useLinkedItem } from '../../samples/useLinkedItem';
 import { TASKS } from '../kanban/data';
 import {
@@ -336,14 +338,7 @@ export default function InboxApp() {
     // min-h: below about 32rem the header and toolbar would leave the list no height, so the page scrolls.
     <div className="flex h-full min-h-[32rem] flex-col font-mono">
       {/* Title + view tabs */}
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-4 pt-4 [[data-barred]_&]:sr-only md:px-6">
-        <h2 className="m-0 font-display text-2xl font-bold uppercase tracking-wider text-content-primary">
-          Inbox
-        </h2>
-        <p className="m-0 text-xs text-content-muted">
-          {rows.length} of {issues.length} issues
-        </p>
-      </div>
+      <h2 className={cn('m-0 px-4 pt-4 font-display text-2xl font-bold uppercase tracking-wider text-content-primary md:px-6', SAID_ABOVE)}>Inbox</h2>
 
       <Tabs value={view} onValueChange={(v) => setView(v as View)} variant="underline" accent="primary">
         <TabsList label="Issue views" className="px-4 md:px-6">
@@ -582,9 +577,10 @@ export default function InboxApp() {
             </Table>
           )}
           {/* Keys, as a status line under the list; not on a phone, which has no keyboard. */}
-          <p className="m-0 hidden border-t border-edge-default px-4 py-1 text-xs text-content-muted md:block md:px-6">
-            J/K move · X select · Shift+J/K range · Enter open · E archive · / filter · Esc clear
-          </p>
+          <div className="hidden justify-between gap-6 border-t border-edge-default px-4 py-1 text-xs text-content-muted md:flex md:px-6">
+            <p className="m-0 truncate">J/K move · X select · Shift+J/K range · Enter open · E archive · / filter · Esc clear</p>
+            {filtered && <p className="m-0 shrink-0">{rows.length} of {issues.length} issues</p>}
+          </div>
         </div>
 
         {/* Split pane on wide screens; a Drawer below it. */}
