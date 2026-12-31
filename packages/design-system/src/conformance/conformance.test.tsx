@@ -38,8 +38,6 @@ type Rule =
 
 /** Whole pages and demos, which take content and not composition, and a few older components. */
 const CLOSED: Rule[] = ['ref', 'props', 'className', 'style'];
-/** Takes a class, and drops a ref and any prop it does not name. */
-const CLASS_ONLY: Rule[] = ['ref', 'props', 'style'];
 
 /**
  * What does not hold yet. The list only shrinks: fixing a component fails its test until its entry
@@ -53,16 +51,6 @@ const KNOWN_GAPS: Record<string, Rule[]> = {
   SaasLandingPage: CLOSED,
   Slide: CLOSED,
   SlideDeck: CLOSED,
-
-  DataTable: CLASS_ONLY,
-  DocPager: CLASS_ONLY,
-  DocsHeader: CLASS_ONLY,
-  DocsSidebar: CLASS_ONLY,
-  PageHeader: CLASS_ONLY,
-
-  Tag: ['props', 'style'],
-  // The class goes to the frame, and the ref and props to the `<pre>` in it.
-  CodeBlock: ['one root'],
 };
 
 /** The first set of props that puts a component's elements in the document. */

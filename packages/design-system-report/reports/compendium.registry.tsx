@@ -64,6 +64,7 @@ import * as FileDropStories from '../../design-system/src/stories/FileDrop.stori
 import * as ContextMenuStories from '../../design-system/src/stories/ContextMenu.stories';
 import * as A11yMenuStories from '../../design-system/src/stories/A11yMenu.stories';
 import * as DisplayPanelStories from '../../design-system/src/stories/DisplayPanel.stories';
+import * as DisplaySettingsStories from '../../design-system/src/stories/DisplaySettings.stories';
 import * as A11ySettingsStories from '../../design-system/src/stories/A11ySettings.stories';
 import * as SegmentedControlStories from '../../design-system/src/stories/SegmentedControl.stories';
 import * as FieldActionStories from '../../design-system/src/stories/FieldAction.stories';
@@ -455,6 +456,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'A11yMenu', group: 'Forms', height: 30, layout: 'side', states: fromStories(A11yMenuStories, ['InAHeader']) },
   { component: 'DisplayPanel', group: 'Forms', height: 30, layout: 'side', states: fromStories(DisplayPanelStories, ['InAHeader']) },
   { component: 'A11ySettings', group: 'Forms', height: 110, layout: 'side', states: fromStories(A11ySettingsStories, ['Changed']) },
+  { component: 'DisplaySettings', rungs: ['sketch'], group: 'Forms', height: 193, layout: 'stack', states: fromStories(DisplaySettingsStories, ['Changed']) },
   { component: 'SegmentedControl', group: 'Forms', height: 43, layout: 'side', states: fromStories(SegmentedControlStories, ['Default', 'HiddenLabel']) },
   { component: 'Switch', group: 'Forms', height: 47, layout: 'side', states: switchStates() },
   { component: 'RadioGroup', group: 'Forms', height: 69, layout: 'side', states: radioGroupStates() },

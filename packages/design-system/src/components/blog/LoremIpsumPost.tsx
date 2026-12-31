@@ -4,6 +4,10 @@ import { TLDR } from '../TLDR';
 import { CodeBlock } from '../docs/CodeBlock';
 import { NoteBlock } from '../NoteBlock';
 
+/**
+ * A fixed specimen of a whole blog post, for reading the prose scale at length. Not a component to
+ * build with.
+ */
 export const LoremIpsumPost: React.FC = () => {
   return (
     <BlogPost

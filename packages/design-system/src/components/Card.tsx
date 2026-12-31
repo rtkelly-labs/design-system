@@ -7,7 +7,7 @@ import { DEFAULT_WEIGHT } from '../lib/theme';
 import type { AccentToken, Weight } from '../lib/theme';
 import { card as cardMessages } from '../messages/en/controls';
 import { withLabels } from '../messages/messages';
-import type { Labels } from '../messages/messages';
+import type { Labels, MessagesOf } from '../messages/messages';
 
 /**
  * The two shapes a `Card` renders.
@@ -144,6 +144,11 @@ const card = recipe({
   },
 });
 
+function CardCover({ src, title, href, messages }: { src: string; title?: string; href?: string; messages: MessagesOf<'card'> }) {
+  const image = <img alt={title || messages.image} src={src} className="max-h-[192px] w-full object-cover object-center" />;
+  return href ? <a href={href} aria-label={messages.linkTo(title)}>{image}</a> : image;
+}
+
 /**
  * A bordered container, in two forms.
  *
@@ -239,21 +244,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
 
         {imgSrc && (
           <div className={styles.cover()}>
-            {href ? (
-              <a href={href} aria-label={messages.linkTo(title)}>
-                <img
-                  alt={title || messages.image}
-                  src={imgSrc}
-                  className="max-h-[192px] w-full object-cover object-center"
-                />
-              </a>
-            ) : (
-              <img
-                alt={title || messages.image}
-                src={imgSrc}
-                className="max-h-[192px] w-full object-cover object-center"
-              />
-            )}
+            <CardCover src={imgSrc} title={title} href={href} messages={messages} />
           </div>
         )}
 

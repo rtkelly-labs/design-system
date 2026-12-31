@@ -21,11 +21,13 @@ const STRONG_SHADOW = {
 } as const;
 
 export interface NoteBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
+  /** What kind of aside it is, which picks the icon, the accent and the default title. Defaults to `note`. */
   type?: 'note' | 'tip' | 'warning' | 'important';
   /** The label beside the icon. Defaults to the type's own word, a message named as the type is. */
   title?: string;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). */
   labels?: Labels<'noteBlock'>;
+  /** The note itself. */
   children: ReactNode;
 }
 

@@ -933,10 +933,12 @@ function FooterBar({ settings, facts, a11y, open }: FooterProps & { open: boolea
 function FooterCorner({ settings, facts, a11y, always }: FooterProps & { always: boolean }) {
   const styles = foot({ always });
   const urgent = facts.filter((fact) => fact.intent === 'danger' || fact.intent === 'warning');
+  // With the reader's settings in it, it is the panel every other button opens, and has its name.
+  const name = a11y ? 'Display' : 'Options';
   return (
     <DisplayPanel
       side="top"
-      title="Options"
+      title={name}
       settings={settings}
       accessibility={a11y !== undefined}
       trigger={(
@@ -944,7 +946,7 @@ function FooterCorner({ settings, facts, a11y, always }: FooterProps & { always:
           <span className={styles.square()}><SlidersIcon size="md" /></span>
           <span className={styles.summary()}>
             <span>
-              <span className={cn(settings.length > 0 && 'sr-only')}>Options </span>
+              <span className={cn(settings.length > 0 && 'sr-only')}>{`${name} `}</span>
               {[...settings.map(chosen), ...(a11y && a11yChanged(a11y.state) ? [describeA11y(a11y.state)] : [])].join(', ')}
             </span>
             {urgent.map((fact) => (
@@ -1682,7 +1684,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
                 {landing.section.label}
               </button>
             )}
-            {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
+            {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the arrow keys move between the links inside, which take the focus */}
             <nav ref={nav} data-slot="app-shell-nav" aria-label={landing.section.label} onKeyDown={onKeyDown}>
               <h2 className={styles.landingTitle({ class: parts.length > 0 && entered && 'max-sm:hidden' })}>
                 {landing.section.href === undefined ? landingLabel : (
@@ -1758,7 +1760,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
             )}
           </div>
         ) : (
-          // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the arrow keys move between the links inside, which take the focus
           <nav
             ref={setNav}
             data-slot="app-shell-nav"

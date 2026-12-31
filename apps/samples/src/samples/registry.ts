@@ -151,6 +151,14 @@ export const SAMPLES: readonly SampleDef[] = [
     bare: 'always',
   },
   {
+    slug: 'display',
+    group: 'system',
+    title: 'Display',
+    keywords: 'accessibility settings theme density text contrast motion',
+    lede: 'Every setting a reader has: the theme, the text and the density, what makes a page easier to read, and the pages with a density of their own.',
+    source: 'local',
+  },
+  {
     slug: 'colours',
     group: 'system',
     title: 'Colour finder',

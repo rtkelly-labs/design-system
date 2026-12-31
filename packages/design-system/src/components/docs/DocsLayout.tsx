@@ -14,9 +14,11 @@ interface DocsLayoutOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, 'child
   sidebar?: ReactNode;
   /** Right rail. Normally a `TableOfContents`. Hidden below `xl`. */
   toc?: ReactNode;
+  /** The page, in the column between the rails. */
   children: ReactNode;
   /** The drawer's heading, and the name a screen reader announces as it opens. */
   sidebarTitle?: string;
+  /** Added to the outermost element. */
   className?: string;
 }
 

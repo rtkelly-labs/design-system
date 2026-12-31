@@ -41,10 +41,12 @@ export const Default: Story = {
   args: { nav, currentPath: '/docs/semantic-tokens' },
 };
 
+/** No `currentPath`, so nothing is marked as the current page. */
 export const NothingActive: Story = {
   args: { nav },
 };
 
+/** `label={null}` drops the heading above the tree. */
 export const WithoutLabel: Story = {
   args: { nav, currentPath: '/docs/badge', label: null },
 };

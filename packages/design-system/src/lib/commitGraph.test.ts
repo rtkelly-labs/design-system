@@ -1,3 +1,4 @@
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { layoutCommitGraph, shortCommitId, type CommitGraphInput, type CommitGraphLayout } from './commitGraph';
 
@@ -149,5 +150,37 @@ describe('shortCommitId', () => {
     expect(shortCommitId('44426e75'.repeat(5))).toBe('44426e7');
     expect(shortCommitId('#638')).toBe('#638');
     expect(shortCommitId('release-2026-12')).toBe('release-2026-12');
+  });
+});
+
+describe('for any history', () => {
+  // Each commit's parents are older than it, or are missing from the list. The list is then shuffled.
+  const history = fc.array(fc.uniqueArray(fc.integer({ min: 1, max: 6 }), { maxLength: 3 }), { minLength: 1, maxLength: 14 })
+    .map((all) => all.map((back, index): CommitGraphInput => ({ id: `c${index}`, parents: back.map((steps) => `c${index + steps}`) })))
+    .chain((all) => fc.shuffledSubarray(all, { minLength: 1 }));
+
+  it('gives every commit one row, below all of its children', async () => {
+    await fc.assert(fc.property(history, (all) => {
+      const order = layoutCommitGraph(all).rows.map((row) => row.commit.id);
+      expect([...order].sort()).toEqual(all.map((commit) => commit.id).sort());
+      for (const { id, parents = [] } of all) {
+        for (const parent of parents.filter((each) => order.includes(each))) expect(order.indexOf(parent)).toBeGreaterThan(order.indexOf(id));
+      }
+    }));
+  });
+
+  it('draws lines that never break, inside the width it reports', async () => {
+    await fc.assert(fc.property(history, (all) => {
+      const layout = layoutCommitGraph(all);
+      expectContinuous(layout);
+      const used = layout.rows.flatMap((row) => [row.lane, ...[...row.into, ...row.through, ...row.out].map((line) => line.lane)]);
+      expect(Math.max(...used) + 1).toBe(layout.lanes);
+    }));
+  });
+
+  it('never puts a commit on a line that passes it by', async () => {
+    await fc.assert(fc.property(history, (all) => {
+      for (const row of layoutCommitGraph(all).rows) expect(row.through.map((line) => line.lane)).not.toContain(row.lane);
+    }));
   });
 });

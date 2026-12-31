@@ -11,6 +11,7 @@ const meta: Meta<typeof AnchorHeading> = {
 export default meta;
 type Story = StoryObj<typeof AnchorHeading>;
 
+/** A section heading. Hover it, or tab to it, for the link that copies its address. */
 export const Default: Story = {
   args: { level: 2, id: 'composition', children: 'Composition' },
 };

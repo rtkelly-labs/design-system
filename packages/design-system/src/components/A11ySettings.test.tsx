@@ -19,7 +19,8 @@ describe('where the settings are offered', () => {
     const { rerender } = render(<>{header}{shell}</>);
     expect(screen.queryByRole('button', { name: /Display/ })).toBeNull();
     rerender(<A11yProvider persist={false}>{header}{shell}</A11yProvider>);
-    expect(screen.getByRole('button', { name: 'Display' })).toBeTruthy();
+    // The header's, and the index's for touch, which is hidden where its bar is.
+    expect(screen.getAllByRole('button', { name: 'Display' })).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Display Standard' })).toBeTruthy();
   });
 
@@ -40,7 +41,7 @@ describe('where the settings are offered', () => {
     expect(describeA11y(A11Y_DEFAULT)).toBe('Standard');
     expect(describeA11y({ ...A11Y_DEFAULT, contrast: 'high' })).toBe('High contrast');
     expect(describeA11y({ ...A11Y_DEFAULT, contrast: 'high', motion: 'reduced' })).toBe('2 changed');
-    expect(describeA11y({ ...A11Y_DEFAULT, pageDensity: { '/inbox': 'compact' } })).toBe('Density by page');
+    expect(describeA11y({ ...A11Y_DEFAULT, pages: { '/inbox': { text: 'standard', density: 'compact' } } })).toBe('Changed by page');
   });
 });
 

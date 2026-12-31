@@ -4,57 +4,46 @@ import { cloneElement, forwardRef, useState, useSyncExternalStore } from 'react'
 import type { ButtonHTMLAttributes, HTMLAttributes, MouseEvent, ReactElement, ReactNode } from 'react';
 import { AccessibilityIcon } from '../icons';
 import { cn, recipe } from '../lib/recipe';
-import { LEVELS, isThemeLevel } from '../theme/levels';
 import { useA11y, useOptionalA11y } from './A11yProvider';
-import { A11Y_CHOICES, A11Y_DEFAULT, A11Y_SETTINGS, serialiseA11yState } from './a11yInitScript';
-import type { A11ySetting, A11yState } from './a11yInitScript';
+import { A11Y_DEFAULT, A11Y_SETTINGS, PAGE_SETTINGS, serialiseA11yState } from './a11yInitScript';
+import type { A11yPageState, A11ySetting, A11yState } from './a11yInitScript';
 import type { AppShellSetting } from './AppShell';
 import { Button } from './Button';
+import { OTHER_SETTINGS, QUICK_SETTINGS, SettingRows } from './displaySettingRows';
 import { Modal } from './Modal';
 import { Popover } from './Popover';
 import { SegmentedControl } from './SegmentedControl';
-import { Switch } from './Switch';
 import { useOptionalTheme } from './ThemeProvider';
 import { useOptionalToast } from './Toast';
 import type { OverlayAlign, OverlaySide } from './Tooltip';
-import { useMessages } from './LocaleProvider';
 import { a11ySettings as a11ySettingsMessages } from '../messages/en/controls';
 import type { Labels, MessagesOf } from '../messages/messages';
+import { useMessages } from './LocaleProvider';
 
 type Words = MessagesOf<'a11ySettings'>;
 
 /** Whether the reader has chosen anything. */
 export const a11yChanged = (state: A11yState): boolean => serialiseA11yState(state) !== null;
 
+const isOfPage = (setting: A11ySetting): setting is keyof A11yPageState => (PAGE_SETTINGS as readonly A11ySetting[]).includes(setting);
+/** What the pages with choices of their own have for one setting, to compare. */
+const ofPages = ({ pages = {} }: A11yState, setting: keyof A11yPageState) => JSON.stringify(Object.entries(pages).map(([path, own]) => [path, own[setting]]));
+
 /** The names of the settings that are not the same in both. */
 const changedBetween = (a: A11yState, b: A11yState, words: Words): string[] => A11Y_SETTINGS
-  .filter((setting) => a[setting] !== b[setting] || (setting === 'density' && JSON.stringify(a.pageDensity) !== JSON.stringify(b.pageDensity)))
+  .filter((setting) => a[setting] !== b[setting] || (isOfPage(setting) && ofPages(a, setting) !== ofPages(b, setting)))
   .map((setting) => words[setting]);
 
-/**
- * The settings in a few words, for a control that opens them: what was changed, or how many were.
- *
- * @param words the messages to say it with, English when left out
- */
+/** The settings in a few words, for a control that opens them: what was changed, or how many were. */
 export function describeA11y(state: A11yState, words: Words = a11ySettingsMessages): string {
   const changed = A11Y_SETTINGS.filter((setting) => state[setting] !== A11Y_DEFAULT[setting]);
-  if (changed.length === 0) return a11yChanged(state) ? words.summaryPageDensity : words.summaryStandard;
+  if (changed.length === 0) return a11yChanged(state) ? words.summaryByPage : words.summaryStandard;
   if (changed.length > 1) return words.summaryChanged(changed.length);
   const [only] = changed as [A11ySetting];
   return words.alone(only, state[only]);
 }
 
-const settings = recipe({
-  slots: {
-    root: 'grid gap-4 type-body',
-    // On a phone four choices are two by two, so no name is broken over two lines.
-    row:
-      'flex-wrap justify-between type-body type-strong text-content-primary max-sm:[&_[role=radio]]:min-h-control '
-      + 'max-sm:[&_[role=radio]]:whitespace-nowrap max-sm:[&_[role=radiogroup]:has(>[role=radio]:nth-of-type(4))]:grid '
-      + 'max-sm:[&_[role=radiogroup]:has(>[role=radio]:nth-of-type(4))]:grid-cols-2',
-    help: 'm-0 mt-1 type-data text-content-secondary',
-  },
-});
+const settings = recipe({ base: 'grid gap-4 type-body' });
 
 export type A11ySettingsProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'> & {
   /** Merged into the root's classes. */
@@ -76,51 +65,10 @@ export type A11ySettingsProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' 
  */
 export const A11ySettings = forwardRef<HTMLDivElement, A11ySettingsProps>(function A11ySettings({ className, labels, ...props }, ref) {
   const messages = useMessages('a11ySettings', a11ySettingsMessages, labels);
-  const { state, set, pageDensity, setPageDensity, reset } = useA11y();
-  const theme = useOptionalTheme();
-  const styles = settings();
+  const { state, reset } = useA11y();
   return (
-    <div ref={ref} data-slot="a11y-settings" className={styles.root({ class: className })} {...props}>
-      {theme && (
-        <div>
-          <SegmentedControl
-            label={messages.theme}
-            data-control-size="sm"
-            value={theme.level}
-            choices={theme.levels.map((level) => ({ value: level, label: LEVELS[level].label }))}
-            onValueChange={(next) => {
-              if (isThemeLevel(next)) theme.setLevel(next);
-            }}
-            className={styles.row()}
-          />
-          <p className={styles.help()}>{messages.themeHelp}</p>
-        </div>
-      )}
-      {A11Y_SETTINGS.map((setting) => {
-        return (
-          <div key={setting}>
-            <SegmentedControl
-              label={messages[setting]}
-              data-control-size="sm"
-              value={(setting === 'density' && pageDensity) || state[setting]}
-              choices={A11Y_CHOICES[setting].map((value) => ({ value, label: messages.choice(setting, value) }))}
-              onValueChange={(next) => {
-                if (setting === 'density' && pageDensity) setPageDensity(next as A11yState['density']);
-                else set(setting, next as A11yState[typeof setting]);
-              }}
-              className={styles.row()}
-            />
-            <p className={styles.help()}>{messages[`${setting}Help`]}</p>
-            {setting === 'density' && (
-              <Switch
-                label={messages.onlyThisPage}
-                checked={pageDensity !== undefined}
-                onCheckedChange={(only) => setPageDensity(only ? state.density : null)}
-              />
-            )}
-          </div>
-        );
-      })}
+    <div ref={ref} data-slot="a11y-settings" className={settings({ class: className })} {...props}>
+      <SettingRows labels={labels} />
       {/* Always there: appearing on the first choice, it would move the choices from under the pointer. */}
       <Button size="sm" className="justify-self-start" disabled={!a11yChanged(state)} onClick={reset}>{messages.reset}</Button>
     </div>
@@ -149,7 +97,7 @@ const UNDO_MS = 10_000;
 export interface DisplayPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'className'> {
   /** The button that opens it: one element that takes a ref and `onClick`. */
   trigger: ReactElement<ButtonHTMLAttributes<HTMLButtonElement>>;
-  /** The heading, and the panel's accessible name. "Display" by default. */
+  /** The heading, and the panel's accessible name. The `title` message, "Display", by default. */
   title?: string;
   /** Settings of your own, above the reader's. */
   settings?: readonly AppShellSetting[];
@@ -176,6 +124,9 @@ export interface DisplayPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 
  * Under a `ToastProvider`, closing it after a change shows a toast that undoes
  * every change made while it was open. The toast goes by itself, since the
  * settings are still where they were.
+ *
+ * With a page for every setting (`settingsHref` on the `A11yProvider`) it holds the theme, the text and the density,
+ * whatever else the reader has changed, and a link to that page.
  *
  * @example
  * ```tsx
@@ -228,12 +179,20 @@ export const DisplayPanel = forwardRef<HTMLDivElement, DisplayPanelProps>(functi
     });
   };
 
+  /** Now, or when it was opened: a row does not leave while it is being used. */
+  const changedEver = (setting: A11ySetting) => [a11y?.state, before.state].some((state) => state && state[setting] !== A11Y_DEFAULT[setting]);
   const content = (
     <div data-slot="display-panel" className="grid gap-4 type-body">
       {own.map((setting) => (
-        <SegmentedControl key={setting.label} {...setting} data-control-size="sm" className="flex-wrap justify-between type-body" />
+        <SegmentedControl key={setting.label} {...setting} data-control-size="sm" className="flex-wrap justify-between type-body type-strong text-content-primary" />
       ))}
-      {a11y && <A11ySettings labels={labels} className={cn(own.length > 0 && 'border-t-2 border-edge-subtle pt-4')} />}
+      {a11y && !a11y.settingsHref && <A11ySettings labels={labels} className={cn(own.length > 0 && 'border-t-2 border-edge-subtle pt-4')} />}
+      {a11y?.settingsHref && (
+        <div className={cn('grid gap-4', own.length > 0 && 'border-t-2 border-edge-subtle pt-4')}>
+          <SettingRows labels={labels} only={[...QUICK_SETTINGS, ...OTHER_SETTINGS.filter(changedEver)]} />
+          <Button size="sm" className="justify-self-start" href={a11y.settingsHref} onClick={() => change(false)}>{messages.more}</Button>
+        </div>
+      )}
       {children}
     </div>
   );

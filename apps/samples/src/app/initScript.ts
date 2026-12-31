@@ -1,4 +1,5 @@
 import { LEVELS, getA11yInitScript, getThemeInitScript } from '@rtkelly-labs/design-system';
+import { PAGE_DENSITY } from './pageDensity';
 
 /**
  * The head script, run before first paint.
@@ -23,5 +24,5 @@ export function initScript(): string {
   const levels = JSON.stringify(Object.keys(LEVELS));
   const weights = JSON.stringify(['strong', 'quiet']);
   const fallback = getThemeInitScript({ defaultLevel: 'slate' });
-  return `${getA11yInitScript()}(function(){var d=document.documentElement,p=new URLSearchParams(location.search);var e=p.get('embed');if(e==='1'||e==='window')d.setAttribute('data-embed',e==='1'?'':e);var w=p.get('weight');if(${weights}.indexOf(w)!==-1)d.setAttribute('data-weight',w);var l=p.get('level');if(${levels}.indexOf(l)!==-1){d.setAttribute('data-theme',l);d.classList.add(l);return}${fallback}})();`;
+  return `${getA11yInitScript({ pageDensity: PAGE_DENSITY })}(function(){var d=document.documentElement,p=new URLSearchParams(location.search);var e=p.get('embed');if(e==='1'||e==='window')d.setAttribute('data-embed',e==='1'?'':e);var w=p.get('weight');if(${weights}.indexOf(w)!==-1)d.setAttribute('data-weight',w);var l=p.get('level');if(${levels}.indexOf(l)!==-1){d.setAttribute('data-theme',l);d.classList.add(l);return}${fallback}})();`;
 }

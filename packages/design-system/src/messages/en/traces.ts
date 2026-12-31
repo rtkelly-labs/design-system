@@ -289,13 +289,14 @@ export const traceWaterfall = {
    */
   described: (span: { kind?: string; model?: string; service: string; start: string; running: boolean; tokens?: string; error: boolean; critical: boolean }) =>
     [
+      // First, because the row shows it only by colour and someone listening may move on before the rest.
+      ...(span.error ? ['error'] : []),
       ...(span.kind ? [span.kind] : []),
       ...(span.model ? [span.model] : []),
       span.service,
       `starts at ${span.start}`,
       ...(span.running ? ['still running'] : []),
       ...(span.tokens ? [`${span.tokens} tokens`] : []),
-      ...(span.error ? ['error'] : []),
       ...(span.critical ? ['on the critical path'] : []),
     ].join(', '),
   /** Read out after a row outside an agent run: what the span and everything under it cost. */

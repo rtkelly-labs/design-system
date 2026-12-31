@@ -67,7 +67,8 @@ describe('BlogPost author card', () => {
     const { container } = renderPost();
     const footer = card(container);
     expect(footer.textContent).toContain('RK');
-    expect(footer.textContent).toContain('Written by Ryan Kelly');
+    // One below the title, so the outline skips no level.
+    expect(screen.getByRole('heading', { level: 2, name: 'Written by Ryan Kelly' })).toBeTruthy();
     expect(footer.textContent).toContain('ryankelly.dev • Systems Architecture & Brutalist UI');
     expect(footer.querySelector('a')).toBeNull();
   });
