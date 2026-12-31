@@ -29,8 +29,8 @@ declare global {
   }
 }
 
-type ExportClass = 'component' | 'part' | 'icon' | 'provider' | 'nonvisual';
-type PartBasis = 'story-subcomponent' | 'same-file' | 'name-prefix';
+export type ExportClass = 'component' | 'part' | 'icon' | 'provider' | 'nonvisual';
+export type PartBasis = 'story-subcomponent' | 'same-file' | 'name-prefix';
 
 export interface ExportInfo {
   name: string;
@@ -51,7 +51,7 @@ const isClass = (v: unknown) => typeof v === 'function' && /^class\s/.test(Funct
 const isExotic = (v: unknown) => typeof v === 'object' && v !== null && '$$typeof' in v;
 
 /** A component is a PascalCase, non-constant export that is a function component or a forwardRef/memo. */
-function isComponentExport(name: string, value: unknown): boolean {
+export function isComponentExport(name: string, value: unknown): boolean {
   if (!/^[A-Z][A-Za-z0-9]*$/.test(name) || !(/[a-z]/.test(name) || ACRONYM_COMPONENTS.has(name))) return false;
   return (typeof value === 'function' && !isClass(value)) || isExotic(value);
 }
