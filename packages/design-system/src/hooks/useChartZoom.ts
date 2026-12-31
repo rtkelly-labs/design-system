@@ -3,8 +3,11 @@
 import { useReaderTextBoost } from '../components/A11yProvider';
 import { TYPE_ROLES } from '../theme/type';
 
-/** On the drawing: its text keeps its own size, because the whole of it is drawn larger. */
-export const CHART_TEXT = '[--ds-text-boost:0rem]';
+/**
+ * On the drawing: its text keeps its own size, because the whole of it is drawn larger. The type role is here
+ * as well, because text with no role of its own would inherit a size that already has the boost in it.
+ */
+export const CHART_TEXT = 'type-note tabular-nums [--ds-text-boost:0rem]';
 
 /**
  * How much larger to draw a chart, so that its labels are the size the reader asked for. The chart lays
