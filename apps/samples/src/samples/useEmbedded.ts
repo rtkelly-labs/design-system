@@ -15,3 +15,9 @@ export function useEmbedded(): boolean {
   const embedded = useSyncExternalStore(never, isEmbedded, () => false);
   return hosted || embedded;
 }
+
+/**
+ * For a page's title when it is the sample's name: read out, and drawn only by `?embed=1`. Everywhere else the name is
+ * above the page already, in the site's bar or the window's.
+ */
+export const SAID_ABOVE = '[:root:not([data-embed=""])_&]:sr-only';
