@@ -1,7 +1,7 @@
 'use client';
 
 import { scaleLinear } from '@visx/scale';
-import { forwardRef, useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent } from 'react';
+import { useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type RefAttributes } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
@@ -112,8 +112,9 @@ const extent = (values: readonly number[]): [number, number] => {
  * />
  * ```
  */
-export const ScatterChart = forwardRef<HTMLDivElement, ScatterChartProps>(function ScatterChart(
+export function ScatterChart(
   {
+    ref,
     points: given,
     xLabel,
     yLabel,
@@ -129,8 +130,7 @@ export const ScatterChart = forwardRef<HTMLDivElement, ScatterChartProps>(functi
     labels,
     className,
     ...props
-  },
-  ref,
+  }: ScatterChartProps & RefAttributes<HTMLDivElement>,
 ) {
   const id = useId();
   const messages = useMessages('scatterChart', scatterChartMessages, labels);
@@ -327,6 +327,4 @@ export const ScatterChart = forwardRef<HTMLDivElement, ScatterChartProps>(functi
       <p aria-hidden="true" data-part="readout" className={styles.readout()}>{shown ? describe(shown) : many}</p>
     </div>
   );
-});
-
-ScatterChart.displayName = 'ScatterChart';
+}

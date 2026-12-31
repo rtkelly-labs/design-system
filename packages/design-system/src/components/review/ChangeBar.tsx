@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '../../lib/recipe';
 
 export interface ChangeBarProps extends Omit<React.SVGAttributes<SVGSVGElement>, 'children'> {
@@ -26,9 +26,8 @@ const size = (value = 0) => (Number.isFinite(value) && value > 0 ? value : 0);
  * Drawn as SVG so the proportion is geometry rather than an inline style, and the fills take the
  * `delta` roles. Decorative by default: it repeats a count printed next to it.
  */
-export const ChangeBar = React.forwardRef<SVGSVGElement, ChangeBarProps>(function ChangeBar(
-  { added, removed, max, label, className, ...rest },
-  ref,
+export function ChangeBar(
+  { ref, added, removed, max, label, className, ...rest }: ChangeBarProps & React.RefAttributes<SVGSVGElement>,
 ) {
   // A change larger than `max` fills the bar, both segments in proportion.
   const [more, less] = [size(added), size(removed)];
@@ -49,4 +48,4 @@ export const ChangeBar = React.forwardRef<SVGSVGElement, ChangeBarProps>(functio
       <rect data-slot="change-bar-removed" x={a} y="0" width={d} height="10" className="fill-delta-removed" />
     </svg>
   );
-});
+}

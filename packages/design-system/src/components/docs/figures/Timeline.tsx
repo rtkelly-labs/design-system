@@ -6,7 +6,7 @@
  */
 
 import type { ReactNode } from 'react';
-import * as React from 'react';
+import type * as React from 'react';
 import {
   childItems,
   defineFigureItem,
@@ -80,7 +80,7 @@ function eventsOf(children: ReactNode): TimelineEvent[] {
 }
 
 /** Renders a dated sequence with explicit done, current, and upcoming states. */
-export const Timeline = React.forwardRef<HTMLDivElement, TimelineProps>(function Timeline({ label, events: eventsProp, children, palette, labels, className, ...rest }, ref) {
+export function Timeline({ ref, label, events: eventsProp, children, palette, className, labels, ...rest }: TimelineProps & React.RefAttributes<HTMLDivElement>) {
   const messages = withLabels(timelineMessages, labels);
   const events = eventsProp ?? eventsOf(children);
   // A log of what has happened has one mark throughout, which says nothing.
@@ -88,17 +88,17 @@ export const Timeline = React.forwardRef<HTMLDivElement, TimelineProps>(function
 
   return (
       <FigureBody data-slot="timeline" ref={ref} {...rest} className={className}>
-        <ol className="flex flex-col" aria-label={label ?? messages.label}>
+        <ol className="grid grid-cols-[1.25rem_fit-content(40%)_minmax(0,1fr)] gap-x-4" aria-label={label ?? messages.label}>
           {events.map((event, index) => {
             const state = event.state ?? 'done';
             const last = index === events.length - 1;
             const label = event.label ?? '';
             return (
-              <li className={cn('relative flex flex-col', !last && 'pb-7')} key={`${event.date}-${label}-${index}`}>
-                <div className="grid grid-cols-[1.25rem_7rem_minmax(0,1fr)] items-baseline gap-x-4">
+              <li className={cn('relative col-span-full grid grid-cols-subgrid', !last && 'pb-7')} key={`${event.date}-${label}-${index}`}>
+                <div className="col-span-full grid grid-cols-subgrid items-baseline">
                   <span aria-hidden="true" className={cn('select-none text-center leading-none', stateClass(palette, state))}>{MARK[state]}</span>
                   <span className={cn('tabular-nums', state === 'next' ? 'text-content-muted' : 'text-content-primary')}>{event.date}</span>{' '}
-                  <span className={stateClass(palette, state)}>{label}{mixed ? <span className="sr-only">, {SAID[state]}</span> : null}</span>
+                  <span className={cn('wrap-anywhere', stateClass(palette, state))}>{label}{mixed ? <span className="sr-only">, {SAID[state]}</span> : null}</span>
                 </div>
                 {last ? null : <span aria-hidden="true" className="absolute top-7 bottom-1 left-2.5 border-l border-edge-default" />}
               </li>
@@ -108,4 +108,4 @@ export const Timeline = React.forwardRef<HTMLDivElement, TimelineProps>(function
         <span className="sr-only">{events.length === 0 ? messages.empty : messages.summary(events.length)}</span>
       </FigureBody>
   );
-});
+}

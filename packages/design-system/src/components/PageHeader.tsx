@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { ElementType, HTMLAttributes, ReactNode } from 'react';
+import type { ElementType, HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import { accentTextClass } from '../lib/accentClasses';
 import { shapeClass } from '../lib/shape';
@@ -41,7 +40,8 @@ export interface PageHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'titl
  * centre line at its end, take the header's `controlSize`, and wrap under the
  * title on a phone. A server component.
  */
-export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(function PageHeader({
+export function PageHeader({
+  ref,
   title,
   subtitle,
   icon: Icon,
@@ -51,7 +51,7 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(function Page
   controlSize,
   className,
   ...props
-}, ref) {
+}: PageHeaderProps & RefAttributes<HTMLElement>) {
   const accentText = accentTextClass(accent);
 
   return (
@@ -78,4 +78,4 @@ export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(function Page
       {children}
     </header>
   );
-});
+}

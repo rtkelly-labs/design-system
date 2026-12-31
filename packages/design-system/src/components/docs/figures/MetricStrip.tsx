@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '../../../lib/recipe';
 import { metricStrip as metricStripMessages } from '../../../messages/en/figures';
 import { withLabels } from '../../../messages/messages';
@@ -34,9 +34,8 @@ const TONE: Record<MetricTone, string> = {
 };
 
 /** A row of headline figures, each with a short label, read before the detail. */
-export const MetricStrip = React.forwardRef<HTMLDivElement, MetricStripProps>(function MetricStrip(
-  { label, items, labels, className, ...rest },
-  ref,
+export function MetricStrip(
+  { ref, label, items, className, labels, ...rest }: MetricStripProps & React.RefAttributes<HTMLDivElement>,
 ) {
   const messages = withLabels(metricStripMessages, labels);
   return (
@@ -52,4 +51,4 @@ export const MetricStrip = React.forwardRef<HTMLDivElement, MetricStripProps>(fu
       <span className="sr-only">{items.length === 0 ? messages.empty : messages.summary(items.length)}</span>
     </div>
   );
-});
+}

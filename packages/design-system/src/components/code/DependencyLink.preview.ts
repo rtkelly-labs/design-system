@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'e3eb40cfb4e6',
+  reviewed: 'e3bc963125e2',
   entries: {
     DependencyLink: {
       summary: 'One link of a drawing, and the lines of code that make it.',

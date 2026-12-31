@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useMemo, useRef } from 'react';
-import type { ReactNode } from 'react';
+import { useMemo, useRef } from 'react';
+import type { ReactNode, RefAttributes } from 'react';
 import { flushSync } from 'react-dom';
 import { Autocomplete } from '@base-ui/react/autocomplete';
 import { recipe } from '../lib/recipe';
@@ -114,8 +114,9 @@ function grouped(commands: readonly Command[]): CommandGroup[] {
  * />
  * ```
  */
-export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(function CommandPalette(
+export function CommandPalette(
   {
+    ref,
     open,
     onOpenChange,
     commands,
@@ -127,8 +128,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(fu
     className,
     labels,
     ...props
-  },
-  ref,
+  }: CommandPaletteProps & RefAttributes<HTMLDivElement>,
 ) {
   const messages = useMessages('commandPalette', commandPaletteMessages, labels);
   const title = givenTitle ?? messages.title;
@@ -221,4 +221,4 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(fu
       </Autocomplete.Root>
     </Modal>
   );
-});
+}

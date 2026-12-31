@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'c135bbe72c0e',
+  reviewed: '2228ca1a853f',
   entries: {
     SectionContainer: {
       summary: "Holds a section to the page's width and margins.",

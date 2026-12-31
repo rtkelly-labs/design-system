@@ -5,7 +5,7 @@
  * rendering and the design system's semantic token classes.
  */
 
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '../../../lib/recipe';
 import type { FigurePalette, Glyphs } from './FigureFrame';
 import { activityGrid as activityGridMessages } from '../../../messages/en/figures';
@@ -106,7 +106,7 @@ function Legend({ glyphs, palette, messages }: { glyphs: readonly string[]; pale
 }
 
 /** Renders dated counts as a bounded, UTC-stable contribution grid. */
-export const ActivityGrid = React.forwardRef<HTMLElement, ActivityGridProps>(function ActivityGrid({ data, weekStartsOn = 0, max, legend = true, glyphs, palette, labels, className, ...rest }, ref) {
+export function ActivityGrid({ ref, data, weekStartsOn = 0, max, legend = true, glyphs, palette, className, labels, ...rest }: ActivityGridProps & React.RefAttributes<HTMLElement>) {
   const messages = withLabels(activityGridMessages, labels);
   const valid = dailyCounts(data);
   const weeks = makeWeeks(valid, weekStartsOn);
@@ -129,4 +129,4 @@ export const ActivityGrid = React.forwardRef<HTMLElement, ActivityGridProps>(fun
     </div>
     {legend ? <div className="flex justify-end"><Legend glyphs={glyphSet} palette={palette} messages={messages} /></div> : null}
   </section>;
-});
+}

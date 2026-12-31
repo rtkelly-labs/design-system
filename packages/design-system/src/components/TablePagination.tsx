@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useEffect, useRef } from 'react';
-import type { HTMLAttributes } from 'react';
+import { useEffect, useRef } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import { PageJump } from './PageJump';
 import { Pagination } from './Pagination';
@@ -59,12 +59,12 @@ export interface TablePaginationProps extends Omit<HTMLAttributes<HTMLDivElement
  * <TablePagination currentPage={page} pageSize={25} rowCount={10000} rowCountIs="at-least" hasNext onPageChange={setPage} />
  * ```
  */
-export const TablePagination = forwardRef<HTMLDivElement, TablePaginationProps>(function TablePagination(
+export function TablePagination(
   {
+    ref,
     currentPage, pageSize, rowCount, rowCountIs = 'exact', hasNext, onPageChange, onPageSizeChange,
-    pageSizes = [10, 25, 50], noun: givenNoun, busy = false, label, labels, className, ...props
-  },
-  ref,
+    pageSizes = [10, 25, 50], noun: givenNoun, busy = false, label, className, labels, ...props
+  }: TablePaginationProps & RefAttributes<HTMLDivElement>,
 ) {
   const messages = useMessages('tablePagination', tablePaginationMessages, labels);
   const noun = givenNoun ?? messages.rows;
@@ -124,4 +124,4 @@ export const TablePagination = forwardRef<HTMLDivElement, TablePaginationProps>(
       )}
     </div>
   );
-});
+}

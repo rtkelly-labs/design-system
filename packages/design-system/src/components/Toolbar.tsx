@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 import { controlSizeAttribute, GAP_CLASS } from '../lib/composition';
 import type { CompositionProps } from './Inline';
@@ -58,9 +57,8 @@ const toolbar = recipe({
  * each line keeps one centre line. Layout only: no frame, ground or weight, and
  * a server component.
  */
-export const Toolbar = forwardRef<HTMLElement, ToolbarProps>(function Toolbar(
-  { as: Element = 'div', controlSize, gap, label, actions, className, children, ...props },
-  ref,
+export function Toolbar(
+  { ref, as: Element = 'div', controlSize, gap, label, actions, className, children, ...props }: ToolbarProps & RefAttributes<HTMLElement>,
 ) {
   const styles = toolbar();
   const spacing = GAP_CLASS[gap ?? 'inherit'];
@@ -86,4 +84,4 @@ export const Toolbar = forwardRef<HTMLElement, ToolbarProps>(function Toolbar(
       )}
     </Element>
   );
-});
+}

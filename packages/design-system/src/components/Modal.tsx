@@ -1,7 +1,6 @@
 'use client';
 
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode, RefObject } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes, RefObject } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { CloseIcon } from '../icons';
 import { cn } from '../lib/recipe';
@@ -87,8 +86,9 @@ export interface ModalProps
  * Pointing `initialFocus` at the popup restores what the hand-rolled
  * `tabIndex={-1}` container was for.
  */
-export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
+export function Modal(
   {
+    ref,
     open,
     onOpenChange,
     title,
@@ -99,8 +99,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
     labels,
     className,
     ...props
-  },
-  ref,
+  }: ModalProps & RefAttributes<HTMLDivElement>,
 ) {
   const slots = dialogSurface();
   const messages = useMessages('modal', modalMessages, labels);
@@ -176,4 +175,4 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
       </Dialog.Portal>
     </Dialog.Root>
   );
-});
+}

@@ -124,8 +124,8 @@ const KNOWN_GAPS = {
 const CLAUSE = {
   untested: 'has a co-located unit test',
   inlineStyle: 'keeps inline style objects out of reach of a caller\u2019s className',
-  ref: 'forwards its ref to the element it renders',
-  displayName: 'declares a displayName alongside forwardRef',
+  ref: 'takes `ref` as a prop, not through forwardRef, and gives it to the element it renders',
+  displayName: 'has a name for React to show: a named function, or a displayName',
   recipe: "composes classes with recipe()/cn() so a caller's className merges",
   spread: 'spreads unrecognised props onto the rendered element',
   classCalc: 'does no arithmetic in a class name',

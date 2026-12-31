@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import * as React from 'react';
+import type * as React from 'react';
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon, FailedIcon, type Icon } from '../../icons';
 import { cn } from '../../lib/recipe';
 import { pullRequestPage as pullRequestPageMessages } from '../../messages/en/review';
@@ -165,9 +165,8 @@ function Tally({ label: name, items }: { label: string; items: readonly { key: s
  * check is drawn with the Assessment vocabulary because a check is a policy that ran; the files
  * use the `delta` roles because a diff is not a verdict.
  */
-export const PullRequestPage = React.forwardRef<HTMLElement, PullRequestPageProps>(function PullRequestPage(
-  { pullRequest: pr, labels, className, ...rest },
-  ref,
+export function PullRequestPage(
+  { ref, pullRequest: pr, className, labels, ...rest }: PullRequestPageProps & React.RefAttributes<HTMLElement>,
 ) {
   const messages = withLabels(pullRequestPageMessages, labels);
   const lines = [messages.line, messages.lines] as const;
@@ -340,4 +339,4 @@ export const PullRequestPage = React.forwardRef<HTMLElement, PullRequestPageProp
       </section>
     </main>
   );
-});
+}

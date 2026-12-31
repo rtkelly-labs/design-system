@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'd17790acc5de',
+  reviewed: '9591570f3809',
   entries: {
     FieldAction: {
       summary: 'The button that submits a row of labelled fields, level with the fields and not their labels.',

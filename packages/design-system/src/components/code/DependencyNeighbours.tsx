@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, useMemo, useRef, type HTMLAttributes } from 'react';
+import { useMemo, useRef, type HTMLAttributes, type RefAttributes } from 'react';
 import { flushSync } from 'react-dom';
 import { useControllableState } from '../../hooks/useControllableState';
 import { dependencyNeighbours, linkThickness, type DependencyGraph, type DependencyNeighbour } from '../../lib/dependencyGraph';
@@ -70,9 +70,8 @@ export interface DependencyNeighboursProps extends Omit<HTMLAttributes<HTMLDivEl
  * <DependencyNeighbours graph={graph} defaultCentreId="cart" />
  * ```
  */
-export const DependencyNeighbours = forwardRef<HTMLDivElement, DependencyNeighboursProps>(function DependencyNeighbours(
-  { graph, centreId: centreProp, defaultCentreId, onCentreChange, onLinkSelect, labels, className, ...props },
-  ref,
+export function DependencyNeighbours(
+  { ref, graph, centreId: centreProp, defaultCentreId, onCentreChange, onLinkSelect, className, labels, ...props }: DependencyNeighboursProps & RefAttributes<HTMLDivElement>,
 ) {
   const [chosen, setCentreId] = useControllableState<string | null, string>(centreProp, defaultCentreId ?? null, onCentreChange);
   // Read from the graph each time, because the first one may be empty while its data loads.
@@ -144,9 +143,7 @@ export const DependencyNeighbours = forwardRef<HTMLDivElement, DependencyNeighbo
       ) : null}
     </div>
   );
-});
-
-DependencyNeighbours.displayName = 'DependencyNeighbours';
+}
 
 /** The lines between one list and the centre. Decoration: the lists say the same. */
 function Connectors({ items, towards, className }: { items: readonly DependencyNeighbour[]; towards: 'centre' | 'items'; className: string }) {

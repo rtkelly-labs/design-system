@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '816d2154862e',
+  reviewed: '6efa1999bbb3',
   entries: {
     DocsLayout: {
       summary: 'A documentation page in three columns: navigation, content and contents.',

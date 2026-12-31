@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '../../../lib/recipe';
 import type { Weight } from '../../../lib/theme';
 
@@ -34,7 +34,7 @@ export interface DrawingSheetProps extends React.HTMLAttributes<HTMLDivElement> 
  * The references divide the sheet evenly and are decorative — they are hidden from assistive
  * technology, which navigates by the sections' headings instead.
  */
-export const DrawingSheet = React.forwardRef<HTMLDivElement, DrawingSheetProps>(function DrawingSheet({ columns = 4, rows = 3, weight, children, className, ...rest }, ref) {
+export function DrawingSheet({ ref, columns = 4, rows = 3, weight, children, className, ...rest }: DrawingSheetProps & React.RefAttributes<HTMLDivElement>) {
   const top = Math.max(0, Math.floor(columns));
   const side = Math.max(0, Math.floor(rows));
   return (
@@ -75,4 +75,4 @@ export const DrawingSheet = React.forwardRef<HTMLDivElement, DrawingSheetProps>(
       </div>
     </div>
   );
-});
+}
