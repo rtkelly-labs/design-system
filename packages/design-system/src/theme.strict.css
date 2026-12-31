@@ -1158,6 +1158,10 @@
   --ds-control-md-height: 2.75rem;
 }
 
+:root[data-a11y-targets="large"][data-a11y-density="compact"] {
+  --ds-control-lg-height: 2.75rem;
+}
+
 :root[data-a11y-targets="large"][data-a11y-density="roomy"] {
   --ds-control-md-height: 3rem;
 }

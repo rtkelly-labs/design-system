@@ -235,7 +235,8 @@ export const DisplayPanel = forwardRef<HTMLDivElement, DisplayPanelProps>(functi
       action: {
         label: 'Undo',
         onClick: () => {
-          if (before.level) theme?.setLevel(before.level);
+          // Only if it was changed: setting it is a choice, and with none the theme follows the system.
+          if (before.level && before.level !== now.level) theme?.setLevel(before.level);
           own.forEach(({ value, onValueChange }, at) => {
             const was = before.own[at];
             if (was !== undefined && was !== value) onValueChange(was);
@@ -265,6 +266,7 @@ export const DisplayPanel = forwardRef<HTMLDivElement, DisplayPanelProps>(functi
   return (
     <>
       {cloneElement(trigger, {
+        type: trigger.props.type ?? 'button',
         onClick: (event: MouseEvent<HTMLButtonElement>) => {
           trigger.props.onClick?.(event);
           change(true);
