@@ -31,7 +31,7 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(function Br
 
   return (
     <nav ref={ref} {...props} data-slot="breadcrumbs" className={cn('not-prose', className)} aria-label={ariaLabel}>
-      <ol className="docs-breadcrumbs-list">
+      <ol className="docs-breadcrumbs-list type-note">
         {items.map((crumb, index) => {
           const isLast = index === items.length - 1;
 
@@ -44,7 +44,7 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(function Br
                   </DocsLink>
                 ) : (
                   <span
-                    className="docs-breadcrumbs-current"
+                    className="docs-breadcrumbs-current type-strong"
                     {...(isLast ? { 'aria-current': 'page' as const } : {})}
                   >
                     {crumb.label}

@@ -177,8 +177,11 @@ const CASES: readonly VisualCase[] = [
   { id: 'docs-content-anchorheading--levels', snapshot: 'anchorheading-levels.png' },
   { id: 'docs-layout-tableofcontents--default', snapshot: 'tableofcontents-default.png' },
   { id: 'docs-layout-docpager--both', snapshot: 'docpager-both.png' },
+  { id: 'docs-layout-docpager--long-titles', snapshot: 'docpager-long-titles.png' },
   { id: 'docs-layout-docsheader--with-search', snapshot: 'docsheader-with-search.png' },
   { id: 'docs-layout-docssidebar--default', snapshot: 'docssidebar-default.png' },
+  { id: 'docs-layout-docssidebar--dense', snapshot: 'docssidebar-dense.png' },
+  { id: 'docs-layout-docssidebar--long-names', snapshot: 'docssidebar-long-names.png' },
 
   { id: 'blog-blogpost--full-metadata', snapshot: 'blogpost-full-metadata.png', fullPage: true },
   // The author card as data and as a slot (issue 250): a guest's derived
