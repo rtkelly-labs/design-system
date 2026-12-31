@@ -404,6 +404,18 @@ describe('TabsList actions', () => {
 });
 
 describe('the editor variant', () => {
+  it.each([['sans', 'type-data'], ['mono', 'type-code']] as const)('keeps the %s face it was given, at regular weight', (font, role) => {
+    render(
+      <Tabs defaultValue="a" variant="editor" font={font}>
+        <TabsList label="Open editors">
+          <TabsTab value="a">a.ts</TabsTab>
+        </TabsList>
+      </Tabs>,
+    );
+    const roles = screen.getByRole('tab', { name: 'a.ts' }).className.split(' ').filter((c) => c.startsWith('type-'));
+    expect(roles).toEqual([role, 'type-normal']);
+  });
+
   it('opens the selected tab into its content: the content ground, a 1px accent top, regular weight', () => {
     render(
       <Tabs defaultValue="a" variant="editor">

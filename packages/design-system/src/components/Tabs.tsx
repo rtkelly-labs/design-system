@@ -107,7 +107,7 @@ const tabs_ = recipe({
       editor: {
         strip: 'items-stretch overflow-x-auto bg-surface-raised border-0 border-b border-edge-subtle strong:border-b-2 strong:border-edge-strong',
         list: 'gap-0',
-        tab: '-mb-px strong:-mb-0.5 h-control border-x border-x-transparent border-t strong:border-t-2 border-b strong:border-b-2 px-control type-data',
+        tab: '-mb-px strong:-mb-0.5 h-control border-x border-x-transparent border-t strong:border-t-2 border-b strong:border-b-2 px-control',
       },
       // A title bar with a caption slot; the tabs are a segmented control.
       segmented: {
