@@ -154,9 +154,8 @@ function MeasurementTable({ table, messages }: { table: ReviewMeasurementTable; 
  * The largest file opens by default; the rest fold. Change is drawn in the `delta` roles and only
  * the verdict and status marks use `intent`.
  */
-export const ReviewReportPage = React.forwardRef<HTMLElement, ReviewReportPageProps>(function ReviewReportPage(
-  { report, labels, className, ...rest },
-  ref,
+export function ReviewReportPage(
+  { ref, report, className, labels, ...rest }: ReviewReportPageProps & React.RefAttributes<HTMLElement>,
 ) {
   const messages = withLabels(reviewReportPageMessages, labels);
   const measured = (report.measurements?.length ?? 0) > 0;
@@ -241,4 +240,4 @@ export const ReviewReportPage = React.forwardRef<HTMLElement, ReviewReportPagePr
       </ReportSection>
     </ReportDocument>
   );
-});
+}

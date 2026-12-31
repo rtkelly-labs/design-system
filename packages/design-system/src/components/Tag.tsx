@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { Ref } from 'react';
+import type { Ref, RefAttributes } from 'react';
 import type { HTMLAttributes, MouseEventHandler, ReactNode } from 'react';
 import { cn } from '../lib/recipe';
 
@@ -17,9 +16,8 @@ export interface TagProps extends Omit<HTMLAttributes<HTMLElement>, 'prefix'> {
 }
 
 /** A topic or a label. Always quiet (DESIGN.md §6): for a mark that carries a status, use `Badge`. */
-export const Tag = forwardRef<HTMLAnchorElement | HTMLButtonElement | HTMLSpanElement, TagProps>(function Tag(
-  { text, href, onClick, className, prefix = '#', ...props },
-  ref,
+export function Tag(
+  { ref, text, href, onClick, className, prefix = '#', ...props }: TagProps & RefAttributes<HTMLAnchorElement | HTMLButtonElement | HTMLSpanElement>,
 ) {
   const baseClasses =
     'inline-block wrap-break-word type-label border border-edge-default bg-surface-sunken text-content-secondary px-2 py-1 transition-all';
@@ -48,4 +46,4 @@ export const Tag = forwardRef<HTMLAnchorElement | HTMLButtonElement | HTMLSpanEl
       {label}
     </span>
   );
-});
+}

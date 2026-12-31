@@ -1,4 +1,4 @@
-import { type CSSProperties, forwardRef, type HTMLAttributes } from 'react';
+import type { CSSProperties, HTMLAttributes, RefAttributes } from 'react';
 
 import { FLUID, type FluidOptions } from '../lib/backgrounds/fluid';
 import { backdropCeiling } from '../lib/backgrounds/legibility';
@@ -65,8 +65,9 @@ const inkVar = (ink: BackgroundInk): string => (ink === 'ink' ? textVar('primary
  * It fills the nearest positioned ancestor. Content that shares that ancestor
  * needs `relative` to be above it.
  */
-export const GeneratedBackground = forwardRef<HTMLDivElement, GeneratedBackgroundProps>(function GeneratedBackground(
+export function GeneratedBackground(
   {
+    ref,
     background,
     accent = 'primary',
     accentTo = accent,
@@ -82,8 +83,7 @@ export const GeneratedBackground = forwardRef<HTMLDivElement, GeneratedBackgroun
     className,
     style,
     ...props
-  },
-  ref,
+  }: GeneratedBackgroundProps & RefAttributes<HTMLDivElement>,
 ) {
   const options = sceneOptions(background, scene);
   const ceiling = use === 'art' ? 1 : backdropCeiling(ground, accent === 'ink' || accentTo === 'ink');
@@ -133,4 +133,4 @@ export const GeneratedBackground = forwardRef<HTMLDivElement, GeneratedBackgroun
       ) : null}
     </div>
   );
-});
+}

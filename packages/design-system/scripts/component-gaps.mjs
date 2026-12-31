@@ -6,7 +6,7 @@
  * Read from the source, for `check-component-contract.mjs`. TypeScript says
  * which declaration a name means, so nothing is known by what it is called: the
  * caller's props are the component's first parameter and what comes from it, and
- * `forwardRef` is what the file imports from React. Where the source leaves room for doubt, it is a gap: a false
+ * `memo` is what the file imports from React. Where the source leaves room for doubt, it is a gap: a false
  * one is seen, a hidden one is not.
  *
  * Not seen: a component made by a function from another file.
@@ -142,17 +142,19 @@ export function componentGaps(source, fileName) {
   /**
    * What a component is made of: its declaration, and the function it wraps or
    * is made by. Not what it only mentions. `owners` are the functions and
-   * classes React calls with the caller's props, and `forwards` the
+   * classes React calls with the caller's props, and `wraps` the `memo` and
    * `forwardRef` calls around them.
    */
-  function parts(node, found = { nodes: new Set(), owners: new Set(), forwards: new Set() }, called = false) {
+  function parts(node, found = { nodes: new Set(), owners: new Set(), wraps: new Set() }, called = false) {
     if (!node || found.nodes.has(node)) return found;
     if (ts.isIdentifier(node)) return parts(declarationOf(node), found, called);
     if (isWrapped(node)) return parts(node.expression, found, called);
     if (ts.isVariableDeclaration(node)) return parts(node.initializer, { ...found, nodes: found.nodes.add(node) }, called);
     if (ts.isExportAssignment(node)) return parts(node.expression, { ...found, nodes: found.nodes.add(node) }, called);
-    if (isForwardRef(node)) found.forwards.add(node);
-    if (isForwardRef(node) || isMemo(node)) return parts(node.arguments[0], found);
+    if (isForwardRef(node) || isMemo(node)) {
+      found.wraps.add(node);
+      return parts(node.arguments[0], found);
+    }
     if (ts.isCallExpression(node)) return parts(node.expression, found, true);
     if (!isFunction(node) && !ts.isClassLike(node)) return found;
     found.nodes.add(node);
@@ -229,20 +231,25 @@ export function componentGaps(source, fileName) {
     const isComponent = all(nodes, (n) => isFunction(n) || isForwardRef(n) || isClassComponent(n)).length > 0;
     if (isComponentName(name) && isComponent && (!PROVIDER.test(name) || draws(nodes))) components.set(name, { ...made, declaration, nodes });
   }
-  if (!components.size) components.set(fileName, { nodes: [sf], owners: new Set(all([sf], isFunction)), forwards: new Set(all([sf], isForwardRef)) });
+  if (!components.size) components.set(fileName, { nodes: [sf], owners: new Set(all([sf], isFunction)), wraps: new Set(all([sf], (n) => isForwardRef(n) || isMemo(n))) });
 
   return new Map(
-    [...components].map(([name, { declaration, nodes, owners, forwards }]) => {
+    [...components].map(([name, { declaration, nodes, owners, wraps }]) => {
       const { isProps, isClass, takesClass } = callers(owners);
       const has = (test) => all(nodes, test).length > 0;
-      // A named function already gives React the name; an arrow function needs `displayName`.
-      const unnamed = (n) => !(n.arguments[0] && ts.isFunctionExpression(n.arguments[0]) && n.arguments[0].name);
+      // `ref` is a prop like any other, so the component names it. `forwardRef` is the way React 19 replaced.
+      const takesRef = (fn) => {
+        const props = fn.parameters?.[0]?.name;
+        return Boolean(props) && ts.isObjectBindingPattern(props) && props.elements.some((e) => !e.dotDotDotToken && (e.propertyName ?? e.name).getText() === 'ref');
+      };
+      // React reads a function's own name. One written inside a call has none, unless it is given one.
+      const unnamed = (n) => n.arguments[0] && isFunction(n.arguments[0]) && !n.arguments[0].name;
       // `props` given whole brings the class with it. `props.id` does not.
       const bringsClass = (n) => isClass(n) || (isProps(n) && !ts.isPropertyAccessExpression(n.parent));
       const mergesClass = (n) => ts.isCallExpression(n) && merges(n, bringsClass);
       const gaps = [];
-      if (!forwards.size) gaps.push('ref');
-      if ([...forwards].some(unnamed) && !named.has(declaration)) gaps.push('displayName');
+      if (![...owners].some(takesRef) || [...wraps].some(isForwardRef)) gaps.push('ref');
+      if ([...wraps].some(unnamed) && !named.has(declaration)) gaps.push('displayName');
       if (!has(mergesClass) && !handsClassOn(nodes, { isProps, isClass, takesClass })) gaps.push('recipe');
       if (!has((n) => ts.isJsxSpreadAttribute(n) && isProps(n.expression))) gaps.push('spread');
       return [name, gaps];

@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '41eab0a39cb7',
+  reviewed: '9dc24ba3a4fa',
   entries: {
     Spinner: {
       summary: 'Something is working, in a space too small to say more.',

@@ -1,7 +1,6 @@
 'use client';
 
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { Slider as BaseSlider } from '@base-ui/react/slider';
 import { recipe } from '../lib/recipe';
 import { FieldFrame, accentStyle } from './fieldFrame';
@@ -96,8 +95,9 @@ interface SliderFrameProps extends SliderSharedProps {
 }
 
 /** What `Slider` and `RangeSlider` share, which is all but how many thumbs there are. */
-const SliderFrame = forwardRef<HTMLDivElement, SliderFrameProps>(function SliderFrame(
+function SliderFrame(
   {
+    ref,
     label,
     error,
     helperText,
@@ -111,8 +111,7 @@ const SliderFrame = forwardRef<HTMLDivElement, SliderFrameProps>(function Slider
     thumbs,
     'aria-label': ariaLabel,
     ...props
-  },
-  ref,
+  }: SliderFrameProps & RefAttributes<HTMLDivElement>,
 ) {
   const styles = slider();
   return (
@@ -138,7 +137,7 @@ const SliderFrame = forwardRef<HTMLDivElement, SliderFrameProps>(function Slider
       </BaseSlider.Root>
     </FieldFrame>
   );
-});
+}
 
 /**
  * A number set by feel, between two ends.
@@ -156,7 +155,7 @@ const SliderFrame = forwardRef<HTMLDivElement, SliderFrameProps>(function Slider
  * <Slider label="Sample rate" name="rate" defaultValue={25} format={{ style: 'unit', unit: 'percent' }} />
  * ```
  */
-export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider({ min = 0, defaultValue = min, onValueChange, onValueCommit, ...props }, ref) {
+export function Slider({ ref, min = 0, defaultValue = min, onValueChange, onValueCommit, ...props }: SliderProps & RefAttributes<HTMLDivElement>) {
   return (
     <SliderFrame
       ref={ref}
@@ -169,7 +168,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider({ 
       {...props}
     />
   );
-});
+}
 
 /**
  * Two ends of a range on one track: a price from and to, a window of hours.
@@ -181,9 +180,8 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider({ 
  * <RangeSlider label="Latency shown" defaultValue={[20, 400]} max={1000} format={{ style: 'unit', unit: 'millisecond' }} />
  * ```
  */
-export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(function RangeSlider(
-  { min = 0, max = 100, defaultValue = [min, max], thumbLabels = ['Minimum', 'Maximum'], onValueChange, onValueCommit, ...props },
-  ref,
+export function RangeSlider(
+  { ref, min = 0, max = 100, defaultValue = [min, max], thumbLabels = ['Minimum', 'Maximum'], onValueChange, onValueCommit, ...props }: RangeSliderProps & RefAttributes<HTMLDivElement>,
 ) {
   return (
     <SliderFrame
@@ -202,4 +200,4 @@ export const RangeSlider = forwardRef<HTMLDivElement, RangeSliderProps>(function
       {...props}
     />
   );
-});
+}

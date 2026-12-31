@@ -53,9 +53,8 @@ const LOOK: Record<KeyedChange, { glyph: string; tone: string }> = {
  * `changed` row here where a line diff shows a removal and an addition, and reordering a keyed
  * collection is no change at all.
  */
-export const KeyedDiff = React.forwardRef<HTMLDivElement, KeyedDiffProps>(function KeyedDiff(
-  { caption, identityLabel, columns = [], rows, emptyText, changeLabels, labels, className, ...rest },
-  ref,
+export function KeyedDiff(
+  { ref, caption, identityLabel, columns = [], rows, emptyText, changeLabels, className, labels, ...rest }: KeyedDiffProps & React.RefAttributes<HTMLDivElement>,
 ) {
   const messages = withLabels(keyedDiffMessages, labels);
   const words: Record<KeyedChange, string> = { added: messages.added, removed: messages.removed, changed: messages.changed, renamed: messages.renamed, unchanged: messages.unchanged, ...changeLabels };
@@ -104,4 +103,4 @@ export const KeyedDiff = React.forwardRef<HTMLDivElement, KeyedDiffProps>(functi
       </table>
     </div>
   );
-});
+}

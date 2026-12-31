@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useCallback, useEffect, useId, useRef } from 'react';
-import type { ForwardedRef, HTMLAttributes, MouseEvent, ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef } from 'react';
+import type { HTMLAttributes, MouseEvent, ReactNode, Ref, RefAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 import { useMessages } from './LocaleProvider';
 import { errorSummary as errorSummaryMessages } from '../messages/en/controls';
@@ -125,7 +125,7 @@ function focusTargetFor(element: HTMLElement): HTMLElement | null {
 
 // Module scope, as in `dialogPopupRef.ts`: written inline, the assignment
 // reads to the compiler lint as a component mutating a captured value.
-function assignRef<T>(ref: ForwardedRef<T>, node: T | null) {
+function assignRef<T>(ref: Ref<T> | undefined, node: T | null) {
   if (typeof ref === 'function') {
     ref(node);
     return;
@@ -208,8 +208,9 @@ function followError(event: MouseEvent<HTMLAnchorElement>, id: string) {
  * />
  * ```
  */
-export const ErrorSummary = forwardRef<HTMLElement, ErrorSummaryProps>(function ErrorSummary(
+export function ErrorSummary(
   {
+    ref,
     errors,
     title,
     headingLevel = 2,
@@ -218,8 +219,7 @@ export const ErrorSummary = forwardRef<HTMLElement, ErrorSummaryProps>(function 
     className,
     labels,
     ...props
-  },
-  ref,
+  }: ErrorSummaryProps & RefAttributes<HTMLElement>,
 ) {
   const messages = useMessages('errorSummary', errorSummaryMessages, labels);
   const styles = errorSummary();
@@ -281,4 +281,4 @@ export const ErrorSummary = forwardRef<HTMLElement, ErrorSummaryProps>(function 
       </ul>
     </section>
   );
-});
+}

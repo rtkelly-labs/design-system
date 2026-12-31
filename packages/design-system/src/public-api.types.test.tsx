@@ -1,4 +1,4 @@
-import type { ComponentProps, ForwardRefExoticComponent, ReactElement, RefAttributes } from 'react';
+import type { ComponentProps, ReactElement, RefAttributes } from 'react';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
   Button,
@@ -55,7 +55,7 @@ describe('public type surface', () => {
   it('hands FilterBar change handlers a mutable copy and accepts readonly input', () => {
     expectTypeOf<FilterBarProps['onFiltersChange']>().toEqualTypeOf<((filters: Filter[]) => void) | undefined>();
     expectTypeOf<readonly Filter[]>().toExtend<NonNullable<FilterBarProps['filters']>>();
-    expectTypeOf(FilterBar).toEqualTypeOf<ForwardRefExoticComponent<FilterBarProps & RefAttributes<HTMLDivElement>>>();
+    expectTypeOf(FilterBar).parameter(0).toEqualTypeOf<FilterBarProps & RefAttributes<HTMLDivElement>>();
   });
 
   it('requires a Menu trigger and closes MenuItem intent to one value', () => {

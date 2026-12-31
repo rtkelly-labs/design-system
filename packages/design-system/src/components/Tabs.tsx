@@ -1,12 +1,13 @@
 'use client';
 
-import { createContext, forwardRef, useContext, useId, useMemo, useState } from 'react';
+import { createContext, useContext, useId, useMemo, useState } from 'react';
 import type {
   ButtonHTMLAttributes,
   CSSProperties,
   HTMLAttributes,
   KeyboardEvent,
   ReactNode,
+  RefAttributes,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { useControllableState } from '../hooks/useControllableState';
@@ -374,8 +375,9 @@ export interface TabsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChang
  * `value` + `onValueChange`; `CodeTabs` is the worked example of the
  * controlled form, driving the strip from a store shared across the page.
  */
-export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
+export function Tabs(
   {
+    ref,
     value,
     defaultValue,
     onValueChange,
@@ -388,8 +390,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
     style,
     labels,
     ...props
-  },
-  ref,
+  }: TabsProps & RefAttributes<HTMLDivElement>,
 ) {
   const messages = useMessages('tabs', tabsMessages, labels);
   const uid = useId();
@@ -430,7 +431,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
       </div>
     </TabsContext.Provider>
   );
-});
+}
 
 export interface TabsListProps extends HTMLAttributes<HTMLDivElement> {
   /**
@@ -531,8 +532,9 @@ function focusNeighbour(tab: HTMLElement) {
  * carries `role="tablist"`, not left on the wrapper, where they would name
  * nothing a screen reader announces.
  */
-export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsList(
+export function TabsList(
   {
+    ref,
     label,
     caption,
     actions,
@@ -541,8 +543,7 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsL
     'aria-label': ariaLabel,
     'aria-labelledby': ariaLabelledBy,
     ...props
-  },
-  ref,
+  }: TabsListProps & RefAttributes<HTMLDivElement>,
 ) {
   const { orientation, variant, font } = useTabsContext('TabsList');
   const [closeHost, setCloseHost] = useState<HTMLElement | null>(null);
@@ -581,7 +582,7 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsL
       ) : null}
     </div>
   );
-});
+}
 
 export interface TabsTabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'value'> {
   /**
@@ -631,9 +632,8 @@ export interface TabsTabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElemen
  * never by a surface swap: `pnpm check:contrast` asserts both devices clear 3:1
  * on every rung of the ladder and reports the surface pair that does not.
  */
-export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function TabsTab(
-  { value, children, className, onClick, onKeyDown, onClose, closeLabel, dirty = false, ...props },
-  ref,
+export function TabsTab(
+  { ref, value, children, className, onClick, onKeyDown, onClose, closeLabel, dirty = false, ...props }: TabsTabProps & RefAttributes<HTMLButtonElement>,
 ) {
   const context = useTabsContext('TabsTab');
   const { messages } = context;
@@ -757,7 +757,7 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
         : null}
     </span>
   );
-});
+}
 
 export interface TabsPanelProps extends HTMLAttributes<HTMLDivElement> {
   /** The {@link TabsTab} value this panel belongs to. */
@@ -786,9 +786,8 @@ export interface TabsPanelProps extends HTMLAttributes<HTMLDivElement> {
  * styling of its own: what a panel looks like is the surface it holds, and a
  * primitive that padded it would be wrong for half its uses.
  */
-export const TabsPanel = forwardRef<HTMLDivElement, TabsPanelProps>(function TabsPanel(
-  { value, keepMounted = false, children, className, ...props },
-  ref,
+export function TabsPanel(
+  { ref, value, keepMounted = false, children, className, ...props }: TabsPanelProps & RefAttributes<HTMLDivElement>,
 ) {
   const context = useTabsContext('TabsPanel');
   const selected = context.value === value;
@@ -811,4 +810,4 @@ export const TabsPanel = forwardRef<HTMLDivElement, TabsPanelProps>(function Tab
       {children}
     </div>
   );
-});
+}

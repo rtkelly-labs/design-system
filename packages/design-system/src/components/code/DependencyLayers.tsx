@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, type HTMLAttributes } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { dependencyLayers, type DependencyGraph, type DependencyLayer, type DependencyLayerBreak, type DependencyLayerRule } from '../../lib/dependencyGraph';
 import { recipe } from '../../lib/recipe';
 import { dependencyLayers as dependencyLayersMessages } from '../../messages/en/review';
@@ -70,9 +70,8 @@ export interface DependencyLayersProps extends Omit<HTMLAttributes<HTMLDivElemen
  * <DependencyLayers graph={graph} layers={['pages', 'features', 'data']} noun={['file', 'files']} />
  * ```
  */
-export const DependencyLayers = forwardRef<HTMLDivElement, DependencyLayersProps>(function DependencyLayers(
-  { graph, layers: order, rule = 'down', noun, onLinkSelect, labels, className, ...props },
-  ref,
+export function DependencyLayers(
+  { ref, graph, layers: order, rule = 'down', noun, onLinkSelect, className, labels, ...props }: DependencyLayersProps & RefAttributes<HTMLDivElement>,
 ) {
   const styles = layersRecipe();
   const messages = useMessages('dependencyLayers', dependencyLayersMessages, labels);
@@ -138,9 +137,7 @@ export const DependencyLayers = forwardRef<HTMLDivElement, DependencyLayersProps
       {outside ? <p className={styles.outside()}>{messages.outside(outside, noun)}</p> : null}
     </div>
   );
-});
-
-DependencyLayers.displayName = 'DependencyLayers';
+}
 
 /** The links that break the rule, one line for each pair of layers. Decoration: the list names them. */
 function Breaks({ layers, breaks }: { layers: readonly DependencyLayer[]; breaks: readonly DependencyLayerBreak[] }) {

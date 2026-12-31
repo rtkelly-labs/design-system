@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, useMemo, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
+import { useMemo, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefAttributes } from 'react';
 import { CheckIcon } from '../icons';
 import { useControllableState } from '../hooks/useControllableState';
 import { useRoom } from '../hooks/useRoom';
@@ -180,8 +180,9 @@ export interface AlertListProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
  * Up/Down/Home/End move, Enter or Space selects — and `renderActions` puts
  * row actions beside the button rather than inside it.
  */
-export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function AlertList(
+export function AlertList(
   {
+    ref,
     alerts,
     now,
     stateFilter: stateFilterProp,
@@ -197,8 +198,7 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
     labels,
     className,
     ...props
-  },
-  ref,
+  }: AlertListProps & RefAttributes<HTMLDivElement>,
 ) {
   const messages = useMessages('alertList', alertListMessages, labels);
   const [stateFilter, setStateFilter] = useControllableState<readonly AlertState[]>(
@@ -344,6 +344,4 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
       )}
     </div>
   );
-});
-
-AlertList.displayName = 'AlertList';
+}

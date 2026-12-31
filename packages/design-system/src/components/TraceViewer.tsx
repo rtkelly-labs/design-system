@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, useId, useMemo, useState, type HTMLAttributes } from 'react';
+import { useId, useMemo, useState, type HTMLAttributes, type RefAttributes } from 'react';
 import { useTraceReplay } from '../hooks/useTraceReplay';
 import { Button } from './Button';
 import { Input } from './Input';
@@ -90,9 +90,8 @@ const TRACE_REPLAY_SPEEDS = [0.25, 0.5, 1, 2, 4] as const;
  * details add the span's kind, model, tokens and cost, its own and its
  * subtree's. Pass `price` or `costAttribute` for costs; there is no price table.
  */
-export const TraceViewer = forwardRef<HTMLElement, TraceViewerProps>(function TraceViewer(
-  { spans, now, title: titleProp, defaultSelectedId, searchable = true, replay = false, autoPlay = false, loop = false, defaultSpeed = 1, price, costAttribute, currency, labels, className, ...props },
-  ref,
+export function TraceViewer(
+  { ref, spans, now, title: titleProp, defaultSelectedId, searchable = true, replay = false, autoPlay = false, loop = false, defaultSpeed = 1, price, costAttribute, currency, className, labels, ...props }: TraceViewerProps & RefAttributes<HTMLElement>,
 ) {
   const messages = useMessages('traceViewer', traceViewerMessages, labels);
   const locale = useLocale();
@@ -258,6 +257,4 @@ export const TraceViewer = forwardRef<HTMLElement, TraceViewerProps>(function Tr
       </div>
     </section>
   );
-});
-
-TraceViewer.displayName = 'TraceViewer';
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, type HTMLAttributes, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { type HTMLAttributes, type ReactNode, useEffect, useRef, useState, useSyncExternalStore, type RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import { prefersReducedMotion, watchReducedMotion } from '../lib/reducedMotion';
 import { tickerTape as tickerTapeMessages } from '../messages/en/observability';
@@ -44,9 +44,8 @@ const MOST_SQUARES = 8;
  * <TickerTape title="Latest" items={['Raft cluster is online', <a href="/r/8">v0.8.0 is out</a>]} />
  * ```
  */
-export const TickerTape = forwardRef<HTMLDivElement, TickerTapeProps>(function TickerTape(
-  { items, title: titleProp, sticky = false, endAddon, defaultPaused = false, labels, className, ...props },
-  ref,
+export function TickerTape(
+  { ref, items, title: titleProp, sticky = false, endAddon, defaultPaused = false, className, labels, ...props }: TickerTapeProps & RefAttributes<HTMLDivElement>,
 ) {
   const messages = useMessages('tickerTape', tickerTapeMessages, labels);
   const title = titleProp ?? messages.title;
@@ -145,4 +144,4 @@ export const TickerTape = forwardRef<HTMLDivElement, TickerTapeProps>(function T
       </div>
     </div>
   );
-});
+}

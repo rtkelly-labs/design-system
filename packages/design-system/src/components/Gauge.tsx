@@ -1,4 +1,4 @@
-import { forwardRef, type HTMLAttributes } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { accentTextClass } from '../lib/accentClasses';
 import { cn } from '../lib/recipe';
 import type { AccentToken } from '../lib/theme';
@@ -87,9 +87,9 @@ function GaugeBracket({ children }: { children: string }) {
  * <Gauge value={68} target={80} variant="block" accent="primary" showValue />
  * ```
  */
-export const Gauge = forwardRef<HTMLSpanElement, GaugeProps>(
-  function Gauge(
+export function Gauge(
     {
+      ref,
       label,
       labels,
       value,
@@ -104,8 +104,7 @@ export const Gauge = forwardRef<HTMLSpanElement, GaugeProps>(
       valueFormat,
       className,
       ...props
-    },
-    ref,
+    }: GaugeProps & RefAttributes<HTMLSpanElement>,
   ) {
     const messages = withLabels(gaugeMessages, labels);
     const span = Math.max(0.0001, max - min);
@@ -176,7 +175,4 @@ export const Gauge = forwardRef<HTMLSpanElement, GaugeProps>(
         )}
       </span>
     );
-  },
-);
-
-Gauge.displayName = 'Gauge';
+}

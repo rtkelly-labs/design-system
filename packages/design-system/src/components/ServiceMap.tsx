@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, useCallback, useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent } from 'react';
+import { useCallback, useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent, type RefAttributes } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { useRovingFocus } from '../hooks/useRovingFocus';
 import { cn, recipe } from '../lib/recipe';
@@ -161,8 +161,9 @@ export interface ServiceMapProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
  * hand-rolled per the one-interaction-library rule. Everything is placed with
  * SVG attributes, so no inline style.
  */
-export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function ServiceMap(
+export function ServiceMap(
   {
+    ref,
     graph: graphProp,
     spans,
     selectedId: selectedProp,
@@ -175,8 +176,7 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
     labels,
     className,
     ...props
-  },
-  ref,
+  }: ServiceMapProps & RefAttributes<HTMLDivElement>,
 ) {
   const messages = useMessages('serviceMap', serviceMapMessages, labels);
   const graph = useMemo(() => graphProp ?? serviceGraph(spans ?? []), [graphProp, spans]);
@@ -471,6 +471,4 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
       </div>
     </div>
   );
-});
-
-ServiceMap.displayName = 'ServiceMap';
+}

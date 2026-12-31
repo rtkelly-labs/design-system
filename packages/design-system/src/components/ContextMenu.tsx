@@ -1,7 +1,6 @@
 'use client';
 
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactElement, ReactNode, SyntheticEvent } from 'react';
+import type { HTMLAttributes, ReactElement, ReactNode, RefAttributes, SyntheticEvent } from 'react';
 import { ContextMenu as BaseContextMenu } from '@base-ui/react/context-menu';
 import { usePortalThemeAttribute } from './portalTheme';
 import { menuSurface } from './floatingSurface';
@@ -69,9 +68,8 @@ function leaveOthersAlone(event: Preventable, disabled: boolean) {
  * </ContextMenu>
  * ```
  */
-export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function ContextMenu(
-  { trigger, label, children, disabled = false, onOpenChange, className, ...props },
-  ref,
+export function ContextMenu(
+  { ref, trigger, label, children, disabled = false, onOpenChange, className, ...props }: ContextMenuProps & RefAttributes<HTMLDivElement>,
 ) {
   const styles = menuSurface();
   const portalTheme = usePortalThemeAttribute();
@@ -95,4 +93,4 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
       </BaseContextMenu.Portal>
     </BaseContextMenu.Root>
   );
-});
+}

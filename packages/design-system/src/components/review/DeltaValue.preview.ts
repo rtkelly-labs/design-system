@@ -1,7 +1,7 @@
 import type { Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '63e7c30c6b0f',
+  reviewed: '3925c9d7cb4c',
   entries: {
     DeltaValue: {
       summary: 'A number before and after, and the difference.',
