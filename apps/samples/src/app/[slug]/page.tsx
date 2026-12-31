@@ -41,7 +41,7 @@ export default async function Page({ params }: Params) {
       }
     >
       <div className={cn('flex h-14 shrink-0 items-center border-b strong:border-b-2 border-edge-default strong:border-edge-strong pr-6 pl-18 print:hidden [[data-embed]_&]:hidden', sample.bare === 'wide' && 'lg:hidden', sample.bare === 'always' && 'hidden')}>
-        <span className="truncate font-display text-xl font-bold">{sample.title}</span>
+        <span className="truncate font-display text-xl font-bold">{sample.heading ?? sample.title}</span>
       </div>
       {/* The scroller is under the bar, not round it: the corner control stays put, and the sample must not pass beneath it. */}
       <div

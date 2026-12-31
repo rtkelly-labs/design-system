@@ -5,7 +5,6 @@ import {
   DEFAULT_PULL_REQUEST,
   DEFAULT_REVIEW_REPORT,
   GeneratedBackground,
-  ObservabilityConsole,
   PullRequestPage,
   ReviewReportPage,
   SaasLandingPage,
@@ -22,6 +21,7 @@ import StillWaterPage from '@/apps/still-water/page';
 import MoonrisePage from '@/apps/moonrise/page';
 import LinesPage from '@/apps/lines/page';
 import KanbanBoard from '@/apps/kanban/board';
+import Console from '@/apps/observability/app';
 import InboxApp from '@/apps/inbox/app';
 import RepositorySettings from '@/apps/settings/repository-settings';
 import DeploymentConfiguration from '@/apps/configuration/deployment';
@@ -81,7 +81,7 @@ const SAMPLE_PAGES: Record<string, (props: { title?: string }) => ReactNode> = {
   'still-water': (props) => <StillWaterPage {...props} />,
   moonrise: (props) => <MoonrisePage {...props} />,
   lines: (props) => <LinesPage {...props} />,
-  observability: () => <ObservabilityConsole />,
+  observability: () => <Console />,
   'review-report': () => (
     <main id="main-content" className="bg-surface-base text-content-primary">
       <ReviewReportPage report={DEFAULT_REVIEW_REPORT} />

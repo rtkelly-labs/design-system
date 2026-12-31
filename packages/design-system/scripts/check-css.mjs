@@ -79,7 +79,7 @@ const BUDGET = {
   // and off-canvas rules are gone.
   //
   // 316 -> 309: tightened to the current measured declaration count.
-  'src/prose.css': 309,
+  'src/prose.css': 283,
 };
 
 /** Strip comments and string literals so braces inside them do not confuse the scan. */
