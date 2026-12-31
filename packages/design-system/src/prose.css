@@ -80,9 +80,6 @@ html {
   margin-left: 0.6rem;
   padding: 0.1rem 0.4rem;
   border: 2px solid currentColor;
-  font-family: var(--ds-font-mono);
-  font-size: var(--ds-type-caption);
-  font-weight: 700;
   text-decoration: none;
   vertical-align: middle;
   white-space: nowrap;
@@ -371,9 +368,6 @@ html {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: var(--ds-font-display);
-  font-size: 1rem;
-  font-weight: 800;
   text-decoration: none;
   color: var(--ds-text-primary);
   white-space: nowrap;
@@ -401,9 +395,6 @@ html {
 }
 
 .docs-header-nav-link {
-  font-family: var(--ds-font-body);
-  font-size: var(--ds-type-caption);
-  font-weight: 700;
   text-decoration: none;
   color: var(--ds-text-primary);
   opacity: var(--ds-dimmed, 0.75);
@@ -449,10 +440,6 @@ html {
   border: 2px solid var(--ds-border-strong);
   background-color: var(--ds-surface-base);
   color: var(--ds-text-primary);
-  font-family: var(--ds-font-body);
-  font-size: var(--ds-type-caption);
-  font-weight: 700;
-  letter-spacing: 0.06em;
   cursor: pointer;
 }
 
@@ -464,7 +451,6 @@ html {
 .docs-header-kbd {
   padding: 0 0.3rem;
   border: 1px solid currentColor;
-  font-size: var(--ds-type-caption);
   opacity: var(--ds-dimmed, 0.8);
 }
 
@@ -495,9 +481,6 @@ html {
 .docs-sidebar-label,
 .docs-toc-label {
   margin: 0 0 0.75rem;
-  font-family: var(--ds-font-body);
-  font-size: var(--ds-type-caption);
-  font-weight: 700;
   color: var(--ds-text-primary);
 }
 
@@ -542,9 +525,6 @@ html {
   border: 0;
   border-left: 2px solid transparent;
   background: none;
-  font-family: var(--ds-font-body);
-  font-size: var(--ds-type-caption);
-  line-height: 1.4;
   text-align: left;
   text-decoration: none;
   color: var(--ds-text-primary);
@@ -560,14 +540,12 @@ html {
 
 .docs-sidebar-link[data-active='true'] {
   opacity: 1;
-  font-weight: 700;
   color: var(--ds-accent-primary);
   border-left-color: var(--ds-accent-primary);
   background-color: color-mix(in oklab, var(--ds-accent-primary) 12%, transparent);
 }
 
 .docs-sidebar-group-label {
-  font-weight: 700;
   opacity: var(--ds-dimmed, 0.9);
 }
 
@@ -595,9 +573,6 @@ html {
   display: block;
   padding: 0.22rem 0.5rem;
   border-left: 2px solid var(--ds-border-subtle);
-  font-family: var(--ds-font-body);
-  font-size: var(--ds-type-caption);
-  line-height: 1.45;
   text-decoration: none;
   color: var(--ds-text-primary);
   opacity: var(--ds-dimmed, 0.65);
@@ -614,7 +589,6 @@ html {
 
 .docs-toc-link[data-active='true'] {
   opacity: 1;
-  font-weight: 700;
   color: var(--ds-accent-primary);
   border-left-color: var(--ds-accent-primary);
 }
@@ -631,8 +605,6 @@ html {
   list-style: none;
   margin: 0 0 1.25rem;
   padding: 0;
-  font-family: var(--ds-font-body);
-  font-size: var(--ds-type-caption);
 }
 
 .docs-breadcrumbs-link {
@@ -652,7 +624,6 @@ html {
 
 .docs-breadcrumbs-current {
   color: var(--ds-accent-secondary);
-  font-weight: 700;
 }
 
 /* ==========================================================================
@@ -693,22 +664,11 @@ html {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  font-family: var(--ds-font-body);
-  font-size: var(--ds-type-caption);
-  font-weight: 700;
-  letter-spacing: 0.1em;
   color: var(--ds-accent-tertiary);
 }
 
 .docs-pager-next .docs-pager-dir {
   justify-content: flex-end;
-}
-
-.docs-pager-label {
-  font-family: var(--ds-font-display);
-  font-size: 0.95rem;
-  font-weight: 800;
-  line-height: 1.25;
 }
 
 @media (max-width: 639px) {
