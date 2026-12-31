@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { SeverityBadge } from '../components/SeverityBadge';
-import type { Severity } from '../lib/severity';
+import type { AlertSeverity, AlertState, Severity } from '../lib/severity';
 
 const meta: Meta<typeof SeverityBadge> = {
   title: 'Components/Feedback/SeverityBadge',
@@ -31,8 +31,25 @@ export const LogLevels: Story = {
 
 /** Alert lifecycle states. */
 export const AlertStates: Story = {
-  render: () => row(['firing', 'pending', 'silenced', 'resolved']),
-  parameters: { docs: { description: { story: 'Firing is danger, pending is warning, silenced is quiet, resolved is success.' } } },
+  render: () => row(['firing', 'pending', 'acknowledged', 'silenced', 'resolved']),
+  parameters: { docs: { description: { story: 'Firing is danger, pending is warning, acknowledged and silenced are quiet, resolved is success.' } } },
+};
+
+const STATES: readonly AlertState[] = ['firing', 'pending', 'acknowledged', 'silenced', 'resolved'];
+const SEVERITIES: readonly AlertSeverity[] = ['critical', 'warning', 'info'];
+
+/** One badge for how bad an alert is and how live it is. */
+export const SeverityWithState: Story = {
+  render: () => (
+    <div className="flex flex-col gap-2">
+      {STATES.map((state) => (
+        <div key={state} className="flex flex-wrap gap-2">
+          {SEVERITIES.map((severity) => <SeverityBadge key={severity} severity={severity} state={state} />)}
+        </div>
+      ))}
+    </div>
+  ),
+  parameters: { docs: { description: { story: 'The colour is the severity. The badge is filled while firing, has a coloured edge while pending, and is plain once someone has acknowledged it. A bell and a clock tell firing from pending where there is no fill, as for info.' } } },
 };
 
 /** Alert severities, with caller text. */

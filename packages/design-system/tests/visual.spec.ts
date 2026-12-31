@@ -409,6 +409,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-data-pipeline--horizontal-compact', snapshot: 'pipeline-horizontal-compact.png' },
   { id: 'components-data-timerangepicker--last-hour', snapshot: 'timerangepicker-last-hour.png' },
   { id: 'components-feedback-severitybadge--log-levels', snapshot: 'severitybadge-log-levels.png' },
+  { id: 'components-feedback-severitybadge--severity-with-state', snapshot: 'severitybadge-severity-with-state.png' },
   { id: 'components-data-timeserieschart--latency', snapshot: 'timeserieschart-latency.png' },
   { id: 'components-data-latencyhistogram--checkout', snapshot: 'latencyhistogram-checkout.png' },
   { id: 'components-data-latencyheatmap--bimodal', snapshot: 'latencyheatmap-bimodal.png' },
@@ -1059,6 +1060,8 @@ interface NarrowCase {
   minWidth: number;
   mayEllipsize?: string;
   wideGrid?: string;
+  /** How many columns `wideGrid` has with room and without. Five and two when left out. */
+  columns?: readonly [wide: number, narrow: number];
   /** Hidden to try content that needs far less than the wide layout's 31.25rem. */
   shorten?: string;
 }
@@ -1071,6 +1074,7 @@ const NARROW_CASES: NarrowCase[] = [
     required: '[data-slot="alert-list-name"]',
     minWidth: 56,
     wideGrid: '[data-slot="alert-list-item"] > :first-child',
+    columns: [4, 1],
     mayEllipsize: '[data-slot="alert-list-service"], [data-slot="alert-list-summary"]',
     shorten: '[data-slot="alert-list-name"], [data-slot="alert-list-service"], [data-slot="alert-list-summary"], [data-slot="alert-list-value"]',
   },
@@ -1159,25 +1163,25 @@ test.describe('Narrow containers', () => {
         await expect.poll(() => root.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(500);
         await root.evaluate((el) => { el.style.width = '600px'; });
         const grid = root.locator(entry.wideGrid).first();
-        const fiveColumns = /^(\S+ ){4}\S+$/;
-        await expect(grid).toHaveCSS('grid-template-columns', fiveColumns);
+        const [wideColumns, narrowColumns] = (entry.columns ?? [5, 2]).map((count) => new RegExp(`^(\\S+ ){${count - 1}}\\S+$`)) as [RegExp, RegExp];
+        await expect(grid).toHaveCSS('grid-template-columns', wideColumns);
         // A parent sized by its content: the narrow layout must not hold it narrow.
         const room = (width: number) => root.evaluate((el, px) => {
           el.style.width = '';
           el.parentElement!.style.cssText = `display: flex; flex-direction: column; align-items: flex-start; width: ${px}px`;
         }, width);
         await room(1000);
-        await expect(grid).toHaveCSS('grid-template-columns', fiveColumns);
+        await expect(grid).toHaveCSS('grid-template-columns', wideColumns);
         await room(entry.width);
-        await expect(grid).toHaveCSS('grid-template-columns', /^\S+ \S+$/);
+        await expect(grid).toHaveCSS('grid-template-columns', narrowColumns);
         await room(1000);
-        await expect(grid).toHaveCSS('grid-template-columns', fiveColumns);
+        await expect(grid).toHaveCSS('grid-template-columns', wideColumns);
         if (entry.shorten) {
           await root.locator(entry.shorten).evaluateAll((els: HTMLElement[]) => els.forEach((el) => { el.style.display = 'none'; }));
           await room(entry.width);
-          await expect(grid).toHaveCSS('grid-template-columns', /^\S+ \S+$/);
+          await expect(grid).toHaveCSS('grid-template-columns', narrowColumns);
           await room(1000);
-          await expect(grid).toHaveCSS('grid-template-columns', fiveColumns);
+          await expect(grid).toHaveCSS('grid-template-columns', wideColumns);
           await root.locator(entry.shorten).evaluateAll((els: HTMLElement[]) => els.forEach((el) => { el.style.display = ''; }));
         }
         await root.evaluate((el) => { el.parentElement!.style.cssText = ''; });
@@ -1259,7 +1263,7 @@ test.describe('Narrow containers', () => {
     await page.goto(`/iframe.html?id=${id}&viewMode=story`);
     await waitForStoryReady(page, id);
     const cell = page.locator('[data-slot="alert-list-duration"]').first();
-    for (const text of ['resolved 23h 59m ago', 'silenced for 23h 59m', 'resolved 364d 23h ago']) {
+    for (const text of ['resolved 23h 59m ago', 'acknowledged for 23h 59m', 'resolved 364d 23h ago']) {
       const slack = await cell.evaluate((el, words) => {
         el.textContent = words;
         const range = document.createRange();
@@ -1284,8 +1288,8 @@ test.describe('Narrow containers', () => {
     const root = page.locator('[data-slot="alert-list"]');
     const grid = root.locator('[data-slot="alert-list-item"] > :first-child').first();
     await root.evaluate((el) => { el.style.width = '520px'; });
-    // 520px holds five columns at 16px text and not at 20px.
-    for (const [size, columns] of [['16px', /^(\S+ ){4}\S+$/], ['20px', /^\S+ \S+$/], ['16px', /^(\S+ ){4}\S+$/]] as const) {
+    // 520px holds four columns at 16px text and not at 20px.
+    for (const [size, columns] of [['16px', /^(\S+ ){3}\S+$/], ['20px', /^\S+$/], ['16px', /^(\S+ ){3}\S+$/]] as const) {
       await page.evaluate((px) => { document.documentElement.style.fontSize = px; }, size);
       await expect(grid).toHaveCSS('grid-template-columns', columns);
     }

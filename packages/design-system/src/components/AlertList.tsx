@@ -6,7 +6,6 @@ import { useControllableState } from '../hooks/useControllableState';
 import { useRoom } from '../hooks/useRoom';
 import { useRovingFocus } from '../hooks/useRovingFocus';
 import { cn, recipe } from '../lib/recipe';
-import { sentence } from '../lib/sentence';
 import { formatRangeDuration } from '../lib/timeRange';
 import { severityAccent, type AlertSeverity, type AlertState } from '../lib/severity';
 import { SeverityBadge } from './SeverityBadge';
@@ -37,12 +36,12 @@ export interface Alert {
 }
 
 /** The order states are listed in, most urgent first. */
-export const ALERT_STATE_ORDER: readonly AlertState[] = ['firing', 'pending', 'silenced', 'resolved'];
+export const ALERT_STATE_ORDER: readonly AlertState[] = ['firing', 'pending', 'acknowledged', 'silenced', 'resolved'];
 const SEVERITY_ORDER: readonly AlertSeverity[] = ['critical', 'warning', 'info'];
 
 /**
- * Alerts in reading order: by state (firing, pending, silenced, resolved), then
- * by severity (critical first), then by `since` — the longest-running first
+ * Alerts in reading order: by state (firing, pending, acknowledged,
+ * silenced, resolved), then by severity (critical first), then by `since` — the longest-running first
  * for an active alert, the most recently resolved first for a resolved one.
  * Ties fall back to the name, so the order is total and stable.
  */
@@ -64,11 +63,11 @@ export function formatAlertDuration(alert: Pick<Alert, 'state' | 'since'>, now: 
   return alert.state === 'resolved' ? `resolved ${elapsed} ago` : `${alert.state} for ${elapsed}`;
 }
 
-const SEVERITY_TEXT: Record<AlertSeverity, string> = {
-  critical: 'text-intent-danger',
-  warning: 'text-intent-warning',
-  info: 'text-intent-info',
-};
+/**
+ * The trend's colour. While an alert is live it is the badge's, so a row says one thing about how bad
+ * it is; after that it is the state's.
+ */
+const trendAccent = ({ severity, state }: Alert) => severityAccent(state === 'firing' || state === 'pending' ? severity : state);
 
 /** A non-zero count is coloured only for the states that want attention. */
 const COUNT_TEXT: Partial<Record<AlertState, string>> = { firing: 'text-intent-danger', pending: 'text-intent-warning' };
@@ -90,19 +89,17 @@ const alertList = recipe({
     // its negative margin, and the actions' top margin keeps them centred when they sit beside it.
     // The row gap applies only between them once wrapped, and leaves room for the text's focus outline.
     row: 'flex min-w-0 flex-wrap items-stretch gap-y-1.5 border-b border-edge-subtle pb-1.5 last:border-b-0',
-    // The basis is the least the text keeps beside actions, about 4rem of name here and 6rem in the
-    // wide layout. It is the same for every row, so a list moves its actions together.
-    main: '-mb-1.5 grid min-w-0 grow basis-48 grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 border-l-4 border-transparent px-3 py-2 text-left',
-    state: 'justify-self-start',
+    // The basis is the least the text keeps beside actions, about 10rem here. It is the same for every row, so a list moves its actions together.
+    main: '-mb-1.5 grid min-w-0 grow basis-48 grid-cols-1 items-center gap-x-3 gap-y-1 border-l-4 border-transparent px-3 py-2 text-left',
+    badge: 'mb-1 self-start',
     body: 'flex min-w-0 flex-col gap-0.5',
     title: 'flex min-w-0 flex-wrap items-baseline gap-x-2',
-    severity: 'type-status',
     name: 'truncate type-strong',
     service: 'truncate type-note text-content-muted',
     summary: 'truncate type-note text-content-secondary',
-    value: 'col-start-2 type-note tabular-nums text-content-secondary wrap-anywhere',
+    value: 'type-note tabular-nums text-content-secondary wrap-anywhere',
     trend: 'hidden',
-    duration: 'col-start-2 type-note tabular-nums text-content-muted',
+    duration: 'type-note tabular-nums text-content-muted',
     actions: 'mt-1.5 flex max-w-full shrink-0 flex-wrap items-center gap-2 px-3',
     empty: 'flex items-center gap-2 px-3 py-6 type-strong text-intent-success',
     noMatches: 'px-3 py-6 text-content-secondary',
@@ -112,10 +109,10 @@ const alertList = recipe({
       // A narrow panel on a desktop. A phone keeps the name on one line.
       false: { name: 'sm:whitespace-normal sm:wrap-anywhere' },
       true: {
-        main: 'sm:basis-132 sm:grid-cols-[5.5rem_minmax(0,1fr)_auto_auto_8.5rem]',
-        value: 'sm:wrap-normal sm:col-start-auto sm:text-right',
+        main: 'sm:basis-132 sm:grid-cols-[minmax(0,1fr)_auto_auto_11rem]',
+        value: 'sm:wrap-normal sm:text-right',
         trend: 'sm:block',
-        duration: 'sm:col-start-auto sm:text-right',
+        duration: 'sm:text-right',
       },
     },
     selectable: { true: { main: cn('cursor-pointer transition-colors hover:bg-surface-raised motion-reduce:transition-none', FOCUS) } },
@@ -164,7 +161,7 @@ export interface AlertListProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
  * An alert inbox: every alert in one list, the most urgent first, with a
  * header of per-state counts that double as filter toggles.
  *
- * Each row carries the state badge, severity, rule name, service, summary,
+ * Each row carries one badge for severity and state, the rule name, service, summary,
  * value against threshold, an optional trend and how long the alert has been
  * in its state at `now`. Selectable rows are buttons with a roving tab stop —
  * Up/Down/Home/End move, Enter or Space selects — and `renderActions` puts
@@ -199,7 +196,7 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
 
   const sorted = useMemo(() => sortAlerts(alerts), [alerts]);
   const counts = useMemo(() => {
-    const out: Record<AlertState, number> = { firing: 0, pending: 0, silenced: 0, resolved: 0 };
+    const out: Record<AlertState, number> = { firing: 0, pending: 0, acknowledged: 0, silenced: 0, resolved: 0 };
     for (const alert of alerts) out[alert.state] += 1;
     return out;
   }, [alerts]);
@@ -232,10 +229,9 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
 
   const rowContent = (alert: Alert) => (
     <>
-      <SeverityBadge severity={alert.state} className={styles.state()} />
       <span className={styles.body()}>
+        <SeverityBadge severity={alert.severity} state={alert.state} className={styles.badge()} />
         <span className={styles.title()}>
-          <span data-slot="alert-list-severity" className={cn(styles.severity(), SEVERITY_TEXT[alert.severity])}>{sentence(alert.severity)}</span>
           <span data-slot="alert-list-name" className={styles.name()}>{alert.name}</span>
           {alert.service ? <span data-slot="alert-list-service" className={styles.service()}>{alert.service}</span> : null}
         </span>
@@ -251,7 +247,7 @@ export const AlertList = forwardRef<HTMLDivElement, AlertListProps>(function Ale
             data={[...alert.trend]}
             width={72}
             height={20}
-            accent={severityAccent(alert.state)}
+            accent={trendAccent(alert)}
             showArea={false}
             ariaLabel={`${alert.name} trend`}
           />
