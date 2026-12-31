@@ -81,7 +81,9 @@ async function densities() {
     if (Math.max(compact.past, roomy.past) > Math.max(standard.past, 0)) say('a density makes the page wider than the window');
     const said = apps.includes(sample.slug) && await page.evaluate((titles) => {
       document.documentElement.setAttribute('data-embed', 'window');
-      return [...document.querySelectorAll('h1, h2')].some((one) => one.offsetHeight > 1 && titles.includes(one.textContent.trim().toLowerCase()));
+      // Only for a screen reader (`sr-only`), by itself or in something that is.
+      const unseen = (one) => one !== null && ((one.offsetHeight <= 1 && getComputedStyle(one).position === 'absolute') || unseen(one.parentElement));
+      return [...document.querySelectorAll('h1, h2')].some((one) => !unseen(one) && titles.includes(one.textContent.trim().toLowerCase()));
     }, [sample.title, sample.heading ?? sample.title].map((title) => title.toLowerCase()));
     if (said) say("its title repeats the window's (`SAID_ABOVE`)");
     await page.close();
