@@ -1,13 +1,13 @@
 import type { CodeExcerpt, CodeReference, CodeSymbol } from '../lib/code';
 
 /**
- * Lines of `rtkelly-labs/Parquet.SourceGenerator` (MIT) at commit 348590d, the C# source generator
+ * Lines of `umbound/Parquet.SourceGenerator` (MIT) at commit 348590d, the C# source generator
  * whose files `dependencyFixtures.ts` draws. `tokens` is what a highlighter would give.
  */
 export const LEAF_COLUMNS_PATH = 'Emitter/Compound/LeafColumns.cs';
 export const COMPOUND_BUFFERS_PATH = 'Emitter/Compound/CompoundBuffers.cs';
 
-export const sourceUrl = (path: string) => `https://github.com/rtkelly-labs/Parquet.SourceGenerator/blob/348590d/src/Parquet.SourceGenerator/${path}`;
+export const sourceUrl = (path: string) => `https://github.com/umbound/Parquet.SourceGenerator/blob/348590d/src/Parquet.SourceGenerator/${path}`;
 
 /** The one line that makes `LeafColumns` use `CompoundBuffers`, and what is above it. */
 export const packedTypeLines: CodeExcerpt = {
