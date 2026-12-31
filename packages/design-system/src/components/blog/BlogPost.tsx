@@ -130,7 +130,7 @@ export const BlogPost: React.FC<BlogPostProps> = ({
                   </div>
                 )}
                 <div className="min-w-0">
-                  <h4 className="m-0 type-heading-4">
+                  <h2 className="m-0 type-heading-4">
                     Written by {author.url ? (
                       <SiteLink href={author.url} className="text-inherit underline decoration-2 underline-offset-4">
                         {author.name}
@@ -138,7 +138,7 @@ export const BlogPost: React.FC<BlogPostProps> = ({
                     ) : (
                       author.name
                     )}
-                  </h4>
+                  </h2>
                   {author.description ? <p className="m-0 type-note text-accent-secondary">{author.description}</p> : null}
                 </div>
               </div>

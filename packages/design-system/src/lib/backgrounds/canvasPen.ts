@@ -10,7 +10,7 @@ const NONE = 0;
 const STROKE = 1;
 const FILL = 2;
 
-export class CanvasPen implements Pen {
+class CanvasPen implements Pen {
   private kind = NONE;
   private colour = '';
   private alpha = 1;

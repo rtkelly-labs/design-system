@@ -52,7 +52,7 @@ export default defineConfig({
        */
       include: ['src/lib/**', 'src/hooks/**', 'src/components/**', 'src/theme/**', 'src/cli/**'],
       exclude: ['**/*.test.{ts,tsx}', '**/*.preview.ts', 'src/components/**/*.stories.tsx'],
-      reporter: ['text', 'lcov'],
+      reporter: ['text', 'lcov', 'json-summary'],
       // Ratchet the measured surface (re-baselined at 96.66% statements,
       // 92.14% branches, 97.28% functions, 97.85% lines; floors set to
       // Math.floor(actual) - 1 to absorb minor fast-check/v8 variance).

@@ -7,6 +7,7 @@ import { withLabels } from '../messages/messages';
 import type { Labels } from '../messages/messages';
 
 export interface TLDRProps extends HTMLAttributes<HTMLDivElement> {
+  /** The summary: a sentence, or a few short paragraphs. */
   children: ReactNode;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). */
   labels?: Labels<'tldr'>;

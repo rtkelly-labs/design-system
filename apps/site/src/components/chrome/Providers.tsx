@@ -21,7 +21,7 @@ export function Providers({ children, search }: { children: ReactNode; search: r
   );
   return (
     <ThemeProvider defaultLevel="slate">
-      <A11yProvider>
+      <A11yProvider settingsHref="/display">
         <LinkProvider component={RouterLink} isCurrent={isCurrent}>
           <ToastProvider>
             <SearchProvider entries={search}>{children}</SearchProvider>

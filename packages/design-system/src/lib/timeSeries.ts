@@ -50,7 +50,7 @@ export function cleanPoints(points: ReadonlyArray<TimeSeriesPoint>): ReadonlyArr
 }
 
 /** The first and last sample time across every series, or null with no samples. */
-export function dataExtent(series: ReadonlyArray<{ points: ReadonlyArray<TimeSeriesPoint> }>): TimeRange | null {
+function dataExtent(series: ReadonlyArray<{ points: ReadonlyArray<TimeSeriesPoint> }>): TimeRange | null {
   let from = Infinity;
   let to = -Infinity;
   for (const { points } of series) {

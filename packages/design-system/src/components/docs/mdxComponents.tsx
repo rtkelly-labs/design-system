@@ -55,9 +55,9 @@ function languageOf(children: ReactNode): string | undefined {
   return match?.[1];
 }
 
-function MdxPre({ children, ...rest }: HTMLAttributes<HTMLPreElement>) {
+function MdxPre({ children, className, ...rest }: HTMLAttributes<HTMLPreElement>) {
   return (
-    <CodeBlock language={languageOf(children)} {...rest}>
+    <CodeBlock language={languageOf(children)} className={className} preProps={rest}>
       {children}
     </CodeBlock>
   );

@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { LatencyCell } from '../lib/latency';
+import { A11yProvider } from './A11yProvider';
+import { A11Y_DEFAULT } from './a11yInitScript';
 import { LATENCY_HEATMAP_VARIANTS, LatencyHeatmap } from './LatencyHeatmap';
 import { TimeRangeProvider, useTimeCursor, useTimeRange, type TimeCursorState, type TimeRangeState } from './TimeRange';
 
@@ -22,6 +24,12 @@ describe('LatencyHeatmap', () => {
     expect(container.querySelectorAll('[role="gridcell"]')).toHaveLength(960);
     expect(grid().getAttribute('aria-label')).toBe('API latency');
     expect(description(grid())).toMatch(/^600 requests between 13:00 – 14:00 UTC\. Busiest cell: .+\. Overall p99 900ms\.$/);
+  });
+
+  it('keeps its default height when the reader asks for larger text', () => {
+    const storage = { read: () => ({ ...A11Y_DEFAULT, text: 'larger' as const }), write: () => {} };
+    render(<A11yProvider storage={storage}><LatencyHeatmap points={points} range={range} /></A11yProvider>);
+    expect(Number(grid().getAttribute('height'))).toBeCloseTo(240);
   });
 
   it('shows the empty state', () => {

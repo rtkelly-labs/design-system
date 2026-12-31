@@ -26,12 +26,24 @@ export const Default: Story = {
   ),
 };
 
+/** Lines of text stay short enough to read however wide the window is. */
 export const LongProse: Story = {
   render: () => (
     <SectionContainer>
       <p style={{ lineHeight: 1.7 }}>
         {'Constrained measure keeps lines readable. '.repeat(12)}
       </p>
+    </SectionContainer>
+  ),
+};
+
+/** A `max-w-*` on the section replaces its own width, for a table or a chart that needs more room. */
+export const Wider: Story = {
+  render: () => (
+    <SectionContainer className="max-w-6xl xl:max-w-6xl">
+      <div style={{ outline: '1px dashed currentColor', padding: '2rem' }}>
+        The same column, given a wider maximum.
+      </div>
     </SectionContainer>
   ),
 };

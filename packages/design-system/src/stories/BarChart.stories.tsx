@@ -23,6 +23,7 @@ const meta: Meta<typeof BarChart> = {
 export default meta;
 type Story = StoryObj<typeof BarChart>;
 
+/** The default: categories along the bottom, bars rising from them. */
 export const Vertical: Story = {
   args: {
     data: SAMPLE_DATA,
@@ -33,6 +34,7 @@ export const Vertical: Story = {
   },
 };
 
+/** Bars running sideways, which leaves room for longer category names. */
 export const Horizontal: Story = {
   args: {
     data: SAMPLE_DATA,
@@ -68,6 +70,7 @@ export const PartWay: Story = {
   args: { data: barsBetween([], SAMPLE_DATA, 0.4), valueDomain: [0, 4000], formatValue: (value) => value.toFixed(0), width: 540, height: 280 },
 };
 
+/** No data. The chart keeps its size and says `emptyMessage` instead. */
 export const EmptyState: Story = {
   args: {
     data: [],
@@ -104,6 +107,7 @@ export const Interactive: Story = {
   },
 };
 
+/** The same chart on the light level, whatever level the page is on. */
 export const SketchTheme: Story = {
   render: (args) => (
     <ThemeProvider defaultLevel="sketch" scoped persist={false} followSystem={false}>

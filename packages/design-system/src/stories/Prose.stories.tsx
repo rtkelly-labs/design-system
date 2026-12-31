@@ -30,7 +30,7 @@ export const Default: Story = {
       </ul>
       <blockquote>A ref that cannot be reached renders as a permanently erroring entry.</blockquote>
       <p>
-        Inline <code>index.json</code> and a <a href="#link">link</a> for contrast.
+        Inline <code>index.json</code> and a <a href="#link">link to the registry</a> for contrast.
       </p>
     </Prose>
   ),
@@ -80,6 +80,7 @@ function Article() {
   );
 }
 
+/** Every kind of text an article has, and four heading levels that each look different. */
 export const WholeArticle: Story = {
   render: () => <Article />,
   play: async ({ canvas }) => {
@@ -93,4 +94,17 @@ export const WholeArticle: Story = {
 /** The same article on a page people work in: `data-type-set="dense"`, set on the page round it, makes all of it smaller. */
 export const DensePage: Story = {
   render: () => <div data-type-set="dense"><Article /></div>,
+};
+
+/** `brutalist={false}` drops the house typography, which shows what the colour roles do by themselves. */
+export const TokensAlone: Story = {
+  render: () => (
+    <Prose brutalist={false}>
+      <h2>Composition</h2>
+      <p>
+        The same bare tags, with <code>index.json</code> and a <a href="#cors">link to another section</a>.
+      </p>
+      <blockquote>Colour still comes from the level. Shape and type are the plugin&rsquo;s.</blockquote>
+    </Prose>
+  ),
 };

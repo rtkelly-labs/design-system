@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'f9b751a83b14',
+  reviewed: 'b2403fa2d1b2',
   entries: {
     BlogPost: {
       summary: 'A whole article page: title, byline, body and author.',

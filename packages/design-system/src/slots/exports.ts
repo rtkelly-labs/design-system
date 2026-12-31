@@ -66,20 +66,21 @@ export interface Analysis {
   storyModules: Map<string, Record<string, unknown>[]>;
 }
 
-export async function analyse(): Promise<Analysis> {
-  const entries = Object.entries(ds as Record<string, unknown>);
-  const components = new Map(entries.filter(([k, v]) => isComponentExport(k, v)));
-  const idOf = new Map<unknown, string>([...components].map(([k, v]) => [v, k]));
+const basename = (file: string) => file.replace(/^.*\//, '').replace(/\.tsx?$/, '');
 
-  // export -> defining file, from the component modules themselves.
+/** Export to defining file, from the component modules themselves. */
+function definingFiles(idOf: ReadonlyMap<unknown, string>): Map<string, string> {
   const fileOf = new Map<string, string>();
   for (const [file, mod] of Object.entries(moduleExports)) {
     for (const [k, v] of Object.entries(mod)) {
       if (idOf.get(v) === k && !fileOf.has(k)) fileOf.set(k, file);
     }
   }
-  const basename = (file: string) => file.replace(/^.*\//, '').replace(/\.tsx?$/, '');
+  return fileOf;
+}
 
+/** What the story files say: which component each is about, and what they call its parts. */
+async function readStories(idOf: ReadonlyMap<unknown, string>) {
   const stories = new Map<string, string[]>();
   const subOf = new Map<string, string>();
   const storyModules = new Map<string, Record<string, unknown>[]>();
@@ -89,48 +90,48 @@ export async function analyse(): Promise<Analysis> {
       default?: { component?: unknown; subcomponents?: Record<string, unknown> };
     };
     storyExports += Object.keys(mod).filter((k) => k !== 'default').length;
-    const label = file.replace(/^.*\/stories\//, '');
     const owner = idOf.get(mod.default?.component);
-    if (owner) {
-      stories.set(owner, [...(stories.get(owner) ?? []), label]);
-      storyModules.set(owner, [...(storyModules.get(owner) ?? []), mod]);
-    }
+    if (!owner) continue;
+    stories.set(owner, [...(stories.get(owner) ?? []), file.replace(/^.*\/stories\//, '')]);
+    storyModules.set(owner, [...(storyModules.get(owner) ?? []), mod]);
     for (const sub of Object.values(mod.default?.subcomponents ?? {})) {
       const name = idOf.get(sub);
-      if (name && owner && name !== owner) subOf.set(name, owner);
+      if (name && name !== owner) subOf.set(name, owner);
     }
   }
+  return { stories, subOf, storyModules, storyExports };
+}
 
-  const out: ExportInfo[] = [];
-  for (const [name, value] of entries) {
-    if (!components.has(name)) {
-      out.push({ name, class: 'nonvisual', stories: [] });
-      continue;
-    }
+const isProvider = (name: string) => name.endsWith('Provider');
+
+/** The component a storyless export is a part of, if any. */
+function parentOf(name: string, components: ReadonlySet<string>, subOf: ReadonlyMap<string, string>, file: string | undefined): Pick<ExportInfo, 'parent' | 'basis'> | undefined {
+  if (subOf.has(name)) return { parent: subOf.get(name), basis: 'story-subcomponent' };
+  const primary = file ? basename(file) : undefined;
+  if (primary && primary !== name && components.has(primary) && !isProvider(primary)) return { parent: primary, basis: 'same-file' };
+  const [prefix] = [...components]
+    .filter((other) => other !== name && name.startsWith(other) && !isProvider(other))
+    .sort((a, b) => b.length - a.length);
+  return prefix ? { parent: prefix, basis: 'name-prefix' } : undefined;
+}
+
+export async function analyse(): Promise<Analysis> {
+  const entries = Object.entries(ds as Record<string, unknown>);
+  const found = entries.filter(([k, v]) => isComponentExport(k, v));
+  const components = new Set(found.map(([k]) => k));
+  const idOf = new Map<unknown, string>(found.map(([k, v]) => [v, k]));
+  const fileOf = definingFiles(idOf);
+  const { stories, subOf, storyModules, storyExports } = await readStories(idOf);
+
+  const classify = (name: string): ExportInfo => {
+    if (!components.has(name)) return { name, class: 'nonvisual', stories: [] };
     const own = stories.get(name) ?? [];
-    if (name in icons) {
-      out.push({ name, class: 'icon', stories: own });
-      continue;
-    }
-    if (/Provider$/.test(name)) {
-      out.push({ name, class: 'provider', stories: own });
-      continue;
-    }
-    const base: ExportInfo = { name, class: 'component', stories: own };
-    void value;
-    if (own.length === 0) {
-      const file = fileOf.get(name);
-      const primary = file ? basename(file) : undefined;
-      const prefix = [...components.keys()]
-        .filter((other) => other !== name && name.startsWith(other) && !/Provider$/.test(other))
-        .sort((a, b) => b.length - a.length)[0];
-      if (subOf.has(name)) Object.assign(base, { class: 'part', parent: subOf.get(name), basis: 'story-subcomponent' });
-      else if (primary && primary !== name && components.has(primary) && !/Provider$/.test(primary))
-        Object.assign(base, { class: 'part', parent: primary, basis: 'same-file' });
-      else if (prefix) Object.assign(base, { class: 'part', parent: prefix, basis: 'name-prefix' });
-    }
-    out.push(base);
-  }
+    if (name in icons) return { name, class: 'icon', stories: own };
+    if (isProvider(name)) return { name, class: 'provider', stories: own };
+    const parent = own.length === 0 ? parentOf(name, components, subOf, fileOf.get(name)) : undefined;
+    return parent ? { name, class: 'part', stories: own, ...parent } : { name, class: 'component', stories: own };
+  };
+  const out = entries.map(([name]) => classify(name));
 
   const byClass: Record<ExportClass, string[]> = { component: [], part: [], icon: [], provider: [], nonvisual: [] };
   for (const e of out) byClass[e.class].push(e.name);

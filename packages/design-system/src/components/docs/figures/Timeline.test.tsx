@@ -5,8 +5,16 @@ import { Timeline, Event } from './Timeline';
 describe('Timeline', () => {
   it('maps Markdown emphasis to current and upcoming states', () => {
     render(<Timeline><ul><li>09:00: done</li><li>10:00: <strong>now</strong></li><li>11:00: <em>next</em></li></ul></Timeline>);
-    expect(screen.getByLabelText('10:00: now')).toBeTruthy();
-    expect(screen.getByLabelText('11:00: next')).toBeTruthy();
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      '●09:00 done, done',
+      '●10:00 now, happening now',
+      '○11:00 next, still to come',
+    ]);
+  });
+
+  it('says no state when every event has happened, since the marks are all alike', () => {
+    render(<Timeline events={[{ date: '14:02', label: 'Degraded' }, { date: '14:20', label: 'Recovered' }]} />);
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['●14:02 Degraded', '●14:20 Recovered']);
   });
 
   it('accepts explicit Event items', () => {

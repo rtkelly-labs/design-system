@@ -79,7 +79,7 @@ const FIXES: Record<string, string> = Object.fromEntries(
 );
 
 /** Files a rule can be broken in: markup and styles, not data. Not `.md`, where `#525` is an issue and not a colour. */
-export const LINTED = /\.(?:[cm]?[jt]sx?|css|html|mdx)$/;
+const LINTED = /\.(?:[cm]?[jt]sx?|css|html|mdx)$/;
 
 /** Never a consumer's own source. */
 const SKIPPED_DIRS = new Set(['node_modules', 'dist', 'build', 'out', 'coverage', '.git', '.next', 'temp']);
