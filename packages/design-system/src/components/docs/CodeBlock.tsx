@@ -77,12 +77,12 @@ export function CodeBlock({
       {/* Under tabs the strip has named the code already, so a bar with only its language is a second one. */}
       {(title || (language && !isAttached)) && (
         <div className="docs-codeblock-bar">
-          {title && <span className="docs-codeblock-title">{title}</span>}
-          {language && <span className="docs-codeblock-lang">{language}</span>}
+          {title && <span className="docs-codeblock-title min-w-0 wrap-anywhere type-code type-strong">{title}</span>}
+          {language && <span className="docs-codeblock-lang shrink-0 type-note">{language}</span>}
         </div>
       )}
 
-      <div className="docs-codeblock-body bg-code-ground">
+      <div className="docs-codeblock-body bg-code-ground type-code">
         {copyable && (
           <button
             type="button"

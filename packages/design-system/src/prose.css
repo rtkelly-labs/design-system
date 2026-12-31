@@ -200,9 +200,6 @@ html {
   gap: 1rem;
   padding: 0.4rem 0.85rem;
   border-bottom: 1px solid var(--ds-border-default);
-  font-family: var(--ds-font-mono);
-  font-size: var(--ds-type-caption);
-  font-weight: 700;
 }
 
 .docs-codeblock-title {
@@ -221,9 +218,8 @@ html {
   margin: 0;
   padding: 1rem;
   overflow-x: auto;
-  font-family: var(--ds-font-mono);
-  font-size: 0.85rem;
-  line-height: 1.6;
+  /* The `type-code` role is on the body. An article has settings of its own for a `pre`. */
+  font: inherit;
   /*
    * `text.primary`, not `intent.success`. This rendered every code block in the
    * success green — a Role that means "this worked", used as body ink — and
