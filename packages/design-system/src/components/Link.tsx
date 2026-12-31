@@ -22,8 +22,12 @@ export interface LinkProps extends LinkComponentProps {
 
 // `InlineAction`'s accent drawing, so a link and an action in one row match. It names no type: the
 // size, weight and typeface are those of the text it is in.
+// A minimum size does nothing to an inline box, so Large targets raises only a link laid out by
+// itself, in a flex row or a grid. One in a sentence keeps the size of its line (WCAG 2.5.5).
 const link = recipe({
-  base: 'text-accent-primary underline decoration-1 underline-offset-2 hover:decoration-2',
+  base:
+    'text-accent-primary underline decoration-1 underline-offset-2 hover:decoration-2 '
+    + 'large-targets:min-h-11 large-targets:min-w-11 large-targets:content-center',
 });
 
 /**
