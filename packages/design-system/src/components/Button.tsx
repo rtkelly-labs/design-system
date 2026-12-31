@@ -11,6 +11,7 @@ import type {
 } from 'react';
 import { recipe } from '../lib/recipe';
 import type { ControlSize } from '../theme/media';
+import { isExternalHref, useLinkComponent } from './LinkProvider';
 import { Spinner } from './Spinner';
 import { buttonGroupContext } from './ButtonGroup';
 import { BUTTON_COLOUR_ROLE } from './buttonHues';
@@ -382,7 +383,8 @@ function recipeSize(size: ButtonOwnProps['size'], square: boolean) {
  * Passing `href` selects the anchor form, and TypeScript then offers anchor
  * attributes (`target`, `rel`, `download`) and withdraws button-only ones
  * (`disabled`, `type`) — the latter being the point, since `disabled` does
- * nothing whatsoever on an anchor.
+ * nothing whatsoever on an anchor. Under a `LinkProvider` a link inside the site
+ * goes through its router.
  *
  * ```tsx
  * <Button onClick={save}>Save</Button>
@@ -416,6 +418,7 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
     ...rest
   } = props;
   const size = recipeSize(sizeProp, square);
+  const RouterLink = useLinkComponent();
 
   // Tells an enclosing ButtonGroup what colour this button paints with, so it
   // can apply its danger rule. A no-op outside a group; the group does the dev-only check.
@@ -439,11 +442,13 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
       pendingLabel: _pendingLabel,
       ...anchorProps
     } = rest as Omit<ButtonLinkProps, keyof ButtonOwnProps>;
+    const Anchor = isExternalHref(props.href) ? 'a' : RouterLink;
     return (
-      <a data-slot="button"
+      <Anchor data-slot="button"
         ref={ref as Ref<HTMLAnchorElement>}
         data-weight={weight}
         {...anchorProps}
+        href={props.href}
         // A `target="_blank"` document can reach back through `window.opener`
         // unless told otherwise. Modern browsers imply `noopener`, but not
         // every renderer this package ships into is a modern browser, and an
@@ -455,7 +460,7 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
         className={button({ variant, size, asLink: true, class: className })}
       >
         {label}
-      </a>
+      </Anchor>
     );
   }
 
