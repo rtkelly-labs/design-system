@@ -44,6 +44,9 @@ pnpm compendium                    # print every sample; `node harness/cli.ts` l
 `src/samples/bridge.ts` is the whole of it. It imports nothing, so it can be copied, and each side drops a message from
 any other page or origin.
 
+**On a phone the desktop draws the one bar there is.** An app with a bar or a menu of its own says what is in it with
+`useBar`, and leaves its own out under `data-barred`. What only repeats the bar's title goes the same way.
+
 **`src/apps/desktop/screen.ts` alone says how the desktop is laid out**, for a phone, a tablet or a desktop. Ask it rather
 than a breakpoint: a phone on its side is as wide as a tablet.
 

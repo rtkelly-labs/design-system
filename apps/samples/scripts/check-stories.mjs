@@ -2,7 +2,8 @@
  * Every sample has its story, and every story draws: `pnpm check:stories`, after `pnpm build-storybook`.
  *
  * It opens each one on both levels in the built Storybook and fails on one that throws, or that asks for a file that is
- * not there. It has a workflow of its own (`samples-storybook.yml`), outside the required check.
+ * not there. It then draws each at every density, on a phone and on a desk, and fails on one that grows sideways, or on
+ * an app of the desktop whose controls do not follow. It has a workflow of its own (`samples-storybook.yml`), outside the required check.
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -46,7 +47,44 @@ async function worker() {
   }
 }
 
+/** How high the same controls are at each density, and how far the page goes past its side. */
+const measure = async () => {
+  await document.fonts.ready;
+  const root = document.documentElement;
+  const controls = [...document.querySelectorAll('button, input, [role=tab], [role=combobox]')]
+    .filter((one) => one.checkVisibility({ visibilityProperty: true }) && one.offsetWidth > 2);
+  return ['compact', 'standard', 'roomy'].map((density) => {
+    root.setAttribute('data-a11y-density', density);
+    return { high: controls.reduce((sum, one) => sum + one.offsetHeight, 0), past: root.scrollWidth - innerWidth };
+  });
+};
+const sizes = [{ width: 390, height: 844 }, { width: 1280, height: 800 }];
+const widths = SAMPLES.flatMap((sample) => sizes.map((viewport) => ({ sample, viewport })));
+
+/** The apps, by the dock's buttons. */
+const desktop = await browser.newPage({ viewport: sizes[1] });
+await desktop.goto(`http://127.0.0.1:${PORT}/iframe.html?id=${storyId(SAMPLES.find(({ slug }) => slug === 'desktop'))}&viewMode=story`);
+await desktop.locator('[id^=dock-]').first().waitFor({ state: 'attached', timeout: 15_000 });
+const apps = await desktop.locator('[id^=dock-]').evaluateAll((all) => all.map(({ id }) => id.replace('dock-', '')));
+await desktop.close();
+
+async function densities() {
+  for (let next = widths.shift(); next; next = widths.shift()) {
+    const { sample, viewport } = next;
+    // Without motion, so that a height is not measured on its way.
+    const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });
+    await page.goto(`http://127.0.0.1:${PORT}/iframe.html?id=${storyId(sample)}&viewMode=story`);
+    await page.locator('body.sb-show-main #storybook-root > *').first().waitFor({ timeout: 15_000 });
+    const [compact, standard, roomy] = await page.evaluate(measure);
+    const say = (what) => problems.push(`${sample.slug} at ${viewport.width}px: ${what}`);
+    if (apps.includes(sample.slug) && standard.high > 0 && !(compact.high < standard.high && standard.high < roomy.high)) say(`its controls do not follow the density (${compact.high}, ${standard.high} and ${roomy.high}px in all)`);
+    if (Math.max(compact.past, roomy.past) > Math.max(standard.past, 0)) say('a density makes the page wider than the window');
+    await page.close();
+  }
+}
+
 await Promise.all(Array.from({ length: 4 }, worker));
+await Promise.all(Array.from({ length: 4 }, densities));
 await browser.close();
 await new Promise((resolve) => server.close(resolve));
 
@@ -54,4 +92,4 @@ if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
-console.log(`${wanted.size} samples have a story, and all ${count} drew, on both levels.`);
+console.log(`${wanted.size} samples have a story, and all ${count} drew, on both levels. The desktop's apps follow the density.`);

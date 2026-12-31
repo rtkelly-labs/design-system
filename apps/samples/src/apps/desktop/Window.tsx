@@ -169,13 +169,13 @@ export function Window({ window: win, title, Icon, active, screen, drawn, transf
                 <span className="truncate font-display text-sm font-bold">{title}</span>
               </button>
               <span id={keysId} hidden>Arrow keys move the window. Shift and an arrow key size it.</span>
-              <Button size={touch ? 'icon-touch' : 'icon-xs'} variant="quiet" aria-label={`Minimise ${title}`} onClick={() => onMinimise(win.id)}>
+              <Button size={touch ? 'icon' : 'icon-xs'} variant="quiet" aria-label={`Minimise ${title}`} onClick={() => onMinimise(win.id)}>
                 <MinusIcon size="sm" />
               </Button>
-              <Button size={touch ? 'icon-touch' : 'icon-xs'} variant="quiet" aria-label={`${win.snap === 'full' ? 'Restore' : 'Maximise'} ${title}`} onClick={toggleFull}>
+              <Button size={touch ? 'icon' : 'icon-xs'} variant="quiet" aria-label={`${win.snap === 'full' ? 'Restore' : 'Maximise'} ${title}`} onClick={toggleFull}>
                 {win.snap === 'full' ? <CollapseIcon size="sm" /> : <ExpandIcon size="sm" />}
               </Button>
-              <Button size={touch ? 'icon-touch' : 'icon-xs'} variant="quiet" aria-label={`Close ${title}`} onClick={() => onClose(win.id)}>
+              <Button size={touch ? 'icon' : 'icon-xs'} variant="quiet" aria-label={`Close ${title}`} onClick={() => onClose(win.id)}>
                 <CloseIcon size="sm" />
               </Button>
             </div>

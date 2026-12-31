@@ -14,6 +14,14 @@ export interface Said {
   intent: Intent;
 }
 
+/** One thing in an app's own menu: a page of it, or something it can do. */
+export interface BarItem {
+  id: string;
+  label: string;
+  /** The page it is on. */
+  current?: boolean;
+}
+
 export type FromApp =
   /** It has started and is listening. Sent again when it is loaded again. */
   | { type: 'ready' }
@@ -33,6 +41,8 @@ export type FromApp =
   | { type: 'copied'; text: string; item?: string; title?: string }
   /** One of the desktop's own keys, pressed in the app. */
   | { type: 'key'; key: string }
+  /** What its own bar has, for a desktop that draws it instead: see `bar` below. Sent again when it changes. */
+  | { type: 'bar'; title: string; items: BarItem[] }
   /** Files that were dropped on it and that it did nothing with. */
   | { type: 'files'; files: File[] };
 
@@ -43,6 +53,10 @@ export type FromDesktop =
   | { type: 'keys'; keys: string[] }
   /** The theme and weight to draw in, once it has started and whenever they change. */
   | { type: 'look'; theme: string; weight: string }
+  /** Whether the desktop draws the app's bar, as it does where there is room for one. The app then leaves out its own. */
+  | { type: 'bar'; drawn: boolean }
+  /** Something was chosen from that bar's menu. */
+  | { type: 'pick'; id: string }
   /** The one thing to show. An app that does not have it does nothing. */
   | { type: 'item'; item: string }
   /** Files to put where it last said they would go. */
@@ -65,13 +79,15 @@ const cut = (value: string) => value.slice(0, LONGEST);
 const listOf = <T>(value: unknown, is: (one: unknown) => one is T): value is T[] => Array.isArray(value) && value.findIndex((one) => !is(one)) === -1;
 const files = (value: unknown): value is File[] => listOf(value, (one) => one instanceof File) && value.length > 0;
 
+const barItem = (one: unknown): one is BarItem => typeof one === 'object' && one !== null && text((one as Fields).id) && text((one as Fields).label);
+
 type Fields = Record<string, unknown>;
 /** The parts of a message, when `data` is one of these. A page is sent all sorts, by extensions too. */
 const fields = (data: unknown): Fields => (typeof data === 'object' && data !== null && (data as Fields).mark === MARK ? data as Fields : {});
 
 /** What an app said, with nothing in it that was not checked, or `null`. */
 export function readFromApp(data: unknown): FromApp | null {
-  const { type, href, item, title, detail, intent, into, text: copy, files: given, key } = fields(data);
+  const { type, href, item, title, detail, intent, into, text: copy, files: given, key, items } = fields(data);
   if (type === 'ready') return { type };
   if (type === 'key') return text(key) ? { type, key } : null;
   if (type === 'open') return text(href) ? { type, href } : null;
@@ -80,6 +96,11 @@ export function readFromApp(data: unknown): FromApp | null {
   if (type === 'copied') return upTo(copy, LONGEST_COPY) ? { type, text: copy, ...(text(item) && words(title) && { item, title: cut(title) }) } : null;
   if (type === 'takes') return into === null || text(into) ? { type, into } : null;
   if (type === 'files') return files(given) ? { type, files: given } : null;
+  if (type === 'bar') {
+    return words(title) && listOf(items, barItem)
+      ? { type, title: cut(title), items: items.map(({ id, label, current }) => ({ id, label, ...(current === true && { current }) })) }
+      : null;
+  }
   if (type === 'notify' && words(title) && INTENTS.includes(intent)) {
     return { type, title: cut(title), intent: intent as Intent, ...(words(detail) && { detail: cut(detail) }) };
   }
@@ -88,11 +109,13 @@ export function readFromApp(data: unknown): FromApp | null {
 
 /** What the desktop said, checked the same way. */
 export function readFromDesktop(data: unknown): FromDesktop | null {
-  const { type, hrefs, theme, weight, item, files: given, keys } = fields(data);
+  const { type, hrefs, theme, weight, item, files: given, keys, drawn, id } = fields(data);
   if (type === 'apps') return listOf(hrefs, text) ? { type, hrefs } : null;
   if (type === 'keys') return listOf(keys, text) ? { type, keys } : null;
   if (type === 'look') return text(theme) && text(weight) ? { type, theme, weight } : null;
   if (type === 'files') return files(given) ? { type, files: given } : null;
+  if (type === 'bar') return typeof drawn === 'boolean' ? { type, drawn } : null;
+  if (type === 'pick') return text(id) ? { type, id } : null;
   return type === 'item' && text(item) ? { type, item } : null;
 }
 

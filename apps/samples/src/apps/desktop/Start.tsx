@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { Button, CloseIcon, DEFAULT_PULL_REQUEST, ShellPanel, Sparkline, cn, useAppShell } from '@rtkelly-labs/design-system';
+import type { BarItem } from '../../samples/bridge';
 import { LATEST } from '../blog/posts';
 import { MIN_DAY, TODAY, hhmm } from '../calendar/model';
 import { ISSUES } from '../inbox/data';
@@ -56,11 +57,20 @@ const TILES: readonly Tile[] = [
   { id: 'settings', line: 'Workspace' },
 ];
 
+/** What an app has in a bar of its own. */
+export interface AppBar {
+  title: string;
+  items: readonly BarItem[];
+  pick: (id: string) => void;
+}
+
 export interface StartProps {
   /** On a phone this is the dock too, so it starts with what is open, and has what the bar has no room for. */
   phone: boolean;
   windows: readonly DesktopWindow[];
   front?: DesktopWindow;
+  /** What the app in front has, for a phone, where its own bar is not drawn. Must keep its identity. */
+  bar?: AppBar | null;
   /** Things opened before, newest first. Must keep its identity, as `onOpen` must. */
   recent: readonly Place[];
   /** Must keep its identity: the index lists the apps again whenever it changes. */
@@ -84,7 +94,7 @@ export const tabId = (id: string) => `tab-${id}`;
  * finds: Ctrl or Command and K, "cal", Enter opens the calendar's window. Below
  * them the site's own pages still lead away from the desktop.
  */
-export function Start({ phone, windows, front, recent, files, onOpen, onClose, onClipboard, onDesktop }: StartProps) {
+export function Start({ phone, windows, front, bar, recent, files, onOpen, onClose, onClipboard, onDesktop }: StartProps) {
   const shell = useAppShell();
   const items = useMemo(
     // A step later: the index calls this from an effect, where React cannot draw the window at once for focus to go to.
@@ -107,6 +117,10 @@ export function Start({ phone, windows, front, recent, files, onOpen, onClose, o
     ],
     [files, onClipboard, onDesktop],
   );
+  const inApp = useMemo(
+    () => (bar?.items ?? []).map(({ id, label, current }) => ({ id: `in-app-${id}`, label, note: current ? 'Here' : undefined, onSelect: () => queueMicrotask(() => bar!.pick(id)) })),
+    [bar],
+  );
   const choose = (id: string, item?: string) => {
     // First, so that the desktop is no longer `inert` when the window takes focus.
     flushSync(() => shell?.setOpen(false));
@@ -115,8 +129,9 @@ export function Start({ phone, windows, front, recent, files, onOpen, onClose, o
   if (phone) {
     return (
       <>
-        {windows.length > 0 && (
-          <ShellPanel label="Open">
+        {/* Each is here from the start and hidden while it is empty, since the menu has them in the order they came. */}
+        <ShellPanel label="Open">
+          {windows.length > 0 && (
             <ul className="m-0 flex list-none flex-col gap-1 p-0">
               {windows.map((w) => {
                 const { name, Icon } = APPS.find((app) => app.id === w.id)!;
@@ -143,10 +158,11 @@ export function Start({ phone, windows, front, recent, files, onOpen, onClose, o
                 );
               })}
             </ul>
-          </ShellPanel>
-        )}
+          )}
+        </ShellPanel>
+        <ShellPanel label={APPS.find((app) => app.id === front?.id)?.name ?? ''} items={inApp} />
         <ShellPanel label="Apps" items={items} />
-        {places.length > 0 && <ShellPanel label="Recent" items={places} />}
+        <ShellPanel label="Recent" items={places} />
         <ShellPanel label="Desktop" items={more} />
       </>
     );
