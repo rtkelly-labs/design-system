@@ -83,15 +83,17 @@ export const a11ySettings = {
   /** One choice where its setting is not named beside it: `alone('contrast', 'high')` is "High contrast". */
   alone: (setting: A11ySettingName, value: string): string => A11Y_ALONE[setting]?.[value] ?? value,
   /** The switch under density that keeps the choice to the page being read. */
-  onlyThisPage: 'Only on this page',
+  onlyThisPage: 'Text and density only on this page',
   /** The button that undoes every choice. */
   reset: 'Back to standard',
+  /** The link from a short panel to the page that has every setting. */
+  more: 'Accessibility and more',
   /** The button that closes the panel, where it is a dialog. */
   done: 'Done',
   /** On a control that opens the panel, when nothing was changed. */
   summaryStandard: 'Standard',
-  /** On a control that opens the panel, when only the density of single pages was changed. */
-  summaryPageDensity: 'Density by page',
+  /** On a control that opens the panel, when only single pages have choices of their own. */
+  summaryByPage: 'Changed by page',
   /** On a control that opens the panel, when more than one setting was changed. */
   summaryChanged: (count: number) => `${count} changed`,
   /** The toast after the panel closes: the one setting that was changed by name, or how many were. */
@@ -100,6 +102,41 @@ export const a11ySettings = {
   changedList: (names: readonly string[]) => names.join(', '),
   /** The toast's button that puts the settings back. */
   undo: 'Undo',
+};
+
+export const displaySettings = {
+  /** The heading over the theme, the text and the density. */
+  appearance: 'Appearance',
+  /** The heading over the other settings. */
+  accessibility: 'Accessibility',
+  /** The button beside a heading that puts back the settings under it. */
+  groupReset: 'Back to standard',
+  /** That button's accessible name, with its heading. */
+  groupResetLabel: (heading: string) => `${heading} back to standard`,
+  /** The name of the box that shows what each setting changes. */
+  sample: 'Sample',
+  /** The comment in the sample of code. */
+  sampleComment: '// One retry, then give up.',
+  /** The name of the sample chart. */
+  sampleChart: 'Latency',
+  /** The label of the sample field. */
+  sampleField: 'Retries',
+  /** The sample button. */
+  sampleButton: 'Run now',
+  /** The label of the sample switch. */
+  sampleSwitch: 'Page the owner',
+  /** The heading over the pages that have a text size and a density of their own. */
+  pages: 'Pages with their own settings',
+  /** Under that heading when there are none. `switchName` is the name of the switch that gives a page its own. */
+  noPages: (switchName: string) => `None. Turn on “${switchName}” in the settings of any page to give it its own.`,
+  /** What one page has, from the names of its two choices as the rows write them: "Large text, compact density". */
+  pageSummary: (text: string, density: string) => `${text} text, ${density.toLowerCase()} density`,
+  /** The button that takes a page's own settings away. */
+  removePage: 'Remove',
+  /** That button's accessible name, with the page's. */
+  removePageLabel: (page: string) => `Remove the settings of ${page}`,
+  /** The button that undoes every choice, on every page. */
+  resetAll: 'Everything back to standard',
 };
 
 export const alertDialog = {
@@ -212,8 +249,10 @@ export const dataTable = {
   selectPage: 'Select all rows on this page',
   /** The name of a row's checkbox: the row's header, or its key. */
   selectRow: (name: string | number) => `Select ${name}`,
-  /** The name of the region a windowed table scrolls in, when the table has no caption. */
-  contents: 'Table contents',
+  /** The name of the region the table scrolls in, when it has no caption: its column headings. */
+  tableOf: (headings: readonly string[]) => `Table of ${headings.join(', ')}`,
+  /** That name when the columns have no headings either. */
+  untitled: 'Table',
 };
 
 export const calendar = {

@@ -181,6 +181,17 @@ describe('BarChart', () => {
     expect(bar?.getAttribute('class')).not.toContain('cursor-pointer');
   });
 
+  it('describes a picture by its bars, whatever it is called', () => {
+    const { container, rerender } = render(<BarChart data={SAMPLE_DATA} formatValue={(value) => `${value} ms`} ariaLabel="Build times" />);
+    const chart = screen.getByRole('img', { name: 'Build times' });
+    const description = () => container.ownerDocument.getElementById(chart.getAttribute('aria-describedby') ?? '')?.textContent;
+    expect(description()).toBe('ALPHA: 45 ms, BETA: 90 ms, GAMMA: 30 ms');
+
+    // The buttons say their own values, so the group does not repeat them.
+    rerender(<BarChart data={SAMPLE_DATA} ariaLabel="Build times" onBarClick={() => {}} />);
+    expect(screen.getByRole('group', { name: 'Build times' }).getAttribute('aria-describedby')).toBeNull();
+  });
+
   it('makes bars a keyboard-reachable set of buttons with onBarClick (issue 311)', () => {
     const onBarClick = vi.fn();
     render(<BarChart data={SAMPLE_DATA} onBarClick={onBarClick} />);

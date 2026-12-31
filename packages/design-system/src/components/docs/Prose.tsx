@@ -87,15 +87,18 @@ const prose = recipe({
 });
 
 export interface ProseProps extends Omit<HTMLAttributes<HTMLDivElement>, 'className'> {
+  /** Compiled Markdown or MDX, or bare HTML. */
   children: ReactNode;
   /**
    * Apply the house typography on top of the plugin's defaults. Turn off only
    * to preview what the tokens alone produce.
    */
   brutalist?: boolean;
+  /** Added to the prose element. */
   className?: string;
 }
 
+/** Wraps compiled Markdown or MDX and gives its bare tags the house typography, on every level. Chrome inside it opts out with `not-prose`. */
 export function Prose({ children, brutalist = true, className = '', ...rest }: ProseProps) {
   return (
     <div data-slot="prose" className={prose({ brutalist, class: className })} {...rest}>

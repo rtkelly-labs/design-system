@@ -37,6 +37,10 @@ const STATUS_LABEL: Record<UserRecord['status'], string> = {
   disabled: 'Disabled',
 };
 
+/**
+ * A bench that puts many components on one page, with a switch between levels. It needs a
+ * `ThemeProvider` around it.
+ */
 export const DesignSandbox: React.FC = () => {
   /*
    * The strict hook, deliberately. Unlike `DocsHeader`, this component does

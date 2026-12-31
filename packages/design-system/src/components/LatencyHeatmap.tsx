@@ -160,7 +160,7 @@ export const LatencyHeatmap = forwardRef<HTMLDivElement, LatencyHeatmapProps>(fu
   const messages = useMessages('latencyHeatmap', latencyHeatmapMessages, labels);
   const layout = LAYOUT[density] ?? LAYOUT.comfortable;
   const MARGIN = layout.margin;
-  const height = heightProp === undefined ? layout.height : heightProp / zoom;
+  const height = (heightProp ?? layout.height) / zoom;
   const steps = Math.max(3, Math.min(9, Math.round(Number.isFinite(colorSteps) ? colorSteps : 6)));
   const styles = latencyHeatmap();
   const [measureRef, measured] = useMeasuredWidth(FALLBACK_WIDTH);

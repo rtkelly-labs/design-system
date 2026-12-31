@@ -68,6 +68,7 @@ describe('selectGatingChecks', () => {
       check('backup-main'),
       check('evidence', { conclusion: 'failure' }),
       check('archive', { status: 'in_progress', conclusion: null }),
+      check('score', { conclusion: 'failure' }),
       check('Capture Screenshot Walkthrough', { status: 'in_progress', conclusion: null }),
       check('ci'),
     ];

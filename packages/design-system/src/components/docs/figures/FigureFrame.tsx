@@ -201,10 +201,7 @@ type FigureItemComponent<P extends object> = ((props: WithChildren<P>) => null) 
 
 /** Defines an MDX-only data child that its parent renderer reads. */
 export function defineFigureItem<P extends object>(name: string): FigureItemComponent<P> {
-  const Item = (() => null) as unknown as FigureItemComponent<P>;
-  Item.displayName = name;
-  Item.graphItem = name;
-  return Item;
+  return Object.assign((_props: WithChildren<P>) => null, { displayName: name, graphItem: name });
 }
 
 function typeName(type: unknown): string {

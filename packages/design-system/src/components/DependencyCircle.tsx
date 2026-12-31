@@ -7,7 +7,7 @@ import { useRovingFocus } from '../hooks/useRovingFocus';
 import { circlePoint, layoutDependencyCircle, linkThickness, type DependencyCircleLink, type DependencyCircleSlot, type DependencyGraph } from '../lib/dependencyGraph';
 import { recipe } from '../lib/recipe';
 import { dependencyCircle as dependencyCircleMessages } from '../messages/en/observability';
-import type { Labels } from '../messages/messages';
+import type { Labels, MessagesOf } from '../messages/messages';
 import { useMessages } from './LocaleProvider';
 
 /** 13-unit Barlow for a node and 14-unit bold for a heading, so a character is about this wide. */
@@ -52,6 +52,28 @@ const STROKE: Record<LinkTone, string> = { plain: 'stroke-edge-default', selecte
 const FILL: Record<LinkTone, string> = { plain: 'fill-edge-default', selected: 'fill-accent-primary', mutual: 'fill-intent-danger' };
 
 interface Neighbour { id: string; label: string; links: number; inferred: boolean }
+
+function KeyLine({ className, width, dashed = false }: { className: string; width: number; dashed?: boolean }) {
+  return (
+    <svg width={28} height={12} aria-hidden="true" className="shrink-0">
+      <path d="M0 6H28" fill="none" strokeWidth={width} strokeDasharray={dashed ? '5 4' : undefined} className={className} />
+    </svg>
+  );
+}
+
+/** Names the marks that are on screen, and no others. */
+function CircleKey({ links, mutual, grouped, selecting, messages }: { links: readonly DependencyCircleLink[]; mutual: boolean; grouped: boolean; selecting: boolean; messages: MessagesOf<'dependencyCircle'> }) {
+  const styles = dependencyCircle();
+  return (
+    <ul data-slot="dependency-circle-key" aria-label={messages.key} className={styles.key()}>
+      {links.length ? <li className={styles.keyItem()}><KeyLine className={STROKE.plain} width={1.5} />{messages.keyUses(selecting)}</li> : null}
+      {selecting ? <li className={styles.keyItem()}><KeyLine className={STROKE.selected} width={2} />{messages.keySelected}</li> : null}
+      {mutual ? <li className={styles.keyItem()}><KeyLine className={STROKE.mutual} width={2} />{messages.keyMutual}</li> : null}
+      {links.some((link) => link.inferred) ? <li className={styles.keyItem()}><KeyLine className={STROKE.plain} width={1.5} dashed />{messages.keyInferred}</li> : null}
+      {grouped ? <li className={styles.keyItem()}><KeyLine className="stroke-edge-strong" width={5} />{messages.keyGroup}</li> : null}
+    </ul>
+  );
+}
 
 export interface DependencyCircleProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /** What to draw: the things, their groups, and what uses what. */
@@ -200,12 +222,6 @@ export const DependencyCircle = forwardRef<HTMLDivElement, DependencyCircleProps
     // Painted last, so nothing crosses over the links that matter.
     .sort((a, b) => Number(a.tone !== 'plain') - Number(b.tone !== 'plain'));
 
-  const line = (className: string, width: number, dashed = false) => (
-    <svg width={28} height={12} aria-hidden="true" className="shrink-0">
-      <path d="M0 6H28" fill="none" strokeWidth={width} strokeDasharray={dashed ? '5 4' : undefined} className={className} />
-    </svg>
-  );
-
   const direction = (heading: string, items: readonly Neighbour[], none: string, linkTo: (id: string) => { from: string; to: string }) => (
     <div data-part="direction" className="flex flex-col gap-1">
       <p className={styles.kind()}>{heading}</p>
@@ -312,13 +328,7 @@ export const DependencyCircle = forwardRef<HTMLDivElement, DependencyCircleProps
               </g>
             </svg>
           </div>
-          <ul data-slot="dependency-circle-key" aria-label={messages.key} className={styles.key()}>
-            {links.length ? <li className={styles.keyItem()}>{line(STROKE.plain, 1.5)}{messages.keyUses(selected !== undefined)}</li> : null}
-            {selected ? <li className={styles.keyItem()}>{line(STROKE.selected, 2)}{messages.keySelected}</li> : null}
-            {pairs.length ? <li className={styles.keyItem()}>{line(STROKE.mutual, 2)}{messages.keyMutual}</li> : null}
-            {links.some((link) => link.inferred) ? <li className={styles.keyItem()}>{line(STROKE.plain, 1.5, true)}{messages.keyInferred}</li> : null}
-            {arcs.length ? <li className={styles.keyItem()}>{line('stroke-edge-strong', 5)}{messages.keyGroup}</li> : null}
-          </ul>
+          <CircleKey links={links} mutual={pairs.length > 0} grouped={arcs.length > 0} selecting={selected !== undefined} messages={messages} />
         </div>
         {selected ? (
           <section data-slot="dependency-circle-details" aria-label={messages.details(selected.label)} className={styles.details()}>

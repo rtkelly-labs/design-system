@@ -28,10 +28,12 @@ export const Default: Story = {
   args: { toc },
 };
 
+/** `toDepth` lets the next level of headings in, indented under their parents. */
 export const IncludingDeeperHeadings: Story = {
   args: { toc, toDepth: 4 },
 };
 
+/** `label={null}` drops the heading above the list. */
 export const WithoutLabel: Story = {
   args: { toc, label: null },
 };

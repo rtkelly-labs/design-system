@@ -82,8 +82,56 @@ function compare(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-interface NodeTally { requests: number; errors: number; durations: number[]; database: boolean; queue: boolean }
-interface EdgeTally { calls: number; errors: number; durations: number[] }
+/** Requests into a service, or calls along an edge. */
+interface Tally { count: number; errors: number; durations: number[] }
+interface NodeTally extends Tally { database: boolean; queue: boolean }
+interface EdgeTally extends Tally { from: string; to: string }
+
+function addTo(tally: Tally, span: TraceSpanInput): void {
+  tally.count += 1;
+  if (span.status === 'error') tally.errors += 1;
+  const duration = spanDuration(span);
+  if (duration !== null) tally.durations.push(duration);
+}
+
+/** A trace's usable spans by id. The first of two with the same id wins. */
+function spansById(trace: readonly TraceSpanInput[]): Map<string, TraceSpanInput> {
+  const byId = new Map<string, TraceSpanInput>();
+  for (const span of trace) if (span && typeof span.id === 'string' && finite(span.start) && !byId.has(span.id)) byId.set(span.id, span);
+  return byId;
+}
+
+const serviceOf = (span: TraceSpanInput) => span.service || UNKNOWN_SERVICE;
+
+/** The service that called this span, or null for a root. */
+function callerOf(span: TraceSpanInput, byId: ReadonlyMap<string, TraceSpanInput>): string | null {
+  const parent = span.parentId && span.parentId !== span.id ? byId.get(span.parentId) : undefined;
+  return parent ? serviceOf(parent) : null;
+}
+
+function noteKind(node: NodeTally, { kind, attributes }: TraceSpanInput): void {
+  if (attributes?.['db.system'] !== undefined) node.database = true;
+  if (attributes?.['messaging.system'] !== undefined || kind === 'producer' || kind === 'consumer') node.queue = true;
+}
+
+/** The other service a client span says it called. */
+function peerOf(span: TraceSpanInput): string | null {
+  const peer = span.attributes?.['peer.service'];
+  return span.kind === 'client' && typeof peer === 'string' && peer && peer !== serviceOf(span) ? peer : null;
+}
+
+function toNode(id: string, tally: NodeTally, external: boolean): ServiceNode {
+  const node: ServiceNode = {
+    id,
+    requests: tally.count,
+    errors: tally.errors,
+    avgDuration: mean(tally.durations),
+    kind: external ? 'external' : tally.database ? 'database' : tally.queue ? 'queue' : 'service',
+  };
+  const percentile = p95(tally.durations);
+  if (percentile !== undefined) node.p95Duration = percentile;
+  return node;
+}
 
 function isTraceList(input: readonly TraceSpanInput[] | readonly (readonly TraceSpanInput[])[]): input is readonly (readonly TraceSpanInput[])[] {
   return input.length > 0 && Array.isArray(input[0]);
@@ -108,48 +156,34 @@ function isTraceList(input: readonly TraceSpanInput[] | readonly (readonly Trace
 export function serviceGraph(input: readonly TraceSpanInput[] | readonly (readonly TraceSpanInput[])[]): ServiceGraph {
   const traces: readonly (readonly TraceSpanInput[])[] = isTraceList(input) ? input : [input as readonly TraceSpanInput[]];
   const nodes = new Map<string, NodeTally>();
-  const edges = new Map<string, EdgeTally & { from: string; to: string }>();
+  const edges = new Map<string, EdgeTally>();
   const peers: Array<{ from: string; to: string; span: TraceSpanInput }> = [];
 
   const nodeOf = (id: string): NodeTally => {
     let tally = nodes.get(id);
-    if (!tally) nodes.set(id, (tally = { requests: 0, errors: 0, durations: [], database: false, queue: false }));
+    if (!tally) nodes.set(id, (tally = { count: 0, errors: 0, durations: [], database: false, queue: false }));
     return tally;
   };
   const edgeOf = (from: string, to: string) => {
     const key = `${from}\u0000${to}`;
     let tally = edges.get(key);
-    if (!tally) edges.set(key, (tally = { from, to, calls: 0, errors: 0, durations: [] }));
+    if (!tally) edges.set(key, (tally = { from, to, count: 0, errors: 0, durations: [] }));
     return tally;
   };
 
   for (const trace of traces) {
-    const byId = new Map<string, TraceSpanInput>();
-    for (const span of trace) if (span && typeof span.id === 'string' && finite(span.start) && !byId.has(span.id)) byId.set(span.id, span);
+    const byId = spansById(trace);
     for (const span of byId.values()) {
-      const service = span.service || UNKNOWN_SERVICE;
+      const service = serviceOf(span);
+      const caller = callerOf(span, byId);
       const node = nodeOf(service);
-      const attributes = span.attributes ?? {};
-      if (attributes['db.system'] !== undefined) node.database = true;
-      if (attributes['messaging.system'] !== undefined || span.kind === 'producer' || span.kind === 'consumer') node.queue = true;
-
-      const parent = span.parentId && span.parentId !== span.id ? byId.get(span.parentId) : undefined;
-      const parentService = parent ? parent.service || UNKNOWN_SERVICE : null;
-      const duration = spanDuration(span);
-      const error = span.status === 'error';
-      if (parentService !== service) {
-        node.requests += 1;
-        if (error) node.errors += 1;
-        if (duration !== null) node.durations.push(duration);
+      noteKind(node, span);
+      if (caller !== service) {
+        addTo(node, span);
+        if (caller !== null) addTo(edgeOf(caller, service), span);
       }
-      if (parentService !== null && parentService !== service) {
-        const edge = edgeOf(parentService, service);
-        edge.calls += 1;
-        if (error) edge.errors += 1;
-        if (duration !== null) edge.durations.push(duration);
-      }
-      const peer = attributes['peer.service'];
-      if (span.kind === 'client' && typeof peer === 'string' && peer && peer !== service) peers.push({ from: service, to: peer, span });
+      const peer = peerOf(span);
+      if (peer !== null) peers.push({ from: service, to: peer, span });
     }
   }
 
@@ -159,34 +193,17 @@ export function serviceGraph(input: readonly TraceSpanInput[] | readonly (readon
   for (const { from, to, span } of peers) {
     if (nodes.has(to) && !external.has(to)) continue;
     external.add(to);
-    const node = nodeOf(to);
-    const edge = edgeOf(from, to);
-    const duration = spanDuration(span);
-    const error = span.status === 'error';
-    node.requests += 1;
-    edge.calls += 1;
-    if (error) { node.errors += 1; edge.errors += 1; }
-    if (duration !== null) { node.durations.push(duration); edge.durations.push(duration); }
+    addTo(nodeOf(to), span);
+    addTo(edgeOf(from, to), span);
   }
 
   return {
     nodes: [...nodes.entries()]
       .sort(([a], [b]) => compare(a, b))
-      .map(([id, tally]) => {
-        const node: ServiceNode = {
-          id,
-          requests: tally.requests,
-          errors: tally.errors,
-          avgDuration: mean(tally.durations),
-          kind: external.has(id) ? 'external' : tally.database ? 'database' : tally.queue ? 'queue' : 'service',
-        };
-        const percentile = p95(tally.durations);
-        if (percentile !== undefined) node.p95Duration = percentile;
-        return node;
-      }),
+      .map(([id, tally]) => toNode(id, tally, external.has(id))),
     edges: [...edges.values()]
       .sort((a, b) => compare(a.from, b.from) || compare(a.to, b.to))
-      .map(({ from, to, calls, errors, durations }) => ({ from, to, calls, errors, avgDuration: mean(durations) })),
+      .map(({ from, to, count, errors, durations }) => ({ from, to, calls: count, errors, avgDuration: mean(durations) })),
   };
 }
 

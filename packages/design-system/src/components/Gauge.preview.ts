@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'aa0f08d0bf16',
+  reviewed: '758734f08893',
   entries: {
     Gauge: {
       summary: 'A meter drawn in monospace characters, for a level inside a line of text.',

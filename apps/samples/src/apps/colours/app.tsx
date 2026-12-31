@@ -47,7 +47,7 @@ export default function Colours() {
         <h2 id="nearest" className="m-0 font-display text-xl font-bold">Nearest token</h2>
         <p className="m-0 text-content-secondary">One for each job, since two jobs can share a colour. Choose by what the colour is for.</p>
         <p role="status" className="sr-only">{copied ? `Copied ${asked}` : failed ? 'Copy blocked' : ''}</p>
-        <Table>
+        <Table label="Nearest token">
           <TableHeader>
             <TableRow>
               <TableHead className="max-sm:px-2">Job</TableHead>

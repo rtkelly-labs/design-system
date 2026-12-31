@@ -1,4 +1,6 @@
 import { StrictMode } from 'react';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ThemeProvider, useTheme } from './ThemeProvider';
@@ -99,6 +101,31 @@ describe('ThemeProvider', () => {
       if (original) Object.defineProperty(window, 'localStorage', original);
       else Reflect.deleteProperty(window, 'localStorage');
     }
+  });
+
+  it('hydrates markup of the default level, and never puts the document back on it', async () => {
+    stubStorage('sketch');
+    // What the init script leaves before React arrives.
+    document.documentElement.setAttribute(THEME_ATTRIBUTE, 'sketch');
+    const page = <StrictMode><ThemeProvider defaultLevel="slate"><Probe /></ThemeProvider></StrictMode>;
+    const host = document.createElement('div');
+    host.innerHTML = renderToString(page);
+    document.body.append(host);
+    expect(host.querySelector('[data-testid="level"]')?.textContent).toBe('slate');
+
+    const shown: (string | null)[] = [];
+    const watch = new MutationObserver(() => shown.push(document.documentElement.getAttribute(THEME_ATTRIBUTE)));
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: [THEME_ATTRIBUTE] });
+    const mismatches: unknown[] = [];
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+    await act(async () => { root = hydrateRoot(host, page, { onRecoverableError: (error) => mismatches.push(error) }); });
+
+    expect(host.querySelector('[data-testid="level"]')?.textContent).toBe('sketch');
+    expect(new Set(shown)).toEqual(new Set(['sketch']));
+    expect(mismatches).toEqual([]);
+    watch.disconnect();
+    act(() => root?.unmount());
+    host.remove();
   });
 
   it('stores a level the reader picks, and not one it resolved for them', async () => {

@@ -23,8 +23,9 @@ const document_ = recipe({
     // often ends up. Utilities rather than an `@media print` block, because a
     // stylesheet is not where styling lives here.
     root: 'mx-auto w-full max-w-4xl bg-surface-base px-6 py-12 font-sans text-content-primary sm:px-8 print:max-w-none print:px-0 print:py-0',
-    header: 'mb-10 border-b strong:border-b-4 border-edge-default strong:border-edge-strong pb-6',
-    title: 'max-sm:wrap-anywhere type-heading-1 max-sm:text-[length:min(1.875rem,var(--ds-role-heading-1-size,2.25rem))]',
+    // A long title is 30px on a phone. The size goes to the type role, which adds the reader's text size to it.
+    header: '[--phone-title:min(1.875rem,var(--ds-role-heading-1-size,2.25rem))] mb-10 border-b strong:border-b-4 border-edge-default strong:border-edge-strong pb-6',
+    title: 'max-sm:wrap-anywhere type-heading-1 max-sm:[--ds-role-heading-1-size:var(--phone-title)]',
     subtitle: 'mt-3 max-w-2xl type-body text-content-secondary',
     meta: 'mt-6 flex flex-wrap gap-x-8 gap-y-3',
     metaItem: 'flex flex-col gap-0.5',

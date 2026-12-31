@@ -11,6 +11,7 @@ const meta: Meta<typeof ChartTooltip> = {
 export default meta;
 type Story = StoryObj<typeof ChartTooltip>;
 
+/** A title and one reading. With no `top` and `left` it sits in the flow, as here. */
 export const Primary: Story = {
   args: {
     title: 'HTTP 200',
@@ -19,6 +20,7 @@ export const Primary: Story = {
   },
 };
 
+/** The same reading on the light level. */
 export const SketchTheme: Story = {
   render: (args) => (
     <ThemeProvider defaultLevel="sketch" scoped persist={false} followSystem={false}>
@@ -29,5 +31,18 @@ export const SketchTheme: Story = {
     title: 'HTTP 200',
     accent: 'success',
     children: <span>3,420 requests</span>,
+  },
+};
+
+/** No title, for a chart whose axis already says what is under the pointer. One line for each series. */
+export const WithoutTitle: Story = {
+  args: {
+    accent: 'info',
+    children: (
+      <>
+        <div>p50 12 ms</div>
+        <div>p99 48 ms</div>
+      </>
+    ),
   },
 };

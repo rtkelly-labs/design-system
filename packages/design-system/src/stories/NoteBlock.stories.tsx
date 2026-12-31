@@ -12,6 +12,7 @@ const meta: Meta<typeof NoteBlock> = {
 export default meta;
 type Story = StoryObj<typeof NoteBlock>;
 
+/** An aside worth reading that asks nothing of the reader. */
 export const Note: Story = {
   args: {
     type: 'note',
@@ -19,6 +20,7 @@ export const Note: Story = {
   },
 };
 
+/** A better way to do what the page describes. */
 export const Tip: Story = {
   args: {
     type: 'tip',
@@ -26,6 +28,7 @@ export const Tip: Story = {
   },
 };
 
+/** Something that goes wrong if it is missed. */
 export const Warning: Story = {
   args: {
     type: 'warning',
@@ -33,6 +36,7 @@ export const Warning: Story = {
   },
 };
 
+/** What has to be known first, with a `title` in place of the type’s own word. */
 export const Important: Story = {
   args: {
     type: 'important',

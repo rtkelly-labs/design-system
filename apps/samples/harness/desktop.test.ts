@@ -274,6 +274,8 @@ test('a message is read only when it is one of ours and whole, and nothing else 
   assert.deepEqual(readFromApp({ mark, type: 'copied', text: 'x', item: 'DS-1', title: 'One' }), { type: 'copied', text: 'x', item: 'DS-1', title: 'One' });
   assert.deepEqual(readFromApp({ mark, type: 'copied', text: 'x', item: 4, title: 'One' }), { type: 'copied', text: 'x' });
   assert.deepEqual(readFromApp({ mark, type: 'at', item: 'DS-1', title: 'x'.repeat(2001) }), { type: 'at', item: 'DS-1', title: 'x'.repeat(2000) }, 'a long title is cut');
+  assert.deepEqual(readFromApp({ mark, type: 'look', theme: 'sketch', weight: 'quiet' }), { type: 'look', theme: 'sketch', weight: 'quiet' });
+  assert.equal(readFromApp({ mark, type: 'look', theme: 'sketch' }), null, 'half a look');
   assert.deepEqual(readFromDesktop({ mark, type: 'look', theme: 'sketch', weight: 'quiet' }), { type: 'look', theme: 'sketch', weight: 'quiet' });
   assert.deepEqual(
     readFromApp({ mark, type: 'bar', title: 'Overview', items: [{ id: 'logs', label: 'Logs', current: true, href: 'x' }, { id: 'a', label: 'A', current: 1 }] }),

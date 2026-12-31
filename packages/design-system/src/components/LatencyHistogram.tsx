@@ -191,7 +191,7 @@ export const LatencyHistogram = forwardRef<HTMLDivElement, LatencyHistogramProps
   const drawnMarkers = markerStyle === 'none' ? [] : markers;
   const labelRows = drawnMarkers.length + (sloShown ? 1 : 0);
   const wantedTop = Math.max(0, labelRows - LABEL_ROWS) * layout.line;
-  const height = heightProp === undefined ? layout.height + wantedTop : heightProp / zoom;
+  const height = (heightProp ?? layout.height + wantedTop) / zoom;
   // A `height` too small for every row keeps the axis inside the chart, and the rows close up instead.
   const extraTop = Math.max(0, Math.min(wantedTop, height - layout.margin.top - layout.margin.bottom - MIN_PLOT));
   const rowStep = extraTop < wantedTop ? (layout.margin.top + extraTop - 4) / labelRows : layout.line;

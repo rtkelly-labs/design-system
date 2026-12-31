@@ -165,8 +165,9 @@ function SampleBody() {
   );
 }
 
+/** The whole page. Below `lg` the sidebar moves into a drawer behind the header’s menu button. */
 export const FullPortal: Story = {
-  render: () => {
+  render: function Render() {
     const [open, setOpen] = useState(false);
 
     return (
@@ -202,6 +203,7 @@ export const FullPortal: Story = {
   },
 };
 
+/** The article without the rails, for judging the text by itself. */
 export const ProseOnly: Story = {
   render: () => (
     <div style={{ padding: '2rem' }}>
@@ -210,6 +212,7 @@ export const ProseOnly: Story = {
   ),
 };
 
+/** The two rails side by side: where you are in the site, and where you are in the page. */
 export const Navigation: Story = {
   render: () => (
     <div style={{ display: 'flex', gap: '2rem', padding: '2rem' }}>

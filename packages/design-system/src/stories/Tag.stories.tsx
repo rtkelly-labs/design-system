@@ -12,6 +12,7 @@ const meta: Meta<typeof Tag> = {
 export default meta;
 type Story = StoryObj<typeof Tag>;
 
+/** Only `text`. The `#` is the default prefix, and spaces become hyphens. */
 export const Default: Story = {
   args: { text: 'typescript' },
 };
@@ -32,6 +33,7 @@ export const AsButton: Story = {
   },
 };
 
+/** Another prefix, for a tag that is not a topic. */
 export const CustomPrefix: Story = {
   args: { text: 'v0.1.3', prefix: '@' },
 };

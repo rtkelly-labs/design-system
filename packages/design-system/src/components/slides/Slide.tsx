@@ -4,8 +4,11 @@ import type { Background } from '../../lib/backgrounds/types';
 import { GeneratedBackground } from '../GeneratedBackground';
 
 export interface SlideProps {
+  /** The slide’s heading, ruled off from the body. Without one there is no header. */
   title?: string;
+  /** A line under the title. Drawn only when there is a `title`. */
   subtitle?: string;
+  /** The body, centred down the space that is left. */
   children: React.ReactNode;
   /** A line at the foot of the slide: a site's name, an event, a date. Not drawn unless given. */
   footer?: React.ReactNode;
@@ -29,6 +32,10 @@ export interface SlideProps {
   background?: Background | false;
 }
 
+/**
+ * One slide: a ruled heading, a body centred in what is left, and an optional line at the foot. Put
+ * it in a `SlideDeck` for paging and full screen; alone, it fills its parent.
+ */
 export const Slide: React.FC<SlideProps> = ({
   title,
   subtitle,

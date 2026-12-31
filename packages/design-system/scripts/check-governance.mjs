@@ -715,7 +715,7 @@ for (const job of jobsOf('.github/workflows/ci.yml')) {
  */
 {
   // `package` skips one step on it, the report generator, and never the job.
-  const REUSERS = ['unit', 'package', 'site', 'samples', 'visual', 'evidence', 'verify'];
+  const REUSERS = ['unit', 'package', 'site', 'samples', 'visual', 'score', 'evidence', 'verify'];
   const jobs = jobsOf('.github/workflows/ci.yml').map((job) => ({
     id: job.id,
     body: job.body.map(({ text }) => text).join('\n'),
