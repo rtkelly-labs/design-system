@@ -1109,12 +1109,14 @@ jobs:
       - name: Build Package
         run: pnpm --filter @rtkelly-labs/design-system build
 
-      # Lint (react-hooks, jsx-a11y, typescript-eslint at zero), the package's
-      # own colour-rule scanner at zero, a typecheck, then the static export.
+      # Generate docs data, run unit + MiniSearch oracle/PBT tests, lint
+      # (react-hooks, jsx-a11y, typescript-eslint at zero), the package's own
+      # colour-rule scanner at zero, a typecheck, then the static export.
       - name: Applied Site
         working-directory: apps/site
         run: |
           pnpm generate
+          pnpm test
           pnpm lint
           pnpm check:tokens
           pnpm exec tsc --noEmit
