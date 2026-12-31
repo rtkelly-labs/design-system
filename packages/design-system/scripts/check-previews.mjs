@@ -21,6 +21,7 @@ import { fingerprint, previewProblems, stamp } from './previews.mjs';
 /** Component files that need no preview, each with the reason. */
 const EXEMPT = {
   'src/components/A11yProvider.tsx': 'A context provider. It draws nothing.',
+  'src/components/displaySettingRows.tsx': 'The rows inside A11ySettings and DisplaySettings, which have previews.',
   'src/components/Glyph.tsx': 'No story page of its own; Icons draws the set.',
   'src/components/LinkProvider.tsx': 'A context provider. It draws nothing.',
   'src/components/LocaleProvider.tsx': 'A context provider. It draws nothing.',

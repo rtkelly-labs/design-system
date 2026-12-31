@@ -12,6 +12,7 @@ const meta: Meta<typeof DocPager> = {
 export default meta;
 type Story = StoryObj<typeof DocPager>;
 
+/** A page in the middle of the sequence. */
 export const Both: Story = {
   args: {
     prev: { label: 'Semantic theming', href: '/docs/theming' },
@@ -24,6 +25,7 @@ export const NextOnly: Story = {
   args: { next: { label: 'Composition', href: '/docs/composition' } },
 };
 
+/** The last page. The empty half stays, so Previous keeps its place. */
 export const PrevOnly: Story = {
   args: { prev: { label: 'Semantic theming', href: '/docs/theming' } },
 };

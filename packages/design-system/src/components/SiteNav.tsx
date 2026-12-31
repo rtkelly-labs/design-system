@@ -8,14 +8,9 @@ import { cn, recipe } from '../lib/recipe';
 import { SiteLink } from './LinkProvider';
 import { Menu } from './Menu';
 import { floatingParts } from './floatingSurface';
-import { SiteNavContext, useSiteNavContext } from './siteNavContext';
+import { SiteNavContext, useSiteNavContext, type SiteNavOrientation } from './siteNavContext';
 
-/**
- * Which way a `SiteNav` lays its items out: a row, for a header, or a column,
- * for a drawer, a footer or a sidebar. A plain string union, so no library's
- * type reaches the published `.d.ts`.
- */
-export type SiteNavOrientation = 'horizontal' | 'vertical';
+export type { SiteNavOrientation } from './siteNavContext';
 
 export interface SiteNavProps
   extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'className' | 'aria-label'> {

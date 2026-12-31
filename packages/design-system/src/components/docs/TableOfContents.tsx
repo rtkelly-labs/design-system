@@ -27,6 +27,7 @@ export interface TableOfContentsProps extends Omit<HTMLAttributes<HTMLElement>, 
   label?: string | null;
   /** Disable scroll-spy — useful in Storybook and other non-scrolling frames. */
   spy?: boolean;
+  /** Added to the `nav`. */
   className?: string;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). */
   labels?: Labels<'tableOfContents'>;

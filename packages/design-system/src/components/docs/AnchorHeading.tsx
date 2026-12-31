@@ -16,7 +16,9 @@ export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface AnchorHeadingProps
   extends Omit<HTMLAttributes<HTMLHeadingElement>, 'id'> {
+  /** Heading level, `1` to `6`. Picks the tag, and the default `emphasis`. */
   level: HeadingLevel;
+  /** The heading. Without an `id`, the anchor is made from its text. */
   children: ReactNode;
   /**
    * Explicit anchor id. Prefer passing this — build-time sluggers
@@ -35,6 +37,8 @@ export interface AnchorHeadingProps
   emphasis?: AccentToken;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). */
   labels?: Labels<'anchorHeading'>;
+  /** Added to the heading element. */
+  className?: string;
 }
 
 /**

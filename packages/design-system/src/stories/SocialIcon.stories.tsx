@@ -13,6 +13,7 @@ type Story = StoryObj<typeof SocialIcon>;
 
 const names: SocialIconName[] = ['github', 'linkedin', 'bluesky', 'x', 'mail'];
 
+/** Every mark by `name`, each with the `label` a screen reader announces. */
 export const BrandMarks: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-5 border-2 border-edge-strong bg-surface-raised p-8">
@@ -36,6 +37,7 @@ export const ExternalLinks: Story = {
   ),
 };
 
+/** The same marks on the light level. */
 export const SketchTheme: Story = {
   render: () => (
     <ThemeProvider defaultLevel="sketch" scoped persist={false} followSystem={false}>

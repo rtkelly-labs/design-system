@@ -146,3 +146,26 @@ export const ContrastMatrix: Story = {
     );
   },
 };
+
+/** A panel inside a panel. Each takes its own level, and nothing leaks in from the one around it. */
+export const Nested: Story = {
+  render: () => (
+    <>
+      {THEME_LEVELS.reduceRight<React.ReactNode>((inside, level) => (
+        <ThemeProvider
+          scoped
+          defaultLevel={level}
+          persist={false}
+          followSystem={false}
+          className="grid gap-4 border-2 border-edge-strong bg-surface-base p-6 text-content-primary"
+        >
+          <span className="flex items-center gap-3 type-strong">
+            {LEVELS[level].label}
+            <Badge accent="primary">primary</Badge>
+          </span>
+          {inside}
+        </ThemeProvider>
+      ), null)}
+    </>
+  ),
+};

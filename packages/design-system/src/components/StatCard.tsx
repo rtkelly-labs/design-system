@@ -20,12 +20,22 @@ export type StatCardAccent = AccentToken;
 export type StatCardAppearance = 'boxed' | 'quiet';
 
 export interface StatCardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children'> {
+  /** What the figure measures. */
   title: string;
+  /** The figure, already formatted. A long one wraps between words. */
   value: string | number;
+  /** Movement since last time, already signed and with its unit. */
   change?: string;
+  /**
+   * Whether the movement is good news, which sets its colour. A fall can be `positive`. Defaults to
+   * `positive`.
+   */
   changeType?: 'positive' | 'negative' | 'neutral';
+  /** A line under the figure, for a target or for context. */
   subtitle?: string;
+  /** An icon component, drawn in the accent opposite the title. */
   icon?: ElementType<{ className?: string }>;
+  /** Accent of the icon, and of the edge on hover. The change keeps its own colour. */
   accent?: StatCardAccent;
   /** `boxed` by default. `quiet` for a card in a row of cards. */
   appearance?: StatCardAppearance;

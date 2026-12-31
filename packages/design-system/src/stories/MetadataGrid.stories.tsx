@@ -10,6 +10,7 @@ const meta: Meta<typeof MetadataGrid> = {
 export default meta;
 type Story = StoryObj<typeof MetadataGrid>;
 
+/** A post in a series: its date, reading time, place in the series and tags. */
 export const Default: Story = {
   args: {
     published: '16 September 2026',
@@ -24,6 +25,7 @@ export const Default: Story = {
   },
 };
 
+/** A post in no series. The column stays, and says so. */
 export const Standalone: Story = {
   args: {
     published: '11 August 2026',
@@ -32,6 +34,7 @@ export const Standalone: Story = {
   },
 };
 
+/** `items` replaces the post’s columns with any label and value, linked or not. */
 export const CustomColumns: Story = {
   args: {
     items: [

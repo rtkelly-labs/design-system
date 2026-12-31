@@ -9,6 +9,7 @@ const meta: SampleMeta = {
 
 export default meta;
 
+export const Display: SampleStory = { name: 'Display', args: { slug: 'display' } };
 export const Colours: SampleStory = { name: 'Colour finder', args: { slug: 'colours' } };
 export const Code: SampleStory = { name: 'Code colours', args: { slug: 'code' } };
 export const Backgrounds: SampleStory = { name: 'Backgrounds', args: { slug: 'backgrounds' } };

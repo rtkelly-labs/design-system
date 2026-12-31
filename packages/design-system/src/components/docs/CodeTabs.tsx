@@ -126,6 +126,7 @@ export interface CodeTabsProps
   children: ReactNode;
   /** Blocks sharing a group switch together, and the choice persists. */
   group?: string;
+  /** How the strip is drawn: `merged`, `underline` or `segmented`. Defaults to `merged`. */
   variant?: CodeTabsVariant;
   /**
    * Semantic accent for the selected tab. Accepts an `Emphasis` or an
@@ -137,11 +138,16 @@ export interface CodeTabsProps
    * accessible name of the tab list, ahead of `group`.
    */
   label?: string;
+  /** Added to the box around the strip and the code. */
   className?: string;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). */
   labels?: Labels<'codeTabs'>;
 }
 
+/**
+ * One snippet in several forms, one tab each: a package manager, a language, a shell. Every form
+ * stays in the page, and blocks sharing a `group` switch together.
+ */
 export const CodeTabs = forwardRef<HTMLDivElement, CodeTabsProps>(function CodeTabs(
   { children, group, variant = 'merged', accent = 'primary', label, className = '', labels, ...props },
   ref,

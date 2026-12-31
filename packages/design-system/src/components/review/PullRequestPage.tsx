@@ -196,11 +196,12 @@ export const PullRequestPage = React.forwardRef<HTMLElement, PullRequestPageProp
 
   return (
     <main ref={ref} data-slot="pull-request-page" {...rest} className={cn('mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 font-sans text-content-primary sm:px-6', className)}>
-      <header className="flex flex-col gap-3 border-b strong:border-b-4 border-edge-default strong:border-edge-strong">
+      {/* A long title is 24px on a phone. The size goes to the type role, which adds the reader's text size to it. */}
+      <header className="flex flex-col gap-3 border-b strong:border-b-4 border-edge-default strong:border-edge-strong [--phone-title:min(1.5rem,var(--ds-role-heading-2-size,1.75rem))]">
         <p className="m-0 type-label text-content-muted">
           {messages.kicker(pr.repository, pr.number)}
         </p>
-        <h1 className="m-0 type-heading-2 max-sm:text-[length:min(1.5rem,var(--ds-role-heading-2-size,1.75rem))]">
+        <h1 className="m-0 type-heading-2 max-sm:[--ds-role-heading-2-size:var(--phone-title)]">
           {pr.title} <span className="type-normal text-content-muted">#{pr.number}</span>
         </h1>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 type-data">

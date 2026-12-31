@@ -28,9 +28,9 @@ export function isInPage(to: string, here: string): boolean {
 /**
  * Calls back instead of following a plain click on a link to an app. A click
  * the page dealt with itself, one for another tab, one to a place in the page
- * and any other link are left alone.
+ * and any other link are left alone. `first` hears it before the page does, where a router would follow it.
  */
-export function listenForLinks(page: Document, apps: () => readonly string[], onLink: (href: string) => void): () => void {
+export function listenForLinks(page: Document, apps: () => readonly string[], onLink: (href: string) => void, first = false): () => void {
   const onClick = (event: MouseEvent) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const anchor = (event.target as Element).closest<HTMLAnchorElement>('a[href]');
@@ -38,6 +38,6 @@ export function listenForLinks(page: Document, apps: () => readonly string[], on
     event.preventDefault();
     onLink(anchor.href);
   };
-  page.addEventListener('click', onClick);
-  return () => page.removeEventListener('click', onClick);
+  page.addEventListener('click', onClick, first);
+  return () => page.removeEventListener('click', onClick, first);
 }

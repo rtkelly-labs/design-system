@@ -13,9 +13,11 @@ export interface Crumb {
 }
 
 export interface BreadcrumbsProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'className'> {
+  /** The trail from the root down. The last one is the current page, and is never a link. */
   items: readonly Crumb[];
   /** Separator glyph between crumbs. */
   separator?: string;
+  /** Added to the `nav`. */
   className?: string;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). */
   labels?: Labels<'breadcrumbs'>;

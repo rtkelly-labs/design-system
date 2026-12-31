@@ -1,3 +1,5 @@
+import { forwardRef } from 'react';
+import type { HTMLAttributes } from 'react';
 import { ArrowLeftIcon, ArrowRightIcon } from '../../icons';
 import { DocsLink } from './DocsLinkProvider';
 import { cn } from '../../lib/recipe';
@@ -10,10 +12,11 @@ export interface DocPagerTarget {
   href: string;
 }
 
-export interface DocPagerProps {
+export interface DocPagerProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
+  /** The page before this one. Left out, its half stays empty. */
   prev?: DocPagerTarget;
+  /** The page after this one. Left out, its half stays empty. */
   next?: DocPagerTarget;
-  className?: string;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). */
   labels?: Labels<'docPager'>;
 }
@@ -28,12 +31,12 @@ export interface DocPagerProps {
  * Renders an empty spacer when only one side exists so `next` stays
  * right-aligned on a page with no predecessor.
  */
-export function DocPager({ prev, next, className = '', labels }: DocPagerProps) {
+export const DocPager = forwardRef<HTMLElement, DocPagerProps>(function DocPager({ prev, next, className, labels, ...props }, ref) {
   if (!prev && !next) return null;
   const messages = withLabels(docPagerMessages, labels);
 
   return (
-    <nav data-slot="doc-pager" className={cn('not-prose docs-pager print:hidden', className)} aria-label={messages.label}>
+    <nav data-slot="doc-pager" ref={ref} className={cn('not-prose docs-pager print:hidden', className)} aria-label={messages.label} {...props}>
       {prev ? (
         <DocsLink href={prev.href} className="docs-pager-link" rel="prev">
           <span className="docs-pager-dir type-label">
@@ -57,4 +60,4 @@ export function DocPager({ prev, next, className = '', labels }: DocPagerProps) 
       )}
     </nav>
   );
-}
+});
