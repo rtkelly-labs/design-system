@@ -530,11 +530,11 @@ export function parseTraceDocument(input: unknown): TraceSpanInput[] {
     const text = input.trim();
     if (!text) return [];
     try {
-      return parseTraceDocument(JSON.parse(text) as unknown);
+      return parseTraceDocument(JSON.parse(text));
     } catch {
       return text.split(/\r?\n/).flatMap((line) => {
         try {
-          return parseTraceDocument(JSON.parse(line) as unknown);
+          return parseTraceDocument(JSON.parse(line));
         } catch {
           return [];
         }

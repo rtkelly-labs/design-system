@@ -48,7 +48,7 @@ export type Mark = (typeof MARKS)[number];
 /** SVG path data for each kind of mark, on a 104 by 78 grid. */
 export type Drawing = Partial<Record<Mark, string>>;
 
-export interface PreviewEntry {
+interface PreviewEntry {
   /** One sentence of plain words: what it is, or when to reach for it. */
   summary: string;
   drawing: Drawing;

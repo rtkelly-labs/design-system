@@ -54,7 +54,7 @@ import { PACKAGE_ROOT as ROOT } from './repo-root.mjs';
  * zero. A rule absent from here is budgeted at zero and fails on first sight.
  */
 const BUDGET = {
-  '@typescript-eslint/no-explicit-any': 5,
+  '@typescript-eslint/no-explicit-any': 3,
   'react-hooks/incompatible-library': 1,
   // Counted when the rules landed, not judged one by one. Some follow a value
   // only the consumer or the browser changes, which is what an effect is for.

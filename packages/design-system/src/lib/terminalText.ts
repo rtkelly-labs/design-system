@@ -216,7 +216,7 @@ export function readOutput(source: string): TerminalLine[] {
 }
 
 /** A line's text, without its colours. */
-export const textOfLine = (line: Pick<TerminalLine, 'pieces'>) => line.pieces.map((piece) => piece.text).join('');
+const textOfLine = (line: Pick<TerminalLine, 'pieces'>) => line.pieces.map((piece) => piece.text).join('');
 
 /** Reads a transcript: output in which a line that starts with `prompt` is a command, and one that starts with `#` a comment. */
 export function readTranscript(source: string, prompt = '$'): TerminalLine[] {
