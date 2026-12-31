@@ -167,8 +167,13 @@ const CASES: readonly VisualCase[] = [
 
   { id: 'docs-layout-breadcrumbs--default', snapshot: 'breadcrumbs-default.png' },
   { id: 'docs-content-codeblock--with-title-and-language', snapshot: 'codeblock-with-title-and-language.png' },
+  { id: 'docs-content-codeblock--from-shiki', snapshot: 'codeblock-from-shiki.png' },
+  { id: 'docs-content-codeblock--one-long-line', snapshot: 'codeblock-one-long-line.png' },
+  { id: 'docs-content-codeblock--long-path-and-line', snapshot: 'codeblock-long-path-and-line.png' },
   { id: 'docs-content-codetabs--merged', snapshot: 'codetabs-merged.png' },
   { id: 'docs-content-prose--default', snapshot: 'prose-default.png', fullPage: true },
+  { id: 'docs-content-prose--whole-article', snapshot: 'prose-whole-article.png', fullPage: true },
+  { id: 'docs-content-prose--dense-page', snapshot: 'prose-dense-page.png', fullPage: true },
   { id: 'docs-content-anchorheading--levels', snapshot: 'anchorheading-levels.png' },
   { id: 'docs-layout-tableofcontents--default', snapshot: 'tableofcontents-default.png' },
   { id: 'docs-layout-docpager--both', snapshot: 'docpager-both.png' },
@@ -179,6 +184,7 @@ const CASES: readonly VisualCase[] = [
   // The author card as data and as a slot (issue 250): a guest's derived
   // initials, link and bio; an `Avatar` in the initials' place; and the
   // `authorCard` slot replacing the card. The default card is the row above.
+  { id: 'blog-blogpost--long-everything', snapshot: 'blogpost-long-everything.png', fullPage: true },
   { id: 'blog-blogpost--guest-author', snapshot: 'blogpost-guest-author.png', fullPage: true },
   { id: 'blog-blogpost--with-avatar', snapshot: 'blogpost-with-avatar.png', fullPage: true },
   { id: 'blog-blogpost--custom-author-card', snapshot: 'blogpost-custom-author-card.png', fullPage: true },

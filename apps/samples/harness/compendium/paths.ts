@@ -162,16 +162,6 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         },
       },
       {
-        id: 'density-menu',
-        label: 'Density options menu',
-        description: 'Row density radio menu open in the toolbar.',
-        kind: 'overlay',
-        drive: async (page) => {
-          await page.getByRole('button', { name: 'Density' }).click();
-          await page.getByRole('menu').waitFor({ state: 'visible' });
-        },
-      },
-      {
         id: 'filtered-empty',
         label: 'Filtered empty state',
         description: 'Search filter yielding no matching issues, showing EmptyState with reset action.',

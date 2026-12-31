@@ -25,6 +25,15 @@ describe('ObservabilityConsole', () => {
     expect(screen.getByText('INC-482 · Checkout payments failing')).toBeTruthy();
   });
 
+  it('opens a view at its top when something outside chose it', () => {
+    const { rerender } = render(<ObservabilityConsole view="overview" />);
+    const page = document.querySelector<HTMLElement>('[data-slot="shell-page"]')!;
+    page.scrollTop = 200;
+    rerender(<ObservabilityConsole view="logs" />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Logs' })).toBeTruthy();
+    expect(page.scrollTop).toBe(0);
+  });
+
   it('opens the view its address names, as a link opened in another tab does', () => {
     window.location.hash = '#traces';
     render(<ObservabilityConsole />);

@@ -12,7 +12,7 @@ import { recipe } from '../../lib/recipe';
  * rules of its own.
  *
  * The recipe below is the **delta** between the plugin's defaults and this
- * system: display headings, the first in capitals, rules under h1 and h2, hard-edged code
+ * system: the type roles, rules under h1 and h2, hard-edged code
  * chips, ruled tables, square list markers. Element modifiers (`prose-h1:`,
  * `prose-table:`) are the plugin's own mechanism for exactly this, so the
  * styling lives on the element as utilities and no descendant CSS is authored.
@@ -38,10 +38,12 @@ const prose = recipe({
     /** The house style. Off only for a preview that wants plugin defaults. */
     brutalist: {
       true: [
-        // Headings: display face, heavy, the h1 alone in capitals — and a hierarchy of rules
-        // rather than a hierarchy of sizes alone.
-        'prose-headings:font-display prose-headings:font-extrabold',
-        'prose-h1:uppercase prose-h1:w-fit prose-h1:border-b-2 prose-h1:border-edge-strong prose-h1:pb-2',
+        // Every piece of text is a type role, so an article follows the page's type settings and set.
+        // Headings: a level each, and a hierarchy of rules rather than of sizes alone.
+        'type-body',
+        'prose-h1:type-heading-1 prose-h2:type-heading-2 prose-h3:type-heading-3 prose-h4:type-heading-4',
+        'prose-figcaption:type-note',
+        'prose-h1:w-fit prose-h1:border-b-2 prose-h1:border-edge-strong prose-h1:pb-2',
         'prose-h2:border-b-2 prose-h2:border-solid prose-h2:border-edge-strong prose-h2:pb-1.5',
         'prose-h3:text-accent-primary prose-h4:text-accent-secondary',
 
@@ -53,7 +55,7 @@ const prose = recipe({
         // Square markers, native rather than drawn: `list-[square]` is a real
         // marker, so it takes --tw-prose-bullets and needs no ::before.
         'prose-ul:list-[square]',
-        'prose-ol:marker:font-sans prose-ol:marker:font-bold',
+        'prose-ol:marker:type-strong',
 
         // Inline code belongs to its sentence: the face and a light tint mark it, with no frame and
         // no colour of its own. Only code outside a `pre`: a code block sets its own size and ground.
@@ -72,9 +74,9 @@ const prose = recipe({
         // Tables are data, so they read at a tighter size, with every
         // cell ruled rather than only the header. The plugin sets the outer cells
         // flush, which suits a table with no box; in this one they need the room.
-        'prose-table:border prose-table:border-edge-default prose-table:font-sans prose-table:tabular-nums prose-table:text-[0.85rem]',
+        'prose-table:border prose-table:border-edge-default prose-table:type-data',
         'prose-thead:bg-surface-raised prose-th:px-3 prose-th:py-2 prose-td:px-3',
-        'prose-th:border prose-th:border-edge-default prose-th:text-content-primary',
+        'prose-th:border prose-th:border-edge-default prose-th:type-strong prose-th:text-content-primary',
         'prose-td:border prose-td:border-edge-default prose-td:align-top',
       ],
     },
