@@ -114,7 +114,7 @@ function toneClass(palette: FigurePalette | undefined, tone: FlowTone): string {
  * Renders an MDX-friendly sequence of nodes connected by arrows.
  * Bold nodes are emphasized and italic nodes recede without relying on animation.
  */
-export const FlowDiagram = React.forwardRef<HTMLDivElement, FlowDiagramProps>(function FlowDiagram({ label = 'Flow diagram', rows: rowsProp, children, palette, className, ...rest }, ref) {
+export function FlowDiagram({ ref, label = 'Flow diagram', rows: rowsProp, children, palette, className, ...rest }: FlowDiagramProps & React.RefAttributes<HTMLDivElement>) {
   const rows = rowsProp ?? rowsOf(children);
 
   return (
@@ -141,4 +141,4 @@ export const FlowDiagram = React.forwardRef<HTMLDivElement, FlowDiagramProps>(fu
         </span>
       </FigureBody>
   );
-});
+}

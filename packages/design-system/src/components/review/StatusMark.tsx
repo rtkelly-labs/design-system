@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '../../lib/recipe';
 import { STATUS_FILL, filledIntent } from '../../lib/statusFill';
 import { STATUS_TONE_TEXT, statusAppearance, type StatusVocabularies, type StatusVocabulary, drawGlyph } from './vocabulary';
@@ -32,9 +32,8 @@ export type StatusMarkProps = StatusMarkOwnProps &
  * (DESIGN.md §6). Inside a strong molecule it is also framed in `border.strong` with the small offset
  * shadow. Success, info and the neutral tones stay an ink in a hairline.
  */
-export const StatusMark = React.forwardRef<HTMLSpanElement, StatusMarkProps>(function StatusMark(
-  { vocabulary, status, label, className, ...rest },
-  ref,
+export function StatusMark(
+  { ref, vocabulary, status, label, className, ...rest }: StatusMarkProps & React.RefAttributes<HTMLSpanElement>,
 ) {
   const look = statusAppearance(vocabulary, status as never);
   const filled = filledIntent(look.tone);
@@ -57,4 +56,4 @@ export const StatusMark = React.forwardRef<HTMLSpanElement, StatusMarkProps>(fun
       <span>{label ?? look.word}</span>
     </span>
   );
-});
+}

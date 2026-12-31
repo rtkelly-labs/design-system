@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 
 export interface DividerProps extends HTMLAttributes<HTMLDivElement> {
@@ -12,7 +11,7 @@ export interface DividerProps extends HTMLAttributes<HTMLDivElement> {
  * `sketch`. It is decoration: it says nothing to a screen reader, and the headings either side
  * carry the structure.
  */
-export const Divider = forwardRef<HTMLDivElement, DividerProps>(function Divider({ className, ...props }, ref) {
+export function Divider({ ref, className, ...props }: DividerProps & RefAttributes<HTMLDivElement>) {
   return (
     <div
       ref={ref}
@@ -22,4 +21,4 @@ export const Divider = forwardRef<HTMLDivElement, DividerProps>(function Divider
       aria-hidden="true"
     />
   );
-});
+}

@@ -3,7 +3,6 @@
 import { ChevronDownIcon, ChevronRightIcon } from '../icons';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
-  forwardRef,
   useCallback,
   useEffect,
   useId,
@@ -14,6 +13,7 @@ import {
   type HTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
+  type RefAttributes,
 } from 'react';
 import {
   describeLogEntry,
@@ -149,8 +149,9 @@ export interface LogViewerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
  * through the lines, Enter or Space toggles one, Right expands and Left
  * collapses — hand-rolled, per the one-interaction-library rule.
  */
-export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function LogViewer(
+export function LogViewer(
   {
+    ref,
     entries,
     order = 'asc',
     query,
@@ -168,8 +169,7 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
     label = 'Log lines',
     className,
     ...props
-  },
-  ref,
+  }: LogViewerProps & RefAttributes<HTMLDivElement>,
 ) {
   const uid = useId();
   const shared = useTimeRange();
@@ -485,6 +485,4 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
       ) : null}
     </div>
   );
-});
-
-LogViewer.displayName = 'LogViewer';
+}

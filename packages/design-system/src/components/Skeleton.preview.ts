@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'fe10b839ebf1',
+  reviewed: '3b8c3e51ab30',
   entries: {
     Skeleton: {
       summary: 'The shape of content that has not arrived yet.',

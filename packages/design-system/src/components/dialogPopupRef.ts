@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useRef } from 'react';
-import type { ForwardedRef } from 'react';
+import type { Ref } from 'react';
 
 /**
  * The ref plumbing every dialog surface needs, in one place.
@@ -20,7 +20,7 @@ import type { ForwardedRef } from 'react';
  * Module scope on purpose: written inline, the assignment reads to the
  * compiler lint as a component mutating a value it captured during render.
  */
-function assignRef<T>(ref: ForwardedRef<T>, node: T | null) {
+function assignRef<T>(ref: Ref<T> | undefined, node: T | null) {
   if (typeof ref === 'function') {
     ref(node);
     return;
@@ -37,7 +37,7 @@ function assignRef<T>(ref: ForwardedRef<T>, node: T | null) {
  * offers is the one the caller may also have asked for. Merging them here is
  * cheaper than making the caller give theirs up.
  */
-export function usePopupRef<T extends HTMLElement = HTMLDivElement>(forwarded: ForwardedRef<T>) {
+export function usePopupRef<T extends HTMLElement = HTMLDivElement>(forwarded: Ref<T> | undefined) {
   const popup = useRef<T | null>(null);
 
   const attach = useCallback(

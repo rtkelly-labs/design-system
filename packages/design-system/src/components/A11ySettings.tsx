@@ -1,7 +1,7 @@
 'use client';
 
-import { cloneElement, forwardRef, useState, useSyncExternalStore } from 'react';
-import type { ButtonHTMLAttributes, HTMLAttributes, MouseEvent, ReactElement, ReactNode } from 'react';
+import { cloneElement, useState, useSyncExternalStore } from 'react';
+import type { ButtonHTMLAttributes, HTMLAttributes, MouseEvent, ReactElement, ReactNode, RefAttributes } from 'react';
 import { AccessibilityIcon } from '../icons';
 import { cn, recipe } from '../lib/recipe';
 import { useA11y, useOptionalA11y } from './A11yProvider';
@@ -56,7 +56,7 @@ export type A11ySettingsProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' 
  * `AppShell` and `DocsHeader` offer it already, under the name "Display". Use
  * it directly on a page of settings, and `A11yMenu` for a button that opens it.
  */
-export const A11ySettings = forwardRef<HTMLDivElement, A11ySettingsProps>(function A11ySettings({ className, ...props }, ref) {
+export function A11ySettings({ ref, className, ...props }: A11ySettingsProps & RefAttributes<HTMLDivElement>) {
   const { state, reset } = useA11y();
   return (
     <div ref={ref} data-slot="a11y-settings" className={settings({ class: className })} {...props}>
@@ -65,9 +65,7 @@ export const A11ySettings = forwardRef<HTMLDivElement, A11ySettingsProps>(functi
       <Button size="sm" className="justify-self-start" disabled={!a11yChanged(state)} onClick={reset}>Back to standard</Button>
     </div>
   );
-});
-
-A11ySettings.displayName = 'A11ySettings';
+}
 
 /** The popover's width: four choices in a row, and never wider than a phone. */
 const A11Y_PANEL = 'w-[34rem] max-w-(--available-width)';
@@ -123,9 +121,9 @@ export interface DisplayPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 
  * <DisplayPanel trigger={<Button>Display</Button>} />
  * ```
  */
-export const DisplayPanel = forwardRef<HTMLDivElement, DisplayPanelProps>(function DisplayPanel({
-  trigger, title = 'Display', settings: own = [], accessibility = true, children, side, align, defaultOpen = false, className, ...props
-}, ref) {
+export function DisplayPanel({
+  ref, trigger, title = 'Display', settings: own = [], accessibility = true, children, side, align, defaultOpen = false, className, ...props
+}: DisplayPanelProps & RefAttributes<HTMLDivElement>) {
   const phone = useSyncExternalStore(onPhoneChange, isPhone, () => false);
   const reader = useOptionalA11y();
   const a11y = accessibility ? reader : undefined;
@@ -215,9 +213,7 @@ export const DisplayPanel = forwardRef<HTMLDivElement, DisplayPanelProps>(functi
       </Modal>
     </>
   );
-});
-
-DisplayPanel.displayName = 'DisplayPanel';
+}
 
 export interface A11yMenuProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type'> {
   /** Which edge of the button the panel lines up with. `end` by default, for the end of a header. */
@@ -239,9 +235,8 @@ const TRIGGER =
  * <SiteHeader brand="Site name" actions={<A11yMenu />} />
  * ```
  */
-export const A11yMenu = forwardRef<HTMLButtonElement, A11yMenuProps>(function A11yMenu(
-  { align = 'end', defaultOpen, className, ...props },
-  ref,
+export function A11yMenu(
+  { ref, align = 'end', defaultOpen, className, ...props }: A11yMenuProps & RefAttributes<HTMLButtonElement>,
 ) {
   return (
     <DisplayPanel
@@ -254,6 +249,4 @@ export const A11yMenu = forwardRef<HTMLButtonElement, A11yMenuProps>(function A1
       )}
     />
   );
-});
-
-A11yMenu.displayName = 'A11yMenu';
+}

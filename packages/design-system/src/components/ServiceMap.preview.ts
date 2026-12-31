@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '3bcb2bab303b',
+  reviewed: 'c2605afc0701',
   entries: {
     ServiceMap: {
       summary: 'Which services call which, laid out from left to right.',

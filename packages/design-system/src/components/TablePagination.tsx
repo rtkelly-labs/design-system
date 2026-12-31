@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useEffect, useRef } from 'react';
-import type { HTMLAttributes } from 'react';
+import { useEffect, useRef } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import { PageJump } from './PageJump';
 import { Pagination } from './Pagination';
@@ -56,12 +56,12 @@ const number = (value: number) => value.toLocaleString('en');
  * <TablePagination currentPage={page} pageSize={25} rowCount={10000} rowCountIs="at-least" hasNext onPageChange={setPage} />
  * ```
  */
-export const TablePagination = forwardRef<HTMLDivElement, TablePaginationProps>(function TablePagination(
+export function TablePagination(
   {
+    ref,
     currentPage, pageSize, rowCount, rowCountIs = 'exact', hasNext, onPageChange, onPageSizeChange,
     pageSizes = [10, 25, 50], noun = 'rows', busy = false, label = 'Pages', className, ...props
-  },
-  ref,
+  }: TablePaginationProps & RefAttributes<HTMLDivElement>,
 ) {
   const exact = rowCount !== undefined && rowCountIs === 'exact';
   const totalPages = exact ? Math.max(1, Math.ceil(rowCount / pageSize)) : undefined;
@@ -120,4 +120,4 @@ export const TablePagination = forwardRef<HTMLDivElement, TablePaginationProps>(
       )}
     </div>
   );
-});
+}

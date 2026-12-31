@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { ReactNode, HTMLAttributes } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { Badge } from './Badge';
 import { accentStripeClass, accentTextClass } from '../lib/accentClasses';
 import { cn, recipe } from '../lib/recipe';
@@ -168,7 +167,8 @@ function CardCover({ src, title, href }: { src: string; title?: string; href?: s
  * <Card variant="card" title="Where a theme stops applying" href="/posts/theme" />
  * ```
  */
-export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
+export function Card({
+  ref,
   title,
   description,
   imgSrc,
@@ -182,7 +182,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
   variant = 'panel',
   weight = DEFAULT_WEIGHT,
   ...props
-}, ref) {
+}: CardProps & RefAttributes<HTMLDivElement>) {
   const styles = card({ weight, striped: Boolean(accent) });
   const stripe = accent && accentStripeClass(accent);
 
@@ -272,4 +272,4 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({
       </div>
     </div>
   );
-});
+}

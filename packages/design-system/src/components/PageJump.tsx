@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { FormEvent, RefAttributes } from 'react';
 import { Button } from './Button';
 import { Input } from './Input';
 import { Popover } from './Popover';
@@ -47,11 +47,11 @@ function JumpForm({ totalPages, currentPage, onPageChange }: JumpProps) {
 type PageJumpProps = JumpProps & Omit<PopoverProps, 'title' | 'children' | 'open' | 'defaultOpen' | 'onOpenChange'>;
 
 /** A field for a page number, opened from `trigger`. Internal: `TablePagination` puts it behind the gaps in the page list. */
-export const PageJump = forwardRef<HTMLDivElement, PageJumpProps>(function PageJump({ totalPages, currentPage, onPageChange, align = 'center', ...props }, ref) {
+export function PageJump({ ref, totalPages, currentPage, onPageChange, align = 'center', ...props }: PageJumpProps & RefAttributes<HTMLDivElement>) {
   const [open, setOpen] = useState(false);
   return (
     <Popover ref={ref} title="Go to page" align={align} open={open} onOpenChange={setOpen} {...props}>
       <JumpForm totalPages={totalPages} currentPage={currentPage} onPageChange={(to) => { setOpen(false); onPageChange(to); }} />
     </Popover>
   );
-});
+}

@@ -6,7 +6,7 @@
  */
 
 import type { ReactNode } from 'react';
-import * as React from 'react';
+import type * as React from 'react';
 import {
   childItems,
   defineFigureItem,
@@ -189,7 +189,7 @@ function Row({ judged, scale, total = false }: { judged: Judged; scale: number; 
  * stays quiet, a major one is bold with a rule beside it, and a bar under each row shows its
  * relative size against the largest move in the summary.
  */
-export const ChangeSummary = React.forwardRef<HTMLDivElement, ChangeSummaryProps>(function ChangeSummary({ label = 'Change summary', rows: rowsProp, footer: footerProp, direction, significance, children, palette: _palette, className, ...rest }, ref) {
+export function ChangeSummary({ ref, label = 'Change summary', rows: rowsProp, footer: footerProp, direction, significance, children, palette: _palette, className, ...rest }: ChangeSummaryProps & React.RefAttributes<HTMLDivElement>) {
   const listed = diffFromList(children);
   const tagged = childItems(children, Line).map((entry) => ({ ...entry, label: entry.label ?? textOf(entry.children) }));
   const lines = listed.length > 0 ? listed : tagged;
@@ -224,4 +224,4 @@ export const ChangeSummary = React.forwardRef<HTMLDivElement, ChangeSummaryProps
         <span className="sr-only">{rows.length === 0 && !footer ? 'Empty diff.' : `${rows.length} changed row${rows.length === 1 ? '' : 's'}${footer ? `, total ${lineText(footer.row)}` : ''}.`}</span>
       </FigureBody>
   );
-});
+}

@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { ReactNode } from 'react';
+import type { ReactNode, RefAttributes } from 'react';
 import { Card } from '../../components/Card';
 
 // The frame the three signed-out flows share: one narrow column, a panel, a
@@ -23,9 +22,8 @@ export interface AuthFrameProps {
  * heading is then the first thing read, rather than the reader being left on
  * a button that no longer exists.
  */
-export const AuthFrame = forwardRef<HTMLHeadingElement, AuthFrameProps>(function AuthFrame(
-  { title, lede, children, footer },
-  ref,
+export function AuthFrame(
+  { ref, title, lede, children, footer }: AuthFrameProps & RefAttributes<HTMLHeadingElement>,
 ) {
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-6">
@@ -45,7 +43,7 @@ export const AuthFrame = forwardRef<HTMLHeadingElement, AuthFrameProps>(function
       {footer && <p className="font-mono text-sm text-content-secondary">{footer}</p>}
     </div>
   );
-});
+}
 
 /**
  * A ref for the heading of a screen that replaces a form: focus goes there

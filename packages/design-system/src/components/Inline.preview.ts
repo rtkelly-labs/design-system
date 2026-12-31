@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '63cf975324cc',
+  reviewed: 'edf4ae54e3ab',
   entries: {
     Inline: {
       summary: 'A row. It sets the gap, the control size and the line its items share.',

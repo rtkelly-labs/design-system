@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useId } from 'react';
-import type { HTMLAttributes } from 'react';
+import { useId } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { Radio as BaseRadio } from '@base-ui/react/radio';
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import { recipe } from '../lib/recipe';
@@ -56,9 +56,8 @@ export interface SegmentedControlProps extends Omit<HTMLAttributes<HTMLDivElemen
  * no row. Three or more choices also say which one is current better than two
  * do. For showing one panel of several use `Tabs`, and for on and off `Switch`.
  */
-export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps>(function SegmentedControl(
-  { label, hideLabel = false, choices, value, onValueChange, className, ...props },
-  ref,
+export function SegmentedControl(
+  { ref, label, hideLabel = false, choices, value, onValueChange, className, ...props }: SegmentedControlProps & RefAttributes<HTMLDivElement>,
 ) {
   const id = useId();
   const styles = control({ hideLabel });
@@ -80,4 +79,4 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
       </BaseRadioGroup>
     </div>
   );
-});
+}

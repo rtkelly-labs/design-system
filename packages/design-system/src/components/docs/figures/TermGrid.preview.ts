@@ -2,7 +2,7 @@ import type { Preview } from '../../../lib/preview.ts';
 import { FIGURE } from './FigureFrame.preview.ts';
 
 export const preview: Preview = {
-  reviewed: '1d10d0ce197f',
+  reviewed: '1d539d4384ff',
   entries: {
     TermGrid: {
       summary: 'The words a page depends on, each explained.',

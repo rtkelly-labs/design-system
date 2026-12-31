@@ -3,12 +3,12 @@
 
 import {
   createContext,
-  forwardRef,
   useContext,
   type HTMLAttributes,
   type TableHTMLAttributes,
   type TdHTMLAttributes,
   type ThHTMLAttributes,
+  type RefAttributes,
 } from 'react';
 import { cn, recipe } from '../lib/recipe';
 import type { Density } from '../lib/theme';
@@ -213,13 +213,12 @@ export function TableFooter({
 }
 
 /** A row. It takes a ref, so it can be the `trigger` of a `ContextMenu`. */
-export const TableRow = forwardRef<HTMLTableRowElement, HTMLAttributes<HTMLTableRowElement>>(function TableRow(
-  { className, ...props },
-  ref,
+export function TableRow(
+  { ref, className, ...props }: HTMLAttributes<HTMLTableRowElement> & RefAttributes<HTMLTableRowElement>,
 ) {
   const styles = tableStyles(useTablePresentation());
   return <tr ref={ref} data-slot="table-row" className={styles.row({ class: className })} {...props} />;
-});
+}
 
 /**
  * A header cell. `scope` defaults to `col`, which is what a cell in

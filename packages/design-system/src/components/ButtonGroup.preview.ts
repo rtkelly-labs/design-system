@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'f8393572064b',
+  reviewed: 'd735e9a3d390',
   entries: {
     'Button Group': {
       summary: 'Related actions held together on one line.',

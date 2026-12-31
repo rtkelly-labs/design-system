@@ -5,7 +5,7 @@
  * rendering and the design system's semantic token classes.
  */
 
-import * as React from 'react';
+import type * as React from 'react';
 import { FigureBody, FigureTick, FigureTrack, resolveGlyphs, words, type Glyphs, type FigurePalette } from './FigureFrame';
 import { cn } from '../../../lib/recipe';
 
@@ -39,7 +39,7 @@ function statusClass(palette: FigurePalette | undefined, status: UptimeStatus): 
 }
 
 /** Renders compact service health marks with a text summary for assistive technology. */
-export const UptimeStrip = React.forwardRef<HTMLDivElement, UptimeStripProps>(function UptimeStrip({ label = 'Uptime', days: daysProp, from, to, columns = 30, glyphs, palette, className, ...rest }, ref) {
+export function UptimeStrip({ ref, label = 'Uptime', days: daysProp, from, to, columns = 30, glyphs, palette, className, ...rest }: UptimeStripProps & React.RefAttributes<HTMLDivElement>) {
   const days = words<UptimeStatus>(daysProp);
   const known = days.filter((day) => day !== 'empty');
   const ok = known.filter((day) => day === 'ok').length;
@@ -83,4 +83,4 @@ export const UptimeStrip = React.forwardRef<HTMLDivElement, UptimeStripProps>(fu
         <span className="sr-only">{percent} percent uptime over {known.length} days{from && to ? `, ${from} to ${to}` : ''}{down ? `, ${down} down` : ''}.</span>
       </FigureBody>
   );
-});
+}
