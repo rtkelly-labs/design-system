@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '4a9d58c3043f',
+  reviewed: '2fcc17623147',
   entries: {
     LoremIpsumPost: {
       summary: 'A full article of placeholder text, for judging a theme.',

@@ -12,6 +12,8 @@
  * samples are components the package exports: a variant of one is a package
  * version (or a design-system branch built and linked).
  */
+import { BOARD } from '../apps/kanban/data.ts';
+
 /**
  * What a sample is for, which is also how the menu and the front page group it.
  *
@@ -74,6 +76,8 @@ export interface SampleDef {
   /** Which part of its group it is in, for a group too long to read as one list. */
   part?: string;
   title: string;
+  /** What the bar or the window over it says, where that is what is open in it and not its own name. The page then does not say it again. */
+  heading?: string;
   /** Its name in the menu, where a section it is in has said the rest. */
   short?: string;
   /** Other words a search of the menu should find it by. */
@@ -95,6 +99,7 @@ export const SAMPLES: readonly SampleDef[] = [
     slug: 'kanban',
     group: 'work',
     title: 'Kanban board',
+    heading: BOARD,
     lede: 'A project board with draggable cards, column menus, filters and a card editor.',
     source: 'local',
   },

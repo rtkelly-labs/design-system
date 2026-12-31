@@ -23,6 +23,7 @@ import {
   TAILWIND_SOURCE,
 } from './portal/integration';
 import { PACKAGE } from './packageInfo';
+import { highlight } from './highlight';
 
 const meta: Meta = {
   title: 'Docs/Layout/Portal',
@@ -98,17 +99,17 @@ function SampleBody() {
         Install
       </AnchorHeading>
       <CodeTabs group="pkg">
-        <CodeTab label="pnpm">{`pnpm add ${PACKAGE.name}`}</CodeTab>
-        <CodeTab label="npm">{`npm install ${PACKAGE.name}`}</CodeTab>
+        <CodeTab label="pnpm" tokens={highlight(`pnpm add ${PACKAGE.name}`, 'bash')}>{`pnpm add ${PACKAGE.name}`}</CodeTab>
+        <CodeTab label="npm" tokens={highlight(`npm install ${PACKAGE.name}`, 'bash')}>{`npm install ${PACKAGE.name}`}</CodeTab>
       </CodeTabs>
-      <CodeBlock title="main.tsx" language="tsx">
+      <CodeBlock title="main.tsx" language="tsx" tokens={highlight(STYLES_SOURCE)}>
         {STYLES_SOURCE}
       </CodeBlock>
 
       <AnchorHeading level={2} id="provider">
         Mount the provider
       </AnchorHeading>
-      <CodeBlock title="App.tsx" language="tsx">
+      <CodeBlock title="App.tsx" language="tsx" tokens={highlight(MOUNT_SOURCE)}>
         {MOUNT_SOURCE}
       </CodeBlock>
       <NoteBlock type="tip" title="This is live">
@@ -132,7 +133,7 @@ function SampleBody() {
         Without this the first painted frame uses the default level and the second uses the
         stored one, which reads as the page changing its mind.
       </p>
-      <CodeBlock title="index.html" language="tsx">
+      <CodeBlock title="index.html" language="tsx" tokens={highlight(INIT_SOURCE)}>
         {INIT_SOURCE}
       </CodeBlock>
 
@@ -143,7 +144,7 @@ function SampleBody() {
         The theme stylesheet declares its own <code>@source</code>, so Tailwind
         generates the package&rsquo;s utilities without a manual path to <code>dist</code>.
       </NoteBlock>
-      <CodeBlock title="tailwind.css" language="css">
+      <CodeBlock title="tailwind.css" language="css" tokens={highlight(TAILWIND_SOURCE)}>
         {TAILWIND_SOURCE}
       </CodeBlock>
 

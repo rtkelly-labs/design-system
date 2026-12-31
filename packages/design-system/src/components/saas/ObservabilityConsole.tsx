@@ -1,7 +1,7 @@
 'use client';
 
 import { BellIcon, DashboardIcon, FileIcon, GitBranchIcon, NetworkIcon } from '../../icons';
-import { forwardRef, useMemo, useRef, useState, useSyncExternalStore, type HTMLAttributes } from 'react';
+import { forwardRef, useEffect, useMemo, useRef, useState, useSyncExternalStore, type HTMLAttributes } from 'react';
 import { AlertList } from '../AlertList';
 import { FilterBar } from '../FilterBar';
 import { FreshnessIndicator } from '../FreshnessIndicator';
@@ -33,7 +33,16 @@ import {
   THROUGHPUT_SERIES,
 } from './observabilityData';
 
-type View = 'overview' | 'logs' | 'traces' | 'services' | 'alerts';
+export type ObservabilityView = 'overview' | 'logs' | 'traces' | 'services' | 'alerts';
+
+/** The console's views by name, in reading order, for a menu of your own. */
+export const OBSERVABILITY_VIEWS: readonly { id: ObservabilityView; label: string }[] = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'alerts', label: 'Alerts' },
+  { id: 'traces', label: 'Traces' },
+  { id: 'logs', label: 'Logs' },
+  { id: 'services', label: 'Service map' },
+];
 
 const PAGES: AppShellPage[] = [
   { id: 'alerts', label: 'Alerts', href: '#alerts', icon: BellIcon, note: 1, noteIntent: 'warning', live: { figure: '1 firing', text: OBSERVABILITY_ALERTS.find((alert) => alert.state === 'firing')?.name } },
@@ -175,7 +184,13 @@ function Traces({ traceId, onOpenTrace }: { traceId: string | null; onOpenTrace:
 
 export interface ObservabilityConsoleProps extends Omit<HTMLAttributes<HTMLDivElement>, 'className'> {
   /** The view open on mount. Default `overview`. */
-  defaultView?: View;
+  defaultView?: ObservabilityView;
+  /** The view, controlled. Leave it unset and the console keeps its own. */
+  view?: ObservabilityView;
+  /** Called with a view when it is chosen. */
+  onViewChange?: (view: ObservabilityView) => void;
+  /** Merged into the root's classes. */
+  className?: string;
 }
 
 /**
@@ -188,16 +203,18 @@ export interface ObservabilityConsoleProps extends Omit<HTMLAttributes<HTMLDivEl
  * A composition of exported components and nothing else — the acceptance
  * test for the observability surface (#407), served at `/site/examples/observability/`.
  */
-export const ObservabilityConsole = forwardRef<HTMLDivElement, ObservabilityConsoleProps>(function ObservabilityConsole({ defaultView = 'overview', ...props }, ref) {
+export const ObservabilityConsole = forwardRef<HTMLDivElement, ObservabilityConsoleProps>(function ObservabilityConsole({ defaultView = 'overview', view: asked, onViewChange, ...props }, ref) {
   // A view opened in another tab is in the address. The server has none, so it renders `defaultView`.
   const address = useSyncExternalStore(onAddress, () => window.location.hash, () => '');
-  const [chosen, setChosen] = useState<View>();
-  const view = chosen ?? (PAGES.find((one) => one.href === address)?.id as View | undefined) ?? defaultView;
+  const [chosen, setChosen] = useState<ObservabilityView>();
+  const view = asked ?? chosen ?? (PAGES.find((one) => one.href === address)?.id as ObservabilityView | undefined) ?? defaultView;
   const page = useRef<HTMLElement>(null);
-  const show = (next: View) => {
+  const show = (next: ObservabilityView) => {
     setChosen(next);
-    if (page.current) page.current.scrollTop = 0;
+    onViewChange?.(next);
   };
+  // Whoever chose it, a view opens at its top.
+  useEffect(() => { if (page.current) page.current.scrollTop = 0; }, [view]);
   const [traceId, setTraceId] = useState<string | null>(null);
   const openTrace = (id: string) => { setTraceId(id); show('traces'); };
   const current = PAGES.find((item) => item.id === view)!;
@@ -212,7 +229,7 @@ export const ObservabilityConsole = forwardRef<HTMLDivElement, ObservabilityCons
         label="Observability"
         groups={[{ label: 'Checkout', items: PAGES }]}
         activeId={view}
-        onNavigate={(id) => show(id as View)}
+        onNavigate={(id) => show(id as ObservabilityView)}
         menu="launcher"
         dock={['overview', 'logs', 'traces', 'alerts']}
         facts={[{ label: 'Service', value: 'checkout' }, { label: 'Region', value: 'eu-west-1' }, { label: 'Environment', value: 'prod' }]}
@@ -221,7 +238,7 @@ export const ObservabilityConsole = forwardRef<HTMLDivElement, ObservabilityCons
         <ShellPage
           ref={page}
           title={current.label}
-          context={<><TimeRangePicker /><FreshnessIndicator updatedAt={OBSERVABILITY_NOW - 8_000} now={OBSERVABILITY_NOW} live /></>}
+          context={<><TimeRangePicker className="max-w-none flex-nowrap" /><FreshnessIndicator updatedAt={OBSERVABILITY_NOW - 8_000} now={OBSERVABILITY_NOW} live /></>}
         >
             {view === 'overview' ? <Overview onOpenTrace={openTrace} onOpenAlerts={() => show('alerts')} /> : null}
             {view === 'logs' ? <Logs onOpenTrace={openTrace} /> : null}

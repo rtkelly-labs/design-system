@@ -411,7 +411,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'TLDR', group: 'Content', height: 42, layout: 'side', states: fromStories(TLDRStories, ['Default']) },
   { component: 'Tag', group: 'Content', height: 23, layout: 'side', states: fromStories(TagStories, ['Row']) },
   { component: 'Prose', group: 'Content', height: 81, layout: 'side', states: fromStories(ProseStories, ['Default']) },
-  { component: 'CodeBlock', group: 'Content', height: 103, layout: 'side', states: [...fromStories(CodeBlockStories, ['Default', 'NotCopyable']), custom('attached', () => (<div><div className="type-label border-2 border-edge-strong px-3 py-2">A strip that draws the top edge</div><CodeBlockAttachment value={true}><CodeBlock title="app.ts" language="ts">{'export const answer = 42;'}</CodeBlock></CodeBlockAttachment></div>))] },
+  { component: 'CodeBlock', group: 'Content', height: 106, layout: 'side', states: [...fromStories(CodeBlockStories, ['Default', 'NotCopyable']), custom('attached', () => (<div><div className="type-label border-2 border-edge-strong px-3 py-2">A strip that draws the top edge</div><CodeBlockAttachment value={true}><CodeBlock title="app.ts" language="ts">{'export const answer = 42;'}</CodeBlock></CodeBlockAttachment></div>))] },
   { component: 'CodeTabs', group: 'Content', height: 40, layout: 'side', states: fromStories(CodeTabsStories, ['Merged']) },
   { component: 'TerminalOutput', group: 'Content', height: 64, layout: 'side', states: fromStories(TerminalOutputStories, ['Default']) },
   { component: 'Steps', group: 'Content', height: 127, layout: 'side', states: fromStories(StepsStories, ['Default', 'Strong']) },
@@ -419,7 +419,7 @@ export const PLATES: readonly PlateSpec[] = [
   {
     component: 'AnchorHeading',
     group: 'Content',
-    height: 148,
+    height: 152,
     layout: 'side',
     // Headings carry no type of their own: the level scale comes from `Prose`, which is where they live in a docs page,
     // so the story is shown inside it (bare, h1-h4 are four identical lines). The copy-link anchor is hidden until hover

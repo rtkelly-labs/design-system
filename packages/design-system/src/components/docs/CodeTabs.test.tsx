@@ -170,7 +170,7 @@ describe('CodeTabs', () => {
     );
     const bars = container.querySelectorAll('.docs-codeblock-bar');
     expect(bars).toHaveLength(1);
-    expect(bars[0]?.textContent).toBe('config.tsts');
+    expect(bars[0]?.textContent).toBe('config.tstsCopy');
   });
 
   it('still switches tabs and keeps its accent with the root props a caller adds', () => {

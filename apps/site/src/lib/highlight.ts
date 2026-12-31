@@ -8,10 +8,9 @@ import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
  * Syntax highlighting, at build time, in a Server Component.
  *
  * Shiki runs where the page is rendered and ships no JavaScript: the output is
- * spans whose colours are CSS custom properties (`--shiki-token-keyword`), and
- * `globals.css` points each one at a design-system role. `CodeBlock` deliberately takes pre-rendered
- * children rather than owning a highlighter (issue 209) — so the role mapping lives
- * in this site, in one place, and never names a hue.
+ * spans whose colours are CSS custom properties (`--shiki-token-keyword`), and the
+ * package's stylesheet points each one at a role. `CodeBlock` deliberately takes pre-rendered
+ * children rather than owning a highlighter (issue 209).
  */
 
 const base = createCssVariablesTheme({

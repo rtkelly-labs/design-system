@@ -3,7 +3,7 @@
  *
  * It opens each one on both levels in the built Storybook and fails on one that throws, or that asks for a file that is
  * not there. It then draws each at every density, on a phone and on a desk, and fails on one that grows sideways, or on
- * an app of the desktop whose controls do not follow. It has a workflow of its own (`samples-storybook.yml`), outside the required check.
+ * an app of the desktop whose controls do not follow, or whose title is the window's again. It has a workflow of its own (`samples-storybook.yml`), outside the required check.
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -79,6 +79,13 @@ async function densities() {
     const say = (what) => problems.push(`${sample.slug} at ${viewport.width}px: ${what}`);
     if (apps.includes(sample.slug) && standard.high > 0 && !(compact.high < standard.high && standard.high < roomy.high)) say(`its controls do not follow the density (${compact.high}, ${standard.high} and ${roomy.high}px in all)`);
     if (Math.max(compact.past, roomy.past) > Math.max(standard.past, 0)) say('a density makes the page wider than the window');
+    const said = apps.includes(sample.slug) && await page.evaluate((titles) => {
+      document.documentElement.setAttribute('data-embed', 'window');
+      // Only for a screen reader (`sr-only`), by itself or in something that is.
+      const unseen = (one) => one !== null && ((one.offsetHeight <= 1 && getComputedStyle(one).position === 'absolute') || unseen(one.parentElement));
+      return [...document.querySelectorAll('h1, h2')].some((one) => !unseen(one) && titles.includes(one.textContent.trim().toLowerCase()));
+    }, [sample.title, sample.heading ?? sample.title].map((title) => title.toLowerCase()));
+    if (said) say("its title repeats the window's (`SAID_ABOVE`)");
     await page.close();
   }
 }
