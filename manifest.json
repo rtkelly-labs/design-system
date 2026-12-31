@@ -1,0 +1,29 @@
+{
+  "pr": "821",
+  "head": "a147562b8b35a4fe86b93652e6d62665d3746b34",
+  "base": "1a6bc72ec62776a26b7c639d872b598887ef2635",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 449,
+  "baseStatus": "rendered",
+  "changed": [
+    "docs-layout-mobile",
+    "anchorheading-levels",
+    "code-inspector-circle",
+    "code-inspector-circular-use",
+    "code-inspector-hotspots",
+    "docpager-both",
+    "docsheader-with-search",
+    "docslayout-default",
+    "docssidebar-default",
+    "portal-full",
+    "tableofcontents-default"
+  ],
+  "added": [
+    "docpager-long-titles",
+    "docssidebar-dense",
+    "docssidebar-long-names"
+  ],
+  "unavailable": [],
+  "failures": []
+}
