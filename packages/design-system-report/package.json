@@ -24,7 +24,7 @@
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
-    "typecheck": "node node_modules/@typescript/native/bin/tsc --noEmit",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "report": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/report.mjs",
@@ -56,11 +56,11 @@
     "@rtkelly-labs/design-system": "workspace:^",
     "@tailwindcss/typography": "^0.5.16",
     "esbuild": "^0.25.0 || ^0.26.0 || ^0.27.0 || ^0.28.0",
-    "playwright": "^1.62.1",
+    "playwright": "^1.66.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwindcss": "^4.0.0",
-    "typescript": "^5.0.0 || ^6.0.0"
+    "typescript": "^5.0.0 || ^6.0.0 || ^7.0.0"
   },
   "peerDependenciesMeta": {
     "@tailwindcss/typography": {
@@ -79,16 +79,17 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@typescript/native": "npm:typescript@^7.1.2",
     "esbuild": "^0.28.2",
     "knip": "^6.59.0",
-    "pdfjs-dist": "6.3.289",
-    "playwright": "^1.62.1",
+    "pdfjs-dist": "^6.5.438",
+    "playwright": "^1.66.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "rolldown": "^1.6.0",
+    "rolldown-plugin-dts": "^0.31.3",
     "tailwindcss": "^4.3.5",
     "tsup": "^9.0.0",
-    "typescript": "^6.0.3",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
 }

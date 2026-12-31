@@ -69,7 +69,9 @@
  * own, answered by the page's setting as well as the system's: `reduced` asks
  * for it with the system silent, and `full` declines it. `reader-colors:` is
  * for what colour alone was telling apart, while any reader colour set is on, and
- * `high-contrast:` for what one surface against another was. */
+ * `high-contrast:` for what one surface against another was.
+ * `large-targets:` is for a control off the control scale, while the reader asks
+ * for large ones, and `touch-targets:` for one that a touch screen makes large too. */
 @custom-variant motion-reduce {
   @media (prefers-reduced-motion: reduce) {
     &:where(:root:not([data-a11y-motion="full"]), :root:not([data-a11y-motion="full"]) *) {
@@ -82,6 +84,15 @@
 }
 @custom-variant reader-colors (&:where(:root[data-a11y-colors] *));
 @custom-variant high-contrast (&:where(:root[data-a11y-contrast="high"] *));
+@custom-variant large-targets (&:where(:root[data-a11y-targets="large"] *));
+@custom-variant touch-targets {
+  @media (any-pointer: coarse) {
+    @slot;
+  }
+  &:where(:root[data-a11y-targets="large"] *) {
+    @slot;
+  }
+}
 
 /* ==========================================================================
    Utility surface
@@ -1111,6 +1122,22 @@
 /* Motion is `motion-reduce:`, above. This is the one movement no class asks for. */
 :root[data-a11y-motion="reduced"] {
   scroll-behavior: auto;
+}
+
+/* Targets. Every step of the control scale under 44px is raised to it, so a
+ * control follows whatever its size. One off the scale uses `large-targets:`. */
+:root[data-a11y-targets="large"] {
+  --ds-control-xs-height: 2.75rem;
+  --ds-control-sm-height: 2.75rem;
+  --ds-control-md-height: 2.75rem;
+}
+
+/* In `base`, so a utility on the control still wins. An `sr-only` one has no target to size. */
+@layer base {
+  :root[data-a11y-targets="large"] :is(button, summary):not(.sr-only) {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
 }
 
 /* Native form controls, scrollbars and the caret follow `color-scheme`, which

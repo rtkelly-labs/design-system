@@ -134,6 +134,27 @@ describe('main', () => {
     expect(out).toContain('needs a reason');
   });
 
+  it('excuses exactly as many findings as an entry counts', () => {
+    const root = tree({ 'a.css': '.a { font-size: 11px; }\n.b { font-size: 11px; }' });
+    const file = path.join(root, 'exceptions.json');
+    const rel = path.relative(process.cwd(), path.join(root, 'a.css')).split(path.sep).join('/');
+    const counted = (count: number) => {
+      writeFileSync(file, JSON.stringify([{ file: rel, match: 'font-size: 11px', count, reason: 'GitHub chip parity' }]));
+      return run('--exceptions-file', file, root);
+    };
+    expect(counted(2).code).toBe(0);
+    expect(counted(1)).toMatchObject({ code: 1, out: expect.stringContaining('says "count": 1, and there are 2') });
+    expect(counted(3).code).toBe(1);
+  });
+
+  it('refuses the scale without a role only when asked', () => {
+    const root = tree({ 'a.tsx': '<b className="font-mono font-bold text-body" />' });
+    expect(run(root).code).toBe(0);
+    const { code, out } = run('--only', 'type', '--roles-only', root);
+    expect(code).toBe(1);
+    expect(out).toContain('3 finding(s)');
+  });
+
   it('exits 2, with a sentence, when it was asked for something it cannot do', () => {
     const root = tree({ 'a.css': '.a { margin: 0 }', 'bad.json': '{' });
     const says = (text: RegExp, ...argv: string[]) => {

@@ -28,7 +28,7 @@ function Page({ onClose, sidebar = <a id="start" href="/start">Getting started</
   );
 }
 
-// jsdom ships no `matchMedia`, so without this the layout reads as narrow.
+// `src/test-setup.ts` leaves no `matchMedia`, so without this the layout reads as narrow.
 function mockWidth(wide: boolean) {
   const listeners = new Set<() => void>();
   let matches = wide;

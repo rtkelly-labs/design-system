@@ -119,10 +119,10 @@ export const FigureFrame = React.forwardRef<HTMLElement, FigureFrameProps>(funct
       data-weight={weight}
       ref={ref}
       aria-label={title ?? 'Document figure'}
-      className={cn('mx-auto my-8 w-full max-w-5xl font-sans text-sm text-content-primary in-data-framed:my-4 in-data-framed:first:mt-0 in-data-framed:last:mb-0', look.root, className)}
+      className={cn('mx-auto my-8 w-full max-w-5xl type-data text-content-primary in-data-framed:my-4 in-data-framed:first:mt-0 in-data-framed:last:mb-0', look.root, className)}
       {...rest}
     >
-      {title ? <figcaption className={cn('not-prose text-sm font-bold', look.title)}>{title}</figcaption> : null}
+      {title ? <figcaption className={cn('not-prose type-data type-strong', look.title)}>{title}</figcaption> : null}
       {/* On the body and not the figure, so the title and the body still answer to the parent. */}
       <div data-framed={resolved === 'line' ? undefined : ''} className={cn('flex min-w-0 flex-col gap-6', look.body, title && look.titled)}>{children}</div>
     </figure>
@@ -146,9 +146,9 @@ export function FigureProse({ className, ...props }: React.ComponentProps<'div'>
         '[&_ol]:m-0 [&_ol]:flex [&_ol]:list-none [&_ol]:flex-col [&_ol]:gap-1 [&_ol]:p-0',
         '[&_li]:relative [&_li]:pl-4 [&_li]:before:absolute [&_li]:before:left-0 [&_li]:before:text-content-muted [&_li]:before:content-[\'-\']',
         '[&_a]:text-content-primary [&_a]:underline [&_a]:decoration-dashed [&_a]:underline-offset-[0.2em]',
-        '[&_code]:font-semibold [&_code]:text-content-primary',
-        '[&_pre]:m-0 [&_pre]:whitespace-pre-wrap [&_pre_code]:font-normal [&_pre_code]:text-inherit',
-        '[&_strong]:font-semibold [&_strong]:text-content-primary',
+        '[&_code]:type-strong [&_code]:text-content-primary',
+        '[&_pre]:m-0 [&_pre]:whitespace-pre-wrap [&_pre_code]:type-normal [&_pre_code]:text-inherit',
+        '[&_strong]:type-strong [&_strong]:text-content-primary',
         '[&_em]:text-content-secondary [&_em]:not-italic',
         className,
       )}

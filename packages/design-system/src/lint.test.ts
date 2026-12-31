@@ -123,7 +123,7 @@ describe('no-custom-classname', () => {
   });
 
   /**
-   * `recipe` is this repo's name for `tv`, and it is not in the plugin's default
+   * `recipe` is this repo's own builder, and it is not in the plugin's default
    * function list. Without it configured the rule never looks inside a recipe —
    * which is where most class strings in this package live, so the rule would
    * appear to pass while checking almost nothing.

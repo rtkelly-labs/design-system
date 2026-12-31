@@ -78,7 +78,7 @@ is a colour, so it survives greyscale, print and a reader who cannot tell the hu
 The standard look is chosen for how it reads and feels. It is not toned down to suit every reader at
 once.
 
-Every page has accessibility settings beside the theme: colours, contrast and motion. Each is
+Every page has accessibility settings beside the theme: colours, contrast, motion and targets. Each is
 designed and tested as carefully as the standard look, and the choice is remembered.
 
 Some things are never left to a setting: text meets the contrast floor, everything works from a

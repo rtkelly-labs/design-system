@@ -66,7 +66,7 @@ describe('renderReport', () => {
     // Used by the fixture, directly and through ReportDocument.
     expect(html).toContain('.text-\\[0\\.8125rem\\]');
     expect(html).toContain('.text-content-secondary');
-    expect(html).toContain('.font-display');
+    expect(html).toContain('.type-heading-1');
 
     // Real Tailwind utilities that nothing in the fixture renders.
     for (const unused of ['.rotate-45', '.animate-spin', '.text-content-inverse']) {

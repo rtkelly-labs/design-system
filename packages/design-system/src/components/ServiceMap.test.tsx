@@ -37,7 +37,8 @@ describe('ServiceMap', () => {
     expect(canvas.getAttribute('preserveAspectRatio')).toBe('xMidYMid meet');
     expect(within(canvas).getAllByRole('button')).toHaveLength(4);
     expect(screen.getByText('4 services, 3 connections. 1 service over the 5% error threshold: payments.')).toBeTruthy();
-    expect(node('postgres').getAttribute('aria-label')).toBe('postgres, database, 1 request, 0 errors, 0% error rate, average 120ms, p95 120ms, called by 1 service, calls 0 services');
+    expect(node('postgres').getAttribute('aria-label')).toBe('postgres, db, 1 req, 0% err, avg 120ms, p95 120ms, database, 0 errors in 1 request, called by 1 service, calls 0 services');
+    expect(node('payments').getAttribute('aria-label')).toMatch(/^payments, svc, 1 req, 100% err, .*, over the error threshold, service, 1 error in 1 request, /);
     expect(node('payments').getAttribute('data-over-threshold')).toBe('true');
     expect(node('payments').querySelector('[data-part="danger-badge"]')).toBeTruthy();
     expect(node('web').querySelector('[data-part="danger-badge"]')).toBeNull();

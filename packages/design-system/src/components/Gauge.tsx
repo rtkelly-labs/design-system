@@ -156,7 +156,7 @@ export const Gauge = forwardRef<HTMLSpanElement, GaugeProps>(
               key={`gauge-char-${idx}`}
               className={
                 item.isTarget
-                  ? 'text-intent-warning font-bold'
+                  ? 'text-intent-warning type-strong'
                   : item.isFilled
                     ? accentClass
                     : 'text-content-muted'
@@ -178,7 +178,7 @@ export const Gauge = forwardRef<HTMLSpanElement, GaugeProps>(
         {showValue && (
           <span
             data-slot="gauge-value"
-            className="ml-1.5 font-mono text-xs font-bold text-content-primary"
+            className="ml-1.5 font-mono text-xs type-strong text-content-primary"
           >
             {formattedValue}
           </span>

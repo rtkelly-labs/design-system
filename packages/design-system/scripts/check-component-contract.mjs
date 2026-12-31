@@ -14,9 +14,9 @@
  *
  * ## A ratchet, per clause
  *
- * Every budget is the count on the day this landed, and CI fails only if one
- * rises. Per clause rather than one total, so an improvement to `recipe` cannot
- * pay for a regression in `ref`.
+ * Every budget is the count on the day this landed, and CI fails if one rises
+ * or drops below budget. Per clause rather than one total, so an improvement to
+ * `recipe` cannot pay for a regression in `ref`.
  *
  * Four clauses belong to a component, not to its file: `ref`, `displayName`,
  * `recipe` and `spread`. They are asked of each exported component
@@ -62,11 +62,11 @@ const PROVIDERS = {
   'docs/mdxComponents.tsx': 'A mapping object handed to MDXProvider, not a component.',
 };
 
-/** Counts on the day this landed. Lower a line as it is paid down; delete at zero. */
+/** Counts on the day this landed. Lower a line in the same commit as it is paid down; delete at zero. */
 const BUDGET = {
-  untested: 17,
-  inlineStyle: 91,
-  classCalc: 2,
+  untested: 13,
+  inlineStyle: 66,
+  classCalc: 1,
   slotReach: 3,
 };
 
@@ -310,9 +310,15 @@ if (over.length) {
     for (const f of missing.slice(0, 5)) console.error(`      ${f}`);
   }
   console.error('\nLower the budget when you pay one down; do not raise it to land a new component.');
-  process.exit(1);
+  process.exitCode = 1;
 }
 
-for (const [clause, missing] of under) {
-  console.log(`  ${clause}: ${missing.length} of ${BUDGET[clause]} — lower the budget.`);
+if (under.length) {
+  console.error(`\nComponent contract failed — ${under.length} clause(s) below budget:\n`);
+  for (const [clause, missing] of under) {
+    const action = missing.length === 0 ? 'delete the line' : `lower to ${missing.length}`;
+    console.error(`  - ${clause}: ${missing.length} of ${BUDGET[clause]} (${action})`);
+  }
+  console.error('\nLower BUDGET in scripts/check-component-contract.mjs in the commit that earned it.');
+  process.exitCode = 1;
 }

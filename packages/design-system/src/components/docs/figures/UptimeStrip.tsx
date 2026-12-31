@@ -34,7 +34,7 @@ function statusClass(palette: FigurePalette | undefined, status: UptimeStatus): 
   if (status === 'ok') return 'text-accent-primary';
   if (status === 'degraded') return palette === 'multi' ? 'text-accent-secondary' : 'text-content-secondary';
   // The reason to read the strip, so it is a filled cell and the one mark in an intent colour.
-  if (status === 'down') return 'bg-intent-danger text-content-inverse font-bold';
+  if (status === 'down') return 'bg-intent-danger text-content-inverse type-strong';
   return 'text-content-muted';
 }
 

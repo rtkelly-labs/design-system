@@ -24,7 +24,7 @@ const errorSummary = recipe({
     description: 'max-w-prose type-body text-control-sm text-content-secondary',
     list: 'm-0 flex list-none flex-col gap-2 p-0',
     item: 'flex gap-2 type-body text-control-sm',
-    link: 'type-strong text-intent-danger underline underline-offset-4 hover:no-underline',
+    link: 'large-targets:min-h-11 large-targets:content-center type-strong text-intent-danger underline underline-offset-4 hover:no-underline',
   },
 });
 

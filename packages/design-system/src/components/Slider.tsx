@@ -25,7 +25,8 @@ const slider = recipe({
       + 'forced-colors:bg-[Highlight] forced-colors:data-[disabled]:bg-[GrayText]',
     // The focused element is a hidden input inside the thumb, so the thumb draws its ring.
     thumb:
-      'size-5 border-2 border-edge-strong bg-surface-base has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 '
+      'large-targets:after:absolute large-targets:after:top-1/2 large-targets:after:left-1/2 large-targets:after:size-11 large-targets:after:-translate-1/2 '
+      + 'size-5 border-2 border-edge-strong bg-surface-base has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 '
       + 'has-[:focus-visible]:outline-[var(--ds-focus-color,var(--ds-accent-primary))] data-[disabled]:border-edge-subtle '
       + 'forced-colors:bg-[ButtonText]',
     value: 'type-label shrink-0 text-right tabular-nums text-content-primary',

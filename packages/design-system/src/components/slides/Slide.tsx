@@ -63,23 +63,15 @@ export const Slide: React.FC<SlideProps> = ({
       {title && (
         <div style={{ marginBottom: '2rem', borderBottom: '2px solid var(--ds-border-strong)', paddingBottom: '1rem' }}>
           <h2
-            style={{
-              fontFamily: 'var(--ds-font-display)',
-              fontSize: '2.5rem',
-              fontWeight: 800,
-              textTransform: 'uppercase',
-              letterSpacing: '-0.02em',
-              color: 'var(--ds-text-primary)',
-              margin: 0,
-            }}
+            className="type-heading-1"
+            style={{ '--ds-role-heading-1-size': '2.5rem', color: 'var(--ds-text-primary)', margin: 0 } as React.CSSProperties}
           >
             {title}
           </h2>
           {subtitle && (
             <p
+              className="type-body"
               style={{
-                fontFamily: 'var(--ds-font-body)',
-                fontSize: '1rem',
                 color: 'var(--slide-accent, var(--ds-accent-primary))',
                 marginTop: '0.5rem',
               }}
@@ -98,6 +90,7 @@ export const Slide: React.FC<SlideProps> = ({
       {hasFooter ? (
         <div
           data-slot="slide-footer"
+          className="type-note"
           style={{
             marginTop: '2rem',
             paddingTop: '1rem',
@@ -105,8 +98,6 @@ export const Slide: React.FC<SlideProps> = ({
             display: 'flex',
             justifyContent: 'flex-end',
             alignItems: 'center',
-            fontFamily: 'var(--ds-font-body)',
-            fontSize: 'var(--ds-type-caption)',
             color: 'var(--slide-accent, var(--ds-accent-primary))',
           }}
         >

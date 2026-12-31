@@ -16,6 +16,7 @@ import {
 import { useControllableState } from '../hooks/useControllableState';
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
 import { cn, recipe } from '../lib/recipe';
+import type { Density } from '../lib/theme';
 import { formatTimeTick, formatTimestamp, timeTicks, type TimeRange } from '../lib/timeRange';
 import {
   areaPath,
@@ -80,7 +81,7 @@ export const TIME_SERIES_VARIANTS = {
   yDomain: ['zero', 'data'],
   legend: ['top', 'bottom', 'none', 'inline'],
   colorStrategy: ['categorical', 'emphasis'],
-  density: ['regular', 'compact'],
+  density: ['comfortable', 'compact'],
 } as const;
 
 /** How the series are drawn. */
@@ -97,8 +98,6 @@ export type TimeSeriesYDomain = (typeof TIME_SERIES_VARIANTS.yDomain)[number] | 
 export type TimeSeriesLegend = (typeof TIME_SERIES_VARIANTS.legend)[number];
 /** How series are coloured. */
 export type TimeSeriesColorStrategy = (typeof TIME_SERIES_VARIANTS.colorStrategy)[number];
-/** Spacing and type size. */
-export type TimeSeriesDensity = (typeof TIME_SERIES_VARIANTS.density)[number];
 
 /** Width used until the container is measured (and always, in jsdom). */
 const FALLBACK_WIDTH = 640;
@@ -237,8 +236,8 @@ export interface TimeSeriesChartProps extends Omit<HTMLAttributes<HTMLDivElement
   colorStrategy?: TimeSeriesColorStrategy;
   /** The series `emphasis` highlights. Default: the first series. */
   emphasisSeriesId?: string;
-  /** `regular` (default) or `compact` — smaller insets and type, no unit caption — for cards and small multiples. */
-  density?: TimeSeriesDensity;
+  /** `comfortable` (default) or `compact` — smaller insets and type, no unit caption — for cards and small multiples. */
+  density?: Density;
   /** Vertical markers at moments in time, such as deploys. */
   annotations?: readonly TimeSeriesAnnotation[];
   /** Draw the axes and their labels. Default true; false gives a sparkline-like plot. */
@@ -307,7 +306,7 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
     legend = 'bottom',
     colorStrategy = 'categorical',
     emphasisSeriesId,
-    density = 'regular',
+    density = 'comfortable',
     annotations = NO_ANNOTATIONS,
     showAxes = true,
     thresholds = NO_THRESHOLDS,

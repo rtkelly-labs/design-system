@@ -6,12 +6,12 @@ import { ReferenceList } from './ReferenceList';
 const dependencyLink = recipe({
   slots: {
     root: 'flex min-w-0 flex-col gap-4 text-content-primary',
-    ends: 'flex min-w-0 items-stretch type-data font-semibold',
+    ends: 'flex min-w-0 items-stretch type-data type-strong',
     end: 'flex min-w-0 items-center border border-edge-strong bg-surface-raised px-3 py-2 wrap-anywhere',
     lines: 'w-16 shrink-0 self-center sm:w-24',
-    mutual: 'm-0 type-note font-semibold text-intent-danger',
+    mutual: 'm-0 type-note type-strong text-intent-danger',
     way: 'flex min-w-0 flex-col gap-1',
-    title: 'm-0 type-data font-semibold wrap-anywhere',
+    title: 'm-0 type-data type-strong wrap-anywhere',
     none: 'm-0 type-note text-content-secondary',
   },
 });

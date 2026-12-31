@@ -58,7 +58,7 @@ function LevelPanel({ level }: { level: ThemeLevel }) {
         </Button>
       </div>
 
-      <Card title="Raised surface" description="Elevation, border and shadow all follow the level." />
+      <Card variant="card" title="Raised surface" description="Elevation, border and shadow all follow the level." />
 
       {/* The mark itself changes with polarity — terminal rule on the dark
           levels, hand-ruled pencil dash on the light ones. */}
