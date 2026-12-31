@@ -24,7 +24,8 @@ export const Tag = forwardRef<HTMLAnchorElement | HTMLButtonElement | HTMLSpanEl
 ) {
   const baseClasses =
     'inline-block type-label border border-edge-default bg-surface-sunken text-content-secondary px-2 py-1 transition-all';
-  const combinedClasses = cn(baseClasses, className);
+  const hoverClasses = (href || onClick) && 'hover:bg-surface-raised hover:text-content-primary';
+  const combinedClasses = cn(baseClasses, hoverClasses, className);
   const label = text.startsWith(prefix) ? text : `${prefix}${text.split(' ').join('-')}`;
 
   if (href) {
