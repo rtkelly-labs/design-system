@@ -43,9 +43,11 @@ import {
 } from '@rtkelly-labs/design-system';
 import { EdgeRules, PanePager, useScrollCue } from '../scroll-cue';
 import { refused, shown } from '../../samples/useDesktop';
+import { SAID_ABOVE } from '../../samples/useEmbedded';
 import { useLinkedItem } from '../../samples/useLinkedItem';
 import {
   ASSIGNEES,
+  BOARD,
   COLUMNS,
   INITIAL_ORDER,
   LABELS,
@@ -104,14 +106,14 @@ function CardFace({ task, overdueLabel = true }: { task: Task; overdueLabel?: bo
         <ul className="m-0 mt-2 flex list-none flex-wrap gap-1 p-0" aria-label="Labels">
           {task.labels.map((l) => (
             <li key={l}>
-              <Tag text={LABELS[l].text} className="px-1.5 py-0.5 text-[0.65rem]" />
+              <Tag text={LABELS[l].text} className="px-1.5 py-0.5 text-[calc(0.65rem+var(--ds-text-boost))]" />
             </li>
           ))}
         </ul>
       )}
       <div className="mt-2 flex items-center justify-between gap-2 type-note">
         <span className="flex items-center gap-2">
-          <Badge accent={PRIORITY_ACCENT[task.priority]} className="px-1.5 py-0 text-[0.65rem]">
+          <Badge accent={PRIORITY_ACCENT[task.priority]} className="px-1.5 py-0 text-[calc(0.65rem+var(--ds-text-boost))]">
             {task.priority}
           </Badge>
           {task.due && (
@@ -430,9 +432,9 @@ export default function KanbanBoard() {
     <main data-type-set="dense" className="min-h-screen bg-surface-base p-4 type-body text-content-primary sm:p-6 print:p-0">
       <header className="mb-4 flex flex-col gap-4 print:mb-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
+          <div className={SAID_ABOVE}>
             <p className="m-0 type-label text-content-secondary">DS Core</p>
-            <h1 className="m-0 type-heading-1">Sprint 42 board</h1>
+            <h1 className="m-0 type-heading-1">{BOARD}</h1>
           </div>
           <div className="w-full max-w-xs print:max-w-[16rem]">
             <Progress

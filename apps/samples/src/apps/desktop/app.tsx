@@ -40,7 +40,7 @@ import { PageSettingContext, usePageSetting } from '../../samples/usePageSetting
 import { useWeight } from '../../samples/useWeight';
 import { ActionCentre } from './ActionCentre';
 import type { AppBar } from './Start';
-import { APPS, APP_IDS, CLOCK, EARLIER, FIRST_OPEN, addressOf } from './data';
+import { APPS, APP_IDS, CLOCK, EARLIER, FIRST_OPEN, addressOf, titleOf } from './data';
 import type { DesktopApp } from './data';
 import { Clipboard } from './Clipboard';
 import type { ClipboardTab, Taker, Takes } from './Clipboard';
@@ -321,7 +321,7 @@ function Desktop({ hydrated, sited, pageOf }: Required<DesktopProps> & { hydrate
 
   return (
     <ShellPage
-      title={phone && front ? bars[front.id]?.title ?? nameOf({ app: front.id }) : 'Desktop'}
+      title={phone && front ? bars[front.id]?.title ?? titleOf(APPS.find((one) => one.id === front.id)!) : 'Desktop'}
       layout="panes"
       context={!phone && (
         <nav aria-label="Open windows" data-control-size="sm" className="flex items-center gap-control">
@@ -443,7 +443,7 @@ function Desktop({ hydrated, sited, pageOf }: Required<DesktopProps> & { hydrate
                   <Window
                     key={w.id}
                     window={w}
-                    title={app.name}
+                    title={titleOf(app)}
                     Icon={app.Icon}
                     active={w === front}
                     screen={screen}

@@ -14,6 +14,7 @@ import {
   serialiseA11yState,
 } from './a11yInitScript';
 import type { A11ySetting, A11ySiteOptions, A11yState } from './a11yInitScript';
+import { READER_TEXT_BOOST } from '../theme/media';
 import type { ReaderDensity } from '../theme/media';
 
 /** Where the choices are kept. Pass your own to keep them with an account. Both calls are synchronous. */
@@ -223,3 +224,10 @@ export function useA11y(): A11yContextValue {
  * by itself. `standard` with no {@link A11yProvider}, and on the server.
  */
 export const useReaderDensity = (): ReaderDensity => useOptionalA11y()?.density ?? 'standard';
+
+/**
+ * How many pixels the reader's text size adds to every size of text, for what a
+ * script lays out around text it draws. Anything in a `type-*` role or a
+ * `text-*` size follows by itself. 0 with no {@link A11yProvider}, and on the server.
+ */
+export const useReaderTextBoost = (): number => READER_TEXT_BOOST[useOptionalA11y()?.state.text ?? 'standard'] * 16;

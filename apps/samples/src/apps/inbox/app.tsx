@@ -22,10 +22,9 @@ import {
   Input,
   Menu,
   MenuItem,
-  MenuRadioGroup,
-  MenuRadioItem,
   MenuSeparator,
   MoreIcon,
+  RefreshIcon,
   Select,
   Skeleton,
   StagedFiles,
@@ -39,10 +38,12 @@ import {
   TabsList,
   TabsPanel,
   TabsTab,
+  cn,
   useToast,
 } from '@rtkelly-labs/design-system';
-import type { AccentToken, StagedFile, TableDensity } from '@rtkelly-labs/design-system';
+import type { AccentToken, StagedFile } from '@rtkelly-labs/design-system';
 import { shown, useTakesFiles } from '../../samples/useDesktop';
+import { SAID_ABOVE } from '../../samples/useEmbedded';
 import { reveal, useLinkedItem } from '../../samples/useLinkedItem';
 import { TASKS } from '../kanban/data';
 import {
@@ -108,7 +109,6 @@ export default function InboxApp() {
   const [view, setView] = useState<View>('all');
   const [statusFilter, setStatusFilter] = useState('any');
   const [priorityFilter, setPriorityFilter] = useState('any');
-  const [density, setDensity] = useState<TableDensity>('comfortable');
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [cursor, setCursor] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -338,14 +338,7 @@ export default function InboxApp() {
     // min-h: below about 32rem the header and toolbar would leave the list no height, so the page scrolls.
     <div className="flex h-full min-h-[32rem] flex-col font-mono">
       {/* Title + view tabs */}
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-4 pt-4 md:px-6">
-        <h2 className="m-0 font-display text-2xl font-bold uppercase tracking-wider text-content-primary">
-          Inbox
-        </h2>
-        <p className="m-0 text-xs text-content-muted">
-          {rows.length} of {issues.length} issues
-        </p>
-      </div>
+      <h2 className={cn('m-0 px-4 pt-4 font-display text-2xl font-bold uppercase tracking-wider text-content-primary md:px-6', SAID_ABOVE)}>Inbox</h2>
 
       <Tabs value={view} onValueChange={(v) => setView(v as View)} variant="underline" accent="primary">
         <TabsList label="Issue views" className="px-4 md:px-6">
@@ -395,8 +388,8 @@ export default function InboxApp() {
         </div>
       ) : (
         <div className="@container border-b border-edge-default px-4 py-2 md:px-6">
-          <div className="grid min-h-14 grid-cols-2 items-center gap-3 @3xl:grid-cols-[minmax(0,1fr)_12rem_12rem_auto_auto]">
-            <div className="col-span-2 @3xl:col-span-1">
+          <div className="grid min-h-14 grid-cols-2 items-center gap-3 @3xl:grid-cols-[minmax(0,1fr)_12rem_12rem_auto]">
+            <div className="col-span-2 flex gap-3 *:first:min-w-0 *:first:flex-1 @3xl:col-span-1">
               <Input
                 id="inbox-search"
                 aria-label="Filter issues"
@@ -404,6 +397,7 @@ export default function InboxApp() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
+              <Button square aria-label="Reload" onClick={reload}><RefreshIcon size="sm" /></Button>
             </div>
             <Select
               aria-label="Status"
@@ -417,15 +411,8 @@ export default function InboxApp() {
               onValueChange={setPriorityFilter}
               options={[{ value: 'any', label: 'Priority: any' }, ...PRIORITIES.map((p) => ({ value: p, label: p }))]}
             />
-            <Menu trigger={<Button>Density</Button>} align="end">
-              <MenuRadioGroup label="Row density" value={density} onValueChange={(v) => setDensity(v as TableDensity)}>
-                <MenuRadioItem value="compact" closeOnClick>Compact</MenuRadioItem>
-                <MenuRadioItem value="comfortable" closeOnClick>Comfortable</MenuRadioItem>
-              </MenuRadioGroup>
-              <MenuSeparator />
-              <MenuItem onClick={reload}>Reload (skeleton)</MenuItem>
-            </Menu>
-            <Button onClick={clearFilters} disabled={!filtered}>
+            {/* On a phone only while there is something to reset, since it takes a row to itself. */}
+            <Button onClick={clearFilters} disabled={!filtered} className="col-span-2 disabled:hidden @3xl:col-span-1 @3xl:disabled:inline-flex">
               Reset
             </Button>
           </div>
@@ -443,7 +430,7 @@ export default function InboxApp() {
         {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- see SHIM above */}
         <div role="group" aria-label="Issue list" onKeyDown={onListKeyDown} className="flex min-h-0 min-w-0 flex-col">
           {loading ? (
-            <ListSkeleton density={density} />
+            <ListSkeleton />
           ) : rows.length === 0 ? (
             <div>
               <EmptyState
@@ -460,7 +447,6 @@ export default function InboxApp() {
             <Table
               label="Issues. Use J and K to move, X to select, Enter to open, E to archive."
               appearance="quiet"
-              density={density}
               containerClassName="min-h-0 flex-1 overflow-y-auto"
               className="table-fixed md:table-auto"
               aria-rowcount={rows.length + 1}
@@ -543,7 +529,7 @@ export default function InboxApp() {
                             <Badge
                               key={l}
                               accent="quiet"
-                              className="hidden shrink-0 border px-1.5 py-0 text-[0.65rem] 2xl:inline-flex"
+                              className="hidden shrink-0 border px-1.5 py-0 text-[calc(0.65rem+var(--ds-text-boost))] 2xl:inline-flex"
                             >
                               {l}
                             </Badge>
@@ -591,9 +577,10 @@ export default function InboxApp() {
             </Table>
           )}
           {/* Keys, as a status line under the list; not on a phone, which has no keyboard. */}
-          <p className="m-0 hidden border-t border-edge-default px-4 py-1 text-xs text-content-muted md:block md:px-6">
-            J/K move · X select · Shift+J/K range · Enter open · E archive · / filter · Esc clear
-          </p>
+          <div className="hidden justify-between gap-6 border-t border-edge-default px-4 py-1 text-xs text-content-muted md:flex md:px-6">
+            <p className="m-0 truncate">J/K move · X select · Shift+J/K range · Enter open · E archive · / filter · Esc clear</p>
+            {filtered && <p className="m-0 shrink-0">{rows.length} of {issues.length} issues</p>}
+          </div>
         </div>
 
         {/* Split pane on wide screens; a Drawer below it. */}
@@ -615,20 +602,19 @@ export default function InboxApp() {
   );
 }
 
-function ListSkeleton({ density }: { density: TableDensity }) {
-  const h = density === 'compact' ? 'h-5' : 'h-6';
+function ListSkeleton() {
   return (
     <div role="status" aria-label="Loading issues" className="flex flex-col gap-0">
       {Array.from({ length: 12 }, (_, i) => (
         <div
           key={i}
-          className={`flex items-center gap-3 border-b border-edge-subtle px-3 ${density === 'compact' ? 'py-2' : 'py-3'}`}
+          className="flex items-center gap-3 border-b border-edge-subtle px-3 py-3"
         >
           <Skeleton className="h-4 w-4 shrink-0" />
-          <Skeleton className={`${h} w-8 shrink-0`} />
-          <Skeleton className={`${h} hidden w-16 shrink-0 md:block`} />
-          <Skeleton className={`${h} flex-1`} />
-          <Skeleton className={`${h} w-24 shrink-0`} />
+          <Skeleton className="h-6 w-8 shrink-0" />
+          <Skeleton className="h-6 hidden w-16 shrink-0 md:block" />
+          <Skeleton className="h-6 flex-1" />
+          <Skeleton className="h-6 w-24 shrink-0" />
         </div>
       ))}
     </div>

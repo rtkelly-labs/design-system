@@ -4,8 +4,9 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { Group, Panel } from 'react-resizable-panels';
-import { Button, AppShell, PlayIcon, ShellPage } from '@rtkelly-labs/design-system';
+import { Button, AppShell, PlayIcon, ShellPage, cn } from '@rtkelly-labs/design-system';
 import type { AppShellSetting } from '@rtkelly-labs/design-system';
+import { BARRED, useBar } from '../../samples/useDesktop';
 import { useEmbedded } from '../../samples/useEmbedded';
 import { usePageSetting } from '../../samples/usePageSetting';
 import { Code } from './code';
@@ -53,6 +54,8 @@ export default function EditorWorkbench() {
     onValueChange: (next) => setWrap(next === 'wrap'),
   }), [wrap]);
   usePageSetting(longLines);
+  const items = useMemo(() => [{ id: 'wrap', label: wrap ? 'Scroll long lines' : 'Wrap long lines' }], [wrap]);
+  useBar(PROJECT, items, () => setWrap(!wrap));
   const page = <Workbench wrap={wrap} />;
   // Embedded there is no site, so the page has a shell of its own, which offers the reader's settings too.
   return embedded ? <OwnShell longLines={longLines}>{page}</OwnShell> : page;
@@ -64,7 +67,7 @@ function OwnShell({ longLines, children }: { longLines: AppShellSetting; childre
       label="Editor menu"
       groups={[]}
       shortcut={false}
-      className="h-full"
+      className={cn('h-full', BARRED)}
       settings={[longLines]}
     >
       {children}

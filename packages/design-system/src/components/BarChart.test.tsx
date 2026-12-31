@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { A11yProvider } from './A11yProvider';
+import { A11Y_DEFAULT, type A11yState } from './a11yInitScript';
 import { BarChart, type BarChartDatum, type BarChartProps } from './BarChart';
 
 const SAMPLE_DATA: BarChartDatum[] = [
@@ -38,6 +40,20 @@ describe('BarChart', () => {
     render(<BarChart data={[{ label: 'A', value: -36.700000001 }]} formatValue={(value) => value.toFixed(1)} onBarClick={() => {}} />);
     expect(screen.getByText('−36.7')).toBeDefined();
     expect(screen.getByRole('button', { name: 'A: -36.7' })).toBeDefined();
+  });
+
+  it('is drawn larger in the space it had, when the reader asks for larger text', () => {
+    const frame = (text: A11yState['text']) => {
+      const storage = { read: () => ({ ...A11Y_DEFAULT, text }), write: () => {} };
+      const { container } = render(<A11yProvider storage={storage}><BarChart data={SAMPLE_DATA} width={650} height={260} /></A11yProvider>);
+      const svg = container.querySelector('svg')!;
+      return [Number(svg.getAttribute('width')), Number(svg.getAttribute('height')), svg.viewBox.baseVal?.width ?? Number(svg.getAttribute('viewBox')!.split(' ')[2])];
+    };
+    expect(frame('standard')).toEqual([650, 260, 650]);
+    const [width, height, drawn] = frame('larger') as [number, number, number];
+    expect([width, height]).toEqual([650, 260]);
+    // A 13px label is 17px.
+    expect((13 * width) / drawn).toBeCloseTo(17);
   });
 
   it('renders SVG with bars and categorical labels', () => {

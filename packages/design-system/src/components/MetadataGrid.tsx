@@ -73,7 +73,7 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
         className={cn('@container min-w-0 max-w-full [contain-intrinsic-inline-size:28rem]', className)}
         {...props}
       >
-        <div className="grid grid-cols-2 @md:grid-cols-4 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base type-data text-content-primary divide-y strong:divide-y-2 @md:divide-y-0 strong:@md:divide-y-0 @md:divide-x strong:@md:divide-x-2 divide-edge-default strong:divide-edge-strong [&>*:nth-child(even)]:border-l strong:[&>*:nth-child(even)]:border-l-2 [&>*:nth-child(even)]:border-edge-default strong:[&>*:nth-child(even)]:border-edge-strong @md:[&>*:nth-child(even)]:border-l-0 strong:@md:[&>*:nth-child(even)]:border-l-0 strong:shadow-hard-sm">
+        <div className="grid grid-cols-2 @md:grid-cols-4 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base type-data break-words hyphens-auto text-content-primary divide-y strong:divide-y-2 @md:divide-y-0 strong:@md:divide-y-0 @md:divide-x strong:@md:divide-x-2 divide-edge-default strong:divide-edge-strong [&>*:nth-child(even)]:border-l strong:[&>*:nth-child(even)]:border-l-2 [&>*:nth-child(even)]:border-edge-default strong:[&>*:nth-child(even)]:border-edge-strong @md:[&>*:nth-child(even)]:border-l-0 strong:@md:[&>*:nth-child(even)]:border-l-0 strong:shadow-hard-sm">
         {items ? (
           items.map((item, idx) => (
             <div

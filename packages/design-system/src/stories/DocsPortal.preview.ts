@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'b74b649666eb',
+  reviewed: 'ebec013ca489',
   entries: {
     Portal: {
       summary: 'A whole documentation page, made of the parts in this group.',

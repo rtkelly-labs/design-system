@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { codeLines, codePieces, type CodeExcerpt, type CodeMark, type CodeMarkTone } from './code';
+import { codeLines, codePieces, type CodeExcerpt, type CodeMark, type CodeMarkTone, type CodeToken } from './code';
 import { cn } from './recipe';
 import type { Syntax } from './theme';
 
@@ -28,6 +28,22 @@ export function CodePath({ path }: { path: string }) {
       {cut >= 0 ? <span className="type-normal text-content-muted">{path.slice(0, cut + 1)}</span> : null}
       {path.slice(cut + 1)}
     </span>
+  );
+}
+
+/** Code as a highlighter cut it up, without line numbers. `CodeBlock` draws it. */
+export function CodeText({ text, tokens }: { text: string; tokens: readonly (readonly CodeToken[])[] }) {
+  return (
+    <>
+      {codeLines({ from: 1, text, tokens }).map((line) => (
+        <Fragment key={line.number}>
+          {line.number > 1 ? '\n' : null}
+          {codePieces(line).map((piece, at) => (piece.role ? <span key={at} className={ROLE[piece.role]}>{piece.text}</span> : piece.text))}
+        </Fragment>
+      ))}
+      {/* `codeLines` leaves out the empty line after it, and this is copied as it was written. */}
+      {text.endsWith('\n') ? '\n' : null}
+    </>
   );
 }
 

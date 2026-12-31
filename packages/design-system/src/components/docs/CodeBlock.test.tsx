@@ -31,6 +31,36 @@ async function copyCode() {
   return button;
 }
 
+describe('CodeBlock tokens', () => {
+  const code = 'const a = 1;\n\nrun(a);';
+  const tokens = [
+    [{ text: 'const', role: 'keyword' }, { text: ' a = 1;' }],
+    [],
+    [{ text: 'run', role: 'function' }, { text: '(a);' }],
+  ] as const;
+
+  it('draws each in its role, and copies the code as it was written', async () => {
+    render(<CodeBlock tokens={tokens}>{code}</CodeBlock>);
+    expect(screen.getByText('const').className).toBe('text-syntax-keyword');
+    expect(screen.getByText('run').className).toBe('text-syntax-function');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button'));
+    });
+    expect(writeText).toHaveBeenCalledWith(code);
+  });
+
+  it.each(['echo hello\n', '\n', 'a\n\n'])('keeps the line break at the end of %j', (text) => {
+    render(<CodeBlock tokens={[]}>{text}</CodeBlock>);
+    expect(screen.getByRole('region').textContent).toBe(text);
+  });
+
+  it('draws a line plain when its tokens are of other code', () => {
+    render(<CodeBlock tokens={[[{ text: 'let', role: 'keyword' }]]}>{code}</CodeBlock>);
+    expect(screen.getByRole('region').textContent).toBe(code);
+    expect(screen.queryByText('const')).toBeNull();
+  });
+});
+
 describe('CodeBlock copy feedback', () => {
   it('has an empty status waiting, and none without a button', () => {
     const { rerender } = render(<CodeBlock>x</CodeBlock>);
@@ -43,26 +73,21 @@ describe('CodeBlock copy feedback', () => {
     const button = await copyCode();
     expect(writeText).toHaveBeenCalledWith('pnpm add x');
     expect(screen.getByRole('status').textContent).toBe('Code copied');
-    expect(button.getAttribute('data-copied')).toBe('true');
-    expect(button.className).toBe('docs-codeblock-copy');
+    expect(button.textContent).toBe('Copied');
   });
 
-  it('announces a failed copy and marks the button, with no sign of success', async () => {
+  it('announces a failed copy and says so on the button', async () => {
     // Both routes fail: the clipboard refuses, and jsdom has no `execCommand`.
     writeText.mockRejectedValue(new Error('denied'));
     const button = await copyCode();
     expect(screen.getByRole('status').textContent).toBe('Copy failed');
-    expect(button.hasAttribute('data-copied')).toBe(false);
-    expect([...button.classList]).toEqual(
-      expect.arrayContaining(['opacity-100!', '*:hidden', "after:content-['✕']"]),
-    );
+    expect(button.textContent).toBe('Failed');
   });
 
   it.each([true, false])('keeps the name of the button, copied %s', async (ok) => {
     if (!ok) writeText.mockRejectedValue(new Error('denied'));
     const button = await copyCode();
     expect(button.getAttribute('aria-label')).toBe('Copy code');
-    expect(button.getAttribute('title')).toBe('Copy code');
   });
 
   it.each([

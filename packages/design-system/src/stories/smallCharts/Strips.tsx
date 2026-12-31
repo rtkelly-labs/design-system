@@ -211,7 +211,7 @@ export function Strips({ label, bins, strips, ticks = [], marks = [], scale = 'o
                   ref={first ? plot : undefined} data-chart={first ? 'main' : 'lanes'} data-lane={key}
                   onPointerDown={drag && grab(drag)} {...watch}
                   className={cn(
-                    'relative touch-pan-y select-none', drag === 'move' ? 'cursor-ew-resize' : drag === 'stretch' ? 'cursor-crosshair' : undefined,
+                    'relative touch-pan-y touch-pinch-zoom select-none', drag === 'move' ? 'cursor-ew-resize' : drag === 'stretch' ? 'cursor-crosshair' : undefined,
                     strip.tall ? (strong ? 'h-16 border-b-2 border-edge-strong' : 'h-9 border-b border-edge-strong') : 'h-7 border-b border-edge-default pt-1.5',
                     first && 'has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-4 has-[input:focus-visible]:outline-accent-primary',
                   )}

@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CodeTab, CodeTabs } from '../components/docs/CodeTabs';
+import { highlight } from './highlight';
 import { PACKAGE } from './packageInfo';
 
 const meta: Meta<typeof CodeTabs> = {
@@ -19,17 +20,17 @@ const meta: Meta<typeof CodeTabs> = {
 export default meta;
 type Story = StoryObj<typeof CodeTabs>;
 
+const shell = (label: string, command: string) => (
+  <CodeTab label={label} language="bash" tokens={highlight(command, 'bash')}>
+    {command}
+  </CodeTab>
+);
+
 const install = (
   <>
-    <CodeTab label="pnpm" language="bash">
-      {`pnpm add ${PACKAGE.name}`}
-    </CodeTab>
-    <CodeTab label="npm" language="bash">
-      {`npm install ${PACKAGE.name}`}
-    </CodeTab>
-    <CodeTab label="yarn" language="bash">
-      {`yarn add ${PACKAGE.name}`}
-    </CodeTab>
+    {shell('pnpm', `pnpm add ${PACKAGE.name}`)}
+    {shell('npm', `npm install ${PACKAGE.name}`)}
+    {shell('yarn', `yarn add ${PACKAGE.name}`)}
   </>
 );
 
@@ -58,12 +59,8 @@ export const Grouped: Story = {
     <div>
       <CodeTabs group="pkg">{install}</CodeTabs>
       <CodeTabs group="pkg" variant="underline">
-        <CodeTab label="pnpm" language="bash">
-          pnpm dlx storybook@latest init
-        </CodeTab>
-        <CodeTab label="npm" language="bash">
-          npx storybook@latest init
-        </CodeTab>
+        {shell('pnpm', 'pnpm dlx storybook@latest init')}
+        {shell('npm', 'npx storybook@latest init')}
       </CodeTabs>
       <CodeTabs variant="segmented" label="ungrouped">
         {install}
