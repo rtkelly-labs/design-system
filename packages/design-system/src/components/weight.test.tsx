@@ -68,7 +68,7 @@ function BarePage() {
       <NoteBlock type="warning">w</NoteBlock>
       <NoteBlock type="important">i</NoteBlock>
       <TLDR>short</TLDR>
-      <Avatar fallback="RK" />
+      <Avatar fallback="JD" />
       <ErrorSummary errors={[{ id: 'f', message: 'Enter a value' }]} />
       <Pagination totalPages={3} currentPage={2} onPageChange={() => {}} />
       <TelemetryGauge state="cruise" value={50} />

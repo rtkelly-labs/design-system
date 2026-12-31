@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect } from 'storybook/test';
 import { Avatar } from '../components/Avatar';
 
 const meta: Meta<typeof Avatar> = {
@@ -14,7 +15,7 @@ type Story = StoryObj<typeof Avatar>;
 /** No `src`, so the initials stand in for the image, in the accent. */
 export const Default: Story = {
   args: {
-    fallback: 'RK',
+    fallback: 'JD',
     accent: 'primary',
     size: 'md',
   },
@@ -37,5 +38,15 @@ export const WithImage: Story = {
     alt: 'Build bot',
     fallback: 'BB',
     size: 'sm',
+  },
+};
+
+/** Neither an image nor initials: the square is empty, and `alt` is what a screen reader is told. */
+export const Empty: Story = {
+  args: {
+    alt: 'Build bot',
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Build bot')).toHaveClass('sr-only');
   },
 };

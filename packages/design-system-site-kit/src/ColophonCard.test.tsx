@@ -6,37 +6,38 @@ describe('ColophonCard', () => {
   it('renders author name, role, bio, and section marker', () => {
     render(
       <ColophonCard
-        authorName="ADA LOVELACE"
-        authorRole="COMPUTATIONAL ANALYST"
-        bio="First programmer in human history."
+        authorName="JO EXAMPLE"
+        authorRole="BUILD ENGINEER"
+        bio="Writes about build tooling."
         sectionMarker="§"
       />,
     );
 
-    expect(screen.getByText('ADA LOVELACE')).toBeDefined();
-    expect(screen.getByText('COMPUTATIONAL ANALYST')).toBeDefined();
-    expect(screen.getByText('First programmer in human history.')).toBeDefined();
+    expect(screen.getByText('JO EXAMPLE')).toBeDefined();
+    expect(screen.getByText('BUILD ENGINEER')).toBeDefined();
+    expect(screen.getByText('Writes about build tooling.')).toBeDefined();
     expect(screen.getAllByText('§').length).toBeGreaterThan(0);
   });
 
   it('renders action links with custom icons and labels', () => {
     render(
       <ColophonCard
+        authorName="Jo Example"
         links={[
-          { label: 'SOURCE', href: 'https://github.com/test', icon: 'code' },
-          { label: 'SITE', href: 'https://test.dev', icon: 'globe' },
+          { label: 'SOURCE', href: 'https://example.com/project', icon: 'code' },
+          { label: 'SITE', href: 'https://example.com/blog', icon: 'globe' },
         ]}
       />,
     );
 
     const sourceLink = screen.getByText('SOURCE').closest('a');
-    expect(sourceLink?.getAttribute('href')).toBe('https://github.com/test');
+    expect(sourceLink?.getAttribute('href')).toBe('https://example.com/project');
     expect(sourceLink?.getAttribute('target')).toBe('_blank');
   });
 
   it('holds still under reduced motion', () => {
     const { container } = render(
-      <ColophonCard links={[{ label: 'SITE', href: 'https://test.dev', icon: 'globe' }]} />,
+      <ColophonCard authorName="Jo Example" links={[{ label: 'SITE', href: 'https://example.com/blog', icon: 'globe' }]} />,
     );
 
     const moving = [...container.querySelectorAll('[class*="animate-"], [class*="translate-"]')];
@@ -50,6 +51,16 @@ describe('ColophonCard', () => {
         'motion-reduce:hover:translate-y-0',
       ]),
     );
+  });
+
+  it('names nobody: a card with only a name has no role, no bio and no links', () => {
+    const { container } = render(<ColophonCard authorName="Jo Example" />);
+
+    expect(screen.getByRole('heading', { name: 'Jo Example' })).toBeDefined();
+    for (const slot of ['colophon-card-role', 'colophon-card-bio', 'colophon-card-links']) {
+      expect(container.querySelector(`[data-slot="${slot}"]`), slot).toBeNull();
+    }
+    expect(container.querySelector('a')).toBeNull();
   });
 
   it('emits no palette-pinned class', () => {

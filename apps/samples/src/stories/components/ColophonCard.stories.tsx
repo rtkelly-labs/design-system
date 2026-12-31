@@ -13,20 +13,20 @@ type Story = StoryObj<typeof ColophonCard>;
 /** The end of a post: who wrote it, and where else to find them. */
 export const Default: Story = {
   args: {
-    authorName: 'Ryan Kelly',
-    authorRole: 'Staff engineer, distributed systems and tooling',
-    bio: 'I build high-throughput data engines, compiler extensions, and developer tooling. Author of Parquet.SourceGenerator, Parquet.TypeProvider, and Resultful.',
+    authorName: 'Jo Example',
+    authorRole: 'Staff engineer, build tooling',
+    bio: 'A made-up author. Jo writes about build pipelines, caches and the tools around them, and maintains the Example Project.',
     sectionMarker: '§',
     links: [
-      { label: 'GitHub', href: 'https://github.com/rtkelly13', icon: 'code' },
-      { label: 'Blog', href: 'https://ryankelly.dev', icon: 'globe' },
-      { label: 'Share', href: 'https://twitter.com', icon: 'share' },
-      { label: 'RSS feed', href: '/feed.xml', icon: 'rss' },
+      { label: 'Project', href: 'https://example.com/project', icon: 'code' },
+      { label: 'Blog', href: 'https://example.com/blog', icon: 'globe' },
+      { label: 'Share', href: 'https://example.com/share', icon: 'share' },
+      { label: 'RSS feed', href: 'https://example.com/feed.xml', icon: 'rss' },
     ],
   },
 };
 
-/** An empty `links` leaves the bio to stand alone. Left out, the card falls back to its sample links. */
+/** No links, or an empty `links`, leaves the bio to stand alone. */
 export const WithoutLinks: Story = {
   args: { ...Default.args, links: [] },
 };
@@ -36,6 +36,11 @@ export const OwnMarker: Story = {
   args: {
     ...Default.args,
     sectionMarker: '¶',
-    links: [{ label: 'More posts', href: '/posts' }],
+    links: [{ label: 'More posts', href: 'https://example.com/blog' }],
   },
+};
+
+/** Only the name, which is all the card requires: no role, no bio and no links. */
+export const NameOnly: Story = {
+  args: { authorName: 'Jo Example' },
 };

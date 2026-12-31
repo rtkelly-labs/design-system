@@ -1,8 +1,5 @@
-import { ArrowUpRightIcon, cn, CodeIcon, en, GlobeIcon, RssIcon, ShareIcon, withLabels } from '@umbound/design-system';
-import type { Labels } from '@umbound/design-system';
+import { ArrowUpRightIcon, cn, CodeIcon, GlobeIcon, RssIcon, ShareIcon } from '@umbound/design-system';
 import type { HTMLAttributes, RefAttributes } from 'react';
-
-const colophonCardMessages = en.colophonCard;
 
 export interface ColophonLink {
   /** Display label for the link chip. */
@@ -14,18 +11,16 @@ export interface ColophonLink {
 }
 
 export interface ColophonCardProps extends HTMLAttributes<HTMLElement> {
-  /** Author name heading (default 'RYAN KELLY'). */
-  authorName?: string;
-  /** Technical role or title (default 'STAFF ENGINEER // DISTRIBUTED SYSTEMS & TOOLING'). */
+  /** Author name heading. */
+  authorName: string;
+  /** Technical role or title. Left out, the card has no role line. */
   authorRole?: string;
-  /** Biographic prose summary. */
+  /** Biographic prose summary. Left out, the card has no paragraph. */
   bio?: string;
   /** Oversized background watermark and emblem glyph (default '§'). */
   sectionMarker?: string;
-  /** Array of social, source, or feed links. */
+  /** Array of social, source, or feed links. Left out or empty, the card has no row of links. */
   links?: ColophonLink[];
-  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
-  labels?: Labels<'colophonCard'>;
 }
 
 const ICON_MAP = {
@@ -46,36 +41,25 @@ const ICON_MAP = {
  * @example
  * ```tsx
  * <ColophonCard
- *   authorName="RYAN KELLY"
- *   authorRole="STAFF ENGINEER"
- *   bio="Distributed systems engineer building tooling."
- *   links={[{ label: 'GitHub', href: 'https://github.com/rtkelly13', icon: 'code' }]}
+ *   authorName="Jo Example"
+ *   authorRole="Staff engineer"
+ *   bio="Writes about build tooling."
+ *   links={[{ label: 'Project', href: 'https://example.com/project', icon: 'code' }]}
  * />
  * ```
  */
 export function ColophonCard(
     {
       ref,
-      authorName: givenName,
-      authorRole: givenRole,
-      bio: givenBio,
+      authorName,
+      authorRole,
+      bio,
       sectionMarker = '§',
-      links: givenLinks,
-      labels,
+      links,
       className,
       ...props
     }: ColophonCardProps & RefAttributes<HTMLElement>,
 ) {
-  const messages = withLabels(colophonCardMessages, labels);
-  const authorName = givenName ?? messages.authorName;
-  const authorRole = givenRole ?? messages.authorRole;
-  const bio = givenBio ?? messages.bio;
-  const links: ColophonLink[] = givenLinks ?? [
-    { label: messages.linkGitHub, href: 'https://github.com/rtkelly13', icon: 'code' },
-    { label: messages.linkBlog, href: 'https://ryankelly.dev', icon: 'globe' },
-    { label: messages.linkShare, href: 'https://twitter.com', icon: 'share' },
-    { label: messages.linkRss, href: '/feed.xml', icon: 'rss' },
-  ];
   return (
     <aside
       ref={ref}
@@ -116,20 +100,24 @@ export function ColophonCard(
               </h4>
               <span className="w-1.5 h-3 bg-accent-primary animate-ds-blink motion-reduce:animate-none" />
             </div>
-            <div
-              data-slot="colophon-card-role"
-              className="type-label text-accent-secondary"
-            >
-              {authorRole}
-            </div>
+            {authorRole && (
+              <div
+                data-slot="colophon-card-role"
+                className="type-label text-accent-secondary"
+              >
+                {authorRole}
+              </div>
+            )}
           </div>
 
-          <p
-            data-slot="colophon-card-bio"
-            className="type-body text-content-secondary max-w-2xl"
-          >
-            {bio}
-          </p>
+          {bio && (
+            <p
+              data-slot="colophon-card-bio"
+              className="type-body text-content-secondary max-w-2xl"
+            >
+              {bio}
+            </p>
+          )}
 
           {/* Action Chips */}
           {links && links.length > 0 && (
