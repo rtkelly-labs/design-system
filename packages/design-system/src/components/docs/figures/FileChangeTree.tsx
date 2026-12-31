@@ -114,14 +114,15 @@ function Entries({ nodes, view, changeLabels }: { nodes: FileChangeNode[]; view:
             {/* The elbow: a stem down to this row, then a tick across to it. The last row's stem stops at its tick. */}
             <span aria-hidden="true" className={cn('absolute left-0 top-0 border-l strong:border-l-2 border-edge-default strong:border-edge-strong', last ? 'h-[0.8em]' : '-bottom-3')} />
             <span aria-hidden="true" className="absolute left-0 top-[0.8em] w-4 border-t strong:border-t-2 border-edge-default strong:border-edge-strong" />
-            <div className="flex items-center gap-2">
-              {change ? <ChangeMark change={change} /> : null}
-              <span data-slot="file-change-tree-name" className={cn('min-w-0 break-all', change ? TONE[change].text : 'text-content-primary', change === 'remove' && 'line-through')}>
+            <div className="flex items-start gap-2">
+              {/* On the first line of a name that wraps, where the elbow meets it. */}
+              {change ? <span className="flex h-lh shrink-0 items-center"><ChangeMark change={change} /></span> : null}
+              <span data-slot="file-change-tree-name" className={cn('min-w-0 wrap-anywhere', change ? TONE[change].text : 'text-content-primary', change === 'remove' && 'line-through')}>
                 {node.name}
               </span>
               {change ? <span className="sr-only">({changeLabels[change]})</span> : null}
             </div>
-            {node.note != null && !isDirectory(node) ? <p data-slot="file-change-tree-note" className="m-0 mt-1 text-pretty text-content-secondary">{node.note}</p> : null}
+            {node.note != null && !isDirectory(node) ? <p data-slot="file-change-tree-note" className="m-0 mt-1 text-pretty type-note text-content-secondary">{node.note}</p> : null}
             {isDirectory(node) && (node.children?.length ?? 0) > 0 ? (
               <div className="mt-3">
                 <Entries nodes={node.children ?? []} view={view} changeLabels={changeLabels} />
@@ -135,7 +136,7 @@ function Entries({ nodes, view, changeLabels }: { nodes: FileChangeNode[]; view:
 }
 
 /**
- * A changeset drawn as its directory layout: each top-level directory is a boxed column under
+ * A changeset drawn as its directory layout, its names in the code face and its words in the text face: each top-level directory is a boxed column under
  * one connector, its files hang from a ruled tree with a change mark and a one-line note, and a
  * footer tallies the change and switches between the tree before, the change itself, and after.
  *
@@ -171,10 +172,10 @@ export const FileChangeTree = React.forwardRef<HTMLDivElement, FileChangeTreePro
               ) : null}
               <div className="flex items-center justify-center gap-2 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base px-3 py-2 type-strong text-content-primary" data-slot="file-change-tree-root">
                 {marked && column.change ? <ChangeMark change={column.change} /> : null}
-                <span className={cn('break-all', marked && column.change ? TONE[column.change].text : undefined)}>{column.name}</span>
+                <span className={cn('min-w-0 wrap-anywhere', marked && column.change ? TONE[column.change].text : undefined)}>{column.name}</span>
                 {marked && column.change ? <span className="sr-only">({changes[column.change]})</span> : null}
               </div>
-              {column.note != null ? <p data-slot="file-change-tree-note" className="m-0 mt-2 text-pretty text-content-secondary">{column.note}</p> : null}
+              {column.note != null ? <p data-slot="file-change-tree-note" className="m-0 mt-2 text-pretty type-note text-content-secondary">{column.note}</p> : null}
               {(column.children?.length ?? 0) > 0 ? (
                 <div className="ml-4 mt-4">
                   <Entries nodes={column.children ?? []} view={view} changeLabels={changes} />
@@ -185,7 +186,7 @@ export const FileChangeTree = React.forwardRef<HTMLDivElement, FileChangeTreePro
         })}
       </div>
       {hideFooter ? null : (
-        <div className="flex flex-wrap items-center justify-between gap-4" data-slot="file-change-tree-footer">
+        <div className="flex flex-wrap items-center justify-between gap-4 type-data" data-slot="file-change-tree-footer">
           <p className="m-0 flex flex-wrap gap-x-5 gap-y-1 tabular-nums" data-slot="file-change-tree-tally">
             {CHANGES.filter((change) => counts[change] > 0).map((change) => (
               <span key={change} className={TONE[change].text}>

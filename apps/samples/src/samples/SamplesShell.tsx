@@ -12,7 +12,7 @@ import { useBuildInfo } from './useBuildInfo';
 import { useDesktop } from './useDesktop';
 import { useEmbedded } from './useEmbedded';
 import { PageSettingContext } from './usePageSetting';
-import { useWeight } from './useWeight';
+import { useWeightSetting } from './useWeight';
 
 const HOME = 'index';
 
@@ -57,16 +57,11 @@ const GROUPS: AppShellGroup[] = [
 
 /** How heavily a sample's parts are drawn, the open page's own setting, and what was built. The theme is in the reader's settings, which the shell offers. */
 function useFooter(own: AppShellSetting | null): { settings: AppShellSetting[]; facts: AppShellFact[] } {
-  const [weight, setWeight] = useWeight();
+  const weight = useWeightSetting();
   const build = useBuildInfo();
   return {
     settings: [
-      {
-        label: 'Weight',
-        value: weight,
-        choices: [{ value: 'strong', label: 'Strong' }, { value: 'quiet', label: 'Quiet' }],
-        onValueChange: setWeight,
-      },
+      weight,
       ...(own ? [own] : []),
     ],
     facts: build

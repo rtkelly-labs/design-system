@@ -21,6 +21,7 @@ export const Default: Story = {
   },
 };
 
+/** A line under the title, in the accent. */
 export const WithSubtitle: Story = {
   args: {
     title: 'Composition',

@@ -10,6 +10,7 @@ const meta: Meta<typeof Gauge> = {
 export default meta;
 type Story = StoryObj<typeof Gauge>;
 
+/** A share of a whole in twelve characters, with the figure beside it. */
 export const Default: Story = {
   args: {
     value: 65,
@@ -18,6 +19,7 @@ export const Default: Story = {
   },
 };
 
+/** A `target` marks where the value is meant to reach. */
 export const WithTargetBenchmark: Story = {
   args: {
     value: 45,
@@ -28,6 +30,7 @@ export const WithTargetBenchmark: Story = {
   },
 };
 
+/** The three sets of characters it can be drawn with, at one value. */
 export const GlyphVariants: Story = {
   render: () => (
     <div className="flex flex-col gap-3 font-mono text-sm">
@@ -47,6 +50,7 @@ export const GlyphVariants: Story = {
   ),
 };
 
+/** The accent says how the value reads. It is the caller’s choice, not worked out from the number. */
 export const IntentAccents: Story = {
   render: () => (
     <div className="flex flex-col gap-3 font-mono text-sm">

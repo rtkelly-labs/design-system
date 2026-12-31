@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import type { ElementType, ReactNode } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import type { ElementType, HTMLAttributes, ReactNode } from 'react';
 import { AccessibilityIcon, CloseIcon, MenuIcon, PaletteIcon, SearchIcon } from '../../icons';
 import { DocsLink } from './DocsLinkProvider';
 import { DisplayPanel } from '../A11ySettings';
@@ -22,7 +22,7 @@ export interface DocsNavItem {
   external?: boolean;
 }
 
-export interface DocsHeaderProps {
+export interface DocsHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   /** Brand text, rendered in capitals. */
   title: string;
   /** Href the brand links to. Defaults to the site root. */
@@ -37,10 +37,10 @@ export interface DocsHeaderProps {
   searchShortcut?: string;
   /** Controls the mobile sidebar toggle. Omit to hide it. */
   onToggleSidebar?: () => void;
+  /** Whether the drawer the toggle controls is open. */
   sidebarOpen?: boolean;
   /** Extra trailing content — version switcher, repo link, and so on. */
   children?: ReactNode;
-  className?: string;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). */
   labels?: Labels<'docsHeader'>;
 }
@@ -56,7 +56,7 @@ export interface DocsHeaderProps {
  * in `useActiveHeading`. Measuring rather than hard-coding keeps all three
  * correct when the bar wraps on narrow screens or a consumer restyles it.
  */
-export function DocsHeader({
+export const DocsHeader = forwardRef<HTMLElement, DocsHeaderProps>(function DocsHeader({
   title,
   titleHref = '/',
   icon: Icon,
@@ -66,11 +66,13 @@ export function DocsHeader({
   onToggleSidebar,
   sidebarOpen = false,
   children,
-  className = '',
+  className,
   labels,
-}: DocsHeaderProps) {
+  ...props
+}, forwardedRef) {
   const messages = useMessages('docsHeader', docsHeaderMessages, labels);
-  const ref = useRef<HTMLElement | null>(null);
+  const ref = useRef<HTMLElement>(null);
+  useImperativeHandle(forwardedRef, () => ref.current!, []);
   /*
    * `useOptionalTheme`, not `useTheme`. A docs header is chrome, and ADR 0004
    * says a consumer may theme with the `data-theme` attribute alone and never
@@ -112,7 +114,7 @@ export function DocsHeader({
   }, []);
 
   return (
-    <header data-slot="docs-header" ref={ref} className={cn('not-prose docs-header print:hidden', className)}>
+    <header data-slot="docs-header" ref={ref} className={cn('not-prose docs-header print:hidden', className)} {...props}>
       <div className="docs-header-left">
         {onToggleSidebar && (
           <button
@@ -215,4 +217,4 @@ export function DocsHeader({
       </div>
     </header>
   );
-}
+});

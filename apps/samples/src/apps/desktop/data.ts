@@ -1,4 +1,4 @@
-import { CalendarIcon, CodeIcon, DashboardIcon, EditIcon, FileIcon, GitBranchIcon, InboxIcon, LineChartIcon, PipetteIcon, SettingsIcon } from '@rtkelly-labs/design-system';
+import { CalendarIcon, CodeIcon, DashboardIcon, EditIcon, FileIcon, GitBranchIcon, InboxIcon, LineChartIcon, PipetteIcon, SettingsIcon, SlidersIcon } from '@rtkelly-labs/design-system';
 import type { Icon as IconType } from '@rtkelly-labs/design-system';
 import { MIN_DAY, NOW_MIN, SEED_EVENTS, TODAY, hhmm } from '../calendar/model';
 import { SAMPLES } from '../../samples/registry';
@@ -13,6 +13,9 @@ export interface DesktopApp {
   href?: string;
 }
 
+/** Where every setting of the reader's is: what a panel of them links to. */
+export const DISPLAY: DesktopApp = { id: 'display', name: 'Display', Icon: SlidersIcon };
+
 export const APPS: readonly DesktopApp[] = [
   { id: 'inbox', name: 'Inbox', Icon: InboxIcon },
   { id: 'kanban', name: 'Board', Icon: DashboardIcon },
@@ -24,6 +27,7 @@ export const APPS: readonly DesktopApp[] = [
   { id: 'blog-post', name: 'Writing', Icon: EditIcon },
   { id: 'colours', name: 'Colours', Icon: PipetteIcon },
   { id: 'settings', name: 'Settings', Icon: SettingsIcon },
+  DISPLAY,
 ];
 
 /** The time on the desktop: the calendar's, which stands still so that every render is the same. */

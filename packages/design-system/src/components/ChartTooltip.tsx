@@ -9,10 +9,18 @@ import { Card } from './Card';
 export { useTooltip as useChartTooltip };
 
 export interface ChartTooltipProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
+  /** What the reading is of: a category, or a time. Ruled off from the body. */
   title?: ReactNode;
+  /** Accent of the card the reading sits on. Defaults to `primary`; match the mark being read. */
   accent?: AccentToken;
+  /**
+   * Pixels from the top of the chart. Placed only when `left` is given too; without both it sits in
+   * the flow.
+   */
   top?: number;
+  /** Pixels from the left of the chart. Goes with `top`. */
   left?: number;
+  /** The reading itself: a value, or one line for each series. */
   children: ReactNode;
 }
 

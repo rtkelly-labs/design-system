@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useState, useSyncExternalStore } from 'react';
 
 /**
  * Group sync for {@link CodeTabs}.
@@ -25,8 +25,10 @@ function emit() {
   for (const listener of listeners) listener();
 }
 
-function subscribe(listener: () => void) {
+function subscribeToGroup(group: string, listener: () => void) {
   listeners.add(listener);
+  // Here because React subscribes after hydration, when the stored choice may differ from the server's.
+  restoreGroup(group);
   return () => {
     listeners.delete(listener);
   };
@@ -81,23 +83,20 @@ export function resetCodeTabGroups() {
  *
  * `fallback` is the first tab, and it is also the value the server renders:
  * the store starts empty on both sides, so the first client render matches the
- * HTML and the stored choice is applied in an effect afterwards. Restoring
+ * HTML and the stored choice is applied when the block subscribes, just after. Restoring
  * during render instead is what produces a hydration mismatch.
  */
 export function useTabGroup(
   group: string | undefined,
   fallback: string,
 ): readonly [string, (label: string) => void] {
+  const subscribe = useCallback((listener: () => void) => (group ? subscribeToGroup(group, listener) : subscribeNothing()), [group]);
   const shared = useSyncExternalStore(
-    group ? subscribe : subscribeNothing,
+    subscribe,
     () => (group ? selections.get(group) : undefined),
     () => undefined,
   );
   const [local, setLocal] = useState(fallback);
-
-  useEffect(() => {
-    if (group) restoreGroup(group);
-  }, [group]);
 
   const select = useCallback(
     (label: string) => {

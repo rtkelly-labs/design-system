@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Button } from '../../components/Button';
 import { Checkbox } from '../../components/Checkbox';
@@ -6,7 +6,7 @@ import { ErrorSummary } from '../../components/ErrorSummary';
 import type { ErrorSummaryError } from '../../components/ErrorSummary';
 import { Input } from '../../components/Input';
 import { Link } from '../../components/Link';
-import { AuthFrame, looksLikeEmail, respondAfter } from './AuthFrame';
+import { AuthFrame, focusHeading, looksLikeEmail, respondAfter } from './AuthFrame';
 
 // Sign in (#252): two text fields, a remember-me `Checkbox`, a submit that is
 // `pending` while the request is in flight, and a form-level error for the
@@ -74,13 +74,6 @@ export function SignInForm({
   const [attempt, setAttempt] = useState(initiallyRejected ? 1 : 0);
   const [pending, setPending] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
-  const heading = useRef<HTMLHeadingElement>(null);
-
-  // The success state replaces the form, so focus goes to its heading rather
-  // than being dropped with the button that held it.
-  useEffect(() => {
-    if (signedIn) heading.current?.focus();
-  }, [signedIn]);
 
   const summary: ErrorSummaryError[] = rejected
     ? [rejection]
@@ -122,7 +115,7 @@ export function SignInForm({
 
   if (signedIn) {
     return (
-      <AuthFrame ref={heading} title="Signed in" lede={`Signed in as ${values.email}.`}>
+      <AuthFrame ref={focusHeading} title="Signed in" lede={`Signed in as ${values.email}.`}>
         <p className="font-sans text-sm text-content-secondary">
           {values.remember
             ? 'This device will stay signed in for 30 days.'

@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { useEffect } from 'react';
+import { createRef, useEffect, useImperativeHandle } from 'react';
+import type { Ref } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider, useOptionalToast, useToast } from './Toast';
 import type { ToastApi, ToastProviderProps } from './Toast';
@@ -18,23 +19,23 @@ import { DEFAULT_TIMEOUT, MS_PER_WORD, NOTICE_MS, resolveLifetime } from './toas
  */
 
 /** Captures the API from inside the provider, the way a consumer's component would. */
-function Capture({ onReady }: { onReady: (api: ToastApi) => void }) {
+function Capture({ ref }: { ref: Ref<ToastApi> }) {
   const api = useToast();
-  useEffect(() => onReady(api), [api, onReady]);
+  useImperativeHandle(ref, () => api, [api]);
   return null;
 }
 
 function mount(props: Omit<ToastProviderProps, 'children'> = {}) {
-  let api: ToastApi | undefined;
+  const api = createRef<ToastApi>();
   const utils = render(
     <ToastProvider {...props}>
       <button type="button">Page control</button>
-      <Capture onReady={(a) => { api = a; }} />
+      <Capture ref={api} />
     </ToastProvider>,
   );
   const get = (): ToastApi => {
-    if (!api) throw new Error('provider did not mount');
-    return api;
+    if (!api.current) throw new Error('provider did not mount');
+    return api.current;
   };
   return { ...utils, api: get };
 }

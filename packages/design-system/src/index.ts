@@ -94,6 +94,8 @@ export { en } from './messages/en';
 export type { Labels, Messages, MessagesOverride } from './messages/messages';
 export { A11yMenu, A11ySettings, DisplayPanel } from './components/A11ySettings';
 export type { A11yMenuProps, A11ySettingsProps, DisplayPanelProps } from './components/A11ySettings';
+export { DisplaySettings } from './components/DisplaySettings';
+export type { DisplaySettingsProps } from './components/DisplaySettings';
 export * from './components/NoteBlock';
 export * from './components/TLDR';
 // Named rather than `export *`: `Input.tsx` also exports the field recipe

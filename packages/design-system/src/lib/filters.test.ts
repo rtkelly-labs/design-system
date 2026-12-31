@@ -1,3 +1,4 @@
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { describeFilter, formatFilter, lookupField, matchFilters, parseFilter, tryParseFilter } from './filters';
 import type { Filter } from './filters';
@@ -184,5 +185,33 @@ describe('comparisons at the edges', () => {
     const filters = ['a=1', 'b=1', 'a=2', 'b=2'].map((text) => parseFilter(text)!);
     expect(matchFilters({ a: 2, b: 1 }, filters)).toBe(true);
     expect(matchFilters({ a: 2, b: 3 }, filters)).toBe(false);
+  });
+});
+
+describe('for any text', () => {
+  // Mostly the characters the grammar gives a meaning to.
+  const typed = fc.string({ unit: fc.constantFrom('a', 'b', '5', '.', ' ', '=', '!', '~', '<', '>', '"', '\\', '*', '-'), maxLength: 12 });
+
+  it('writes a filter back as text that reads as the same filter', async () => {
+    await fc.assert(fc.property(typed, (text) => {
+      const filter = parseFilter(text);
+      if (filter) expect(parseFilter(formatFilter(filter)), formatFilter(filter)).toEqual(filter);
+    }), { numRuns: 3000 });
+  });
+
+  it('gives a filter, a reason, or nothing for blank text', async () => {
+    await fc.assert(fc.property(typed, (text) => {
+      const result = tryParseFilter(text);
+      expect(result === null).toBe(text.trim() === '');
+      if (result && !result.ok) expect(result.error).not.toBe('');
+    }));
+  });
+
+  it('takes a value or refuses it, and the opposite operator does the other', async () => {
+    await fc.assert(fc.property(typed, typed, (held, value) => {
+      const has = (operator: Filter['operator']) => matchFilters({ field: held }, [{ key: 'field', operator, value }]);
+      expect(has('=')).toBe(!has('!='));
+      expect(has('~')).toBe(!has('!~'));
+    }));
   });
 });

@@ -153,9 +153,9 @@ export const BlogPost: React.FC<BlogPostProps> = ({
                   </div>
                 )}
                 <div className="min-w-0">
-                  <h4 className="m-0 type-heading-4">
+                  <h2 className="m-0 type-heading-4">
                     {beforeName}{name}{afterName}
-                  </h4>
+                  </h2>
                   {author.description ? <p className="m-0 type-note text-accent-secondary">{author.description}</p> : null}
                 </div>
               </div>

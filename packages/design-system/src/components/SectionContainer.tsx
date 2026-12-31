@@ -3,10 +3,16 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { cn } from '../lib/recipe';
 
 export interface SectionContainerProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'className'> {
+  /** What the column holds. */
   children: ReactNode;
+  /** Added to the section. A `max-w-*` here wins over its own. */
   className?: string;
 }
 
+/**
+ * A `section` held to a readable width and centred, with a gutter on narrow screens. It draws
+ * nothing of its own.
+ */
 export const SectionContainer = forwardRef<HTMLElement, SectionContainerProps>(function SectionContainer(
   { children, className = '', ...props },
   ref,
