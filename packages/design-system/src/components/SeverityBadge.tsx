@@ -77,7 +77,7 @@ export const SeverityBadge = forwardRef<HTMLSpanElement, SeverityBadgeProps>(fun
       <span className={filled ? undefined : intent && (live || state === 'acknowledged') ? INK[intent] : 'text-content-secondary'}>
         {severityLabel(severity)}
       </span>{' '}
-      <span className={cn('inline-flex items-center gap-1 font-medium', !filled && (state === 'firing' && intent ? INK[intent] : 'text-content-secondary'))}>
+      <span className={cn('inline-flex items-center gap-1 font-regular', !filled && (state === 'firing' && intent ? INK[intent] : 'text-content-secondary'))}>
         {Icon ? <Icon className={state === 'resolved' ? 'text-intent-success' : undefined} /> : null}
         {children ?? severityLabel(state)}
       </span>
