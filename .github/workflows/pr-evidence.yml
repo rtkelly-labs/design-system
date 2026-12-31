@@ -346,10 +346,8 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
 
-      # Packs the package and installs the tarball, as `samples.yml` does.
-      - name: Install Samples
-        working-directory: apps/samples
-        run: node scripts/design-system.mjs local
+      - name: Build the Design System
+        run: pnpm --filter @rtkelly-labs/design-system build
 
       - name: Visual Review
         id: review

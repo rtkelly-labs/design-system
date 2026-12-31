@@ -6,11 +6,12 @@ import { AccessibilityIcon } from '../icons';
 import { cn, recipe } from '../lib/recipe';
 import { LEVELS, isThemeLevel } from '../theme/levels';
 import { useA11y } from './A11yProvider';
-import { A11Y_CHOICES, A11Y_DEFAULT, A11Y_SETTINGS } from './a11yInitScript';
+import { A11Y_CHOICES, A11Y_DEFAULT, A11Y_SETTINGS, serialiseA11yState } from './a11yInitScript';
 import type { A11ySetting, A11yState } from './a11yInitScript';
 import { Button } from './Button';
 import { Popover } from './Popover';
 import { SegmentedControl } from './SegmentedControl';
+import { Switch } from './Switch';
 import { useOptionalTheme } from './ThemeProvider';
 
 /** Each setting in a reader's words: its name, what it does, its choices, and each choice where its setting is not beside it. */
@@ -33,6 +34,12 @@ const WORDS: { readonly [S in A11ySetting]: { label: string; help: string; choic
     choices: { system: 'System', full: 'Full', reduced: 'Reduced' },
     alone: { full: 'Full motion', reduced: 'Reduced motion' },
   },
+  density: {
+    label: 'Density',
+    help: 'How close together things are. Auto leaves it to the site.',
+    choices: { system: 'Auto', compact: 'Compact', standard: 'Standard', roomy: 'Roomy' },
+    alone: { compact: 'Compact', standard: 'Standard density', roomy: 'Roomy' },
+  },
   targets: {
     label: 'Targets',
     help: 'Makes buttons and fields at least 44 pixels high.',
@@ -42,12 +49,12 @@ const WORDS: { readonly [S in A11ySetting]: { label: string; help: string; choic
 };
 
 /** Whether the reader has chosen anything. */
-export const a11yChanged = (state: A11yState): boolean => A11Y_SETTINGS.some((setting) => state[setting] !== A11Y_DEFAULT[setting]);
+export const a11yChanged = (state: A11yState): boolean => serialiseA11yState(state) !== null;
 
 /** The settings in a few words, for a control that opens them: what was changed, or how many were. */
 export function describeA11y(state: A11yState): string {
   const changed = A11Y_SETTINGS.filter((setting) => state[setting] !== A11Y_DEFAULT[setting]);
-  if (changed.length === 0) return 'Standard';
+  if (changed.length === 0) return a11yChanged(state) ? 'Density by page' : 'Standard';
   if (changed.length > 1) return `${changed.length} changed`;
   const [only] = changed as [A11ySetting];
   return (WORDS[only].alone as Record<string, string>)[state[only]]!;
@@ -72,7 +79,7 @@ export type A11ySettingsProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' 
 
 /**
  * The reader's accessibility settings: colours, contrast, motion and
- * the size of targets, each taking effect as it is chosen. Needs an `A11yProvider`.
+ * density and the size of targets, each taking effect as it is chosen. Needs an `A11yProvider`.
  *
  * Under a `ThemeProvider` the theme comes first, so everything a reader can
  * change about the look of a page is in one place. The theme is still the
@@ -82,7 +89,7 @@ export type A11ySettingsProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' 
  * it directly on a page of settings, and `A11yMenu` for a button that opens it.
  */
 export const A11ySettings = forwardRef<HTMLDivElement, A11ySettingsProps>(function A11ySettings({ className, ...props }, ref) {
-  const { state, set, reset } = useA11y();
+  const { state, set, pageDensity, setPageDensity, reset } = useA11y();
   const theme = useOptionalTheme();
   const styles = settings();
   return (
@@ -109,12 +116,22 @@ export const A11ySettings = forwardRef<HTMLDivElement, A11ySettingsProps>(functi
             <SegmentedControl
               label={label}
               data-control-size="sm"
-              value={state[setting]}
+              value={(setting === 'density' && pageDensity) || state[setting]}
               choices={A11Y_CHOICES[setting].map((value) => ({ value, label: (choices as Record<string, string>)[value]! }))}
-              onValueChange={(next) => set(setting, next as A11yState[typeof setting])}
+              onValueChange={(next) => {
+                if (setting === 'density' && pageDensity) setPageDensity(next as A11yState['density']);
+                else set(setting, next as A11yState[typeof setting]);
+              }}
               className={styles.row()}
             />
             <p className={styles.help()}>{help}</p>
+            {setting === 'density' && (
+              <Switch
+                label="Only on this page"
+                checked={pageDensity !== undefined}
+                onCheckedChange={(only) => setPageDensity(only ? state.density : null)}
+              />
+            )}
           </div>
         );
       })}

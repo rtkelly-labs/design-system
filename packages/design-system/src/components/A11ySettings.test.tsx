@@ -30,13 +30,14 @@ describe('where the settings are offered', () => {
     render(<A11yProvider persist={false}><A11yMenu /></A11yProvider>);
     fireEvent.click(screen.getByRole('button', { name: 'Display' }));
     expect(await screen.findByRole('dialog', { name: 'Display' })).toBeTruthy();
-    expect(screen.getAllByRole('radiogroup')).toHaveLength(4);
+    expect(screen.getAllByRole('radiogroup')).toHaveLength(5);
   });
 
   it('says what was changed', () => {
     expect(describeA11y(A11Y_DEFAULT)).toBe('Standard');
     expect(describeA11y({ ...A11Y_DEFAULT, contrast: 'high' })).toBe('High contrast');
     expect(describeA11y({ ...A11Y_DEFAULT, contrast: 'high', motion: 'reduced' })).toBe('2 changed');
+    expect(describeA11y({ ...A11Y_DEFAULT, pageDensity: { '/inbox': 'compact' } })).toBe('Density by page');
   });
 });
 

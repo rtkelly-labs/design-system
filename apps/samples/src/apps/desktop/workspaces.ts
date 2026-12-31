@@ -1,4 +1,6 @@
 import { GAP, drawnRect, frontWindow, newWindow } from './windows.ts';
+import { isUpright } from './screen.ts';
+import type { Screen } from './screen.ts';
 import type { Area, DesktopWindow, Rect, Snap } from './windows.ts';
 
 /**
@@ -117,9 +119,10 @@ export function reduceDesktop(desktop: Desktop, action: DesktopAction): Desktop 
 /**
  * Where each tile goes, as parts of the desktop from 0 to 1, so that they fit
  * a browser of any size. Each window takes half of what the last one left, by
- * turns across and down.
+ * turns across and down, or on an upright desktop down and across.
  */
-export function layout(count: number, split: number): readonly Rect[] {
+export function layout(count: number, split: number, upright = false): readonly Rect[] {
+  if (upright) return layout(count, split).map(({ x, y, width, height }) => ({ x: y, y: x, width: height, height: width }));
   if (count > MOST_SPLIT) return grid(count);
   let rest: Rect = { x: 0, y: 0, width: 1, height: 1 };
   return Array.from({ length: count }, (_, i) => {
@@ -147,16 +150,16 @@ function grid(count: number): readonly Rect[] {
 }
 
 /** The tile of each window that has one. None, in a workspace whose windows float. */
-export function tilesOf(desktop: Desktop): ReadonlyMap<string, Rect> {
+export function tilesOf(desktop: Desktop, area: Area): ReadonlyMap<string, Rect> {
   const split = desktop.splits[desktop.at] ?? null;
   const shown = windowsHere(desktop).filter((w) => !w.minimised);
-  const places = split === null ? [] : layout(shown.length, split);
+  const places = split === null ? [] : layout(shown.length, split, isUpright(area));
   return new Map(places.map((place, i) => [shown[i]!.id, place]));
 }
 
 /** The windows here with a tile's place as their own. */
 export function asPlaced(desktop: Desktop, area: Area): readonly PlacedWindow[] {
-  const tiles = tilesOf(desktop);
+  const tiles = tilesOf(desktop, area);
   const [across, down] = [area.width - GAP, area.height - GAP];
   return windowsHere(desktop).map((w) => {
     const tile = tiles.get(w.id);
@@ -164,21 +167,23 @@ export function asPlaced(desktop: Desktop, area: Area): readonly PlacedWindow[] 
   });
 }
 
-/** `asPlaced` for a style, which follows the browser's size by itself. */
-export const tileStyle = ({ x, y, width, height }: Rect) => ({
-  '--x': `calc(${GAP}px + ${x} * (100% - ${GAP}px))`,
-  '--y': `calc(${GAP}px + ${y} * (100% - ${GAP}px))`,
-  '--w': `calc(${width} * (100% - ${GAP}px) - ${GAP}px)`,
-  '--h': `calc(${height} * (100% - ${GAP}px) - ${GAP}px)`,
-});
+/**
+ * Where each window that can be seen is drawn. One that is not here is only
+ * hidden, since its page would load again. A phone has room for the front one.
+ */
+export function placesOf(desktop: Desktop, screen: Screen): ReadonlyMap<string, Rect> {
+  const shown = asPlaced(desktop, screen).filter((w) => !w.minimised);
+  const front = frontWindow(shown);
+  return new Map((screen.layout === 'phone' ? shown.filter((w) => w === front) : shown).map((w) => [w.id, drawnRect(w, screen)]));
+}
 
 /** The nearest window that way from the front one, or `undefined` at the edge. */
-export function neighbour(desktop: Desktop, area: Area, way: Direction): DesktopWindow | undefined {
-  const shown = asPlaced(desktop, area).filter((w) => !w.minimised);
+export function neighbour(desktop: Desktop, screen: Screen, way: Direction): DesktopWindow | undefined {
+  const shown = asPlaced(desktop, screen).filter((w) => !w.minimised);
   const front = frontWindow(shown);
   if (!front) return undefined;
   const centre = (w: DesktopWindow) => {
-    const { x, y, width, height } = drawnRect(w, area);
+    const { x, y, width, height } = drawnRect(w, screen);
     return [x + width / 2, y + height / 2] as const;
   };
   const [fromX, fromY] = centre(front);

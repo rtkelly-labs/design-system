@@ -1,10 +1,10 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '3d38a32d13ce',
+  reviewed: '49e62f8b071b',
   entries: {
     A11ySettings: {
-      summary: "The theme and the reader's settings for colour, contrast, motion and target size, as a panel for a page.",
+      summary: "The theme and the reader's settings for colour, contrast, motion, density and target size, as a panel for a page.",
       drawing: {
         name: 'M8 17H26M8 39H30M8 61H24',
         box: boxes([42, 10, 54, 14], [54, 32, 42, 14], [54, 54, 42, 14]),

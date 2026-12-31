@@ -43,7 +43,7 @@ async function loadStylesheet(id: string, base: string) {
 /**
  * Compiles `entry` (`TAILWIND` or `WITH_DESIGN_SYSTEM`, plus anything Tailwind
  * cannot express) for the utilities used in `content`. Packages resolve from
- * `base`, this app by default, so the design system is the installed tarball.
+ * `base`, this app by default, so the design system is the workspace's.
  */
 export async function tailwind(entry: string, content: readonly string[], base = APP): Promise<string> {
   const compiler = await compile(entry, { base, loadStylesheet });

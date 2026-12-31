@@ -1,4 +1,4 @@
-import { EPOCH, seeded } from '@/data/fixtures';
+import { EPOCH, seeded } from '../../data/fixtures';
 
 /**
  * Seeded issue fixtures for the inbox example. Deterministic: a fixed seed and

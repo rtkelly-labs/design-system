@@ -78,7 +78,7 @@ is a colour, so it survives greyscale, print and a reader who cannot tell the hu
 The standard look is chosen for how it reads and feels. It is not toned down to suit every reader at
 once.
 
-Every page has accessibility settings beside the theme: colours, contrast, motion and targets. Each is
+Every page has accessibility settings beside the theme: colours, contrast, motion, density and targets. Each is
 designed and tested as carefully as the standard look, and the choice is remembered.
 
 Some things are never left to a setting: text meets the contrast floor, everything works from a
@@ -277,6 +277,9 @@ Four things may be strong, each by explicit opt-in:
 - **Table headers are never strong**: no capitals, no accent, at any weight. There is one on every table.
 - **Warning and danger are a ground, not an ink.** The word is printed on a fill (`statusGround`,
   `statusInk`) at every weight, so neither reads as the lesser. Success and info stay an ink.
+- **An alert has one badge**, for how bad it is and how live it is (`SeverityBadge` with `state`). The colour is
+  the severity. It is filled while firing, has a coloured edge while pending, and is plain after that. A bell, a
+  clock and a tick say firing, pending and resolved without the colour.
 - **States keep their fill at every weight.** A selected tab or the current page tells the reader where
   they are, which is not emphasis.
 - **A change of state keeps the size.** A card that turns strong or takes an accent is as large as it was,
@@ -326,7 +329,9 @@ default.
   one height, share a centre anyway.
 - **Marks keep their own size and centre on the line**: a `Badge`, a `Tag`, a `Checkbox` or a
   `Switch` beside controls is not stretched to their height.
-- A surface a finger uses takes `lg`.
+- **The reader's density moves the whole scale by one step.** They choose for the whole site or for one page, and until
+  they do it is the site's own, or roomy on a touch screen. So pick the step for the page as drawn, never a larger one
+  for a finger, and never write a control's height as a number.
 
 **The container owns the row, not the controls in it**
 ([ADR 0012](./packages/design-system/docs/adr/0012-the-container-owns-composition.md)). Declare the step once, on the

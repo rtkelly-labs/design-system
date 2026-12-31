@@ -25,20 +25,20 @@ const ENTRY =
 /**
  * Every app, in the middle of the bottom edge: `AppShell`'s dock, for windows
  * in place of pages. An app with a window has a bar under it, and the one in
- * front is filled. Below `md` the desktop's own icons stand in for it.
+ * front is filled. On a phone the shell's menu is in its place: see `Start`.
  */
 export function Dock({ windows, front, elsewhere, covered, onPick, onAll, ...items }: DockProps) {
   return (
     <nav
       aria-label="Dock"
       data-covered={covered || undefined}
-      className="group/dock pointer-events-none absolute inset-x-0 bottom-0 z-top flex justify-center max-md:hidden"
+      className="group/dock pointer-events-none absolute inset-x-0 bottom-0 z-top flex justify-center"
     >
       <span
         aria-hidden="true"
         className={cn(
           'pointer-events-auto absolute bottom-0 hidden h-4 w-28 items-center justify-center border border-b-0 border-edge-strong bg-surface-raised',
-          'group-focus-within/dock:invisible group-hover/dock:invisible group-data-covered/dock:[@media(hover:hover)]:flex',
+          'group-focus-within/dock:invisible group-hover/dock:invisible group-data-covered/dock:flex',
         )}
       >
         <span className="h-px w-10 bg-content-secondary" />
@@ -46,9 +46,9 @@ export function Dock({ windows, front, elsewhere, covered, onPick, onAll, ...ite
       <div
         className={cn(
           'pointer-events-auto pb-3 transition-transform duration-(--ds-duration-quick) ease-brutalist motion-reduce:transition-none',
-          covered && '[@media(hover:hover)]:not-group-hover/dock:not-group-focus-within/dock:pointer-events-none '
-            + '[@media(hover:hover)]:not-group-hover/dock:not-group-focus-within/dock:translate-y-full '
-            + '[@media(hover:hover)]:not-group-hover/dock:not-group-focus-within/dock:delay-200',
+          covered && 'not-group-hover/dock:not-group-focus-within/dock:pointer-events-none '
+            + 'not-group-hover/dock:not-group-focus-within/dock:translate-y-full '
+            + 'not-group-hover/dock:not-group-focus-within/dock:delay-200',
         )}
       >
         <ul className="m-0 flex list-none border-2 border-edge-strong bg-surface-raised p-0 shadow-hard-sm">
