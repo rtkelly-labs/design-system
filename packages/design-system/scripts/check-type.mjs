@@ -39,7 +39,7 @@ for (const e of inline) console.error(`${e.file}:${e.line}  ds-allow-type: is no
 for (const problem of problems) console.error(`${EXCEPTIONS}: ${problem}`);
 
 if (remaining.length || inline.length || problems.length) {
-  console.error(`\ncheck:type: ${remaining.length} without a role, ${inline.length + problems.length} problem(s) with exceptions. See ADR 0017.`);
+  console.error(`\ncheck:type: ${remaining.length} without a role, ${inline.length + problems.length} problem(s) with exceptions, with ${excused.length} listed exceptions. See ADR 0017.`);
   process.exit(1);
 }
 console.log(`check:type: ${files.length} files ask for type by role, with ${excused.length} listed exceptions.`);
