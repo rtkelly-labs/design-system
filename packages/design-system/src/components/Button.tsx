@@ -31,11 +31,7 @@ export interface ButtonBaseProps {
    *   toolbar trigger: most buttons on a page.
    * - `secondary` — an `edge-strong` outline. The second action beside a
    *   primary one.
-   * - `primary` — filled `accent.primary`. The page's main action. `default`
-   *   is identical.
-   *
-   * No variant carries the hard shadow at rest unless the button is drawn
-   * strong — see `weight`. Every variant lifts on hover and sinks on press.
+   * - `primary` — filled `accent.primary`. The page's main action.
    * - `tertiary` — filled `accent.tertiary`, a third accent fill. On both
    *   Levels this is the same hue as `danger`, so never put it beside one.
    * - `inverse` — the primary content role as the fill, for maximum contrast;
@@ -43,6 +39,11 @@ export interface ButtonBaseProps {
    * - `danger` — an `intent.danger` outline and text, filled on hover and on
    *   keyboard focus. A destructive action. A variant rather than an `intent`
    *   prop because it is one look, not a hue that composes with the others.
+   * - `bare` — no edge and no fill until hovered: a toolbar's icon action
+   *   beside the content it acts on, not a page's action.
+   *
+   * No variant carries the hard shadow at rest unless the button is drawn
+   * strong — see `weight`. Every variant lifts on hover and sinks on press.
    *
    * Inside a `ButtonGroup` a `danger` button is checked against its neighbours
    * for sharing a hue; see `ButtonGroup`.
@@ -143,8 +144,7 @@ export type ButtonVariant =
     | 'tertiary'
     | 'inverse'
     | 'danger'
-    | 'bare'
-    | 'default';
+    | 'bare';
 
 /**
  * The `<button>` form. `href?: never` is what makes the union below
@@ -323,7 +323,6 @@ const button = recipe({
       inverse: INVERSE,
       danger: DANGER,
       bare: BARE,
-      default: PRIMARY,
     },
     /**
      * An anchor is not `inline-flex` by default and carries an underline, so the
