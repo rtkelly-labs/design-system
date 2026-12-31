@@ -422,13 +422,18 @@ html {
   gap: 1.25rem;
 }
 
+/* Text dimmed by opacity is at full strength in high contrast. */
+:root[data-a11y-contrast="high"] {
+  --ds-dimmed: 1;
+}
+
 .docs-header-nav-link {
   font-family: var(--ds-font-body);
   font-size: var(--ds-type-caption);
   font-weight: 700;
   text-decoration: none;
   color: var(--ds-text-primary);
-  opacity: 0.75;
+  opacity: var(--ds-dimmed, 0.75);
   padding-bottom: 2px;
   border-bottom: 2px solid transparent;
 }
@@ -487,7 +492,7 @@ html {
   padding: 0 0.3rem;
   border: 1px solid currentColor;
   font-size: var(--ds-type-caption);
-  opacity: 0.8;
+  opacity: var(--ds-dimmed, 0.8);
 }
 
 /* The sidebar toggle only exists below lg, where the rail is a drawer. */
@@ -570,7 +575,7 @@ html {
   text-align: left;
   text-decoration: none;
   color: var(--ds-text-primary);
-  opacity: 0.72;
+  opacity: var(--ds-dimmed, 0.72);
   cursor: pointer;
   transition: opacity 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
@@ -590,7 +595,7 @@ html {
 
 .docs-sidebar-group-label {
   font-weight: 700;
-  opacity: 0.9;
+  opacity: var(--ds-dimmed, 0.9);
 }
 
 /*
@@ -622,7 +627,7 @@ html {
   line-height: 1.45;
   text-decoration: none;
   color: var(--ds-text-primary);
-  opacity: 0.65;
+  opacity: var(--ds-dimmed, 0.65);
   transition: opacity 0.12s ease, color 0.12s ease, border-color 0.12s ease;
   /* Heading text is arbitrary and often long — `tvs metadata --readonly-only`
    * has no break opportunity the rail can use on its own. */
@@ -659,7 +664,7 @@ html {
 
 .docs-breadcrumbs-link {
   color: var(--ds-text-primary);
-  opacity: 0.65;
+  opacity: var(--ds-dimmed, 0.65);
   text-decoration: none;
 }
 

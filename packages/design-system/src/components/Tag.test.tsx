@@ -21,4 +21,12 @@ describe('Tag', () => {
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.getByText('#react')).toBeTruthy();
   });
+
+  // `hover:bg-surface-*` is what the theme outlines in high contrast, where the text and edge colours do not change.
+  it('answers the pointer only when it can be pressed', () => {
+    render(<><Tag text="link" href="/link" /><Tag text="button" onClick={() => {}} /><Tag text="plain" /></>);
+    expect(screen.getByRole('link').className).toContain('hover:bg-surface-');
+    expect(screen.getByRole('button').className).toContain('hover:bg-surface-');
+    expect(screen.getByText('#plain').className).not.toContain('hover:');
+  });
 });

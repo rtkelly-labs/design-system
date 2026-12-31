@@ -209,8 +209,8 @@ Four grounds per theme, each answering a different question. Not decoration.
 
 | | What sits on it |
 |---|---|
-| `surface.base` | the page itself |
-| `surface.raised` | panels, cards, menus — above the page |
+| `surface.base` | the page itself, and the data on it: cards, tables, logs, charts, code and figures |
+| `surface.raised` | what is above the page or marks part of a panel: menus and popovers, a panel's header and toolbar, the row under the pointer |
 | `surface.sunken` | wells, inputs — recessed into it |
 | `surface.overlay` | the modal scrim; the only value carrying alpha |
 
@@ -218,6 +218,9 @@ A code block has a ground of its own, `codeGround`: recessed on `slate`, where i
 `sunken` slate, and a white sheet on `sketch`, where the pens read clearest. The prose around it
 stays on the page. It is one rule everywhere: a code block, an editor, the lines of a diff and a
 terminal all sit on `codeGround`, and what is around them takes the page.
+
+**A panel of data is flat.** Its frame says where it ends, so its ground is the page's. That leaves `raised` to
+mean something inside it: a header, a hovered row, a selected row. A raised panel would hide all three.
 
 Two things that are not obvious:
 
@@ -235,6 +238,9 @@ they are close in lightness: a chosen tab marked `base` among `raised` siblings 
 and is invisible on `sketch`. Change the text as well (`text.muted` to `text.primary`, or
 `text.inverse` on a fill), so the state is not only a colour. `pnpm check:contrast` holds every accent
 fill and edge to 3:1 against `base` and `raised`.
+
+A pressed control (a filter, a segment, a chip being edited) takes the fill. A selected row takes the edge,
+and a `raised` ground with it, the same ground a hovered row has.
 
 ## 6. Form
 

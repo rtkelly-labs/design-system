@@ -13,8 +13,8 @@ const STATUS_WORD: Record<RunNodeStatus, string> = { running: 'running', waiting
 
 const runTree = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised text-content-primary',
-    header: 'flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b strong:border-b-2 border-edge-subtle strong:border-edge-strong px-3 py-2 type-data',
+    root: 'flex min-w-0 flex-col border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base text-content-primary',
+    header: 'flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b strong:border-b-2 border-edge-subtle strong:border-edge-strong bg-surface-raised px-3 py-2 type-data',
     // The run's one large figure. It shares a line with the counts, so a heading's size and not a stat's.
     total: 'type-heading-3 tabular-nums leading-none',
     count: 'text-content-muted',
@@ -22,7 +22,7 @@ const runTree = recipe({
     // The one emphasised count is the one that needs a person (DESIGN.md §9).
     waiting: 'type-strong text-intent-warning',
     tree: 'flex flex-col py-1',
-    row: 'grid cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 border-l-2 border-transparent px-3 py-1.5 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
+    row: 'grid cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 border-l-4 border-transparent py-1.5 pr-3 pl-2.5 hover:bg-surface-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
     who: 'flex min-w-0 items-center gap-1.5',
     guide: 'h-8 w-3 flex-none border-l-2 border-edge-subtle',
     toggle: 'w-4 flex-none text-content-muted',
@@ -39,7 +39,7 @@ const runTree = recipe({
     empty: 'px-3 py-4 type-data text-content-muted',
   },
   variants: {
-    selected: { true: { row: 'border-accent-primary bg-surface-sunken' } },
+    selected: { true: { row: 'border-accent-primary bg-surface-raised' } },
     status: {
       running: { state: 'text-intent-info' },
       waiting: { state: 'text-intent-warning' },

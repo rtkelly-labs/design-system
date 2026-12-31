@@ -1,13 +1,13 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '323ba1647bb6',
+  reviewed: '204a87ea4e39',
   entries: {
     Tag: {
       summary: 'A topic or a label, often a link to everything that shares it.',
       drawing: {
-        secondaryFill: boxes([22, 28, 60, 22]),
-        onFill: 'M34 39H70',
+        box: boxes([22, 28, 60, 22]),
+        text: 'M34 39H70',
       },
     },
   },

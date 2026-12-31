@@ -27,7 +27,7 @@ const traceWaterfall = recipe({
     root: '@container flex min-w-0 flex-col type-data text-content-primary',
     axis: 'grid grid-cols-[minmax(3rem,16rem)_minmax(6rem,1fr)_4.5rem] gap-2 @[28rem]:grid-cols-[minmax(5rem,16rem)_minmax(8rem,1fr)_4.5rem] @[28rem]:gap-3 border-b border-edge-subtle pb-1 type-note tabular-nums text-content-muted',
     tree: 'flex flex-col py-1',
-    row: 'grid cursor-pointer grid-cols-[minmax(3rem,16rem)_minmax(6rem,1fr)_4.5rem] gap-2 @[28rem]:grid-cols-[minmax(5rem,16rem)_minmax(8rem,1fr)_4.5rem] @[28rem]:gap-3 items-center border-l-2 border-transparent px-1 py-0.5 large-targets:min-h-11 hover:bg-surface-sunken',
+    row: 'grid cursor-pointer grid-cols-[minmax(3rem,16rem)_minmax(6rem,1fr)_4.5rem] gap-2 @[28rem]:grid-cols-[minmax(5rem,16rem)_minmax(8rem,1fr)_4.5rem] @[28rem]:gap-3 items-center border-l-4 border-transparent pr-1 pl-0.5 py-0.5 large-targets:min-h-11 hover:bg-surface-raised',
     label: 'flex min-w-0 items-center gap-1',
     guide: 'h-[1.5em] w-3 shrink-0 border-l border-edge-subtle',
     toggle: 'w-[1.25em] shrink-0 select-none text-center text-content-muted',

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { userEvent, within } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 import { FilterBar } from '../components/FilterBar';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/Table';
 import { matchFilters } from '../lib/filters';
@@ -32,6 +32,18 @@ const threeFilters: Filter[] = [
 export const Default: Story = {
   args: { defaultFilters: threeFilters, summary: '42 of 1,204 spans' },
   parameters: { docs: { description: { story: 'An equality, a negation and a substring match, ANDed. The summary sits at the right; `Clear all` appears once any filter exists.' } } },
+};
+
+/** A chip that is being edited takes the accent fill, and its text goes back in the input. */
+export const EditingAChip: Story = {
+  args: { defaultFilters: threeFilters, summary: '42 of 1,204 spans' },
+  play: async ({ canvas, userEvent }) => {
+    const chip = canvas.getByRole('button', { name: 'Edit filter status != 200' });
+    await userEvent.click(chip);
+    await expect(chip).toHaveAttribute('aria-pressed', 'true');
+    await expect(canvas.getByLabelText('Filter')).toHaveValue('status!=200');
+  },
+  parameters: { docs: { description: { story: 'The story presses the `status` chip on load. Enter puts the changed condition back in the same place.' } } },
 };
 
 /** Fields with known values become suggestions while typing. */

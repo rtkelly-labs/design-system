@@ -1,18 +1,13 @@
 import { forwardRef } from 'react';
 import type { Ref } from 'react';
 import type { ReactNode, MouseEventHandler } from 'react';
-import type { AccentToken } from '../lib/theme';
 import { cn } from '../lib/recipe';
-import { accentFillClass } from '../lib/accentClasses';
-
 
 export interface TagProps {
   /** Tag text string or custom element. */
   text: string;
   /** Optional custom URL href. If provided, renders as an `<a>` anchor tag. */
   href?: string;
-  /** Background accent role. Defaults to `secondary`. */
-  accent?: AccentToken;
   /** Called when the tag is pressed. Without an `href` it makes the tag a `<button>`, so the keyboard can press it too. */
   onClick?: MouseEventHandler<HTMLElement>;
   /** Optional custom CSS classes. */
@@ -22,14 +17,15 @@ export interface TagProps {
   children?: ReactNode;
 }
 
+/** A topic or a label. Always quiet (DESIGN.md §6): for a mark that carries a status, use `Badge`. */
 export const Tag = forwardRef<HTMLAnchorElement | HTMLButtonElement | HTMLSpanElement, TagProps>(function Tag(
-  { text, href, accent = 'secondary', onClick, className = '', prefix = '#' },
+  { text, href, onClick, className = '', prefix = '#' },
   ref,
 ) {
   const baseClasses =
-    'inline-block wrap-break-word type-label border border-edge-default px-2 py-1 transition-all';
-  const accentClass = accentFillClass(accent, 'secondary');
-  const combinedClasses = cn(baseClasses, accentClass, className);
+    'inline-block wrap-break-word type-label border border-edge-default bg-surface-sunken text-content-secondary px-2 py-1 transition-all';
+  const hoverClasses = (href || onClick) && 'hover:bg-surface-raised hover:text-content-primary';
+  const combinedClasses = cn(baseClasses, hoverClasses, className);
   const label = text.startsWith(prefix) ? text : `${prefix}${text.split(' ').join('-')}`;
 
   if (href) {

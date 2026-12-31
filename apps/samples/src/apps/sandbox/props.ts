@@ -120,9 +120,7 @@ export const PROPS = {
   TabsTab: {
     dirty: [false, true],
   },
-  Tag: {
-    accent: ['danger', 'info', 'primary', 'quiet', 'secondary', 'success', 'tertiary', 'warning'],
-  },
+  Tag: {},
   TextArea: {
     accent: ['danger', 'info', 'primary', 'quiet', 'secondary', 'success', 'tertiary', 'warning'],
   },

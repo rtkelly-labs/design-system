@@ -55,7 +55,7 @@ const filterBar = recipe({
     chips: 'flex flex-wrap items-center gap-1.5',
     chip: 'inline-flex max-w-full items-stretch border border-edge-default bg-surface-raised',
     chipEdit:
-      'cursor-pointer truncate px-1.5 py-0.5 text-left hover:bg-surface-sunken aria-pressed:bg-accent-quiet aria-pressed:text-content-inverse',
+      'cursor-pointer truncate px-1.5 py-0.5 text-left not-aria-pressed:hover:bg-surface-sunken aria-pressed:bg-accent-primary aria-pressed:text-content-inverse aria-pressed:*:text-inherit',
     chipKey: 'text-content-secondary',
     chipOperator: 'px-0.5 type-strong text-accent-primary',
     chipValue: 'text-content-primary',
