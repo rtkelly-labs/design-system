@@ -39,6 +39,11 @@ describe('visibleText', () => {
     expect(found('const a = <a title="https://example.com/a" data-state="Open now" className="Flex row" />;')).toEqual([]);
   });
 
+  it('takes lower case with a hyphen or a colon for words, where only words go', () => {
+    expect(found('const a = <input placeholder="e-mail address" />;')).toEqual(['attribute placeholder: e-mail address']);
+    expect(found('const a = <p>error: invalid input</p>;')).toEqual(['text text: error: invalid input']);
+  });
+
   it('passes what is written for a developer', () => {
     expect(found("throw new Error('Tabs needs a value');")).toEqual([]);
     expect(found("console.warn('Tabs needs a value');")).toEqual([]);

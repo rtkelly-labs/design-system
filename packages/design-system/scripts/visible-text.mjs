@@ -43,9 +43,13 @@ const SENTENCE = /^\p{Lu}\p{Ll}+(?:['’]\p{Ll}+)? [\p{L}\d]/u;
 const hasLetter = (text) => /\p{L}/u.test(text);
 
 /** A value that is itself a URL, an identifier or a key is not words: `https://…`, `image/png`, `aria-live`. */
-const isWords = (text) => hasLetter(text) && !/^(?:[a-z]+:\/\/|#|\.{0,2}\/)\S*$/.test(text.trim()) && !isClassList(text);
+const isWords = (text) => hasLetter(text) && !/^(?:[a-z]+:\/\/|#|\.{0,2}\/)\S*$/.test(text.trim());
 
-/** A list of utility classes is lower case throughout, and one of its names has a `-`, `:` or `[` in it. */
+/**
+ * A list of utility classes is lower case throughout, and one of its names has a `-`, `:` or `[` in it. Asked only
+ * of a key or a default, where a slot named `label` holds classes. Text between tags and an `aria-label` are always
+ * words, so `e-mail address` there is found.
+ */
 const isClassList = (text) => {
   const names = text.trim().split(/\s+/);
   return names.every((name) => /^[^\p{Lu}]+$/u.test(name)) && names.some((name) => /[-:[]/.test(name));
@@ -105,7 +109,7 @@ export function visibleText(file, source) {
   const seen = new Set();
 
   const report = (kind, where, { node, text }) => {
-    if (seen.has(node) || !isWords(text)) return;
+    if (seen.has(node) || !isWords(text) || ((kind === 'property' || kind === 'default') && isClassList(text))) return;
     seen.add(node);
     const line = tree.getLineAndCharacterOfPosition(node.getStart(tree)).line + 1;
     found.push({ file, line, kind, where, text: text.replace(/\s+/g, ' ').trim() });
