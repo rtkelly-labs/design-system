@@ -49,6 +49,11 @@ describe('CodeBlock tokens', () => {
     expect(writeText).toHaveBeenCalledWith(code);
   });
 
+  it.each(['echo hello\n', '\n', 'a\n\n'])('keeps the line break at the end of %j', (text) => {
+    render(<CodeBlock tokens={[]}>{text}</CodeBlock>);
+    expect(screen.getByRole('region').textContent).toBe(text);
+  });
+
   it('draws a line plain when its tokens are of other code', () => {
     render(<CodeBlock tokens={[[{ text: 'let', role: 'keyword' }]]}>{code}</CodeBlock>);
     expect(screen.getByRole('region').textContent).toBe(code);
