@@ -166,7 +166,7 @@ function SampleBody() {
 }
 
 export const FullPortal: Story = {
-  render: () => {
+  render: function Render() {
     const [open, setOpen] = useState(false);
 
     return (

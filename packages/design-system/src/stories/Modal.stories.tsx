@@ -40,7 +40,7 @@ export const WithFooter: Story = {
 
 /** Interactive — the close affordance and backdrop only mean something with state. */
 export const Toggleable: Story = {
-  render: () => {
+  render: function Render() {
     const [open, setOpen] = useState(false);
     return (
       <div style={{ padding: '2rem' }}>

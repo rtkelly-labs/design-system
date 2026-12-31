@@ -1682,7 +1682,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
                 {landing.section.label}
               </button>
             )}
-            {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
+            {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the arrow keys move between the links inside, which take the focus */}
             <nav ref={nav} data-slot="app-shell-nav" aria-label={landing.section.label} onKeyDown={onKeyDown}>
               <h2 className={styles.landingTitle({ class: parts.length > 0 && entered && 'max-sm:hidden' })}>
                 {landing.section.href === undefined ? landingLabel : (
@@ -1758,7 +1758,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
             )}
           </div>
         ) : (
-          // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the arrow keys move between the links inside, which take the focus
           <nav
             ref={setNav}
             data-slot="app-shell-nav"

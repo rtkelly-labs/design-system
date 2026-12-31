@@ -30,7 +30,7 @@ export const Default: Story = {
       </ul>
       <blockquote>A ref that cannot be reached renders as a permanently erroring entry.</blockquote>
       <p>
-        Inline <code>index.json</code> and a <a href="#link">link</a> for contrast.
+        Inline <code>index.json</code> and a <a href="#link">link to the registry</a> for contrast.
       </p>
     </Prose>
   ),
