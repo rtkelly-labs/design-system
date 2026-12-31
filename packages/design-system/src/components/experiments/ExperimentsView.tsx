@@ -138,44 +138,24 @@ export const ExperimentsView: React.FC<ExperimentsViewProps> = ({
   onSelectExperiment,
 }) => {
   return (
-    <div data-slot="experiments-view"
-      style={{
-        maxWidth: '1000px',
-        margin: '0 auto',
-        padding: '2rem 1.5rem',
-        color: 'var(--ds-text-primary)',
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
+    <div data-slot="experiments-view" className="mx-auto max-w-250 px-6 py-8 text-content-primary">
+      <div className="mb-6 flex items-center gap-4">
         <FlaskIcon size="2xl" color="var(--ds-accent-primary)" />
         <PageTitle subtitle="Interactive prototypes, design systems, and creative explorations">
           Experiments & labs
         </PageTitle>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', marginTop: '2rem' }}>
+      <div className="mt-8 flex flex-col gap-6">
         {experiments.map((exp) => (
           <div
             key={exp.id}
-            className="relative isolate bg-surface-raised text-content-primary border strong:border-2 border-edge-default strong:border-edge-strong strong:shadow-hard-md p-6 transition-[transform,box-shadow] duration-150 ease-out hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--ds-accent-primary)] motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0"
-            style={{
-              display: 'flex',
-              gap: '1.5rem',
-              alignItems: 'center',
-            }}
+            className="relative isolate flex items-center gap-6 bg-surface-raised text-content-primary border strong:border-2 border-edge-default strong:border-edge-strong strong:shadow-hard-md p-6 transition-[transform,box-shadow] duration-150 ease-out hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--ds-accent-primary)] motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0"
           >
             <div>{exp.icon}</div>
-            <div style={{ flex: 1 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '0.4rem' }}>
-                <h3
-                  style={{
-                    fontFamily: 'var(--ds-font-display)',
-                    fontSize: '1.4rem',
-                    fontWeight: 800,
-                    margin: 0,
-                    color: 'var(--ds-text-primary)',
-                  }}
-                >
+            <div className="flex-1">
+              <div className="mb-1.5 flex items-center gap-4">
+                <h3 className="m-0 text-content-primary type-heading-3">
                   {onSelectExperiment ? (
                     // Its hit area is the card, over the text too. The name is the control, so that is all a screen reader says.
                     <button type="button" className="cursor-pointer text-left after:absolute after:inset-0 after:z-1" onClick={() => onSelectExperiment(exp.id)}>
@@ -185,18 +165,10 @@ export const ExperimentsView: React.FC<ExperimentsViewProps> = ({
                 </h3>
                 <Badge status accent={STATUS_ACCENT[exp.status]}>{STATUS_LABEL[exp.status]}</Badge>
               </div>
-              <p
-                className="opacity-80 high-contrast:opacity-100"
-                style={{
-                  fontFamily: 'var(--ds-font-body)',
-                  fontSize: '0.875rem',
-                  color: 'var(--ds-text-primary)',
-                  margin: 0,
-                }}
-              >
+              <p className="m-0 text-content-primary opacity-80 type-body high-contrast:opacity-100">
                 {exp.description}
               </p>
-              <div style={{ marginTop: '0.75rem', fontSize: 'var(--ds-type-caption)', fontFamily: 'var(--ds-font-body)', color: 'var(--ds-accent-secondary)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <div className="mt-3 flex items-center gap-1.5 text-accent-secondary type-note">
                 <TerminalIcon size="sm" />
                 <span>{exp.componentCount} primitives contained</span>
               </div>
