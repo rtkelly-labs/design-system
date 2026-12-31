@@ -1,8 +1,9 @@
 import { forwardRef } from 'react';
 import type { ReactNode } from 'react';
 import { ArrowUpRightIcon } from '../icons';
+import { opensNewTab } from '../lib/links';
 import { recipe } from '../lib/recipe';
-import { SiteLink, opensNewTab } from './LinkProvider';
+import { SiteLink } from './LinkProvider';
 import type { LinkComponentProps } from './LinkProvider';
 
 export interface LinkProps extends LinkComponentProps {

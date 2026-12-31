@@ -3,6 +3,7 @@
 import { createContext, forwardRef, useContext, useMemo } from 'react';
 import type { AnchorHTMLAttributes, ElementType, ReactNode } from 'react';
 import { cn } from '../lib/recipe';
+import { EXTERNAL } from '../lib/links';
 
 /** What a consumer's link component is handed: an `href` and the usual anchor props. */
 export type LinkComponentProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
@@ -72,17 +73,11 @@ export function useLinkComponent(): ElementType<LinkComponentProps> {
   return useContext(LinkContext).component;
 }
 
-const EXTERNAL = /^([a-z][a-z0-9+.-]*:)?\/\//i;
 const NON_ROUTED = /^(mailto:|tel:|#)/i;
 
 /** True for links that must stay plain anchors regardless of the injected router. */
 export function isExternalHref(href: string): boolean {
   return EXTERNAL.test(href) || NON_ROUTED.test(href);
-}
-
-/** Whether a link opens a new tab: one that leaves the site does, unless the caller's `target` says otherwise. */
-export function opensNewTab(href: string, target?: string): boolean {
-  return (target ?? (EXTERNAL.test(href) ? '_blank' : undefined)) === '_blank';
 }
 
 /**
