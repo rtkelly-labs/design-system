@@ -90,15 +90,9 @@ const KNOWN_GAPS = {
   Slide: CLOSED,
   SlideDeck: CLOSED,
 
-  DataTable: CLASS_ONLY,
-  DocPager: CLASS_ONLY,
-  DocsHeader: CLASS_ONLY,
-  DocsSidebar: CLASS_ONLY,
-  PageHeader: CLASS_ONLY,
-
   AnchorHeading: ['ref'],
   BlueskyIcon: ['ref'],
-  CodeBlock: ['ref'],
+  DataTable: ['ref'],
   GitHubIcon: ['ref'],
   Glyph: ['ref'],
   LinkedInIcon: ['ref'],
@@ -114,8 +108,6 @@ const KNOWN_GAPS = {
   TableHead: ['ref'],
   TableHeader: ['ref'],
   XIcon: ['ref'],
-
-  Tag: ['spread'],
 
   // Parts the package keeps to itself.
   FigureArrow: CLASS_ONLY,

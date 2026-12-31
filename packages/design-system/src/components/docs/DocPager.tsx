@@ -1,3 +1,5 @@
+import { forwardRef } from 'react';
+import type { HTMLAttributes } from 'react';
 import { ArrowLeftIcon, ArrowRightIcon } from '../../icons';
 import { DocsLink } from './DocsLinkProvider';
 import { cn } from '../../lib/recipe';
@@ -7,10 +9,9 @@ export interface DocPagerTarget {
   href: string;
 }
 
-export interface DocPagerProps {
+export interface DocPagerProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   prev?: DocPagerTarget;
   next?: DocPagerTarget;
-  className?: string;
 }
 
 /**
@@ -23,11 +24,11 @@ export interface DocPagerProps {
  * Renders an empty spacer when only one side exists so `next` stays
  * right-aligned on a page with no predecessor.
  */
-export function DocPager({ prev, next, className = '' }: DocPagerProps) {
+export const DocPager = forwardRef<HTMLElement, DocPagerProps>(function DocPager({ prev, next, className, ...props }, ref) {
   if (!prev && !next) return null;
 
   return (
-    <nav data-slot="doc-pager" className={cn('not-prose docs-pager print:hidden', className)} aria-label="Page navigation">
+    <nav data-slot="doc-pager" ref={ref} className={cn('not-prose docs-pager print:hidden', className)} aria-label="Page navigation" {...props}>
       {prev ? (
         <DocsLink href={prev.href} className="docs-pager-link" rel="prev">
           <span className="docs-pager-dir type-label">
@@ -51,4 +52,4 @@ export function DocPager({ prev, next, className = '' }: DocPagerProps) {
       )}
     </nav>
   );
-}
+});

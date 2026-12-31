@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useCallback, useContext, useRef } from 'react';
+import { createContext, forwardRef, useCallback, useContext, useRef } from 'react';
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { CheckIcon, CopyIcon, FailedIcon } from '../../icons';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
@@ -8,7 +8,7 @@ import type { CodeToken } from '../../lib/code';
 import { CodePath, CodeText } from '../../lib/CodeLines';
 import { cn } from '../../lib/recipe';
 
-export interface CodeBlockProps extends HTMLAttributes<HTMLPreElement> {
+export interface CodeBlockProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
   /**
    * The code as a highlighter cut it up, one list for each line, drawn in the `syntax` roles as `CodeView`
@@ -29,6 +29,11 @@ export interface CodeBlockProps extends HTMLAttributes<HTMLPreElement> {
    * inside a tab panel attaches without the author knowing the prop exists.
    */
   attached?: boolean;
+  /**
+   * Attributes for the `<pre>` itself, such as what a highlighter wrote on it. Everything else you
+   * pass, a `ref` and `style` included, goes to the frame.
+   */
+  preProps?: HTMLAttributes<HTMLPreElement>;
 }
 
 /**
@@ -59,16 +64,18 @@ const COPY =
  * The button is always in sight, in the header or beside the code, and never over it. Shown on hover, it
  * was not there for anyone who did not go looking, and it covered the end of a long line.
  */
-export function CodeBlock({
+export const CodeBlock = forwardRef<HTMLDivElement, CodeBlockProps>(function CodeBlock({
   children,
   tokens,
   title,
   language,
   copyable = true,
   attached,
-  className = '',
-  ...rest
-}: CodeBlockProps) {
+  preProps,
+  className,
+  style,
+  ...props
+}, ref) {
   const attachedByContext = useContext(CodeBlockAttachment);
   const isAttached = attached ?? attachedByContext;
   const preRef = useRef<HTMLPreElement>(null);
@@ -98,9 +105,11 @@ export function CodeBlock({
 
   return (
     <div data-slot="code-block"
+      ref={ref}
       className={cn('docs-codeblock', className)}
-      style={isAttached ? ATTACHED_STYLE : undefined}
+      style={isAttached ? { ...ATTACHED_STYLE, ...style } : style}
       data-attached={isAttached ? 'true' : undefined}
+      {...props}
     >
       {bar && (
         <div className="docs-codeblock-bar bg-surface-sunken">
@@ -118,7 +127,7 @@ export function CodeBlock({
           `scrollable-region-focusable`, and a real trap rather than a technicality:
           the content is simply unreachable without a pointer.
         */}
-        <pre ref={preRef} tabIndex={0} role="region" aria-label={title ?? 'Code'} {...rest}>
+        <pre ref={preRef} tabIndex={0} role="region" aria-label={title ?? 'Code'} {...preProps}>
           {tokens && typeof children === 'string' ? <code><CodeText text={children} tokens={tokens} /></code> : children}
         </pre>
         {!bar && button}
@@ -130,4 +139,4 @@ export function CodeBlock({
       )}
     </div>
   );
-}
+});

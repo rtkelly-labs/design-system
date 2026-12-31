@@ -1,4 +1,5 @@
-import type { ReactNode, ElementType } from 'react';
+import { forwardRef } from 'react';
+import type { ElementType, HTMLAttributes, ReactNode } from 'react';
 import { cn } from '../lib/recipe';
 import { accentTextClass } from '../lib/accentClasses';
 import { shapeClass } from '../lib/shape';
@@ -8,7 +9,7 @@ import { Inline } from './Inline';
 import { Toolbar } from './Toolbar';
 
 
-export interface PageHeaderProps {
+export interface PageHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   /** The page's title, in capitals. */
   title: string;
   /** Mono strapline under the title. */
@@ -30,8 +31,6 @@ export interface PageHeaderProps {
    * header's container, `md` outside any.
    */
   controlSize?: ControlSize;
-  /** Custom container class name override. */
-  className?: string;
 }
 
 /**
@@ -42,7 +41,7 @@ export interface PageHeaderProps {
  * centre line at its end, take the header's `controlSize`, and wrap under the
  * title on a phone. A server component.
  */
-export function PageHeader({
+export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(function PageHeader({
   title,
   subtitle,
   icon: Icon,
@@ -50,12 +49,13 @@ export function PageHeader({
   children,
   actions,
   controlSize,
-  className = '',
-}: PageHeaderProps) {
+  className,
+  ...props
+}, ref) {
   const accentText = accentTextClass(accent);
 
   return (
-    <header data-slot="page-header" className={cn('bg-surface-raised px-6 pt-8 pb-10', className)}>
+    <header data-slot="page-header" ref={ref} className={cn('bg-surface-raised px-6 pt-8 pb-10', className)} {...props}>
       {/* The title's line is a toolbar: the title leads, the actions trail on
           its centre line (ADR 0012) and wrap under it on a phone. The icon and
           the title are one cluster that never wraps apart, 16px apart as before. */}
@@ -78,4 +78,4 @@ export function PageHeader({
       {children}
     </header>
   );
-}
+});
