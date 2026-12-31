@@ -562,7 +562,7 @@ export default function KanbanBoard() {
                       ))}
                     </CardList>
                   </SortableContext>
-                  <div className="p-3 pt-0 print:hidden">
+                  <div className="border-t-2 border-edge-subtle p-3 print:hidden">
                     {adding === col.id ? (
                       <form
                         className="flex flex-col gap-2"

@@ -4,14 +4,15 @@ A Next.js website built only from `@rtkelly-labs/design-system`: live demos, com
 examples. It is private, and it is served under `/site/` of the Storybook deployment
 ([`docs/operations.md`](../../packages/design-system/docs/operations.md)). It is also the repository's one real
 server-rendering consumer, so a change that breaks one fails here. Whole product pages belong in
-[`apps/samples`](../samples/AGENTS.md).
+[`apps/samples`](../samples/AGENTS.md), and the five shown under `/examples/` are imported from there.
 
 From the workspace root, `pnpm site` builds the package and starts the site, and `pnpm site:build` exports it. The scripts
 in this folder expect the package to be built already.
 
 ## Rules that are not discoverable
 
-1. **Import only from `@rtkelly-labs/design-system`.** Put event handlers in client components, and pass data that can be
+1. **Import only from `@rtkelly-labs/design-system`**, and the product pages from `@rtkelly-labs/design-system-samples`,
+   in `src/samples/index.tsx`. Never copy one of them into this folder. Put event handlers in client components, and pass data that can be
    serialised across the boundary.
 2. **Examples are files, not strings.** The page mounts the file and prints the same file as its code.
 3. **Nothing about the package is written by hand.** Props, the catalogue, the navigation and the principles are

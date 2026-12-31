@@ -22,6 +22,7 @@
     "@mdx-js/react": "^3.2.0",
     "@next/mdx": "^16.5.3",
     "@rtkelly-labs/design-system": "workspace:*",
+    "@rtkelly-labs/design-system-samples": "workspace:*",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
