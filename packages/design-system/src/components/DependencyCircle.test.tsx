@@ -4,6 +4,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import type { DependencyGraph } from '../lib/dependencyGraph';
 import * as stories from '../stories/DependencyCircle.stories';
+import { A11yProvider } from './A11yProvider';
+import { A11Y_DEFAULT, type A11yState } from './a11yInitScript';
 import { DependencyCircle } from './DependencyCircle';
 
 const graph: DependencyGraph = {
@@ -22,6 +24,21 @@ const link = (from: string, to: string) => document.querySelector(`[data-slot="d
 const keyWords = () => within(screen.getByRole('list', { name: 'Key' })).getAllByRole('listitem').map((entry) => entry.textContent);
 
 describe('DependencyCircle', () => {
+  it('scrolls and does not shrink again when the reader asks for larger text, however small the drawing', () => {
+    const drawn = (text: A11yState['text']) => {
+      const { container, unmount } = render(<A11yProvider storage={{ read: () => ({ ...A11Y_DEFAULT, text }), write: () => {} }}><DependencyCircle graph={graph} /></A11yProvider>);
+      const canvas = container.querySelector('[data-slot="dependency-circle-canvas"]')!;
+      const found = [Number(canvas.getAttribute('width')), canvas.classList.contains('max-w-full'), canvas.classList.contains('max-w-none')] as const;
+      unmount();
+      return found;
+    };
+    const [width, ...standard] = drawn('standard');
+    const [larger, ...enlarged] = drawn('larger');
+    expect(width).toBeLessThanOrEqual(672);
+    expect(larger).toBeGreaterThan(width);
+    expect([standard, enlarged]).toEqual([[true, false], [false, true]]);
+  });
+
   it('says what it draws, forwards its ref, and names every item', () => {
     const ref = createRef<HTMLDivElement>();
     render(<DependencyCircle ref={ref} graph={graph} title="Modules" data-testid="circle" />);
