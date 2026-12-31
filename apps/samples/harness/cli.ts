@@ -7,7 +7,6 @@
  *   node harness/cli.ts skeleton [--url …] [--samples a,b] [--widths desktop,phone] [--out DIR]
  */
 
-import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { runCompendium } from './compendium/run.ts';
 import { runEvaluation } from './compendium/evaluate.ts';
@@ -62,8 +61,7 @@ async function main(argv: string[]) {
     return 0;
   }
   if (command === 'judge') {
-    const manifest = JSON.parse(readFileSync(path.join(REPO, 'package.json'), 'utf8'));
-    await judge(experiment, REPO, option(rest, '--port', JUDGE_PORT), manifest.config.designSystem);
+    await judge(experiment, REPO, option(rest, '--port', JUDGE_PORT));
     return undefined;
   }
   console.error(USAGE);

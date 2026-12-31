@@ -1,7 +1,7 @@
 /**
  * CLI runner for `pnpm compendium`:
  *
- *   pnpm compendium                                              # render installed `pnpm ds` source (summary + detail)
+ *   pnpm compendium                                              # render this checkout (summary + detail)
  *   pnpm compendium --edition summary                            # summary HTML + PDF + summary.json only
  *   pnpm compendium --edition detail                             # detail HTML + PDF only
  *   pnpm compendium --edition review --variant main=git:origin/main --variant pr=local
@@ -10,7 +10,7 @@
  *   pnpm compendium --edition review --variant before=@abc123 --variant after=@HEAD
  *                                                                # `@<ref>`: that commit's own samples and package
  *   pnpm compendium --render-only --out compendium               # rebuild review.html from a captured review, no capture
- *   pnpm compendium --variant git:origin/main --variant npm:0.21.0
+ *   pnpm compendium --variant git:origin/main --variant git:v0.21.0
  *   pnpm compendium --variant a=git:origin/main --variant b=local
  *   pnpm compendium --samples kanban,inbox --levels sketch,slate --widths desktop,phone --weights strong,quiet
  *   pnpm compendium --out compendium --no-build
@@ -18,7 +18,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import type { Server } from 'node:http';
 import path from 'node:path';
 import { SAMPLES } from '../../src/samples/registry.ts';
@@ -75,7 +75,7 @@ export interface CompendiumCliOptions {
 
 const VALID_WEIGHTS = new Set<WeightValue>(['default', 'strong', 'quiet']);
 const VALID_EDITIONS = new Set<CompendiumEdition>(['summary', 'detail', 'both', 'review']);
-const SOURCE_RE = /^(?:local|@.+|(?:npm|git|path):.+)$/;
+const SOURCE_RE = /^(?:local|@.+|git:.+)$/;
 
 export function parseVariantArg(raw: string, index: number): ParsedVariantArg {
   let label: string;
@@ -90,13 +90,13 @@ export function parseVariantArg(raw: string, index: number): ParsedVariantArg {
   }
   if (!SOURCE_RE.test(designSystem)) {
     throw new Error(
-      `--variant ${JSON.stringify(raw)}: expected local, git:<ref>, npm:<version>, or path:<dir> (optionally prefixed with <label>=)`,
+      `--variant ${JSON.stringify(raw)}: expected local, git:<ref> or @<ref> (optionally prefixed with <label>=)`,
     );
   }
   const ref = designSystem.startsWith('@') ? designSystem.slice(1) : undefined;
   if (ref) designSystem = 'local';
-  // The id names plate files, so it is bounded: an unlabelled `path:` source would
-  // otherwise carry a whole checkout path into every file name. The label keeps it all.
+  // The id names plate files, so it is bounded: an unlabelled source would
+  // otherwise carry a whole branch name into every file name. The label keeps it all.
   const id = `v${index + 1}-${label.replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 32)}`;
   return ref ? { id, label, designSystem, ref } : { id, label, designSystem };
 }
@@ -140,17 +140,14 @@ export function resolveCommitVariant(v: ParsedVariantArg, repo: string, samplesR
 }
 
 /**
- * Why out/ no longer matches the installed design system, or `null` when it
- * does. `pnpm ds` records what it installed in temp/design-system.json; the
- * export records what it was built against in build-info.json.
+ * Why out/ no longer matches the package in this checkout, or `null` when it
+ * does: the package was built again after the export was.
  */
-export function staleExport(repo: string, outDir: string): string | null {
-  const installedFile = path.join(repo, 'temp', 'design-system.json');
-  if (!existsSync(installedFile) || !existsSync(path.join(outDir, 'build-info.json'))) return null;
-  const installed = JSON.parse(readFileSync(installedFile, 'utf8')) as Record<string, unknown>;
-  const built = builtInfo(outDir).designSystem as unknown as Record<string, unknown>;
-  const key = (d: Record<string, unknown>) => `${d.source} ${d.version} ${d.sha ?? ''}${d.dirty ? ' (dirty)' : ''}`;
-  return key(installed) === key(built) ? null : `out/ was built against ${key(built)}, but ${key(installed)} is installed`;
+export function staleExport(packageDir: string, outDir: string): string | null {
+  const built = path.join(packageDir, 'dist', 'index.js');
+  const exported = path.join(outDir, 'build-info.json');
+  if (!existsSync(built) || !existsSync(exported)) return null;
+  return statSync(built).mtimeMs > statSync(exported).mtimeMs ? 'the package was built again after out/ was' : null;
 }
 
 function parseWorkers(value: string, from: string): number {
@@ -318,11 +315,6 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
     }
   }
 
-  const manifest = JSON.parse(readFileSync(path.join(repo, 'package.json'), 'utf8')) as {
-    config?: { designSystem?: string };
-  };
-  const defaultDs = manifest.config?.designSystem ?? 'local';
-
   const servers: Server[] = [];
   const served: ServedVariant[] = [];
   const sourceLevels: string[][] = [];
@@ -330,10 +322,10 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
   try {
     if (opts.variants.length === 0) {
       const outDir = path.join(repo, 'out');
-      // `--no-build` reuses out/ only if it was built against the design system
-      // installed now: the levels are read from the install, and a plate must show
-      // what its label says. `pnpm ds` since the last build means a rebuild, said so.
-      const stale = opts.noBuild && existsSync(path.join(outDir, 'index.html')) && staleExport(repo, outDir);
+      // `--no-build` reuses out/ only if it was built on the package as it is now:
+      // the levels are read from the package, and a plate must show what its label
+      // says. A package built since then means a new export, said so.
+      const stale = opts.noBuild && existsSync(path.join(outDir, 'index.html')) && staleExport(path.join(repo, '..', '..', 'packages', 'design-system'), outDir);
       if (stale) console.log(`compendium: --no-build ignored: ${stale}`);
       if (!opts.noBuild || stale || !existsSync(path.join(outDir, 'index.html'))) {
         console.log('compendium: building static export (pnpm build)...');
@@ -354,7 +346,6 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
         const prepared = prepare(
           { id: v.id, ref: v.ref ?? opts.ref, designSystem: v.designSystem },
           repo,
-          defaultDs,
         );
         const dir = prepared.dir!;
         // `dir` is the variant's `apps/samples/out`; its install is one level up.
@@ -371,7 +362,7 @@ export async function runCompendium(argv: readonly string[], repo: string): Prom
     }
 
     // Levels come from each served source's own install, not the caller's: a
-    // `path:` or `git:` variant may ship fewer. Default to the levels every
+    // `git:` variant may ship fewer. Default to the levels every
     // source has; refuse an explicit level any source lacks.
     const levels = resolveLevels(opts.levels, served.map((v, i) => ({ id: v.meta.id, levels: sourceLevels[i]! })));
 

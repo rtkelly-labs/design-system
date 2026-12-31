@@ -2,13 +2,12 @@
 
 Whole product pages built on `@rtkelly-labs/design-system`, a harness that shows two variants of one side by side without
 saying which is which, and a compendium that prints them all. Why they are set up this way is
-[ADR 0013](../../packages/design-system/docs/adr/0013-samples-live-in-the-monorepo.md). The repository's conventions are in
+[ADR 0023](../../packages/design-system/docs/adr/0023-samples-are-a-workspace-package.md). The repository's conventions are in
 [`packages/design-system/AGENTS.md`](../../packages/design-system/AGENTS.md); its rules for components do not bind a sample.
 
 ```bash
-pnpm ds                            # pack the package from this checkout and install it; run again after changing it
-pnpm ds npm:<version>              # or a published version, git:<ref> or path:<checkout>
-pnpm dev
+pnpm samples                       # from the repository root: build the package, then start the samples
+pnpm dev                           # start them on the package as last built
 pnpm judge experiments/<id>.json   # a blind session
 pnpm report experiments/<id>.json  # what it found
 pnpm build && pnpm sandbox:sweep   # look for combinations of components that do not fit
@@ -18,10 +17,11 @@ pnpm compendium                    # print every sample; `node harness/cli.ts` l
 
 ## Rules that are not discoverable
 
-1. **The package arrives as a tarball, never a link.** Do not change it to `link:` or `workspace:`, and do not add this
-   folder to the workspace.
-2. **The lockfile's design-system entry moves** with every package change. Commit the lockfile only when the samples' own
-   dependencies change.
+1. **The package is a workspace link, read from its `dist/`.** Build it again after changing it. A link hides a gap in the
+   package's `files` or `exports`, and the package's `pnpm check:pack` is what finds one.
+2. **The site shows five of these apps from this source**: `calendar`, `editor`, `inbox`, `kanban` and `settings`, through
+   `exports` in `package.json`. In those folders, and in what they import, write relative imports: `@/` is a different
+   folder in the site. A link to another app stays `/kanban/`, and the site turns it into its own address.
 3. **Samples are deterministic.** Fake data comes from `src/data/fixtures.ts`. No `Math.random`, `Date.now` or
    `toLocaleString` in a render: in a blind trial, a difference that is not the design spoils the answer.
 4. **A sample is registered three times**: its facts in `src/samples/registry.ts`, its renderer in `src/samples/index.tsx`
@@ -35,7 +35,7 @@ pnpm compendium                    # print every sample; `node harness/cli.ts` l
 8. **Ports 8130 to 8139 are this app's.** Start nothing on a framework's default port.
 9. **Build caches live outside the checkout**, in `~/.cache/design-system-samples`. Inside it, a build would find this
    checkout's `node_modules`. It is safe to delete.
-10. **Playwright is the root's version**, so bump the two together.
+10. **`playwright` here and `@playwright/test` in the package are one version**, so bump the two together.
 11. **Styling is Tailwind only**, in the harness too. `harness/no-css.test.ts` names the exceptions.
 12. **Posts use the package's MDX map unchanged**, because what a post looks like here is what a consumer gets. A misspelt
     prop in `.mdx` is not a type error, so look at the page.

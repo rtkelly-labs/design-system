@@ -88,9 +88,9 @@ export function judgeStylesheet(): Promise<string> {
   return tailwind(WITH_DESIGN_SYSTEM, page);
 }
 
-export async function judge(experiment: Experiment, repo: string, port = JUDGE_PORT, defaultDesignSystem: string): Promise<Server> {
+export async function judge(experiment: Experiment, repo: string, port = JUDGE_PORT): Promise<Server> {
   const stylesheet = await judgeStylesheet();
-  const prepared = experiment.variants.map((spec) => prepare(spec, repo, defaultDesignSystem));
+  const prepared = experiment.variants.map((spec) => prepare(spec, repo));
   const ports = shuffle(VARIANT_PORTS, cryptoRandom);
   const live: Record<string, Live> = {};
   for (const [i, p] of prepared.entries()) {

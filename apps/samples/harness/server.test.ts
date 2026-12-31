@@ -72,7 +72,7 @@ async function session(state: LiveState) {
   };
   const quiet = console.log;
   console.log = () => {};
-  const judged = await judge(experiment, repo, 0, 'git:origin/main').finally(() => (console.log = quiet));
+  const judged = await judge(experiment, repo, 0).finally(() => (console.log = quiet));
   const base = `http://127.0.0.1:${(judged.address() as AddressInfo).port}`;
   const post = async (route: string, body?: unknown) => {
     const res = await fetch(base + route, { method: 'POST', body: JSON.stringify(body ?? {}) });
