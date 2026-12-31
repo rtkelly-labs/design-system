@@ -410,8 +410,10 @@ jobs:
           node scripts/ci-telemetry.mjs tests
           --vitest unit=telemetry/vitest.json
 
-      # `score` reads this instead of running the suite again. Failing tests write none.
+      # `score` reads this instead of running the suite again. Failing tests write
+      # none; coverage under its threshold fails the step above and still does.
       - name: Coverage Summary
+        if: ${{ !cancelled() && hashFiles('packages/design-system/coverage/coverage-summary.json') != '' }}
         continue-on-error: true
         run: cp coverage/coverage-summary.json telemetry/
 

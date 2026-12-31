@@ -23,7 +23,6 @@
 
 import { spawn } from 'node:child_process';
 import { existsSync, globSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
@@ -153,7 +152,9 @@ async function weakestApca() {
 
 /** `storybook index` lists the stories in a second, without building them. */
 async function visualCoverage() {
-  const dir = mkdtempSync(path.join(tmpdir(), 'ds-score-'));
+  const temp = path.join(REPO_ROOT, 'temp');
+  mkdirSync(temp, { recursive: true });
+  const dir = mkdtempSync(path.join(temp, 'ds-score-'));
   try {
     const index = path.join(dir, 'index.json');
     await run(bin('storybook'), ['index', '-o', index], { accept: [0] });
