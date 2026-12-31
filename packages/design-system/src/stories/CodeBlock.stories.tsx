@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect } from 'storybook/test';
+import { expect, spyOn, waitFor } from 'storybook/test';
 import { CodeBlock } from '../components/docs/CodeBlock';
 import { Prose } from '../components/docs/Prose';
 import { highlight } from './highlight';
@@ -18,6 +18,8 @@ const usage = `import { Badge } from '@rtkelly-labs/design-system';
 
 const connection = `export const connectionString = 'postgresql://reporting@database.internal.example.com:5432/warehouse?sslmode=require&application_name=nightly';
 const next = 1;`;
+
+const command = `pnpm dlx create-something@latest --template documentation --package-manager pnpm --yes`;
 
 const config = `const config: StorybookConfig = {
   addons: ['@storybook/addon-docs'],
@@ -40,6 +42,48 @@ export const WithTitleAndLanguage: Story = {
 /** With no highlighter the code is plain. */
 export const NoHighlighter: Story = {
   args: { title: '.storybook/main.ts', language: 'ts', children: config },
+};
+
+/** Presses the button, and checks the word on it and that nothing beside it moved. */
+const press = (word: string): Story['play'] => async ({ canvas, userEvent }) => {
+  const button = canvas.getByRole('button', { name: 'Copy code' });
+  const width = button.getBoundingClientRect().width;
+  await userEvent.click(button);
+  await waitFor(() => expect(button).toHaveTextContent(word));
+  await expect(button.getBoundingClientRect().width).toBeCloseTo(width, 0);
+};
+
+/** For two seconds the button says it worked. */
+export const Copied: Story = {
+  args: WithTitleAndLanguage.args,
+  beforeEach: () => {
+    spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+  },
+  play: press('Copied'),
+};
+
+/** The browser refused, so the reader knows to select the code instead. */
+export const CopyRefused: Story = {
+  args: WithTitleAndLanguage.args,
+  beforeEach: () => {
+    spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('denied'));
+    spyOn(document, 'execCommand').mockReturnValue(false);
+  },
+  play: press('Failed'),
+};
+
+/** With no header the button is beside the code, so it never covers the end of a line. */
+export const OneLongLine: Story = {
+  args: { children: command, tokens: highlight(command, 'bash') },
+  render: (args) => (
+    <div className="max-w-sm">
+      <CodeBlock {...args} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const code = canvas.getByRole('region').getBoundingClientRect();
+    await expect(canvas.getByRole('button').getBoundingClientRect().left).toBeGreaterThanOrEqual(code.right);
+  },
 };
 
 /** Output samples are not worth copying, so the affordance can be turned off. */
