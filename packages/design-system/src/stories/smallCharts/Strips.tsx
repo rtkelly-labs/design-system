@@ -61,6 +61,7 @@ export interface StripsProps {
 }
 
 const at = (x: number) => `${x * 100}%`;
+const nearEnd = (tick: Tick | undefined) => tick !== undefined && tick.x > 0.8;
 const binAt = (bins: readonly Bin[], x: number) => Math.max(0, bins.findIndex((b) => x < b.x1));
 
 /** What a row says at one part of the axis. */
@@ -247,7 +248,8 @@ export function Strips({ label, bins, strips, ticks = [], marks = [], scale = 'o
                 </div>
                 {first && ticks.length > 0 && (
                   <div aria-hidden="true" className={cn('relative h-5 text-xs leading-5 whitespace-nowrap text-content-secondary tabular-nums', strips.length > 1 && 'mb-2')}>
-                    {ticks.map((t, k) => <span key={t.x} className={cn('absolute border-l border-edge-default pl-1', k % 2 === 1 && 'hidden @md:inline', parseFloat(at(t.x)) > 80 && '@max-md:-translate-x-full @max-md:border-r @max-md:border-l-0 @max-md:pr-1 @max-md:pl-0')} style={{ left: at(t.x) }}>{t.label}</span>)}
+                    {/* On a narrow chart one near the end stands before its line, and on the narrowest it takes the room of the one before. */}
+                    {ticks.map((t, k) => <span key={t.x} className={cn('absolute border-l border-edge-default pl-1', k % 2 === 1 && 'hidden @md:inline', k > 0 && nearEnd(ticks[k + 2]) && '@max-xs:hidden', nearEnd(t) && '@max-md:-translate-x-full @max-md:border-r @max-md:border-l-0 @max-md:pr-1 @max-md:pl-0')} style={{ left: at(t.x) }}>{t.label}</span>)}
                   </div>
                 )}
               </div>
