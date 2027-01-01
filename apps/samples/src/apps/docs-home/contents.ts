@@ -4,7 +4,7 @@ export const GUIDES = [
   { group: 'Build', pages: ['Rows of controls', 'Emphasis', 'Keyboard and focus'] },
 ] as const;
 
-type Exported = keyof typeof import('@rtkelly-labs/design-system');
+type Exported = keyof typeof import('@umbound/design-system');
 
 /** Filed by what a reader is trying to do. The names are checked against the package. */
 export const COMPONENTS = {

@@ -1,8 +1,8 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Badge, Button, Input, LEVELS, StatCard, Switch, THEME_LEVELS, contrastRatio } from '@rtkelly-labs/design-system';
-import type { ThemeLevel } from '@rtkelly-labs/design-system';
+import { Badge, Button, Input, LEVELS, StatCard, Switch, THEME_LEVELS, contrastRatio } from '@umbound/design-system';
+import type { ThemeLevel } from '@umbound/design-system';
 import { MiniApp } from './MiniApp';
 import type { CardFormat } from './formats';
 
@@ -102,7 +102,7 @@ function TypeCard({ format }: { format: CardFormat }) {
         </div>
         <div>
           <Label>Mono · JetBrains Mono</Label>
-          <p className="m-0 font-mono text-[12px]">pnpm add @rtkelly-labs/design-system</p>
+          <p className="m-0 font-mono text-[12px]">pnpm add @umbound/design-system</p>
         </div>
       </div>
       <div

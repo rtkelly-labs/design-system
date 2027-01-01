@@ -13,7 +13,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TOKEN_RULES, scanTokenRules } from '@rtkelly-labs/design-system';
+import { TOKEN_RULES, scanTokenRules } from '@umbound/design-system';
 
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src');
 // The one exemption: candidate colours that are not in the package yet (see the file's header and AGENTS.md rule 5).

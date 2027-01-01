@@ -24,7 +24,7 @@ export const composition = {
     const others = new Set();
     return {
       ImportDeclaration(node) {
-        if (context.options[0]?.local || node.source.value === '@rtkelly-labs/design-system') return;
+        if (context.options[0]?.local || node.source.value === '@umbound/design-system') return;
         for (const one of node.specifiers) others.add(one.local.name);
       },
       JSXElement(node) {

@@ -11,7 +11,7 @@
  * this is the application's part. It runs at build time.
  */
 
-import { Slugger } from '@rtkelly-labs/design-system';
+import { Slugger } from '@umbound/design-system';
 import { createHighlighterCore } from 'shiki/core';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 import { codeRoles } from './code-roles.mjs';

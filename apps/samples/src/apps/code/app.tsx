@@ -1,4 +1,4 @@
-import { cn, Prose } from '@rtkelly-labs/design-system';
+import { cn, Prose } from '@umbound/design-system';
 import { CODE } from './colours';
 import Examples from './examples.mdx';
 

@@ -270,7 +270,8 @@ export function ScatterChart(
 
   const find = (markId: string | null) => marks.find((mark) => mark.id === markId);
   const chosen = find(selectedId);
-  const active = find(activeId) ?? chosen ?? marks[marks.length - 1]!;
+  // A point that is no longer drawn by itself is in a square.
+  const active = find(activeId) ?? marks.find(({ heap }) => heap?.members.some((i) => points[i]!.id === activeId)) ?? chosen ?? marks[marks.length - 1]!;
   const shown = find(hoverId) ?? (focused ? active : chosen);
   const many = messages.count(points.length, noun[0], noun[1]);
 
