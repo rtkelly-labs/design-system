@@ -70,6 +70,9 @@ describe('restyledPart', () => {
   it('is not thrown by a string or a URL that holds a brace or a semicolon', () => {
     expect(css('[data-slot=card] { content: "/*"; color: red } /* after */')).toHaveLength(1);
     expect(tsx(`const files = 'src/*.ts'; const a = { '--ds-space-1': 0 }; /* after */`)).toHaveLength(1);
+    expect(tsx("// /*\nroot.style.setProperty('--ds-space-1', '0');\n// */")).toHaveLength(1);
+    expect(tsx("const a = /[/*]/; const b = { '--ds-space-1': 0 }; /* after */")).toHaveLength(1);
+    expect(tsx("const a = 4 / 2; /* '--ds-space-1': 0 */ const b = 4 / 2;")).toEqual([]);
     expect(css('.a::before { content: "};{" } .b { background: url(data:a;b,c}) } [data-slot=card] { color: red }')).toHaveLength(1);
   });
 });

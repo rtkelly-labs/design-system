@@ -526,7 +526,7 @@ export function AnsiTarget() {
               <span style={{ color: scheme.chrome.foreground }}>:</span>
               <span style={{ color: scheme.slots.blue }}>~/design-system</span>
               <span style={{ color: scheme.slots.cyan }}>$ </span>pnpm ansi:check{'\n'}
-              <span style={{ color: scheme.slots.brightGreen }}>✓</span> 16/16 slots resolved{'\n'}
+              <span style={{ color: scheme.slots.brightGreen }}>✓</span>{/* ds-allow-form: a terminal's own output */} 16/16 slots resolved{'\n'}
               <span style={{ color: scheme.slots.yellow }}>!</span> fixture diff clean
             </pre>
           </div>

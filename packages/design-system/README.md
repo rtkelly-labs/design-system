@@ -62,17 +62,20 @@ says so.
 { "scripts": { "lint:design": "ds-lint src" } }
 ```
 
-It fails on any finding, and says what to write instead. `ds-lint --rules` prints every rule. There are three kinds:
+It fails on any finding, and says what to write instead and which part of
+[`DESIGN.md`](https://github.com/umbound/design-system/blob/main/DESIGN.md) it enforces. `ds-lint --rules` prints every rule.
+There are four kinds:
 
 | | Finds |
 |---|---|
 | `type` | text with a written size or weight, such as `text-sm` or `font-size: 13px` |
 | `tokens` | a written colour, such as `#fff`, `rgb(255 0 0)` or `bg-red-500`. It does not find `red` |
+| `form` | what the design never has, such as a rounded corner, a blurred shadow or `<Badge>FAILED</Badge>` |
 | `overrides` | a part given another look through its `data-slot`, or a `--ds-*` variable that is not yours to set |
 
 You may place or size a part. You may set `--ds-role-*`, `--ds-font-*`, `--ds-weight-*`, `--ds-word-*`,
 `--ds-focus-color` and `--ds-focus-offset`, and no other `--ds-*`. [ADR
-0025](https://github.com/rtkelly-labs/design-system/blob/main/packages/design-system/docs/adr/0025-what-a-consumer-may-change.md)
+0025](https://github.com/umbound/design-system/blob/main/packages/design-system/docs/adr/0025-what-a-consumer-may-change.md)
 says where the line is. `--only type` checks one kind. `--roles-only` also refuses `font-mono`, `font-bold` and `text-body`,
 so that every size, weight and font comes from a role.
 

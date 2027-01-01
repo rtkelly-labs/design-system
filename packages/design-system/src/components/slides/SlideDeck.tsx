@@ -365,6 +365,8 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
           borderTop: '2px solid var(--ds-border-strong)',
           backgroundColor: 'var(--ds-surface-base)',
           display: 'flex',
+          flexWrap: 'wrap',
+          gap: '0.75rem',
           justifyContent: 'space-between',
           alignItems: 'center',
           fontFamily: 'var(--ds-font-body)',
@@ -379,7 +381,7 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
         </div>
 
         {/* Action Controls */}
-        <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
           <Button onClick={prevSlide} style={{ padding: '0.4rem 0.8rem' }}>
             <ChevronLeftIcon size="sm" /> {messages.previous}
           </Button>

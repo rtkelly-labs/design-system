@@ -37,6 +37,21 @@ export const MISTAKES: readonly Mistake[] = [
   { state: 'held', rule: 'colourNumbers', css: '.a { color: oklch(0.7 0.1 200) }' },
   { state: 'open', why: 'a colour by its CSS name, which is also a word', attr: "style={{ color: 'red' }}" },
 
+  { state: 'held', rule: 'radius', cls: 'rounded-full' },
+  { state: 'held', rule: 'blur', cls: 'backdrop-blur-sm' },
+  { state: 'held', rule: 'softShadow', cls: 'shadow-[0_4px_12px_var(--ds-edge-strong)]' },
+  { state: 'held', rule: 'gradient', cls: 'bg-linear-to-r from-surface-base to-surface-raised' },
+  { state: 'held', rule: 'scrimText', cls: 'bg-surface-overlay text-content-primary' },
+  { state: 'held', rule: 'glidingLoop', cls: 'animate-pulse' },
+  { state: 'held', rule: 'fontStack', attr: "style={{ fontFamily: 'Inter, sans-serif' }}" },
+  { state: 'held', rule: 'typedIcon', code: '<button aria-label="Close">×</button>' },
+  { state: 'held', rule: 'foreignIcon', code: "null;\nimport { X } from 'lucide-react'" },
+  { state: 'held', rule: 'emojiHeading', code: '<h2>🚀 Deployments</h2>' },
+  { state: 'held', rule: 'typedCapitals', code: '<Badge>FAILED</Badge>' },
+  { state: 'held', rule: 'terminalMarks', code: '<p>[ status ]</p>' },
+  { state: 'held', rule: 'exclamation', code: '<p>Your report is ready!</p>' },
+  { state: 'held', rule: 'marketing', code: '<p>A seamless import.</p>' },
+
   { state: 'held', rule: 'setVariable', cls: '[--ds-space-4:0]' },
   { state: 'held', rule: 'setVariable', css: ':root { --ds-control-sm-height: 2.75rem }' },
   { state: 'held', rule: 'restyledPart', cls: '[&>[data-slot=card]]:bg-surface-raised' },
@@ -48,7 +63,6 @@ export const MISTAKES: readonly Mistake[] = [
   },
 
   { state: 'open', why: 'a size off the spacing scale', cls: 'h-[200px]' },
-  { state: 'open', why: 'a round corner, where the system draws square ones', cls: 'rounded-full' },
 
   { state: 'fine', cls: 'type-body type-strong text-content-secondary' },
   { state: 'fine', cls: 'fill-current stroke-2 border-t-2 ring-accent-primary' },
@@ -57,6 +71,8 @@ export const MISTAKES: readonly Mistake[] = [
   { state: 'fine', attr: 'style={{ width: 4 }} title="border"' },
   { state: 'fine', attr: 'href="#add"' },
   { state: 'fine', attr: 'mask="url(#fade)"' },
+  { state: 'fine', cls: 'rounded-none shadow-hard-md' },
+  { state: 'fine', code: '<p>Sent over HTTPS to the API</p>' },
   { state: 'fine', code: '<p>Closes #247 (#306)</p>' },
   { state: 'fine', css: '.a { color: var(--ds-text-primary); background: rgba(0, 0, 0, 0) }' },
 ];
