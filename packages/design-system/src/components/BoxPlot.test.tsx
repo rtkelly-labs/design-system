@@ -65,9 +65,9 @@ describe('BoxPlot', () => {
     await fc.assert(fc.property(fc.array(fc.array(number, { maxLength: 40 }), { minLength: 1, maxLength: 5 }), (lists) => {
       const rows: BoxPlotRow[] = lists.map((values, i) => ({ label: `row ${i}`, values }));
       const { container, unmount } = render(<BoxPlot label="Any" rows={rows} />);
-      for (const [i, row] of [...container.querySelectorAll('[role=gridcell]')].entries()) {
+      for (const [i, row] of [...container.querySelectorAll('[role=row]')].entries()) {
         const values = lists[i]!;
-        const said = / ([\d,]+) of [\d,]+ (?:is|are) far out/.exec(row.getAttribute('aria-label')!)?.[1];
+        const said = / ([\d,]+) of [\d,]+ (?:is|are) far out/.exec(row.querySelector('[role=gridcell]')!.getAttribute('aria-label')!)?.[1];
         const far = values.length === 0 ? 0 : values.length < 8 ? values.length : Number((said ?? '0').replaceAll(',', ''));
         const counted = Number(/\+([\d,]+), to/.exec(row.textContent)?.[1]?.replaceAll(',', '') ?? 0);
         expect(row.querySelectorAll('circle').length + counted).toBe(far);
