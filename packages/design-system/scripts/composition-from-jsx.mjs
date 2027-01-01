@@ -61,8 +61,6 @@ const textOf = (element) => element.children.map((one) => {
 }).join('');
 
 const HIDDEN = /(?:^|\s)(?:sr-only|hidden)(?:\s|$)/;
-/** What brings a hidden element back at some width. */
-const SHOWN = /:(?:not-sr-only|contents|(?:inline-)?(?:block|flex|grid|table)|inline)(?:\s|$)/;
 
 /** True for an HTML element whose words are drawn at every width, as far as its classes say. */
 function isPlain(element) {
@@ -70,8 +68,8 @@ function isPlain(element) {
   return /^[a-z]/.test(nameOf(element)) && classes !== null && !HIDDEN.test(classes ?? '');
 }
 
-/** True for an element that is drawn at no width, so it takes no room on a line. */
-const isHidden = (element) => { const classes = valueOf(element, 'className') ?? ''; return HIDDEN.test(classes) && !SHOWN.test(classes); };
+/** True for an element that is never drawn, so it takes no room on a line. A class with a variant, such as `md:inline`, may bring it back. */
+const isHidden = (element) => { const classes = valueOf(element, 'className') ?? ''; return HIDDEN.test(classes) && !classes.includes(':'); };
 
 /** What a condition can come to, one entry for each branch of a chain. */
 const branches = (node) => (node?.type === 'ConditionalExpression' ? [...branches(node.consequent), ...branches(node.alternate)] : [node]);

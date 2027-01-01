@@ -129,7 +129,7 @@ describe('the lint rule', () => {
     ['<Stack><Stack><p>A</p><p>B</p></Stack><p>C</p></Stack>', 'a-group-is-tighter'],
     ['<Inline wrap={false}><span>Updated by the nightly run</span><Badge>new</Badge></Inline>', 'a-line-may-wrap'],
     ['<Inline wrap={false}><Button size="icon" aria-label="Back" /><Button size="sm">Save</Button></Inline>', 'a-line-may-wrap'],
-    ['<Inline wrap={false}><CheckIcon /><span className="hidden md:inline">Updated by the nightly run</span></Inline>', 'a-line-may-wrap'],
+    ...['hidden md:inline', 'hidden md:flow-root', 'hidden md:inline!', 'sr-only focus:not-sr-only'].map((classes) => [`<Inline wrap={false}><CheckIcon /><span className="${classes}">Updated by the nightly run</span></Inline>`, 'a-line-may-wrap']),
     ['<Inline wrap={false}><span><CheckIcon />Updated by the nightly run</span><Button size="icon" aria-label="Back" /></Inline>', 'a-line-may-wrap'],
     ['<Button>Request another review from the platform team</Button>', 'a-button-is-short'],
     ['<Button><>Request another review from <b>the platform team</b></></Button>', 'a-button-is-short'],
