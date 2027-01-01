@@ -310,6 +310,8 @@ once.** An application starts in the work: no hero, no welcome, and no sentence 
   meaning.
 - **The coloured bar is for one place**: over the section tabs of a page with a big title. It is the strongest mark after
   that title.
+- **A list, or a table.** Things that each have a name and a state are an `ItemList`, with the ones that need somebody
+  first. Values compared down a column, sorted or selected are a table.
 - **One reading line.** Use two columns only when both fill, or hold different things. Ask the container how many fit, not
   the window.
 - **One question to a screen only when an answer decides the next.** That is `Wizard`. Fields that do not depend on each
