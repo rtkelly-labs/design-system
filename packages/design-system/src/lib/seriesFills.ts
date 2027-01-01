@@ -33,7 +33,9 @@ const step = (i: number, count: number, from: number, to: number) => (count < 2 
 function linesOver(fills: readonly SeriesFill[], kind: 'lines' | 'readerLines'): number[] {
   const taken = new Set<string>();
   return fills.map((fill) => {
-    const look = (lines: number) => `${fillColor(fill)} ${lines}`;
+    // These two are one colour, in every theme.
+    const color = fillColor(fill).replace('--ds-intent-info', '--ds-accent-primary');
+    const look = (lines: number) => `${color} ${lines}`;
     const inTurn = [0, ...TEXTURES].map((_, i, all) => (fill[kind] + i) % all.length);
     const lines = inTurn.find((each) => !taken.has(look(each))) ?? inTurn[0]!;
     taken.add(look(lines));
@@ -58,6 +60,6 @@ export function seriesFills(accents: readonly (AccentToken | undefined)[], strat
 }
 
 /** As a colour for `fill`. */
-export const fillColor = ({ role, share }: SeriesFill) => (share === 1 ? role : `color-mix(in srgb, ${role} ${Math.round(share * 100)}%, var(--ds-surface-base))`);
+export const fillColor = ({ role, share }: SeriesFill) => (share > 0.995 ? role : `color-mix(in srgb, ${role} ${Math.round(share * 100)}%, var(--ds-surface-base))`);
 /** What lines over it are drawn in: the page on a strong colour, and ink on a light one. */
 export const lineColor = ({ share }: SeriesFill) => (share >= 0.5 ? 'var(--ds-surface-base)' : 'var(--ds-border-strong)');
