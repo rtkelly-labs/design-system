@@ -7,7 +7,7 @@ import { addDays, addMonths, clampDate, dayOfMonth, formatDate, monthWeeks, star
 import { recipe } from '../lib/recipe';
 import { Button } from './Button';
 import { floatingSurface } from './floatingSurface';
-import { useMessages } from './LocaleProvider';
+import { useLocale, useMessages } from './LocaleProvider';
 import { calendar as calendarMessages } from '../messages/en/controls';
 import type { Labels } from '../messages/messages';
 
@@ -70,7 +70,7 @@ export interface CalendarOptions {
   isDateDisabled?: (date: string) => boolean;
   /** The day a week starts on. Monday by default. */
   weekStartsOn?: WeekDay;
-  /** The language of the calendar's months and days. The reader's own when left out. */
+  /** The language of the calendar's months and days. The `LocaleProvider`'s when left out, or the reader's own. */
   locale?: string;
   /** The day marked as today, as `YYYY-MM-DD`. The reader's own by default; set it to render the same way twice. */
   today?: string;
@@ -92,9 +92,11 @@ export const inOrder = (one: string, other: string): [first: string, last: strin
 
 /** One month, and the day the keyboard is on. Mounted each time the calendar opens, so it always opens at the value. */
 export function Calendar(
-  { ref, value, anchor = '', min, max, isDateDisabled, weekStartsOn = 1, locale, today, onChoose, className, labels, ...props }: CalendarProps & RefAttributes<HTMLDivElement>,
+  { ref, value, anchor = '', min, max, isDateDisabled, weekStartsOn = 1, locale: givenLocale, today, onChoose, className, labels, ...props }: CalendarProps & RefAttributes<HTMLDivElement>,
 ) {
   const messages = useMessages('calendar', calendarMessages, labels);
+  const pageLocale = useLocale();
+  const locale = givenLocale ?? pageLocale;
   const range = typeof value !== 'string';
   const [cursor, setCursor] = useState(() => clampDate((range ? value[0] || value[1] : value) || today, min, max));
   // The day the pointer or the keyboard was last on, which a half-chosen range is drawn to.
