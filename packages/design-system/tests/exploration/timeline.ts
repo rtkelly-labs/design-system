@@ -32,21 +32,8 @@ export const timeline = extract(({ document, window }) => {
       events.push({ at, what });
       if (events.length > KEPT) events.shift();
     };
-    window.addEventListener('keydown', (event) => note(`${event.shiftKey && event.key !== 'Shift' ? 'Shift+' : ''}${event.key} pressed on ${nameOf(event.target)}`), true);
-    window.addEventListener('pointerdown', (event) => note(`Pointer pressed on ${nameOf(event.composedPath()[0] ?? null)}`), true);
-    window.addEventListener('focusin', (event) => note(`Focus on ${nameOf(event.target)}`), true);
-    window.addEventListener('focusout', (event) => { if (!event.relatedTarget) note(`Focus leaves ${nameOf(event.target)} for nothing`); }, true);
-    // A call that does nothing leaves no event, and is often the fault itself.
-    const prototype = (window as unknown as { HTMLElement: typeof HTMLElement }).HTMLElement.prototype;
-    const { focus } = prototype;
-    prototype.focus = function (this: HTMLElement, ...options) {
-      focus.apply(this, options);
-      if (!this.isConnected) note(`focus() on ${nameOf(this)}, which is no longer on the page`);
-      // Not `:focus`, which nothing matches while the window itself does not have it.
-      else if (document.activeElement !== this && !this.contains(document.activeElement)) note(`focus() on ${nameOf(this)}, which does not take it`);
-    };
     const popupsIn = (at: Node) => (at instanceof Element ? [...(at.matches(POPUP) ? [at] : []), ...at.querySelectorAll(POPUP)] : []);
-    new MutationObserver((changes) => {
+    const popups = (changes: MutationRecord[]) => {
       for (const { type, target, addedNodes, removedNodes, attributeName } of changes) {
         if (type === 'attributes') {
           if ((target as Element).matches(POPUP) && (target as Element).hasAttribute(attributeName!)) note(`${nameOf(target)} ${attributeName === 'data-open' ? 'opens' : 'starts to close'}`);
@@ -55,7 +42,33 @@ export const timeline = extract(({ document, window }) => {
         for (const popup of [...addedNodes].flatMap(popupsIn)) if (popup.isConnected) note(`${nameOf(popup)} is put on the page`);
         for (const popup of [...removedNodes].flatMap(popupsIn)) if (!popup.isConnected) note(`${nameOf(popup)} is taken off the page, with focus on ${nameOf(document.activeElement)}`);
       }
-    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-open', 'data-closed'] });
+    };
+    const observer = new MutationObserver(popups);
+    observer.observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-open', 'data-closed'] });
+    // An observer is told after the script that changed the page has ended. Asking it first keeps the two in order.
+    const then = (what: string) => {
+      popups(observer.takeRecords());
+      note(what);
+    };
+    window.addEventListener('keydown', (event) => then(`${event.shiftKey && event.key !== 'Shift' ? 'Shift+' : ''}${event.key} pressed on ${nameOf(event.target)}`), true);
+    window.addEventListener('pointerdown', (event) => then(`Pointer pressed on ${nameOf(event.composedPath()[0] ?? null)}`), true);
+    window.addEventListener('focusin', (event) => then(`Focus on ${nameOf(event.target)}`), true);
+    window.addEventListener('focusout', (event) => { if (!event.relatedTarget) then(`Focus leaves ${nameOf(event.target)} for nothing`); }, true);
+    // A call that does nothing leaves no event, and is often the fault itself.
+    const prototype = (window as unknown as { HTMLElement: typeof HTMLElement }).HTMLElement.prototype;
+    const { focus } = prototype;
+    prototype.focus = function (this: HTMLElement, ...options) {
+      popups(observer.takeRecords());
+      // It may have sent focus on at once, and then it did take it.
+      let took = false;
+      const take = () => { took = true; };
+      this.addEventListener('focus', take, { capture: true, once: true });
+      focus.apply(this, options);
+      this.removeEventListener('focus', take, true);
+      if (!this.isConnected) then(`focus() on ${nameOf(this)}, which is no longer on the page`);
+      // Not `:focus`, which nothing matches while the window itself does not have it.
+      else if (!took && document.activeElement !== this && !this.contains(document.activeElement)) then(`focus() on ${nameOf(this)}, which does not take it`);
+    };
   }
   return kept.timeline.map(({ at, what }) => ({ at, what }));
 }).setStateKeyBehavior('excluded');
