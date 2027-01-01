@@ -61,7 +61,8 @@ jobs:
     defaults:
       run:
         working-directory: packages/design-system
-    # About 535 walks over four runners, two at a time, then two more for each finding.
+    # About 535 walks of 20 s over four runners, two at a time, is 25 minutes after the build,
+    # then two more for each finding.
     timeout-minutes: 60
     steps:
       - name: Checkout Repository
