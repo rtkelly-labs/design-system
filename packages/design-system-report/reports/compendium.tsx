@@ -16,7 +16,8 @@
  * It opens with the tour: the same chapters as Storybook's `Guides/Tour`, the whole system seen once
  * before the reference. Then the contents. How the system should look, and why, is `DESIGN.md`; the plates
  * only show it. Then the typefaces (compendium.faces.tsx), large and side by side, which is the one
- * thing no component's plate shows.
+ * thing no component's plate shows. Then how this document was printed (compendium.printing.tsx): the
+ * `ds-report` command, what it does and its options.
  *
  * Coverage (every public component has a plate, an exemption or a backlog entry; every part is
  * exercised in its parent's plate) is compendium.test.ts's job, not this file's.
@@ -28,6 +29,7 @@ import { LEVELS, ThemeProvider, type ThemeLevel } from '@umbound/design-system';
 import { RUNGS, blockKey, blocksOf, orderedPlates, type Block, type PlateSpec } from './compendium.registry';
 import { FRONT_SHEETS, FULL, paginate } from './compendium.layout';
 import { FaceSpecimen } from './compendium.faces';
+import { PrintingSheet } from './compendium.printing';
 import { TOUR_SHEETS } from './compendium.tour';
 import { CHAPTERS, TourChapter, type ChapterId } from '../../design-system/src/stories/tour';
 import { PACKAGE } from '../../design-system/src/stories/packageInfo';
@@ -77,10 +79,11 @@ function PageBox() {
 const PLATES = orderedPlates();
 const PAGING = paginate(blocksOf(PLATES));
 const PAGES = PAGING.total;
-/** The tour opens the report, the contents follow it, and the typefaces the contents. */
+/** The tour opens the report, the contents follow it, then the typefaces, then how the report is printed. */
 const TOUR_FROM = 1;
 const CONTENTS_SHEET = TOUR_FROM + TOUR_SHEETS.length;
-const FACES_SHEET = FRONT_SHEETS;
+const FACES_SHEET = CONTENTS_SHEET + 1;
+const PRINTING_SHEET = FRONT_SHEETS;
 const INDEX_FROM = PAGES - PAGING.index.length + 1;
 /** "12", or "12–13" for a plate whose two rungs are on different sheets. */
 const pagesOf = (block: Block) => [...new Set(RUNGS.map((r) => PAGING.pageOf.get(blockKey(block.plate, r))))].join('–');
@@ -195,6 +198,10 @@ export default function Compendium() {
             <span className="font-display text-base font-bold leading-tight">Typefaces</span>
             <span className="font-display text-base font-bold leading-tight tabular-nums">{FACES_SHEET}</span>
           </a>
+          <a href={`#page-${PRINTING_SHEET}`} className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-edge-default pt-0.5">
+            <span className="font-display text-base font-bold leading-tight">Printing</span>
+            <span className="font-display text-base font-bold leading-tight tabular-nums">{PRINTING_SHEET}</span>
+          </a>
           {PAGING.contents.map((entry) => (
             <a key={entry.group} href={`#page-${entry.page}`} className="grid break-inside-avoid grid-cols-[8.5rem_1fr_auto] items-baseline gap-x-6 border-t border-edge-default pt-0.5">
               <span className="font-display text-base font-bold leading-tight">{entry.group}</span>
@@ -211,6 +218,11 @@ export default function Compendium() {
       <div id="faces">
         <Sheet n={FACES_SHEET} head="Typefaces">
           <FaceSpecimen />
+        </Sheet>
+      </div>
+      <div id="printing">
+        <Sheet n={PRINTING_SHEET} head="Printing">
+          <PrintingSheet />
         </Sheet>
       </div>
       {PAGING.sheets.map((plates, i) => (

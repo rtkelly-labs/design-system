@@ -6,12 +6,12 @@ import {
   clipPoints,
   fittedDomain,
   formatMetric,
-  labelRows,
   linePath,
   logDomain,
   nearestIndex,
   nearestTimeIndex,
   nudgeLabels,
+  pointsAlong,
   pointsInRange,
   resolveTimeDomain,
   splitRuns,
@@ -112,17 +112,6 @@ describe('timeSeries', () => {
     expect(nudgeLabels([50, 52, 10], 12, 0, 100)).toEqual([50, 62, 10]);
     expect(nudgeLabels([99, 98], 12, 0, 100)).toEqual([100, 88]);
   });
-
-  it('alternates label rows on collision', () => {
-    expect(labelRows([[0, 50], [20, 50], [40, 50], [200, 50]])).toEqual([0, 1, 0, 0]);
-  });
-
-  it('puts a label on the row that has room for it', () => {
-    // The third still meets the long first one, and is clear of the short second.
-    expect(labelRows([[0, 100], [10, 20], [40, 50]])).toEqual([0, 1, 1]);
-    // With no room on either, it goes where it covers least.
-    expect(labelRows([[0, 100], [10, 40], [40, 50]])).toEqual([0, 1, 1]);
-  });
 });
 
 describe('for any points', () => {
@@ -178,5 +167,32 @@ describe('for any points', () => {
       const down = all.map((y, index) => ({ y, index })).sort((a, b) => a.y - b.y || a.index - b.index).map(({ index }) => placed[index]!);
       expect(down.every((y, index) => y >= 0 && y <= 200 && (index === 0 || y - down[index - 1]! >= 12))).toBe(true);
     }));
+  });
+});
+
+describe('pointsAlong', () => {
+  const run = fc.array(fc.tuple(fc.integer({ min: 1, max: 40 }), fc.integer({ min: 0, max: 200 })), { minLength: 1, maxLength: 20 }).map((steps) => {
+    let x = 0;
+    return steps.map(([by, y]) => ({ x: (x += by), y }));
+  });
+  it('turns the corners of steps, and leaves straight lines alone', () => {
+    const line = [{ x: 0, y: 90 }, { x: 400, y: 10 }];
+    expect(pointsAlong([line], 'step')).toEqual([[line[0], { x: 200, y: 90 }, { x: 200, y: 10 }, line[1]]]);
+    expect(pointsAlong([line], 'linear')).toEqual([line]);
+  });
+  it('goes where the line is drawn, whatever its curve', async () => {
+    await fc.assert(fc.property(run, fc.constantFrom('linear' as const, 'step' as const, 'monotone' as const), (points, curve) => {
+      const along = pointsAlong([points], curve)[0]!;
+      // Every corner and end that is in the path, without the handles of its curves.
+      const drawn = [...linePath([points], curve).matchAll(/(?:[ML]|C(?:[^,]+,){4})([^,MLC]+),([^,MLC]+)/g)].map(([, x, y]) => [Number(x), Number(y)] as const);
+      for (const [x, y] of drawn) expect(Math.min(...along.map((point) => Math.hypot(point.x - x, point.y - y)))).toBeLessThan(0.02);
+      for (const [k, to] of points.slice(1).entries()) {
+        const from = points[k]!;
+        for (const point of along.filter(({ x }) => x > from.x && x < to.x)) {
+          expect(point.y).toBeGreaterThanOrEqual(Math.min(from.y, to.y) - 1e-6);
+          expect(point.y).toBeLessThanOrEqual(Math.max(from.y, to.y) + 1e-6);
+        }
+      }
+    }), { numRuns: 500 });
   });
 });

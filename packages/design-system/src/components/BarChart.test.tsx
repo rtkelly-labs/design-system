@@ -1,7 +1,10 @@
+import * as fc from 'fast-check';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { A11yProvider } from './A11yProvider';
 import { A11Y_DEFAULT, type A11yState } from './a11yInitScript';
+import { aboutWidth } from '../lib/chartText';
+import { LocaleProvider } from './LocaleProvider';
 import { BarChart, type BarChartDatum, type BarChartProps } from './BarChart';
 
 const SAMPLE_DATA: BarChartDatum[] = [
@@ -29,11 +32,30 @@ describe('BarChart', () => {
   });
 
   it('keeps a long label inside the plot, given a valueDomain with short ends', () => {
-    const { container } = render(<BarChart orientation="horizontal" data={[{ label: 'A', value: -99.123456789 }]} valueDomain={[-100, 0]} />);
+    const { container } = render(<BarChart orientation="horizontal" data={[{ label: 'A', value: -99.123456789 }]} valueDomain={[-100, 0]} formatValue={String} />);
     const label = screen.getByText('−99.123456789');
-    // 8px a character, which is what the chart allows for.
-    expect(Number(label.getAttribute('x')) - 8 * label.textContent!.length).toBeGreaterThanOrEqual(0);
+    expect(Number(label.getAttribute('x')) - aboutWidth(label.textContent!)).toBeGreaterThanOrEqual(0);
     expect(container.querySelector('rect')).not.toBeNull();
+  });
+
+  it('never prints different bars alike on a given axis', () => {
+    const data = [1_840_000, 1_620_000, 2_310_000].map((value, i) => ({ label: 'ABC'[i]!, value }));
+    render(<BarChart orientation="horizontal" width={180} data={data} valueDomain={[0, 10_000_000]} />);
+    for (const text of ['1.8M', '1.6M', '2.3M']) expect(screen.getByText(text)).toBeDefined();
+  });
+
+  it('keeps a bar to look at, and its value inside, however narrow it is', async () => {
+    await fc.assert(fc.property(fc.integer({ min: 100, max: 320 }), fc.constantFrom(900, 48_000, 1_000_000, 8_400_000_000), fc.boolean(), (width, most, given) => {
+      const { container, unmount } = render(<BarChart width={width} data={[{ label: 'notifications', value: most }, { label: 'web', value: most / 2 }]} valueDomain={given ? [0, most] : undefined} orientation="horizontal" />);
+      const bar = container.querySelector('rect')!;
+      expect(Number(bar.getAttribute('width'))).toBeGreaterThanOrEqual(width * 0.2);
+      const plot = container.querySelector('svg g[transform]')!;
+      const left = Number(/translate\(([\d.]+)/.exec(plot.getAttribute('transform')!)![1]);
+      const values = [...plot.querySelectorAll('text')].filter((text) => /^[\d,.]+[kMG]?$/.test(text.firstChild!.textContent!) && Number(text.getAttribute('x')) > 0 && text.getAttribute('text-anchor') !== 'middle');
+      expect(values.length).toBe(2);
+      for (const value of values) expect(left + Number(value.getAttribute('x')) + aboutWidth(value.textContent!, true)).toBeLessThanOrEqual(width + 1);
+      unmount();
+    }), { numRuns: 60 });
   });
 
   it('prints and reads out values as formatValue gives them', () => {
@@ -141,16 +163,16 @@ describe('BarChart', () => {
       return { bar, text, x: Number(text.getAttribute('x')), y: Number(text.getAttribute('y')) };
     };
 
-    // Beyond its bar, with the room its own digits take: about 8px each.
+    // Beyond its bar, with the room its own words take.
     for (const value of [-10, -1500, -1234567]) {
       const { bar, text, x } = label(value, { orientation: 'horizontal' });
       expect(text.getAttribute('text-anchor')).toBe('end');
       expect(x).toBeLessThan(Number(bar.getAttribute('x')));
-      expect(x - text.textContent!.length * 8).toBeGreaterThanOrEqual(0);
+      expect(x - aboutWidth(text.textContent!)).toBeGreaterThanOrEqual(0);
     }
 
     // Too narrow, or too short, for that: across the zero line, where a negative bar leaves its row empty.
-    const narrow = label(-10, { orientation: 'horizontal', width: 170 });
+    const narrow = label(-10, { orientation: 'horizontal', width: 120 });
     expect(narrow.text.getAttribute('text-anchor')).toBeNull();
     expect(narrow.x).toBeGreaterThan(Number(narrow.bar.getAttribute('x')) + Number(narrow.bar.getAttribute('width')));
     const short = label(-10, { height: 80 });
@@ -234,8 +256,43 @@ describe('BarChart', () => {
       </div>,
     );
 
-    const wrapper = container.firstElementChild?.firstElementChild as HTMLElement;
-    expect(wrapper.style.height).toBe('240px');
+    // Its own height, and not its parent's, which is none.
+    expect(container.querySelector('svg')!.getAttribute('height')).toBe('240');
+    expect(container.querySelector<HTMLElement>('[data-slot="barchart"]')!.parentElement!.style.height).toBe('');
     vi.unstubAllGlobals();
+  });
+
+  it('turns sideways when the names do not fit under the bars, and keeps them whole', () => {
+    const services = ['checkout-api', 'notifications', 'identity', 'image-resizer'].map((label, i) => ({ label, value: 10 - i }));
+    const across = (width: number) => {
+      const bars = [...render(<BarChart data={services} width={width} />).container.querySelectorAll('rect.visx-bar')];
+      return new Set(bars.map((bar) => bar.getAttribute('x'))).size === 1;
+    };
+    expect(across(640)).toBe(false);
+    expect(across(280)).toBe(true);
+    expect(screen.getAllByText('notifications')).toHaveLength(2);
+  });
+
+  it('prints a long value as exactly as there is room for, and reads it out in full', () => {
+    const { container } = render(<BarChart data={[{ label: 'A', value: 12840 }, { label: 'B', value: 9320 }]} />);
+    expect(screen.getByText('12.8k')).toBeDefined();
+    expect(container.querySelector('desc')!.textContent).toBe('A: 12,840, B: 9,320');
+    expect([...container.querySelectorAll('title')].map((title) => title.textContent)).toEqual(['A: 12,840', 'B: 9,320']);
+  });
+
+  it('writes its numbers for the locale', () => {
+    render(<LocaleProvider locale="de"><BarChart data={[{ label: 'A', value: 12840 }]} /></LocaleProvider>);
+    expect(screen.getByText('12,8k')).toBeDefined();
+  });
+
+  it('is taller when there are more names across than it has lines for', () => {
+    const many = Array.from({ length: 30 }, (_, i) => ({ label: `name ${i}`, value: i }));
+    const { container } = render(<BarChart orientation="horizontal" data={many} height={200} />);
+    expect(Number(container.querySelector('svg')!.getAttribute('height'))).toBeGreaterThanOrEqual(600);
+  });
+
+  it('reads a small value out in full', () => {
+    const { container } = render(<BarChart data={[{ label: 'A', value: 0.0004 }, { label: 'B', value: 0.1 + 0.2 }]} />);
+    expect(container.querySelector('desc')!.textContent).toBe('A: 0.0004, B: 0.3');
   });
 });
