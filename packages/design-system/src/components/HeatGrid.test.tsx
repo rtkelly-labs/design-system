@@ -12,12 +12,12 @@ describe('HeatGrid', () => {
     render(<HeatGrid label="Errors" columns={columns} rows={rows} />);
     const grid = screen.getByRole('grid', { name: 'Errors', description: '2 rows by 3 columns. Highest: checkout, Tue: 18.' });
     expect(within(grid).getAllByRole('columnheader').map((head) => head.getAttribute('aria-label'))).toEqual(columns);
-    expect(within(grid).getByRole('gridcell', { name: 'checkout, Tue: 18' }).textContent).toBe('18');
+    expect(within(grid).getByRole('gridcell', { name: 'checkout, Tue: 18' }).querySelector('[aria-hidden]')?.textContent).toBe('18');
   });
   it('has no number, no fill and its own words where there is no data', () => {
     render(<HeatGrid label="Errors" columns={columns} rows={rows} />);
     const missing = screen.getByRole('gridcell', { name: 'search, Wed: no data' });
-    expect(missing.textContent).toBe('');
+    expect(missing.querySelector('[aria-hidden]')).toBeNull();
     expect(missing.className).not.toContain('bg-');
     expect(screen.getByRole('gridcell', { name: 'search, Mon: 0' }).className).toContain('bg-accent-primary/10');
   });
@@ -62,7 +62,7 @@ describe('HeatGrid', () => {
     const { rerender } = render(wide(['A', 'A', 'B']));
     rerender(wide(['B']));
     expect(screen.getAllByRole('columnheader').map((head) => head.getAttribute('aria-label'))).toEqual(['B']);
-    expect(screen.getAllByRole('gridcell').map((cell) => cell.getAttribute('aria-label'))).toEqual(['x, B: 3', 'x, B: 6']);
+    expect(screen.getAllByRole('gridcell').map((cell) => cell.textContent)).toEqual([expect.stringContaining('x, B: 3'), expect.stringContaining('x, B: 6')]);
   });
   it('leaves names out only where they are times, and not where they start as a date does', () => {
     const shown = (names: string[]) => {

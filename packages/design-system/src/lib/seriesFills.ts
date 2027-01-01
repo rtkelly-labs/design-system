@@ -15,24 +15,28 @@ export interface SeriesFill {
   /** A role, and how much of it there is over the page, from 0 to 1. */
   role: string;
   share: number;
-  /** Which lines are over it: 0 for none. */
+  /** Which of `TEXTURES` is over it, from 1. 0 for none. */
   lines: number;
   /** The same while a reader colour set is on. */
   readerLines: number;
 }
+
+/** The lines that can be over a colour, as paths across a tile of 6px. */
+export const TEXTURES = ['M-1 7L7 -1', 'M-1 -1L7 7', 'M0 3H6', 'M3 0V6', 'M0 3H6M3 0V6'] as const;
 
 /** Past these, a colour comes round again. */
 const CATEGORIES = [['var(--ds-accent-primary)', 1], ['var(--ds-accent-secondary)', 0.3], ['var(--ds-text-secondary)', 0.5], ['var(--ds-accent-primary)', 0.1]] as const;
 /** From light to strong, as far apart as they can be. */
 const step = (i: number, count: number, from: number, to: number) => (count < 2 ? to : from + ((to - from) * i) / (count - 1));
 
-/** How many lines each has, with more of them where its colour and lines are both taken. */
+/** Which lines each has, or the next where its colour has those already. */
 function linesOver(fills: readonly SeriesFill[], kind: 'lines' | 'readerLines'): number[] {
   const taken = new Set<string>();
   return fills.map((fill) => {
-    let lines = fill[kind];
-    while (taken.has(`${fillColor(fill)} ${lines}`)) lines += 1;
-    taken.add(`${fillColor(fill)} ${lines}`);
+    const look = (lines: number) => `${fillColor(fill)} ${lines}`;
+    const inTurn = [0, ...TEXTURES].map((_, i, all) => (fill[kind] + i) % all.length);
+    const lines = inTurn.find((each) => !taken.has(look(each))) ?? inTurn[0]!;
+    taken.add(look(lines));
     return lines;
   });
 }

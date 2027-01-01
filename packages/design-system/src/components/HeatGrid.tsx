@@ -25,7 +25,8 @@ const heatGrid = recipe({
   slots: {
     // The page's own colour under the shades, which are measured over it.
     root: 'flex min-w-0 flex-col gap-2 bg-surface-base type-note tabular-nums text-content-primary',
-    frame: 'min-w-0 overflow-x-auto',
+    // The words of a cell for a screen reader are placed in it, so they scroll with it.
+    frame: 'relative min-w-0 overflow-x-auto',
     grid: 'table-fixed border-separate border-spacing-px cursor-default focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
     column: 'overflow-visible p-0 pb-1 text-center align-bottom type-normal text-content-secondary',
     row: 'h-6 p-0 whitespace-nowrap text-left type-normal text-content-secondary',
@@ -293,11 +294,12 @@ const Row = memo(function Row({ id, row, name, columns, starts, write, describe,
             key={i}
             id={`${id}-${i}`}
             role="gridcell"
-            aria-label={describe(row, i)}
             data-active={active === i || undefined}
             className={styles.cell({ class: cn(shade, active === i && 'relative outline-2 outline-content-primary') })}
           >
-            {shade && write ? write(value!) : null}
+            {/* Not an `aria-label`, which has to have the words that are seen in it, and `1.2k` is heard as 1,234. */}
+            {shade && write ? <span aria-hidden="true">{write(value!)}</span> : null}
+            <span className="sr-only">{describe(row, i)}</span>
           </td>
         );
       })}
