@@ -174,6 +174,8 @@ export function BoxPlot({ ref, label, rows, valueLabel, valueDomain, formatValue
             ))}
             {valueLabel ? <text x={innerWidth} y={innerHeight + 36} textAnchor="end" className="fill-content-secondary">{valueLabel}</text> : null}
           </g>
+          {/* A `valueDomain` can end in the middle of a box. Two more at each side are for the lines at the very edge. */}
+          <clipPath id={`${id}-plot`}><rect x={-2} y={-ROW / 2} width={innerWidth + 4} height={ROW} /></clipPath>
           {drawn.map((row, i) => {
             const { name, box, few } = row;
             const dots = (few ?? box?.outside ?? []).filter(inside);
@@ -185,13 +187,13 @@ export function BoxPlot({ ref, label, rows, valueLabel, valueDomain, formatValue
                   <text x={left - GAP} y={ROW / 2} textAnchor="end" dominantBaseline="central" className={shown === i ? 'fill-content-primary' : 'fill-content-secondary'}>{cutName(measure, name, left - GAP + 1)}</text>
                   <g transform={`translate(${left},${ROW / 2})`}>
                     {box && !few ? (
-                      <>
+                      <g clipPath={`url(#${id}-plot)`}>
                         <path data-part="whiskers" d={`M${x(box.low)} -4V4M${x(box.low)} 0H${x(box.q1)}M${x(box.q3)} 0H${x(box.high)}M${x(box.high)} -4V4`} fill="none" strokeWidth={1.5} className="stroke-content-secondary" />
                         <rect data-part="box" x={x(box.q1)} y={-BOX / 2} width={Math.max(1, x(box.q3) - x(box.q1))} height={BOX} fill={FILL} />
-                      </>
+                      </g>
                     ) : null}
                     {dots.map((value, at) => <circle key={at} cx={x(value)} r={DOT} fillOpacity={0.55} className="fill-content-secondary" />)}
-                    {box ? <line data-part="median" x1={x(box.median)} x2={x(box.median)} y1={-BOX / 2 - 3} y2={BOX / 2 + 3} strokeWidth={2.5} className="stroke-content-primary" /> : null}
+                    {box && inside(box.median) ? <line data-part="median" x1={x(box.median)} x2={x(box.median)} y1={-BOX / 2 - 3} y2={BOX / 2 + 3} strokeWidth={2.5} className="stroke-content-primary" /> : null}
                     {past[i] ? <text x={innerWidth + GAP} dominantBaseline="central" className="fill-content-secondary">{past[i]}</text> : null}
                   </g>
                 </g>
@@ -200,7 +202,7 @@ export function BoxPlot({ ref, label, rows, valueLabel, valueDomain, formatValue
           })}
         </svg>
       </div>
-      <p aria-hidden="true" data-part="readout" className={styles.readout()}>{shown === undefined ? (drawn.every(({ box, few }) => !box || few) ? messages.howFew : messages.how(drawn.some(({ box, few }) => few || box?.outside?.length), counted.length > 0)) : describe(drawn[shown]!)}</p>
+      <p aria-hidden="true" data-part="readout" className={styles.readout()}>{shown === undefined ? (drawn.every(({ box, few }) => !box || few) ? messages.howFew : messages.how(drawn.some(({ box, few }) => !few && box?.outside?.length), counted.length > 0, drawn.some(({ few }) => few))) : describe(drawn[shown]!)}</p>
     </div>
   );
 }

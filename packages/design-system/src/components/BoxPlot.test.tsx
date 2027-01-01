@@ -25,6 +25,19 @@ describe('BoxPlot', () => {
     expect(container.querySelectorAll('circle')).toHaveLength(0);
     screen.getByText('+2, to 12,000');
   });
+  it('says what a dot is when only some rows have a box', () => {
+    const few = { label: 'Docs', values: [1, 3] };
+    const { container, rerender } = render(<BoxPlot label="Waits" rows={[{ label: 'Web', values: nine }, few]} />);
+    expect(readout(container)).toBe('The line is the median and the box holds half of them. Where there is no box, a dot is each of them.');
+    rerender(<BoxPlot label="Waits" rows={[{ label: 'Web', values: [...nine, 20] }, few]} />);
+    expect(readout(container)).toBe('The line is the median and the box holds half of them. A dot is one far out or, where there is no box, each of them.');
+  });
+  it('draws nothing past the ends it is given', () => {
+    const { container } = render(<BoxPlot label="Waits" valueDomain={[0, 10]} rows={[{ label: 'Web', summary: { low: 1, q1: 3, median: 5, q3: 7, high: 100 } }, { label: 'App', summary: { low: 20, q1: 30, median: 50, q3: 70, high: 100 } }]} />);
+    const clip = container.querySelector('clipPath')!;
+    for (const part of ['box', 'whiskers']) for (const node of parts(container, part)) expect(node.parentElement!.getAttribute('clip-path')).toBe(`url(#${clip.id})`);
+    expect(parts(container, 'median')).toHaveLength(1);
+  });
   it('takes five numbers that were counted somewhere else', () => {
     const { container } = render(<BoxPlot label="Waits" formatValue={(value) => `${value} ms`} rows={[{ label: 'Dublin', summary: { low: 1, q1: 3, median: 5, q3: 7, high: 9 } }]} />);
     expect(parts(container, 'box')).toHaveLength(1);
