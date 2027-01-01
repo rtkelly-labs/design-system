@@ -345,12 +345,9 @@ describe('a place for a face for another script (ADR 0024)', () => {
   const stack = (name: string) => css.match(new RegExp(`--ds-font-${name}: ([^;]+);`))?.[1] ?? '';
 
   it.each(['display', 'body', 'mono'])('%s has one after the symbols and before the system', (name) => {
-    const families = stack(name);
-    const symbols = families.indexOf('"DS Symbols"');
-    const more = families.indexOf(`var(--ds-font-${name}-more,`);
-    expect(symbols).toBeGreaterThan(-1);
-    expect(more).toBeGreaterThan(symbols);
-    expect(families.lastIndexOf('serif') > more || families.lastIndexOf('monospace') > more).toBe(true);
+    const [before, after] = stack(name).split(`, var(--ds-font-${name}-more, `);
+    expect(before).toMatch(/^var\(--font-[\w-]+, "[^"]+"\), "Symbols Nerd Font Mono", "DS Symbols"$/);
+    expect(after).toMatch(/, (sans-serif|monospace)$/);
   });
 
   it.each(['display', 'body', 'mono'])('%s repeats its first face when nothing is given, which adds nothing', (name) => {
