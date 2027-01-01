@@ -1,6 +1,6 @@
 ## Summary
 
-<!-- Briefly describe the changes introduced in this PR and their rationale. -->
+<!-- Briefly describe the changes introduced in this PR and their rationale. The first paragraph is the changelog entry, so write it for someone who uses the package. -->
 
 ## Linked Issues
 
@@ -17,7 +17,7 @@
 
 ## Breaking Change Impact & Migration (if applicable)
 
-<!-- If breaking-change is selected above, describe the impact and migration path. -->
+<!-- If breaking-change is selected above, put `!` in the title, and say here what a consumer has to do. CI fails a title with `!` when this is empty. -->
 
 ## AI Utilisation Disclosure (if applicable)
 

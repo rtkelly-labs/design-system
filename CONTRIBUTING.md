@@ -38,14 +38,16 @@ We follow a strict, modern GitHub workflow across our repositories:
      ```
 
 4. **Pull Requests**:
-   - Fill out the PR template completely with linked issues and verification steps.
+   - Title it as a [conventional commit](https://www.conventionalcommits.org), such as `fix(menu): …`. CI checks this.
+   - Fill out the PR template completely with linked issues and verification steps. The title and first paragraph are
+     the changelog entry.
    - All pull requests are merged exclusively via **Squash and Merge**.
 
 ---
 
 ## Reporting Issues
 
-- **Bug Reports**: Please use the [Bug Report](https://github.com/rtkelly-labs/design-system/issues/new?template=bug_report.yml) form. Provide exact reproduction steps and system versions.
-- **Feature Requests**: Please use the [Feature Request](https://github.com/rtkelly-labs/design-system/issues/new?template=feature_request.yml) form.
+- **Bug Reports**: Please use the [Bug Report](https://github.com/umbound/design-system/issues/new?template=bug_report.yml) form. Provide exact reproduction steps and system versions.
+- **Feature Requests**: Please use the [Feature Request](https://github.com/umbound/design-system/issues/new?template=feature_request.yml) form.
 
 Thank you for helping make design-system better!

@@ -49,7 +49,7 @@ body:
     attributes:
       label: Runtime & Toolchain Versions
       description: Node version, OS version, package version, and pnpm version (e.g. node --version)
-      placeholder: e.g. Node 22.14.0, pnpm 9.15.0
+      placeholder: e.g. Node 22.14.0, pnpm 12.31.0
     validations:
       required: false
   - type: textarea
