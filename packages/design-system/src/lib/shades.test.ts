@@ -44,6 +44,8 @@ describe('shadeStarts', () => {
     expect(shadeStarts([])).toEqual([]);
   });
   it('tells large numbers apart that are close together', async () => {
+    expect(shadeStarts([-6921260482433170, -6921260482433165])).toEqual([-6921260482433170, -6921260482433165]);
+    expect(shadeStarts([1151837949190674, 1151837949190683])).toEqual([1151837949190674, 1151837949190683]);
     await fc.assert(fc.property(fc.integer({ min: -Number.MAX_SAFE_INTEGER, max: Number.MAX_SAFE_INTEGER - 1000 }), fc.integer({ min: 1, max: 1000 }), (low, more) => {
       const starts = shadeStarts([low, low + more]);
       expect(starts).toEqual([...new Set(starts)].sort((a, b) => a - b));
