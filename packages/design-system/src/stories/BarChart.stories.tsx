@@ -111,11 +111,11 @@ export const Responsive: Story = {
   },
 };
 
-/** `ResponsiveChartContainer` gives a chart its parent's width, where more than the drawing depends on it. Here it is how many bars there are. */
+/** `ResponsiveChartContainer` gives a chart its parent's width, where more than the drawing depends on it. Here it is how many bars there are. `initialSize` is what it draws with before it has measured, such as on a server. */
 export const ByWidth: Story = {
   render: (args) => (
     <div className="h-64 max-w-80">
-      <ResponsiveChartContainer>{({ width }) => <BarChart {...args} width={width} data={SAMPLE_DATA.slice(0, width < 400 ? 3 : 5)} />}</ResponsiveChartContainer>
+      <ResponsiveChartContainer initialSize={{ width: 320, height: 256 }}>{({ width }) => <BarChart {...args} width={width} data={SAMPLE_DATA.slice(0, width < 400 ? 3 : 5)} />}</ResponsiveChartContainer>
     </div>
   ),
   args: { height: 240 },
