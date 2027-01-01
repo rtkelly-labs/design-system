@@ -124,7 +124,7 @@ export function scanRules<Id extends string>(
 
   let first = 0;
   return found.map(({ rule, at, match }) => {
-    while (first + 1 < starts.length && starts[first + 1] <= at) first++;
+    while (first + 1 < starts.length && starts[first + 1]! <= at) first++;
     const last = first + match.split('\n').length;
     const text = lines.slice(first, last).join('\n').trim();
     return { ruleId: rule.id, line: first + 1, match: match.replace(/\s*\n\s*/g, ' '), text };

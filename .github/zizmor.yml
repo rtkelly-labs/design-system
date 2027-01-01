@@ -1,0 +1,12 @@
+# What zizmor is told about these workflows (the `Workflow security` step of ci.yml). It fails on a finding of high
+# severity, and each one allowed here says what makes it safe. An entry names a file, so a new workflow starts with none.
+rules:
+  dangerous-triggers:
+    ignore:
+      # Both run the default branch's copy of themselves, after a run on `main`, and check out no pull request.
+      - deployment-drift.yml
+      - evidence-archive.yml
+      # Comments, answered only from an owner, member or collaborator. `pr-evidence` draws the pull request's head, so
+      # somebody with write access has to ask for it. `publish-dev-command` refuses a fork and runs none of its code.
+      - pr-evidence.yml
+      - publish-dev-command.yml

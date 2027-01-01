@@ -285,7 +285,7 @@ function lint(argv: readonly string[], log: typeof console.log, error: typeof co
   let adopt: string | undefined;
   let prune = false;
   for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i];
+    const arg = argv[i]!;
     if (arg === '--only') families = parseFamilies(argv[++i]);
     else if (arg.startsWith('--only=')) families = parseFamilies(arg.slice('--only='.length));
     else if (arg === '--roles-only') rolesOnly = true;

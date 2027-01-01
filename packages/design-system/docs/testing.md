@@ -10,7 +10,10 @@ What each kind of check is for, and the rules that keep its answer worth reading
 | Does it work for every reader? | `pnpm check:contrast` for colour, `pnpm test:a11y` for the rest |
 | Do parts go together in layouts nobody wrote? | `pnpm test:compose` |
 | Is anything lined up, framed or layered wrongly? | `pnpm test:visual`, `pnpm test:edges`, in the pinned image |
-| What does this change look like? | the evidence comment on the pull request, for a person to judge |
+| Does each part know only what it should? | `pnpm check:layers`, and `src/architecture.test.ts` for what a folder holds |
+| What does this change look like? | `pnpm review:visual` before there is a pull request, and the evidence comment on it, for a person to judge |
+| Where do I start reading this change? | `pnpm review:brief`, and the summary of the run on a pull request |
+| What here is hard to follow? | `pnpm complexity` |
 
 **Something with a right answer is checked by arithmetic or text, never by a picture.** Pictures are for judgement and
 gate nothing ([ADR 0009](./adr/0009-no-golden-images.md)).

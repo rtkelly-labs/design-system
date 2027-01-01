@@ -50,7 +50,7 @@ export function deriveInitials(name: string): string {
   if (words.length === 0) return '';
   const first = (word: string) => Array.from(word)[0] ?? '';
   const letters =
-    words.length === 1 ? first(words[0]) : first(words[0]) + first(words[words.length - 1]);
+    words.length === 1 ? first(words[0]!) : first(words[0]!) + first(words[words.length - 1]!);
   return letters.toUpperCase();
 }
 

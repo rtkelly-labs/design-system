@@ -174,11 +174,25 @@ jobs:
     timeout-minutes: 10
 
     steps:
+      # Two commits, so that on a pull request `Review Brief` below can read the base it was merged onto.
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
 
       - name: Lint file extensions and naming conventions
         uses: ls-lint/action@a87c5eb4fb26d7af1bd0adba203dd1e76f7e94eb # v2.3.2
+
+      # What somebody outside could make a workflow do. It fails on a finding of high severity, and what is allowed is in
+      # `.github/zizmor.yml` with its reason. Offline, so the same commit always gets the same answer.
+      - name: Workflow security
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          version: 1.33.0
+          config: .github/zizmor.yml
+          min-severity: high
+          online-audits: false
+          advanced-security: false
 
       # The squash commit inherits the PR title, and `release-train.mjs` reads
       # its version bump from that title — a non-conventional title merged on
@@ -365,6 +379,29 @@ jobs:
       - name: Dependencies
         run: pnpm check:deps
 
+      # Which way imports point (ADR 0025). An exception is a line in the script with what would end it, and a line that
+      # is no longer true fails too.
+      - name: Layers
+        run: pnpm check:layers
+
+      # Copied code, over everything that ships. The ceiling is in `.jscpd.json`.
+      - name: Duplication
+        run: pnpm check:duplication
+
+      # Where to start reading a pull request, in the run's summary: the order, who uses what changed, and what it
+      # decides. For a reader, so it can fail nothing. The brief is written to stderr and the complexity of every file the
+      # change touched to stdout, which is left out, along with the line that names who wrote the file.
+      - name: Review Brief
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: |
+          {
+            echo '### Where to start reading'
+            echo '```'
+            pnpm --silent exec fallow audit --brief --base HEAD^1 2>&1 >/dev/null | grep -vE ' WARN |^loaded config|^fallow:|^ +ask: '
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       # Last, because it audits everything above it: that every action is pinned
       # to a SHA, every job has a ceiling, every gate in package.json is wired
       # into a workflow, every command a document names exists, and a `rule N`
@@ -500,6 +537,10 @@ jobs:
       # installs and imports it in an empty project.
       - name: Packed Package
         run: pnpm check:pack
+
+      # The same tarball, read as Node and the bundlers read it: an `exports` entry whose types, format or file is wrong.
+      - name: Package Exports
+        run: pnpm check:publint
 
       # `check:docs` (in `gates`) compares figures in prose; this compares the
       # props and level names in the code fences a consumer copies, against the

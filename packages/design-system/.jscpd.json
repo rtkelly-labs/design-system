@@ -1,0 +1,9 @@
+{
+  "path": ["src"],
+  "pattern": "**/*.{ts,tsx}",
+  "ignore": ["**/*.test.*", "**/*.preview.ts", "**/stories/**", "**/theme/levels.ts", "**/icons/**"],
+  "minTokens": 70,
+  "threshold": 0.2,
+  "reporters": ["console", "threshold"],
+  "gitignore": true
+}

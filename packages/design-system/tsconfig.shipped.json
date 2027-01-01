@@ -1,0 +1,12 @@
+{
+  // What ships, held to one check more than the rest: reading an array or a record by a key may give `undefined`.
+  // Stories and tests are left out, because they read fixtures they wrote a few lines above. `!` says the key is known
+  // to be there, so it is where a reviewer looks.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"],
+    "noUncheckedIndexedAccess": true
+  },
+  "include": ["src/index.ts", "src/cli/dsLint.ts", "src/lib/backgrounds/stage.worker.ts"]
+}
