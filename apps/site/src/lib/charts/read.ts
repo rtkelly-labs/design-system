@@ -136,6 +136,12 @@ const two = (value: string) => value.padStart(2, '0');
 export const answerTo = (answers: Readonly<Record<string, Answer>>, name: string): Answer | undefined => (Object.hasOwn(answers, name) ? answers[name] : undefined);
 
 type Cell = string | number;
+/** The way that reads the most cells, the first of them where two read as many. Nothing when none reads any. */
+function mostRead(ways: readonly Way[], values: readonly Cell[]): Way | undefined {
+  const counted = ways.map((way) => ({ way, read: values.filter((value) => way.says(value) !== null).length })).filter((one) => one.read > 0);
+  return counted.sort((a, b) => b.read - a.read)[0]?.way;
+}
+
 /** A way to write moments: which cells look like it, and what each says as a file would, such as `2026-02-13`. */
 interface Way { looks: (value: Cell) => boolean; says: (value: Cell) => string | null; /** `01/02/2026` can be two days. */ unsure?: boolean }
 function waysOf(name: string, values: readonly Cell[], answer: Answer | undefined): Way[] {
@@ -181,7 +187,7 @@ export function read(raw: readonly Row[], answers: Readonly<Record<string, Answe
     if (answer && answer !== 'day-first' && answer !== 'month-first') forced.set(name, answer);
     const values = given(raw, name);
     const asked = answer === 'time' || answer === 'day-first' || answer === 'month-first';
-    const way = answer === undefined || asked ? waysOf(name, values, answer).find(({ looks, says }) => values.filter(looks).length >= (asked ? 1 : values.length * 0.8) && values.some((value) => says(value) !== null)) : undefined;
+    const way = answer === undefined || asked ? mostRead(waysOf(name, values, answer).filter(({ looks }) => values.filter(looks).length >= (asked ? 1 : values.length * 0.8)), values) : undefined;
     if (way) {
       const odd = values.filter((value) => way.says(value) === null);
       const some = odd.length === 1 ? 'one cell says' : `${odd.length} cells say things like`;

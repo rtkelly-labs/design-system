@@ -166,13 +166,15 @@ function possible(reading: Reading, columns: Columns): Question[] {
   return negative ? found.sort((a, b) => Number(b.id === 'zero') - Number(a.id === 'zero')) : found;
 }
 
-const SIZES: readonly (readonly [Every, number])[] = [['minute', 60_000], ['five minutes', 300_000], ['hour', 3_600_000], ['day', 86_400_000], ['week', 604_800_000], ['month', 2_629_800_000], ['year', 31_557_600_000]];
+/** The shortest there are, so that January to March is three months and 2017 to 2019 is three years. */
+const [MONTH, YEAR] = [28 * 86_400_000, 365 * 86_400_000];
+const SIZES: readonly (readonly [Every, number])[] = [['minute', 60_000], ['five minutes', 300_000], ['hour', 3_600_000], ['day', 86_400_000], ['week', 604_800_000], ['month', MONTH], ['year', YEAR]];
 /** The steps that give between 3 and 200 points, for moments written as finely as these. */
 export function everies(times: readonly string[]): Every[] {
   const at = times.map(moment).filter(Number.isFinite);
   if (at.length === 0) return [];
   const [from, to] = [at.reduce((a, b) => Math.min(a, b)), at.reduce((a, b) => Math.max(a, b))];
-  const finest = times.some((time) => time.includes(':')) ? 0 : times.some((time) => /^\d{4}-\d{2}-\d{2}/.test(time)) ? 86_400_000 : times.every((time) => /^\d{4}$/.test(time)) ? 31_557_600_000 : 2_629_800_000;
+  const finest = times.some((time) => time.includes(':')) ? 0 : times.some((time) => /^\d{4}-\d{2}-\d{2}/.test(time)) ? 86_400_000 : times.every((time) => /^\d{4}$/.test(time)) ? YEAR : MONTH;
   return SIZES.filter(([, size]) => size >= finest && (to - from) / size >= 2 && (to - from) / size <= 200).map(([name]) => name);
 }
 /** The start of the step a moment is in, written as a file would. Weeks start on a Monday. */

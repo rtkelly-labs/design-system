@@ -82,7 +82,7 @@ export function finding({ rows, facts, unit, partial }: Arranged, says: Says): s
     }
     const [most, second] = [...ends].sort((a, b) => Math.abs(b.last - b.first) - Math.abs(a.last - a.first));
     if (!most || most.points.length < 2) return undefined;
-    const called = (name: string) => (names[0] ? name : name.startsWith('How many') ? 'The count' : name.startsWith('Failed') ? 'The share that failed' : plain(name));
+    const called = (name: string) => (names[0] ? name : /^How many( \(2\))*$/.test(name) ? 'The count' : unit === '%' && /^Failed( \(2\))*$/.test(name) ? 'The share that failed' : plain(name));
     const moved = Math.abs(most.last - most.first);
     // A spike that is over by the end would be missed by looking at the ends.
     const [spike] = ends.map(({ name, points }) => ({ name, usual: median(points.map((point) => point.value)), peak: points.reduce((high, point) => (point.value > high.value ? point : high)) })).sort((a, b) => b.peak.value - b.usual - (a.peak.value - a.usual));

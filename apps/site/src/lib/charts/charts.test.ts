@@ -145,6 +145,9 @@ test('dates are real ones, and what is left out is said, however they are writte
     assert.deepEqual([from.kinds.day, from.rows[0]!.day, from.rows.at(-1)!.day, from.doubts.length], ['time', '2026-02-13', null, 1], odd);
     assert.ok(from.doubts[0]!.about.includes(`“${odd}”`), odd);
   }
+  // The way most are written is kept when a person says they are times.
+  const mixed = parseRows(`day,n\n${Array.from({ length: 10 }, (_, i) => `2026-02-${i + 13},${i}`).join('\n')}\n03/02/2026,10`);
+  for (const from of [read(mixed), read(mixed, { day: 'time' })]) assert.equal(from.rows.filter((row) => row.day).length, 10);
   // A time of day has no place among dates.
   assert.deepEqual(read(parseRows('t,n\n09:30,4\n2026-01-01T10:00Z,5'), { t: 'time' }).rows.map((row) => row.t), [null, '2026-01-01T10:00:00']);
   // What a person says goes before how it looks.
@@ -164,6 +167,15 @@ test('times keep what the file says of them: no day, and no month', () => {
   for (const { question, arranged } of answers(clock)) assert.doesNotMatch(`${JSON.stringify(arranged.rows)}${finding(arranged, question.says)}`, /2026|Jan/);
   const years = read(parseRows(`Year,Kind\n${[2015, 2015, 2016, 2018, 2018, 2018, 2019].flatMap((year) => [year, year]).map((year) => `${year},a`).join('\n')}`));
   assert.deepEqual(answers(years).find(({ question }) => question.id === 'busy')!.arranged.rows.map((row) => [row.Year, row['How many']]).toSorted(), [['2015', 4], ['2016', 2], ['2017', 0], ['2018', 6], ['2019', 2]]);
+});
+
+test('three months and three years are enough for a step, and a column called Failed can be a count', () => {
+  for (const from of [2016, 2017, 2018]) assert.deepEqual(everies([0, 1, 2].map((more) => String(from + more))), ['year']);
+  for (let from = 1; from <= 10; from += 1) assert.ok(everies([0, 1, 2].map((more) => `2026-${String(from + more).padStart(2, '0')}`)).includes('month'));
+  for (const name of ['Failed requests', 'Failed', 'How many left']) {
+    const { question, arranged } = answers(read(parseRows(`Day,${name}\n2026-01-01,10\n2026-01-02,20\n2026-01-03,30`))).find((one) => one.question.id === 'change')!;
+    assert.equal(finding(arranged, question.says), `${name} rose from 10 to 30`);
+  }
 });
 
 test('a sentence holds after rounding, and the code writes numbers as the chart does', async () => {
