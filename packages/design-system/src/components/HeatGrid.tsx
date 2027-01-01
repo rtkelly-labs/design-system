@@ -86,11 +86,14 @@ interface Layout {
   write: ((value: number) => string) | undefined;
 }
 
+/** A whole number, time or date, such as `9`, `10:40`, `6am` or `12 Oct 2026`. Not a name that starts with a number, such as `1st attempt`. */
+const FOLLOWS = /^\d[\d\s:.,/–-]*(am|pm|h)?$|^\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*( \d{4})?$/i;
+
 /** What fits: the names over the columns across, then down, and the numbers in the cells or not at all. */
 function layOut(measure: TextWidth, width: number, rows: readonly string[], columns: readonly string[], values: readonly number[], ways: readonly ((value: number) => string)[]): Layout {
   const names = Math.min(widest(measure, rows) + GAP, width * 0.35);
   // Numbers and times follow on from each other, so a reader can tell what one that is left out would say.
-  const follow = columns.every((column) => /^\d/.test(column));
+  const follow = columns.every((column) => FOLLOWS.test(column));
   const cell = Math.max(follow ? NARROWEST : LEAST, (width - names - columns.length - 2) / columns.length);
   const write = ways.find((way) => widest(measure, values.map(way)) + 6 <= cell);
   const lines = breakNames(measure, columns, cell);
