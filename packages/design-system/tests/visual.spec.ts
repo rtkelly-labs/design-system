@@ -264,6 +264,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-overlays-commandpalette--empty', snapshot: 'commandpalette-empty.png' },
   { id: 'components-overlays-commandpalette--from-a-button', snapshot: 'commandpalette-from-a-button.png' },
   { id: 'components-actions-forms-fieldset--all-states', snapshot: 'fieldset-all-states.png' },
+  { id: 'components-actions-forms-wizard--part-of-the-way', snapshot: 'wizard-part-of-the-way.png' },
+  { id: 'components-actions-forms-wizard--with-little-room', snapshot: 'wizard-with-little-room.png' },
   // The form layer's proof (issue 50): one account-settings form holding every
   // control, a disabled one, required ones, helper text and field errors, in
   // the state after a failed save — so `ErrorSummary` is asserted with focus
