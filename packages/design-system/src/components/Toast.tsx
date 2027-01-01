@@ -1,7 +1,7 @@
 'use client';
 
-import { createContext, useContext, useEffect, useMemo, useRef } from 'react';
-import type { HTMLAttributes, ReactNode, RefAttributes, RefObject } from 'react';
+import { createContext, useContext, useMemo } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { Toast as BaseToast } from '@base-ui/react/toast';
 import { CheckCircleIcon, CloseIcon, ErrorIcon, InfoIcon, WarningIcon } from '../icons';
 import { recipe } from '../lib/recipe';
@@ -234,14 +234,10 @@ function ToastItem({ item, messages }: { item: BaseToast.Root.ToastObject<ToastD
   // and focusing the toast still reads its title and description, because
   // `aria-labelledby` and `aria-describedby` name from hidden content.
   const textHidden = intent === 'danger' ? true : undefined;
-  // On its way out it takes no focus, by Tab or by a press, or focus would go with it. Not `inert`, which
-  // lets a second click through to whatever is under it.
-  const leaving = item.transitionStatus === 'ending' ? -1 : undefined;
 
   return (
     <BaseToast.Root
       toast={item}
-      {...(leaving && { tabIndex: leaving, onMouseDown: (event) => event.preventDefault() })}
       aria-hidden={intent === 'danger' ? false : undefined}
       data-slot="toast"
       // What the toast *is*, on the element, for a test or a consumer's
@@ -281,7 +277,6 @@ function ToastItem({ item, messages }: { item: BaseToast.Root.ToastObject<ToastD
           <div data-slot="toast-actions" className={styles.actions()}>
             <BaseToast.Action
               data-slot="toast-action"
-              tabIndex={leaving}
               render={
                 <Button size="sm">
                   {action.label}
@@ -302,7 +297,6 @@ function ToastItem({ item, messages }: { item: BaseToast.Root.ToastObject<ToastD
         */}
       <BaseToast.Close
         data-slot="toast-close"
-        tabIndex={leaving}
         aria-hidden={false}
         aria-label={messages.dismiss}
         className={styles.close()}
@@ -313,23 +307,8 @@ function ToastItem({ item, messages }: { item: BaseToast.Root.ToastObject<ToastD
   );
 }
 
-/** Where focus came from into the stack, and the stack it came into. */
-interface CameFrom {
-  stack: HTMLElement | null;
-  from: HTMLElement | null;
-}
-
-/** When what has focus is on its way out, and would take it along. */
-function giveBack({ stack, from }: CameFrom) {
-  const at = document.activeElement;
-  if (stack?.contains(at) && at?.closest('[data-slot="toast"][data-ending-style]')) from?.focus({ preventScroll: true });
-}
-
-function ToastList({ messages, cameFrom }: { messages: MessagesOf<'toast'>; cameFrom: RefObject<CameFrom> }) {
+function ToastList({ messages }: { messages: MessagesOf<'toast'> }) {
   const { toasts } = BaseToast.useToastManager<ToastData>();
-  // Base UI gives focus to the next toast, or back after F6 or a press. Not after Tab when it was the last, nor
-  // after a press that came by way of a toast that has gone.
-  useEffect(() => giveBack(cameFrom.current), [toasts, cameFrom]);
   return toasts.map((item) => <ToastItem key={item.id} item={item} messages={messages} />);
 }
 
@@ -386,7 +365,6 @@ export function ToastProvider(
 ) {
   const messages = useMessages('toast', toastMessages, labels);
   const styles = toast();
-  const cameFrom = useRef<CameFrom>({ stack: null, from: null });
 
   const portalTheme = usePortalThemeAttribute();
   return (
@@ -399,13 +377,8 @@ export function ToastProvider(
           data-slot="toast-viewport"
           className={styles.viewport({ class: className })}
           {...props}
-          onFocus={(event) => {
-            props.onFocus?.(event);
-            const { currentTarget: stack, relatedTarget: from } = event;
-            if (!stack.contains(from)) cameFrom.current = { stack, from: from as HTMLElement | null };
-          }}
         >
-          <ToastList messages={messages} cameFrom={cameFrom} />
+          <ToastList messages={messages} />
         </BaseToast.Viewport>
       </BaseToast.Portal>
     </BaseToast.Provider>
@@ -435,9 +408,7 @@ function ToastBridge({ timeout, children }: { timeout: number; children?: ReactN
       show(options) {
         const id = options.id ?? nextId();
         const intent = options.intent ?? 'info';
-        const { action, onClose } = options;
-        // A toast that has begun to close is still on the screen for its exit. Its action has had its chance.
-        let open = true;
+        const { action } = options;
         add({
           id,
           title: options.title,
@@ -446,15 +417,11 @@ function ToastBridge({ timeout, children }: { timeout: number; children?: ReactN
           // Base UI's two priorities are the two politeness levels.
           priority: intent === 'danger' ? 'high' : 'low',
           timeout: resolveLifetime(options, timeout),
-          onClose: () => {
-            open = false;
-            onClose?.();
-          },
+          onClose: options.onClose,
           data: { intent, action },
           actionProps: action
             ? {
                 onClick: () => {
-                  if (!open) return;
                   action.onClick();
                   close(id);
                 },

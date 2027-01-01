@@ -9,7 +9,6 @@ import { A11Y_DEFAULT } from './a11yInitScript';
 import type { A11ySetting } from './a11yInitScript';
 import type { AppShellSetting } from './AppShell';
 import { Button } from './Button';
-import { ResetButton } from './ResetButton';
 import { OTHER_SETTINGS, QUICK_SETTINGS, SettingRows } from './displaySettingRows';
 import { Input } from './Input';
 import { SiteLink } from './LinkProvider';
@@ -117,15 +116,15 @@ export function DisplaySettings(
   const head = (key: string, name: string, group: readonly A11ySetting[]) => (
     <div className={styles.head()}>
       <h2 id={`${id}-${key}`} className={styles.title()}>{name}</h2>
-      <ResetButton
+      <Button
         size="sm"
         variant="quiet"
         aria-label={messages.groupResetLabel(name)}
-        unchanged={group.every((setting) => state[setting] === A11Y_DEFAULT[setting])}
+        disabled={group.every((setting) => state[setting] === A11Y_DEFAULT[setting])}
         onClick={() => replace({ ...state, ...Object.fromEntries(group.map((setting) => [setting, A11Y_DEFAULT[setting]])) })}
       >
         {messages.groupReset}
-      </ResetButton>
+      </Button>
     </div>
   );
 
@@ -171,7 +170,7 @@ export function DisplaySettings(
             </ul>
           )}
         </section>
-        <ResetButton className="justify-self-start" unchanged={!a11yChanged(state)} onClick={reset}>{messages.resetAll}</ResetButton>
+        <Button className="justify-self-start" disabled={!a11yChanged(state)} onClick={reset}>{messages.resetAll}</Button>
       </div>
     </div>
   );

@@ -278,7 +278,7 @@ export function QueryBox({ query, onQueryChange, fields, rows, now, views = [], 
           </ul>
         )}
         <Autocomplete.Input
-          ref={input} aria-label={`Search ${noun}`} aria-describedby={open && groups.length > 0 ? noteId : undefined} spellCheck={false} autoComplete="off" onKeyDown={onKeyDown} enterKeyHint="search"
+          ref={input} aria-label={`Search ${noun}`} aria-describedby={noteId} spellCheck={false} autoComplete="off" onKeyDown={onKeyDown} enterKeyHint="search"
           placeholder={query.clauses.length > 0 ? (strong ? 'And…' : 'Add to the search') : strong ? 'Slowest failed runs last week' : `Search ${noun}, such as slowest failed runs last week`}
           className={cn('flex-1 bg-transparent text-content-primary placeholder:text-content-muted [--ds-focus-width:0px]', styles.input)}
         />

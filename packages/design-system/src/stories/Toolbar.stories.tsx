@@ -82,7 +82,7 @@ export const PanelHeader: Story = {
  */
 export const Wrapped: Story = {
   render: () => (
-    <div className="w-[360px] max-w-full border-2 border-dashed border-edge-subtle p-2">
+    <div className="w-[360px] border-2 border-dashed border-edge-subtle p-2">
       <Toolbar
         label="Board"
         actions={

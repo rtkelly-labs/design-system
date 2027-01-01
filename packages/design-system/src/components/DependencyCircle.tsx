@@ -1,7 +1,6 @@
 'use client';
 
-import { flushSync } from 'react-dom';
-import { useId, useMemo, useRef, type HTMLAttributes, type KeyboardEvent, type RefAttributes } from 'react';
+import { useId, useMemo, type HTMLAttributes, type KeyboardEvent, type RefAttributes } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
 import { useRovingFocus } from '../hooks/useRovingFocus';
@@ -123,13 +122,6 @@ export function DependencyCircle(
   const { tabStop, moveTo, itemProps } = useRovingFocus<SVGGElement>((activeId) =>
     activeId !== null && slotById.has(activeId) ? activeId : (selected?.id ?? slots[0]?.id ?? null));
 
-  const detailsRef = useRef<HTMLElement>(null);
-  /** From the details to a neighbour's. The button that was pressed is about to go, and focus would go with it. */
-  const walk = (id: string) => {
-    flushSync(() => setSelectedId(id));
-    detailsRef.current?.focus();
-  };
-
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const styles = dependencyCircle();
   const zoom = useChartZoom();
@@ -236,7 +228,7 @@ export function DependencyCircle(
         <ul className={styles.list()}>
           {items.map((item) => (
             <li key={item.id} className="m-0 flex gap-1 p-0">
-              <button type="button" data-slot="dependency-circle-details-link" className={styles.link()} onClick={() => walk(item.id)}>
+              <button type="button" data-slot="dependency-circle-details-link" className={styles.link()} onClick={() => setSelectedId(item.id)}>
                 <span className="min-w-0 wrap-anywhere">{item.label}</span>
                 {item.links > 1 || item.inferred ? (
                   <span className="shrink-0 text-content-muted">{messages.neighbour(item.links, item.inferred)}</span>
@@ -338,7 +330,7 @@ export function DependencyCircle(
           <CircleKey links={links} mutual={pairs.length > 0} grouped={arcs.length > 0} selecting={selected !== undefined} messages={messages} />
         </div>
         {selected ? (
-          <section ref={detailsRef} tabIndex={-1} data-slot="dependency-circle-details" aria-label={messages.details(selected.label)} className={styles.details()}>
+          <section data-slot="dependency-circle-details" aria-label={messages.details(selected.label)} className={styles.details()}>
             <div>
               <p className={styles.name()}>{selected.label}</p>
               <p className={styles.kind()}>
@@ -347,7 +339,7 @@ export function DependencyCircle(
             </div>
             {direction(messages.uses, neighbours(selected, 'uses'), selected.kind === 'group' ? messages.nothingOutside : messages.nothing, (id) => ({ from: selected.id, to: id }))}
             {direction(messages.usedBy, neighbours(selected, 'usedBy'), selected.kind === 'group' ? messages.nothingOutside : messages.nothing, (id) => ({ from: id, to: selected.id }))}
-            <button type="button" className={styles.clear()} onClick={() => { moveTo(selected.id); setSelectedId(null); }}>{messages.clear}</button>
+            <button type="button" className={styles.clear()} onClick={() => setSelectedId(null)}>{messages.clear}</button>
           </section>
         ) : null}
       </div>
