@@ -2,8 +2,8 @@ import { Fragment, type ReactNode } from 'react';
 
 /** After a separator, though not inside `1.25.0` or `12:30`, and not between two separators. */
 const SEPARATORS = String.raw`(?<=[._/:])(?<!\d[.:](?=\d))(?=[^\s._/:])`;
-/** Where the next word starts: `HighErrorRate`, `HTTPServer`. */
-const WORDS = String.raw`(?<=[\p{Ll}\d])(?=\p{Lu})|(?<=\p{Lu})(?=\p{Lu}\p{Ll})`;
+/** Where the next word starts: `HighErrorRate`, `HTTPServer`. The `s` of `APIs` is not the rest of a word. */
+const WORDS = String.raw`(?<=[\p{Ll}\d])(?=\p{Lu})|(?<=\p{Lu})(?=\p{Lu}(?!s(?!\p{Ll}))\p{Ll})`;
 
 const IN_TEXT = new RegExp(SEPARATORS, 'u');
 const IN_NAME = new RegExp(`${SEPARATORS}|${WORDS}`, 'u');

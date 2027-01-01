@@ -2,12 +2,25 @@ import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { nameBreaks } from './nameBreaks';
 
-const parts = (name: string) => render(<p>{nameBreaks(name)}</p>).container.firstElementChild!.innerHTML.split('<wbr>');
+/** The text between the places where a line may break. */
+function parts(name: string) {
+  const out = [''];
+  for (const node of render(<p>{nameBreaks(name)}</p>).container.firstElementChild!.childNodes) {
+    if (node.nodeName === 'WBR') out.push('');
+    else out[out.length - 1] += node.textContent;
+  }
+  return out;
+}
 
 describe('nameBreaks', () => {
   it.each([
     ['a name in code', 'HighErrorRate', ['High', 'Error', 'Rate']],
     ['capitals in a name', 'HTTPServerDown', ['HTTP', 'Server', 'Down']],
+    ['capitals with a plural', 'APIsDown', ['APIs', 'Down']],
+    ['a plural inside a name', 'HighIDsCount', ['High', 'IDs', 'Count']],
+    ['a plural at the end', 'StaleURLs', ['Stale', 'URLs']],
+    ['a word that starts with s', 'HTTPSslDown', ['HTTP', 'Ssl', 'Down']],
+    ['a character HTML escapes', 'R&DTeam', ['R&D', 'Team']],
     ['letters outside English', 'ÜbersichtÄndern', ['Übersicht', 'Ändern']],
     ['separators', 'disk_almost_full', ['disk_', 'almost_', 'full']],
     ['a path', 'acme/Billing.Invoices', ['acme/', 'Billing.', 'Invoices']],
