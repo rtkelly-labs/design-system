@@ -3,7 +3,7 @@
 import { createElement, useMemo, type ElementType, type ReactNode } from 'react';
 import {
   BarChart, BoxPlot, BulletChart, DataTable, DependencyCircle, Gauge, HeatGrid, IncidentTimeline, LatencyHeatmap, LatencyHistogram, RankChart, ScatterChart, ServiceMap, Sparkline, StatCard, TimeSeriesChart,
-} from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
 import { isSpec, isWritten, specOf, type Plan, type Spec } from '@/lib/charts/spec';
 
 /** A spec is untyped here and typed in the code it prints, which `charts.test.ts` compiles. */

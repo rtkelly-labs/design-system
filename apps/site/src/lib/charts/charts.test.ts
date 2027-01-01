@@ -6,10 +6,10 @@ import { codeOf } from './code.ts';
 import { exampleIn, examples, linkTo, placeOf } from './examples.ts';
 import { finding } from './finding.ts';
 import { arrange, columnsOf, detail, everies, marks, measured, questions, startOf, subjectOf, type Every } from './questions.ts';
-import { parseRows, read, type Reading } from './read.ts';
+import { parseRows, read, type Answer, type Reading } from './read.ts';
 import { SAMPLES } from './samples.ts';
 import { specOf } from './spec.ts';
-import { inSteps, shortTimes } from './words.ts';
+import { inSteps, plain, shortTimes, writeTime } from './words.ts';
 import { EXTRAS, extras, shortlist, TREE, type Row } from './tree.ts';
 
 const FILES = Object.values(SAMPLES).flat();
@@ -78,6 +78,71 @@ test('a year has four digits', () => {
   assert.deepEqual([[2024, 2025], [275761, 275762]].map(([one, other]) => read([{ Year: one!, a: 1 }, { Year: other!, a: 2 }]).kinds['Year']), ['time', 'number']);
 });
 
+test('moments are read however a log writes them, and put in order', () => {
+  const day = (...times: string[]) => read(parseRows(`time;n\n${times.map((time, i) => `${time};${i}`).join('\n')}`));
+  assert.deepEqual(['2026-10-12 09:00:00 UTC', '2026-10-12 09:00:00+00', '2026-10-12 11:00:00,123+0200', '2026-10-12T09:00Z'].map((time) => day(time).rows[0]!.time), ['2026-10-12T09:00:00', '2026-10-12T09:00:00', '2026-10-12T09:00:00.123', '2026-10-12T09:00:00']);
+  const from = day('2026-01-01T10:00+02:00', '2026-01-01T09:00Z');
+  assert.ok(String(from.rows[0]!.time) < String(from.rows[1]!.time));
+  // Seconds since 1970, also when a person says so.
+  assert.equal(read(parseRows('took,n\n1700000000,4\n1700000600,5'), { took: 'time' }).rows[0]!.took, '2023-11-14T22:13:20');
+});
+
+test('a cell that is no moment is left out and said, and a column with none is not a time', () => {
+  const body = Array.from({ length: 30 }, (_, i) => `2026-01-${String(i + 1).padStart(2, '0')},up`).join('\n');
+  for (const odd of ['TBC', '2026-13-45']) {
+    const from = read(parseRows(`day,state\n${body}\n${odd},down`));
+    assert.deepEqual([from.kinds.day, from.rows.at(-1)!.day, from.doubts[0]!.about], ['time', null, `Nearly all times, but one cell says “${odd}”.`]);
+    assert.ok(answers(from).length > 0);
+  }
+  const names = read(parseRows('team,n\nred,1\nblue,2'), { team: 'time' });
+  assert.deepEqual([names.kinds.team, names.rows[0]!.team, names.doubts.length], ['name', 'red', 1]);
+});
+
+test('reads every column of a file as it is written', () => {
+  assert.deepEqual(read(parseRows('Product,Count\n007,4\n008,5')).rows[0], { Product: '007', Count: 4 });
+  assert.deepEqual(read(parseRows('Ref,Count\n12345678901234567,4\n12345678901234568,5')).rows[0]!.Ref, '12345678901234567');
+  assert.deepEqual(parseRows('Name,Amount,Amount\na,10,20'), [{ Name: 'a', Amount: 10, 'Amount (2)': 20 }]);
+  assert.deepEqual(parseRows('Name,,Column 2\na,10,20'), [{ Name: 'a', 'Column 2 (2)': 10, 'Column 2': 20 }]);
+  assert.deepEqual(parseRows('[{"Name":"a"},{"Name":"b","Sales":10}]'), [{ Name: 'a', Sales: null }, { Name: 'b', Sales: 10 }]);
+  assert.deepEqual(parseRows('"Location, city, country";Value\nLondon;4'), [{ 'Location, city, country': 'London', Value: 4 }]);
+  assert.deepEqual(['Items', 'Systems', 'duration_ms', 'Lead time (days)', 'CPU %'].map(plain), ['Items', 'Systems', 'duration', 'Lead time', 'CPU']);
+  assert.deepEqual([writeTime('2026-01-01'), writeTime('2026-01-01', ['2025-01-01', '2026-01-01'])], ['1 Jan', '1 Jan 2026']);
+});
+
+test('only what can share a scale is drawn on one, and the warning is about the points that are drawn', () => {
+  const days = read(parseRows('Day,CPU %,Memory %,Sales\n2026-01-01,40,50,9000\n2026-01-02,45,52,10000'));
+  assert.deepEqual(questions(days, columnsOf(days)).find((one) => one.id === 'change')!.of, ['CPU %', 'Memory %']);
+  const from = read(parseRows(`time,duration_ms\n${Array.from({ length: 6000 }, (_, i) => `${new Date(Date.UTC(2026, 0, 1) + i * 1200).toISOString().slice(0, 19)},${i % 300}`).join('\n')}`));
+  const question = questions(from, columnsOf(from))[0]!;
+  const careful = (every?: Every) => detail(from, question, every).how.find((one) => one.how === 'p95')!.careful;
+  assert.deepEqual([detail(from, question).usual.every, careful(), /has 50,/.test(careful('minute') ?? '')], ['five minutes', undefined, true]);
+});
+
+test('a sentence is true when values repeat, and when one line ends before the others', () => {
+  const same = read(parseRows(`Minutes\n${'5\n'.repeat(20)}`));
+  assert.ok(answers(same).every(({ question, arranged }) => finding(arranged, question.says) === undefined));
+  const ends = read(parseRows('Day,Team,Sales\n2026-01-01,A,10\n2026-01-02,A,11\n2026-01-03,A,12\n2026-01-01,B,90\n2026-01-02,B,91'));
+  const { arranged } = answers(ends).find(({ question }) => question.id === 'made')!;
+  assert.equal(finding(arranged, 'part'), undefined);
+});
+
+test('numbers below zero stay on their charts', () => {
+  const draw = (text: string, id: string, chart: string) => {
+    const { question, way, how, arranged } = answers(read(parseRows(text))).find((one) => one.question.id === id)!;
+    const option = shortlist(arranged.facts, question.says).options.find((one) => one.name === chart)!;
+    return JSON.stringify(specOf({ arranged, says: question.says, option, on: new Set(), added: {}, measure: measured(question, way, how) }));
+  };
+  assert.match(draw('Used,Target\n-5,-10', 'gap', 'Meter'), /"min":-10/);
+  const [, low, high] = /"yDomain":\[([-\d.]+),([-\d.]+)\]/.exec(draw('Day,Team,Heat\n2026-01-01,A,-10\n2026-01-02,A,-9\n2026-01-01,B,-10\n2026-01-02,B,-9', 'lines', 'A small chart for each'))!;
+  assert.ok(Number(low) <= -10 && Number(high) > -9);
+});
+
+test('words from a file do not change the code around them', () => {
+  const code = codeOf({ el: 'BarChart', props: { data: [{ label: '<North team', value: 1 }, { label: 'a\r\nb', value: 2 }] } }, '');
+  assert.match(code, /import \{ BarChart(, type \w+)? \}/);
+  assert.match(code, /'a\\r\\nb'/);
+});
+
 test('a gauge reaches its target', () => {
   const { question, way, how, arranged } = answers(read(parseRows('Used,Target\n68,800'))).find(({ question: { says } }) => says === 'deviation' || says === 'magnitude')!;
   const option = shortlist(arranged.facts, question.says).options.find((one) => one.chart === 'Gauge')!;
@@ -100,23 +165,27 @@ test('every chart sent to is one the package has, and every branch can show the 
   assert.ok(Object.keys(EXTRAS).every((chart) => sent.has(chart)));
 });
 
-const value = fc.oneof(fc.integer({ min: -1e6, max: 1e6 }), fc.integer({ min: 200, max: 504 }), fc.double({ noNaN: true, min: -1e12, max: 1e12 }), fc.constantFrom('web', 'api', 'failed', 'passed', '東京', '2026-01-02', '2026-03', '2026-01-02T10:20', '09:30', ''), fc.string(), fc.constant(null));
+const value = fc.oneof(fc.integer({ min: -1e6, max: 1e6 }), fc.integer({ min: 200, max: 504 }), fc.double({ noNaN: true, min: -1e12, max: 1e12 }), fc.constantFrom('web', 'api', 'failed', 'passed', '東京', '2026-01-02', '2026-03', '2026-01-02T10:20', '2026-01-02 10:20:30 UTC', '2026-01-02T10:20:30+05', '2026-13-45', '007', '09:30', ''), fc.string(), fc.constant(null));
 /** Columns of one kind, as most files have, and some of anything at all. */
 const column = fc.oneof(fc.constant(value), fc.constant(fc.integer({ min: 0, max: 900 }) as fc.Arbitrary<string | number | null>), fc.constant(fc.constantFrom('a', 'b', 'c') as fc.Arbitrary<string | number | null>), fc.constant(fc.integer({ min: 0, max: 5000 }).map((minutes) => new Date(Date.UTC(2026, 0, 1) + minutes * 60_000).toISOString().slice(0, 16)) as fc.Arbitrary<string | number | null>));
 const table = fc.array(fc.tuple(fc.oneof(fc.constantFrom('From', 'To', 'Year', 'City', 'Day', 'status', 'duration_ms', 'sales', 'cpu'), fc.string({ minLength: 1 }).filter((name) => name !== '__proto__')), column), { minLength: 1, maxLength: 6 })
   .map((columns) => [...new Map(columns).entries()])
   .chain((columns) => fc.array(fc.tuple(...columns.map(([, cells]) => cells)), { minLength: 1, maxLength: 60 }).map((rows): Row[] => rows.map((row) => Object.fromEntries(columns.map(([name], i) => [name, row[i]!])))));
 
-test('whatever the rows are, each question ends in a chart that can be drawn and a sentence that is not broken', async () => {
-  await fc.assert(fc.property(table, (rows) => {
-    for (const { question, way, how, arranged } of answers(read(rows))) {
+/** What a person says each column is, right or wrong. */
+const said = fc.array(fc.option(fc.constantFrom<Answer>('number', 'name', 'time', 'place', 'skip', 'day-first', 'month-first'), { nil: undefined, freq: 2 }), { minLength: 6, maxLength: 6 });
+test('whatever the rows are, and are said to be, each question ends in a chart that can be drawn and a sentence that is not broken', async () => {
+  await fc.assert(fc.property(table, said, (rows, kinds) => {
+    const told = Object.fromEntries(Object.keys(rows[0]!).flatMap((name, i) => (kinds[i] ? [[name, kinds[i]]] : [])));
+    for (const { question, way, how, arranged } of answers(read(rows, told))) {
+      assert.ok(arranged.rows.length > 0, question.id);
       const { options } = shortlist(arranged.facts, question.says);
       assert.ok(options.length > 0, question.id);
       const said = finding(arranged, question.says);
       // A column may be called anything at all, so only its numbers can be wrong.
       if (said) assert.doesNotMatch(said.replaceAll(/[^\s]*\d[^\s]*/g, ''), /\b(NaN|∞)\b/);
       for (const option of options) {
-        if (!option.chart || arranged.rows.length === 0) continue;
+        if (!option.chart) continue;
         const on = new Set(extras(arranged.facts, question.says, option.chart).filter((extra) => extra.how).map((extra) => extra.id));
         const spec = specOf({ arranged, says: question.says, option, on, added: { limit: 5 }, measure: measured(question, way, how) });
         assert.doesNotMatch(JSON.stringify(spec, (_, one: unknown) => (typeof one === 'number' && !Number.isFinite(one) ? 'BROKEN' : one)), /BROKEN/);

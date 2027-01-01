@@ -86,12 +86,11 @@ export interface Question {
   raw?: boolean;
   /** Something to know about how it is answered. */
   note?: string;
-  /** Extras that are on from the start. */
-  adds?: readonly string[];
 }
 
-/** What can be asked of these rows, what people usually ask of such data first. */
-export function questions(reading: Reading, columns: Columns): Question[] {
+/** What can be asked of these rows, what people usually ask of such data first. One that no row has every column for is not asked. */
+export const questions = (reading: Reading, columns: Columns): Question[] => possible(reading, columns).filter((question) => complete(reading, question).some((row) => question.of !== 'failed' || (row[columns.outcome!.column] ?? '') !== ''));
+function possible(reading: Reading, columns: Columns): Question[] {
   const { rows, kinds } = reading;
   const { time, names, outcome, focus: { name, number } } = columns;
   const distinct = (column: string) => new Set(given(rows, column)).size;
@@ -123,10 +122,12 @@ export function questions(reading: Reading, columns: Columns): Question[] {
     /** A log has a row for each thing that happened. */
     const log = !number || outcome !== undefined || (subject!.each === true && rows.length >= 20);
     const spanned = everies(given(rows, time).map(String)).length > 0;
-    const together = second !== undefined && !name && !several([time]) && subjectOf(second).id === subject!.id;
+    /** Columns that can share one scale. */
+    const alike = number ? columns.numbers.filter((other) => subjectOf(other).id === subject!.id && unitOf(other) === unitOf(number)) : [];
+    const together = alike.length > 1 && !name && !several([time]);
     list.push(
       !number && rows.length <= 60 && !(outcome && spanned && rows.length > 12) && { id: 'events', ask: 'What happened, and when?', says: 'change', keys: [time, ...(names.length ? names.slice(0, 1) : outcome ? [outcome.column] : [])], of: [], raw: true },
-      number !== undefined && moments >= 2 && { id: 'change', ask: together ? 'How do they change?' : (words?.change ?? `What is happening to ${what}?`), says: 'change', keys: [time], of: together ? columns.numbers : numbers, adds: subject!.limit && /full/.test(subject!.id) ? ['limit'] : undefined },
+      number !== undefined && moments >= 2 && { id: 'change', ask: together ? 'How do they change?' : (words?.change ?? `What is happening to ${what}?`), says: 'change', keys: [time], of: together ? alike : numbers },
       number !== undefined && moments >= 2 && name !== undefined && distinct(name) <= 12 && { id: 'lines', ask: `How does each ${inside(name)} compare over time?`, says: 'change', keys: [time, name], of: numbers },
       number !== undefined && name !== undefined && { id: 'rank', ask: words?.rank?.(inside(name)) ?? `Which ${inside(name)} has the ${adds ? 'most' : 'highest'} ${what}?`, says: 'ranking', keys: [name], of: numbers },
       number !== undefined && rows.length >= 30 ? { id: 'usual', ask: words?.usual ?? 'What is usual, and what is rare?', says: 'distribution', keys: [], of: numbers, raw: true } : false,
@@ -200,7 +201,8 @@ export interface Choice { how: How; name: string; why: string; /** Worked out fr
 /** What has to be settled before a question can be drawn: nothing when each point has one reading. */
 export interface Detail { how: readonly Choice[]; every: readonly Every[]; usual: { how: How; every: Every }; /** What each number stands for. */ each: string; /** Readings in a usual one. */ size: number }
 
-export function detail(reading: Reading, question: Question): Detail {
+/** `wanted` is how often a person asked for a point, which decides how many readings each has. */
+export function detail(reading: Reading, question: Question, wanted?: Every): Detail {
   const time = question.keys.find((key) => reading.kinds[key] === 'time');
   const name = question.keys.find((key) => key !== time);
   const numbers = typeof question.of === 'string' ? [] : question.of;
@@ -215,11 +217,12 @@ export function detail(reading: Reading, question: Question): Detail {
   const [given, aim] = question.says === 'ranking' ? [24, 24] : [200, 60];
   const asGiven = !grouped || (!counting && moments <= (Math.max(...sizeAt('given'), 0) > 1 ? aim : given)) || steps.length === 0;
   const points = (every: Every) => new Set(times.map((value) => startOf(value, every))).size;
-  const every: Every = asGiven ? 'given' : (steps.find((step) => points(step) <= aim && rows.length / points(step) >= 3) ?? steps.at(-1)!);
+  const usual: Every = asGiven ? 'given' : (steps.find((step) => points(step) <= aim && rows.length / points(step) >= 3) ?? steps.at(-1)!);
+  const some = grouped && (!asGiven || Math.max(...sizeAt('given'), 0) > 1) ? [...(asGiven ? ['given' as const] : []), ...steps] : [];
+  const every = wanted && some.includes(wanted) ? wanted : usual;
   const sizes = sizeAt(every);
   const size = median(sizes);
   const each = name !== undefined && !time ? inside(name) : every === 'given' ? 'moment' : every;
-  const some = grouped && (!asGiven || Math.max(...sizes, 0) > 1) ? [...(asGiven ? ['given' as const] : []), ...steps] : [];
   if (question.raw || counting || Math.max(...sizes, 0) <= 1) return { how: [], every: question.raw ? [] : some, usual: { how: counting ? 'total' : 'middle', every }, each, size };
 
   const values = rows.map((row) => Number(row[numbers[0]!]));

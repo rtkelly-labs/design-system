@@ -9,23 +9,23 @@ export function unitOf(column: string): string | undefined {
   return Object.entries({ ms: /\b(ms|millis\w*)\b/, s: /\b(seconds?|secs?)\b/, '%': /\b(percent|pct)\b|%/, days: /\bdays\b/, hours: /\bhours\b/ }).find(([, words]) => words.test(name))?.[0];
 }
 /** A column's name without what it is measured in, which is written after each number: `duration_ms` as `duration`. */
-export const plain = (name: string) => name.replace(/[\s_]*\(?(ms|millis\w*|seconds?|secs?|percent|pct|%|days|hours)\)?$/i, '').replaceAll('_', ' ').trim() || name;
+export const plain = (name: string) => name.replace(/(?:[\s_]+\(?|\(|(?=%))(ms|millis\w*|seconds?|secs?|percent|pct|%|days|hours)\)?$/i, '').replaceAll('_', ' ').trim() || name;
 
 export const write = (value: number, unit?: string) => `${(Math.abs(value) >= 100 ? round : short).format(value)}${(unit && UNITS[unit]) ?? ''}`;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-/** `2026-10-18T10:40` as `10:40 on 18 Oct`. */
-export function writeTime(text: string): string {
+/** `2026-10-18T10:40` as `10:40 on 18 Oct`. The year is written too where the moments it is `among` are from more than one. */
+export function writeTime(text: string, among: readonly string[] = []): string {
   const [, year, month, day, clock] = /^(\d{4})-(\d{2})(?:-(\d{2})(?:[T ](\d{2}:\d{2}))?)?/.exec(text) ?? [];
   if (!month) return text;
   const name = MONTHS[Number(month) - 1]!;
-  return day ? `${clock ? `${clock} on ` : ''}${Number(day)} ${name}` : `${name} ${year}`;
+  return day ? `${clock ? `${clock} on ` : ''}${Number(day)} ${name}${new Set(among.map((other) => other.slice(0, 4))).size > 1 ? ` ${year}` : ''}` : `${name} ${year}`;
 }
 
 /** Some moments of one length, without what they all share: `Jan`, `12 Oct` or `10:40`. */
 export function shortTimes(times: readonly string[]): string[] {
   const shared = (length: number) => new Set(times.map((time) => time.slice(0, length))).size === 1;
-  return times.map((time) => (!/^\d{4}-\d{2}/.test(time) ? time : time.length > 10 && shared(10) ? time.slice(11, 16) : time.length === 7 && shared(4) ? writeTime(time).slice(0, 3) : writeTime(time)));
+  return times.map((time) => (!/^\d{4}-\d{2}/.test(time) ? time : time.length > 10 && shared(10) ? time.slice(11, 16) : time.length === 7 && shared(4) ? writeTime(time).slice(0, 3) : writeTime(time, times)));
 }
 
 /** Words that go from least to most, or from first to last. */

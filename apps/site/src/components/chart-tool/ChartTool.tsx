@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react';
-import { ArrowRightIcon, Button, Checkbox, CodeBlock, FileDrop, Input, Radio, RadioGroup, Select, TextArea, Wizard } from '@rtkelly-labs/design-system';
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
+import { ArrowRightIcon, Button, Checkbox, CodeBlock, FileDrop, Input, Radio, RadioGroup, Select, TextArea, Wizard } from '@umbound/design-system';
 import { Thumbnail } from '@/components/docs/Thumbnail';
-import { codeOf } from '@/lib/charts/code';
+import { codeOf, MOST } from '@/lib/charts/code';
 import { exampleIn } from '@/lib/charts/examples';
 import { finding } from '@/lib/charts/finding';
 import { median, quantile } from '@/lib/charts/maths';
@@ -39,16 +40,17 @@ function holds(rows: readonly Row[], name: string, kind: Kind | 'skip') {
   if (values.length === 0) return 'Empty';
   if (values.length === 1) return String(values[0]);
   if (kind === 'number') return `${write(quantile(values.map(Number), 0))} to ${write(quantile(values.map(Number), 1))}`;
-  if (kind === 'time') { const all = values.map(String).sort(); return `${writeTime(all[0]!)} to ${writeTime(all.at(-1)!)}`; }
+  if (kind === 'time') { const all = values.map(String).sort(); return `${writeTime(all[0]!, all)} to ${writeTime(all.at(-1)!, all)}`; }
   return `${values.slice(0, 3).join(', ').slice(0, 60)}${values.length > 3 ? `, and ${values.length - 3} more` : ''}`;
 }
 
 /** A question, and everything worked out from how it is to be answered. */
 interface Asked { question: Question; detail: Detail; how: How; every: Every; arranged: Arranged; measure: string; found?: string }
 function ask(reading: Reading, columns: Columns, question: Question, chosen: { how?: How; every?: Every } = {}): Asked {
-  const found = detail(reading, question);
-  const how = chosen.how ?? found.usual.how;
-  const every = chosen.every ?? found.usual.every;
+  const found = detail(reading, question, chosen.every);
+  // With fewer readings for each point, a way to sum them up can be gone.
+  const how = found.how.find((one) => one.how === chosen.how)?.how ?? found.usual.how;
+  const { every } = found.usual;
   const arranged = arrange(reading, question, columns.outcome, { how, every });
   return { question, detail: found, how, every, arranged, measure: measured(question, { how, every }, found.how), found: finding(arranged, question.says) };
 }
@@ -62,6 +64,9 @@ function understand(raw: readonly Row[], answers: Readonly<Record<string, Answer
 const takesLimit = ({ question, arranged }: Asked) => typeof question.of !== 'string' && question.of.length > 0 && subjectOf(question.of[0]!).limit === true && (arranged.facts.shape === 'time' || arranged.facts.shape === 'numbers');
 const hasDetail = (asked: Asked) => asked.detail.how.length > 1 || asked.detail.every.length > 1 || takesLimit(asked);
 const draws = (asked: Asked): readonly Option[] => shortlist(asked.arranged.facts, asked.question.says).options;
+
+/** What is on, without what these rows have no place for. */
+const suiting = (on: ReadonlySet<string>, { arranged, question }: Asked, chart: string | undefined): ReadonlySet<string> => { const can = extras(arranged.facts, question.says, chart).map((extra) => extra.id); return new Set([...on].filter((id) => can.includes(id))); };
 
 type At = 'data' | 'columns' | 'question' | 'detail' | 'chart' | 'finish';
 const Lines = ({ children }: { children: ReactNode }) => <ul className="m-0 list-none border-t border-edge-subtle p-0">{children}</ul>;
@@ -79,6 +84,8 @@ export function ChartTool() {
   const [picked, setPicked] = useState<string>();
   const [on, setOn] = useState<ReadonlySet<string>>(NONE);
   const [headline, setHeadline] = useState<string>();
+  /** Counts what was picked, so a file that is read slowly does not replace what was picked after it. */
+  const picks = useRef(0);
 
   const known = useMemo(() => (source ? understand(source.rows, answers, focus) : undefined), [source, answers, focus]);
   const question = known?.asked.find((one) => one.question.id === wanted)?.question;
@@ -92,6 +99,7 @@ export function ChartTool() {
   const add = ({ limit, ...next }: Added) => { if (source && question) setSource({ ...source, added: { ...source.added, ...next }, limits: limit === undefined ? source.limits : { ...source.limits, [measures(question)]: limit } }); };
   /** Takes the rows, and stops to ask about them only where something in them is unclear. */
   const take = (name: string, text: string, added?: Added) => {
+    picks.current += 1;
     try {
       const next = open(name, text, added);
       const { reading, columns, asked: can } = understand(next.rows, {}, {});
@@ -99,7 +107,13 @@ export function ChartTool() {
       setAt(next.cut || reading.doubts.length > 0 || can.length === 0 ? 'columns' : 'question');
     } catch { setProblem(name === PASTED ? 'pasted' : 'file'); }
   };
-  const load = async ([file]: File[]) => { if (file) take(file.name, await file.text()); };
+  const load = async ([file]: File[]) => {
+    if (!file) return;
+    picks.current += 1;
+    const pick = picks.current;
+    const text = await file.text();
+    if (pick === picks.current) take(file.name, text);
+  };
 
   /** Opens the example a chart in the tree links to, such as `#example=polls.csv&question=when`. */
   const follow = useEffectEvent(() => {
@@ -108,6 +122,8 @@ export function ChartTool() {
     if (!sample) return;
     // So that the same link works a second time.
     window.history.replaceState(null, '', window.location.pathname);
+    // From one chart to another is not a step, and the wizard goes to its heading only on a step.
+    if (at === 'chart') flushSync(() => setAt('data'));
     take(sample.file, sample.text(), { event: sample.event, limit: sample.limit });
     setWanted(example.question); setPicked(example.option); setAt('chart');
   });
@@ -122,7 +138,8 @@ export function ChartTool() {
     { id: 'data', label: 'Your data', answer: source?.name },
     { id: 'columns', label: 'Columns', answer: known && known.asked.length > 0 ? Object.keys(known.reading.kinds).filter((name) => known.reading.kinds[name] !== 'skip').join(', ') : undefined },
     { id: 'question', label: 'Question', answer: asked?.question.ask },
-    { id: 'detail', label: 'Numbers', answer: asked && (at !== 'detail' ? (asked.detail.how.length > 0 || asked.every !== 'given' ? asked.measure : 'Every reading') : undefined) },
+    // Left out when there is nothing to settle, so that Back does not stop there.
+    ...(asked && !hasDetail(asked) ? [] : [{ id: 'detail', label: 'Numbers', answer: asked && (at !== 'detail' ? (asked.detail.how.length > 0 || asked.every !== 'given' ? asked.measure : 'Every reading') : undefined) }]),
     { id: 'chart', label: 'Chart', answer: option?.name },
     { id: 'finish', label: 'Finish' },
   ];
@@ -214,7 +231,7 @@ export function ChartTool() {
         <div className={`grid grid-cols-[minmax(0,1fr)] items-start gap-4 ${drawn.length > 1 ? '@5xl:grid-cols-[repeat(2,minmax(0,1fr))]' : ''}`} data-part="shortlist">
           {drawn.map((one) => (
             <article key={one.name} className={`min-w-0 border ${one === option ? 'border-accent-primary' : 'border-edge-default'}`}>
-              <div inert className="max-h-96 overflow-hidden border-b border-edge-subtle p-4"><ChartPreview plan={{ arranged: asked.arranged, says: asked.question.says, option: one, on: new Set([...on].filter((id) => id === 'limit')), added: { ...source.added, limit: source.limits[measures(asked.question)] }, measure: asked.measure }} /></div>
+              <div inert className="max-h-96 overflow-hidden border-b border-edge-subtle p-4"><ChartPreview plan={{ arranged: asked.arranged, says: asked.question.says, option: one, on: suiting(new Set([...on].filter((id) => id === 'limit')), asked, one.chart), added: { ...source.added, limit: source.limits[measures(asked.question)] }, measure: asked.measure }} /></div>
               <div className="p-4">
                 <h3 className="m-0 type-heading-4">{one.name}</h3>
                 <p className="m-0 mt-1 type-note text-content-secondary">{one.good}. {one.catch}.</p>
@@ -289,12 +306,15 @@ function Finish({ source, asked, option, on, setOn, add, headline, setHeadline }
     change: from.change ?? '',
   };
   const title = headline ?? asked.found ?? '';
-  const plan = { arranged, says: question.says, option, on, added, measure };
+  const [limit, setLimit] = useState<string>();
+  const shown = suiting(limit === '' ? new Set([...on].filter((id) => id !== 'limit')) : on, asked, option.chart);
+  const plan = { arranged, says: question.says, option, on: shown, added, measure };
+  const code = codeOf(specOf(plan), title);
   const more = extras(facts, question.says, option.chart).filter((extra) => extra.how && (extra.id !== 'pick' || names.length > 1));
   const field: Partial<Record<string, ReactNode>> = {
-    limit: <div className="max-w-60"><Input label={`Limit${arranged.unit ? ` (${arranged.unit})` : ''}`} type="number" inputMode="decimal" value={added.limit ?? ''} onChange={(event) => add({ limit: Number(event.target.value) })} /></div>,
+    limit: <div className="max-w-60"><Input label={`Limit${arranged.unit ? ` (${arranged.unit})` : ''}`} type="number" inputMode="decimal" value={limit ?? added.limit ?? ''} onChange={(event) => { const { value } = event.target; setLimit(value); if (value !== '') add({ limit: Number(value) }); }} /></div>,
     change: <div className="max-w-60"><Input label="Change" placeholder="+3 since last week" value={added.change} onChange={(event) => add({ change: event.target.value })} /></div>,
-    events: added.event ? <div className="grid gap-3 sm:grid-cols-2"><Input label="What happened" value={added.event.label} onChange={(event) => add({ event: { ...added.event!, label: event.target.value } })} /><Select native label="When" value={added.event.time} onValueChange={(next) => add({ event: { ...added.event!, time: next } })} options={moments.map((value) => ({ value, label: writeTime(value) }))} /></div> : undefined,
+    events: added.event ? <div className="grid gap-3 sm:grid-cols-2"><Input label="What happened" value={added.event.label} onChange={(event) => add({ event: { ...added.event!, label: event.target.value } })} /><Select native label="When" value={added.event.time} onValueChange={(next) => add({ event: { ...added.event!, time: next } })} options={moments.map((value) => ({ value, label: writeTime(value, moments) }))} /></div> : undefined,
     pick: <div className="max-w-80"><Select native label="Which one" value={added.pick} onValueChange={(pick) => add({ pick })} options={names.map((value) => ({ value, label: value }))} /></div>,
   };
   return (
@@ -311,8 +331,8 @@ function Finish({ source, asked, option, on, setOn, add, headline, setHeadline }
       ) : null}
       <section className="min-w-0" data-part="code">
         <h3 className="m-0 type-heading-4">The code</h3>
-        <p className="m-0 mt-1 type-note text-content-secondary">This is the chart above, with everything you chose.</p>
-        <CodeBlock title="Chart.tsx" className="max-h-96 overflow-y-auto"><code>{codeOf(specOf(plan), title)}</code></CodeBlock>
+        <p className="m-0 mt-1 type-note text-content-secondary">This is the chart above, with everything you chose.{code.includes('// and ') ? ` Each list stops after ${MOST} items, so add the rest from your file.` : ''}</p>
+        <CodeBlock title="Chart.tsx" className="max-h-96 overflow-y-auto"><code>{code}</code></CodeBlock>
       </section>
     </div>
   );
