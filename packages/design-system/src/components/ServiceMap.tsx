@@ -407,7 +407,7 @@ export function ServiceMap(
                     <text x={10} y={22} className={styles.name()}>{truncate(placed.id, nameChars)}</text>{' '}
                     <text x={NODE_WIDTH - 10} y={21} textAnchor="end" className={styles.kind()}>{messages.kindShort(kind)}</text>{' '}
                     <text x={10} y={42} className={styles.stats()}>
-                      {messages.requestsShort(formatServiceCount(node.requests))} · <tspan className={flaggedNode ? 'fill-intent-danger' : undefined}>{messages.errorsShort(formatServiceErrorRate(node.errors, node.requests))}</tspan>
+                      {messages.requestsShort([node.requests, formatServiceCount(node.requests)])} · <tspan className={flaggedNode ? 'fill-intent-danger' : undefined}>{messages.errorsShort(formatServiceErrorRate(node.errors, node.requests))}</tspan>
                     </text>{' '}
                     <text x={10} y={60} className={styles.latency()}>
                       {messages.latency(formatTraceDuration(node.avgDuration), node.p95Duration === undefined ? undefined : formatTraceDuration(node.p95Duration))}

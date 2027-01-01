@@ -3,7 +3,7 @@
  * inside sentences that run the other way. It is not in the package, and no fluent reader has checked it.
  */
 import type { Messages } from '../../messages/messages';
-import { nounForm, type Noun } from '../../messages/noun';
+import { nounForm, type Noun, type ShortCount } from '../../messages/noun';
 import { counting } from './counting';
 
 const { number, plural } = counting<'zero' | 'one' | 'two' | 'few' | 'many' | 'other'>('ar');
@@ -15,7 +15,7 @@ const counted = (count: number, forms: Forms): string =>
   (count === 1 || count === 2 ? plural(count, forms) : `${number(count)} ${plural(count, forms)}`);
 
 /** A count the component wrote short: `[1204, '1.2k']`. */
-const short = ([count, written]: readonly [count: number, written: string], forms: Forms): string =>
+const short = ([count, written]: ShortCount, forms: Forms): string =>
   (count === 1 || count === 2 ? plural(count, forms) : `${written} ${plural(count, forms)}`);
 
 /** A count and the author's noun for it, or ours. */
@@ -37,6 +37,7 @@ const PLACE: Forms = { zero: 'مواضع', one: 'موضع واحد', two: 'مو�
 const SERVICE: Forms = { zero: 'خدمات', one: 'خدمة واحدة', two: 'خدمتان', few: 'خدمات', many: 'خدمة', other: 'خدمة' };
 const SERVICES_AFTER = after(SERVICE, 'خدمتين');
 const CALL: Forms = { zero: 'استدعاءات', one: 'استدعاء واحد', two: 'استدعاءان', few: 'استدعاءات', many: 'استدعاءً', other: 'استدعاء' };
+const TOKEN: Forms = { zero: 'رموز', one: 'رمز واحد', two: 'رمزان', few: 'رموز', many: 'رمزًا', other: 'رمز' };
 const TOOL_CALL: Forms = { zero: 'استدعاءات أدوات', one: 'استدعاء أداة واحد', two: 'استدعاءا أداة', few: 'استدعاءات أدوات', many: 'استدعاء أداة', other: 'استدعاء أداة' };
 const AGENT: Forms = { zero: 'وكلاء', one: 'وكيل واحد', two: 'وكيلان', few: 'وكلاء', many: 'وكيلًا', other: 'وكيل' };
 const POINT: Forms = { zero: 'نقاط', one: 'نقطة واحدة', two: 'نقطتان', few: 'نقاط', many: 'نقطة', other: 'نقطة' };
@@ -640,7 +641,7 @@ export const ar: Messages = {
     summaryNoneFlagged: (threshold) => `لا توجد خدمة فوق حد الأخطاء ${threshold}.`,
     kindShort: (kind) => SERVICE_KIND_SHORT[kind],
     kind: (kind) => SERVICE_KIND[kind],
-    requestsShort: (requests) => `${requests} طلب`,
+    requestsShort: (requests) => short(requests, REQUEST),
     errorsShort: (rate) => `${rate} خطأ`,
     latency: (average, p95) => `وسطي ${average}${p95 === undefined ? '' : ` · p95 ${p95}`}`,
     edge: (calls, rate) => `${short(calls, CALL)} · ${rate} خطأ`,
@@ -648,7 +649,7 @@ export const ar: Messages = {
       [
         node.name,
         node.kindShort,
-        `${node.requests[1]} طلب`,
+        short(node.requests, REQUEST),
         `${node.errorRate} خطأ`,
         `وسطي ${node.average}`,
         ...(node.p95 === undefined ? [] : [`p95 ${node.p95}`]),
@@ -746,7 +747,7 @@ export const ar: Messages = {
   },
   dependencyLink: {
     ...codeLines,
-    link: (from, to, verb) => `${from} ${verb ?? 'يستخدم'} ${to}`,
+    link: (from, to) => `${from} يستخدم ${to}`,
     notFound: 'لم يُعثر على سطر ينشئ هذا الرابط، لذلك فهو غير مؤكد.',
     mutual: 'يستخدم كل منهما الآخر، فلا يمكن تغيير أحدهما وحده.',
     places: (count, files) => `${counted(count, PLACE)} في ${counted(files, IN_FILES)}`,
@@ -821,8 +822,7 @@ export const ar: Messages = {
   pullRequestPage: {
     kicker: (repository, pullRequest) => `${repository} · طلب السحب #${pullRequest}`,
     state: (state) => PULL_REQUEST[state],
-    wantsToMerge: 'يريد دمج',
-    into: 'في',
+    wantsToMerge: (author, head, base) => `يريد ${author} دمج ${head} في ${base}`,
     mergeStatus: 'حالة الدمج',
     headlineMerged: 'مدموج',
     headlineClosed: 'مغلق',
@@ -1011,7 +1011,7 @@ export const ar: Messages = {
     statusDone: 'تم',
     statusFailed: 'فشل',
     // Only the short figure is given, not the count, so the noun goes first, where no count changes it.
-    tokens: (amount) => `الرموز: ${amount}`,
+    tokens: (tokens) => short(tokens, TOKEN),
     costSoFar: '، التكلفة حتى الآن',
     empty: 'لا وكلاء في هذا التشغيل.',
   },
@@ -1086,7 +1086,7 @@ export const ar: Messages = {
     tokensValue: (input, output) => `${input} دخل · ${output} خرج`,
     cost: 'التكلفة',
     subtree: 'الشجرة الفرعية',
-    subtreeValue: (tokens, cost, partial) => `الرموز: ${tokens}${cost === undefined ? '' : ` · ${cost}`}${partial ? '، حتى الآن' : ''}`,
+    subtreeValue: (tokens, cost, partial) => `${short(tokens, TOKEN)}${cost === undefined ? '' : ` · ${cost}`}${partial ? '، حتى الآن' : ''}`,
     kind: 'النوع',
     status: 'الحالة',
     statusNeedsYou: 'بحاجة إليك',
@@ -1126,7 +1126,7 @@ export const ar: Messages = {
         span.service,
         `يبدأ عند ${span.start}`,
         ...(span.running ? ['ما زال قيد التشغيل'] : []),
-        ...(span.tokens ? [`الرموز: ${span.tokens}`] : []),
+        ...(span.tokens ? [short(span.tokens, TOKEN)] : []),
         ...(span.critical ? ['على المسار الحرج'] : []),
       ].join('، '),
     costs: (cost) => `يكلّف ${cost}`,

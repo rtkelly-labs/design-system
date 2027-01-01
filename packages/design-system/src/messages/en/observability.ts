@@ -2,18 +2,10 @@
  * What these components say by themselves, in English (ADR 0024). One export for each component, named as the
  * component is, so a bundler keeps only the ones that are drawn.
  */
-import { nounForm, type Noun } from '../noun';
-import { number, plural } from '../plural';
+import { nounForm, type Noun, type ShortCount } from '../noun';
+import { number, plural, short } from '../plural';
 
 const POINT: Noun = ['point', 'points'];
-
-/**
- * A count and how the component writes it short: `[1204, '1.2k']`. The count chooses the plural, and the short form
- * is what is drawn.
- */
-type Short = readonly [count: number, written: string];
-
-const short = ([count, written]: Short, one: string, other: string): string => `${written} ${plural(count, one, other)}`;
 
 /** A count as it is, with no grouping, and its noun: `1 item`, `1204 items`. */
 const plain = (count: number, one: string, other: string): string => `${count} ${plural(count, one, other)}`;
@@ -233,9 +225,9 @@ export const serviceMap = {
   /** In place of the map, when there is no service. */
   empty: 'No services to map.',
   /** The description's first sentence. */
-  summaryCounts: (services: Short, connections: Short) => `${short(services, 'service', 'services')}, ${short(connections, 'connection', 'connections')}.`,
+  summaryCounts: (services: ShortCount, connections: ShortCount) => `${short(services, 'service', 'services')}, ${short(connections, 'connection', 'connections')}.`,
   /** The description's second sentence: the services over the error threshold. `threshold` is written already: `5%`. */
-  summaryFlagged: (flagged: Short, threshold: string, names: readonly string[]) =>
+  summaryFlagged: (flagged: ShortCount, threshold: string, names: readonly string[]) =>
     `${short(flagged, 'service', 'services')} over the ${threshold} error threshold: ${names.join(', ')}.`,
   /** The description's second sentence, when none is. */
   summaryNoneFlagged: (threshold: string) => `None over the ${threshold} error threshold.`,
@@ -243,14 +235,14 @@ export const serviceMap = {
   kindShort: (kind: ServiceKindName): string => SERVICE_KIND_SHORT[kind],
   /** In the panel and read out: what kind of thing it is, in full. */
   kind: (kind: ServiceKindName): string => SERVICE_KIND[kind],
-  /** In a box: its requests. `requests` is written short already: `1.2k`. */
-  requestsShort: (requests: string) => `${requests} req`,
+  /** In a box: its requests. */
+  requestsShort: ([, written]: ShortCount) => `${written} req`,
   /** In a box: its error rate. `rate` is written already: `2%`. */
   errorsShort: (rate: string) => `${rate} err`,
   /** In a box: its latency. `p95` is left out when it is not known. */
   latency: (average: string, p95: string | undefined) => `avg ${average}${p95 === undefined ? '' : ` · p95 ${p95}`}`,
   /** On an arrow, and beside a neighbour in the panel. */
-  edge: (calls: Short, rate: string) => `${short(calls, 'call', 'calls')} · ${rate} err`,
+  edge: (calls: ShortCount, rate: string) => `${short(calls, 'call', 'calls')} · ${rate} err`,
   /**
    * What a screen reader hears for one box: what it shows, in its order, then what it does not. `kindShort` and `kind`
    * are written by the messages of those names, and the box says `kind` only where it had to shorten it.
@@ -259,14 +251,14 @@ export const serviceMap = {
     name: string;
     kindShort: string;
     kind: string;
-    requests: Short;
-    errors: Short;
+    requests: ShortCount;
+    errors: ShortCount;
     errorRate: string;
     average: string;
     p95: string | undefined;
     overThreshold: boolean;
-    calledBy: Short;
-    calls: Short;
+    calledBy: ShortCount;
+    calls: ShortCount;
   }) =>
     [
       node.name,

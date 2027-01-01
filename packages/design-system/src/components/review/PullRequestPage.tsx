@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type * as React from 'react';
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon, FailedIcon, type Icon } from '../../icons';
 import { cn } from '../../lib/recipe';
+import { sentence } from '../../lib/sentence';
 import { pullRequestPage as pullRequestPageMessages } from '../../messages/en/review';
 import { withLabels, type Labels, type MessagesOf, type MessagesOverride } from '../../messages/messages';
 import { ChangeCount } from './ChangeCount';
@@ -135,6 +136,8 @@ function Comment({ author, meta, children }: { author: string; meta?: string; ch
 }
 
 /** Counts per status, worst first, each in its own tone with its glyph and word. */
+const BRANCH = 'border border-edge-subtle bg-surface-sunken px-1.5 type-code';
+
 function Tally({ label: name, items }: { label: string; items: readonly { key: string; count: number; glyph: Icon | string; tone: StatusTone; word: string }[] }) {
   return (
     <div className="col-span-2 grid grid-cols-subgrid items-baseline">
@@ -211,9 +214,12 @@ export function PullRequestPage(
             {messages.state(pr.state)}
           </span>
           <span className="type-note text-content-secondary">
-            <span className="type-strong text-content-primary">{pr.author}</span> {messages.wantsToMerge}{' '}
-            <code className="border border-edge-subtle bg-surface-sunken px-1.5 type-code">{pr.head}</code> {messages.into}{' '}
-            <code className="border border-edge-subtle bg-surface-sunken px-1.5 type-code">{pr.base}</code> · {pr.opened}
+            {sentence(
+              messages.wantsToMerge,
+              <span className="type-strong text-content-primary">{pr.author}</span>,
+              <code className={BRANCH}>{pr.head}</code>,
+              <code className={BRANCH}>{pr.base}</code>,
+            )} · <bdi>{pr.opened}</bdi>
           </span>
         </div>
         <section data-slot="pull-request-status" aria-label={messages.mergeStatus} className={cn('flex flex-col gap-2.5 border-s-4 bg-surface-sunken px-4 py-3', TONE_RULE[headline.tone])}>

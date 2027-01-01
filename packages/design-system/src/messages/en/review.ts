@@ -104,8 +104,8 @@ export const dependencyLayers = {
 export const dependencyLink = {
   // `DependencyLink` hands these to the lines it draws, so its `labels` reach them.
   ...codeLines,
-  /** The name of the link and the heading of each direction. `verb` is the author's word for what the link means. */
-  link: (from: string, to: string, verb?: string) => `${from} ${verb ?? 'uses'} ${to}`,
+  /** The name of the link and the heading of each direction. A link that means something else has a sentence of its own in `labels`. */
+  link: (from: string, to: string) => `${from} uses ${to}`,
   /** Under a direction with no lines behind it. */
   notFound: 'No line was found that makes this link, so it is not confirmed.',
   /** Above both directions, when the two use each other. */
@@ -314,10 +314,11 @@ export const pullRequestPage = {
   kicker: (repository: string, number: number) => `${repository} · pull request #${number}`,
   /** The chip under the title: the pull request's state. */
   state: (state: PullRequestState): string => STATE[state],
-  /** Beside the chip, after the author's name and before the branch merged from. */
-  wantsToMerge: 'wants to merge',
-  /** Beside the chip, between the two branches. */
-  into: 'into',
+  /**
+   * Beside the chip: who wants to merge which branch into which. Each value stands for an element the page draws: put it
+   * where it goes and leave it as it is.
+   */
+  wantsToMerge: (author: string, head: string, base: string) => `${author} wants to merge ${head} into ${base}`,
   /** The name of the status panel. */
   mergeStatus: 'Merge status',
   /** The panel's headline for a merged pull request. */

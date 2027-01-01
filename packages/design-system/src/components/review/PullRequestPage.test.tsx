@@ -10,6 +10,14 @@ describe('PullRequestPage', () => {
     expect(screen.getByText('feat/field-id').tagName).toBe('CODE');
   });
 
+  it('leaves the order of its sentence to the message, and draws the branches where it puts them', () => {
+    const { author, head, base } = DEFAULT_PULL_REQUEST;
+    render(<PullRequestPage pullRequest={DEFAULT_PULL_REQUEST} labels={{ wantsToMerge: (who, from, into) => `${into} ← ${from} (${who})` }} />);
+    const branch = screen.getByText(base, { selector: 'code' });
+    expect(branch.closest('span')?.textContent).toMatch(`${base} ← ${head} (${author})`);
+    expect(screen.queryByText(/wants to merge/)).toBeNull();
+  });
+
   it('draws each check as an outcome with its own word', () => {
     render(<PullRequestPage pullRequest={DEFAULT_PULL_REQUEST} />);
     const checks = screen.getByRole('region', { name: 'Checks' });

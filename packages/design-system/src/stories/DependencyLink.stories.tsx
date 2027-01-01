@@ -35,7 +35,7 @@ export const OneWay: Story = {
 
 /** Nothing in the code makes it, such as a call over HTTP that somebody drew. The dash means only that. */
 export const NotConfirmed: Story = {
-  args: { from: 'Web', to: 'Api', verb: 'calls', references: [] },
+  args: { from: 'Web', to: 'Api', references: [], labels: { link: (from, to) => `${from} calls ${to}` } },
 };
 
 const LINES: Record<string, typeof leafColumnsUseBuffers> = {

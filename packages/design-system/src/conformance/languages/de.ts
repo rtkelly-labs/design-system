@@ -1,4 +1,4 @@
-import { nounForm, type Noun } from '../../messages/noun';
+import { nounForm, type Noun, type ShortCount } from '../../messages/noun';
 import type { Messages } from '../../messages/messages';
 import { counting } from './counting';
 
@@ -17,6 +17,9 @@ const inFiles = (count: number) => `in ${counted(count, { one: 'Datei', other: '
 const lines = (count: number) => counted(count, { one: 'Zeile', other: 'Zeilen' });
 const calls = (count: number) => counted(count, { one: 'Werkzeugaufruf', other: 'Werkzeugaufrufe' });
 const requests = (written: string, count: number) => `${written} ${plural(count, { one: 'Anfrage', other: 'Anfragen' })}`;
+
+const TOKEN = { one: 'Token', other: 'Tokens' };
+const short = ([count, written]: ShortCount, forms: Parameters<typeof plural>[1]) => `${written} ${plural(count, forms)}`;
 
 const A11Y_CHOICES: Record<string, Record<string, string>> = {
   colors: { standard: 'Standard', 'red-green': 'Rot-Grün', 'blue-yellow': 'Blau-Gelb', none: 'Keine Farben' },
@@ -576,7 +579,7 @@ export const de: Messages = {
     summaryNoneFlagged: (threshold) => `Kein Dienst über dem Fehlerschwellenwert von ${threshold}.`,
     kindShort: (kind) => ({ service: 'Dienst', database: 'DB', queue: 'Schlange', external: 'extern' })[kind],
     kind: (kind) => SERVICE_KIND[kind],
-    requestsShort: (written) => `${written} Anfr.`,
+    requestsShort: ([, written]) => `${written} Anfr.`,
     errorsShort: (rate) => `${rate} Fehler`,
     latency: (average, p95) => `Ø ${average}${p95 === undefined ? '' : ` · p95 ${p95}`}`,
     edge: ([count, written], rate) => `${written} ${plural(count, { one: 'Aufruf', other: 'Aufrufe' })} · ${rate} Fehler`,
@@ -683,7 +686,7 @@ export const de: Messages = {
   },
   dependencyLink: {
     ...codeLines,
-    link: (from, to, verb) => `${from} ${verb ?? 'verwendet'} ${to}`,
+    link: (from, to) => `${from} verwendet ${to}`,
     notFound: 'Es wurde keine Zeile gefunden, die diese Verbindung herstellt. Sie ist daher nicht bestätigt.',
     mutual: 'Sie verwenden einander, deshalb kann keines allein geändert werden.',
     places: (count, fileCount) => `${counted(count, { one: 'Stelle', other: 'Stellen' })} ${inFiles(fileCount)}`,
@@ -765,9 +768,7 @@ export const de: Messages = {
   pullRequestPage: {
     kicker: (repository, pullRequest) => `${repository} · Pull-Request #${pullRequest}`,
     state: (state) => ({ open: 'Offen', draft: 'Entwurf', merged: 'Zusammengeführt', closed: 'Geschlossen' })[state],
-    // „X möchte A in B zusammenführen“ puts its verb last, and the branches are drawn between the two parts.
-    wantsToMerge: 'möchte zusammenführen:',
-    into: 'in',
+    wantsToMerge: (author, head, base) => `${author} möchte ${head} in ${base} zusammenführen`,
     mergeStatus: 'Zusammenführungsstatus',
     headlineMerged: 'Zusammengeführt',
     headlineClosed: 'Geschlossen',
@@ -953,7 +954,7 @@ export const de: Messages = {
     statusWaiting: 'benötigt Sie',
     statusDone: 'abgeschlossen',
     statusFailed: 'fehlgeschlagen',
-    tokens: (amount) => `${amount} Tokens`,
+    tokens: (tokens) => short(tokens, TOKEN),
     costSoFar: ', bisherige Kosten',
     empty: 'Keine Agenten in diesem Durchlauf.',
   },
@@ -1028,7 +1029,7 @@ export const de: Messages = {
     tokensValue: (input, output) => `${input} Eingabe · ${output} Ausgabe`,
     cost: 'Kosten',
     subtree: 'Teilbaum',
-    subtreeValue: (tokens, cost, partial) => `${tokens} Tokens${cost === undefined ? '' : ` · ${cost}`}${partial ? ', bisher' : ''}`,
+    subtreeValue: (tokens, cost, partial) => `${short(tokens, TOKEN)}${cost === undefined ? '' : ` · ${cost}`}${partial ? ', bisher' : ''}`,
     kind: 'Art',
     status: 'Zustand',
     statusNeedsYou: 'benötigt Sie',
@@ -1068,7 +1069,7 @@ export const de: Messages = {
         span.service,
         `beginnt bei ${span.start}`,
         ...(span.running ? ['wird noch ausgeführt'] : []),
-        ...(span.tokens ? [`${span.tokens} Tokens`] : []),
+        ...(span.tokens ? [short(span.tokens, TOKEN)] : []),
         ...(span.critical ? ['auf dem kritischen Pfad'] : []),
       ].join(', '),
     costs: (cost) => `kostet ${cost}`,

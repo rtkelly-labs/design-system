@@ -23,7 +23,10 @@ prove that on a few languages chosen for the trouble they cause.**
 
 1. **A message is a string, or a function from its values to a string.** `modal.close` is `'Close dialog'`, and
    `combobox.remove` is `(label) => …`. There is one function for each sentence, so word order and plurals are the
-   translation's. Nothing is joined from fragments.
+   translation's. Nothing is joined from fragments. Where a sentence has an element in it, such as a branch drawn as
+   code, the message still takes the value and returns a string: `sentence` in `src/lib` gives it a mark for each value
+   and draws the element at the mark. So a catalogue holds no JSX, and any i18n library can fill it. A sentence that an
+   author may want to say otherwise is a message to replace in `labels`, never a prop for the word in the middle of it.
 2. **The catalogue is plain TypeScript, in `src/messages`, and its type is the contract.** `Messages` is what a
    translation has to fill, and a key that is renamed fails the consumer's typecheck. A consumer's own library goes
    inside the functions: i18next, FormatJS, Lingui, MessageFormat 2 or nothing at all.
@@ -55,8 +58,8 @@ prove that on a few languages chosen for the trouble they cause.**
     reason.
 12. **What is counted can have every form its language has.** A noun an author gives is a pair, which is enough for
     English, or a form for each plural category: `{ one, few, many, other }` in Polish. `nounForm` picks the one that goes
-    with a count, and a translation uses it too. A message that gets a number already written gets the count beside it if
-    the sentence depends on it.
+    with a count, and a translation uses it too. A number the component writes short is given as a `ShortCount`,
+    `[12400, '12.4k']`: the count chooses the form and the short one is said.
 13. **The package is tested in real languages, and publishes none of them.** They are in `src/conformance/languages`, each
     for what it does to a layout or a sentence: long words, right to left, several plural forms, a script with no spaces,
     marks above and below a letter. A machine wrote them and no reader has checked them, so they show what the

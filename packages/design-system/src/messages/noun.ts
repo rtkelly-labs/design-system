@@ -17,3 +17,9 @@ export function nounForm(noun: Noun, count: number, locale: string): string {
   if ('other' in noun) return noun[category] ?? noun.other;
   return category === 'one' ? noun[0] : noun[1];
 }
+
+/**
+ * A count, and how the component writes it short: `[12400, '12.4k']`. The count chooses the form of the noun, and the
+ * short one is what is drawn.
+ */
+export type ShortCount = readonly [count: number, written: string];

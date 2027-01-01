@@ -1,4 +1,4 @@
-import { nounForm } from '../../messages/noun';
+import { nounForm, type ShortCount } from '../../messages/noun';
 import type { Messages } from '../../messages/messages';
 import { counting } from './counting';
 
@@ -53,6 +53,7 @@ const REQUEST = { one: 'żądanie', few: 'żądania', many: 'żądań', other: '
 const SERVICE = { one: 'usługa', few: 'usługi', many: 'usług', other: 'usługi' };
 const POINT = { one: 'punkt', few: 'punkty', many: 'punktów', other: 'punktu' };
 const CALL = { one: 'wywołanie', few: 'wywołania', many: 'wywołań', other: 'wywołania' };
+const TOKEN = { one: 'token', few: 'tokeny', many: 'tokenów', other: 'tokena' };
 const AGENT = { one: 'agent', few: 'agenci', many: 'agentów', other: 'agenta' };
 const CONTRIBUTION = { one: 'zmiana', few: 'zmiany', many: 'zmian', other: 'zmiany' };
 /** After `w`, which takes another case. */
@@ -64,7 +65,7 @@ const PASSED = { one: 'zaliczone', few: 'zaliczone', many: 'zaliczonych', other:
 const FAILED = { one: 'nieudane', few: 'nieudane', many: 'nieudanych', other: 'nieudanego' };
 const RUNNING = { one: 'działa', few: 'działają', many: 'działa', other: 'działa' };
 
-const short = ([count, written]: readonly [count: number, written: string], forms: Parameters<typeof plural>[1]): string => `${written} ${plural(count, forms)}`;
+const short = ([count, written]: ShortCount, forms: Parameters<typeof plural>[1]): string => `${written} ${plural(count, forms)}`;
 const two = (value: number): string => String(value).padStart(2, '0');
 
 const ALERT = { firing: 'aktywny', pending: 'oczekujący', acknowledged: 'przyjęty', silenced: 'wyciszony', resolved: 'rozwiązany' };
@@ -616,7 +617,7 @@ export const pl: Messages = {
     summaryNoneFlagged: (threshold) => `Żadna nie przekracza progu błędów ${threshold}.`,
     kindShort: (kind) => ({ service: 'usł.', database: 'baza', queue: 'kolejka', external: 'zewn.' })[kind],
     kind: (kind) => ({ service: 'usługa', database: 'baza danych', queue: 'kolejka', external: 'usługa zewnętrzna' })[kind],
-    requestsShort: (requests) => `${requests} żąd.`,
+    requestsShort: ([, written]) => `${written} żąd.`,
     errorsShort: (rate) => `${rate} bł.`,
     latency: (average, p95) => `śr. ${average}${p95 === undefined ? '' : ` · p95 ${p95}`}`,
     edge: (calls, rate) => `${short(calls, CALL)} · ${rate} bł.`,
@@ -725,7 +726,7 @@ export const pl: Messages = {
   },
   dependencyLink: {
     ...codeLines,
-    link: (from, to, verb) => `${from} ${verb ?? 'używa'} ${to}`,
+    link: (from, to) => `${from} używa ${to}`,
     notFound: 'Nie znaleziono linii, która tworzy to powiązanie, więc nie jest potwierdzone.',
     mutual: 'Używają się nawzajem, więc żadne nie może zmienić się samo.',
     places: (count, files) => `${counted(count, PLACE)} w ${counted(files, IN_FILES)}`,
@@ -809,8 +810,7 @@ export const pl: Messages = {
   pullRequestPage: {
     kicker: (repository, pullRequest) => `${repository} · pull request #${pullRequest}`,
     state: (state) => ({ open: 'Otwarty', draft: 'Szkic', merged: 'Scalony', closed: 'Zamknięty' })[state],
-    wantsToMerge: 'chce scalić',
-    into: 'do',
+    wantsToMerge: (author, head, base) => `${author} chce scalić ${head} do ${base}`,
     mergeStatus: 'Stan scalania',
     headlineMerged: 'Scalony',
     headlineClosed: 'Zamknięty',
@@ -1010,7 +1010,7 @@ export const pl: Messages = {
     statusDone: 'gotowe',
     statusFailed: 'błąd',
     // `12,4k` does not say which form goes with it.
-    tokens: (amount) => `tokeny: ${amount}`,
+    tokens: (tokens) => short(tokens, TOKEN),
     costSoFar: ', dotychczasowy koszt',
     empty: 'Brak agentów w tym przebiegu.',
   },
@@ -1086,7 +1086,7 @@ export const pl: Messages = {
     tokensValue: (input, output) => `${input} wej. · ${output} wyj.`,
     cost: 'koszt',
     subtree: 'poddrzewo',
-    subtreeValue: (tokens, cost, partial) => `tokeny: ${tokens}${cost === undefined ? '' : ` · ${cost}`}${partial ? ', dotychczas' : ''}`,
+    subtreeValue: (tokens, cost, partial) => `${short(tokens, TOKEN)}${cost === undefined ? '' : ` · ${cost}`}${partial ? ', dotychczas' : ''}`,
     kind: 'rodzaj',
     status: 'stan',
     statusNeedsYou: 'czeka na Ciebie',
@@ -1127,7 +1127,7 @@ export const pl: Messages = {
         span.service,
         `początek: ${span.start}`,
         ...(span.running ? ['wciąż działa'] : []),
-        ...(span.tokens ? [`tokeny: ${span.tokens}`] : []),
+        ...(span.tokens ? [short(span.tokens, TOKEN)] : []),
         ...(span.critical ? ['na ścieżce krytycznej'] : []),
       ].join(', '),
     costs: (cost) => `koszt ${cost}`,
