@@ -1,0 +1,18 @@
+{
+  "pr": "912",
+  "head": "b75a66995af9de770bf585f8f811493238f8dcd9",
+  "base": "cca338005fdcd1c37933d933639911cb461c655e",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 484,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "heatgrid-default",
+    "heatgrid-hours-of-the-week",
+    "heatgrid-long-names",
+    "heatgrid-with-missing-cells"
+  ],
+  "unavailable": [],
+  "failures": []
+}
