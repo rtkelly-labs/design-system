@@ -3,6 +3,7 @@ import { execSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import process from 'node:process';
 import {
+  readCheckRuns,
   selectGatingChecks,
   summariseChecks,
 } from './release-train-checks.mjs';
@@ -96,28 +97,29 @@ let ciFailed = false;
 let ciSummary = 'unknown';
 
 try {
-  const checkRunsJson = run(
-    `gh api "repos/${repo}/commits/${sourceSha}/check-runs?per_page=100"`,
-  );
-  if (checkRunsJson) {
-    const data = JSON.parse(checkRunsJson);
-    const checkRuns = data.check_runs || [];
+  // Every page: one commit on `main` had 102 check runs, and a page holds 100.
+  // Only the fields the gate reads, because `execSync` takes 1 MiB of output.
+  const checkRuns = readCheckRuns(run(
+    `gh api --paginate "repos/${repo}/commits/${sourceSha}/check-runs?per_page=100" --jq '.check_runs[] | {name, status, conclusion, html_url, details_url}'`,
+  ));
 
-    const gating = selectGatingChecks(checkRuns, {
-      selfRunId: process.env.GITHUB_RUN_ID,
-    });
+  const gating = selectGatingChecks(checkRuns, {
+    selfRunId: process.env.GITHUB_RUN_ID,
+  });
 
-    if (gating.length > 0) {
-      const { ciFailed: failed, ciPending: pending, ciSummary: summary } =
-        summariseChecks(gating);
-      ciFailed = failed;
-      ciPending = pending;
-      ciSummary = summary;
-    } else {
-      ciSummary = 'no blocking checks';
-    }
+  if (gating.length > 0) {
+    const { ciFailed: failed, ciPending: pending, ciSummary: summary } =
+      summariseChecks(gating);
+    ciFailed = failed;
+    ciPending = pending;
+    ciSummary = summary;
+  } else {
+    ciSummary = 'no blocking checks';
   }
 } catch (e) {
+  // Nobody knows what CI says, so the train waits. `--force` still sends it.
+  ciFailed = true;
+  ciSummary = 'could not be read';
   console.warn(`⚠️ Warning: Could not fetch check-runs: ${e.message}`);
 }
 
