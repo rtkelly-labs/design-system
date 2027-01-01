@@ -10,6 +10,7 @@
  * Unlike type and colour these need a declaration's selector, so a stylesheet is read as blocks and not by line.
  */
 
+import type { Intent } from './intents.ts';
 import { scanRules, type Finding } from './tokenRules.ts';
 
 export type OverrideRuleId = 'setVariable' | 'restyledPart';
@@ -17,17 +18,21 @@ export type OverrideRuleId = 'setVariable' | 'restyledPart';
 export interface OverrideRule {
   id: OverrideRuleId;
   label: string;
+  /** What in `DESIGN.md` it enforces. */
+  intent: Intent;
   fix: string;
 }
 
 export const OVERRIDE_RULES: readonly OverrideRule[] = [
   {
     id: 'setVariable',
+    intent: 'part',
     label: 'A variable of the system given another value',
     fix: 'Use the value as it is, or pick another role or size. You may set --ds-role-*, --ds-font-*, --ds-weight-*, --ds-word-*, --ds-focus-color and --ds-focus-offset.',
   },
   {
     id: 'restyledPart',
+    intent: 'part',
     label: "A part's colour, edge, type or padding changed through its data-slot",
     fix: "Use the component's own prop, such as variant, size or intent. If none fits, that is a design-system change. Placing or sizing a part is fine.",
   },
@@ -44,12 +49,16 @@ const LOOK_UTILITY =
 
 const blank = (text: string) => text.replace(/[^\n]/g, ' ');
 
-/** The source with its comments blanked. What opens one inside a string or a `url()` does not: `content: "/*"`, `'src/*.ts'`. */
-function withoutComments(source: string, html = false): string {
-  const text = source.replace(
-    /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`[^`\n]*`|\burl\([^"')]*\))|\/\*[\s\S]*?\*\//gi,
-    (all, kept?: string) => kept ?? blank(all),
-  );
+const STRING = /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`[^`\n]*`|\burl\([^"')]*\)/;
+/** A line comment, and a regular expression where a value can start. */
+const SCRIPT = /\/\/.*|(?<=(?:[=(,:[!&|?{};]|\breturn)\s*)\/(?![*/])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\[\n])+\//;
+const blockComments = (...kept: RegExp[]) => new RegExp(`(${kept.map((one) => one.source).join('|')})|/\\*[\\s\\S]*?\\*/`, 'gi');
+const IN_CSS = blockComments(STRING);
+const IN_CODE = blockComments(STRING, SCRIPT);
+
+/** The source with its block comments blanked. What looks like the start of one in a string or a `url()` is not: `content: "/*"`. */
+function withoutComments(source: string, block: RegExp, html = false): string {
+  const text = source.replace(block, (all, kept?: string) => kept ?? blank(all));
   return html ? text.replace(/<!--[\s\S]*?-->/g, blank) : text;
 }
 
@@ -93,7 +102,7 @@ const tidy = (text: string) => text.replace(/\s+/g, ' ').trim();
 
 function scanStylesheet(source: string, slots: ReadonlySet<string>): { ruleId: OverrideRuleId; at: number; match: string }[] {
   const found: { ruleId: OverrideRuleId; at: number; match: string }[] = [];
-  const css = withoutComments(source);
+  const css = withoutComments(source, IN_CSS);
   const open: string[] = [];
   let from = 0;
 
@@ -177,7 +186,7 @@ export function scanOverrideRules(file: string, source: string, slots: ReadonlyS
   if (file.endsWith('.css')) found = scanStylesheet(source, slots);
   else {
     // A comment that names a variable sets nothing. What `scanRules` reads is what is not one.
-    const code = scanRules(withoutComments(source, /\.(?:html|mdx)$/.test(file)), [{ id: 'line', pattern: /^.*$/gm }]).map((line) => line.match).join('\n');
+    const code = scanRules(withoutComments(source, IN_CODE, /\.(?:html|mdx)$/.test(file)), [{ id: 'line', pattern: /^.*$/gm }]).map((line) => line.match).join('\n');
     const styles: string[] = [];
     const markup = code.replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi, (all, start: string, css: string) => {
       styles.push(css);

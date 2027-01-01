@@ -7,6 +7,7 @@
  * the counting ratchet is gone.
  */
 
+import { citeIntent } from '../src/lib/intents.ts';
 import { TOKEN_RULES } from './token-rules.mjs';
 
 export const noColourLiterals = {
@@ -30,7 +31,7 @@ export const noColourLiterals = {
         while ((match = pattern.exec(text)) !== null) {
           context.report({
             node,
-            message: `${rule.label}: \`${match[0]}\`. ${rule.fix}`,
+            message: `${rule.label}: \`${match[0]}\`. ${rule.fix} Why: ${citeIntent(rule.intent)}.`,
           });
           if (match[0] === '') pattern.lastIndex += 1;
         }
