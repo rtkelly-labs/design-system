@@ -1,6 +1,6 @@
 # AGENTS.md: the samples
 
-Whole product pages built on `@rtkelly-labs/design-system`, a harness that shows two variants of one side by side without
+Whole product pages built on `@umbound/design-system`, a harness that shows two variants of one side by side without
 saying which is which, and a compendium that prints them all. Why they are set up this way is
 [ADR 0023](../../packages/design-system/docs/adr/0023-samples-are-a-workspace-package.md). The repository's conventions are in
 [`packages/design-system/AGENTS.md`](../../packages/design-system/AGENTS.md); its rules for components do not bind a sample.

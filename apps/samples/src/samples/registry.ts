@@ -1,5 +1,5 @@
 /**
- * The samples: whole product pages composed from `@rtkelly-labs/design-system`,
+ * The samples: whole product pages composed from `@umbound/design-system`,
  * each served full-page at `/<slug>/`.
  *
  * Metadata only, so server code (the index, `generateStaticParams`, the

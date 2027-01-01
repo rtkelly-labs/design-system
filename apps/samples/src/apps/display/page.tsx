@@ -1,6 +1,6 @@
 'use client';
 
-import { DisplaySettings, cn } from '@rtkelly-labs/design-system';
+import { DisplaySettings, cn } from '@umbound/design-system';
 import { SAMPLES } from '@/samples/registry';
 import { SAID_ABOVE } from '@/samples/useEmbedded';
 import { useWeightSetting } from '@/samples/useWeight';

@@ -49,7 +49,7 @@ const CASES: Record<FormRule['id'], { finds: string[]; leaves: string[] }> = {
   },
   foreignIcon: {
     finds: ["import { X } from 'lucide-react';", 'import { XMarkIcon } from "@heroicons/react/24/outline";'],
-    leaves: ["import { CloseIcon } from '@rtkelly-labs/design-system';"],
+    leaves: ["import { CloseIcon } from '@umbound/design-system';"],
   },
   emojiHeading: {
     finds: ['<h2 id="a">🚀 Getting started</h2>', '## 🚀 Getting started'],

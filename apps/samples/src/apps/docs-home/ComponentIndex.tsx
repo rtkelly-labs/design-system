@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Input } from '@rtkelly-labs/design-system';
+import { Input } from '@umbound/design-system';
 import { COMPONENTS } from './contents';
 
 const GROUPS = Object.entries(COMPONENTS);
