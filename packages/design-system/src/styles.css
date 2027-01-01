@@ -222,7 +222,8 @@ code, pre {
 @media print {
   @page { margin: 16mm 14mm; }
 
-  /* Code ligatures are for the screen. Copied from a PDF in Chrome, Edge or
+  /* Code ligatures are for the screen, where a sign keeps the width of its characters and what is
+   * copied is what was typed. Copied from a PDF in Chrome, Edge or
    * Firefox, a joined sign gives other characters: `!==` came out as `=`. */
   html { font-variant-ligatures: no-contextual; }
 

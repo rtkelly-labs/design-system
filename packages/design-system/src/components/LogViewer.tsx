@@ -74,7 +74,7 @@ const logViewer = recipe({
     traceButton: 'ml-3 cursor-pointer border border-accent-primary px-1.5 text-accent-primary hover:bg-accent-primary hover:text-content-inverse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
     mark: 'bg-accent-primary text-content-inverse',
     empty: 'px-3 py-8 text-center text-content-muted',
-    jump: 'absolute bottom-3 right-3 z-20 cursor-pointer border-2 border-edge-strong bg-surface-overlay px-2 py-1 text-content-primary shadow-hard-sm hover:bg-accent-primary hover:text-content-inverse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
+    jump: 'absolute bottom-3 right-3 z-20 cursor-pointer border-2 border-edge-strong bg-surface-raised px-2 py-1 text-content-primary shadow-hard-sm hover:bg-accent-primary hover:text-content-inverse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
   },
   variants: {
     // The service column collapses away when no line names one.
