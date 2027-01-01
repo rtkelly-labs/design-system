@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { FormEvent, ReactNode } from 'react';
+import type { FormEvent, ReactNode, RefCallback } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { A11yMenu, A11ySettings, DisplayPanel, describeA11y } from './A11ySettings';
@@ -180,6 +180,16 @@ describe('the panel', () => {
     unmount();
     expect(cleanup).toHaveBeenCalledOnce();
     expect(ref).not.toHaveBeenCalledWith(null);
+  });
+
+  it('clears a ref of its button that gave back something other than a cleanup, on a phone', () => {
+    onPhone();
+    const seen: unknown[] = [];
+    // As an arrow without braces does in JavaScript: what it assigned is what it returns.
+    const ref = ((node: HTMLButtonElement | null) => { seen.push(node); return node; }) as unknown as RefCallback<HTMLButtonElement>;
+    const { unmount } = render(<DisplayPanel trigger={<button ref={ref}>Look</button>} />);
+    unmount();
+    expect(seen).toEqual([expect.any(HTMLButtonElement), null]);
   });
 
   it('says nothing when it is closed as it was opened', async () => {

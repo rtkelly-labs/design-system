@@ -44,7 +44,8 @@ export function usePopupRef<T extends HTMLElement = HTMLDivElement>(forwarded: R
       const cleanup = assignRef(forwarded, node);
       return () => {
         popup.current = null;
-        if (cleanup) cleanup();
+        // As React does: a ref in JavaScript may return anything.
+        if (typeof cleanup === 'function') cleanup();
         else assignRef(forwarded, null);
       };
     },
