@@ -1,4 +1,4 @@
-import { cn } from '@rtkelly-labs/design-system';
+import { cn } from '@umbound/design-system';
 import { FrontPage, GUTTER, Hero } from '../front/Front';
 import { PLACES } from '../front/places';
 import { Spiral } from './Spiral';

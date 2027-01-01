@@ -1,7 +1,7 @@
 import type { Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '5b1b6e42f4c1',
+  reviewed: 'c731b75042bc',
   entries: {
     AnchorHeading: {
       summary: 'A heading with a link to itself.',

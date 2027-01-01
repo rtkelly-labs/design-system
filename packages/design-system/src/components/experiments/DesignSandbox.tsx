@@ -14,14 +14,13 @@ import { StatCard } from '../StatCard';
 import { DataTable } from '../DataTable';
 import { Modal } from '../Modal';
 import { Tag } from '../Tag';
-import { PageHeader } from '../PageHeader';
 import { SectionContainer } from '../SectionContainer';
 import { SlideDeck } from '../slides/SlideDeck';
 import { Slide } from '../slides/Slide';
 import { LoremIpsumPost } from '../blog/LoremIpsumPost';
 import { useTheme } from '../ThemeProvider';
 import { LEVELS } from '../../theme/levels';
-import { ActivityIcon, CpuIcon, DollarIcon, LayersIcon, SearchIcon, ShieldCheckIcon, ShoppingBagIcon } from '../../icons';
+import { ActivityIcon, CpuIcon, DollarIcon, LayersIcon, SearchIcon, ShieldCheckIcon } from '../../icons';
 
 interface UserRecord {
   id: string;
@@ -233,7 +232,9 @@ export const DesignSandbox: React.FC = () => {
       {/* Tab 3: E-Commerce & Product Showcase */}
       {activeTab === 'ecommerce' && (
         <div className="flex flex-col gap-6">
-          <PageHeader title="Brutalist hardware gear" subtitle="High-performance developer gear & edge modules" accent="tertiary" icon={ShoppingBagIcon} />
+          <h2 className="type-heading-2 text-accent-tertiary">
+            Brutalist hardware gear
+          </h2>
 
           <div className="flex gap-2 flex-wrap mb-4">
             <Tag text="All gear" />
@@ -274,7 +275,7 @@ export const DesignSandbox: React.FC = () => {
               <Badge accent="primary">Reusable engine</Badge>
             </Slide>
             <Slide title="Zero token drift principle">
-              <p className="type-code text-content-secondary mb-4">Every downstream app imports @rtkelly-labs/design-system/tailwind-preset.</p>
+              <p className="type-code text-content-secondary mb-4">Every downstream app imports @umbound/design-system/tailwind-preset.</p>
               <Badge accent="tertiary">Single source of truth</Badge>
             </Slide>
           </SlideDeck>

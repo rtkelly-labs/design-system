@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cn } from '@rtkelly-labs/design-system';
+import { cn } from '@umbound/design-system';
 import { CLEAR } from '../blog/Horizon';
 import { FrontPage, TopRow } from '../front/Front';
 import { STANDING, Title } from '../front/Title';

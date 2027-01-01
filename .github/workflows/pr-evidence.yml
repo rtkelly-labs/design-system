@@ -347,7 +347,7 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Build the Design System
-        run: pnpm --filter @rtkelly-labs/design-system build
+        run: pnpm --filter @umbound/design-system build
 
       - name: Visual Review
         id: review

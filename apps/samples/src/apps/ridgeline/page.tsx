@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, cn, PauseIcon, PlayIcon } from '@rtkelly-labs/design-system';
+import { Button, cn, PauseIcon, PlayIcon } from '@umbound/design-system';
 import { FrontPage, GUTTER, LEDE } from '../front/Front';
 import { Title } from '../front/Title';
 import { Hills, Mountains } from './Land';

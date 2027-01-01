@@ -12,7 +12,7 @@ const meta: Meta<typeof CodeBlock> = {
   tags: ['autodocs', 'stable'],
 };
 
-const usage = `import { Badge } from '@rtkelly-labs/design-system';
+const usage = `import { Badge } from '@umbound/design-system';
 
 <Badge accent="success">Healthy</Badge>`;
 

@@ -41,7 +41,7 @@ export function checkStylesheet(): void {
         '[design-system] The stylesheet is loaded, but the Tailwind utilities the components use are not, ' +
           'so components are unstyled. Add Tailwind CSS v4 to your build (`@tailwindcss/vite` or ' +
           '`@tailwindcss/postcss`) and check that it processes the file importing ' +
-          '`@rtkelly-labs/design-system/styles.css` or `theme.css`.',
+          '`@umbound/design-system/styles.css` or `theme.css`.',
       );
     }
   }

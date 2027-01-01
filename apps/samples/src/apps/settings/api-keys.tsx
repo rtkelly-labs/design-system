@@ -13,8 +13,8 @@ import {
   ItemListItem,
   Select,
   useOptionalToast,
-} from '@rtkelly-labs/design-system';
-import type { ErrorSummaryError } from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
+import type { ErrorSummaryError } from '@umbound/design-system';
 import { CopyButton, SettingGroup } from './parts';
 
 interface Key {

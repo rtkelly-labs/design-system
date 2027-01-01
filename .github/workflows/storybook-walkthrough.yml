@@ -120,8 +120,8 @@ jobs:
       - name: Trust the Workspace
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
-      # Which weekly release a main commit's evidence goes to is its commit time's
-      # ISO week; the manifest records it so the archive and readers agree.
+      # Which daily release a main commit's evidence goes to is its commit time's
+      # UTC date; the manifest records it so the archive and readers agree.
       - name: Commit Time
         if: github.event_name != 'pull_request'
         run: |

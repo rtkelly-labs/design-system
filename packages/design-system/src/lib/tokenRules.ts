@@ -6,7 +6,7 @@
  *   - `scripts/check-tokens.mjs` runs them over `src/components` and
  *     `src/stories` as a **ratchet**. Those files carry pre-existing debt, so
  *     each rule has a budget and CI fails only when a number rises.
- *   - `@rtkelly-labs/design-system-report`'s linter runs them over a report's TSX
+ *   - `@umbound/design-system-report`'s linter runs them over a report's TSX
  *     at **budget zero**. A
  *     report is new code written today; there is no debt to grandfather, and a
  *     hex literal in one renders identically on `slate` and on `sketch`, which
@@ -18,9 +18,13 @@
  * is a rule that silently stops matching the original.
  */
 
+import type { Intent } from './intents.ts';
+
 export interface TokenRule {
   id: 'hex' | 'rawPalette' | 'legacyAlias' | 'darkVariant';
   label: string;
+  /** What it enforces, and so why. */
+  intent: Intent;
   /** Global, so callers must use `match`/`matchAll`, which reset `lastIndex`. */
   pattern: RegExp;
   fix: string;
@@ -30,12 +34,14 @@ export const TOKEN_RULES: readonly TokenRule[] = [
   {
     id: 'hex',
     label: 'Hex literals',
+    intent: 'colour',
     pattern: /#[0-9a-fA-F]{3,8}\b/g,
     fix: 'Use a --ds-* token or a semantic utility (bg-surface-raised, text-accent-primary).',
   },
   {
     id: 'rawPalette',
     label: 'Literal Tailwind palette utilities',
+    intent: 'colour',
     pattern:
       /\b(?:bg|text|border|divide|placeholder|ring|from|to|via)-(?:white|black|zinc|gray|slate|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)(?:-\d{2,3})?(?:\/\d{1,3})?\b/g,
     fix: 'Use the semantic utilities: bg-surface-*, text-content-*, border-edge-*, text-intent-*.',
@@ -43,6 +49,7 @@ export const TOKEN_RULES: readonly TokenRule[] = [
   {
     id: 'legacyAlias',
     label: 'Legacy brutalist-* colour aliases',
+    intent: 'colour',
     // `brutalist-card` / `-btn` / `-badge` are component classes in styles.css,
     // already written against roles — they are not colour names and stay.
     pattern: /\bbrutalist-(?:cyan|neonCyan|pink|yellow|neonGreen|green|cyberOrange|darkBg|shadow-color)\b/g,
@@ -51,6 +58,7 @@ export const TOKEN_RULES: readonly TokenRule[] = [
   {
     id: 'darkVariant',
     label: 'dark: colour variants',
+    intent: 'themes',
     pattern: /\bdark:(?:bg|text|border|divide|placeholder|ring|from|to|via)-/g,
     fix: 'Tokens switch on their own. dark: is only for non-colour utilities, and matches every dark level.',
   },
@@ -126,4 +134,14 @@ export function scanRules<Id extends string>(
 /** Every colour-instead-of-role violation in one file's source. */
 export function scanTokenRules(source: string): Finding<TokenRule['id']>[] {
   return scanRules(source, TOKEN_RULES);
+}
+
+/** Every line that claims an exception with `marker`, and the reason written after it. */
+export function exceptionsIn(source: string, marker: string): { line: number; reason: string }[] {
+  return source.split('\n').flatMap((text, index) => {
+    const at = text.indexOf(marker);
+    if (at < 0) return [];
+    const reason = text.slice(at + marker.length).replace(/\*\/.*$|-->.*$/, '').trim();
+    return [{ line: index + 1, reason }];
+  });
 }

@@ -53,8 +53,8 @@ env:
   # on the run page for 7, because `evidence-archive.yml` publishes them as
   # release assets that do not expire.
   EVIDENCE_RETENTION: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 14 || 7 }}
-  # Which weekly release a main commit's evidence goes to is its commit time's
-  # ISO week; the manifest records it so the archive and readers agree.
+  # Which daily release a main commit's evidence goes to is its commit time's
+  # UTC date; the manifest records it so the archive and readers agree.
   EVIDENCE_COMMIT_TIME: ${{ github.event.head_commit.timestamp }}
 
 # Five jobs in parallel, then one that reports their verdict.
@@ -341,6 +341,11 @@ jobs:
       - name: Words from the catalogue
         run: pnpm check:visible-text
 
+      # The form rules `ds-lint` publishes, over the package, the reports and both
+      # apps. Here because this job runs on every pull request.
+      - name: Form rules
+        run: pnpm check:form
+
       # Slot coverage and the committed fixture diff — the two gates ADR 0001
       # says a fan-out map requires, because a wrong map emits confidently: a
       # terminal renders an unfilled slot as the foreground rather than erroring.
@@ -533,7 +538,7 @@ jobs:
 
       # Hash each part; on a pull request or the merge queue, compare with the
       # merge base's manifest (on a push to main, the previous main commit's),
-      # read from its weekly evidence release, and upload only what differs.
+      # read from its evidence release, and upload only what differs.
       # Main stores everything. Writes `store-<part>` for the uploads below and
       # one fragment per part for the `evidence` job's manifest.
       - name: Evidence Plan
@@ -1226,7 +1231,7 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Build Package
-        run: pnpm --filter @rtkelly-labs/design-system build
+        run: pnpm --filter @umbound/design-system build
 
       # Generate docs data, run unit + MiniSearch oracle/PBT tests, lint
       # (react-hooks, jsx-a11y, typescript-eslint at zero), the package's own
