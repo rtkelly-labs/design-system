@@ -5,8 +5,10 @@ import { AppShell } from '../components/AppShell';
 import { BarChart } from '../components/BarChart';
 import { Calendar } from '../components/calendar';
 import { DatePicker } from '../components/DatePicker';
+import { DependencyCircle } from '../components/DependencyCircle';
 import { LogViewer } from '../components/LogViewer';
 import { Select } from '../components/Select';
+import { ServiceMap } from '../components/ServiceMap';
 import { Tabs, TabsList, TabsTab } from '../components/Tabs';
 import { TreeView } from '../components/TreeView';
 
@@ -25,6 +27,10 @@ afterEach(() => vi.restoreAllMocks());
 const day = (value = '2026-03-18') => <Calendar value={value} today="2026-03-11" locale="en-GB" onChoose={() => {}} />;
 const LOGS = ['first', 'second'].map((message, index) => ({ id: message, time: index * 1000, severity: 'info' as const, message }));
 
+const shell = () => render(
+  <AppShell label="Menu" defaultOpen groups={[{ label: 'Pages', items: [{ id: 'presses', label: 'Presses', items: [{ id: 'queue', label: 'Queue', href: '/queue' }] }] }]}>Page</AppShell>,
+);
+
 const CASES: [name: string, element: ReactElement, start: () => Element, key: string][] = [
   ['Calendar', day(), () => screen.getByRole('button', { name: /18 March/ }), 'ArrowRight'],
   ['TreeView', <TreeView key="tree" label="Files" items={[{ id: 'a', label: 'a' }, { id: 'b', label: 'b' }]} />, () => screen.getAllByRole('treeitem')[0]!, 'ArrowDown'],
@@ -42,6 +48,30 @@ describe('focus that a key moves asks for its ring', () => {
     const rings = asked();
     fireEvent.keyDown(from, { key });
     expect(document.activeElement).not.toBe(from);
+    expect(rings()).toEqual([true]);
+  });
+
+  it.each(['a key', 'a press'])('in and out of a section of AppShell, when %s takes the step', (by) => {
+    shell();
+    const into = screen.getByRole('button', { name: 'Presses' });
+    act(() => into.focus());
+    const rings = asked();
+    if (by === 'a key') fireEvent.keyDown(into, { key: 'ArrowRight' });
+    else fireEvent.click(into);
+    expect(screen.getByRole('link', { name: 'Queue' })).toBeTruthy();
+    if (by === 'a key') fireEvent.keyDown(document.activeElement!, { key: 'ArrowLeft' });
+    else fireEvent.click(screen.getByRole('button', { name: 'Pages' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Presses' }));
+    expect(rings()).toEqual(by === 'a key' ? [true, true] : [false, false]);
+  });
+
+  it('in Tabs, from a tab that Delete closes', () => {
+    render(<Tabs defaultValue="a"><TabsList label="Files"><TabsTab value="a" onClose={() => {}}>A</TabsTab><TabsTab value="b">B</TabsTab></TabsList></Tabs>);
+    const from = screen.getAllByRole('tab')[0]!;
+    act(() => from.focus());
+    const rings = asked();
+    fireEvent.keyDown(from, { key: 'Delete' });
+    expect(document.activeElement).toBe(screen.getAllByRole('tab')[1]);
     expect(rings()).toEqual([true]);
   });
 
@@ -73,6 +103,18 @@ describe('focus that a key moves asks for its ring', () => {
     const rings = asked();
     fireEvent.click(screen.getByRole('button', { name: /2 April/ }));
     expect(document.activeElement?.getAttribute('aria-label')).toMatch(/2 April/);
+    expect(rings()).toEqual([false]);
+  });
+
+  it.each([
+    ['ServiceMap', <ServiceMap key="map" graph={{ nodes: [{ id: 'api', requests: 1, errors: 0, avgDuration: 1 }], edges: [] }} />, /^api,/],
+    ['DependencyCircle', <DependencyCircle key="circle" graph={{ nodes: [{ id: 'api' }, { id: 'db' }], edges: [{ from: 'api', to: 'db' }] }} />, /^api/],
+  ])('nor what Clear gives back in %s', (_name, element, name) => {
+    render(element);
+    fireEvent.click(screen.getByRole('button', { name }));
+    const rings = asked();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name }));
     expect(rings()).toEqual([false]);
   });
 });

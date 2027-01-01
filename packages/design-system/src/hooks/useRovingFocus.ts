@@ -35,9 +35,13 @@ export function useRovingFocus<E extends HTMLElement | SVGElement>(resolve: (act
     nodes.current.get(tabStop)?.focus();
   });
 
-  /** Focus an item from a key press, which takes the tab stop with it. `undefined`, a step past an end, does nothing. */
-  const moveTo = (id: string | undefined) => {
-    if (id !== undefined) focusFromKey(nodes.current.get(id));
+  /**
+   * Focus an item from a key press, which takes the tab stop with it. `undefined`, a step past an end, does nothing.
+   * Where a press of the pointer may move it too, give a `focus` that asks for no ring.
+   */
+  const moveTo = (id: string | undefined, focus: (node: E) => void = focusFromKey) => {
+    const node = id === undefined ? undefined : nodes.current.get(id);
+    if (node) focus(node);
   };
 
   /**
