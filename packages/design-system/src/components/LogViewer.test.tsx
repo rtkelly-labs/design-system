@@ -124,6 +124,18 @@ describe('LogViewer', () => {
     }
   });
 
+  it.each(['asc', 'desc'] as const)('goes on from it among lines of the same time, %s', (order) => {
+    const lines = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, time: NOW, severity: id === 'b' ? 'warn' as const : 'info' as const, message: `line ${id}` }));
+    for (const [key, next] of [['ArrowDown', 'line c'], ['ArrowUp', 'line a']]) {
+      const { container, rerender, unmount } = render(<LogViewer entries={lines} order={order} />);
+      act(() => screen.getByRole('button', { name: /line b/ }).focus());
+      rerender(<LogViewer entries={lines} order={order} severities={['info']} />);
+      fireEvent.keyDown(container.querySelector('[data-slot="log-viewer-scroll"]')!, { key });
+      expect(document.activeElement?.closest('[data-slot="log-viewer-row"]')?.textContent).toContain(next);
+      unmount();
+    }
+  });
+
   it('states why it is empty', () => {
     const { rerender } = render(<LogViewer entries={[]} />);
     expect(screen.getByText(/No log lines in this range\./)).toBeTruthy();

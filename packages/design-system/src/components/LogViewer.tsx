@@ -279,9 +279,13 @@ export function LogViewer(
   const [active, setActive] = useState<LogEntry | null>(null);
   const foundIndex = active === null ? -1 : rows.findIndex((entry) => entry.id === active.id);
   // Where the active line was, when it has been filtered out: how many lines come before it.
-  const gap = active !== null && foundIndex === -1
-    ? rows.filter((entry) => (order === 'asc' ? entry.time <= active.time : entry.time >= active.time)).length
-    : null;
+  const gap = (() => {
+    if (active === null || foundIndex !== -1) return null;
+    // Lines of the same time keep the order they came in.
+    const at = entries.findIndex((entry) => entry.id === active.id);
+    const earlier = new Set(at === -1 ? [] : entries.slice(0, at));
+    return rows.filter((entry) => (entry.time === active.time ? earlier.has(entry) : entry.time < active.time === (order === 'asc'))).length;
+  })();
   const activeIndex = (() => {
     if (foundIndex !== -1) return foundIndex;
     if (!rows.length) return -1;
