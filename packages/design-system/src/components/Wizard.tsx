@@ -46,7 +46,8 @@ const wizard = recipe({
     row: 'flex w-full items-start gap-3 px-0 py-3 text-left @3xl:px-4',
     words: 'sr-only @3xl:not-sr-only @3xl:block',
     main: 'flex min-w-0 flex-col',
-    title: 'm-0 self-start type-heading-2',
+    // Scrolled to on each step, and it stops below a fixed header.
+    title: 'm-0 self-start scroll-mt-(--docs-header-height) type-heading-2',
     foot: 'mt-8 flex items-center justify-between gap-4 border-t border-edge-subtle bg-surface-base py-4',
   },
   variants: {
