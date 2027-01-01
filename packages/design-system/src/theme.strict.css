@@ -722,10 +722,16 @@
    * Every stack ends its shipped part with the two symbol faces, before any
    * system font: both are unicode-range bounded, so they draw only what the text
    * face lacks, and a symbol never falls to whatever the machine has installed.
-   * check:fonts holds every rendered character to that. */
-  --ds-font-display: var(--font-barlow, "Barlow"), "Symbols Nerd Font Mono", "DS Symbols", sans-serif;
-  --ds-font-body: var(--font-barlow, "Barlow"), "Symbols Nerd Font Mono", "DS Symbols", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --ds-font-mono: var(--font-jetbrains-mono, "JetBrains Mono"), "Symbols Nerd Font Mono", "DS Symbols", "Courier New", monospace;
+   * check:fonts holds every rendered character to that.
+   *
+   * After them is a place for a consumer's face for a script these do not draw
+   * (ADR 0024): `--ds-font-body-more: "Noto Sans Arabic"`. It comes after the
+   * symbols so that no character the package draws itself changes, and before
+   * the system's so that the script is not left to the machine. Unset, it
+   * repeats the first face, which adds nothing. */
+  --ds-font-display: var(--font-barlow, "Barlow"), "Symbols Nerd Font Mono", "DS Symbols", var(--ds-font-display-more, var(--font-barlow, "Barlow")), sans-serif;
+  --ds-font-body: var(--font-barlow, "Barlow"), "Symbols Nerd Font Mono", "DS Symbols", var(--ds-font-body-more, var(--font-barlow, "Barlow")), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ds-font-mono: var(--font-jetbrains-mono, "JetBrains Mono"), "Symbols Nerd Font Mono", "DS Symbols", var(--ds-font-mono-more, var(--font-jetbrains-mono, "JetBrains Mono")), "Courier New", monospace;
 }
 
 /* ==========================================================================

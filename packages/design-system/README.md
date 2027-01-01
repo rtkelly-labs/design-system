@@ -99,6 +99,47 @@ router:
 </DocsLinkProvider>
 ```
 
+## Another language
+
+The package says everything in English, and every word of it can be replaced. `en` is the whole catalogue and `Messages` is
+its type. A message is a string, or a function from its values to a string, so the words can come from whatever i18n
+library the application has, or from an object written by hand:
+
+```tsx
+'use client';
+import { LocaleProvider, type MessagesOverride } from '@rtkelly-labs/design-system';
+
+const german: MessagesOverride = {
+  modal: { close: 'Dialog schließen', dismiss: 'Schließen' },
+};
+
+export function Language({ children }: { children: React.ReactNode }) {
+  return (
+    <LocaleProvider locale="de" messages={german}>
+      {children}
+    </LocaleProvider>
+  );
+}
+```
+
+- `locale` is what numbers, dates and sorting follow. Left out, they are written as English, as the words are, so a
+  server and a browser draw the same page.
+- A component takes `labels` to replace its words for itself alone: `<Modal labels={{ close: 'Close settings' }} />`.
+- A component drawn on the server reads no provider, so it takes `labels`, and `locale` where it writes a number or a
+  date, each time.
+- The provider goes in a `'use client'` file, because a message can be a function.
+
+Barlow draws Latin and Vietnamese, and JetBrains Mono adds Cyrillic and Greek. For another script, load a face for it and
+name it after the package's own:
+
+```css
+:root {
+  --ds-font-body-more: "Noto Sans Arabic";
+  --ds-font-display-more: "Noto Sans Arabic";
+  --ds-font-mono-more: "Noto Sans Mono";
+}
+```
+
 ## Screenshots, PDFs and video
 
 To draw the same thing twice, use `<ThemeProvider defaultLevel="slate" scoped>`, wait for `document.fonts.ready`, and turn

@@ -250,7 +250,9 @@ function fontStacks() {
   return ['display', 'body', 'mono'].map((role) => {
     const stack = new RegExp(`--ds-font-${role}:\\s*([^;]+);`).exec(css)?.[1];
     if (!stack) throw new Error(`theme.css declares no --ds-font-${role}.`);
-    return [role, stack.replace(/var\(--[\w-]+,\s*((?:"[^"]*"|[^()])*)\)/g, '$1').replace(/\s+/g, ' ').trim()];
+    // Without the place for a consumer's own face (ADR 0024): unset it adds nothing, and a file has no variables.
+    const shipped = stack.replace(/var\(--ds-font-[a-z]+-more,\s*var\([^()]*\)\),\s*/g, '');
+    return [role, shipped.replace(/var\(--[\w-]+,\s*((?:"[^"]*"|[^()])*)\)/g, '$1').replace(/\s+/g, ' ').trim()];
   });
 }
 
