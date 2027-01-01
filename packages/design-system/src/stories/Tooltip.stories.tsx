@@ -58,7 +58,7 @@ export const OnAnIconButton: Story = {
  */
 export const Sides: Story = {
   render: () => (
-    <Stage className="justify-center gap-24 py-24">
+    <Stage className="flex-wrap justify-center gap-24 py-24">
       <Tooltip content="Top" side="top" defaultOpen>
         <Button size="icon" aria-label="Copy">
           <CopyIcon size="sm" />

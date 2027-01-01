@@ -112,6 +112,7 @@ const parts = {
   progress: { kind: 'block', props: { value: ['9', '48', '100'] }, live: { value: 'same' } },
   sparkline: { kind: 'block', props: {} },
   'heat-grid': { kind: 'block', props: {} },
+  'box-plot': { kind: 'block', props: {} },
   resource: { kind: 'block', props: { state: ['ready', 'loading', 'failed', 'stale'] }, live: { state: 'grows' } },
   prose: { kind: 'block', props: { words: WORDS } },
 } as const satisfies Record<string, PartSpec>;

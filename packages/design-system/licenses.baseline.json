@@ -62,5 +62,6 @@
   "robust-predicates": "Unlicense",
   "scheduler": "MIT",
   "tailwind-merge": "MIT",
+  "tailwind-variants": "MIT",
   "use-sync-external-store": "MIT"
 }
