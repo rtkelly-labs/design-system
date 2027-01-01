@@ -77,7 +77,7 @@ export function StatCard({
         '@container min-w-0 max-w-full [contain-intrinsic-inline-size:14rem]',
         appearance === 'boxed'
           ? ['bg-surface-base border strong:border-2 border-edge-default strong:border-edge-strong p-6 transition-all duration-200', accentHoverEdgeClass(accent)]
-          : 'border-l border-dashed border-edge-subtle px-6 py-4 first:border-l-0 first:pl-0',
+          : 'border-s border-dashed border-edge-subtle px-6 py-4 first:border-s-0 first:ps-0',
         className,
       )}
     >
@@ -91,11 +91,11 @@ export function StatCard({
           card (`Synced 10m ago` in a third of a tablet) wraps between words, balanced, rather than
           overflowing it. */}
       <div data-slot="statcard-value-row" className="flex flex-wrap items-baseline gap-x-3 gap-y-1 my-1 type-stat">
-        <span data-slot="statcard-value" data-shape="figure" className={cn('min-w-0 max-w-full wrap-break-word @[14rem]:text-[1.2em] text-balance text-content-primary', shapeClass('figure'))}>
+        <span dir="auto" data-slot="statcard-value" data-shape="figure" className={cn('min-w-0 max-w-full wrap-break-word @[14rem]:text-[1.2em] text-balance text-content-primary', shapeClass('figure'))}>
           {value}
         </span>
         {change && (
-          <span data-slot="statcard-change" data-shape="figure" className={cn('type-label tabular-nums whitespace-nowrap', CHANGE_CLASS[changeType], shapeClass('figure'))}>
+          <span dir="auto" data-slot="statcard-change" data-shape="figure" className={cn('type-label tabular-nums whitespace-nowrap', CHANGE_CLASS[changeType], shapeClass('figure'))}>
             {change}
           </span>
         )}

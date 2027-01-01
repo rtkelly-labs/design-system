@@ -2,7 +2,7 @@ import { boxes, type Preview } from '../../../lib/preview.ts';
 import { FIGURE } from './FigureFrame.preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'acd1fa58ad76',
+  reviewed: 'f84b172eefc5',
   entries: {
     CommitGraph: {
       summary: 'Commits as a list, with their branches and merges drawn beside it.',

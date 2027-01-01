@@ -21,6 +21,11 @@ describe('icons', () => {
     expect(icon().getAttribute('width')).toBe('32');
   });
 
+  it('points the other way right to left, where it points along the line', () => {
+    const mirrored = Object.entries(material).filter(([, Icon]) => render(<Icon />).container.querySelector('svg')!.classList.contains('rtl:-scale-x-100'));
+    expect(mirrored.map(([name]) => name).sort()).toEqual(['ArrowLeftIcon', 'ArrowRightIcon', 'ChevronLeftIcon', 'ChevronRightIcon']);
+  });
+
   it('is hidden, unless it is given something to say', () => {
     const { container, rerender } = render(<CloseIcon />);
     expect(container.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');

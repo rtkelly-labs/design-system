@@ -128,7 +128,7 @@ export function DependencyCircle(
 
   if (!slots.length) {
     return (
-      <div ref={ref} data-slot="dependency-circle" {...props} className={styles.root({ className })}>
+      <div ref={ref} dir="ltr" data-slot="dependency-circle" {...props} className={styles.root({ className })}>
         <p className={styles.muted()}>{messages.empty}</p>
       </div>
     );
@@ -253,7 +253,7 @@ export function DependencyCircle(
   );
 
   return (
-    <div ref={ref} data-slot="dependency-circle" {...props} className={styles.root({ className })}>
+    <div ref={ref} dir="ltr" data-slot="dependency-circle" {...props} className={styles.root({ className })}>
       <div className={styles.body()}>
         <div className={styles.figure()}>
           <p id={`${uid}-summary`} className="sr-only">{summary}</p>

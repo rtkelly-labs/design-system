@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import type { Preview } from '@storybook/react-vite';
 import { DocsContainer, type DocsContainerProps } from '@storybook/addon-docs/blocks';
 import { create } from 'storybook/theming';
+import { DirectionProvider } from '../src/components/DirectionProvider';
 import { ThemeProvider } from '../src/components/ThemeProvider';
 import { THEME_ATTRIBUTE } from '../src/components/themeInitScript';
 import { DEFAULT_LEVEL, LEVELS, THEME_LEVELS, isThemeLevel, type ThemeLevel } from '../src/theme/levels';
@@ -144,16 +145,32 @@ const preview: Preview = {
         })),
       },
     },
+    // The page's reading direction (ADR 0025): `dir` on the preview's <html>,
+    // and the provider that tells the widgets.
+    direction: {
+      description: 'Reading direction',
+      toolbar: {
+        title: 'Direction',
+        icon: 'transfer',
+        dynamicTitle: true,
+        items: [
+          { value: 'ltr', title: 'Left to right' },
+          { value: 'rtl', title: 'Right to left' },
+        ],
+      },
+    },
   },
 
   initialGlobals: {
     level: DEFAULT_LEVEL,
+    direction: 'ltr',
   },
 
   decorators: [
     (Story, context) => {
       const selected = context.globals.level;
       const level = isThemeLevel(selected) ? selected : DEFAULT_LEVEL;
+      const direction = context.globals.direction === 'rtl' ? 'rtl' : 'ltr';
 
       // The preview iframe's own <html> carries the attribute so that the page
       // chrome — body background, scrollbars via color-scheme — follows the
@@ -162,6 +179,7 @@ const preview: Preview = {
         document.documentElement.setAttribute(THEME_ATTRIBUTE, level);
         document.documentElement.classList.remove(...THEME_LEVELS);
         document.documentElement.classList.add(level);
+        document.documentElement.dir = direction;
       }
 
       return React.createElement(
@@ -169,7 +187,7 @@ const preview: Preview = {
         // `persist` off: a preview surface should not write the host page's
         // stored preference. The toolbar global is the source of truth here.
         { defaultLevel: level, persist: false, followSystem: false },
-        React.createElement(Story),
+        React.createElement(DirectionProvider, { direction }, React.createElement(Story)),
       );
     },
   ],

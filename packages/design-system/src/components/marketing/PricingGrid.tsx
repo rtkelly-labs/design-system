@@ -121,7 +121,7 @@ export interface PricingTierProps extends Omit<HTMLAttributes<HTMLDivElement>, '
 const pricingTier = recipe({
   slots: {
     root: 'relative flex flex-col justify-between',
-    badge: 'absolute -top-3 left-4 inline-block px-2 py-[0.15rem] type-status text-content-inverse',
+    badge: 'absolute -top-3 start-4 inline-block px-2 py-[0.15rem] type-status text-content-inverse',
     name: 'mb-2 type-heading-4 text-content-primary',
     priceRow: 'mb-4',
     price: 'type-stat',

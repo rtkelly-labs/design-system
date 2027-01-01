@@ -437,7 +437,7 @@ export function LogViewer(
   const empty = emptyText ?? (filteredOut ? messages.noMatch : messages.empty);
 
   return (
-    <div ref={ref} data-slot="log-viewer" data-follow={follow || undefined} {...props} className={styles.root({ className })}>
+    <div ref={ref} dir="ltr" data-slot="log-viewer" data-follow={follow || undefined} {...props} className={styles.root({ className })}>
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- scroll tracks tail mode, mouseleave releases the shared cursor, focus and keys stand in for an active line the window has not drawn */}
       <div
         ref={scrollRef}

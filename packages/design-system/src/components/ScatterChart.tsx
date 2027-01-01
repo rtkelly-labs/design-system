@@ -214,7 +214,7 @@ export function ScatterChart(
 
   if (!points.length) {
     return (
-      <div ref={ref} data-slot="scatter-chart" data-empty="" {...props} className={styles.root({ className })}>
+      <div ref={ref} dir="ltr" data-slot="scatter-chart" data-empty="" {...props} className={styles.root({ className })}>
         <p className={styles.empty()}>{messages.empty(noun[1])}</p>
       </div>
     );
@@ -263,7 +263,7 @@ export function ScatterChart(
   const labelled = points.filter((point) => point === selected || named.includes(point.id));
 
   return (
-    <div ref={ref} data-slot="scatter-chart" {...props} className={styles.root({ className })}>
+    <div ref={ref} dir="ltr" data-slot="scatter-chart" {...props} className={styles.root({ className })}>
       <p id={`${id}-summary`} className="sr-only">{messages.summary(many, xLabel, yLabel, selected ? describe(selected) : undefined)}</p>
       <div ref={measureRef} className={styles.frame()}>
         <svg

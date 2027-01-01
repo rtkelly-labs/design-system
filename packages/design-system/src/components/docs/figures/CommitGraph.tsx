@@ -133,7 +133,7 @@ export function CommitGraph(
   const { rows, lanes } = layoutCommitGraph(commits, { trunk });
   const width = EDGE * 2 + Math.max(0, lanes - 1) * LANE;
   return (
-    <FigureBody data-slot="commit-graph" ref={ref} {...rest} className={cn('type-data text-content-primary', className)}>
+    <FigureBody dir="ltr" data-slot="commit-graph" ref={ref} {...rest} className={cn('type-data text-content-primary', className)}>
       {rows.length === 0 ? (
         <p className="m-0 text-content-muted">{emptyMessage ?? messages.empty}</p>
       ) : (

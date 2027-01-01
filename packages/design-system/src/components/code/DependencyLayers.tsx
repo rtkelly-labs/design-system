@@ -29,7 +29,7 @@ const layersRecipe = recipe({
     box: 'flex h-12 min-w-0 items-center justify-between gap-3 border border-edge-default strong:border-2 strong:border-edge-strong bg-surface-raised px-3',
     name: 'min-w-0 truncate type-strong',
     count: 'shrink-0 tabular-nums text-content-muted',
-    between: 'flex h-9 items-center gap-2 pl-4 tabular-nums text-content-secondary',
+    between: 'flex h-9 items-center gap-2 ps-4 tabular-nums text-content-secondary',
     breaks: 'flex min-w-0 flex-col gap-4 @2xl:w-2/5 @2xl:shrink-0',
     pair: 'm-0 pb-1 type-strong text-intent-danger',
     list: 'm-0 flex list-none flex-col gap-1 p-0',

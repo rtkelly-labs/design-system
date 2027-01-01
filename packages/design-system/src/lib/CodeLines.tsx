@@ -66,7 +66,7 @@ export function CodeLines({ label, excerpts, marks = [], wrap = false, picksOnly
   const shown = excerpts.map(codeLines).filter((lines) => lines.length > 0);
   return (
     // It takes focus so that the keyboard can scroll a long line into view.
-    <div role="region" aria-label={label} tabIndex={0} className="@container overflow-x-auto bg-code-ground">
+    <div dir="ltr" role="region" aria-label={label} tabIndex={0} className="@container overflow-x-auto bg-code-ground">
       <table className="w-full border-collapse type-code [word-spacing:0]">
         <caption className="sr-only">{label}</caption>
         {shown.map((lines, index) => {

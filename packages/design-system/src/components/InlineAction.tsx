@@ -86,7 +86,7 @@ export type InlineActionProps = InlineActionButtonProps | InlineActionLinkProps;
 const inlineAction = recipe({
   base:
     // Never a large target: an inline one takes its size from its line.
-    'min-h-0 min-w-0 cursor-pointer text-left underline underline-offset-2 ' +
+    'min-h-0 min-w-0 cursor-pointer text-start underline underline-offset-2 ' +
     'disabled:cursor-not-allowed disabled:text-content-muted disabled:no-underline',
   variants: {
     tone: {

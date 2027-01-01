@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'b57fe6486c19',
+  reviewed: '614eabc3b17c',
   entries: {
     ReviewReport: {
       summary: 'A review of a change, as one report.',

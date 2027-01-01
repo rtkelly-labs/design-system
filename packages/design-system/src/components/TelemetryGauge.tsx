@@ -114,6 +114,7 @@ export function TelemetryGauge(
   return (
     <div
       ref={ref}
+      dir="ltr"
       data-slot="telemetry-gauge"
       className={cn(
         'inline-flex items-center gap-2.5 px-2.5 py-1 border border-edge-subtle bg-surface-raised type-note tabular-nums select-none strong:shadow-hard-sm',

@@ -350,7 +350,7 @@ export function LatencyHeatmap(
 
   if (!range || !grid || !grid.total) {
     return (
-      <div ref={ref} data-slot="latency-heatmap" data-empty="" {...props} className={styles.root({ className })}>
+      <div ref={ref} dir="ltr" data-slot="latency-heatmap" data-empty="" {...props} className={styles.root({ className })}>
         {title ? <p className={styles.title()}>{title}</p> : null}
         <p className={styles.empty()}>{messages.empty}</p>
       </div>
@@ -374,7 +374,7 @@ export function LatencyHeatmap(
   const brush = drag && brushable && drag.end !== drag.start ? { from: Math.min(drag.start, drag.end), to: Math.max(drag.start, drag.end) } : null;
 
   return (
-    <div ref={ref} data-slot="latency-heatmap" {...props} className={styles.root({ className })}>
+    <div ref={ref} dir="ltr" data-slot="latency-heatmap" {...props} className={styles.root({ className })}>
       {title ? <p aria-hidden="true" className={styles.title()}>{title}</p> : null}
       <p id={`${id}-summary`} className="sr-only">{summary}</p>
       <div ref={measureRef} className={styles.frame()}>

@@ -127,7 +127,7 @@ export const BlogPost: React.FC<BlogPostProps> = ({
           <span className={FACT}><CalendarIcon size="sm" /><span>{date}</span></span>
           {readingTime && <span className={FACT}><ClockIcon size="sm" /><span>{readingTime}</span></span>}
           {tags && tags.length > 0 && (
-            <div className="ml-auto flex flex-wrap gap-2">
+            <div className="ms-auto flex flex-wrap gap-2">
               {tags.map((t) => (
                 <Badge key={t} accent="primary">
                   #{t}

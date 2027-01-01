@@ -44,6 +44,8 @@ const progress = recipe({
      */
     indicator:
       'h-full bg-current forced-colors:bg-[Highlight] data-[indeterminate]:w-1/3 data-[indeterminate]:animate-ds-march '
+      // The march is written from the left edge, and goes the same way in both directions.
+      + 'rtl:data-[indeterminate]:ms-auto '
       + 'motion-reduce:data-[indeterminate]:animate-ds-march-slow',
   },
 });

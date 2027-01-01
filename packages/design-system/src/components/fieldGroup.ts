@@ -19,6 +19,6 @@ export const fieldGroup = recipe({
   },
   variants: {
     /** How many there is room for. */
-    holds: { 1: { input: 'pr-10', buttons: '-ml-10 w-10' }, 2: { input: 'pr-20', buttons: '-ml-20 w-20' } },
+    holds: { 1: { input: 'pe-10', buttons: '-ms-10 w-10' }, 2: { input: 'pe-20', buttons: '-ms-20 w-20' } },
   },
 });

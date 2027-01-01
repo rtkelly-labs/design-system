@@ -28,7 +28,7 @@ const slider = recipe({
       + 'size-5 border-2 border-edge-strong bg-surface-base has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 '
       + 'has-[:focus-visible]:outline-[var(--ds-focus-color,var(--ds-accent-primary))] data-[disabled]:border-edge-subtle '
       + 'forced-colors:bg-[ButtonText]',
-    value: 'type-label shrink-0 text-right tabular-nums text-content-primary',
+    value: 'type-label shrink-0 text-end tabular-nums text-content-primary',
   },
 });
 

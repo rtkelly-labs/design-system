@@ -37,7 +37,7 @@ export function Explorer() {
   const toggle = (facet: Facet) => (key: string) => { const next = new Set(picked[facet]); if (!next.delete(key)) next.add(key); setPicked({ ...picked, [facet]: next }); };
   const share = (part: readonly Run[]) => (part.length ? part.filter((r) => r.status === 'failed').length / part.length : undefined);
   return (
-    <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[17rem_minmax(0,1fr)]">
+    <div dir="ltr" className="grid gap-x-10 gap-y-8 lg:grid-cols-[17rem_minmax(0,1fr)]">
       <div className="order-last grid content-start gap-6 sm:grid-cols-3 lg:order-none lg:grid-cols-1">
         {FACETS.map((f) => {
           const now = new Map(tally(kept.without(f.key), (r) => r[f.key]).map((t) => [t.key, t.value]));

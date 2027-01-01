@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '9479db6772de',
+  reviewed: '0c47be50e698',
   entries: {
     CodeBlock: {
       summary: 'A block of code with a copy button and, if wanted, a file name.',

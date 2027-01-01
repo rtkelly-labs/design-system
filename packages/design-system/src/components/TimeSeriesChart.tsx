@@ -612,6 +612,7 @@ export function TimeSeriesChart(
   return (
     <div
       ref={ref}
+      dir="ltr"
       data-slot="time-series-chart"
       data-variant={variant}
       data-density={density}

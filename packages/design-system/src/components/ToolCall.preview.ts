@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'f5ff0bbedda5',
+  reviewed: '5ccbfadb14f0',
   entries: {
     ToolCall: {
       summary: 'One tool an agent used, in a line that opens to show the detail.',

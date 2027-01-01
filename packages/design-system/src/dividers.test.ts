@@ -43,7 +43,7 @@ const ONE_SIDED: Readonly<Record<string, Reason>> = {
 const COMPONENTS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'components');
 
 /** A side, then the tone, with only a `strong:` width allowed between them. */
-const ONE_SIDED_DEFAULT = /(?:^|[\s'"`:])border-[tblrxy](?:-2)?\s+(?:strong:border-[tblrxy]-\d\s+)?border-edge-default\b/;
+const ONE_SIDED_DEFAULT = /(?:^|[\s'"`:])border-[tblrsexy](?:-2)?\s+(?:strong:border-[tblrsexy]-\d\s+)?border-edge-default\b/;
 
 function sources(dir = COMPONENTS): string[] {
   return readdirSync(dir).flatMap((entry) => {

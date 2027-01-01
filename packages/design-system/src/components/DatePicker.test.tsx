@@ -83,6 +83,21 @@ describe('DatePicker', () => {
     expect(screen.getByRole('grid', { name: 'March 2026' })).toBeDefined();
   });
 
+  it('goes to the next day with the left arrow, right to left', async () => {
+    // jsdom does not take `direction` from `dir`. On the body, because the calendar opens in a portal.
+    document.body.style.direction = 'rtl';
+    try {
+      render(<Start defaultValue="2026-03-11" />);
+      await click(button());
+      await press('ArrowLeft');
+      expect(focused()).toMatch(/12 March 2026/);
+      await press('ArrowRight');
+      expect(focused()).toMatch(/11 March 2026/);
+    } finally {
+      document.body.style.direction = '';
+    }
+  });
+
   it('moves by day, week, month and year from the keyboard', async () => {
     render(<Start defaultValue="2026-03-11" />);
     await click(button());

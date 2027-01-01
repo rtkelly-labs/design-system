@@ -228,7 +228,7 @@ export function TrackCard(
                 {item.href ? (
                   <ArrowRightIcon size="sm"
  
- className="text-content-muted group-hover:text-accent-primary group-hover:translate-x-0.5 transition-all" />
+ className="text-content-muted group-hover:text-accent-primary group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-all" />
                 ) : (
                   <span className="type-note type-strong tabular-nums text-content-muted">
                     {messages.comingSoon}

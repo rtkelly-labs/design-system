@@ -1,7 +1,7 @@
 import type { Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '5c0027f6ebdc',
+  reviewed: 'c585a0937e35',
   entries: {
     InlineAction: {
       summary: 'An action inside a sentence or a table cell. It looks like a link.',

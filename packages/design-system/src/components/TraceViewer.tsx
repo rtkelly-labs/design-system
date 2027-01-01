@@ -22,7 +22,7 @@ const traceViewer = recipe({
     statValue: '',
     bodyFrame: '@container min-w-0',
     body: 'grid min-w-0 gap-4 lg:@[50rem]:grid-cols-[minmax(0,1fr)_18rem]',
-    details: 'flex min-w-0 flex-col gap-3 border-t border-edge-subtle pt-4 lg:@[50rem]:border-t-0 lg:@[50rem]:border-l lg:@[50rem]:pt-0 lg:@[50rem]:pl-4',
+    details: 'flex min-w-0 flex-col gap-3 border-t border-edge-subtle pt-4 lg:@[50rem]:border-t-0 lg:@[50rem]:border-s lg:@[50rem]:pt-0 lg:@[50rem]:ps-4',
     detailsTitle: 'break-words type-code type-strong',
     list: 'grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-0.5 type-note',
     term: 'text-content-muted',
@@ -30,7 +30,7 @@ const traceViewer = recipe({
     hint: 'type-note text-content-muted',
     transport: 'flex flex-wrap items-center gap-2 bg-surface-sunken px-2 py-1.5',
     speeds: 'flex border border-edge-default',
-    speed: 'cursor-pointer border-l border-edge-default px-2 py-1 type-note tabular-nums text-content-secondary first:border-l-0 hover:bg-surface-raised hover:text-content-primary aria-pressed:bg-accent-primary aria-pressed:text-content-inverse',
+    speed: 'cursor-pointer border-s border-edge-default px-2 py-1 type-note tabular-nums text-content-secondary first:border-s-0 hover:bg-surface-raised hover:text-content-primary aria-pressed:bg-accent-primary aria-pressed:text-content-inverse',
     scrubber: 'min-w-32 flex-1 large-targets:h-11 accent-accent-primary',
     clock: 'type-note tabular-nums text-content-secondary',
   },
@@ -144,7 +144,7 @@ export function TraceViewer(
             <div key={key} className={styles.stat()}>
               <dt className={styles.statLabel()}>{term}</dt>
               {/* The one emphasised count is the one that needs a person (DESIGN.md §9). */}
-              <dd className={styles.statValue({ class: key === 'needs-you' ? 'text-intent-warning' : undefined })}>{value}</dd>
+              <dd className={styles.statValue({ class: key === 'needs-you' ? 'text-intent-warning' : undefined })}><bdi>{value}</bdi></dd>
             </div>
           ))}
         </dl>
@@ -168,7 +168,7 @@ export function TraceViewer(
           <div role="group" aria-label={messages.speed} className={styles.speeds()}>
             {TRACE_REPLAY_SPEEDS.map((rate) => (
               <button key={rate} type="button" aria-pressed={player.speed === rate} onClick={() => player.setSpeed(rate)} className={styles.speed()}>
-                {rate}×
+                <bdi>{rate}×</bdi>
               </button>
             ))}
           </div>
@@ -183,7 +183,7 @@ export function TraceViewer(
             onChange={(event) => player.seek(Number(event.target.value))}
             className={styles.scrubber()}
           />
-          <span className={styles.clock()}>{formatTraceDuration(player.elapsed)} / {formatTraceDuration(full.duration)}</span>
+          <span dir="ltr" className={styles.clock()}>{formatTraceDuration(player.elapsed)} / {formatTraceDuration(full.duration)}</span>
         </div>
       ) : null}
       <div className={styles.bodyFrame()}>
@@ -204,13 +204,13 @@ export function TraceViewer(
               <>
                 <p className={styles.detailsTitle()}>{selected.name}</p>
                 <dl className={styles.list()}>
-                  <dt className={styles.term()}>{messages.service}</dt><dd className={styles.value()}>{selected.service}</dd>
-                  {selected.agentKind ? <><dt className={styles.term()}>{messages.agentKind}</dt><dd className={styles.value()}>{selected.agentKind}</dd></> : null}
-                  {selected.model ? <><dt className={styles.term()}>{messages.model}</dt><dd className={styles.value()}>{selected.model}</dd></> : null}
+                  <dt className={styles.term()}>{messages.service}</dt><dd className={styles.value()}><bdi>{selected.service}</bdi></dd>
+                  {selected.agentKind ? <><dt className={styles.term()}>{messages.agentKind}</dt><dd className={styles.value()}><bdi>{selected.agentKind}</bdi></dd></> : null}
+                  {selected.model ? <><dt className={styles.term()}>{messages.model}</dt><dd className={styles.value()}><bdi>{selected.model}</bdi></dd></> : null}
                   {selected.usage.inputTokens || selected.usage.outputTokens ? (
-                    <><dt className={styles.term()}>{messages.tokens}</dt><dd className={styles.value()}>{messages.tokensValue(formatTraceTokens(selected.usage.inputTokens), formatTraceTokens(selected.usage.outputTokens))}</dd></>
+                    <><dt className={styles.term()}>{messages.tokens}</dt><dd className={styles.value()}><bdi>{messages.tokensValue(formatTraceTokens(selected.usage.inputTokens), formatTraceTokens(selected.usage.outputTokens))}</bdi></dd></>
                   ) : null}
-                  {selected.usage.cost !== undefined ? <><dt className={styles.term()}>{messages.cost}</dt><dd className={styles.value()}>{formatTraceCost(selected.usage.cost, currency, locale)}</dd></> : null}
+                  {selected.usage.cost !== undefined ? <><dt className={styles.term()}>{messages.cost}</dt><dd className={styles.value()}><bdi>{formatTraceCost(selected.usage.cost, currency, locale)}</bdi></dd></> : null}
                   {selected.children.length && (selected.total.inputTokens || selected.total.outputTokens) ? (
                     <>
                       <dt className={styles.term()}>{messages.subtree}</dt>
@@ -223,27 +223,27 @@ export function TraceViewer(
                       </dd>
                     </>
                   ) : null}
-                  {selected.kind ? <><dt className={styles.term()}>{messages.kind}</dt><dd className={styles.value()}>{selected.kind}</dd></> : null}
+                  {selected.kind ? <><dt className={styles.term()}>{messages.kind}</dt><dd className={styles.value()}><bdi>{selected.kind}</bdi></dd></> : null}
                   <dt className={styles.term()}>{messages.status}</dt>
                   <dd className={selected.status === 'error' ? 'text-intent-danger' : selected.agentKind === 'decision' && selected.inFlight ? 'text-intent-warning' : styles.value()}>
                     {selected.agentKind === 'decision' && selected.inFlight ? messages.statusNeedsYou : selected.inFlight ? messages.statusInFlight : selected.status}
                   </dd>
-                  <dt className={styles.term()}>{messages.start}</dt><dd className={styles.value()}>+{formatTraceDuration(selected.offset)}</dd>
-                  <dt className={styles.term()}>{messages.duration}</dt><dd className={styles.value()}>{formatTraceDuration(selected.duration)}</dd>
-                  <dt className={styles.term()}>{messages.selfTime}</dt><dd className={styles.value()}>{formatTraceDuration(selected.selfTime)}</dd>
-                  {parent ? <><dt className={styles.term()}>{messages.parent}</dt><dd className={styles.value()}>{parent.name}</dd></> : null}
-                  <dt className={styles.term()}>{messages.critical}</dt><dd className={styles.value()}>{selected.critical ? messages.yes : messages.no}</dd>
+                  <dt className={styles.term()}>{messages.start}</dt><dd className={styles.value()}><bdi>+{formatTraceDuration(selected.offset)}</bdi></dd>
+                  <dt className={styles.term()}>{messages.duration}</dt><dd className={styles.value()}><bdi>{formatTraceDuration(selected.duration)}</bdi></dd>
+                  <dt className={styles.term()}>{messages.selfTime}</dt><dd className={styles.value()}><bdi>{formatTraceDuration(selected.selfTime)}</bdi></dd>
+                  {parent ? <><dt className={styles.term()}>{messages.parent}</dt><dd className={styles.value()}><bdi>{parent.name}</bdi></dd></> : null}
+                  <dt className={styles.term()}>{messages.critical}</dt><dd className={styles.value()}><bdi>{selected.critical ? messages.yes : messages.no}</bdi></dd>
                   {/* The waterfall has no room for these marks when it is narrow. */}
-                  {selected.slowest ? <><dt className={styles.term()}>{messages.slowest}</dt><dd className={styles.value()}>{messages.yes}</dd></> : null}
-                  {selected.costliest ? <><dt className={styles.term()}>{messages.costliest}</dt><dd className={styles.value()}>{messages.yes}</dd></> : null}
-                  <dt className={styles.term()}>{messages.spanId}</dt><dd className={styles.value()}>{selected.id}</dd>
+                  {selected.slowest ? <><dt className={styles.term()}>{messages.slowest}</dt><dd className={styles.value()}><bdi>{messages.yes}</bdi></dd></> : null}
+                  {selected.costliest ? <><dt className={styles.term()}>{messages.costliest}</dt><dd className={styles.value()}><bdi>{messages.yes}</bdi></dd></> : null}
+                  <dt className={styles.term()}>{messages.spanId}</dt><dd className={styles.value()}><bdi>{selected.id}</bdi></dd>
                 </dl>
                 {Object.keys(selected.attributes).length ? (
                   <dl className={styles.list()} aria-label={messages.attributes}>
                     {Object.entries(selected.attributes).map(([key, value]) => (
                       <div key={key} className="contents">
                         <dt className={styles.term()}>{key}</dt>
-                        <dd className={styles.value()}>{String(value)}</dd>
+                        <dd className={styles.value()}><bdi>{String(value)}</bdi></dd>
                       </div>
                     ))}
                   </dl>

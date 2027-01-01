@@ -88,7 +88,7 @@ export const booleanControl = recipe({
           + 'forced-colors:data-[checked]:data-[disabled]:bg-[Canvas]',
         mark:
           'size-4 bg-content-primary transition-transform duration-quick ease-brutalist '
-          + 'data-[checked]:translate-x-6 data-[checked]:bg-content-inverse '
+          + 'data-[checked]:translate-x-6 rtl:data-[checked]:-translate-x-6 data-[checked]:bg-content-inverse '
           + 'data-[disabled]:bg-content-muted motion-reduce:transition-none '
           + 'forced-colors:bg-[CanvasText] forced-colors:data-[checked]:bg-[HighlightText] '
           + 'forced-colors:data-[disabled]:bg-[GrayText] forced-colors:data-[checked]:data-[disabled]:bg-[GrayText]',

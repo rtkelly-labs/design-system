@@ -92,7 +92,7 @@ export function TableOfContents(
         {visible.map((entry) => (
           <li
             key={entry.id}
-            style={{ paddingLeft: `${(entry.depth - fromDepth) * 0.75}rem` }}
+            style={{ paddingInlineStart: `${(entry.depth - fromDepth) * 0.75}rem` }}
           >
             <a
               href={`#${entry.id}`}

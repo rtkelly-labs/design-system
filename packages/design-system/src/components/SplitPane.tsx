@@ -6,6 +6,7 @@ import { recipe } from '../lib/recipe';
 import { useMessages } from './LocaleProvider';
 import { splitPane as splitPaneMessages } from '../messages/en/controls';
 import type { Labels } from '../messages/messages';
+import { isRtl } from '../lib/direction';
 
 const splitPane = recipe({
   slots: {
@@ -102,8 +103,8 @@ export function SplitPane(
   const styles = splitPane({ orientation, dragging });
   const across = orientation === 'horizontal';
 
-  /** Right to left, the first pane is on the right. Read when it is needed, because it can come from any ancestor. */
-  const mirrored = () => across && panesRef.current !== null && getComputedStyle(panesRef.current).direction === 'rtl';
+  /** Right to left, the first pane is on the right. */
+  const mirrored = () => across && panesRef.current !== null && isRtl(panesRef.current);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     // Alt and an arrow is the browser's Back, and the others have their own uses too.

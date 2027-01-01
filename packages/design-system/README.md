@@ -140,6 +140,23 @@ name it after the package's own:
 }
 ```
 
+## Right to left
+
+Layout, arrow keys and the arrows that point along a line follow the page's direction. Set it on `<html>`, and tell the
+widgets, which cannot read it:
+
+```tsx
+<html dir="rtl">
+  <body>
+    <DirectionProvider direction="rtl">
+      <App />
+    </DirectionProvider>
+  </body>
+</html>
+```
+
+Charts, code, logs and diffs stay left to right.
+
 ## Screenshots, PDFs and video
 
 To draw the same thing twice, use `<ThemeProvider defaultLevel="slate" scoped>`, wait for `document.fonts.ready`, and turn

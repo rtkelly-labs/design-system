@@ -245,13 +245,13 @@ describe('RadioGroup', () => {
     const ref = { current: null as HTMLSpanElement | null };
     render(
       <RadioGroup legend="Plan" name="plan">
-        <Radio ref={ref} value="pro" label="Pro" className="ml-2" data-testid="pro" />
+        <Radio ref={ref} value="pro" label="Pro" className="ms-2" data-testid="pro" />
       </RadioGroup>,
     );
 
     expect(ref.current).toBe(option('Pro'));
     expect(screen.getByTestId('pro')).toBe(option('Pro'));
-    expect(option('Pro').className).toContain('ml-2');
+    expect(option('Pro').className).toContain('ms-2');
     expect(option('Pro').className).toContain('border-2');
   });
 });

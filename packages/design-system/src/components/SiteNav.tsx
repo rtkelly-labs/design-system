@@ -59,8 +59,8 @@ const siteNav = recipe({
       },
       vertical: {
         list: 'flex-col gap-1',
-        link: 'block min-h-11 border-l-4 px-3 py-3 aria-[current=page]:bg-surface-base',
-        trigger: 'min-h-11 w-full border-l-4 px-3 py-3 text-left',
+        link: 'block min-h-11 border-s-4 px-3 py-3 aria-[current=page]:bg-surface-base',
+        trigger: 'min-h-11 w-full border-s-4 px-3 py-3 text-start',
       },
     },
   },

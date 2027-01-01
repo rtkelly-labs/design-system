@@ -140,6 +140,7 @@ export function Terminal(
     <div
       {...rest}
       ref={pane}
+      dir="ltr"
       data-slot="terminal"
       role="region"
       aria-label={label ?? messages.label}

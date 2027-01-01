@@ -105,6 +105,22 @@ describe('Tabs', () => {
     expect(document.activeElement).toBe(profile);
   });
 
+  it('steps the way the strip is drawn, right to left', () => {
+    render(<Sections />);
+    const list = screen.getByRole('tablist');
+    // jsdom does not take `direction` from `dir`.
+    list.style.direction = 'rtl';
+    const [profile, notifications, billing] = within(list).getAllByRole('tab');
+
+    profile!.focus();
+    fireEvent.keyDown(profile!, { key: 'ArrowLeft' });
+    expect(selectedTab(list)).toBe(notifications);
+    fireEvent.keyDown(notifications!, { key: 'ArrowRight' });
+    expect(selectedTab(list)).toBe(profile);
+    fireEvent.keyDown(profile!, { key: 'End' });
+    expect(selectedTab(list)).toBe(billing);
+  });
+
   it('follows the orientation: a vertical strip traverses with ArrowUp and ArrowDown', () => {
     render(<Sections orientation="vertical" />);
     const list = screen.getByRole('tablist');
@@ -487,9 +503,9 @@ describe('a closable tab', () => {
   it('gives the 20px close button a 24px hit area that the tab\'s trailing inset clears', () => {
     const { container } = render(<Files />);
     const close = (container.querySelector('[data-slot="tabs-close"]') as HTMLElement).className.split(/\s+/);
-    // 20px, and 2px more on every side. `pr-7` (28px) clears it: 4px of `right-1`, less 2, plus 24.
-    expect(close).toEqual(expect.arrayContaining(['size-5', 'right-1', 'after:absolute', 'after:-inset-0.5']));
-    expect(screen.getByRole('tab', { name: 'a.ts' }).className.split(/\s+/)).toContain('pr-7');
+    // 20px, and 2px more on every side. `pe-7` (28px) clears it: 4px of `end-1`, less 2, plus 24.
+    expect(close).toEqual(expect.arrayContaining(['size-5', 'end-1', 'after:absolute', 'after:-inset-0.5']));
+    expect(screen.getByRole('tab', { name: 'a.ts' }).className.split(/\s+/)).toContain('pe-7');
   });
 
   it.each([

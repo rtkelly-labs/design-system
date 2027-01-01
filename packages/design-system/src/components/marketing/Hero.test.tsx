@@ -37,7 +37,7 @@ describe('Hero', () => {
 
   it('aligns to the start on request', () => {
     const { container } = render(<Hero title="T" align="start" actions={<span>a</span>} />);
-    expect(container.querySelector('[data-slot="hero"]')?.className).toContain('text-left');
+    expect(container.querySelector('[data-slot="hero"]')?.className).toContain('text-start');
     expect(container.querySelector('[data-slot="hero-actions"]')?.className).toContain('justify-start');
   });
 });
