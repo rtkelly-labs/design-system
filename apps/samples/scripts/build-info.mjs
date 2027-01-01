@@ -35,7 +35,7 @@ const info = {
   sha: head,
   dirty: dirty('.'),
   designSystem: {
-    version: json('node_modules/@rtkelly-labs/design-system/package.json').version,
+    version: json('node_modules/@umbound/design-system/package.json').version,
     source: swapped ? `git:${swapped.slice(0, 12)}` : 'local',
     sha: swapped ?? head,
     dirty: !swapped && dirty('../../packages/design-system'),

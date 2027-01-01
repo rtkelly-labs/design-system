@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState, useSyncExternalStore } from 'react';
-import { Button, cn } from '@rtkelly-labs/design-system';
+import { Button, cn } from '@umbound/design-system';
 import { FrontPage, GUTTER, LEDE } from '../front/Front';
 import { Title } from '../front/Title';
 import { PLACES_FOR_TALLEST, SIDES } from './peaks';

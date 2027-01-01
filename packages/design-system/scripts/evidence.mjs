@@ -20,8 +20,9 @@
  *   - **Two tiers.** *Ephemeral* — a pull request or merge-queue run: Actions
  *     artifacts `evidence-<part>-<sha>`, 14 days. *Durable* — a push to
  *     `main`: the same artifacts for 7 days (the run page), and then
- *     `evidence-archive.yml` packs every stored part into assets of a rolling
- *     weekly prerelease, `evidence-<ISO week>` (`evidence-2026-W49`):
+ *     `evidence-archive.yml` packs every stored part into assets of that
+ *     day's prerelease, `evidence-<UTC date>` (`evidence-2027-01-02`; until
+ *     the end of 2026 one a week, `evidence-2026-W49`):
  *     `<sha>-<part>.json` for a JSON part, `<sha>-<group>.tar.gz` for the rest
  *     (shards grouped: `snapshots`, `telemetry`, `playwright-report`), and
  *     `<sha>-manifest-<source>.json` last.
@@ -131,14 +132,33 @@ export function durableLocation(part, sha, release) {
   return { release, asset: `${sha}-${assetGroup(part)}.tar.gz`, member: `${part}/` };
 }
 
-/** `evidence-2026-W49`: the ISO week of a commit, the rolling release its evidence goes to. */
-export function releaseTag(date) {
+/** `evidence-2027-01-02`: the UTC day of a commit, the release its evidence goes to. */
+export const releaseTag = (date) => `evidence-${date.toISOString().slice(0, 10)}`;
+
+/** `evidence-2026-W49`: the ISO week of a commit, where its evidence went before releases were daily. Only read. */
+export function weeklyReleaseTag(date) {
   const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
   const day = d.getUTCDay() || 7;
   d.setUTCDate(d.getUTCDate() + 4 - day);
   const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
   const week = Math.ceil(((d - yearStart) / 86400000 + 1) / 7);
   return `evidence-${d.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
+}
+
+/**
+ * Every release a commit of these dates can be in, likeliest first: its day,
+ * its week from before releases were daily, and the neighbours of both.
+ */
+export function releaseTagsFor(dates) {
+  const shifted = (days) => dates.map((date) => new Date(date.getTime() + days * 86400000));
+  return [
+    ...new Set([
+      ...shifted(0).map(releaseTag),
+      ...shifted(0).map(weeklyReleaseTag),
+      ...[1, -1].flatMap(shifted).map(releaseTag),
+      ...[7, -7].flatMap(shifted).map(weeklyReleaseTag),
+    ]),
+  ];
 }
 
 /** JSON with object keys sorted at every depth, so equal data serialises equally. */
@@ -503,26 +523,22 @@ export async function baseFor(env = process.env) {
 }
 
 /**
- * A main commit's manifest from its weekly release. Which week is not
- * recorded anywhere a sha alone can reach, so it is derived from the
- * commit's dates and the neighbouring weeks are tried: a commit made late on
- * a Sunday can be published in the next week's release.
+ * A main commit's manifest from its release. Which release is not recorded
+ * anywhere a sha alone can reach, so it is derived from the commit's dates and
+ * the neighbouring ones are tried: a commit made just before midnight can be
+ * published in the next day's release.
  */
 export async function loadManifest(sha, source) {
   const commit = await github(`/commits/${sha}`);
   const dates = [commit?.commit?.committer?.date, commit?.commit?.author?.date].filter(Boolean).map((d) => new Date(d));
-  const tags = new Set();
-  for (const date of dates) {
-    for (const offset of [0, 7, -7]) tags.add(releaseTag(new Date(date.getTime() + offset * 86400000)));
-  }
-  for (const tag of tags) {
+  for (const tag of releaseTagsFor(dates)) {
     const bytes = await fetchAsset(tag, `${sha}-manifest-${source}.json`);
     if (!bytes) continue;
     try {
       const parsed = JSON.parse(bytes.toString('utf8'));
       if (parsed.kind === 'evidence-manifest') return parsed;
     } catch {
-      /* try the next week */
+      /* try the next release */
     }
   }
   return null;
@@ -886,7 +902,7 @@ const run = (command, args, options = {}) =>
  * Publish one main run's stored parts as release assets.
  *
  * Reads the run's manifest(s), downloads only the parts they say were stored,
- * packs them, makes sure the week's prerelease exists (never "Latest"), checks
+ * packs them, makes sure the day's prerelease exists (never "Latest"), checks
  * the asset count against the limit — loudly, the one failure here that
  * exits non-zero — and uploads with `--clobber`, manifest last, so a manifest
  * on a release always means its parts are there.
@@ -977,7 +993,7 @@ async function publish(values) {
     if (existing.size + adding > RELEASE_ASSET_LIMIT) {
       console.log(
         `::error::${release} holds ${existing.size} assets; ${adding} more would cross GitHub's ${RELEASE_ASSET_LIMIT}-asset limit. ` +
-          'Shorten the release period in releaseTag() (docs/operations.md).',
+          'Put more parts in one asset: see durableLocation() and docs/operations.md.',
       );
       process.exitCode = 1;
       return;
@@ -1001,7 +1017,7 @@ export function partsLost(published, next) {
     .sort();
 }
 
-/** Create the week's prerelease if it is missing; two archive runs may race to do it. */
+/** Create the day's prerelease if it is missing; two archive runs may race to do it. */
 function ensureRelease(gh, release, sha) {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
@@ -1012,7 +1028,7 @@ function ensureRelease(gh, release, sha) {
         gh([
           'release', 'create', release, '--prerelease', '--latest=false', '--target', sha,
           '--title', `Evidence ${release.replace(/^evidence-/, '')}`,
-          '--notes', 'CI evidence for every main commit this week: `<sha>-<part>.json|.tar.gz` and `<sha>-manifest-<source>.json`. Data for comparison (Diffra), not a release of the package. See packages/design-system/docs/operations.md.',
+          '--notes', 'CI evidence for every main commit this day (UTC): `<sha>-<part>.json|.tar.gz` and `<sha>-manifest-<source>.json`. Data for comparison (Diffra), not a release of the package. See packages/design-system/docs/operations.md.',
         ]);
         return;
       } catch {

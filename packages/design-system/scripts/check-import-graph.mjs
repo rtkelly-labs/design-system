@@ -6,7 +6,7 @@
  * a structural regression that has shipped before.
  *
  * 1. **Packages a case must not contain.** Each case is a synthetic consumer
- *    entry point, `import { … } from '@rtkelly-labs/design-system'`, bundled by
+ *    entry point, `import { … } from '@umbound/design-system'`, bundled by
  *    esbuild through the package's own name, so its `exports` map and its
  *    `sideEffects` field decide what is reachable, exactly as they do in a
  *    consumer's `node_modules`. `react` and `react-dom` are external, and every
@@ -64,8 +64,8 @@ if (!existsSync(path.join(PACKAGE_DIR, 'package.json'))) {
   process.exit(1);
 }
 const manifest = JSON.parse(readFileSync(path.join(PACKAGE_DIR, 'package.json'), 'utf8'));
-if (manifest.name !== '@rtkelly-labs/design-system') {
-  console.error(`${PACKAGE_DIR} is ${manifest.name}, not @rtkelly-labs/design-system.`);
+if (manifest.name !== '@umbound/design-system') {
+  console.error(`${PACKAGE_DIR} is ${manifest.name}, not @umbound/design-system.`);
   process.exit(1);
 }
 if (PACKAGE_DIR === ROOT && !existsSync(path.join(ROOT, 'dist', 'index.js'))) {

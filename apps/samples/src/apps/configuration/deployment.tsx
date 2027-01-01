@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Badge, ErrorSummary, Input, PageState, Pipeline, Switch, useOptionalToast } from '@rtkelly-labs/design-system';
-import type { ErrorSummaryError, PipelineItem } from '@rtkelly-labs/design-system';
+import { Badge, ErrorSummary, Input, PageState, Pipeline, Switch, useOptionalToast } from '@umbound/design-system';
+import type { ErrorSummaryError, PipelineItem } from '@umbound/design-system';
 import { SaveBar, SettingGroup } from '@/apps/settings/parts';
 import { PairField, PresetField, ReadLines, VariableRows } from './fields';
 import type { Line, Variable } from './fields';

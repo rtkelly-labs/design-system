@@ -1,8 +1,8 @@
 ---
 name: design-system-usage
 description: >
-  Build pages and components against @rtkelly-labs/design-system (React + Tailwind 4
-  system). Activate when importing from @rtkelly-labs/design-system,
+  Build pages and components against @umbound/design-system (React + Tailwind 4
+  system). Activate when importing from @umbound/design-system,
   theming with its Level ladder, or using DataTable, SlideDeck, ThemeProvider.
   Covers the token rules, the single-primitive-library rule, and the component
   surfaces an agent cannot discover from code alone.
@@ -11,17 +11,17 @@ metadata:
   version: '1.0'
 ---
 
-# Using @rtkelly-labs/design-system
+# Using @umbound/design-system
 
 React-only. Import components and the `cn`/`recipe` helpers from the package
 root; styles ship as one stylesheet you must import once:
 
 ```tsx no-check
-import '@rtkelly-labs/design-system/styles.css';
+import '@umbound/design-system/styles.css';
 ```
 
 ```tsx
-import { Button, DataTable, ThemeProvider } from '@rtkelly-labs/design-system';
+import { Button, DataTable, ThemeProvider } from '@umbound/design-system';
 ```
 
 ## Non-negotiables
@@ -55,7 +55,7 @@ When the one you need is missing, draw it with `drawIcon(name, path)`:
    `NetworkIcon` and `TerminalIcon`, look at the picture, and redraw it if it stands out.
 
 ```tsx
-import { drawIcon } from '@rtkelly-labs/design-system';
+import { drawIcon } from '@umbound/design-system';
 
 export const PlugIcon = drawIcon('Plug', 'M8 3v6M16 3v6M5 9h14v6H5zM12 15v6');
 ```

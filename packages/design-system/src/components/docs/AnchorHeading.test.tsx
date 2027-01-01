@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AnchorHeading } from './AnchorHeading';
 
@@ -71,13 +71,21 @@ describe('AnchorHeading copy feedback', () => {
     writeText.mockRejectedValue(new Error('denied'));
     const link = await copyLink();
     expect(screen.getByRole('status').textContent).toBe('Copy failed');
-    expect(link.textContent).toBe('✕Copy failed');
+    expect(link.textContent).toBe('Copy failed');
   });
 
   it('keeps a mark for the failure where prose.css hides the label', async () => {
+    // It hides each `span` in the link, so the mark must not be one, and has to say it alone.
+    const drawn = (link: Element) => link.querySelector(':scope > svg path')?.getAttribute('d');
+    const { container, unmount } = render(<AnchorHeading level={2} id="idle">Idle</AnchorHeading>);
+    const idle = drawn(container.querySelector('a')!);
+    unmount();
+    const copied = drawn(await copyLink());
+    cleanup();
     writeText.mockRejectedValue(new Error('denied'));
-    const link = await copyLink();
-    expect(link.querySelector('span')?.classList.contains('inline!')).toBe(true);
+    const failed = drawn(await copyLink());
+    expect(failed).toBeTruthy();
+    expect([idle, copied]).not.toContain(failed);
   });
 
   it.each([

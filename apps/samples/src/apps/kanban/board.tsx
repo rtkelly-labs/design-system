@@ -40,7 +40,7 @@ import {
   TextArea,
   Toolbar,
   useToast,
-} from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
 import { EdgeRules, PanePager, useScrollCue } from '../scroll-cue';
 import { refused, shown } from '../../samples/useDesktop';
 import { SAID_ABOVE } from '../../samples/useEmbedded';

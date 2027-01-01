@@ -33,7 +33,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import docgen from 'react-docgen-typescript';
 
-import { slugify } from '@rtkelly-labs/design-system';
+import { slugify } from '@umbound/design-system';
 import { CATALOGUED, CATEGORIES, GROUPS } from '../../../packages/design-system/.storybook/sidebar.ts';
 import { MARKS, type Preview } from '../../../packages/design-system/src/lib/preview.ts';
 import { parseManifesto } from '../../../packages/design-system/src/stories/manifesto/parse.ts';
@@ -310,6 +310,6 @@ console.log(
 // Render the canonical admin demos against the published package entry.
 // Rewriting imports prevents a second copy of its React contexts in the site.
 const adminSource = readFileSync(path.join(PKG, 'src/stories/admin/fixtures.tsx'), 'utf8');
-const admin = adminSource.replace(/from (['"])\.\.\/\.\.\/(?:icons|(?:components|theme)\/[^'"]+)\1/g, "from '@rtkelly-labs/design-system'");
+const admin = adminSource.replace(/from (['"])\.\.\/\.\.\/(?:icons|(?:components|theme)\/[^'"]+)\1/g, "from '@umbound/design-system'");
 if (/from ['"]\./.test(admin)) throw new Error('Admin fixture introduced an unsupported relative import');
 writeFileSync(path.join(SITE, 'src/generated/admin.tsx'), "'use client';\n\n" + admin);

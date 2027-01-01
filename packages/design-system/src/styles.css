@@ -1,4 +1,4 @@
-/* @rtkelly-labs/design-system — the full opinionated stylesheet.
+/* @umbound/design-system — the full opinionated stylesheet.
  *
  * theme.css alone ships the tokens and nothing else, for consumers who want to
  * bring their own resets and fonts. This file layers on the web fonts and the
@@ -162,6 +162,11 @@ code, pre {
   font-family: var(--ds-font-mono) !important;
 }
 
+/* As the heading roles do: a word longer than its line breaks. In a layer, so a utility can undo it. */
+@layer base {
+  h1, h2, h3, h4, h5, h6 { overflow-wrap: anywhere; }
+}
+
 /* Radius, as a token rather than a reset.
  *
  * This was `*, *::before, *::after { border-radius: 0px !important }` — a
@@ -222,7 +227,8 @@ code, pre {
 @media print {
   @page { margin: 16mm 14mm; }
 
-  /* Code ligatures are for the screen. Copied from a PDF in Chrome, Edge or
+  /* Code ligatures are for the screen, where a sign keeps the width of its characters and what is
+   * copied is what was typed. Copied from a PDF in Chrome, Edge or
    * Firefox, a joined sign gives other characters: `!==` came out as `=`. */
   html { font-variant-ligatures: no-contextual; }
 

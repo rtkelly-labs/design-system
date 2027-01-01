@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
-import { ArrowLeftIcon, Badge, Button, ChevronLeftIcon, ChevronRightIcon, CloseIcon, CodeBlock, Inline, LEVELS, SegmentedControl, Select, Stack, Switch, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Toolbar, cn } from '@rtkelly-labs/design-system';
+import { ArrowLeftIcon, Badge, Button, ChevronLeftIcon, ChevronRightIcon, CloseIcon, CodeBlock, Inline, LEVELS, SegmentedControl, Select, Stack, Switch, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Toolbar, cn } from '@umbound/design-system';
 import { SAID_ABOVE } from '../../samples/useEmbedded';
 import { ADDRESS, CHOICES, MOST, VIEWS, WIDTHS, useAddress, writeAddress } from './address';
 import type { Address, Width } from './address';
