@@ -1,10 +1,11 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { boxDomain, summarise } from './boxes';
+import { boxDomain, numbersOf, summarise } from './boxes';
 
 const number = fc.oneof(
   fc.integer({ min: -1000, max: 1000 }),
   fc.integer({ min: 0, max: 5_000_000 }),
+  fc.integer({ min: -5_000_000, max: 0 }),
   // A zero with a minus is a zero.
   fc.double({ min: -1, max: 1, noNaN: true }).map((value) => value + 0));
 const list = fc.array(number, { minLength: 1, maxLength: 80 });
@@ -28,23 +29,34 @@ describe('summarise', () => {
   });
 });
 
+describe('numbersOf', () => {
+  it('is nothing when one of the five is not a number, and leaves out what is not one of those outside', () => {
+    const box = { low: 1, q1: 2, median: 3, q3: 4, high: 5 };
+    expect(numbersOf(box)).toEqual(box);
+    expect(numbersOf({ ...box, outside: [9, Number.NaN] })).toEqual({ ...box, outside: [9] });
+    for (const part of ['low', 'q1', 'median', 'q3', 'high']) expect(numbersOf({ ...box, [part]: Number.NaN })).toBeUndefined();
+  });
+});
+
 describe('boxDomain', () => {
   it('holds every box, however far out one number is', async () => {
     await fc.assert(fc.property(fc.array(list, { minLength: 1, maxLength: 8 }), (lists) => {
       const boxes = lists.map((values) => summarise(values)!);
       const [low, high] = boxDomain(boxes);
       expect(high).toBeGreaterThan(low);
-      const near = Math.max(...boxes.map((box) => box.high));
+      const near = Math.max(...boxes.map((box) => box.high)) - Math.min(...boxes.map((box) => box.low));
       for (const box of boxes) {
         expect(box.low).toBeGreaterThanOrEqual(low);
         expect(box.high).toBeLessThanOrEqual(high);
       }
-      // The largest that is not far out is at least two fifths of the way along, where they are not all one number.
-      if (near > low && high - low !== 2) expect((near - low) / (high - low)).toBeGreaterThanOrEqual(0.4 - 1e-9);
+      // They have at least two fifths of it, where they are not all one number.
+      if (near > 0) expect(near / (high - low)).toBeGreaterThanOrEqual(0.4 - 1e-9);
     }));
   });
   it('ends past the last near one when a number is far out', () => {
-    expect(boxDomain([summarise([1, 2, 3, 4, 5, 6, 7, 8, 9, 9000])!])[1]).toBeCloseTo(10.35);
+    expect(boxDomain([summarise([1, 2, 3, 4, 5, 6, 7, 8, 9, 9000])!])[1]).toBeCloseTo(10.2);
+    expect(boxDomain([summarise([-9000, 1, 2, 3, 4, 5, 6, 7, 8, 9])!])[0]).toBeCloseTo(-0.2);
+    expect(boxDomain([summarise([-9000, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9000])!]).map((end) => Number(end.toFixed(6)))).toEqual([-0.2, 10.2]);
     expect(boxDomain([summarise([1, 2, 3, 4, 5, 6, 7, 8, 9, 16])!])).toEqual([0, 16]);
     expect(boxDomain([summarise([96, 97, 98, 99])!])).toEqual([96, 99]);
     expect(boxDomain([summarise([5, 5, 5])!])).toEqual([4, 6]);
