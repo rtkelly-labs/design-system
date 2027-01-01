@@ -56,7 +56,8 @@ const short = (value: number, locale?: string) => {
   return `${rounded(near, Math.abs(near) >= 100 || size === 1 ? 0 : Math.abs(near) >= 10 ? 1 : 2, locale)}${letter}`;
 };
 /** One value of every length there is on an axis, for the room the longest takes. What is just under 10, 100 and so on rounds to one digit more. */
-export const valuesAlong = (ends: readonly number[]) => ends.filter((end) => end !== 0).flatMap((end) => {
+export const valuesAlong = (ends: readonly number[]) => [0, ...ends].flatMap((end) => {
+  if (end === 0) return [0];
   const power = Math.sign(end) * 10 ** Math.floor(Math.log10(Math.abs(end)));
   return [end, ...Array.from({ length: 12 }, (_, i) => 10 ** i).flatMap((by) => [(end / by) * 0.98765, (end / by) * 0.4321, (power / by) * 0.9999999])];
 });

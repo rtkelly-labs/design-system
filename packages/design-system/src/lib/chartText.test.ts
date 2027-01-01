@@ -61,6 +61,10 @@ describe('chartText', () => {
     }), { numRuns: 5000, examples: [[1_000_000, false, 1, true], [2_000_000, false, 0.5, true]] });
   });
 
+  it('measures an axis that is only zero by its zero', () => {
+    expect(valuesAlong([0, 0])).toContain(0);
+  });
+
   it('writes what would be 1,000k as 1M, and a tiny value as it is', () => {
     expect([999_400, 999_999].map(valueNumbers([0, 2_000_000], undefined, true).at(-1)!)).toEqual(['999k', '1M']);
     expect(valueNumbers([0, 1e-21], undefined, true).at(-1)!(1e-21)).not.toBe('0');
