@@ -43,10 +43,6 @@ export const MANIFEST = {
     kind: 'runtime',
     why: 'The primitive layer — the one permitted focus-management implementation, and why it is this one: docs/adr/0021-one-interaction-library.md. Runtime rather than peer because a consumer should get working components without opting in. Brings 9 packages, all MIT (verified at 1.8.0, not just the 1.7.0 the evaluation measured).',
   },
-  '@visx/axis': {
-    kind: 'runtime',
-    why: 'Rendering-only SVG axis geometry for composed brutalist charts (AxisBottom, AxisLeft). It owns no focus, popup, keyboard, or application interaction; see ADR 0005.',
-  },
   '@visx/grid': {
     kind: 'runtime',
     why: 'Rendering-only SVG grid geometry (GridRows, GridColumns) for composed brutalist charts; no interaction primitives. See ADR 0005.',

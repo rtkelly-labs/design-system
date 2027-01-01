@@ -4,6 +4,8 @@ import { scaleLinear, scaleLog } from '@visx/scale';
 import { useCallback, useEffect, useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type RefAttributes } from 'react';
 import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
+import { useTextWidth } from '../hooks/useTextWidth';
+import { clearTicks, fitTicks } from '../lib/chartText';
 import { cn, recipe } from '../lib/recipe';
 import type { Density } from '../lib/theme';
 import {
@@ -159,6 +161,7 @@ export function LatencyHistogram(
   const bucketing = binning ?? scale;
   const styles = latencyHistogram();
   const [measureRef, measured] = useMeasuredWidth(FALLBACK_WIDTH);
+  const measure = useTextWidth();
   const width = Math.floor(measured / zoom);
 
   const buckets = useMemo<LatencyBucket[]>(() => {
@@ -188,7 +191,12 @@ export function LatencyHistogram(
   const hi = buckets[buckets.length - 1]?.to ?? 1;
   const sloShown = slo && slo.value >= lo && slo.value <= hi ? slo : null;
   // Every label has a row of its own above the plot, so it is clear of the bars whatever the data is.
-  const drawnMarkers = markerStyle === 'none' ? [] : markers;
+  // The bars keep half the height. What gives way is the lowest percentiles, which are also in the line below.
+  const asked = markerStyle === 'none' ? [] : markers;
+  const fits = Math.max(0, Math.floor(((heightProp ?? 1000) / zoom / 2 - 8) / layout.line) - (sloShown ? 1 : 0));
+  const highest = [...asked].sort((a, b) => b.p - a.p).slice(0, fits);
+  const drawnMarkers = asked.filter((marker) => highest.includes(marker));
+  const closeUp = heightProp === undefined ? 0 : Math.max(0, LABEL_ROWS - drawnMarkers.length - (sloShown ? 1 : 0)) * layout.line;
   const labelRows = drawnMarkers.length + (sloShown ? 1 : 0);
   const wantedTop = Math.max(0, labelRows - LABEL_ROWS) * layout.line;
   const height = (heightProp ?? layout.height + wantedTop) / zoom;
@@ -196,8 +204,8 @@ export function LatencyHistogram(
   const extraTop = Math.max(0, Math.min(wantedTop, height - layout.margin.top - layout.margin.bottom - MIN_PLOT));
   const rowStep = extraTop < wantedTop ? (layout.margin.top + extraTop - 4) / labelRows : layout.line;
   const MARGIN = useMemo(
-    () => ({ ...layout.margin, top: layout.margin.top + extraTop, right: layout.margin.right + (cumulative ? 34 : 0) }),
-    [cumulative, layout, extraTop],
+    () => ({ ...layout.margin, top: layout.margin.top + extraTop - closeUp, right: layout.margin.right + (cumulative ? 34 : 0) }),
+    [cumulative, layout, extraTop, closeUp],
   );
   const overSlo = useMemo(() => {
     if (!slo || !total) return null;
@@ -220,9 +228,8 @@ export function LatencyHistogram(
     [useLog, lo, hi, innerWidth],
   );
   const maxCount = Math.max(1, ...buckets.map((bucket) => bucket.count));
-  const yScale = useMemo(() => scaleLinear<number>({ domain: [0, maxCount], range: [innerHeight, 0], nice: true }), [maxCount, innerHeight]);
-  const xTicks = useLog ? logTicks(lo, hi, Math.max(2, Math.floor(innerWidth / 64))) : xScale.ticks(Math.max(2, Math.floor(innerWidth / 80)));
-  const yTicks = yScale.ticks(3);
+  const { scale: yScale, ticks: yTicks } = useMemo(() => fitTicks(measure, () => scaleLinear<number>({ domain: [0, maxCount], range: [innerHeight, 0] }), () => formatCount, 'y', innerHeight, { whole: true }), [maxCount, innerHeight, measure]);
+  const xTicks = clearTicks(measure, (count) => (useLog ? logTicks(lo, hi, count) : xScale.ticks(count)), xScale, formatValue, 10);
 
   const bucketAt = useCallback((event: MouseEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -276,7 +283,7 @@ export function LatencyHistogram(
   // From the right-hand edge inwards: a label opens to the left when it would run off the plot, or into a
   // line whose own label opens to the left. It never does so where it would leave the chart on that side.
   labels.forEach((entry, index) => {
-    const room = Math.max(72, entry.text.length * 8);
+    const room = measure(entry.text) + 8;
     const next = labels[index - 1];
     const roomLeft = entry.x + MARGIN.left >= room;
     entry.flip = roomLeft && (entry.x > innerWidth - room || Boolean(next?.flip && next.x - entry.x < room));

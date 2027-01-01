@@ -38,6 +38,11 @@ export interface ModalProps
    * out, focus goes to the dialog itself, so its title is what is announced.
    */
   initialFocus?: RefObject<HTMLElement | null>;
+  /**
+   * What takes focus when it closes. Left out, it goes back to what had it when the dialog opened, which for
+   * a dialog that was open from the start is nothing: name the button that opens it.
+   */
+  finalFocus?: RefObject<HTMLElement | null>;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). */
   labels?: Labels<'modal'>;
   /** Added to the dialog itself. A `max-w-*` here wins over its own. */
@@ -96,6 +101,7 @@ export function Modal(
     footer,
     closeOnBackdropClick = true,
     initialFocus,
+    finalFocus,
     labels,
     className,
     ...props
@@ -129,6 +135,7 @@ export function Modal(
             // then silently falls back to the first tabbable element. Reading
             // `.current` at focus time is the same intent without the race.
             initialFocus={() => initialFocus?.current ?? popup.current}
+            finalFocus={finalFocus}
             data-slot="modal"
             data-framed=""
             // `class`, not an appended string: a caller's `max-w-3xl` would
