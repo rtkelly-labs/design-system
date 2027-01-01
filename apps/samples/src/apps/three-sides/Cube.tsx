@@ -1,4 +1,4 @@
-import { cn, LatencyHeatmap, Pipeline, TimeSeriesChart } from '@rtkelly-labs/design-system';
+import { cn, LatencyHeatmap, Pipeline, TimeSeriesChart } from '@umbound/design-system';
 import { PLACES } from '../front/places';
 import { BANDS, RANGE, REQUESTS, STAGES } from './data';
 

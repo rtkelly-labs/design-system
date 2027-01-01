@@ -1,7 +1,7 @@
 'use client';
 
-import { DiffIcon, ErrorIcon, FileIcon, TerminalIcon, cn } from '@rtkelly-labs/design-system';
-import type { Icon as IconType } from '@rtkelly-labs/design-system';
+import { DiffIcon, ErrorIcon, FileIcon, TerminalIcon, cn } from '@umbound/design-system';
+import type { Icon as IconType } from '@umbound/design-system';
 import type { PanelView } from './panel';
 import type { Side } from './sidebar';
 

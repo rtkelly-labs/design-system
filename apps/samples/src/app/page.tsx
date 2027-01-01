@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ShellPage } from '@rtkelly-labs/design-system';
+import { ShellPage } from '@umbound/design-system';
 import { SAMPLES, SAMPLE_GROUPS } from '@/samples/registry';
 
 export const metadata: Metadata = {
@@ -12,7 +12,7 @@ export default function Index() {
   return (
     <ShellPage id="main-content" title="Design system samples">
       <p className="m-0 max-w-3xl text-content-secondary">
-        Product pages built on <code>@rtkelly-labs/design-system</code>, the tiers underneath them, cards that state one
+        Product pages built on <code>@umbound/design-system</code>, the tiers underneath them, cards that state one
         design choice each, and, while an A/B comparison is open, the proposals it compares.
       </p>
       {SAMPLE_GROUPS.filter((group) => SAMPLES.some((sample) => sample.group === group.id)).map((group) => (

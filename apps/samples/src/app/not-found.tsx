@@ -1,4 +1,4 @@
-import { Button, EmptyState, ShellPage } from '@rtkelly-labs/design-system';
+import { Button, EmptyState, ShellPage } from '@umbound/design-system';
 
 export default function NotFound() {
   return (

@@ -28,8 +28,8 @@ import {
   useFileDrop,
   useAppShell,
   useTheme,
-} from '@rtkelly-labs/design-system';
-import type { AppShellGroup, AppShellSetting, Command, ThemeLevel } from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
+import type { AppShellGroup, AppShellSetting, Command, ThemeLevel } from '@umbound/design-system';
 import { formatForDisplay, useHotkeys } from '@tanstack/react-hotkeys';
 import { post, readFromApp } from '../../samples/bridge';
 import type { FromApp, FromDesktop } from '../../samples/bridge';

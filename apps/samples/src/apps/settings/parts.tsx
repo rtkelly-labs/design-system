@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Button, ButtonGroup, Switch, useOptionalToast } from '@rtkelly-labs/design-system';
+import { Button, ButtonGroup, Switch, useOptionalToast } from '@umbound/design-system';
 
 /**
  * Pieces the settings examples share. None of these exist in the package; each

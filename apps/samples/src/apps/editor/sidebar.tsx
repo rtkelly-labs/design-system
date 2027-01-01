@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { BracesIcon, Button, ChangeCount, ChevronDownIcon, ChevronRightIcon, CodeIcon, FileIcon, cn } from '@rtkelly-labs/design-system';
+import { BracesIcon, Button, ChangeCount, ChevronDownIcon, ChevronRightIcon, CodeIcon, FileIcon, cn } from '@umbound/design-system';
 import { BRANCH, PATHS, countChange, diff, nameOf } from './data';
 import type { Sources } from './data';
 

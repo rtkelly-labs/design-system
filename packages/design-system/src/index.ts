@@ -1,4 +1,4 @@
-// @rtkelly-labs/design-system main entrypoint
+// @umbound/design-system main entrypoint
 
 export * from './tokens';
 
@@ -136,6 +136,7 @@ export * from './components/RadioGroup';
 // The form-level half of validation (issue 50): the field errors above,
 // gathered at the top of the form as links that move focus to each field.
 export * from './components/ErrorSummary';
+export * from './components/Wizard';
 export * from './components/Swatch';
 export * from './components/StatCard';
 export * from './components/Table';

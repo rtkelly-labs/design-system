@@ -65,8 +65,8 @@ describe('HeatGrid', () => {
 
   it('draws any numbers, leaves out a name only among numbers or times, and never the cells of a row', async () => {
     const value = fc.oneof(fc.constant(null), fc.integer({ min: -1_000_000, max: 1_000_000_000 }), fc.double({ noNaN: true, min: -10, max: 10 }));
-    await fc.assert(fc.property(fc.integer({ min: 1, max: 60 }), fc.array(fc.array(value, { maxLength: 60 }), { minLength: 1, maxLength: 6 }), fc.boolean(), (count, lists, times) => {
-      const names = Array.from({ length: count }, (_, i) => (times ? `${i}:00` : `Team ${i}`));
+    await fc.assert(fc.property(fc.integer({ min: 1, max: 60 }), fc.array(fc.array(value, { maxLength: 60 }), { minLength: 1, maxLength: 6 }), fc.constantFrom<[boolean, (i: number) => string]>([true, (i) => `${i}:00`], [true, (i) => `${(i % 28) + 1} ${i < 28 ? 'Jan' : 'Feb'}`], [false, (i) => `Team ${i}`], [false, (i) => `${i}th attempt`], [false, (i) => `${i}-step sign-in`]), (count, lists, [times, nameOf]) => {
+      const names = Array.from({ length: count }, (_, i) => nameOf(i));
       const { container, unmount } = render(<HeatGrid label="Any" columns={names} rows={lists.map((values, i) => ({ name: `row ${i}`, values }))} />);
       const grid = container.querySelector('table');
       const some = lists.some((list) => list.slice(0, count).some((each) => each !== null));

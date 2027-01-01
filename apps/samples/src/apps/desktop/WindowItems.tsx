@@ -1,4 +1,4 @@
-import { MenuItem, MenuSeparator } from '@rtkelly-labs/design-system';
+import { MenuItem, MenuSeparator } from '@umbound/design-system';
 import type { DesktopWindow, Snap } from './windows';
 
 const PLACES: readonly [label: string, snap: Snap | null][] = [['Left half', 'left'], ['Right half', 'right'], ['Full size', 'full'], ['Own size', null]];
