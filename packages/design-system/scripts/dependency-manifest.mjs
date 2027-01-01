@@ -148,6 +148,10 @@ export const MANIFEST = {
     kind: 'dev',
     why: 'Reads which file imports which, types included, for `pnpm check:layers`, which holds the layers of ADR 0025. MIT.',
   },
+  archunit: {
+    kind: 'dev',
+    why: 'Architecture rules as unit tests: what kind of file each folder holds, in `src/architecture.test.ts`. It asks for TypeScript 5, and `pnpm-workspace.yaml` gives it the 6 the scripts read, so it moves when they do. MIT.',
+  },
   fallow: {
     kind: 'dev',
     why: 'How hard each function is to follow, and where to start reading a change: `pnpm complexity` and `pnpm review:brief`. Instruments, not gates. In place of `eslint-plugin-sonarjs`, whose licence is not an open-source one. Prebuilt binaries, MIT.',
