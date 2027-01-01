@@ -1,12 +1,12 @@
 # DESIGN.md — the manifesto, and the decisions under it
 
-**@rtkelly-labs/design-system** · the visual language for everything rtkelly labs makes: engineering tools, documentation,
+**@umbound/design-system** · the visual language for everything rtkelly labs makes: engineering tools, documentation,
 writing, terminals, and what agents generate.
 
 This file is the portable form of the brand, written for a person or an agent arriving with no context and asked to
 make something that looks like the rest. It holds decisions, not values: those are in `src/theme/`, and in the
 [token files](./packages/design-system/tokens) generated from it, installable as
-`@rtkelly-labs/design-system/tokens/slate.tokens.json`.
+`@umbound/design-system/tokens/slate.tokens.json`.
 
 **This file says what the design intends, and code holds the rules that follow from it.** Each rule names the heading here
 that it enforces, and says so when it fails, so a finding leads back to the reason. `pnpm rules` prints them the other way
@@ -304,6 +304,8 @@ once.** An application starts in the work: no hero, no welcome, and no sentence 
   that title.
 - **One reading line.** Use two columns only when both fill, or hold different things. Ask the container how many fit, not
   the window.
+- **One question to a screen only when an answer decides the next.** That is `Wizard`. Fields that do not depend on each
+  other are one form.
 - **Tie far things together.** A value at the far end of a wide row needs a rule under the row, or to move closer.
 - **Evidence gets the width.** Tables and diffs span their container. A row of figures is one strip, not a row of boxes.
 - **The words on a chart fit what it is given**, and the least important gives way first: steps of the axis, then digits,

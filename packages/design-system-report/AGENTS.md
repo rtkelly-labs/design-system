@@ -1,6 +1,6 @@
 # AGENTS.md: the report generator
 
-Renders a `.tsx` file to one self-contained HTML report, styled by `@rtkelly-labs/design-system`, and to PDF with `--pdf`.
+Renders a `.tsx` file to one self-contained HTML report, styled by `@umbound/design-system`, and to PDF with `--pdf`.
 How to use it is in the [README](./README.md). How a page should look is in [`DESIGN.md`](../../DESIGN.md).
 
 ## Decisions

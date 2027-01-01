@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LEVELS, contrastRatio } from '@rtkelly-labs/design-system';
+import { LEVELS, contrastRatio } from '@umbound/design-system';
 import { asRatio, asSeen, closeness, matches, reads } from '../src/apps/colours/match.ts';
 
 test('a token is found from its own colour, whichever job it is for', () => {

@@ -4,8 +4,8 @@ import {
   Avatar, Badge, Button, Card, Checkbox, DeltaValue, Divider, EmptyState, ErrorSummary, FieldAction, Fieldset, IdChip, Inline, Input, MetadataGrid,
   NoteBlock, PageHeader, Pagination, Progress, SegmentedControl, Select, SeverityBadge, Skeleton, Sparkline, Stack, StatCard, Switch, Table, TableBody,
   TableCell, TableHead, TableHeader, TableRow, Tabs, TabsList, TabsPanel, TabsTab, Tag, TextArea, Toolbar, cn,
-} from '@rtkelly-labs/design-system';
-import type { PaginationProps, SegmentedControlProps } from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
+import type { PaginationProps, SegmentedControlProps } from '@umbound/design-system';
 import { isHandler, isPiece } from './draw';
 import type { Piece } from './draw';
 import type { ComponentName } from './drawn';

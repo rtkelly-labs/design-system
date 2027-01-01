@@ -1,4 +1,4 @@
-import { Button } from '@rtkelly-labs/design-system';
+import { Button } from '@umbound/design-system';
 import { FrontPage, LEDE } from '../front/Front';
 import { STANDING, Title } from '../front/Title';
 import { Sunset } from './Sunset';

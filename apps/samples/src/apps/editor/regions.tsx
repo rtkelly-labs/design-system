@@ -3,7 +3,7 @@
 import { useRef } from 'react';
 import { Separator, useGroupRef } from 'react-resizable-panels';
 import type { Layout } from 'react-resizable-panels';
-import { cn } from '@rtkelly-labs/design-system';
+import { cn } from '@umbound/design-system';
 
 const EDGE = 'relative z-raised shrink-0 touch-none bg-edge-subtle outline-none! after:absolute before:absolute before:bg-accent-primary before:opacity-0 '
   + 'data-[separator=hover]:before:opacity-100 data-[separator=active]:before:opacity-100 focus-visible:before:opacity-100 print:hidden';
