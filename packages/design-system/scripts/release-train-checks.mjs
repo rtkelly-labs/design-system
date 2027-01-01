@@ -62,6 +62,15 @@ function runIdOf(check) {
 }
 
 /**
+ * @param output  one check run as JSON on each line, from every page; `null` when the request failed
+ * @throws when there is no answer to read, because the train must not take that for a commit with no checks
+ */
+export function readCheckRuns(output) {
+  if (output === null) throw new Error('the request failed');
+  return output.split('\n').filter(Boolean).map((line) => JSON.parse(line));
+}
+
+/**
  * @param checkRuns  the `check_runs` array from the commit's check-runs API
  * @param selfRunId  `GITHUB_RUN_ID`; omit outside Actions and only names are used
  * @returns the checks whose state should gate the release

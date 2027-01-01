@@ -286,6 +286,28 @@ function monotoneTangents(points: readonly PlotPoint[]): number[] {
   return tangents;
 }
 
+/**
+ * Places along each run as `linePath` draws it, with a curve cut at least every 4px. A curve only rises or only falls between
+ * two readings, so a straight line between two places is never further than that from it, along the chart.
+ */
+export function pointsAlong(segments: ReadonlyArray<readonly PlotPoint[]>, curve: TimeSeriesCurve): PlotPoint[][] {
+  return segments.map((points) => {
+    const tangents = curve === 'monotone' && points.length > 2 ? monotoneTangents(points) : undefined;
+    return points.flatMap((b, k) => {
+      const a = points[k - 1];
+      if (a && curve === 'step') return [a.y, b.y].map((y) => ({ x: (a.x + b.x) / 2, y })).concat(b);
+      if (!a || !tangents) return [b];
+      const h = (b.x - a.x) / 3;
+      const steps = Math.max(1, Math.ceil((b.x - a.x) / 4));
+      return Array.from({ length: steps - 1 }, (_, i) => {
+        const t = (i + 1) / steps;
+        const s = 1 - t;
+        return { x: a.x + t * (b.x - a.x), y: s ** 3 * a.y + 3 * s * s * t * (a.y + tangents[k - 1]! * h) + 3 * s * t * t * (b.y - tangents[k]! * h) + t ** 3 * b.y };
+      }).concat(b);
+    });
+  });
+}
+
 /** Path commands through one unbroken run of points, starting with `start`. */
 function segmentCommands(points: readonly PlotPoint[], curve: TimeSeriesCurve, start: 'M' | 'L'): string {
   if (!points.length) return '';

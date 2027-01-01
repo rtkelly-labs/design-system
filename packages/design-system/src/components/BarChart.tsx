@@ -452,8 +452,8 @@ function BarChartCanvas({
         {aim && ['var(--ds-surface-base)', 'var(--ds-text-primary)'].map((stroke, over) => (
           <line key={stroke} data-part={over ? 'target' : undefined} {...(isHorizontal ? { x1: aim.at, x2: aim.at } : { y1: aim.at, y2: aim.at })} {...aim.ends} stroke={stroke} strokeWidth={over ? 2 : 4} strokeDasharray={over ? '8 4' : undefined} className="pointer-events-none" />
         ))}
-        {/* With no room under zero, the two totals of a pile would be in one place. */}
-        {showValues && ends.filter((end) => end.value >= 0 || labelsBeyond || !ends.some((other) => other.value >= 0 && other.category === end.category && other.slot === end.slot)).map(valueAt)}
+        {/* With no room under zero, the two totals of a pile would be in one place, and one of them alone would read as all of it. */}
+        {showValues && ends.filter((end) => labelsBeyond || !ends.some((other) => other !== end && other.category === end.category && other.slot === end.slot)).map(valueAt)}
         <g fill="var(--ds-text-secondary)">
           {categories.map((name, index) => {
             const middle = (categoryScale(name) ?? 0) + categoryScale.bandwidth() / 2;
