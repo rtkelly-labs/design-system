@@ -51,11 +51,12 @@ describe('AlertList', () => {
       expect(screen.getByRole('list').className).not.toContain('@container');
       const rule = screen.getByText(name);
       const row = screen.getByText('firing for 12m').parentElement!;
+      // Whatever the room, the name is never cut.
+      expect(rule.classList.contains('wrap-anywhere')).toBe(true);
+      expect(rule.classList.contains('truncate')).toBe(false);
       if (width === 360) {
-        expect(rule.classList.contains('sm:wrap-anywhere')).toBe(true);
         expect(row.className).not.toContain('sm:grid-cols-');
       } else {
-        expect(rule.classList.contains('sm:wrap-anywhere')).toBe(false);
         expect(row.className).toContain('sm:grid-cols-[minmax(0,1fr)_auto_auto_11rem]');
       }
     } finally {

@@ -454,6 +454,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-layout-splitpane--vertical', snapshot: 'splitpane-vertical.png' },
   { id: 'components-layout-splitpane--stacked', snapshot: 'splitpane-stacked.png' },
   { id: 'components-data-alertlist--mixed', snapshot: 'alertlist-mixed.png' },
+  { id: 'components-data-alertlist--long-name-with-actions', snapshot: 'alertlist-long-name-with-actions.png' },
   { id: 'components-data-alertlist--filtered', snapshot: 'alertlist-filtered.png' },
   { id: 'components-data-incidenttimeline--resolved', snapshot: 'incidenttimeline-resolved.png' },
   { id: 'components-feedback-freshnessindicator--fresh', snapshot: 'freshnessindicator-fresh.png' },
@@ -1073,7 +1074,6 @@ interface NarrowCase {
   phone?: boolean;
   required: string;
   minWidth: number;
-  mayEllipsize?: string;
   wideGrid?: string;
   /** How many columns `wideGrid` has with room and without. Five and two when left out. */
   columns?: readonly [wide: number, narrow: number];
@@ -1086,11 +1086,10 @@ const NARROW_CASES: NarrowCase[] = [
     story: 'components-data-alertlist--mixed',
     root: '[data-slot="alert-list"]',
     width: 360,
-    required: '[data-slot="alert-list-name"]',
-    minWidth: 56,
+    required: '[data-slot="alert-list-name"], [data-slot="alert-list-service"], [data-slot="alert-list-summary"]',
+    minWidth: 20,
     wideGrid: '[data-slot="alert-list-item"] > :first-child',
     columns: [4, 1],
-    mayEllipsize: '[data-slot="alert-list-service"], [data-slot="alert-list-summary"]',
     shorten: '[data-slot="alert-list-name"], [data-slot="alert-list-service"], [data-slot="alert-list-summary"], [data-slot="alert-list-value"]',
   },
   {
@@ -1202,21 +1201,18 @@ test.describe('Narrow containers', () => {
         await root.evaluate((el) => { el.parentElement!.style.cssText = ''; });
       }
       if (!entry.phone) await root.evaluate((el, width) => { el.style.width = width + 'px'; }, entry.width);
-      await expect.poll(() => root.evaluate(async (el, { required, minWidth, mayEllipsize, width }) => {
+      await expect.poll(() => root.evaluate(async (el, { required, minWidth, width }) => {
         await document.fonts.ready;
         const issues: string[] = [];
         const bounds = el.getBoundingClientRect();
         if (bounds.width > width + 1) issues.push(`container grew to ${bounds.width}px`);
         const labels = el.querySelectorAll<HTMLElement>(required);
         if (!labels.length) issues.push(`missing ${required}`);
-        const optional = mayEllipsize ? el.querySelectorAll<HTMLElement>(mayEllipsize) : [];
-        for (const label of [...labels, ...optional]) {
+        for (const label of labels) {
           const rect = label.getBoundingClientRect();
-          const style = getComputedStyle(label);
-          const ellipsis = !label.matches(required) && style.textOverflow === 'ellipsis' && style.overflowX === 'hidden';
-          if (rect.width < (label.matches(required) ? minWidth : 1) || !rect.height ||
+          if (rect.width < minWidth || !rect.height ||
               rect.left < bounds.left - 1 || rect.right > bounds.right + 1 ||
-              (label.scrollWidth > label.clientWidth + 1 && !ellipsis) || label.scrollHeight > label.clientHeight + 1) {
+              label.scrollWidth > label.clientWidth + 1 || label.scrollHeight > label.clientHeight + 1) {
             issues.push(`${label.textContent} (${label.clientWidth} of ${label.scrollWidth}px)`);
           }
         }
