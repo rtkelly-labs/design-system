@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ScatterChart, type ScatterPoint } from './ScatterChart';
+import { aboutWidth } from '../lib/chartText';
 
 const points: ScatterPoint[] = [{ id: 'b', x: 500, y: 2 }, { id: 'a', label: 'Alpha', x: 10, y: 8 }, { id: 'c', x: 1000, y: 10 }];
 const axes = { xLabel: 'Lines', yLabel: 'Commits' };
@@ -41,7 +42,7 @@ describe('ScatterChart', () => {
 
   it('writes the names it is asked to and the selected one', () => {
     const { container } = render(<ScatterChart points={points} {...axes} named={['a']} selectedId="c" />);
-    expect([...container.querySelectorAll('[data-part="names"] text')].map((name) => [name.textContent, name.getAttribute('text-anchor')])).toEqual([['Alpha', 'start'], ['c', 'end']]);
+    expect([...container.querySelectorAll('[data-part="names"] text')].map((name) => [name.textContent, name.getAttribute('text-anchor')])).toEqual([['c', 'end'], ['Alpha', 'start']]);
   });
 
   it('draws one point, or points that are all the same', () => {
@@ -57,10 +58,12 @@ describe('ScatterChart', () => {
   it('makes room for long numbers, and writes only as many across as fit', () => {
     const { container } = render(<ScatterChart points={[{ id: 'a', x: 9e6, y: 5e7 }]} {...axes} />);
     const numbers = (anchor: string) => [...container.querySelectorAll(`g[aria-hidden] g text[text-anchor="${anchor}"]`)].map((text) => text.textContent);
-    expect(numbers('middle')).toEqual(['0', '2,000,000', '4,000,000', '6,000,000', '8,000,000', '10,000,000']);
-    expect(numbers('end')).toContain('50,000,000');
-    // Ten characters and the space beside them.
-    expect(container.querySelector('[role="row"]')!.getAttribute('transform')).toBe('translate(82,26)');
+    expect(numbers('middle')).toEqual(['0', '5M', '10M']);
+    expect(numbers('end')).toContain('40M');
+    // A format of the caller's is used as it is, with the room it needs.
+    const full = render(<ScatterChart points={[{ id: 'a', x: 9e6, y: 5e7 }]} {...axes} formatY={(value) => value.toLocaleString('en')} />).container;
+    expect(full.querySelector('[role="row"]')!.getAttribute('transform')).toBe(`translate(${aboutWidth('40,000,000') + 12},26)`);
+    expect(screen.getAllByRole('gridcell')[0]!.getAttribute('aria-label')).toBe('a. Lines: 9,000,000. Commits: 50,000,000');
   });
 
   it('writes small values as more than 0', () => {

@@ -29,10 +29,13 @@
  * `walkthrough` (storybook-walkthrough.yml) photographs every story and asserts
  * nothing. It takes up to seven minutes a day, and
  * a train that finds it running waits for the next one, eight to sixteen hours.
+ *
+ * `exploration` (exploration.yml) uses the components at random each night. What it finds may be as old as
+ * the component, so it is an issue to follow up and never a reason not to deploy.
  * Matching is by substring, so these also cover any job whose name contains
  * them — none of the gating jobs does.
  */
-const OBSERVERS = ['backup-main', 'deployment-drift', 'evidence', 'archive', 'walkthrough', 'score'];
+const OBSERVERS = ['backup-main', 'deployment-drift', 'evidence', 'archive', 'walkthrough', 'score', 'exploration'];
 
 /**
  * The train's own run, excluded by **run id** rather than by name.
@@ -56,6 +59,15 @@ function runIdOf(check) {
   const url = check.html_url || check.details_url || '';
   const match = url.match(/\/actions\/runs\/(\d+)\b/);
   return match ? match[1] : null;
+}
+
+/**
+ * @param output  one check run as JSON on each line, from every page; `null` when the request failed
+ * @throws when there is no answer to read, because the train must not take that for a commit with no checks
+ */
+export function readCheckRuns(output) {
+  if (output === null) throw new Error('the request failed');
+  return output.split('\n').filter(Boolean).map((line) => JSON.parse(line));
 }
 
 /**

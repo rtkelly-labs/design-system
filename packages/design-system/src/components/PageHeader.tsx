@@ -65,7 +65,7 @@ export function PageHeader({
           {Icon && <Icon className={cn('h-10 w-10', accentText)} />}
           <h1
             data-shape="title"
-            className={cn('min-w-0 wrap-break-word type-heading-1 text-content-primary', shapeClass('title'))}
+            className={cn('min-w-0 type-heading-1 text-content-primary', shapeClass('title'))}
           >
             {title}
           </h1>

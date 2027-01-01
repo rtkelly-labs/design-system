@@ -37,6 +37,7 @@ export const MISTAKES: readonly Mistake[] = [
   { state: 'held', rule: 'rawPalette', cls: 'border-t-zinc-900' },
   { state: 'held', rule: 'colourNumbers', attr: "style={{ borderColor: 'rgba(255,255,255,0.12)' }}" },
   { state: 'held', rule: 'colourNumbers', css: '.a { color: oklch(0.7 0.1 200) }' },
+  { state: 'held', rule: 'colourNumbers', css: '.a { color: hsl(-30 100% 50%) }' },
   { state: 'open', why: 'a colour by its CSS name, which is also a word', attr: "style={{ color: 'red' }}" },
 
   { state: 'held', rule: 'radius', cls: 'rounded-full' },

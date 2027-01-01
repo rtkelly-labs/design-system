@@ -43,7 +43,7 @@ export const TOKEN_RULES: readonly TokenRule[] = [
     label: 'Colours written as numbers, such as rgb()',
     intent: 'colour',
     // `rgba(0, 0, 0, 0)` is what a browser answers for no colour, so code compares with it.
-    pattern: /\b(?:rgba?|hsla?|hwb|(?:ok)?(?:lab|lch))\((?!(?:\s*0\s*,){3}\s*0\s*\))\s*[\d.][^()]*\)/g,
+    pattern: /\b(?:rgba?|hsla?|hwb|(?:ok)?(?:lab|lch))\((?!(?:\s*0\s*,){3}\s*0\s*\))\s*[+-]?[\d.][^()]*\)/g,
     fix: 'Use a --ds-* token or a semantic utility. For a fainter one, mix it: color-mix(in oklab, var(--ds-text-primary) 12%, transparent).',
   },
   {
