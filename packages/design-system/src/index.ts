@@ -70,6 +70,7 @@ export { INTENTS, citeIntent } from './lib/intents';
 export type { Intent } from './lib/intents';
 export * from './components/Avatar';
 export * from './components/PageTitle';
+export * from './components/PageState';
 export * from './components/PageHeader';
 export * from './components/Tag';
 export * from './components/Pagination';

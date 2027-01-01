@@ -162,9 +162,14 @@ code, pre {
   font-family: var(--ds-font-mono) !important;
 }
 
-/* As the heading roles do: a word longer than its line breaks. In a layer, so a utility can undo it. */
+/* As the heading roles do: a word longer than its line breaks, with a hyphen where that is on. In a
+ * layer, so a utility can undo it. */
 @layer base {
-  h1, h2, h3, h4, h5, h6 { overflow-wrap: anywhere; }
+  h1, h2, h3, h4, h5, h6 {
+    overflow-wrap: anywhere;
+    hyphens: var(--ds-heading-hyphens, manual);
+    hyphenate-limit-chars: 12 4 4;
+  }
 }
 
 /* Radius, as a token rather than a reset.

@@ -115,6 +115,7 @@ const parts = {
   'box-plot': { kind: 'block', props: {} },
   'rank-chart': { kind: 'block', props: {} },
   resource: { kind: 'block', props: { state: ['ready', 'loading', 'failed', 'stale'] }, live: { state: 'grows' } },
+  'page-state': { kind: 'block', props: { words: WORDS, intent: ['none', 'danger', 'success'] }, live: { intent: 'grows' } },
   prose: { kind: 'block', props: { words: WORDS } },
 } as const satisfies Record<string, PartSpec>;
 
