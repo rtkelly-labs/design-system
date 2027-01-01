@@ -1,0 +1,1738 @@
+{
+  "pr": "809",
+  "head": "9de46bd01ea9050e29ed41c74715686328575172",
+  "base": "d5b5a641dc7617c5219122d3cbc55a4fa209a528",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 431,
+  "baseStatus": "render-failed",
+  "changed": [],
+  "added": [],
+  "unavailable": [],
+  "failures": [
+    {
+      "title": "chromium › Design System Visual Regression - Interaction states › components-actions-forms-button--default — hover",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Interaction states › components-actions-forms-button--default — press",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Interaction states › components-actions-forms-input--default-input — keyboard-focus",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Interaction states › components-actions-forms-select--disabled-option — open",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Interaction states › components-actions-forms-select--disabled-option — open — sketch",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Interaction states › components-actions-forms-combobox--chosen — open",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Interaction states › components-actions-forms-combobox--several — open",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-colorfield--nearest-role",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-colorfield--with-an-error",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-button--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-content-card--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-content-card--emphasis-budget",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › presentation-slidedeck--default-deck",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › blog-loremipsumpost--foundational-blog-post",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-content-badge--emphasis",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › foundations-swatch--group",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-content-badge--intent",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-content-tag--row",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-layout-divider--between-sections",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-layout-generatedbackground--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-layout-generatedbackground--isometric",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-layout-pagetitle--with-subtitle",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-layout-pageheader--with-children",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-content-noteblock--all-types",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-content-tldr--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-overlays-modal--with-footer",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-overlays-alertdialog--destructive",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-overlays-drawer--from-the-right",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-feedback-toast--all-intents",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-layout-appshell--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-layout-appshell--with-context",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-layout-appshell--panes",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-layout-appshell--index-open",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-layout-appshell--index-with-everything",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-layout-appshell--more-below",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-layout-appshell--launcher",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-layout-appshell--launcher-current",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-layout-appshell--launcher-long-text",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-layout-appshell--dock",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-layout-appshell--dock-raised",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-layout-appshell--sections",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-layout-appshell--stepped-in",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-layout-appshell--footer-with-options",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-layout-appshell--footer-in-the-corner",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-overlays-tooltip--on-an-icon-button",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-overlays-popover--open",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-overlays-a11ymenu--open",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-overlays-menu--actions",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-overlays-contextmenu--on-a-row",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-overlays-contextmenu--nested-areas",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-reports-reportdocument--quality-gate",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-navigation-pagination--middle-page",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-navigation-tablepagination--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-navigation-tablepagination--how-many",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-navigation-pagination--as-links-many-pages",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-navigation-tabs--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-navigation-tabs--editor",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-navigation-siteheader--portfolio",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-navigation-siteheader--blog",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-navigation-siteheader--marketing",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-navigation-siteheader--project-site",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-navigation-siteheader--sticky-tabs",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-navigation-sitenav--with-children",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-navigation-sitefooter--columns",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-marketing-hero--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-marketing-featuregrid--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-marketing-pricinggrid--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-marketing-ctasection--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-layout-sectioncontainer--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-layout-breadcrumbs--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-content-codeblock--with-title-and-language",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-content-codetabs--merged",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-content-prose--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-content-anchorheading--levels",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-layout-tableofcontents--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-layout-docpager--both",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-layout-docsheader--with-search",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-layout-docssidebar--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › blog-blogpost--full-metadata",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › blog-blogpost--guest-author",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › blog-blogpost--with-avatar",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › blog-blogpost--custom-author-card",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › presentation-slide--with-subtitle",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › showcase-experimentsview--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › foundations-gauge--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › foundations-telemetrygauge--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › foundations-tickertape--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › blog-metadatagrid--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › blog-trackcard--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › blog-colophoncard--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-content-avatar--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-input--default-input",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-checkbox--all-states",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-a11ysettings--changed",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-segmentedcontrol--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-filedrop--with-staged-files",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-filedrop--with-an-error",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-switch--all-states",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-radiogroup--all-states",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-select--all-states",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-slider--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-slider--with-error",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-slider--range",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-slider--all-states",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-content-accordion--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-content-accordion--multiple",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-content-accordion--disabled-item",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-combobox--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-combobox--chosen",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-combobox--grouped",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-combobox--several",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-combobox--fetched-as-you-type",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-combobox--with-error",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-combobox--all-states",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-datepicker--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-datepicker--limited",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-datepicker--with-error",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-datepicker--open",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-datepicker--with-a-time",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-datepicker--with-a-time-open",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-daterangepicker--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-daterangepicker--with-error",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-daterangepicker--disabled",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-daterangepicker--open",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-treeview--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-treeview--closed",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-treeview--with-details",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-treeview--checkable",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-treeview--fetched-on-opening",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-treeview--loading-and-failed",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-overlays-commandpalette--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-overlays-commandpalette--loading",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-overlays-commandpalette--empty",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-overlays-commandpalette--from-a-button",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-fieldset--all-states",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-errorsummary--account-settings",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-button--disabled",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-button--pending",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-inlineaction--in-table",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-button--variants",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-actions-forms-button-group--danger-beside-quiet",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-account-flows--sign-in",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-account-flows--sign-in-rejected",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-account-flows--create-account",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-account-flows--create-account-failed",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-account-flows--reset-password",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-account-flows--reset-password-sent",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-account-flows--reset-password-mismatch",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-account-flows--account-settings",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-account-flows--account-settings-failed",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-statcard--system-health",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-datatable--virtualized",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-datatable--sorted-with-caption",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-datatable--paginated",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-datatable--selectable",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › foundations-semantic-tokens--roles",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-layout-docslayout--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-layout-portal--full-portal",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › foundations-theme-ladder--all-levels",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › foundations-control-rows--scale",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › foundations-control-rows--composites",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › foundations-control-rows--pagination-row",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › foundations-control-rows--sample-rows",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › foundations-control-rows--composition",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › foundations-control-rows--in-context",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › foundations-inline--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › foundations-stack--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › foundations-toolbar--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › foundations-fieldaction--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › foundations-type-roles--in-use",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-admindashboard--finance-console",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-reviewreport--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-reviewreport--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-pullrequest--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-pullrequest--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-code-inspector--circular-use",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-code-inspector--circle",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-code-inspector--hotspots",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-admindashboard--content-studio",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-recordlist--content",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-recordlist--shape",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-landingpage--dark-mode",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-landingpage--sketch-mode",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-landingpage--product-launch",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-landingpage--project-site",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-barchart--vertical",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-barchart--responsive",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-barchart--negative-values",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-barchart--negative-values-horizontal",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-barchart--part-way",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-sparkline--primary-trend",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-bulletchart--primary-benchmark",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-charttooltip--primary",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-tracewaterfall--checkout",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-traceviewer--checkout",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-traceviewer--agent-run",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-toolcall--group",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-feedback-workingline--states",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-runtree--waiting",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-pipeline--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-pipeline--fork",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-pipeline--narrow",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-pipeline--compact",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-pipeline--detail",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-pipeline--detail-horizontal",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-pipeline--nested",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-pipeline--skipped",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-pipeline--horizontal",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-pipeline--horizontal-compact",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-timerangepicker--last-hour",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-feedback-severitybadge--log-levels",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-timeserieschart--latency",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-latencyhistogram--checkout",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-latencyheatmap--bimodal",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-logviewer--tail",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-filterbar--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-servicemap--checkout",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-dependencycircle--files",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-dependencycircle--selected",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-code-codeview--finding",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-code-codeview--excerpts",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-code-codeview--range",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-code-referencelist--uses",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-code-referencelist--folded",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-code-dependencylink--each-other",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-code-dependencylink--not-confirmed",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-code-symbolcard--class",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-code-symbolcard--long-signature",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-code-symbolpopover--in-code",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-code-dependencyneighbours--file",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-code-dependencyneighbours--systems",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-code-dependencyneighbours--one-side",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-code-filestrips--uses",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-code-filestrips--findings",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-code-dependencylayers--broken",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-code-dependencylayers--next-layer-only",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-scatterchart--hotspots",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-scatterchart--requests",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-layout-splitpane--horizontal",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-layout-splitpane--vertical",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-layout-splitpane--stacked",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-alertlist--mixed",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-incidenttimeline--resolved",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-feedback-freshnessindicator--fresh",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-idchip--in-table",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › saas-observabilityconsole--checkout-incident",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-icons-icons--all",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-icons-socialicon--brand-marks",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-feedback-spinner--sizes",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-feedback-skeleton--loading-card",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-feedback-progress--accents",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-feedback-emptystate--first-run",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-feedback-resourcestate--stale",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-feedback-notfoundpage--in-site-chrome",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-feedback-servererrorpage--standalone",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-feedback-statuspage--maintenance",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-feedback-statuspage--offline",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-feedback-statuspage--unauthorized",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-figureframe--editorial-figure",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-figureframe--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-flowdiagram--optimistic-ui",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-flowdiagram--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-timeline--shipped",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-timeline--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-changesummary--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-changesummary--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-beforeafter--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-beforeafter--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-uptimestrip--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-uptimestrip--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-treediagram--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-treediagram--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-filechangetree--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-filechangetree--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-drawingsheet--change-review",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-drawingsheet--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-indexedsection--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-indexedsection--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-activitygrid--blog-posting-cadence",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-activitygrid--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-ganttchart--editorial-calendar",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-ganttchart--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-commitgraph--branches-and-merges",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-commitgraph--pull-request-stack",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-commitgraph--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-reports-comparisonpoint--merge-base",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-reports-comparisonpoint--earlier-record",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-reports-comparisonpoint--target",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-reports-comparisonpoint--not-compared",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-reports-comparisonpoint--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-swatchcompare--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-swatchcompare--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-metricstrip--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-metricstrip--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-tokentable--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-tokentable--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-decision--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-decision--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-termgrid--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-termgrid--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-figurecompositions--incident-report",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-figures-figurecompositions--editorial-plan",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-terminal--session",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-data-terminal--running",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-content-terminaloutput--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-content-terminaloutput--failure",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-content-terminaloutput--ansi-colours",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-content-terminaloutput--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-content-steps--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › docs-content-steps--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-reports-statusmark--all-vocabularies",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-reports-statusmark--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-reports-verdictband--all-outcomes",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-reports-verdictband--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-reports-provenancestrip--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-reports-provenancestrip--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-reports-deltavalue--states",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-reports-deltavalue--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-reports-changecount--with-bar",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-reports-changecount--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-reports-changebar--shared-scale",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-reports-changebar--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-reports-changeindex--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-reports-changeindex--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-reports-diffview--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-reports-diffview--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-reports-keyeddiff--default",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › components-reports-keyeddiff--sketch-theme",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › showcase-dataview--quiet",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › showcase-dataview--explore",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › showcase-dataview--loud",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › showcase-dataview--pager-charts",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › showcase-dataview--pager-counts",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › showcase-smallcharts--together",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › showcase-smallcharts--strip-rows",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › showcase-smallcharts--distributions",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › showcase-smallcharts--share-bars",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › showcase-smallcharts--ranked",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Design System Visual Regression - Components › showcase-smallcharts--column-summaries",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Application shapes › a record list has one shape, whatever it says",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Dividers › a divider is a hairline, solid on slate",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Dividers › a divider is a hairline, dashed on sketch",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › UptimeStrip › an outage is the one filled mark, in the danger colour",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › CommitGraph › a long branch name wraps inside a narrow figure",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › CommitGraph › a long id wraps inside a narrow figure",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › CommitGraph › a long note wraps inside a narrow figure",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Narrow containers › components-data-alertlist--mixed — text fits at 360px",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Narrow containers › components-data-incidenttimeline--resolved — text fits at 360px",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Narrow containers › saas-reviewreport--default — text fits at 390px",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Narrow containers › components-data-traceviewer--agent-run — text fits at 360px",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Narrow containers › components-navigation-pagination--in-a-narrow-pane — text fits at 326px",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Narrow containers › components-data-statcard--in-a-flex-row — keeps a width, and stays inside a narrow parent",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Narrow containers › blog-metadatagrid--in-a-flex-row — keeps a width, and stays inside a narrow parent",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Narrow containers › AlertList with-actions at 358px: actions sit beside the row",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Narrow containers › AlertList with-actions at 390px: actions sit beside the row",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Narrow containers › AlertList with-actions at 600px: actions sit under the row",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Narrow containers › AlertList with-actions at 700px: actions sit beside the row",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Narrow containers › AlertList with-actions at 1248px: actions sit beside the row",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Narrow containers › AlertList long-name-with-actions at 390px: actions sit beside the row",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Narrow containers › AlertList long-name-with-actions at 600px: actions sit under the row",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Narrow containers › AlertList long-name-with-actions at 800px: actions sit beside the row",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Narrow containers › AlertList keeps the longest times on one line",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Narrow containers › AlertList counts its room in the text size",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Control rows › foundations-control-rows--scale — one height and one centre line per row",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Control rows › foundations-control-rows--composites — one height and one centre line per row",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Control rows › foundations-control-rows--pagination-row — one height and one centre line per row",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Control rows › foundations-control-rows--sample-rows — one height and one centre line per row",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Control rows › foundations-control-rows--composition — one height and one centre line per row",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Control rows › foundations-control-rows--in-context — one height and one centre line per row",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Control rows › foundations-control-rows--phone — one height and one centre line per row",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Tab strips › default scrolls in a narrow wrapping row, and does not widen it",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Tab strips › controlled scrolls in a narrow wrapping row, and does not widen it",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Tab strips › underline scrolls in a narrow wrapping row, and does not widen it",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Tab strips › editor scrolls in a narrow wrapping row, and does not widen it",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Page shells › nothing in a page scrolls AppShell itself",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Dock › rises to the pointer and to Tab, goes on Escape, and gives focus back",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Focus on a control in error › components-actions-forms-input--input-with-error — one red outline",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Focus on a control in error › components-actions-forms-checkbox--with-error — one red outline",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Focus on a control in error › components-actions-forms-switch--with-error — one red outline",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Focus on a control in error › components-actions-forms-radiogroup--with-error — one red outline",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Forced colours › components-actions-forms-switch--all-states — every mark can be told from its ground",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Forced colours › components-actions-forms-radiogroup--all-states — every mark can be told from its ground",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Forced colours › components-feedback-progress--accents — every mark can be told from its ground",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Forced colours › components-actions-forms-segmentedcontrol--default — every mark can be told from its ground",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Forced colours › a switch that is on has a different track from one that is off",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › docs-layout-docslayout--mobile-drawer — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › saas-admindashboard--finance-console — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › saas-admindashboard--content-studio — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › saas-landingpage--dark-mode — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › saas-recordlist--shape — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › components-layout-pageheader--default — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › components-content-card--default — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › components-overlays-drawer--from-the-left — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › components-layout-appshell--default — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › components-layout-appshell--index-open — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › components-layout-appshell--launcher — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › components-layout-appshell--launcher-long-text — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › components-layout-appshell--stepped-in — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › components-layout-appshell--footer-with-options — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › components-layout-appshell--with-previews — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › components-navigation-pagination--many-pages — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › components-navigation-tablepagination--default — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › components-overlays-tooltip--at-the-viewport-edge — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › components-overlays-popover--at-the-viewport-edge — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › components-overlays-menu--at-the-viewport-edge — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › components-actions-forms-datepicker--open — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › components-overlays-commandpalette--default — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › components-navigation-siteheader--marketing — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › components-navigation-mobilenav--open — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › components-navigation-mobilenav--with-group — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › components-actions-forms-errorsummary--account-settings — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › saas-account-flows--sign-in-rejected — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › saas-account-flows--create-account-failed — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › saas-account-flows--account-settings — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › saas-landingpage--product-launch — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › saas-landingpage--project-site — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › components-feedback-notfoundpage--in-site-chrome — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › components-feedback-servererrorpage--standalone — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › components-feedback-statuspage--unauthorized — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › docs-figures-swatchcompare--default — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › docs-figures-tokentable--default — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › showcase-dataview--explore — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "mobile › Design System Visual Regression - Narrow viewport › showcase-smallcharts--strip-rows — mobile",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › FreshnessIndicator stays on its line when it goes stale",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Pagination stays on one line in a sidebar, on the first page and the last",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Card keeps its size and its text keeps its place at any weight or accent",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › NoteBlock keeps an address inside its frame",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › Select is one width whatever is chosen",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › A Stack keeps wide content inside a narrow pane",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › TimeRangePicker keeps every preset inside a narrow pane",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    },
+    {
+      "title": "chromium › StatCard keeps a long name inside its edge",
+      "message": "Error: browserType.launch: Executable doesn't exist at /ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell"
+    }
+  ]
+}
