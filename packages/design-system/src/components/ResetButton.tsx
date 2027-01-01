@@ -12,5 +12,5 @@ const OFF =
  * has, so it says so with `aria-disabled` and keeps its place, as the ends of `Pagination` do.
  */
 export function ResetButton({ unchanged, onClick, className, ref, ...props }: ButtonElementProps & { unchanged: boolean }) {
-  return <Button ref={ref} {...props} aria-disabled={unchanged || undefined} onClick={unchanged ? undefined : onClick} className={cn(OFF, className)} />;
+  return <Button ref={ref} type="button" {...props} aria-disabled={unchanged || undefined} onClick={unchanged ? undefined : onClick} className={cn(OFF, className)} />;
 }

@@ -84,6 +84,16 @@ export const late = extract(({ document, window }) => {
 
 export const POPUP = '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="tooltip"]';
 
+interface Explored {
+  had: string | null;
+  popup: Element | null;
+  fromPage: boolean;
+  at: number | null;
+  seen: number;
+  sent: number;
+  clicked: number;
+}
+
 /**
  * Focus that went to the page without being sent there. A click on the page sends it, and so does Tab
  * past the last stop, both at once. A click outside a popup sends it when the popup has closed, and a
@@ -95,9 +105,9 @@ export const POPUP = '[role="dialog"], [role="alertdialog"], [role="menu"], [rol
  * that is not there, or in Storybook itself, so links and forms do everything but navigate.
  */
 export const lost = extract(({ document, window }) => {
-  const kept = window as unknown as { explored?: { had: string | null; inPopup: boolean; fromPage: boolean; at: number | null; seen: number; sent: number; clicked: number } };
+  const kept = window as unknown as { explored?: Explored };
   if (!kept.explored) {
-    const started = { had: null, inPopup: false, fromPage: false, at: null, seen: -Infinity, sent: -Infinity, clicked: -Infinity };
+    const started: Explored = { had: null, popup: null, fromPage: true, at: null, seen: -Infinity, sent: -Infinity, clicked: -Infinity };
     kept.explored = started;
     const sent = () => { started.sent = window.performance.now(); };
     window.addEventListener('pointerdown', (event) => {
@@ -106,7 +116,16 @@ export const lost = extract(({ document, window }) => {
       sent();
       started.clicked = started.sent;
     }, true);
-    window.addEventListener('keydown', (event) => { if (event.key === 'Tab') sent(); }, true);
+    // From inside what is leaving, Tab is no excuse: that has still to give focus back.
+    window.addEventListener('keydown', (event) => { if (event.key === 'Tab' && !document.activeElement?.closest('[data-ending-style]')) sent(); }, true);
+    // As it happens: a button that opens a popup has focus too briefly to be seen from outside.
+    window.addEventListener('focusin', (event) => {
+      const popup = (event.target as Element).closest?.(POPUP);
+      const from = event.relatedTarget as Element | null;
+      // From the one beside it, or one that is leaving, what was true of that one is true of this.
+      const beside = from?.closest(POPUP) && (popup?.parentElement?.contains(from) || from.closest('[data-ending-style]'));
+      if (popup && !popup.contains(from) && !beside) started.fromPage = from === null;
+    });
     window.addEventListener('submit', (event) => event.preventDefault());
     window.addEventListener('click', (event) => {
       const link = (event.composedPath()[0] as Element | undefined)?.closest?.('a[href]');
@@ -121,23 +140,21 @@ export const lost = extract(({ document, window }) => {
   const spent = clock(window);
   const at = document.activeElement;
   if (at && at !== document.body) {
-    const fromPage = explored.had === null;
     explored.had = `${at.tagName.toLowerCase()} ${(at.getAttribute('aria-label') ?? at.textContent ?? '').trim().slice(0, 60)}`.trim();
-    const inPopup = at.closest(POPUP) !== null;
+    const popup = at.closest(POPUP);
     // The click that opened it is not one that closed it.
-    if (inPopup && !explored.inPopup) {
-      explored.clicked = -Infinity;
-      explored.fromPage = fromPage;
-    }
-    explored.inPopup = inPopup;
+    if (popup && !explored.popup) explored.clicked = -Infinity;
+    explored.popup = popup;
     explored.at = null;
     explored.seen = now;
   } else if (explored.had !== null && inTransition(document)) {
-    // What is closing gives focus back by the time it has gone.
+    // What is closing gives focus back by the time it has gone. The walk waits for it, and then it is judged.
     explored.at = null;
+    return { from: explored.had, for: 0 };
   } else if (explored.had !== null && explored.at === null) {
     // Since it was last seen, and not only just now: a page that is busy is looked at late.
-    if (explored.sent >= explored.seen || now - explored.sent < 150 || (explored.inPopup && (explored.fromPage || now - explored.clicked < 1000))) explored.had = null;
+    const closed = explored.popup !== null && !(explored.popup.isConnected && isDrawn(explored.popup));
+    if (explored.sent >= explored.seen || now - explored.sent < 150 || (closed && (explored.fromPage || now - explored.clicked < 1000))) explored.had = null;
     else explored.at = spent;
   }
   return explored.at === null ? null : { from: explored.had, for: Math.round(spent - explored.at) };

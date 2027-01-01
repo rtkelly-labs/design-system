@@ -377,6 +377,19 @@ describe('Toast — while it closes', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it('calls the onClose it was shown with, when the options are used again', async () => {
+    const [first, second] = [vi.fn(), vi.fn()];
+    const { api } = mount();
+    const options = { title: 'Saved', timeout: 0, onClose: first };
+    let id = '';
+    act(() => { id = api().show(options); });
+    options.onClose = second;
+    act(() => api().dismiss(id));
+    expect(first).toHaveBeenCalledOnce();
+    expect(second).not.toHaveBeenCalled();
+    await end();
+  });
+
   it('takes no focus, by Tab or by a press', async () => {
     const { api } = mount();
     act(() => void api().show({ title: 'Deleted', action: { label: 'Undo', onClick: () => {} } }));

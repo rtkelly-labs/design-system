@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import type { FormEvent } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { ResetButton } from './ResetButton';
 
@@ -16,5 +17,12 @@ describe('ResetButton', () => {
     expect(document.activeElement).toBe(button);
     fireEvent.click(button);
     expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it('does not send the form it is in', () => {
+    const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
+    render(<form onSubmit={onSubmit}><ResetButton unchanged>Reset</ResetButton></form>);
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 });

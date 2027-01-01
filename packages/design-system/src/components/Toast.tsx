@@ -313,23 +313,23 @@ function ToastItem({ item, messages }: { item: BaseToast.Root.ToastObject<ToastD
   );
 }
 
-/** Where Tab came from into the stack, and the stack it came into. */
+/** Where focus came from into the stack, and the stack it came into. */
 interface CameFrom {
   stack: HTMLElement | null;
   from: HTMLElement | null;
 }
 
+/** When what has focus is on its way out, and would take it along. */
 function giveBack({ stack, from }: CameFrom) {
-  if (stack?.contains(document.activeElement)) from?.focus({ preventScroll: true });
+  const at = document.activeElement;
+  if (stack?.contains(at) && at?.closest('[data-slot="toast"][data-ending-style]')) from?.focus({ preventScroll: true });
 }
 
 function ToastList({ messages, cameFrom }: { messages: MessagesOf<'toast'>; cameFrom: RefObject<CameFrom> }) {
   const { toasts } = BaseToast.useToastManager<ToastData>();
-  const open = toasts.some(({ transitionStatus }) => transitionStatus !== 'ending');
-  // Base UI gives focus back after F6 and after a press, and not after Tab: the last toast would take it along.
-  useEffect(() => {
-    if (!open) giveBack(cameFrom.current);
-  }, [open, cameFrom]);
+  // Base UI gives focus to the next toast, or back after F6 or a press. Not after Tab when it was the last, nor
+  // after a press that came by way of a toast that has gone.
+  useEffect(() => giveBack(cameFrom.current), [toasts, cameFrom]);
   return toasts.map((item) => <ToastItem key={item.id} item={item} messages={messages} />);
 }
 
@@ -435,7 +435,7 @@ function ToastBridge({ timeout, children }: { timeout: number; children?: ReactN
       show(options) {
         const id = options.id ?? nextId();
         const intent = options.intent ?? 'info';
-        const { action } = options;
+        const { action, onClose } = options;
         // A toast that has begun to close is still on the screen for its exit. Its action has had its chance.
         let open = true;
         add({
@@ -448,7 +448,7 @@ function ToastBridge({ timeout, children }: { timeout: number; children?: ReactN
           timeout: resolveLifetime(options, timeout),
           onClose: () => {
             open = false;
-            options.onClose?.();
+            onClose?.();
           },
           data: { intent, action },
           actionProps: action
