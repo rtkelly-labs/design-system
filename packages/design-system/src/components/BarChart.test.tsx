@@ -314,4 +314,12 @@ describe('BarChart', () => {
     const { container } = render(<BarChart data={[{ label: 'A', value: 0.0004 }, { label: 'B', value: 0.1 + 0.2 }]} />);
     expect(container.querySelector('desc')!.textContent).toBe('A: 0.0004, B: 0.3');
   });
+  it('draws no target past the ends of an axis it is given, and still names it', () => {
+    const lines = (value: number) => {
+      const { container } = render(<BarChart data={[{ label: 'a', value: 40 }]} valueDomain={[0, 100]} target={{ value, label: 'Limit' }} />);
+      expect(container.querySelector('[data-part="key"]')?.textContent).toContain(`Limit: ${value}`);
+      return container.querySelectorAll('[data-part="target"]').length;
+    };
+    expect([80, 100, 200].map(lines)).toEqual([1, 1, 0]);
+  });
 });

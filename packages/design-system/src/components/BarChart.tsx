@@ -371,7 +371,9 @@ function BarChartCanvas({
       : {};
 
   const zero = valueScale(0);
-  const aim = target && { at: valueScale(target.value), ends: isHorizontal ? { y1: 0, y2: yMax } : { x1: 0, x2: xMax } };
+  // An axis that is given may end before it.
+  const [least, most] = valueScale.domain() as [number, number];
+  const aim = target && target.value >= least && target.value <= most && { at: valueScale(target.value), ends: isHorizontal ? { y1: 0, y2: yMax } : { x1: 0, x2: xMax } };
 
   return (
     <svg
