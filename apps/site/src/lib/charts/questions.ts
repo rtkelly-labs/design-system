@@ -12,7 +12,7 @@ import type { Facts, Row, Says, Shape } from './tree.ts';
 import { plain, unitOf } from './words.ts';
 
 export type How = 'spread' | 'middle' | 'average' | 'p95' | 'p99' | 'highest' | 'total';
-export type Every = 'given' | 'minute' | 'five minutes' | 'hour' | 'day' | 'week' | 'month';
+export type Every = 'given' | 'minute' | 'five minutes' | 'hour' | 'day' | 'week' | 'month' | 'year';
 
 interface Words { change: string; rank: (name: string) => string; usual: string; when: string }
 /** What a column of numbers is about, and what people ask of it. */
@@ -166,28 +166,31 @@ function possible(reading: Reading, columns: Columns): Question[] {
   return negative ? found.sort((a, b) => Number(b.id === 'zero') - Number(a.id === 'zero')) : found;
 }
 
-const SIZES: readonly (readonly [Every, number])[] = [['minute', 60_000], ['five minutes', 300_000], ['hour', 3_600_000], ['day', 86_400_000], ['week', 604_800_000], ['month', 2_629_800_000]];
+const SIZES: readonly (readonly [Every, number])[] = [['minute', 60_000], ['five minutes', 300_000], ['hour', 3_600_000], ['day', 86_400_000], ['week', 604_800_000], ['month', 2_629_800_000], ['year', 31_557_600_000]];
 /** The steps that give between 3 and 200 points, for moments written as finely as these. */
 export function everies(times: readonly string[]): Every[] {
   const at = times.map(moment).filter(Number.isFinite);
   if (at.length === 0) return [];
   const [from, to] = [at.reduce((a, b) => Math.min(a, b)), at.reduce((a, b) => Math.max(a, b))];
-  const finest = times.some((time) => time.includes(':')) ? 0 : times.some((time) => /^\d{4}-\d{2}-\d{2}/.test(time)) ? 86_400_000 : 2_629_800_000;
+  const finest = times.some((time) => time.includes(':')) ? 0 : times.some((time) => /^\d{4}-\d{2}-\d{2}/.test(time)) ? 86_400_000 : times.every((time) => /^\d{4}$/.test(time)) ? 31_557_600_000 : 2_629_800_000;
   return SIZES.filter(([, size]) => size >= finest && (to - from) / size >= 2 && (to - from) / size <= 200).map(([name]) => name);
 }
 /** The start of the step a moment is in, written as a file would. Weeks start on a Monday. */
 export function startOf(time: string, every: Every): string {
   if (every === 'given') return time;
   const at = moment(time);
-  if (every === 'month') return new Date(at).toISOString().slice(0, 7);
+  if (every === 'month' || every === 'year') return new Date(at).toISOString().slice(0, every === 'year' ? 4 : 7);
   const size = SIZES.find(([name]) => name === every)![1];
   // The first of January 1970 was a Thursday.
   const shift = every === 'week' ? 3 * 86_400_000 : 0;
-  return new Date(Math.floor((at + shift) / size) * size - shift).toISOString().slice(0, size >= 86_400_000 ? 10 : 16);
+  const start = new Date(Math.floor((at + shift) / size) * size - shift).toISOString();
+  // A file with only times of day has no day to speak of.
+  return size >= 86_400_000 ? start.slice(0, 10) : start.slice(time.length === 5 ? 11 : 0, 16);
 }
 function next(start: string, every: Every): string {
   if (every === 'month') { const at = new Date(moment(start)); return new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth() + 1)).toISOString().slice(0, 7); }
-  return startOf(new Date(moment(start) + SIZES.find(([name]) => name === every)![1] * 1.5).toISOString(), every);
+  const later = new Date(moment(start) + SIZES.find(([name]) => name === every)![1] * 1.5).toISOString();
+  return startOf(start.length === 5 ? later.slice(11, 16) : later, every);
 }
 
 const WORK: Record<Exclude<How, 'spread'>, (values: readonly number[]) => number> = {
@@ -258,6 +261,9 @@ function shapeOf({ says, keys, raw }: Question, kinds: Kinds): Shape {
   return raw && says === 'distribution' ? 'repeats' : 'names';
 }
 
+/** What is counted gets a column of its own, also where the file has one with that name. */
+const own = (name: string, keys: readonly string[]): string => (keys.includes(name) ? own(`${name} (2)`, keys) : name);
+
 export interface Arranged { rows: readonly Row[]; kinds: Kinds; facts: Facts; unit?: string; /** The first and last steps may hold less than a whole one. */ partial: boolean }
 /** The rows a chart draws: the question's columns, with one number standing for each point. */
 export function arrange(reading: Reading, question: Question, outcome: Outcome | undefined, { how, every }: { how: How; every: Every }): Arranged {
@@ -284,15 +290,18 @@ export function arrange(reading: Reading, question: Question, outcome: Outcome |
       const starts = [...groups.keys()].map((key) => (JSON.parse(key) as string[])[0]!).sort();
       for (let at = starts[0]; at !== undefined && at < starts.at(-1)!; at = next(at, every)) if (!groups.has(JSON.stringify([at]))) groups.set(JSON.stringify([at]), []);
     }
-    return finish([...groups].map(([key, rows]) => ({ ...keysOf(key), 'How many': rows.length })), { ...keyKinds, 'How many': 'number' }, partial);
+    const many = own('How many', question.keys);
+    return finish([...groups].map(([key, rows]) => ({ ...keysOf(key), [many]: rows.length })), { ...keyKinds, [many]: 'number' }, partial);
   }
   if (question.of === 'failed') {
     const failed = (row: Row) => outcome?.failed.has(String(row[outcome.column])) === true;
-    return finish([...groups].map(([key, rows]) => ({ ...keysOf(key), Failed: tidy((rows.filter(failed).length / rows.length) * 100) })), { ...keyKinds, Failed: 'number' });
+    const share = own('Failed', question.keys);
+    return finish([...groups].map(([key, rows]) => ({ ...keysOf(key), [share]: tidy((rows.filter(failed).length / rows.length) * 100) })), { ...keyKinds, [share]: 'number' });
   }
   if (how === 'spread') {
     const parts = median([...groups.values()].map((rows) => rows.length)) >= 100 ? [50, 95, 99] : [50, 95];
-    return finish([...groups].map(([key, rows]) => ({ ...keysOf(key), ...Object.fromEntries(parts.map((part) => [`p${part}`, tidy(quantile(rows.map((row) => Number(row[numbers[0]!])), part / 100))])) })), { ...keyKinds, ...Object.fromEntries(parts.map((part) => [`p${part}`, 'number' as const])) });
+    const named = (part: number) => own(`p${part}`, question.keys);
+    return finish([...groups].map(([key, rows]) => ({ ...keysOf(key), ...Object.fromEntries(parts.map((part) => [named(part), tidy(quantile(rows.map((row) => Number(row[numbers[0]!])), part / 100))])) })), { ...keyKinds, ...Object.fromEntries(parts.map((part) => [named(part), 'number' as const])) });
   }
   return finish([...groups].map(([key, rows]) => ({ ...keysOf(key), ...Object.fromEntries(numbers.map((name) => [name, tidy(WORK[how](rows.map((row) => Number(row[name]))))])) })), { ...keyKinds, ...Object.fromEntries(numbers.map((name) => [name, 'number' as const])) }, partial && how === 'total');
 }

@@ -16,7 +16,7 @@ function literal(value: unknown, indent: string): string {
   /** Code is for reading and changing. The rest of a long list is somebody's own file. */
   const kept = list ? value.slice(0, MOST) : [];
   const more = list && value.length > MOST ? `\n${deeper}// and ${new Intl.NumberFormat('en').format(value.length - MOST)} more` : '';
-  const parts = (inner: string) => (list ? kept.map((item) => literal(item, inner)) : Object.entries(value).filter(([, item]) => item !== undefined).map(([key, item]) => `${KEY.test(key) ? key : text(key)}: ${literal(item, inner)}`));
+  const parts = (inner: string) => (list ? kept.map((item) => literal(item, inner)) : Object.entries(value).filter(([, item]) => item !== undefined).map(([key, item]) => `${key === '__proto__' ? "['__proto__']" : KEY.test(key) ? key : text(key)}: ${literal(item, inner)}`));
   const [open, close] = list ? ['[', ']'] : ['{ ', ' }'];
   const short = `${open}${parts(indent).join(', ')}${close}`;
   if (!more && short.length + indent.length <= 110 && !short.includes('\n')) return short;
