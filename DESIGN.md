@@ -310,6 +310,9 @@ once.** An application starts in the work: no hero, no welcome, and no sentence 
   other are one form.
 - **Tie far things together.** A value at the far end of a wide row needs a rule under the row, or to move closer.
 - **Evidence gets the width.** Tables and diffs span their container. A row of figures is one strip, not a row of boxes.
+- **The words on a chart fit what it is given**, and the least important gives way first: steps of the axis, then digits,
+  then a better place, and only then a label. None touch, and the exact value is always read out. `src/lib/chartText.ts`
+  says how.
 - **Nothing to show is a result.** An empty list says what was looked for and that none was found.
 - **A change is coloured by its declared direction and sized by how much**, so noise stays quiet. Without a direction it is
   only a change (§3). `DeltaValue` does both.

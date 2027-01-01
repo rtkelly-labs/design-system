@@ -391,17 +391,3 @@ export function logDomain(values: Iterable<number>, thresholds: Iterable<number>
   if (min === max) return [min / 10, max * 10];
   return [min, max];
 }
-
-/**
- * Rows for marker labels left to right: row 0 where there is room, row 1 where
- * there is only room there, and the row that ends sooner where there is none.
- * `spans` are `[x, width]` in pixels, sorted by `x`.
- */
-export function labelRows(spans: ReadonlyArray<readonly [x: number, width: number]>): Array<0 | 1> {
-  const ends: [number, number] = [-Infinity, -Infinity];
-  return spans.map(([x, width]) => {
-    const row: 0 | 1 = x >= ends[0] || ends[0] <= ends[1] ? 0 : 1;
-    ends[row] = Math.max(ends[row], x + width);
-    return row;
-  });
-}

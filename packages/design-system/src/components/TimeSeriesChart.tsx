@@ -24,7 +24,6 @@ import {
   cleanPoints,
   clipPoints,
   fittedDomain,
-  labelRows,
   formatMetric,
   linePath,
   logDomain,
@@ -46,6 +45,8 @@ import {
 } from '../lib/timeSeries';
 import { timeSeriesChart as timeSeriesChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
+import { HALO, insideTicks, LINE, placeLevels, placeNotes, thinTicks, widest } from '../lib/chartText';
+import { useTextWidth } from '../hooks/useTextWidth';
 import { ChartTooltip } from './ChartTooltip';
 import { useMessages } from './LocaleProvider';
 import { useTimeCursor, useTimeRange } from './TimeRange';
@@ -381,19 +382,13 @@ export function TimeSeriesChart(
   const margin = plotMargin(compact, showAxes, inline, annotationsInDomain.length > 0);
   const zoom = useChartZoom();
   const [parentRef, measured] = useMeasuredWidth(FALLBACK_WIDTH);
+  const measure = useTextWidth();
   const width = Math.floor(measured / zoom);
   const height = outerHeight / zoom;
-  const innerWidth = Math.max(1, width - margin.left - margin.right);
-  const innerHeight = Math.max(1, height - margin.top - margin.bottom);
-
   const stacked = useMemo(() => (variant === 'stacked' ? stackSeries(visible.map((entry) => entry.drawn)) : null), [variant, visible]);
 
-  const xScale = useMemo(
-    () => scaleTime<number>({ domain: domain ? [domain.from, domain.to] : [0, 1], range: [0, innerWidth] }),
-    [domain, innerWidth],
-  );
-
-  const y = useMemo(() => {
+  /** The value axis, for a plot this high. */
+  const axisAt = useMemo(() => {
     const values: number[] = [];
     if (stacked && domain) {
       stacked.layers.forEach((layer) => layer.forEach((point) => {
@@ -406,29 +401,52 @@ export function TimeSeriesChart(
     const explicit = Array.isArray(yDomain) && Number.isFinite(yDomain[0]) && Number.isFinite(yDomain[1]) && yDomain[0] !== yDomain[1]
       ? ([Math.min(yDomain[0], yDomain[1]), Math.max(yDomain[0], yDomain[1])] as [number, number])
       : null;
-    const nTicks = Math.max(2, Math.floor(innerHeight / (compact ? 30 : 40)));
-    if (log) {
-      const positive = explicit && explicit[0] > 0 ? explicit : null;
-      const scale = scaleLog<number>({ domain: positive ?? logDomain(values, levels), range: [innerHeight, 0], nice: !positive });
-      const ticksAll = scale.ticks(nTicks);
-      const ticks = ticksAll.length > nTicks + 2 ? ticksAll.filter(isDecade) : ticksAll;
-      return {
-        // Zero and below sit on the plot's floor, where a log axis begins.
-        pos: (value: number) => (value <= 0 ? innerHeight : scale(value)),
-        ticks,
-        baseline: innerHeight,
-      };
-    }
-    const scale = scaleLinear<number>({
-      domain: explicit ?? (yDomain === 'data' ? fittedDomain(values) : valueDomain(values, levels)),
-      range: [innerHeight, 0],
-      nice: !explicit,
-    });
-    const [low, high] = scale.domain() as [number, number];
-    return { pos: (value: number) => scale(value), ticks: scale.ticks(nTicks), baseline: scale(Math.max(low, Math.min(high, 0))) };
-  }, [stacked, visible, domain, thresholds, innerHeight, log, yDomain, compact]);
+    return (plot: number) => {
+      const nTicks = Math.max(2, Math.min(4, Math.floor(plot / 50)));
+      if (log) {
+        const positive = explicit && explicit[0] > 0 ? explicit : null;
+        const scale = scaleLog<number>({ domain: positive ?? logDomain(values, levels), range: [plot, 0], nice: !positive });
+        const ticksAll = scale.ticks(nTicks);
+        const ticks = thinTicks(ticksAll.length > nTicks + 2 ? ticksAll.filter(isDecade) : ticksAll, scale);
+        return {
+          // Zero and below sit on the plot's floor, where a log axis begins.
+          pos: (value: number) => (value <= 0 ? plot : scale(value)),
+          ticks,
+          baseline: plot,
+        };
+      }
+      const scale = scaleLinear<number>({
+        domain: explicit ?? (yDomain === 'data' ? fittedDomain(values) : valueDomain(values, levels)),
+        range: [plot, 0],
+        nice: !explicit,
+      });
+      const [low, high] = scale.domain() as [number, number];
+      return { pos: (value: number) => scale(value), ticks: thinTicks(scale.ticks(nTicks), scale), baseline: scale(Math.max(low, Math.min(high, 0))) };
+    };
+  }, [stacked, visible, domain, thresholds, log, yDomain]);
 
-  const xTicks = domain ? timeTicks(domain, Math.max(2, Math.floor(innerWidth / (compact ? 90 : 110)))) : [];
+  const noteRows = annotationsInDomain.length ? Math.max(1, Math.floor((height * 0.25) / LINE)) : 1;
+  // Wider only for numbers that need it, so that charts one above another line up. Rows of notes make the plot shorter,
+  // which can change the numbers, and how many rows there are depends on the width.
+  const heights = Array.from({ length: noteRows }, (_, row) => Math.max(1, height - margin.top - margin.bottom - row * LINE));
+  if (showAxes) margin.left = Math.max(margin.left, widest(measure, heights.flatMap((plot) => axisAt(plot).ticks.map(formatValue))) + 10);
+  const innerWidth = Math.max(1, width - margin.left - margin.right);
+  // Notes are over the plot, never on it: one that would touch the last goes a row higher.
+  const sortedNotes = [...annotationsInDomain].sort((a, b) => a.time - b.time);
+  const noteAt = placeNotes(measure, sortedNotes.map((note) => ({ text: note.label, weight: note.intent === 'danger' ? 2 : note.intent === 'warning' ? 1 : 0, x: domain ? ((note.time - domain.from) / (domain.to - domain.from)) * innerWidth : 0 })), innerWidth + margin.right, noteRows);
+  margin.top += LINE * Math.max(0, ...noteAt.map((place) => place?.row ?? 0));
+  const innerHeight = Math.max(1, height - margin.top - margin.bottom);
+
+  const xScale = useMemo(
+    () => scaleTime<number>({ domain: domain ? [domain.from, domain.to] : [0, 1], range: [0, innerWidth] }),
+    [domain, innerWidth],
+  );
+
+  const y = useMemo(() => axisAt(innerHeight), [axisAt, innerHeight]);
+
+  const xTicks = domain ? timeTicks(domain, Math.max(2, Math.min(6, Math.floor(innerWidth / (compact ? 90 : 110))))) : [];
+  // A line of the grid is drawn for each, and its time where the words are inside the chart.
+  const xWords = domain ? insideTicks(measure, xTicks, xScale, (tick) => formatTimeTick(tick, domain.to - domain.from), [-margin.left, innerWidth + margin.right]) : [];
   const span = domain ? domain.to - domain.from : 0;
   const dangerLevel = thresholds.filter((threshold) => threshold.intent === 'danger').reduce((lowest, threshold) => Math.min(lowest, threshold.value), Infinity);
 
@@ -592,11 +610,13 @@ export function TimeSeriesChart(
   const endsPlaced = nudgeLabels(ends.map((end) => end.y), 14, 0, innerHeight);
   const inlineLabels = ends.map((end, index) => ({ entry: end.entry, y: endsPlaced[index]! }));
 
-  // Annotation labels drop to a second row where they would collide.
-  const charWidth = 7;
-  const sortedNotes = [...annotationsInDomain].sort((a, b) => a.time - b.time);
-  const noteRows = labelRows(sortedNotes.map((note) => [xScale(note.time), note.label.length * charWidth + 8] as const));
-  const annotationMarks = sortedNotes.map((note, index) => ({ note, x: xScale(note.time), row: noteRows[index]! }));
+  const annotationMarks = sortedNotes.map((note, index) => ({ note, x: xScale(note.time), place: noteAt[index] }));
+
+  const levelAt = placeLevels(measure, thresholds.map((t) => ({
+    y: y.pos(t.value),
+    texts: [`${t.label} · ${withUnit(formatValue(t.value), unit)}`, `${t.label} · ${formatValue(t.value)}`, t.label],
+    weight: t.intent === 'danger' ? 1 : 0,
+  })), innerWidth - 8, innerHeight);
 
   const legendButtons = series.length && (legend === 'top' || legend === 'bottom') ? (
     <div role="group" aria-label={messages.series(label)} data-part="legend" className={styles.legend()}>
@@ -705,26 +725,25 @@ export function TimeSeriesChart(
                   ))}
                 </g>
 
-                {thresholds.map((threshold) => {
+                {thresholds.map((threshold, index) => {
                   const at = y.pos(threshold.value);
                   if (!(at >= 0) || at > innerHeight) return null;
                   const tone = MARK_TONES[threshold.intent];
+                  const words = levelAt[index];
                   return (
                     <g key={`threshold-${threshold.label}`} data-part="threshold" data-intent={threshold.intent}>
                       <line x1={0} x2={innerWidth} y1={at} y2={at} className={tone.stroke} strokeDasharray="5 4" strokeWidth={1.25} />
-                      <text x={innerWidth - 4} y={at - 4} textAnchor="end" className={cn(styles.mark(), tone.fill)}>
-                        {threshold.label} · {withUnit(formatValue(threshold.value), unit)}
-                      </text>
+                      {words ? <text x={innerWidth - 4} y={words.y} textAnchor="end" className={cn(styles.mark(), tone.fill, HALO)}>{words.text}</text> : null}
                     </g>
                   );
                 })}
 
-                {annotationMarks.map(({ note, x, row }) => {
+                {annotationMarks.map(({ note, x, place }) => {
                   const tone = MARK_TONES[note.intent ?? 'info'];
                   return (
                     <g key={`note-${note.time}-${note.label}`} data-part="annotation" data-intent={note.intent ?? 'info'}>
-                      <line x1={x} x2={x} y1={row === 0 ? -(compact ? 8 : 10) : 0} y2={innerHeight} className={tone.stroke} strokeDasharray="2 3" />
-                      <text x={x + 3} y={row === 0 ? -2 : compact ? 11 : 12} className={cn(styles.mark(), tone.fill)}>{note.label}</text>
+                      <line x1={x} x2={x} y1={place ? -10 - place.row * LINE : 0} y2={innerHeight} className={tone.stroke} strokeDasharray="2 3" />
+                      {place ? <text x={place.anchor === 'end' ? x - 3 : x + 3} textAnchor={place.anchor} y={-2 - place.row * LINE} className={cn(styles.mark(), tone.fill, HALO)}>{note.label}</text> : null}
                     </g>
                   );
                 })}
@@ -736,7 +755,7 @@ export function TimeSeriesChart(
                     {xTicks.map((tick) => (
                       <g key={`x-${tick}`} data-part="x-tick" transform={`translate(${xScale(tick)} ${innerHeight})`}>
                         <line y1={0} y2={4} className="stroke-edge-strong" />
-                        <text y={compact ? 16 : 18} textAnchor="middle" className={styles.tick()}>{formatTimeTick(tick, span)}</text>
+                        {xWords.includes(tick) ? <text y={compact ? 16 : 18} textAnchor="middle" className={styles.tick()}>{formatTimeTick(tick, span)}</text> : null}
                       </g>
                     ))}
                   </g>
