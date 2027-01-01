@@ -276,15 +276,16 @@ export function LogViewer(
   };
 
   // ---- Roving focus ----------------------------------------------------
-  const [active, setActive] = useState<LogEntry | null>(null);
-  const foundIndex = active === null ? -1 : rows.findIndex((entry) => entry.id === active.id);
+  // The line, and the lines it was among: its place is still known when it has been filtered out, here or by the consumer.
+  const [active, setActive] = useState<{ line: LogEntry; among: readonly LogEntry[] } | null>(null);
+  const foundIndex = active === null ? -1 : rows.findIndex((entry) => entry.id === active.line.id);
   // Where the active line was, when it has been filtered out: how many lines come before it.
   const gap = (() => {
     if (active === null || foundIndex !== -1) return null;
+    const { line, among } = active;
     // Lines of the same time keep the order they came in.
-    const at = entries.findIndex((entry) => entry.id === active.id);
-    const earlier = new Set(at === -1 ? [] : entries.slice(0, at));
-    return rows.filter((entry) => (entry.time === active.time ? earlier.has(entry) : entry.time < active.time === (order === 'asc'))).length;
+    const earlier = new Set(among.slice(0, among.findIndex((entry) => entry.id === line.id)).map((entry) => entry.id));
+    return rows.filter((entry) => (entry.time === line.time ? earlier.has(entry.id) : entry.time < line.time === (order === 'asc'))).length;
   })();
   const activeIndex = (() => {
     if (foundIndex !== -1) return foundIndex;
@@ -308,7 +309,7 @@ export function LogViewer(
     const target = rows[Math.max(0, Math.min(rows.length - 1, index))];
     if (!target) return;
     pendingFocus.current = target.id;
-    setActive(target);
+    setActive({ line: target, among: entries });
     if (virtual) virtualizer.scrollToIndex(rows.indexOf(target), { align: 'auto' });
     const node = rowRefs.current.get(target.id);
     if (node) {
@@ -395,11 +396,11 @@ export function LogViewer(
           aria-label={describeLogEntry(entry, messages.timeZone)}
           className={styles.summary()}
           onClick={() => {
-            setActive(entry);
+            setActive({ line: entry, among: entries });
             setOpen(entry.id, !open);
           }}
           onFocus={() => {
-            setActive(entry);
+            setActive({ line: entry, among: entries });
             hover(entry);
           }}
           onKeyDown={(event) => onRowKeyDown(event, index, entry)}

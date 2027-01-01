@@ -124,12 +124,17 @@ describe('LogViewer', () => {
     }
   });
 
-  it.each(['asc', 'desc'] as const)('goes on from it among lines of the same time, %s', (order) => {
+  it.each([
+    ['asc', 'here'], ['desc', 'here'], ['asc', 'by the consumer'], ['desc', 'by the consumer'],
+  ] as const)('goes on from it among lines of the same time, %s, filtered %s', (order, where) => {
     const lines = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, time: NOW, severity: id === 'b' ? 'warn' as const : 'info' as const, message: `line ${id}` }));
     for (const [key, next] of [['ArrowDown', 'line c'], ['ArrowUp', 'line a']]) {
       const { container, rerender, unmount } = render(<LogViewer entries={lines} order={order} />);
       act(() => screen.getByRole('button', { name: /line b/ }).focus());
-      rerender(<LogViewer entries={lines} order={order} severities={['info']} />);
+      // A consumer may make the lines anew.
+      rerender(where === 'here'
+        ? <LogViewer entries={lines} order={order} severities={['info']} />
+        : <LogViewer entries={lines.filter(({ id }) => id !== 'b').map((line) => ({ ...line }))} order={order} />);
       fireEvent.keyDown(container.querySelector('[data-slot="log-viewer-scroll"]')!, { key });
       expect(document.activeElement?.closest('[data-slot="log-viewer-row"]')?.textContent).toContain(next);
       unmount();
