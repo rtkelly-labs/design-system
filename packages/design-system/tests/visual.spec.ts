@@ -83,7 +83,6 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-layout-generatedbackground--default', snapshot: 'generatedbackground-default.png' },
   { id: 'components-layout-generatedbackground--isometric', snapshot: 'generatedbackground-isometric.png', fullPage: true },
   { id: 'components-layout-pagetitle--with-subtitle', snapshot: 'pagetitle-with-subtitle.png' },
-  { id: 'components-layout-pagestate--intents', snapshot: 'pagestate-intents.png' },
   { id: 'components-layout-pageheader--with-children', snapshot: 'pageheader-with-children.png' },
   { id: 'components-content-noteblock--all-types', snapshot: 'noteblock-all-types.png' },
   { id: 'components-content-tldr--default', snapshot: 'tldr-default.png' },

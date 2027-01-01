@@ -261,9 +261,6 @@ nerd-icon	NerdIcon
 note-block	NoteBlock
 observability-console	ObservabilityConsole
 page-header	PageHeader
-page-state	PageState
-page-state-detail	PageState
-page-state-headline	PageState
 page-title	PageTitle
 pagination	Pagination
 pagination-ellipsis	Pagination

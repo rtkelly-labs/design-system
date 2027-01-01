@@ -530,7 +530,7 @@ things, in this order, and nothing competes with them:
 
 1. **The subject**: its title and identity.
 2. **Its state**: the one sentence a reader came for, such as whether it can merge. A headline in the
-   intent role for that state, then the reason in plain words. `PageState` draws it.
+   intent role for that state, then the reason in plain words.
 3. **Whether action is needed**: counts, worst first, in their status tones. `1 warn · 1 needs review · 2 pass`.
 
 Everything else is below the fold and drawn quieter. **Fold what is fine**: passing checks and unchanged
