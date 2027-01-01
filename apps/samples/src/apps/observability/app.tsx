@@ -1,8 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { OBSERVABILITY_VIEWS, ObservabilityConsole } from '@rtkelly-labs/design-system';
-import type { ObservabilityView } from '@rtkelly-labs/design-system';
+import { OBSERVABILITY_VIEWS, ObservabilityConsole } from '@umbound/design-system';
+import type { ObservabilityView } from '@umbound/design-system';
 import { BARRED, useBar } from '../../samples/useDesktop';
 
 /** The package's console, with its pages in the desktop's menu where the desktop draws its bar. */

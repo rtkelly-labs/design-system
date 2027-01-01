@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Button, StatCard, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@rtkelly-labs/design-system';
+import { Badge, Button, StatCard, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@umbound/design-system';
 
 const ROWS = [
   { name: 'checkout-api', state: 'Healthy', accent: 'success', p95: '182 ms' },

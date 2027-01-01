@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
+import { Fragment, type HTMLAttributes, type ReactNode, type RefAttributes } from 'react';
 import { ChevronDownIcon, ChevronRightIcon } from '../icons';
 import { cn, recipe } from '../lib/recipe';
 import { childrenToText, slugify } from '../lib/slug';
@@ -63,6 +63,16 @@ export interface ReportDocumentProps extends Omit<HTMLAttributes<HTMLElement>, '
   className?: string;
 }
 
+/** A name such as `Acme.Billing.Invoices` may break after a dot, a slash or an underscore, before it breaks inside a word. */
+function withBreaks(title: string): ReactNode {
+  return title.split(/(?<=[./_])(?=\S)/).map((part, index) => (
+    <Fragment key={index}>
+      {index > 0 ? <wbr /> : null}
+      {part}
+    </Fragment>
+  ));
+}
+
 /**
  * The page frame for a generated report: a titled header with a metadata
  * strip, and a body that spaces its own sections.
@@ -89,7 +99,7 @@ export function ReportDocument(
   return (
     <article data-slot="report-document" ref={ref} className={cn(styles.root(), className)} {...props}>
       <header className={styles.header()}>
-        <h1 className={styles.title()}>{title}</h1>
+        <h1 className={styles.title()}>{typeof title === 'string' ? withBreaks(title) : title}</h1>
         {subtitle ? <p className={styles.subtitle()}>{subtitle}</p> : null}
         {meta && meta.length > 0 ? (
           <dl className={styles.meta()}>

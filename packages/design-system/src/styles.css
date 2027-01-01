@@ -1,4 +1,4 @@
-/* @rtkelly-labs/design-system — the full opinionated stylesheet.
+/* @umbound/design-system — the full opinionated stylesheet.
  *
  * theme.css alone ships the tokens and nothing else, for consumers who want to
  * bring their own resets and fonts. This file layers on the web fonts and the
@@ -160,6 +160,11 @@ h1, h2, h3, h4, h5, h6 {
 
 code, pre {
   font-family: var(--ds-font-mono) !important;
+}
+
+/* As the heading roles do: a word longer than its line breaks. In a layer, so a utility can undo it. */
+@layer base {
+  h1, h2, h3, h4, h5, h6 { overflow-wrap: anywhere; }
 }
 
 /* Radius, as a token rather than a reset.

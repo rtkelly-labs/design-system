@@ -129,7 +129,7 @@ export const onceAPage = {
     };
     return {
       ImportDeclaration(node) {
-        const ours = context.options[0]?.local || node.source.value === '@rtkelly-labs/design-system';
+        const ours = context.options[0]?.local || node.source.value === '@umbound/design-system';
         for (const one of node.specifiers) {
           if (!ours) others.add(one.local.name);
           else if (one.type === 'ImportSpecifier') exported.set(one.local.name, one.imported.name);

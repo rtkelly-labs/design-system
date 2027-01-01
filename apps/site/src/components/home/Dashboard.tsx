@@ -14,8 +14,8 @@ import {
   TabsPanel,
   TabsTab,
   useToast,
-} from '@rtkelly-labs/design-system';
-import type { Column } from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
+import type { Column } from '@umbound/design-system';
 import {
   DEPLOYMENTS,
   DEPLOYS_14D,

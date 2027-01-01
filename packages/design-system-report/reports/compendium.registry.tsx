@@ -70,6 +70,7 @@ import * as SegmentedControlStories from '../../design-system/src/stories/Segmen
 import * as FieldActionStories from '../../design-system/src/stories/FieldAction.stories';
 import * as FieldsetStories from '../../design-system/src/stories/Fieldset.stories';
 import * as ErrorSummaryStories from '../../design-system/src/stories/ErrorSummary.stories';
+import * as WizardStories from '../../design-system/src/stories/Wizard.stories';
 import * as ProgressStories from '../../design-system/src/stories/Progress.stories';
 import * as SpinnerStories from '../../design-system/src/stories/Spinner.stories';
 import * as WorkingLineStories from '../../design-system/src/stories/WorkingLine.stories';
@@ -466,6 +467,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'DatePicker', group: 'Forms', height: 60, layout: 'side', states: fromStories(DatePickerStories, ['Default', 'WithATime']) },
   { component: 'DateRangePicker', group: 'Forms', height: 33, layout: 'side', states: fromStories(DateRangePickerStories, ['Default']) },
   { component: 'Fieldset', group: 'Forms', height: 44, layout: 'side', states: fromStories(FieldsetStories, ['CheckboxSet']) },
+  { component: 'Wizard', group: 'Forms', height: 120, layout: 'stack', states: fromStories(WizardStories, ['PartOfTheWay']) },
   { component: 'ErrorSummary', group: 'Forms', height: 98, layout: 'side', states: fromStories(ErrorSummaryStories, ['Default']) },
   { component: 'Progress', clips: 'the fill is clipped by its track', group: 'Feedback', height: 25, layout: 'side', states: fromStories(ProgressStories, ['Determinate']) },
   { component: 'Spinner', group: 'Feedback', height: 24, layout: 'side', states: fromStories(SpinnerStories, ['Sizes']) },

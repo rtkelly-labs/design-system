@@ -1,7 +1,7 @@
-/* @rtkelly-labs/design-system — documentation & prose layer.
+/* @umbound/design-system — documentation & prose layer.
  *
- *   @import "@rtkelly-labs/design-system/theme.css";   (tokens)
- *   @import "@rtkelly-labs/design-system/prose.css";   (this file)
+ *   @import "@umbound/design-system/theme.css";   (tokens)
+ *   @import "@umbound/design-system/prose.css";   (this file)
  *
  * Deliberately plain CSS. The docs chrome is layout-critical, and Tailwind v4
  * skips node_modules during automatic content detection — a consumer whose

@@ -1,6 +1,6 @@
 'use client';
 
-import { BarChart } from '@rtkelly-labs/design-system';
+import { BarChart } from '@umbound/design-system';
 import { REGION_LATENCY } from '@/data/fixtures';
 
 export default function BasicBarChart() {

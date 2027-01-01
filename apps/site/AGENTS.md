@@ -1,6 +1,6 @@
 # AGENTS.md: the applied site
 
-A Next.js website built only from `@rtkelly-labs/design-system`: live demos, component documentation and full-page
+A Next.js website built only from `@umbound/design-system`: live demos, component documentation and full-page
 examples. It is private, and it is served under `/site/` of the Storybook deployment
 ([`docs/operations.md`](../../packages/design-system/docs/operations.md)). It is also the repository's one real
 server-rendering consumer, so a change that breaks one fails here. Whole product pages belong in
@@ -11,7 +11,7 @@ in this folder expect the package to be built already.
 
 ## Rules that are not discoverable
 
-1. **Import only from `@rtkelly-labs/design-system`**, and the product pages from `@rtkelly-labs/design-system-samples`,
+1. **Import only from `@umbound/design-system`**, and the product pages from `@umbound/design-system-samples`,
    in `src/samples/index.tsx`. Never copy one of them into this folder. Put event handlers in client components, and pass data that can be
    serialised across the boundary.
 2. **Examples are files, not strings.** The page mounts the file and prints the same file as its code.

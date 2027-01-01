@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, CodeBlock, Radio, RadioGroup, Select } from '@rtkelly-labs/design-system';
-import type { ButtonVariant } from '@rtkelly-labs/design-system';
+import { Button, CodeBlock, Radio, RadioGroup, Select } from '@umbound/design-system';
+import type { ButtonVariant } from '@umbound/design-system';
 
 const VARIANTS: ButtonVariant[] = ['quiet', 'secondary', 'primary', 'tertiary', 'inverse', 'danger'];
 const SIZES = [

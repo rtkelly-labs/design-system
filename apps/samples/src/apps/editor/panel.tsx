@@ -1,7 +1,7 @@
 'use client';
 
-import { ChevronDownIcon, InlineAction, Tabs, TabsList, TabsPanel, TabsTab, Terminal } from '@rtkelly-labs/design-system';
-import type { TerminalRun } from '@rtkelly-labs/design-system';
+import { ChevronDownIcon, InlineAction, Tabs, TabsList, TabsPanel, TabsTab, Terminal } from '@umbound/design-system';
+import type { TerminalRun } from '@umbound/design-system';
 import { nameOf } from './data';
 import type { Note, NoteAction } from './data';
 import { NoteMark } from './surface';
