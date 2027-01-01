@@ -128,6 +128,8 @@ describe('chartText', () => {
     expect(clearOfLines([peak], 80, 130, 400)).toBe(400);
     expect(clearOfLines([peak], 80, 30, 400)).toBeCloseTo(331);
     expect(clearOfLines([[{ x: 0, y: 30 }, { x: 400, y: 30 }]], 80, 30, 400)).toBe(400);
+    // A reading that stands alone has no line, and is drawn all the same.
+    expect(clearOfLines([[{ x: 360, y: 30 }]], 80, 30, 400)).toBe(356);
   });
   it('has no line through words that are not at the edge, and keeps them on the chart', async () => {
     const line = fc.array(fc.tuple(fc.integer({ min: 1, max: 40 }), fc.integer({ min: 0, max: 200 })), { minLength: 2, maxLength: 40 }).map((steps) => {

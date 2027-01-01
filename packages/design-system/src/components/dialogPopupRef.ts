@@ -19,12 +19,10 @@ import type { Ref } from 'react';
 /**
  * Module scope on purpose: written inline, the assignment reads to the
  * compiler lint as a component mutating a value it captured during render.
+ * It returns the cleanup a callback ref may have returned.
  */
-function assignRef<T>(ref: Ref<T> | undefined, node: T | null) {
-  if (typeof ref === 'function') {
-    ref(node);
-    return;
-  }
+function assignRef<T>(ref: Ref<T> | undefined, node: T | null): void | (() => void) {
+  if (typeof ref === 'function') return ref(node);
   if (ref) {
     ref.current = node;
   }
@@ -43,7 +41,13 @@ export function usePopupRef<T extends HTMLElement = HTMLDivElement>(forwarded: R
   const attach = useCallback(
     (node: T | null) => {
       popup.current = node;
-      assignRef(forwarded, node);
+      const cleanup = assignRef(forwarded, node);
+      return () => {
+        popup.current = null;
+        // As React does: a ref in JavaScript may return anything.
+        if (typeof cleanup === 'function') cleanup();
+        else assignRef(forwarded, null);
+      };
     },
     [forwarded],
   );

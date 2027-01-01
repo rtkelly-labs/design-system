@@ -12,12 +12,12 @@ describe('HeatGrid', () => {
     render(<HeatGrid label="Errors" columns={columns} rows={rows} />);
     const grid = screen.getByRole('grid', { name: 'Errors', description: '2 rows by 3 columns. Highest: checkout, Tue: 18.' });
     expect(within(grid).getAllByRole('columnheader').map((head) => head.getAttribute('aria-label'))).toEqual(columns);
-    expect(within(grid).getByRole('gridcell', { name: 'checkout, Tue: 18' }).textContent).toBe('18');
+    expect(within(grid).getByRole('gridcell', { name: 'checkout, Tue: 18' }).querySelector('[aria-hidden]')?.textContent).toBe('18');
   });
   it('has no number, no fill and its own words where there is no data', () => {
     render(<HeatGrid label="Errors" columns={columns} rows={rows} />);
     const missing = screen.getByRole('gridcell', { name: 'search, Wed: no data' });
-    expect(missing.textContent).toBe('');
+    expect(missing.querySelector('[aria-hidden]')).toBeNull();
     expect(missing.className).not.toContain('bg-');
     expect(screen.getByRole('gridcell', { name: 'search, Mon: 0' }).className).toContain('bg-accent-primary/10');
   });
@@ -56,6 +56,24 @@ describe('HeatGrid', () => {
     expect(container.querySelector('table')?.getAttribute('width')).toBe('100%');
     rerender(<HeatGrid label="Errors" columns={Array.from({ length: 80 }, (_, i) => `Team ${i}`)} rows={rows} />);
     expect(Number(container.querySelector('table')?.getAttribute('width'))).toBeGreaterThan(640);
+  });
+  it('keeps a name over its own cells when names come twice and then go', () => {
+    const wide = (names: string[]) => <HeatGrid label="Errors" columns={names} rows={[{ name: 'x', values: [1, 2, 3].slice(-names.length) }, { name: 'x', values: [4, 5, 6].slice(-names.length) }]} />;
+    const { rerender } = render(wide(['A', 'A', 'B']));
+    rerender(wide(['B']));
+    expect(screen.getAllByRole('columnheader').map((head) => head.getAttribute('aria-label'))).toEqual(['B']);
+    expect(screen.getAllByRole('gridcell').map((cell) => cell.textContent)).toEqual([expect.stringContaining('x, B: 3'), expect.stringContaining('x, B: 6')]);
+  });
+  it('leaves names out only where they are times, and not where they start as a date does', () => {
+    const shown = (names: string[]) => {
+      const { container, unmount } = render(<HeatGrid label="Errors" columns={names} rows={[{ name: 'x', values: names.map((_, i) => i) }]} />);
+      const count = [...container.querySelectorAll('thead th')].filter((head) => head.textContent !== '').length;
+      unmount();
+      return count;
+    };
+    const named = (word: string) => Array.from({ length: 28 }, (_, i) => `${i + 1} ${word}`);
+    expect(shown(named('January'))).toBeLessThan(28);
+    expect(['Janitor', 'Marching'].map((word) => shown(named(word)))).toEqual([28, 28]);
   });
   it('says when there is nothing to show', () => {
     render(<HeatGrid label="Errors" columns={columns} rows={[{ name: 'checkout', values: [null, null, Number.NaN] }]} />);
