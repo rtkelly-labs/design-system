@@ -31,10 +31,18 @@ export const SHADE_FILLS = ['fill-accent-primary/10', 'fill-accent-primary/27', 
  * Where each shade starts, from the lightest. There are fewer than four when there are fewer values to tell apart.
  * `domain` is what the shades run between, for values that are compared with another grid's.
  */
-export function shadeStarts(values: readonly number[], scale: ShadeScale = 'even', domain?: readonly [number, number]): number[] {
+export function shadeStarts(given: readonly number[], scale: ShadeScale = 'even', domain?: readonly [number, number]): number[] {
+  // Zero has no sign to print.
+  const values = given.map((value) => value + 0);
   if (scale === 'quantile' && !domain) {
-    const sorted = [...values].sort((a, b) => a - b);
-    return [...new Set(SHADES.map((_, i) => sorted[Math.floor((i / SHADES.length) * sorted.length)]).filter((value) => value !== undefined))];
+    let left = [...values].sort((a, b) => a - b);
+    // What is left is shared out again after each, so that one value in most of the cells takes one shade and not them all.
+    return SHADES.flatMap((_, i) => {
+      const start = left[0];
+      if (start === undefined) return [];
+      left = left.slice(Math.floor(left.length / (SHADES.length - i))).filter((value) => value > start);
+      return [start];
+    });
   }
   const [low, high] = domain ?? values.reduce(([least, most], value) => [Math.min(least, value), Math.max(most, value)], [Infinity, -Infinity]);
   if (!Number.isFinite(low) || !Number.isFinite(high)) return [];
@@ -51,7 +59,8 @@ export function shadeStarts(values: readonly number[], scale: ShadeScale = 'even
       return starts.length > 1 && starts.at(-1)! > low ? starts : [low, high];
     }
   }
-  return [low];
+  // Further apart, or nearer, than a number can say.
+  return [low, high];
 }
 
 /** Which shade a value has, as its place in `SHADES`. The last is always the strongest, however few there are. */

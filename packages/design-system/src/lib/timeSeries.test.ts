@@ -1,5 +1,6 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import { clearOfLines } from './chartText';
 import {
   areaPath,
   cleanPoints,
@@ -11,6 +12,7 @@ import {
   nearestIndex,
   nearestTimeIndex,
   nudgeLabels,
+  pointsAlong,
   pointsInRange,
   resolveTimeDomain,
   splitRuns,
@@ -166,5 +168,58 @@ describe('for any points', () => {
       const down = all.map((y, index) => ({ y, index })).sort((a, b) => a.y - b.y || a.index - b.index).map(({ index }) => placed[index]!);
       expect(down.every((y, index) => y >= 0 && y <= 200 && (index === 0 || y - down[index - 1]! >= 12))).toBe(true);
     }));
+  });
+});
+
+describe('pointsAlong', () => {
+  const run = fc.array(fc.tuple(fc.integer({ min: 1, max: 40 }), fc.integer({ min: 0, max: 200 })), { minLength: 1, maxLength: 20 }).map((steps) => {
+    let x = 0;
+    return steps.map(([by, y]) => ({ x: (x += by), y }));
+  });
+  it('turns the corners of steps, and leaves straight lines alone', () => {
+    const line = [{ x: 0, y: 90 }, { x: 400, y: 10 }];
+    expect(pointsAlong([line], 'step', 400)).toEqual([[line[0], { x: 200, y: 90 }, { x: 200, y: 10 }, line[1]]]);
+    expect(pointsAlong([line], 'linear', 400)).toEqual([line]);
+  });
+  it('keeps words off a curve as it is drawn, however steep it is', async () => {
+    const tall = fc.array(fc.tuple(fc.integer({ min: 1, max: 400 }), fc.integer({ min: -2000, max: 2000 })), { minLength: 3, maxLength: 8 }).map((steps) => {
+      let x = 0;
+      return steps.map(([by, y]) => ({ x: (x += by), y }));
+    });
+    await fc.assert(fc.property(tall, fc.integer({ min: 20, max: 200 }), fc.integer({ min: 12, max: 200 }), (points, wide, y) => {
+      const right = clearOfLines(pointsAlong([points], 'monotone', 504), wide, y, 500);
+      if (right === 500) return;
+      let from = points[0]!;
+      for (const [, ...handles] of linePath([points], 'monotone').matchAll(/C([^,]+),([^,]+),([^,]+),([^,]+),([^,]+),([^,MC]+)/g)) {
+        const [, y1, , y2, x, end] = handles.map(Number) as [number, number, number, number, number, number];
+        for (let t = 0; t <= 1; t += 0.005) {
+          const s = 1 - t;
+          const at = s ** 3 * from.y + 3 * s * s * t * y1 + 3 * s * t * t * y2 + t ** 3 * end;
+          const along = from.x + t * (x - from.x);
+          expect(along > right - wide && along < right && at > y - 12 && at < y + 4).toBe(false);
+        }
+        from = { x, y: end };
+      }
+    }), { numRuns: 300, examples: [[[{ x: 0, y: 2000 }, { x: 400, y: 100 }, { x: 500, y: 2000 }], 80, 110]] });
+  });
+  it('has no more places than the chart has room for, however far its readings are', () => {
+    const day = 1e12;
+    const [along] = pointsAlong([[{ x: -day, y: 10 }, { x: 250, y: 90 }, { x: day, y: 40 }]], 'monotone', 500);
+    expect(along!.length).toBeLessThan(140);
+  });
+  it('goes where the line is drawn, whatever its curve', async () => {
+    await fc.assert(fc.property(run, fc.constantFrom('linear' as const, 'step' as const, 'monotone' as const), (points, curve) => {
+      const along = pointsAlong([points], curve, 800)[0]!;
+      // Every corner and end that is in the path, without the handles of its curves.
+      const drawn = [...linePath([points], curve).matchAll(/(?:[ML]|C(?:[^,]+,){4})([^,MLC]+),([^,MLC]+)/g)].map(([, x, y]) => [Number(x), Number(y)] as const);
+      for (const [x, y] of drawn) expect(Math.min(...along.map((point) => Math.hypot(point.x - x, point.y - y)))).toBeLessThan(0.02);
+      for (const [k, to] of points.slice(1).entries()) {
+        const from = points[k]!;
+        for (const point of along.filter(({ x }) => x > from.x && x < to.x)) {
+          expect(point.y).toBeGreaterThanOrEqual(Math.min(from.y, to.y) - 1e-6);
+          expect(point.y).toBeLessThanOrEqual(Math.max(from.y, to.y) + 1e-6);
+        }
+      }
+    }), { numRuns: 500 });
   });
 });

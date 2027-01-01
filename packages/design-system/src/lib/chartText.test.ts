@@ -1,7 +1,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { scaleLinear } from '@visx/scale';
-import { aboutWidth, axisNumbers, breakNames, clearTicks, cutName, exact, fitTicks, LINE, placeLevels, placeNames, placeNotes, type TextWidth, thinTicks, valueNumbers } from './chartText';
+import { aboutWidth, axisNumbers, breakNames, clearOfLines, clearTicks, cutName, exact, fitTicks, LINE, placeLevels, placeNames, placeNotes, type TextWidth, thinTicks, valueNumbers } from './chartText';
 
 const size = fc.integer({ min: 120, max: 900 });
 /** Anything from thousandths to billions. */
@@ -122,6 +122,31 @@ describe('chartText', () => {
     }), { numRuns: 1000 });
     const crowded = [{ y: 5, texts: ['Warn'], weight: 0 }, { y: 6, texts: ['Page'], weight: 1 }];
     expect(placeLevels(aboutWidth, crowded, 200, 24).map((place) => place?.text)).toEqual([undefined, 'Page']);
+  });
+  it('ends words at the edge, or before a line that would run through them', () => {
+    const peak = [{ x: 0, y: 90 }, { x: 300, y: 90 }, { x: 350, y: 10 }, { x: 400, y: 90 }];
+    expect(clearOfLines([peak], 80, 130, 400)).toBe(400);
+    expect(clearOfLines([peak], 80, 30, 400)).toBeCloseTo(331);
+    expect(clearOfLines([[{ x: 0, y: 30 }, { x: 400, y: 30 }]], 80, 30, 400)).toBe(400);
+    // A reading that stands alone has no line, and is drawn all the same.
+    expect(clearOfLines([[{ x: 360, y: 30 }]], 80, 30, 400)).toBe(356);
+  });
+  it('has no line through words that are not at the edge, and keeps them on the chart', async () => {
+    const line = fc.array(fc.tuple(fc.integer({ min: 1, max: 40 }), fc.integer({ min: 0, max: 200 })), { minLength: 2, maxLength: 40 }).map((steps) => {
+      let x = 0;
+      return steps.map(([by, y]) => ({ x: (x += by), y }));
+    });
+    await fc.assert(fc.property(fc.array(line, { maxLength: 3 }), fc.integer({ min: 20, max: 200 }), fc.integer({ min: 12, max: 200 }), (lines, wide, y) => {
+      const right = clearOfLines(lines, wide, y, 400);
+      expect(right).toBeLessThanOrEqual(400);
+      expect(right - wide).toBeGreaterThanOrEqual(0);
+      if (right === 400) return;
+      for (const each of lines) for (const [i, to] of each.slice(1).entries()) for (const share of [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1]) {
+        const x = each[i]!.x + share * (to.x - each[i]!.x);
+        const at = each[i]!.y + share * (to.y - each[i]!.y);
+        expect(x > right - wide && x < right && at > y - 12 && at < y + 4).toBe(false);
+      }
+    }), { numRuns: 1000 });
   });
   it('puts names beside their points, clear of each other and of every point', async () => {
     const point = fc.record({ text: word, x: fc.integer({ min: 0, max: 500 }), y: fc.integer({ min: 0, max: 240 }) });

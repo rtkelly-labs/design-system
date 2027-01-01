@@ -24,8 +24,10 @@ const GAP = 8;
 
 const heatGrid = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col gap-2 type-note tabular-nums text-content-primary',
-    frame: 'min-w-0 overflow-x-auto',
+    // The page's own colour under the shades, which are measured over it.
+    root: 'flex min-w-0 flex-col gap-2 bg-surface-base type-note tabular-nums text-content-primary',
+    // The words of a cell for a screen reader are placed in it, so they scroll with it.
+    frame: 'relative min-w-0 overflow-x-auto',
     grid: 'table-fixed border-separate border-spacing-px cursor-default focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
     column: 'overflow-visible p-0 pb-1 text-center align-bottom type-normal text-content-secondary',
     row: 'h-6 p-0 whitespace-nowrap text-left type-normal text-content-secondary',
@@ -86,7 +88,7 @@ interface Layout {
 }
 
 /** A whole number, time or date, such as `9`, `10:40`, `6am` or `12 Oct 2026`. Not a name that starts with a number, such as `1st attempt`. */
-const FOLLOWS = /^\d[\d\s:.,/–-]*(am|pm|h)?$|^\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*( \d{4})?$/i;
+const FOLLOWS = /^\d[\d\s:.,/–-]*(am|pm|h)?$|^\d{1,2} (Jan(uary)?|Feb(ruary)?|Mar(ch)?|Apr(il)?|May|June?|July?|Aug(ust)?|Sep(t|tember)?|Oct(ober)?|Nov(ember)?|Dec(ember)?)( \d{4})?$/i;
 
 /** What fits: the names over the columns across, then down, and the numbers in the cells or not at all. */
 function layOut(measure: TextWidth, width: number, rows: readonly string[], columns: readonly string[], values: readonly number[], ways: readonly ((value: number) => string)[]): Layout {
@@ -234,7 +236,7 @@ export function HeatGrid({ ref, label, columns, rows, scale = 'even', valueDomai
               {columns.map((column, i) => {
                 const lines = layout.heads[i];
                 return (
-                  <th key={column} scope="col" aria-label={column} className={styles.column({ class: cn(shown?.[1] === i && 'text-content-primary') })}>
+                  <th key={i} scope="col" aria-label={column} className={styles.column({ class: cn(shown?.[1] === i && 'text-content-primary') })}>
                     <span aria-hidden="true" className={layout.turned ? 'inline-block rotate-180 [writing-mode:vertical-rl]' : 'whitespace-nowrap'}>
                       {lines?.map((line, at) => <span key={at} className="block">{line}</span>)}
                     </span>
@@ -245,7 +247,7 @@ export function HeatGrid({ ref, label, columns, rows, scale = 'even', valueDomai
           </thead>
           <tbody>
             {rows.map((row, i) => (
-              <Row key={row.name} id={`${id}-${i}`} row={row} columns={columns.length} starts={starts} name={cutName(measure, row.name, layout.names - GAP)} write={layout.write} describe={describe} active={shown?.[0] === i ? shown[1] : undefined} />
+              <Row key={i} id={`${id}-${i}`} row={row} columns={columns.length} starts={starts} name={cutName(measure, row.name, layout.names - GAP)} write={layout.write} describe={describe} active={shown?.[0] === i ? shown[1] : undefined} />
             ))}
           </tbody>
         </table>
@@ -283,11 +285,12 @@ const Row = memo(function Row({ id, row, name, columns, starts, write, describe,
             key={i}
             id={`${id}-${i}`}
             role="gridcell"
-            aria-label={describe(row, i)}
             data-active={active === i || undefined}
             className={styles.cell({ class: cn(shade, active === i && 'relative outline-2 outline-content-primary') })}
           >
-            {shade && write ? write(value!) : null}
+            {/* Not an `aria-label`, which has to have the words that are seen in it, and `1.2k` is heard as 1,234. */}
+            {shade && write ? <span aria-hidden="true">{write(value!)}</span> : null}
+            <span className="sr-only">{describe(row, i)}</span>
           </td>
         );
       })}
