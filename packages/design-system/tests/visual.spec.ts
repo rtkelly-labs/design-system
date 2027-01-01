@@ -1162,6 +1162,8 @@ test('Card keeps its size and its text keeps its place at any weight or accent',
     }));
     await expect.poll(async () => new Set((await measure()).map(String)).size, variant).toBe(1);
     expect(await measure()).toHaveLength(4);
+    const tops = await page.getByTestId(variant).evaluate((row) => [...row.children].map((card) => card.getBoundingClientRect().top));
+    expect(new Set(tops).size, `${variant}: side by side where there is room`).toBe(1);
   }
 });
 
