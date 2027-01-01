@@ -21,8 +21,7 @@ import { barChart as barChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
 import { useLocale, useMessages } from './LocaleProvider';
 import { type AccentToken, accentVar } from '../lib/theme';
-import { axisNumbers, breakNames, cutName, fitTicks, HALO, LINE, type TextWidth, valueNumbers, widest, withMinus } from '../lib/chartText';
-import { formatNumber } from '../lib/format';
+import { exact, axisNumbers, breakNames, cutName, fitTicks, HALO, LINE, type TextWidth, valueNumbers, widest, withMinus } from '../lib/chartText';
 
 export interface BarChartDatum {
   label: string;
@@ -224,7 +223,7 @@ function BarChartCanvas({
   const { isHorizontal, printed, margin, height, xMax, yMax, valueScale, ticks, write, signed, labelsBeyond, written } = layOut({
     data, width, height: outerHeight / zoom, orientation, showValues, valueDomain, formatValue, margin: customMargin, measure, locale,
   });
-  const said = (d: BarChartDatum) => `${d.label}: ${formatValue ? formatValue(d.value) : formatNumber(d.value, locale)}`;
+  const said = (d: BarChartDatum) => `${d.label}: ${formatValue ? formatValue(d.value) : exact(d.value, locale)}`;
 
   const categoryScale = scaleBand<string>({
     domain: data.map((d) => d.label),

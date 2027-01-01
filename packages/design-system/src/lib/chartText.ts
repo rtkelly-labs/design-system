@@ -114,29 +114,36 @@ export function thinTicks(ticks: readonly number[], at: (value: number) => numbe
   return ticks.slice(zero, zero + 1);
 }
 
+/** A value as it is read out: in full, without the last digits a computer makes up, as in `0.30000000000000004`. */
+export const exact = (value: number, locale: string | undefined) => formatNumber(value, locale, { maximumSignificantDigits: 15 });
+
 /** The numbers of an axis whose words are between its ends, for one that does not start or end on a number, such as time. */
 export function insideTicks(measure: TextWidth, ticks: readonly number[], at: (value: number) => number, write: Write, [from, to]: readonly [number, number]): number[] {
   return ticks.filter((tick) => { const half = measure(write(tick)) / 2; return at(tick) - half >= from && at(tick) + half <= to; });
 }
 
 export interface NotePlace { row: number; anchor: 'start' | 'end' }
+export interface Note { x: number; text: string; /** How much it matters. */ weight?: number }
 /**
  * Where the words of each note go over a plot: beside its line, in the lowest row where they touch no other words and
  * no line goes through them. They keep off the line of a note that has no place yet while they can, or it would have
- * none. One with no such place is left out, and its line stays.
+ * none. The most important has first choice, and then the one furthest right. One with no place is left out, and its
+ * line stays.
  */
-export function placeNotes(measure: TextWidth, notes: readonly { x: number; text: string }[], width: number, rows: number): (NotePlace | undefined)[] {
+export function placeNotes(measure: TextWidth, notes: readonly Note[], width: number, rows: number): (NotePlace | undefined)[] {
   const placed: { x: number; x0: number; x1: number; row: number }[] = [];
   const out: (NotePlace | undefined)[] = notes.map(() => undefined);
   const spots = Array.from({ length: rows }, (_, row) => [{ row, anchor: 'start' as const }, { row, anchor: 'end' as const }]).flat();
-  for (let i = notes.length - 1; i >= 0; i -= 1) {
+  const order = notes.map((_, i) => i).sort((a, b) => (notes[b]!.weight ?? 0) - (notes[a]!.weight ?? 0) || notes[b]!.x - notes[a]!.x);
+  for (const [turn, i] of order.entries()) {
     const { x, text } = notes[i]!;
     const wide = measure(text, true);
     const clear = spots.map((spot) => { const x0 = spot.anchor === 'start' ? x + 3 : x - 3 - wide; return { ...spot, x0, x1: x0 + wide }; }).filter(({ row, x0, x1 }) => x0 >= -2 && x1 <= width && placed.every((p) =>
       !(p.row === row && p.x0 < x1 + 6 && x0 < p.x1 + 6)
       && !(p.row >= row && p.x > x0 - 2 && p.x < x1 + 2)
       && !(row >= p.row && x > p.x0 - 2 && x < p.x1 + 2)));
-    const spot = clear.find(({ x0, x1 }) => notes.slice(0, i).every((other) => other.x < x0 - 2 || other.x > x1 + 2)) ?? clear[0];
+    const waiting = order.slice(turn + 1).map((other) => notes[other]!.x);
+    const spot = clear.find(({ x0, x1 }) => waiting.every((line) => line < x0 - 2 || line > x1 + 2)) ?? clear[0];
     if (!spot) continue;
     placed.push({ x, x0: spot.x0, x1: spot.x1, row: spot.row });
     out[i] = { row: spot.row, anchor: spot.anchor };

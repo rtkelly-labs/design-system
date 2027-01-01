@@ -173,7 +173,6 @@ import { GeneratedBackground } from '../../design-system/src/components/Generate
 import { BACKGROUNDS } from '../../design-system/src/lib/backgrounds/registry';
 import { CodeBlock, CodeBlockAttachment } from '../../design-system/src/components/docs/CodeBlock';
 import { Prose } from '../../design-system/src/components/docs/Prose';
-import { BarChart } from '../../design-system/src/components/BarChart';
 import { buttonStates, checkboxStates, inputStates, radioGroupStates, selectStates, switchStates } from './compendium.states';
 import { ReportDocument, ReportSection } from '../../design-system/src/components/ReportDocument';
 import { DrawingSheet } from '../../design-system/src/components/docs/figures/DrawingSheet';
@@ -476,7 +475,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'ServerErrorPage', rungs: ['sketch'], group: 'Feedback', height: 88, layout: 'stack', states: fromStories(ServerErrorPageStories, ['Standalone']) },
   { component: 'StatusPage', rungs: ['sketch'], group: 'Feedback', height: 88, layout: 'stack', states: fromStories(StatusPageStories, ['Maintenance']) },
   { component: 'ChartTooltip', group: 'Data display', height: 35, layout: 'side', states: fromStories(ChartTooltipStories, ['Primary']) },
-  { component: 'BarChart', group: 'Data display', height: 126, layout: 'side', states: [...fromStories(BarChartStories, ['Vertical']), custom('responsive', () => (<div style={{ height: 280 }}><BarChart responsive data={[{ label: 'Mon', value: 4 }, { label: 'Tue', value: 7 }, { label: 'Wed', value: 5 }]} /></div>))] },
+  { component: 'BarChart', group: 'Data display', height: 126, layout: 'side', states: fromStories(BarChartStories, ['Vertical', 'ByWidth']) },
   // The observability set (#407). Each plate is the component's static baseline story.
   { component: 'TimeRangePicker', group: 'Data display', height: 25, layout: 'side', states: fromStories(TimeRangePickerStories, ['LastHour']) },
   { component: 'TimeSeriesChart', group: 'Data display', height: 66, layout: 'side', states: fromStories(TimeSeriesChartStories, ['Latency']) },

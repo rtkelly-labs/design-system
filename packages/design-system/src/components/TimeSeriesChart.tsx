@@ -430,7 +430,7 @@ export function TimeSeriesChart(
   const innerWidth = Math.max(1, width - margin.left - margin.right);
   // Notes are over the plot, never on it: one that would touch the last goes a row higher.
   const sortedNotes = [...annotationsInDomain].sort((a, b) => a.time - b.time);
-  const noteAt = placeNotes(measure, sortedNotes.map((note) => ({ text: note.label, x: domain ? ((note.time - domain.from) / (domain.to - domain.from)) * innerWidth : 0 })), innerWidth + margin.right, Math.max(1, Math.floor((height * 0.25) / LINE)));
+  const noteAt = placeNotes(measure, sortedNotes.map((note) => ({ text: note.label, weight: note.intent === 'danger' ? 2 : note.intent === 'warning' ? 1 : 0, x: domain ? ((note.time - domain.from) / (domain.to - domain.from)) * innerWidth : 0 })), innerWidth + margin.right, Math.max(1, Math.floor((height * 0.25) / LINE)));
   margin.top += LINE * Math.max(0, ...noteAt.map((place) => place?.row ?? 0));
   const innerHeight = Math.max(1, height - margin.top - margin.bottom);
 

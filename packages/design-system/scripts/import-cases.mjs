@@ -24,7 +24,6 @@ export const HEAVY = [
   '@base-ui/react',
   '@floating-ui/dom',
   '@visx/shape',
-  '@visx/axis',
   'd3-scale',
   'd3-shape',
   '@microcharts/react',
@@ -45,7 +44,7 @@ export const CASES = [
   {
     name: 'chart',
     imports: ['BarChart'],
-    forbid: HEAVY.filter((name) => !['@visx/shape', '@visx/axis', 'd3-scale', 'd3-shape'].includes(name)),
+    forbid: HEAVY.filter((name) => !['@visx/shape', 'd3-scale', 'd3-shape'].includes(name)),
   },
   {
     // The twelve names `rtkelly13/blog` imports, from #301.

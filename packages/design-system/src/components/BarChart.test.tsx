@@ -269,4 +269,9 @@ describe('BarChart', () => {
     const { container } = render(<BarChart orientation="horizontal" data={many} height={200} />);
     expect(Number(container.querySelector('svg')!.getAttribute('height'))).toBeGreaterThanOrEqual(600);
   });
+
+  it('reads a small value out in full', () => {
+    const { container } = render(<BarChart data={[{ label: 'A', value: 0.0004 }, { label: 'B', value: 0.1 + 0.2 }]} />);
+    expect(container.querySelector('desc')!.textContent).toBe('A: 0.0004, B: 0.3');
+  });
 });

@@ -72,6 +72,12 @@ describe('chartText', () => {
     const notes = [{ x: 350, text: 'deploy v4.12' }, { x: 385, text: 'flag on' }, { x: 405, text: 'rollback' }];
     expect(placeNotes(aboutWidth, notes, 640, 3)).toEqual([{ row: 0, anchor: 'end' }, { row: 1, anchor: 'start' }, { row: 0, anchor: 'start' }]);
   });
+  it('gives the words of a danger the room, wherever it is among the notes', () => {
+    const notes = [{ x: 300, text: 'Database failover', weight: 2 }, { x: 305, text: 'flag on' }, { x: 310, text: 'flag off' }];
+    expect(placeNotes(aboutWidth, notes, 640, 1)[0]).toBeDefined();
+    const last = [{ x: 300, text: 'flag on' }, { x: 305, text: 'flag off' }, { x: 310, text: 'Database failover', weight: 2 }];
+    expect(placeNotes(aboutWidth, last, 640, 1)[2]).toBeDefined();
+  });
   it('keeps the words of limits a line apart, and leaves out a warning before a danger', async () => {
     const level = fc.record({ y: fc.integer({ min: 0, max: 200 }), texts: fc.tuple(word), weight: fc.constantFrom(0, 1) });
     await fc.assert(fc.property(fc.array(level, { maxLength: 6 }), (levels) => {

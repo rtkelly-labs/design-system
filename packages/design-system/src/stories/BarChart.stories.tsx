@@ -111,6 +111,16 @@ export const Responsive: Story = {
   },
 };
 
+/** `ResponsiveChartContainer` gives a chart its parent's width, where more than the drawing depends on it. Here it is how many bars there are. */
+export const ByWidth: Story = {
+  render: (args) => (
+    <div className="h-64 max-w-80">
+      <ResponsiveChartContainer>{({ width }) => <BarChart {...args} width={width} data={SAMPLE_DATA.slice(0, width < 400 ? 3 : 5)} />}</ResponsiveChartContainer>
+    </div>
+  ),
+  args: { height: 240 },
+};
+
 /** With `onBarClick` the chart is one tab stop and the arrows move between bars. */
 export const Interactive: Story = {
   args: {
