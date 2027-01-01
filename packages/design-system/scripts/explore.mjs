@@ -124,7 +124,8 @@ if (missing.length) {
 const { entries } = JSON.parse(readFileSync(path.join(outDir, 'index.json'), 'utf8'));
 
 const stories = positionals.length ? positionals : [...STORIES, ...CONTROLS];
-const unknown = stories.filter((story) => !entries[story]);
+// The other ways to choose take their stories from the build.
+const unknown = values.every || values.nightly || values.area ? [] : stories.filter((story) => !entries[story]);
 if (unknown.length) {
   console.error(`No such story: ${unknown.join(', ')}`);
   process.exit(1);
