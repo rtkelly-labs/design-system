@@ -10,6 +10,7 @@ import { A11Y_DEFAULT, A11Y_SETTINGS, PAGE_SETTINGS, serialiseA11yState } from '
 import type { A11yPageState, A11ySetting, A11yState } from './a11yInitScript';
 import type { AppShellSetting } from './AppShell';
 import { Button } from './Button';
+import { ResetButton } from './ResetButton';
 import { OTHER_SETTINGS, QUICK_SETTINGS, SettingRows } from './displaySettingRows';
 import { Modal } from './Modal';
 import { Popover } from './Popover';
@@ -74,7 +75,7 @@ export function A11ySettings({ ref, className, labels, ...props }: A11ySettingsP
     <div ref={ref} data-slot="a11y-settings" className={settings({ class: className })} {...props}>
       <SettingRows labels={labels} />
       {/* Always there: appearing on the first choice, it would move the choices from under the pointer. */}
-      <Button size="sm" className="justify-self-start" disabled={!a11yChanged(state)} onClick={reset}>{messages.reset}</Button>
+      <ResetButton size="sm" className="justify-self-start" unchanged={!a11yChanged(state)} onClick={reset}>{messages.reset}</ResetButton>
     </div>
   );
 }
