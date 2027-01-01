@@ -4,7 +4,7 @@
  */
 import { groupBy as group, median, quantile, rollingMean, sum } from './maths.ts';
 import type { Arranged } from './questions.ts';
-import { given, moment } from './read.ts';
+import { fewestFirst, moment } from './read.ts';
 import type { Option, Row, Says } from './tree.ts';
 import { inSteps, shortTimes, write } from './words.ts';
 
@@ -51,7 +51,7 @@ export function specOf({ arranged, says, option, on, added, measure: about }: Pl
 
   if (option.chart === 'DataTable' && option.name.includes('small line')) {
     const lines = groupBy(rows, names[0]!).map(([name, list]) => { const line = inOrder(list).map((row) => number(row)); return { name, line, latest: line.at(-1)! }; }).sort((a, b) => b.latest - a.latest);
-    return el('DataTable', { caption: about, data: lines, columns: [{ header: names[0], accessor: 'name' }, { header: 'Change', accessor: fn('(row) => <Sparkline data={row.line} width={160} height={28} />', (row: never) => el('Sparkline', { data: (row as { line: number[] }).line, width: 160, height: 28 })), enableSorting: false }, { header: 'Latest', accessor: 'latest' }] });
+    return el('DataTable', { caption: about, data: lines, pageSize: 10, columns: [{ header: names[0], accessor: 'name' }, { header: 'Change', accessor: fn('(row) => <Sparkline data={row.line} width={160} height={28} />', (row: never) => el('Sparkline', { data: (row as { line: number[] }).line, width: 160, height: 28 })), enableSorting: false }, { header: 'Latest', accessor: 'latest' }] });
   }
   if (option.chart === 'DataTable') {
     const data = says === 'ranking' ? [...rows].sort((a, b) => number(b) - number(a)) : time ? inOrder(rows) : rows;
@@ -99,7 +99,7 @@ export function specOf({ arranged, says, option, on, added, measure: about }: Pl
   }
   if (option.chart === 'HeatGrid' || option.name === 'Bars side by side' || option.name === 'Stacked bars') {
     // The fewer are the colours, or the columns. Names with an order of their own keep it, and the rest go from the most.
-    const [few, many] = names.slice(0, 2).sort((a, b) => new Set(given(rows, a)).size - new Set(given(rows, b)).size) as [string, string];
+    const [few, many] = fewestFirst(rows, names);
     const order = (by: string) => { const all = groupBy(rows, by).map(([name, list]) => ({ name, size: sum(list.map((row) => number(row))) })); return inSteps(all.map((one) => one.name)) ?? all.sort((a, b) => b.size - a.size).map((one) => one.name); };
     const at = new Map(rows.map((row) => [JSON.stringify([String(row[many]), String(row[few])]), number(row)]));
     const value = (row: string, column: string) => at.get(JSON.stringify([row, column]));
@@ -129,7 +129,7 @@ export function specOf({ arranged, says, option, on, added, measure: about }: Pl
     const bars = (list: readonly Row[], by: string) => list.map((row) => ({ label: String(row[by]), value: count(number(row)) }));
     const accent = (data: readonly { label: string; value: number }[]) => (on.has('pick') ? data.map((bar) => ({ ...bar, accent: bar.label === (added.pick ?? data[0]?.label) ? 'primary' : 'quiet' })) : data);
     if (facts.shape === 'grid') {
-      const [group, by] = names.slice(0, 2).sort((a, b) => new Set(given(rows, a)).size - new Set(given(rows, b)).size) as [string, string];
+      const [group, by] = fewestFirst(rows, names);
       return small(groupBy(rows, group).map(([title, list]) => headed(title, el('BarChart', { data: accent(bars(list, by)), responsive: true, height: 190, valueDomain: [Math.min(0, ...values), Math.max(...values, 0) || 1], formatValue: written(unit), ariaLabel: `${about}, ${title}` }))));
     }
     let data = bars(time ? inOrder(rows) : rows, names[0] ?? time);

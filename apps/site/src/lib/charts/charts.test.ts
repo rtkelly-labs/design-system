@@ -8,7 +8,7 @@ import { finding } from './finding.ts';
 import { arrange, columnsOf, detail, everies, marks, measured, questions, startOf, subjectOf, type Every } from './questions.ts';
 import { parseRows, read, type Answer, type Reading } from './read.ts';
 import { SAMPLES } from './samples.ts';
-import { specOf } from './spec.ts';
+import { specOf, type Spec } from './spec.ts';
 import { inSteps, plain, shortTimes, writeTime } from './words.ts';
 import { EXTRAS, extras, shortlist, TREE, type Row } from './tree.ts';
 
@@ -183,7 +183,7 @@ test('a sentence holds after rounding, and the code writes numbers as the chart 
   const { arranged } = answers(halves)[0]!;
   assert.match(finding(arranged, 'distribution')!, /one in ten is about 101 or more$/);
   await fc.assert(fc.property(fc.double({ min: -1e6, max: 1e6, noNaN: true }), fc.constantFrom('ms', '%', 's'), (value, unit) => {
-    const spec = specOf({ arranged: { rows: [{ a: 'x', n: 1 }, { a: 'y', n: 2 }], kinds: {}, unit, partial: false, facts: { rows: 2, fields: [{ name: 'a', kind: 'name', distinct: 2 }, { name: 'n', kind: 'number', distinct: 2 }], shape: 'names', names: 2, groups: 2, moments: 0, numbers: 1, least: 1 } }, says: 'ranking', option: { name: 'Bars', chart: 'BarChart', good: '', catch: '' }, on: new Set(), added: {}, measure: 'n' });
+    const spec = specOf({ arranged: { rows: [{ a: 'x', n: 1 }, { a: 'y', n: 2 }], kinds: {}, unit, partial: false, facts: { rows: 2, fields: [{ name: 'a', kind: 'name', distinct: 2 }, { name: 'n', kind: 'number', distinct: 2 }], shape: 'names', names: 2, groups: 2, most: 2, moments: 0, numbers: 1, least: 1 } }, says: 'ranking', option: { name: 'Bars', chart: 'BarChart', good: '', catch: '' }, on: new Set(), added: {}, measure: 'n' });
     const format = spec.props.formatValue as ((value: number) => string) & { code: string };
     assert.equal((new Function(`return ${format.code}`)() as (value: number) => string)(value), format(value));
   }));
@@ -290,9 +290,50 @@ test('sends names in pairs, several readings and places to the chart for them, s
 test('names with an order of their own keep it, and others have none', () => {
   assert.deepEqual(inSteps(['High', 'low', 'Medium']), ['low', 'Medium', 'High']);
   assert.deepEqual(inSteps(['25–34', '18–24', '65+']), ['18–24', '25–34', '65+']);
+  assert.deepEqual(inSteps(['March', 'January', 'May']), ['January', 'March', 'May']);
+  assert.deepEqual(inSteps(['65–74', 'Over 75', '18–24', 'Under 18']), ['Under 18', '18–24', '65–74', 'Over 75']);
+  assert.deepEqual(inSteps(['100–200', '<100']), ['<100', '100–200']);
   assert.equal(inSteps(['web', 'low']), undefined);
+  assert.equal(inSteps(['18–24', 'Unknown']), undefined);
   assert.deepEqual(shortTimes(['2026-10-12T10:20', '2026-10-12T11:20']), ['10:20', '11:20']);
   assert.deepEqual(shortTimes(['2025-12', '2026-01']), ['Dec 2025', 'Jan 2026']);
+  assert.deepEqual(shortTimes(['2026-01-01T10:00:00', '2026-01-01T10:00:10']), ['10:00:00', '10:00:10']);
+  assert.deepEqual(shortTimes(['2026-01-01T10:00:00', '2026-01-01T10:00:10', '2026-01-02T10:00:00']), ['10:00:00 on 1 Jan', '10:00:10 on 1 Jan', '10:00:00 on 2 Jan']);
+});
+
+/** Everything in a chart that is drawn: a mark for each, and a chart for each. */
+const drawn = (spec: Spec): number => {
+  const { rows, data, series } = spec.props as Record<string, readonly { values?: readonly unknown[] }[] | undefined>;
+  return 1 + (series ?? []).length + (spec.el === 'DataTable' ? 0 : [...(rows ?? []), ...(data ?? [])].reduce((all, row) => all + (spec.el === 'BoxPlot' ? 1 : row.values?.length ?? 1), 0)) + (spec.children ?? []).reduce<number>((all, child) => all + (typeof child === 'string' ? 0 : drawn(child)), 0);
+};
+test('a file with thousands of names is not drawn as a mark for each of them', () => {
+  const many = Array.from({ length: 10_000 }, (_, i) => i);
+  const files = {
+    'pairs, twice each': many.map((i) => ({ customer: `c${i % 5000}`, product: `p${i % 5000}`, sales: i })),
+    'four of one': many.map((i) => ({ team: `t${i % 4}`, customer: `c${i % 5000}`, sales: i })),
+    'times': many.map((i) => ({ customer: `c${i % 5000}`, month: i < 5000 ? '2026-01' : '2026-02', sales: i })),
+  };
+  const offered: string[] = [];
+  for (const [file, rows] of Object.entries(files)) for (const { question, way, how, arranged } of answers(read(rows))) {
+    const { options } = shortlist(arranged.facts, question.says);
+    assert.ok(options.some((option) => option.chart), `${file}: ${question.id}`);
+    for (const option of options.filter((one) => one.chart)) {
+      offered.push(option.name);
+      const size = drawn(specOf({ arranged, says: question.says, option, on: new Set(), added: {}, measure: measured(question, way, how) }));
+      assert.ok(size <= (option.chart === 'TimeSeriesChart' ? 5001 : 2100), `${file}: ${question.id} as ${option.name} draws ${size}`);
+    }
+  }
+  assert.ok(offered.length > 5);
+});
+
+test('what stacked bars are said to be is what they are', () => {
+  const rows = ['Low', 'Medium', 'High'].flatMap((priority, i) => ['Mail', 'Cart'].map((team, j) => ({ team, priority, tickets: 5 + i * 2 + j })));
+  const from = read(rows);
+  const { question, arranged, way, how } = answers(from).find((one) => one.question.says === 'part' && one.arranged.facts.shape === 'grid')!;
+  const option = shortlist(arranged.facts, 'part').options.find((one) => one.name === 'Stacked bars')!;
+  const { data } = specOf({ arranged, says: 'part', option, on: new Set(), added: {}, measure: '' }).props as { data: { label: string; series: string }[] };
+  assert.deepEqual([...new Set(data.map((bar) => bar.series))].sort(), ['Cart', 'Mail']);
+  assert.equal(marks(question, arranged, way, how, 'Stacked bars'), 'A bar for each priority, made of a part for each team');
 });
 
 test('the order of the rows changes nothing', async () => {

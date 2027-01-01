@@ -42,8 +42,8 @@ Pick by what the rows hold, then by what the chart should say. The guide
 | Many numbers for each moment | `LatencyHeatmap` |
 | A value and its target | `BulletChart`, or `Gauge` inside a line of text |
 
-- Names with an order of their own, such as `Low` to `High`, take
-  `colorStrategy="ordered"` on `BarChart`.
+- Series with an order of their own, such as `Low` to `High`, take
+  `colorStrategy="ordered"` on `BarChart`. Give them in that order.
 - Where a few values are far above the rest, `HeatGrid` takes `scale="quantile"`.
 - Past four series, colours cannot all be told apart. Use `emphasis`, or another chart.
 

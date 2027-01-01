@@ -54,6 +54,9 @@ export function moment(text: unknown): number {
   return Date.parse(clock === undefined ? value : clock.replace(',', '.') + (zone ? `${zone.slice(0, 3)}:${zone.slice(3).replace(':', '') || '00'}` : 'Z'));
 }
 
+/** Two names, the one with fewer different values first. */
+export const fewestFirst = (rows: readonly Row[], names: readonly string[]) => names.slice(0, 2).sort((a, b) => new Set(given(rows, a)).size - new Set(given(rows, b)).size) as [string, string];
+
 /** Counts what there is in rows that are laid out as `shape`. Every row is an object with the same keys. */
 export function describe(rows: readonly Row[], kinds: Kinds, shape: Shape): Facts {
   const fields = Object.entries(kinds).flatMap(([name, kind]): Field[] => (kind === 'skip' ? [] : [{ name, kind, distinct: new Set(given(rows, name)).size }]));
@@ -66,6 +69,7 @@ export function describe(rows: readonly Row[], kinds: Kinds, shape: Shape): Fact
     shape,
     names: shape === 'links' ? new Set(names.flatMap((field) => given(rows, field.name))).size : names[0]?.distinct ?? 0,
     groups: time ? Math.max(names[0]?.distinct ?? 1, numbers) : Math.min(...names.slice(0, 2).map((field) => field.distinct), Infinity),
+    most: Math.max(...names.slice(0, 2).map((field) => field.distinct), 0),
     moments: time?.distinct ?? 0,
     numbers,
     least: rows.reduce((least, row) => fields.reduce((low, field) => (field.kind === 'number' ? Math.min(low, Number(row[field.name])) : low), least), Infinity),

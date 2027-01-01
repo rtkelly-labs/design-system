@@ -7,7 +7,7 @@
  * duration is skewed, so its average hides the slow ones. Sales add up, and a duration does not.
  */
 import { mean, median, quantile, sum } from './maths.ts';
-import { describe, given, LINK, moment, type Kinds, type Reading } from './read.ts';
+import { describe, fewestFirst, given, LINK, moment, type Kinds, type Reading } from './read.ts';
 import type { Facts, Row, Says, Shape } from './tree.ts';
 import { plain, unitOf } from './words.ts';
 
@@ -344,7 +344,7 @@ export function marks(question: Question, { facts, rows }: Arranged, { how, ever
     case 'repeats': return each(chart === 'Table' ? 'A row' : chart.startsWith('Box') ? 'A box' : 'A histogram');
     case 'grid':
       if (chart.startsWith('Grid')) return `${each('A square')}, stronger where ${numbers[0]} is higher`;
-      if (chart === 'Stacked bars') return `A bar for each ${inside(names[0]!)}, made of a part for each ${inside(names[1]!)}`;
+      if (chart === 'Stacked bars') { const [part, bar] = fewestFirst(rows, names).map(inside); return `A bar for each ${bar}, made of a part for each ${part}`; }
       break;
     case 'time':
       if (chart === 'Lines of position') return `${each('A line')}, from place to place`;

@@ -18,6 +18,8 @@ export interface Facts {
   names: number;
   /** Lines over time, or the fewer of two names. */
   groups: number;
+  /** The more of two names. */
+  most: number;
   /** Different moments. */
   moments: number;
   /** Measures in each row. */
@@ -59,21 +61,25 @@ export interface Option { name: string; chart?: string; good: string; catch: str
 export interface Branch { upTo: number; options: readonly Option[] }
 export interface Leaf { /** What is counted to pick a branch. */ count: 'names' | 'groups' | 'moments' | 'rows'; branches: readonly Branch[] }
 
+/** More bars than this stand too close to read. */
+const ROOM_FOR_BARS = 24;
+/** More charts, or lines of position, than this are more than anybody compares, and a file can have thousands. */
+const ROOM_FOR_NAMES = 30;
+/** A year of days fits, and a browser draws this many cells at once. */
+const ROOM_FOR_CELLS = 2000;
 const TABLE: Option = { name: 'Table', chart: 'DataTable', good: 'Exact values, any number of rows', catch: 'No shape to see at a glance' };
 const BARS: Option = { name: 'Bars', chart: 'BarChart', good: 'Lengths are easy to compare', catch: 'Needs to start at zero' };
 const TOP: Option = { name: 'Bars for the top ten', chart: 'BarChart', good: 'Shows who matters', catch: 'The rest must be said in words' };
 const LINE: Option = { name: 'Line', chart: 'TimeSeriesChart', good: 'Shows the direction and the turns', catch: 'Single values are harder to read' };
-const SMALL: Option = { name: 'A small chart for each', chart: 'TimeSeriesChart', good: 'Every line is clear', catch: 'Needs room, and one shared scale' };
+const SMALL: Option = { name: 'A small chart for each', chart: 'TimeSeriesChart', good: 'Every line is clear', catch: 'Needs room, and one shared scale', only: (f) => f.groups <= ROOM_FOR_NAMES };
 const ONE_LINE: Option = { name: 'One line picked out', chart: 'TimeSeriesChart', good: 'Tells one story, the rest as background', catch: 'You must choose the one' };
 const HISTOGRAM: Option = { name: 'Histogram', chart: 'LatencyHistogram', good: 'Shows the common and the rare', catch: 'Hides which one is which' };
 const POINTS: Option = { name: 'Points', chart: 'ScatterChart', good: 'Shows each one, and the odd ones out', catch: 'Only a few can be named' };
-/** More bars than this stand too close to read. */
-const ROOM_FOR_BARS = 24;
 const ONE_BAR: Option = { name: 'One stacked bar', chart: 'BarChart', good: 'Shows they make a whole', catch: 'Middle parts are hard to compare', only: (f) => f.names <= 4 };
 const SIDE: Option = { name: 'Bars side by side', chart: 'BarChart', good: 'Compares inside each group', catch: 'Gets crowded fast', only: (f) => f.rows <= ROOM_FOR_BARS };
-const GRID: Option = { name: 'Grid of shaded cells', chart: 'HeatGrid', good: 'Holds many of both, and shows where the high ones are', catch: 'Shades are only roughly comparable' };
+const GRID: Option = { name: 'Grid of shaded cells', chart: 'HeatGrid', good: 'Holds many of both, and shows where the high ones are', catch: 'Shades are only roughly comparable', only: (f) => f.groups * f.most <= ROOM_FOR_CELLS };
 const SQUARES: Option = { name: 'Squares where points pile up', chart: 'ScatterChart', good: 'Shows where most of them are, and the odd ones out', catch: 'Needs a key for how many' };
-const POSITIONS: Option = { name: 'Lines of position', chart: 'RankChart', good: 'Shows who overtook whom', catch: 'Hides by how much', only: (f) => f.moments <= 24 };
+const POSITIONS: Option = { name: 'Lines of position', chart: 'RankChart', good: 'Shows who overtook whom', catch: 'Hides by how much', only: (f) => f.moments <= 24 && f.groups <= ROOM_FOR_NAMES };
 const missing = (name: string, good: string, catchy: string): Option => ({ name, good, catch: catchy });
 const all = (...options: Option[]): Leaf => ({ count: 'rows', branches: [{ upTo: Infinity, options }] });
 const by = (count: Leaf['count'], ...branches: readonly [number, readonly Option[]][]): Leaf => ({ count, branches: branches.map(([upTo, options]) => ({ upTo, options })) });
@@ -96,9 +102,9 @@ export const TREE: Record<Shape, Partial<Record<Says, Leaf>>> = {
     correlation: by('rows', [200, [POINTS, TABLE]], [Infinity, [SQUARES, POINTS]]),
   },
   grid: {
-    magnitude: by('groups', [4, [SIDE, GRID, { ...BARS, name: 'Bars for each group' }, TABLE]], [Infinity, [GRID, TABLE]]),
+    magnitude: by('groups', [4, [SIDE, GRID, { ...BARS, name: 'Bars for each group', only: (f) => f.most <= ROOM_FOR_BARS }, TABLE]], [Infinity, [GRID, TABLE]]),
     // Five parts cannot all be told apart.
-    part: by('groups', [4, [{ ...BARS, name: 'Stacked bars', good: 'Totals and parts together', catch: 'Only the bottom part is easy to compare', only: (f) => f.rows / f.groups <= ROOM_FOR_BARS }, TABLE]], [Infinity, [GRID, TABLE]]),
+    part: by('groups', [4, [{ ...BARS, name: 'Stacked bars', good: 'Totals and parts together', catch: 'Only the bottom part is easy to compare', only: (f) => f.most <= ROOM_FOR_BARS }, TABLE]], [Infinity, [GRID, TABLE]]),
   },
   repeats: {
     distribution: by('names', [12, [{ name: 'Box for each name', chart: 'BoxPlot', good: 'Middle, spread and odd ones out', catch: 'Has to be learned once' }, { ...HISTOGRAM, name: 'A histogram for each' }]], [Infinity, [TABLE]]),
