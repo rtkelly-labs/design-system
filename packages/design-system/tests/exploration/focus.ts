@@ -6,10 +6,13 @@
  * one component, so any story can be given to it.
  */
 
-import { always, next } from '@antithesishq/bombadil';
+import { always, eventually, next, now } from '@antithesishq/bombadil';
 import { actions, extract, weighted } from '@antithesishq/bombadil/browser';
 import { clicks, scroll, waitOnce } from '@antithesishq/bombadil/browser/defaults/actions';
 import { did } from './did.ts';
+import { keepStill, lost, moving, SETTLE } from './settled.ts';
+
+export * from './page.ts';
 
 export { noConsoleErrors, noUncaughtExceptions, noUnhandledPromiseRejections } from '@antithesishq/bombadil/browser/defaults/properties';
 
@@ -43,31 +46,32 @@ const canTab = extract(({ document }) =>
     .filter((at) => at.checkVisibility() && !at.matches(':disabled, [tabindex="-1"]')).length > 1);
 
 const ARROWS_HOME_END = [35, 36, 37, 38, 39, 40];
-const isArrow = () => ARROWS_HOME_END.some((code) => did.current === `key ${code}`);
 const isPassive = () => ['Hover', 'Wait', 'Scroll'].includes(did.current);
 
+/** Focus is in something that opens over the page, or on what opened it. */
+const atPopup = extract(({ document }) =>
+  document.activeElement?.closest('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="tooltip"], [aria-haspopup], [aria-expanded], [data-base-ui-focus-guard]') != null);
+
 /**
- * Pointing, scrolling and waiting are not requests to move focus, so nothing may take it. When the
- * element that had it goes, it has to land somewhere.
+ * Pointing, scrolling and waiting are not requests to move focus, so nothing may take it. A popup takes
+ * it as it opens and gives it back as it closes, a moment after it was asked to.
  */
 export const focusIsNeverTaken = always(() => {
-  const before = focus.current;
-  return next(() => !isPassive() || focus.current === before || (before !== null && !focusable.current.includes(before)));
+  const before = { focus: focus.current, atPopup: atPopup.current };
+  return next(() => !isPassive() || focus.current === before.focus || focus.current === null || before.atPopup || atPopup.current
+    || (before.focus !== null && !focusable.current.includes(before.focus)));
 });
 
-/** An arrow, Home or End moves focus within a widget. It never drops it on the page. */
-export const arrowsKeepFocus = always(() => {
-  const before = focus.current;
-  return next(() => !isArrow() || before === null || focus.current !== null);
-});
+/** When what had focus goes, focus lands somewhere within a second. It is never left on the page. */
+export const focusComesBack = always(now(() => lost.current === null).or(eventually(() => lost.current === null).within(SETTLE, 'milliseconds')));
 
-/** A date or a time is one element with a stop for each of its parts, and Tab goes through them. */
-const hasParts = extract(({ document }) => document.activeElement?.matches('input[type="date"], input[type="datetime-local"], input[type="time"]') ?? false);
+/** A date, a time or a frame is one element with stops inside it, and Tab goes through them. A colour's own picker takes the keys. */
+const hasParts = extract(({ document }) => document.activeElement?.matches('input[type="date"], input[type="datetime-local"], input[type="time"], input[type="color"], iframe') ?? false);
 
 /** Tab leaves where it was: no keyboard trap (WCAG 2.1.2). From the last stop it leaves the page. */
 export const tabMovesOn = always(() => {
-  const before = hasParts.current ? null : focus.current;
-  return next(() => did.current !== 'key 9' || before === null || !canTab.current || focus.current !== before);
+  const before = hasParts.current || moving.current ? null : focus.current;
+  return next(() => did.current !== 'key 9' || before === null || !canTab.current || moving.current || focus.current !== before);
 });
 
 /** A tree is one stop in the tab order (WAI-ARIA APG, tree view). */
@@ -89,4 +93,6 @@ const keys = actions(() => [9, ...(focus.current === null ? [] : [...ARROWS_HOME
 const back = actions(() => (focus.current === null ? [] : [{ PressKey: { code: 9, shift: true } }]));
 const pointAt = actions(() => targets.current.map(({ x, y, name }) => ({ Hover: { fingerprint: fingerprint(name), point: { x: [x, x], y: [y, y] } } })));
 
-export const explore = weighted([[6, keys], [2, back], [2, pointAt], [2, clicks], [1, scroll], [1, waitOnce]]);
+const still = actions(() => ['Wait' as const]).when(keepStill);
+
+export const explore = weighted([[1, still], [1, weighted([[6, keys], [2, back], [2, pointAt], [2, clicks], [1, scroll], [1, waitOnce]]).when(() => !keepStill())]]);

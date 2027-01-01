@@ -97,7 +97,7 @@ let ciSummary = 'unknown';
 
 try {
   const checkRunsJson = run(
-    `gh api "repos/${repo}/commits/${sourceSha}/check-runs?per_page=50"`,
+    `gh api "repos/${repo}/commits/${sourceSha}/check-runs?per_page=100"`,
   );
   if (checkRunsJson) {
     const data = JSON.parse(checkRunsJson);

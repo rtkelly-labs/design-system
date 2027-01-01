@@ -1,0 +1,105 @@
+import { readFileSync } from 'node:fs';
+import { describe as suite, expect, it } from 'vitest';
+import { describe, file, group, issueBody, knownAs, readTrace, report, RULES, write } from './exploration-report.mjs';
+
+const state = (index, ms, action, violations = []) => ({ index, metadata: { timestamp: 1_000_000 + ms * 1000, action, violations } });
+const key = (code) => ({ PressKey: { code } });
+const broke = (name, snapshots) => ({ name, violation: { Always: { violation: { False: { condition: '', snapshots } } } } });
+const found = (over = {}) => ({
+  rule: 'focusComesBack', component: 'Components/Overlays/Menu', story: 'menu--actions', as: 'ltr', source: 'src/components/Menu.tsx',
+  stories: 'src/stories/Menu.stories.tsx', again: 2, tries: 2, actions: 9, seen: { lost: { from: 'button Actions' } }, steps: [{ at: 0, until: 0, text: 'Press Tab' }], ...over,
+});
+const run = (over = {}) => ({ story: 'menu--actions', as: 'ltr', component: 'Components/Overlays/Menu', code: 2, actions: 9, ...over });
+
+suite('reading a trace', () => {
+  it('says an action as an instruction', () => {
+    expect(describe({ PressKey: { code: 9, shift: true } })).toBe('Press Shift+Tab');
+    expect(describe({ Click: { fingerprint: { role: 'menuitem', tag: 'div', text_content: 'Rename' }, point: { x: 160, y: 123.8 } } })).toBe('Click menuitem "Rename" at 160, 124');
+    expect(describe({ TypeText: { text: 'São' } })).toBe('Type "São"');
+    expect(describe('Wait')).toBe('Wait');
+  });
+
+  it('keeps what the rule read and every step up to it, with waits as one', () => {
+    const [one, ...rest] = readTrace([state(0, 0, null), state(1, 10, key(36)), state(2, 20, 'Wait'), state(3, 900, 'Wait', [broke('focusComesBack', [{ name: 'lost', value: { for: 1000 } }])])]);
+    expect(rest).toEqual([]);
+    expect(one).toMatchObject({ rule: 'focusComesBack', at: 900, actions: 3, seen: { lost: { for: 1000 } } });
+    expect(one.steps).toEqual([{ at: 10, until: 10, text: 'Press Home' }, { at: 20, until: 900, text: 'Wait' }]);
+  });
+});
+
+suite('a finding', () => {
+  it('is one for a rule and a component, told by the shortest walk that came back', () => {
+    const findings = group([found({ as: 'phone', again: 0, actions: 2 }), found({ actions: 40 }), found({ story: 'menu--open', actions: 12 }), found({ component: 'Components/Overlays/Drawer' })]);
+    expect(findings).toHaveLength(2);
+    const menu = findings.find(({ component }) => component.endsWith('Menu'));
+    expect(menu).toMatchObject({ story: 'menu--open', actions: 12 });
+    expect(menu.met.map(({ as }) => as)).toEqual(['ltr', 'ltr', 'phone']);
+  });
+
+  it('says what broke, where, how, and how to see it again', () => {
+    const [finding] = group([found({ as: 'rtl' })]);
+    const text = write(finding, { commit: 'abc1234' });
+    for (const part of ['src/components/Menu.tsx', 'button Actions', '1. Press Tab', '--as rtl', 'direction:rtl', 'abc1234']) expect(text).toContain(part);
+  });
+
+  it('mentions nobody, whatever the page said', () => {
+    expect(write(group([found({ seen: { text: 'ask @someone' } })])[0])).not.toContain('@someone');
+  });
+
+  it('is known by rule and component, or by one story alone', () => {
+    const [finding] = group([found()]);
+    const entry = { rule: 'focusComesBack', component: 'Components/Overlays/Menu', why: 'on purpose' };
+    expect(knownAs(finding, [entry])).toBe('on purpose');
+    expect(knownAs(finding, [{ ...entry, story: 'menu--other' }])).toBeNull();
+    expect(knownAs(finding, [{ ...entry, rule: 'tabMovesOn' }])).toBeNull();
+  });
+});
+
+suite('the report', () => {
+  it('separates what is new, what is known and what could not run', () => {
+    const findings = group([found(), found({ rule: 'pageIsNotWider' })]);
+    const text = report({ findings, runs: [run(), run({ code: 0 }), run({ code: 1, error: 'no browser' })], known: [{ rule: 'pageIsNotWider', component: 'Components/Overlays/Menu', why: 'a wide table' }] });
+    expect(text).toContain('1 met nothing, 1 broke a rule, 1 could not run');
+    expect(text).toContain('## Menu: focus is lost');
+    expect(text).not.toContain('## Menu: the page scrolls');
+    expect(text).toContain('a wide table');
+    expect(text).toContain('no browser');
+  });
+});
+
+suite('an issue for each finding', () => {
+  const [finding] = group([found()]);
+  const with_ = (over) => [{ number: 7, body: issueBody(finding, {}), state: 'open', ...over }];
+  const does = (issues, findings = [finding], known = []) => file({ findings, known, issues }).steps.map((step) => step.do);
+
+  it('is opened once, and reopened if it was closed as done', () => {
+    expect(does([])).toEqual(['open']);
+    expect(does(with_())).toEqual([]);
+    expect(does(with_({ state: 'closed', state_reason: 'completed' }))).toEqual(['reopen']);
+    expect(does(with_({ state: 'closed', state_reason: 'not_planned' }))).toEqual([]);
+  });
+
+  it('is not opened for what was met once, or is known', () => {
+    expect(does([], group([found({ again: 0 })]))).toEqual([]);
+    expect(does([], [finding], [{ rule: finding.rule, component: finding.component, why: 'x' }])).toEqual([]);
+  });
+
+  it('stops at so many a night, and says how many wait', () => {
+    const many = group(Array.from({ length: 5 }, (_, index) => found({ component: `C/${index}` })));
+    expect(file({ findings: many, known: [], issues: [], most: 2 })).toMatchObject({ steps: [{ do: 'open' }, { do: 'open' }], held: 3 });
+  });
+});
+
+suite('known.json and the rules', () => {
+  const read = (name) => readFileSync(`tests/exploration/${name}`, 'utf8');
+
+  it('gives a reason for everything it accepts', () => {
+    for (const entry of JSON.parse(read('known.json'))) expect(entry).toMatchObject({ rule: expect.any(String), component: expect.any(String), why: expect.stringMatching(/\S{2}/) });
+  });
+
+  it('has a sentence for every rule that holds on any page', () => {
+    const rules = [...`${read('page.ts')}${read('focus.ts')}`.matchAll(/^export const (\w+) = (?:always|soon)/gm)].map(([, name]) => name);
+    expect(rules.length).toBeGreaterThan(8);
+    expect(rules.filter((rule) => !RULES[rule])).toEqual([]);
+  });
+});

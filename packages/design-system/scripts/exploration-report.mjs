@@ -1,0 +1,173 @@
+/**
+ * What a random walk found, written so that someone who was not there can take it up: the rule in a
+ * sentence, where it broke, what the page was like, the actions that led to it, and how to see it again.
+ *
+ * Kept free of I/O so it can be tested. `explore.mjs` reads the traces and writes the files.
+ */
+
+/** Each rule as a sentence, and where it comes from. A rule with no entry is named as it is in the code. */
+export const RULES = {
+  storyStaysUp: ['the component throws', 'A component never throws, whatever is done to it.'],
+  noUncaughtExceptions: ['an exception is not caught', 'Nothing throws outside React.'],
+  noUnhandledPromiseRejections: ['a promise is rejected and nothing handles it', 'Every rejection is handled.'],
+  noConsoleErrors: ['an error is logged', 'The console stays clean.'],
+  focusComesBack: ['focus is lost and does not come back', 'When what had focus goes, focus lands somewhere within a second (WCAG 2.4.3).'],
+  focusIsNeverTaken: ['focus moves when nobody asked', 'Pointing, scrolling and waiting never move focus (WCAG 3.2.1).'],
+  focusIsNotBuried: ['focus is on something hidden from screen readers', 'Focus is never inside `aria-hidden` or `inert` (WCAG 4.1.2).'],
+  tabMovesOn: ['Tab does not leave', 'There is no keyboard trap (WCAG 2.1.2).'],
+  treeIsOneTabStop: ['a tree has more or fewer than one tab stop', 'A tree is one stop in the tab order (WAI-ARIA APG).'],
+  pageIsNotWider: ['the page scrolls sideways', 'The page is never wider than the window (WCAG 1.4.10).'],
+  popupIsOnScreen: ['a popup is partly off the screen', 'What opens is on the screen from side to side.'],
+  controlsHaveNames: ['a control has no name', 'Everything that can be used says what it is (WCAG 4.1.2).'],
+  referencesResolve: ['an ARIA reference points at nothing', 'An `aria-*` reference names an element that is there.'],
+  idsAreUnique: ['two elements share an id', 'An id is on one element only.'],
+};
+
+const KEYS = { 8: 'Backspace', 9: 'Tab', 13: 'Enter', 27: 'Escape', 32: 'Space', 33: 'PageUp', 34: 'PageDown', 35: 'End', 36: 'Home', 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown' };
+const AS = { ltr: 'left to right', rtl: 'right to left', phone: 'phone width' };
+const clip = (text, length) => (text.length > length ? `${text.slice(0, length - 1)}…` : text);
+
+/** An action of a trace as an instruction to a person. */
+export function describe(action) {
+  if (typeof action === 'string') return action;
+  const [[kind, what]] = Object.entries(action);
+  if (kind === 'PressKey') return `Press ${[what.alt && 'Alt', what.shift && 'Shift', KEYS[what.code] ?? `key ${what.code}`].filter(Boolean).join('+')}`;
+  if (kind === 'TypeText') return `Type ${JSON.stringify(what.text)}`;
+  const { role, tag, accessible_name: name, text_content: text } = what.fingerprint ?? {};
+  const target = [role ?? (tag ? `<${tag}>` : ''), name ?? text ? JSON.stringify(clip((name ?? text).trim(), 50)) : ''].filter(Boolean).join(' ');
+  const at = what.point ? ` at ${Math.round(what.point.x)}, ${Math.round(what.point.y)}` : '';
+  return `${{ Click: 'Click', Hover: 'Point at', Scroll: 'Scroll' }[kind] ?? kind} ${target}${at}`.replace(/ +/g, ' ').trim();
+}
+
+/** Every value the rule read when it broke, under the name it has in `tests/exploration/`. */
+function seen(violation) {
+  const values = {};
+  const walk = (node) => {
+    if (!node || typeof node !== 'object') return;
+    for (const snapshot of Array.isArray(node.snapshots) ? node.snapshots : []) values[snapshot.name] = snapshot.value;
+    for (const [key, inside] of Object.entries(node)) if (key !== 'snapshots') walk(inside);
+  };
+  walk(violation);
+  return values;
+}
+
+/** The violations of one run, from the lines of `bombadil trace --json`. */
+export function readTrace(states) {
+  const found = [];
+  const steps = [];
+  const start = states[0]?.metadata.timestamp ?? 0;
+  for (const { index, metadata } of states) {
+    const at = Math.round((metadata.timestamp - start) / 1000);
+    if (metadata.action) {
+      const text = describe(metadata.action);
+      const last = steps.at(-1);
+      // A walk that keeps still waits dozens of times. That is one step.
+      if (text === 'Wait' && last?.text === 'Wait') last.until = at;
+      else steps.push({ at, until: at, text });
+    }
+    for (const { name, violation } of metadata.violations ?? []) {
+      if (!found.some((one) => one.rule === name)) found.push({ rule: name, state: index, at, actions: index, seen: seen(violation), steps: steps.map((step) => ({ ...step })) });
+    }
+  }
+  return found;
+}
+
+/** One finding for a rule and a component, with every story and view it was met in. The shortest walk tells it. */
+export function group(met) {
+  const findings = new Map();
+  for (const one of met) {
+    const key = `${one.rule} ${one.component}`;
+    const finding = findings.get(key) ?? { key, met: [] };
+    finding.met.push(one);
+    findings.set(key, finding);
+  }
+  return [...findings.values()].map((finding) => {
+    const ordered = [...finding.met].sort((a, b) => b.again - a.again || a.actions - b.actions);
+    return { ...ordered[0], key: finding.key, met: ordered.map(({ story, as, again, tries, actions }) => ({ story, as, again, tries, actions })) };
+  }).sort((a, b) => b.again - a.again || a.key.localeCompare(b.key));
+}
+
+/** Why a finding is not news, or `null`. An entry covers a component, or a single story of it. */
+export const knownAs = (finding, known) =>
+  known.find((one) => one.rule === finding.rule && one.component === finding.component && (!one.story || finding.met.every(({ story }) => story === one.story)))?.why ?? null;
+
+export const title = (finding) => `${finding.component.split('/').at(-1)}: ${RULES[finding.rule]?.[0] ?? finding.rule}`;
+
+const duration = (ms) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`);
+
+/** One finding as Markdown, for the report and for its issue. */
+export function write(finding, { commit, run } = {}) {
+  const { rule, component, story, as, source, stories, again, tries, seen: values, steps, actions, files = [] } = finding;
+  const last = steps.slice(-15);
+  const state = Object.entries(values).map(([name, value]) => `${name} = ${clip(JSON.stringify(value, null, 1).replace(/\n\s*/g, ' '), 500)}`);
+  const view = { ltr: '', rtl: '&globals=direction:rtl', phone: '' }[as] ?? '';
+  return [
+    `**Rule.** ${RULES[rule]?.[1] ?? rule} (\`${rule}\` in \`tests/exploration/\`)`,
+    '',
+    `| | |\n|---|---|`,
+    `| Component | ${component}${source ? `, \`${source}\`` : ''} |`,
+    `| Stories | \`${stories}\` |`,
+    `| Met in | ${finding.met.map((one) => `\`${one.story}\` ${AS[one.as] ?? one.as} (${one.again} of ${one.tries} more runs)`).join('<br>')} |`,
+    `| How sure | ${again === tries ? 'Every run since has met it.' : again > 0 ? 'It comes and goes, so timing matters.' : 'Met once and not again. It may be a race, or chance.'} |`,
+    ...(commit ? [`| Commit | ${commit} |`] : []),
+    ...(run ? [`| Run | ${run} |`] : []),
+    '',
+    '**What the page was like**',
+    '',
+    '```text',
+    ...state,
+    '```',
+    '',
+    `**What led to it** (${last.length < steps.length ? `the last ${last.length} of ${actions} actions` : `all ${actions} actions`}, ${AS[as] ?? as})`,
+    '',
+    ...last.map((step, index) => `${index + 1}. ${step.until > step.at ? `Wait ${duration(step.until - step.at)}` : step.text}${index ? ` · ${duration(step.at - last[index - 1].until)} later` : ''}`),
+    '',
+    '**See it again**',
+    '',
+    '```bash',
+    'pnpm build-storybook',
+    `pnpm test:explore ${story} --as ${as} --seconds 30`,
+    `pnpm storybook   # then /?path=/story/${story}${view}`,
+    '```',
+    ...(files.length ? ['', `Files: ${files.map((file) => `\`${file}\``).join(', ')}`] : []),
+  ].join('\n').replaceAll('@', '@\u200b');
+}
+
+/** The whole night: what is new first, then what comes and goes, then what is known. */
+export function report({ findings, runs, known = [], commit, run }) {
+  const count = (code) => runs.filter((one) => one.code === code).length;
+  const fresh = findings.filter((finding) => !knownAs(finding, known));
+  const old = findings.filter((finding) => knownAs(finding, known));
+  const errors = runs.filter((one) => one.code !== 0 && one.code !== 2);
+  const actions = runs.reduce((sum, one) => sum + one.actions, 0);
+  return [
+    '# Exploration',
+    '',
+    `${runs.length} runs over ${new Set(runs.map((one) => one.component)).size} components, ${actions.toLocaleString('en')} random actions. ${count(0)} met nothing, ${count(2)} broke a rule, ${errors.length} could not run.`,
+    '',
+    ...(fresh.length ? ['| To follow up | Met again | Story |', '|---|---|---|', ...fresh.map((one) => `| ${title(one)} | ${one.again} of ${one.tries} | \`${one.story}\` |`), ''] : ['Nothing new.', '']),
+    ...fresh.flatMap((one) => [`## ${title(one)}`, '', write(one, { commit, run }), '']),
+    ...(old.length ? ['## Already known', '', ...old.map((one) => `- ${title(one)}. ${knownAs(one, known)}`), ''] : []),
+    ...(errors.length ? ['## Could not run', '', ...errors.map((one) => `- \`${one.story}\` ${AS[one.as]}: ${one.error}`), ''] : []),
+  ].join('\n');
+}
+
+const MARK = (key) => `<!-- exploration: ${key} -->`;
+
+/**
+ * What to do about each finding, given the issues there are. One that was met a second time and has no
+ * issue gets one. One whose issue was closed as done is reopened. One closed as not planned stays closed.
+ */
+export function file({ findings, known, issues, most = 10 }) {
+  const steps = [];
+  for (const finding of findings) {
+    if (knownAs(finding, known) || finding.again === 0) continue;
+    const issue = issues.find(({ body }) => body?.includes(MARK(finding.key)));
+    if (!issue) steps.push({ do: 'open', finding });
+    else if (issue.state === 'closed' && issue.state_reason !== 'not_planned') steps.push({ do: 'reopen', finding, number: issue.number });
+  }
+  const opened = steps.filter((step) => step.do === 'open');
+  return { steps: steps.filter((step) => step.do !== 'open' || opened.indexOf(step) < most), held: Math.max(0, opened.length - most) };
+}
+
+export const issueBody = (finding, context) => `${MARK(finding.key)}\n${write(finding, context)}`;
