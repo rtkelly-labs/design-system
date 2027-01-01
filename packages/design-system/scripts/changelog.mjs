@@ -22,7 +22,7 @@ import { promisify } from 'node:util';
 
 import { REPO_ROOT } from './repo-root.mjs';
 
-const REPO = process.env.GITHUB_REPOSITORY ?? 'rtkelly-labs/design-system';
+const REPO = process.env.GITHUB_REPOSITORY ?? 'umbound/design-system';
 const PACKAGE = 'packages/design-system';
 const SHIPPED = [
   ...['src', 'tokens', 'terminal', 'skills', 'package.json'].map((name) => `${PACKAGE}/${name}`),

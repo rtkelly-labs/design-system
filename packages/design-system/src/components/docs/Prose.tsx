@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { recipe } from '../../lib/recipe';
 
 /**
@@ -99,9 +99,9 @@ export interface ProseProps extends Omit<HTMLAttributes<HTMLDivElement>, 'classN
 }
 
 /** Wraps compiled Markdown or MDX and gives its bare tags the house typography, on every level. Chrome inside it opts out with `not-prose`. */
-export function Prose({ children, brutalist = true, className = '', ...rest }: ProseProps) {
+export function Prose({ ref, children, brutalist = true, className = '', ...rest }: ProseProps & RefAttributes<HTMLDivElement>) {
   return (
-    <div data-slot="prose" className={prose({ brutalist, class: className })} {...rest}>
+    <div ref={ref} data-slot="prose" className={prose({ brutalist, class: className })} {...rest}>
       {children}
     </div>
   );
