@@ -86,9 +86,12 @@ export const LongNamesOnAPhone: Story = {
 
 const TICKETS: BarChartDatum[] = [['Cart', [14, 9, 4]], ['Search', [8, 21, 6]], ['Mail', [17, 12, 11]], ['Admin', [5, 7, 2]]].flatMap(([label, values]) => (values as number[]).map((value, i) => ({ label: String(label), value, series: ['Low', 'Medium', 'High'][i] })));
 
-/** Several bars for each name, when the bars are to be compared with each other. A key over the chart names each `series`. */
+/**
+ * Several bars for each name, when the bars are to be compared with each other. A key over the chart names each `series`.
+ * These are steps of one thing, so they are `ordered`: one hue, from light to strong.
+ */
 export const SideBySide: Story = {
-  args: { data: TICKETS, width: 660, height: 300, ariaLabel: 'Open tickets by team and priority' },
+  args: { data: TICKETS, colorStrategy: 'ordered', width: 660, height: 300, ariaLabel: 'Open tickets by team and priority' },
   play: async ({ canvas }) => { await expect(canvas.getByText('Medium')).toBeVisible(); },
 };
 
@@ -98,7 +101,30 @@ export const SideBySideOnAPhone: Story = { args: { ...SideBySide.args, width: 32
 /** The same rows `stacked`, when the total matters more than its parts. The total is printed, and each part shows its own on hover. */
 export const Stacked: Story = { args: { ...SideBySide.args, stacked: true } };
 
-/** More series than colours. From the fourth on they have lines across them. */
+const VISITS: BarChartDatum[] = ['Mon', 'Tue', 'Wed', 'Thu'].flatMap((label, day) => ['Web', 'Phone', 'Tablet', 'Partner'].map((series, i) => ({ label, series, value: [31, 24, 12, 9][i]! + ((day * (i + 2)) % 7) })));
+
+/** Different things, in no order. Each has a hue and a strength of its own, so they can be told apart without the hue. */
+export const DifferentThings: Story = {
+  args: { data: VISITS, stacked: true, width: 660, height: 300, ariaLabel: 'Visits by day, in thousands' },
+};
+
+/** A series that is good or bad has an intent as the `accent` of its bars. Colour is for that and nothing else here. */
+export const GoodOrBad: Story = {
+  args: {
+    data: [['Mon', 42, 3], ['Tue', 38, 9], ['Wed', 45, 1], ['Thu', 40, 6]].flatMap(([label, passed, failed]): BarChartDatum[] => [
+      { label: String(label), series: 'Passed', value: Number(passed), accent: 'success' },
+      { label: String(label), series: 'Failed', value: Number(failed), accent: 'danger' },
+    ]),
+    stacked: true, width: 660, height: 300, ariaLabel: 'Builds by day',
+  },
+};
+
+/** One series is what the chart is about. It is in colour and first, where the bars are easiest to compare, and the rest are greys. */
+export const OneThatMatters: Story = {
+  args: { ...DifferentThings.args, data: [...VISITS].sort((a, b) => Number(b.series === 'Phone') - Number(a.series === 'Phone')), colorStrategy: 'emphasis', emphasisSeries: 'Phone' },
+};
+
+/** More series than colours. From the fifth on they have lines across them. Past six, use a table. */
 export const SixParts: Story = {
   args: {
     data: ['Q1', 'Q2', 'Q3'].flatMap((label, q) => ['Pay', 'Rent', 'Travel', 'Tools', 'Training', 'Other'].map((series, i) => ({ label, series, value: [62, 20, 14, 11, 9, 6][i]! + q * ((i * 3) % 5) }))),
@@ -111,9 +137,9 @@ export const OneStackedBar: Story = {
   args: { data: [{ label: 'Disk', series: 'Photos', value: 212 }, { label: 'Disk', series: 'Apps', value: 96 }, { label: 'Disk', series: 'Free', value: 148 }], stacked: true, orientation: 'horizontal', width: 540, height: 110, formatValue: (value) => `${value} GB`, ariaLabel: 'What is on the disk' },
 };
 
-/** A `target` is drawn across every bar and named in the key, where it is clear of the values. */
+/** A `target` is drawn across every bar and named in the key, where it is clear of the values. A bar past a limit can have `danger` as its `accent`. */
 export const WithATarget: Story = {
-  args: { data: SERVICES.slice(0, 4), target: { value: 9000, label: 'Limit' }, width: 660, height: 280, ariaLabel: 'Requests by service' },
+  args: { data: SERVICES.slice(0, 4).map((service) => ({ ...service, accent: service.value > 9000 ? 'danger' : undefined })), target: { value: 9000, label: 'Limit' }, width: 660, height: 280, ariaLabel: 'Requests by service' },
 };
 
 /** No data. The chart keeps its size and says `emptyMessage` instead. */

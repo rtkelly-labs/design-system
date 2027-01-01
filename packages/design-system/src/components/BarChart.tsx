@@ -21,6 +21,7 @@ import { barChart as barChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
 import { useLocale, useMessages } from './LocaleProvider';
 import { type BarEnd, KEY_ROW, placeBars, placeKey, SWATCH } from '../lib/bars';
+import { fillColor, lineColor, type SeriesColorStrategy, seriesFills } from '../lib/seriesFills';
 import { type AccentToken, accentVar } from '../lib/theme';
 import { exact, axisNumbers, breakNames, cutName, fitTicks, HALO, LINE, type TextWidth, valueNumbers, widest, withMinus } from '../lib/chartText';
 
@@ -36,6 +37,8 @@ export interface BarChartDatum {
   accent?: AccentToken;
 }
 
+export type { SeriesColorStrategy };
+
 /** A line across the bars that they should reach, or stay under. */
 export interface BarChartTarget {
   value: number;
@@ -48,7 +51,7 @@ export interface BarChartProps extends Omit<SVGProps<SVGSVGElement>, 'data' | 't
   data: BarChartDatum[];
   /** SVG coordinate width (default 500). */
   width?: number;
-  /** SVG coordinate height (default 260). Bars across are drawn taller when there are more names than it has lines for. */
+  /** SVG coordinate height (default 260). Drawn taller when names across, or the key, would leave no room for the bars. */
   height?: number;
   /** Whether chart width dynamically tracks parent container width (default false). */
   responsive?: boolean;
@@ -56,6 +59,15 @@ export interface BarChartProps extends Omit<SVGProps<SVGSVGElement>, 'data' | 't
   orientation?: 'vertical' | 'horizontal';
   /** Puts the bars of one label on top of each other, and prints their total. Use it when they add up to something. Default false: side by side. */
   stacked?: boolean;
+  /**
+   * What the colours of the series say. `categorical` (default) is for different things. `ordered` is for steps of one
+   * thing, such as low to high: one hue, from light to strong, in the order the series first come. `emphasis` puts one
+   * series in colour and the rest in greys. Every set can be told apart without its hues. A series that is good or bad
+   * says so with an intent as its `accent`.
+   */
+  colorStrategy?: SeriesColorStrategy;
+  /** The series `emphasis` is about. Default: the first. */
+  emphasisSeries?: string;
   /** A line across every bar, named in the key. It is always on the axis, unless `valueDomain` leaves it out. */
   target?: BarChartTarget;
   /** Default accent token applied to bars without a series or an accent of their own (default 'primary'). */
@@ -107,13 +119,13 @@ const LABEL_HEIGHT = 14;
 const ROW = 20;
 /** What each bar needs of it, where a name has several. */
 const BAR = 18;
+/** The least a key leaves for upright bars. */
+const LEAST = 48;
 /** The share of a name's room that is left clear. */
 const CLEAR = 0.3;
 
-/** The colours of a series, as `TimeSeriesChart` gives them, for the reason written there. */
-const SERIES_FILLS = ['var(--ds-accent-primary)', 'var(--ds-accent-secondary)', 'var(--ds-text-secondary)'] as const;
 /** Lines over a colour that has been used before, and over every one but the first while a reader colour set is on. */
-const TEXTURES = ['', 'M-1 7L7 -1', 'M-1 -1L7 7', 'M0 3H6', 'M3 0V6', 'M0 3H6M3 0V6'] as const;
+const TEXTURES = ['M-1 7L7 -1', 'M-1 -1L7 7', 'M0 3H6', 'M3 0V6', 'M0 3H6M3 0V6'] as const;
 
 /** The value axis's ends. Zero is always between them, and a row of zeros still has an axis. */
 function valueEnds(values: readonly number[]): [low: number, high: number] {
@@ -145,11 +157,12 @@ function layOut({ names, slots, ends: barEnds, target, width, height: wanted, or
   const axisFor = (plot: number, along: 'x' | 'y', range: [number, number]) =>
     fitTicks(measure, () => scaleLinear<number>({ domain, range }), (ticks) => axisNumbers(ticks, locale), along, plot, { nice: !valueDomain });
   const top = PAD + keyHeight + (showValues ? 16 : 6);
+  const least = keyHeight > 0 ? LEAST : 0;
   // What the axis takes beside upright bars. How much is under it is not known yet, so it is the widest for names of one
   // line or two, with and without values under negative bars.
   const under = [1, 2].flatMap((rows) => [LINE * rows, LINE * rows + LABEL_GAP + LABEL_HEIGHT]);
   const axisRoom = 10 + Math.max(...under.map((room) => {
-    const plot = Math.max(0, wanted - top - PAD - 8 - room);
+    const plot = Math.max(least, wanted - top - PAD - 8 - room);
     const { ticks, write } = axisFor(plot, 'y', [plot, 0]);
     return widest(measure, ticks.map(write));
   }));
@@ -166,7 +179,7 @@ function layOut({ names, slots, ends: barEnds, target, width, height: wanted, or
   const margin = given ?? (across
     ? { top: PAD + keyHeight, right: PAD + (showValues ? LABEL_GAP + room(printed) : 8), bottom: PAD + 20, left: PAD + nameRoom + 10 }
     : { top, right: PAD, bottom: PAD + 8 + LINE * Math.max(...lines.map((name) => name.length)), left: PAD + axisRoom });
-  const height = across ? Math.max(wanted, names.length * (slots > 1 ? slots * BAR / (1 - CLEAR) : ROW) + margin.top + margin.bottom) : wanted;
+  const height = across ? Math.max(wanted, names.length * (slots > 1 ? slots * BAR / (1 - CLEAR) : ROW) + margin.top + margin.bottom) : Math.max(wanted, least + margin.top + margin.bottom);
   const xMax = Math.max(0, width - margin.left - margin.right);
   const yMax = Math.max(0, height - margin.top - margin.bottom);
   const length = across ? xMax : yMax;
@@ -200,6 +213,8 @@ function BarChartCanvas({
   height: outerHeight = 260,
   orientation = 'vertical',
   stacked = false,
+  colorStrategy = 'categorical',
+  emphasisSeries,
   target,
   accent = 'primary',
   showGrid = true,
@@ -282,15 +297,16 @@ function BarChartCanvas({
     const [start, length] = [Math.min(from, to), Math.abs(to - from)];
     return isHorizontal ? { x: start, y: along(place), width: length, height: thick } : { x: along(place), y: start, width: thick, height: length };
   };
+  const fills = seriesFills(keyed.map((name) => data.find((d) => d.series === name)?.accent), colorStrategy, Math.max(0, keyed.indexOf(emphasisSeries ?? '')));
   const fillOf = (d: BarChartDatum) => {
     const at = keyed.indexOf(d.series ?? '');
-    return d.accent || at < 0 ? accentVar(d.accent ?? accent) : SERIES_FILLS[at % SERIES_FILLS.length]!;
+    return d.accent || at < 0 ? accentVar(d.accent ?? accent) : fillColor(fills[at]!);
   };
   /** The lines over a colour, where colour alone would not tell one series from another. */
   const texture = (name: string | undefined, box: ReturnType<typeof boxOf>) => {
     const at = keyed.indexOf(name ?? '');
-    const layer = (pattern: number, when: string) => (pattern > 0 ? <rect {...box} fill={`url(#${id}t${pattern})`} className={cn('pointer-events-none', when)} /> : null);
-    return at < 0 ? null : <>{layer(Math.floor(at / SERIES_FILLS.length) % TEXTURES.length, 'reader-colors:hidden')}{layer(at % TEXTURES.length, 'hidden reader-colors:block')}</>;
+    const layer = (kind: 'lines' | 'readerLines', when: string) => (at >= 0 && fills[at]![kind] > 0 ? <rect {...box} fill={`url(#${id}${kind}${at})`} className={cn('pointer-events-none', when)} /> : null);
+    return <>{layer('lines', 'reader-colors:hidden')}{layer('readerLines', 'hidden reader-colors:block')}</>;
   };
   const valueAt = (end: BarEnd, index: number) => {
     const below = end.value < 0 && labelsBeyond;
@@ -377,7 +393,9 @@ function BarChartCanvas({
     >
       {!interactive && <desc id={valuesId}>{[...data.map(said), ...(aimed ? [aimed] : [])].join(', ')}</desc>}
       {keyed.length > 1 && (
-        <defs>{TEXTURES.map((lines, i) => (lines ? <pattern key={lines} id={`${id}t${i}`} width={6} height={6} patternUnits="userSpaceOnUse"><path d={lines} stroke="var(--ds-surface-base)" strokeWidth={1.5} /></pattern> : null))}</defs>
+        <defs>{fills.flatMap((fill, i) => (['lines', 'readerLines'] as const).filter((kind) => fill[kind] > 0).map((kind) => (
+          <pattern key={`${kind}${i}`} id={`${id}${kind}${i}`} width={6} height={6} patternUnits="userSpaceOnUse"><path d={TEXTURES[(fill[kind] - 1) % TEXTURES.length]} stroke={lineColor(fill)} strokeWidth={1.5} /></pattern>
+        )))}</defs>
       )}
       {key.map((name, i) => {
         const box = { x: PAD + keyAt[i]!.x, y: PAD + KEY_ROW * keyAt[i]!.row, width: SWATCH, height: SWATCH };

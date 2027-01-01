@@ -37,6 +37,13 @@ export const barChart: ComponentPageDef = {
       file: 'bar-chart/series.tsx',
     },
     {
+      id: 'colors',
+      title: 'What the colours say',
+      description:
+        '`colorStrategy` is `categorical` for different things, `ordered` for steps of one thing, such as low to high, and `emphasis` for one series that matters. Every set can be told apart without its hues, and gains lines while a reader colour set is on where hue does the telling. For a series that is good or bad, give its bars an intent as their `accent`.',
+      file: 'bar-chart/colors.tsx',
+    },
+    {
       id: 'target',
       title: 'A target',
       description:

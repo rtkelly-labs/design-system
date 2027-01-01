@@ -606,6 +606,19 @@ pixels. No two touch, none leaves the chart, and what gives way is always the le
 The exact value is always read out. `src/lib/chartText.ts` is the one implementation, and
 `chartLabels.test.tsx` draws each chart on random data to hold it.
 
+### The blocks of a chart are coloured by what they say
+
+| The series are | `colorStrategy` | What differs |
+|---|---|---|
+| different things | `categorical` | the hue, and the strength with it |
+| steps of one thing, such as low to high | `ordered` | the strength: one hue, light to strong |
+| one that matters, and the others | `emphasis` | one in colour, and greys |
+| good or bad | an intent as the `accent` | the meaning |
+
+Up to four fills are at least 0.08 apart in OKLab in both themes, in high contrast, with each kind of colour
+blindness and with no colour at all. `src/lib/seriesFills.ts` is the one implementation, and its test measures it.
+Lines go over a fill only where its hue is all there is: from the fifth series, and with a reader colour set on.
+
 ### A page declares its chrome
 
 A permanent sidebar and top bar are two bands of navigation round the work, all day. `AppShell` has

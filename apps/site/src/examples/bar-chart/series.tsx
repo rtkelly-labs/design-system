@@ -25,7 +25,14 @@ export default function SeriesBarChart() {
         onValueChange={(next) => setStacked(next === 'stacked')}
         choices={[{ value: 'beside', label: 'Side by side' }, { value: 'stacked', label: 'Stacked' }]}
       />
-      <BarChart data={data} stacked={stacked} width={560} height={300} ariaLabel="Open tickets by team and priority" />
+      <BarChart
+        data={data}
+        stacked={stacked}
+        colorStrategy="ordered"
+        width={560}
+        height={300}
+        ariaLabel="Open tickets by team and priority"
+      />
     </div>
   );
 }
