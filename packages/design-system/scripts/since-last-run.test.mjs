@@ -15,6 +15,11 @@ describe('since-last-run', () => {
     expect(decide({ ...base, runs: [run('b'), run('a')] })).toMatchObject({ run: false, last: 'b' });
   });
 
+  it('runs a random workflow on the same commit again, until main has been quiet for a month', () => {
+    expect(decide({ ...base, sameCommit: true, runs: [run('b')] }).run).toBe(true);
+    expect(decide({ ...base, sameCommit: true, committed: '2026-11-20T00:00:00Z', runs: [run('b')] }).run).toBe(false);
+  });
+
   it('skips when main has been quiet for a month', () => {
     expect(decide({ ...base, committed: '2026-11-20T00:00:00Z', runs: [] }).run).toBe(false);
   });
