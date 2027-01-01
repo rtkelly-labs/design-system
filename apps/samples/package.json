@@ -28,7 +28,7 @@
     "test": "node --test \"harness/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "lint": "eslint --max-warnings 0 .",
-    "check:tokens": "node scripts/check-tokens.mjs",
+    "lint:design": "ds-lint --exceptions-file ds-exceptions.json src",
     "cards": "node scripts/cards.mjs",
     "sandbox:sweep": "node scripts/sandbox-sweep.mjs"
   },

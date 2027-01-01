@@ -27,6 +27,12 @@ describe('lintSource', () => {
 describe('colours', () => {
   const colours = (file: string, source: string) => lintSource(file, source, ['tokens']).findings.map((f) => f.match);
 
+  it('finds a colour written as numbers, and not one that is worked out or none', () => {
+    const found = (source: string) => lintSource('a.tsx', source, ['tokens']).findings.map((f) => f.match);
+    expect(found("const a = 'rgba(255, 255, 255, 0.12)', b = 'oklch(0.7 0.1 200)';")).toEqual(['rgba(255, 255, 255, 0.12)', 'oklch(0.7 0.1 200)']);
+    expect(found("const a = ground === 'rgba(0, 0, 0, 0)' ? `rgb(${r} ${g} ${b})` : label(3);")).toEqual([]);
+  });
+
   it('finds a hex colour in a style, a class or a string', () => {
     expect(colours('a.css', '.a { color: #fff; border: 1px solid #333; background: linear-gradient(#000, #abc123) }')).toEqual(['#fff', '#333', '#000', '#abc123']);
     expect(colours('a.tsx', `<p className="bg-[#fff]" style={{ color: '#525' }} />`)).toEqual(['#fff', '#525']);

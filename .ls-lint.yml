@@ -89,9 +89,6 @@ ignore:
   - packages/design-system/src/styles.css
   - packages/design-system/src/prose.css
   - apps/site/src/app/globals.css
-  # Whitelisted fixture styles (for test application):
-  - apps/guardrails-fixture/src/styles/app.src.css
-  - apps/guardrails-fixture/src/styles/escape-hatches/canvas-3d.css
   # The documents. The whole list: add to it only for something the whole repository should read.
   - AGENTS.md
   - CODE_OF_CONDUCT.md

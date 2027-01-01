@@ -27,8 +27,9 @@ pnpm compendium                    # print every sample; `node harness/cli.ts` l
 4. **A sample is registered three times**: its facts in `src/samples/registry.ts`, its renderer in `src/samples/index.tsx`
    and its story in `src/stories/`. `pnpm check:stories` says what is missing.
    Its `group` is what someone goes there to do. Past about six in a group, make a section rather than a longer list.
-5. **Colour by role, with no exceptions** but the colours an open proposal is comparing, in
-   `src/proposals/candidates.ts`.
+5. **Type and colour by role, and a part is not restyled.** `pnpm lint:design` runs `ds-lint`, as any app does, and
+   `ds-exceptions.json` only shrinks: `--prune` takes out what you fixed. The colours of an open proposal go in it, with the
+   reason. If you find a mistake it lets through, add it to `harness/mistakes.ts`.
 6. **`?level=`, `?weight=` and `?embed=1` must keep working.** The harness sets a pane through them, because panes are on
    different origins and share no storage.
 7. **Verdicts and printed output stay local.** Verdicts hold free-text reasons, and the repository is public.

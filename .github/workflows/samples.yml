@@ -9,7 +9,7 @@ name: Samples
 # `check:pack` in ci.yml's `package` job.
 #
 # What gates and what does not:
-#   - lint, the colour scanner at budget zero, typecheck, the harness tests and
+#   - lint, `ds-lint`, typecheck, the harness tests and
 #     the static export are ordinary checks: red here means the samples, or the
 #     package under them, are broken.
 #   - the compendium is evidence, never a gate (rule 5): its step and its
@@ -156,9 +156,11 @@ jobs:
         working-directory: apps/samples
         run: pnpm lint
 
-      - name: Colour by role
+      # A comparison's package has the rules of its own commit, and the exceptions are for these.
+      - name: Follows the design system
+        if: ${{ !inputs.design_system }}
         working-directory: apps/samples
-        run: pnpm check:tokens
+        run: pnpm lint:design
 
       - name: Typecheck
         working-directory: apps/samples

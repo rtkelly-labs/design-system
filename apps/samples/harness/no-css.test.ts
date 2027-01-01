@@ -64,6 +64,11 @@ const ALLOWED: ReadonlyArray<{ file: string; match: string; why: string }> = [
     match: '!important',
     why: 'the skeleton rules must override every utility on the captured page, pseudo-elements included, which inline styles cannot reach',
   },
+  {
+    file: 'harness/mistakes.ts',
+    match: '{',
+    why: 'these are mistakes for `ds-lint` to find, written to a temporary folder and drawn by nothing',
+  },
 ];
 
 function walk(dir: string, out: string[] = []): string[] {

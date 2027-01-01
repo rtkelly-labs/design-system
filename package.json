@@ -26,8 +26,6 @@
     "build:deploy": "node scripts/assemble-deploy.mjs",
     "serve:deploy": "node scripts/serve-deploy.mjs",
     "score": "pnpm --filter @umbound/design-system score",
-    "check:guardrails": "node scripts/check-design-system-guardrails.mjs",
-    "test:guardrails": "node apps/guardrails-fixture/test/guardrails.test.mjs",
     "lint:fs": "ls-lint"
   },
   "devDependencies": {

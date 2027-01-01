@@ -37,6 +37,7 @@ export const Disabled: Story = {
 /** `nearestColors` answers "which token is this?" about a colour from somewhere else. */
 export const NearestRole: Story = {
   render: function Nearest() {
+    // eslint-disable-next-line design-system/no-colour-literals -- a colour from outside the system is the example
     const [value, setValue] = useState('rgb(53 184 214)');
     return (
       <Stack>
