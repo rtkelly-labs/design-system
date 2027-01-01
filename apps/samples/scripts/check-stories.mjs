@@ -3,13 +3,15 @@
  *
  * It opens each one on both levels in the built Storybook and fails on one that throws, or that asks for a file that is
  * not there. It then draws each at every density, on a phone and on a desk, and fails on one that grows sideways, or on
- * an app of the desktop whose controls do not follow, or whose title is the window's again. It has a workflow of its own (`samples-storybook.yml`), outside the required check.
+ * an app of the desktop whose controls do not follow, or whose title is the window's again. It draws a translated sample
+ * (`TRANSLATED`) in every language too, and fails on one that throws, says what it says in English, or fits worse. It has a workflow of its own (`samples-storybook.yml`), outside the required check.
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launchChromium } from '../harness/compendium/capture.ts';
 import { serveStatic } from '../harness/static.ts';
+import { LANGUAGES, TRANSLATED, directionOf } from '../src/languages/languages.ts';
 import { SAMPLES } from '../src/samples/registry.ts';
 import { storyId } from '../src/stories/names.ts';
 
@@ -90,8 +92,46 @@ async function densities() {
   }
 }
 
+const readings = TRANSLATED.flatMap((slug) => sizes.map((viewport) => ({ sample: SAMPLES.find((one) => one.slug === slug), viewport })));
+
+/** Every tab of a sample, in English and then in each language: what it says, and how far the page goes past its side. */
+async function languages() {
+  for (let next = readings.shift(); next; next = readings.shift()) {
+    const { sample, viewport } = next;
+    const seen = {};
+    for (const language of ['en', ...Object.keys(LANGUAGES)]) {
+      const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });
+      const say = (what) => problems.push(`${sample.slug} in ${LANGUAGES[language] ?? 'English'} at ${viewport.width}px: ${what}`);
+      page.on('pageerror', (error) => say(error.message));
+      await page.goto(`http://127.0.0.1:${PORT}/iframe.html?id=${storyId(sample)}&viewMode=story&globals=language:${language};direction:${directionOf(language)}`);
+      const drew = await page.locator('body.sb-show-main #storybook-root > *').first().waitFor({ timeout: 15_000 }).then(() => true, () => say('it did not draw'));
+      if (!drew) continue;
+      const tabs = page.getByRole('tab');
+      seen[language] = [];
+      for (let at = 0; at < Math.max(1, await tabs.count()); at += 1) {
+        // By the keyboard's way in: on a phone an arrow may stand over the tab.
+        if (await tabs.count()) await tabs.nth(at).evaluate((tab) => tab.click());
+        seen[language].push(await page.evaluate(async () => {
+          await new Promise(requestAnimationFrame);
+          await document.fonts.ready;
+          await new Promise(requestAnimationFrame);
+          const root = document.documentElement;
+          return { text: document.querySelector('#storybook-root').innerText, past: root.scrollWidth - innerWidth };
+        }));
+        const [own, english] = [seen[language][at], seen.en?.[at]];
+        if (/undefined|NaN|\[object/.test(own.text)) say(`tab ${at + 1} says ${own.text.match(/.*(undefined|NaN|\[object).*/)[0]}`);
+        if (language === 'en' || !english) continue;
+        if (own.text === english.text) say(`tab ${at + 1} is still English`);
+        if (own.past > Math.max(english.past, 0)) say(`tab ${at + 1} is ${own.past}px wider than the window`);
+      }
+      await page.close();
+    }
+  }
+}
+
 await Promise.all(Array.from({ length: 4 }, worker));
 await Promise.all(Array.from({ length: 4 }, densities));
+await Promise.all(Array.from({ length: 2 }, languages));
 await browser.close();
 await new Promise((resolve) => server.close(resolve));
 
@@ -99,4 +139,4 @@ if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
-console.log(`${wanted.size} samples have a story, and all ${count} drew, on both levels. The desktop's apps follow the density.`);
+console.log(`${wanted.size} samples have a story, and all ${count} drew, on both levels. The desktop's apps follow the density. ${TRANSLATED.join(', ')} drew in ${Object.values(LANGUAGES).join(', ')}.`);

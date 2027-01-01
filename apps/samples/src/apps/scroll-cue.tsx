@@ -27,6 +27,15 @@ export interface ScrollCue {
   step: (by: -1 | 1) => void;
 }
 
+/** Which way the row goes on: to the right, or to the left in a page that reads from there. */
+const onward = (el: HTMLElement): 1 | -1 => (getComputedStyle(el).direction === 'rtl' ? -1 : 1);
+
+/** How far `item` starts after the scroller does, in the direction of reading. */
+function fromStart(el: HTMLElement, item: HTMLElement): number {
+  const [row, own] = [el.getBoundingClientRect(), item.getBoundingClientRect()];
+  return onward(el) === 1 ? own.left - row.left : row.right - own.right;
+}
+
 /** Watches the scroller `find` returns. `panes` selects its panes; leave it out for a strip. */
 export function useScrollCue(find: () => HTMLElement | null, panes?: string): ScrollCue {
   const [at, setAt] = useState({ before: false, after: false, index: 0, count: 0 });
@@ -37,10 +46,11 @@ export function useScrollCue(find: () => HTMLElement | null, panes?: string): Sc
     if (!el) return undefined;
     const read = () => {
       const all = panes ? [...el.querySelectorAll<HTMLElement>(panes)] : [];
-      const x = el.getBoundingClientRect().left;
-      const off = all.map((item) => Math.abs(item.getBoundingClientRect().left - x));
-      const before = el.scrollLeft > 1;
-      const after = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+      const off = all.map((item) => Math.abs(fromStart(el, item)));
+      // Right to left, it counts down from 0.
+      const gone = Math.abs(el.scrollLeft);
+      const before = gone > 1;
+      const after = gone + el.clientWidth < el.scrollWidth - 1;
       // On a wide screen the last pane never reaches the start, so the end of the row counts as being on it.
       const index = Math.max(0, before && !after ? all.length - 1 : off.indexOf(Math.min(...off)));
       setAt((was) => (was.before === before && was.after === after && was.index === index && was.count === all.length ? was : { before, after, index, count: all.length }));
@@ -63,13 +73,12 @@ export function useScrollCue(find: () => HTMLElement | null, panes?: string): Sc
     const el = findRef.current();
     if (!el) return;
     if (!panes) {
-      el.scrollBy({ left: by * (el.clientWidth - 2 * ARROW_PX) });
+      el.scrollBy({ left: onward(el) * by * (el.clientWidth - 2 * ARROW_PX) });
       return;
     }
-    const x = el.getBoundingClientRect().left;
-    const starts = [...el.querySelectorAll<HTMLElement>(panes)].map((pane) => pane.getBoundingClientRect().left - x);
-    const to = by === 1 ? starts.find((left) => left > 1) : starts.findLast((left) => left < -1);
-    if (to !== undefined) el.scrollBy({ left: to });
+    const starts = [...el.querySelectorAll<HTMLElement>(panes)].map((pane) => fromStart(el, pane));
+    const to = by === 1 ? starts.find((start) => start > 1) : starts.findLast((start) => start < -1);
+    if (to !== undefined) el.scrollBy({ left: onward(el) * to });
   }, [panes]);
   return { ...at, step };
 }
@@ -83,8 +92,8 @@ export function EdgeRules({ cue }: { cue: ScrollCue }) {
   const rule = 'pointer-events-none absolute inset-y-0 z-20 w-0.5 bg-edge-strong sm:hidden print:hidden';
   return (
     <>
-      {cue.before ? <span aria-hidden className={cn(rule, 'left-0')} /> : null}
-      {cue.after ? <span aria-hidden className={cn(rule, 'right-0')} /> : null}
+      {cue.before ? <span aria-hidden className={cn(rule, 'start-0')} /> : null}
+      {cue.after ? <span aria-hidden className={cn(rule, 'end-0')} /> : null}
     </>
   );
 }
@@ -93,7 +102,7 @@ export function EdgeRules({ cue }: { cue: ScrollCue }) {
 export function PanePager({ cue, name, noun }: { cue: ScrollCue; name: ReactNode; noun: string }) {
   // Not `disabled` at an end: that would drop the focus of whoever has just pressed it.
   const arrow = (by: -1 | 1, more: boolean) => (
-    <button type="button" aria-label={`${by === 1 ? 'Next' : 'Previous'} ${noun}`} aria-disabled={!more || undefined} onClick={() => cue.step(by)} className={cn(ARROW, 'size-9 border', by === 1 && '-ml-px')}>
+    <button type="button" aria-label={`${by === 1 ? 'Next' : 'Previous'} ${noun}`} aria-disabled={!more || undefined} onClick={() => cue.step(by)} className={cn(ARROW, 'size-9 border', by === 1 && '-ms-px')}>
       {by === 1 ? <ChevronRightIcon size="sm" /> : <ChevronLeftIcon size="sm" />}
     </button>
   );
@@ -121,8 +130,8 @@ export function StripArrows({ cue, className }: { cue: ScrollCue; className?: st
   const arrow = 'absolute inset-y-px z-20 w-9 sm:hidden print:hidden';
   return (
     <>
-      {cue.before ? <button type="button" tabIndex={-1} aria-hidden onClick={() => cue.step(-1)} className={cn(ARROW, arrow, 'left-px border-r', className)}><ChevronLeftIcon size="sm" /></button> : null}
-      {cue.after ? <button type="button" tabIndex={-1} aria-hidden onClick={() => cue.step(1)} className={cn(ARROW, arrow, 'right-px border-l', className)}><ChevronRightIcon size="sm" /></button> : null}
+      {cue.before ? <button type="button" tabIndex={-1} aria-hidden onClick={() => cue.step(-1)} className={cn(ARROW, arrow, 'start-px border-e', className)}><ChevronLeftIcon size="sm" /></button> : null}
+      {cue.after ? <button type="button" tabIndex={-1} aria-hidden onClick={() => cue.step(1)} className={cn(ARROW, arrow, 'end-px border-s', className)}><ChevronRightIcon size="sm" /></button> : null}
     </>
   );
 }

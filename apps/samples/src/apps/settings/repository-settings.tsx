@@ -21,17 +21,19 @@ import {
   useOptionalToast,
 } from '@umbound/design-system';
 import type { ErrorSummaryError } from '@umbound/design-system';
+import { useWords } from '../../languages/useWords';
 import { STRIP, StripArrows, useScrollCue } from '../scroll-cue';
 import { ApiKeys } from './api-keys';
 import { DangerZone } from './danger-zone';
 import { SaveBar, SettingGroup, SettingRow } from './parts';
+import { settingsWords } from './words';
 
 interface Values {
   name: string;
   description: string;
   website: string;
   branch: string;
-  visibility: string;
+  visibility: (typeof VISIBILITY)[number];
   issues: boolean;
   wiki: boolean;
   discussions: boolean;
@@ -58,26 +60,13 @@ const SAVED: Values = {
   autoDelete: true,
 };
 
-const SECTIONS = [
-  { id: 'general', label: 'General' },
-  { id: 'features', label: 'Features & merging' },
-  { id: 'keys', label: 'Keys & webhooks' },
-  { id: 'danger', label: 'Danger zone' },
-];
-
-const VISIBILITY = [
-  { value: 'public', label: 'Public', help: 'Anyone can read it. Only collaborators can push.' },
-  { value: 'internal', label: 'Internal', help: 'Everyone in the organisation can read it.' },
-  { value: 'private', label: 'Private', help: 'Only people you invite can see it.' },
-];
+const SECTIONS = ['general', 'features', 'keys', 'danger'] as const;
+const VISIBILITY = ['public', 'internal', 'private'] as const;
+const FEATURES = ['issues', 'wiki', 'discussions', 'projects'] as const;
+/** The most a description may be long. */
+const LONGEST = 120;
 
 const BRANCHES = ['main', 'develop', 'release/2026.10', 'legacy-ffmpeg-6'].map((b) => ({ value: b, label: b }));
-const FEATURES: { key: 'issues' | 'wiki' | 'discussions' | 'projects'; label: string; help: string }[] = [
-  { key: 'issues', label: 'Issues', help: 'Track bugs and tasks. Closed issues stay searchable.' },
-  { key: 'wiki', label: 'Wiki', help: 'Long-form docs kept beside the code. Anyone with write access can edit.' },
-  { key: 'discussions', label: 'Discussions', help: 'A forum for questions that are not bugs.' },
-  { key: 'projects', label: 'Projects', help: 'Boards that read from issues and pull requests.' },
-];
 
 function isValidWebsite(value: string): boolean {
   if (!/^https?:\/\//i.test(value) || /\s/.test(value)) return false;
@@ -101,6 +90,7 @@ const countDirty = (a: Values, b: Values) =>
  * actions have sections of their own.
  */
 export default function RepositorySettings() {
+  const words = useWords(settingsWords);
   const uid = useId();
   const [section, setSection] = useState('general');
   const [saved, setSaved] = useState<Values>(SAVED);
@@ -124,11 +114,11 @@ export default function RepositorySettings() {
 
   function validate(): ErrorSummaryError[] {
     const out: ErrorSummaryError[] = [];
-    if (!values.name.trim()) out.push({ id: id('name'), message: 'Enter a repository name' });
-    else if (!/^[A-Za-z0-9._-]+$/.test(values.name)) out.push({ id: id('name'), message: 'Use letters, numbers, dots, dashes and underscores only' });
-    if (values.description.length > 120) out.push({ id: id('description'), message: 'Keep the description to 120 characters or fewer' });
-    if (values.website && !isValidWebsite(values.website)) out.push({ id: id('website'), message: 'Enter a full address starting with https://' });
-    if (!values.squash && !values.rebase && !values.mergeCommit) out.push({ id: id('merge'), message: 'Allow at least one way to merge a pull request' });
+    if (!values.name.trim()) out.push({ id: id('name'), message: words.nameMissing });
+    else if (!/^[A-Za-z0-9._-]+$/.test(values.name)) out.push({ id: id('name'), message: words.nameWrong });
+    if (values.description.length > LONGEST) out.push({ id: id('description'), message: words.descriptionLong(LONGEST) });
+    if (values.website && !isValidWebsite(values.website)) out.push({ id: id('website'), message: words.websiteWrong });
+    if (!values.squash && !values.rebase && !values.mergeCommit) out.push({ id: id('merge'), message: words.mergingNone });
     return out;
   }
 
@@ -146,7 +136,7 @@ export default function RepositorySettings() {
     timer.current = setTimeout(() => {
       setSaved(values);
       setSaving(false);
-      toast?.show({ intent: 'success', title: 'Settings saved', description: `${values.name}` });
+      toast?.show({ intent: 'success', title: words.saved, description: values.name });
     }, 400);
   }
 
@@ -161,9 +151,9 @@ export default function RepositorySettings() {
       {otherErrorCount > 0 ? (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <Button type="button" variant="tertiary" onClick={() => setSection(otherSection)}>
-            Review {otherErrorCount} {otherErrorCount === 1 ? 'error' : 'errors'}
+            {words.reviewErrors(otherErrorCount)}
           </Button>
-          <span className="type-data text-content-secondary">In {otherSection === 'features' ? 'Features & merging' : 'General'}</span>
+          <span className="type-data text-content-secondary">{words.errorsIn(words.tab[otherSection])}</span>
         </div>
       ) : null}
     </div>
@@ -174,14 +164,14 @@ export default function RepositorySettings() {
   const cue = useScrollCue(() => stripRef.current?.querySelector('[role=tablist]')?.closest<HTMLElement>('.overflow-x-auto') ?? null);
 
   return (
-    <main data-type-set="dense" id="main-content" aria-label="Repository settings" className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6 lg:pt-12">
+    <main data-type-set="dense" id="main-content" aria-label={words.page} className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6 lg:pt-12">
       <header className="mb-6 flex flex-col gap-2 lg:mb-8">
-        <p className="m-0 type-data text-content-secondary">studio /</p>
+        <p className="m-0 type-data text-content-secondary"><bdi dir="ltr">studio /</bdi></p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <h1 className="m-0 min-w-0 font-display text-4xl leading-none font-bold break-words text-content-primary sm:text-5xl lg:text-6xl">
             {saved.name}
           </h1>
-          <Badge status accent="secondary">{saved.visibility}</Badge>
+          <Badge status accent="secondary">{words[saved.visibility].state}</Badge>
         </div>
       </header>
       {/* The section's mark: lit on `slate`, hatched in pen on `sketch`.
@@ -196,37 +186,37 @@ export default function RepositorySettings() {
       <Tabs value={section} onValueChange={setSection} accent={section === 'danger' ? 'danger' : 'primary'}>
         <div ref={stripRef} className={STRIP}>
           <StripArrows cue={cue} />
-          <TabsList label="Settings sections">
-            {SECTIONS.map((s) => <TabsTab key={s.id} value={s.id}>{s.label}</TabsTab>)}
+          <TabsList label={words.sections}>
+            {SECTIONS.map((id) => <TabsTab key={id} value={id}>{words.tab[id]}</TabsTab>)}
           </TabsList>
         </div>
         <TabsPanel value="general">
           <form noValidate onSubmit={save}>
             {problems}
-            <SettingGroup title="Repository" lede="What it is called, and where work on it starts.">
+            <SettingGroup title={words.repository} lede={words.repositoryLede}>
               {(titleId) => (
                 <Fieldset aria-labelledby={titleId} className="gap-6">
-                  <Input id={id('name')} name="name" label="Repository name" required value={values.name} onChange={(e) => set('name', e.target.value)} error={errorFor('name')} helperText="Renaming redirects old links, but not clones" />
-                  <TextArea id={id('description')} name="description" label="Description (optional)" rows={2} value={values.description} onChange={(e) => set('description', e.target.value)} error={errorFor('description')} helperText={`${values.description.length} of 120 characters`} />
-                  <Input id={id('website')} name="website" type="url" label="Website (optional)" placeholder="https://" value={values.website} onChange={(e) => set('website', e.target.value)} error={errorFor('website')} />
-                  <Select id={id('branch')} name="branch" label="Default branch" options={BRANCHES} value={values.branch} onValueChange={(v) => set('branch', v)} helperText="Pull requests and clones start here" />
+                  <Input id={id('name')} name="name" label={words.name} required value={values.name} onChange={(e) => set('name', e.target.value)} error={errorFor('name')} helperText={words.nameHelp} />
+                  <TextArea id={id('description')} name="description" dir="auto" label={words.description} rows={2} value={values.description} onChange={(e) => set('description', e.target.value)} error={errorFor('description')} helperText={words.descriptionHelp(values.description.length, LONGEST)} />
+                  <Input id={id('website')} name="website" type="url" dir="ltr" label={words.website} placeholder="https://" value={values.website} onChange={(e) => set('website', e.target.value)} error={errorFor('website')} />
+                  <Select id={id('branch')} name="branch" label={words.branch} options={BRANCHES} value={values.branch} onValueChange={(v) => set('branch', v)} helperText={words.branchHelp} />
                 </Fieldset>
               )}
             </SettingGroup>
-            <SettingGroup title="Visibility" lede="Who can see it. A change is audited, and collaborators are told.">
+            <SettingGroup title={words.visibility} lede={words.visibilityLede}>
               {(titleId) => (
                 <div className="flex flex-col gap-6">
-                  <RadioGroup aria-labelledby={titleId} name="visibility" value={values.visibility} onValueChange={(v) => set('visibility', v)}>
+                  <RadioGroup aria-labelledby={titleId} name="visibility" value={values.visibility} onValueChange={(v) => set('visibility', v as Values['visibility'])}>
                     <div className="border strong:border-2 border-edge-default strong:border-edge-strong">
                       {VISIBILITY.map((v) => (
-                        <div key={v.value} className="relative border-b strong:border-b-2 border-edge-default strong:border-edge-strong py-4 pr-4 pl-6 before:absolute before:inset-y-0 before:left-0 before:w-2 last:border-b-0 has-data-checked:bg-surface-raised has-data-checked:before:bg-accent-primary [&_label]:cursor-pointer [&_label]:after:absolute [&_label]:after:inset-0">
-                          <Radio value={v.value} label={v.label} helperText={v.help} />
+                        <div key={v} className="relative border-b strong:border-b-2 border-edge-default strong:border-edge-strong py-4 pe-4 ps-6 before:absolute before:inset-y-0 before:start-0 before:w-2 last:border-b-0 has-data-checked:bg-surface-raised has-data-checked:before:bg-accent-primary [&_label]:cursor-pointer [&_label]:after:absolute [&_label]:after:inset-0">
+                          <Radio value={v} label={words[v].label} helperText={words[v].help} />
                         </div>
                       ))}
                     </div>
                   </RadioGroup>
                   <p className="m-0 type-data text-content-secondary">
-                    Over 5 GB, support has to make the change. Archive the history first.
+                    {words.visibilityNote}
                   </p>
                 </div>
               )}
@@ -237,26 +227,26 @@ export default function RepositorySettings() {
         <TabsPanel value="features">
           <form noValidate onSubmit={save}>
             {problems}
-            <SettingGroup title="Features" lede="Switch off what the team does not use.">
+            <SettingGroup title={words.features} lede={words.featuresLede}>
               {(titleId) => (
                 <Fieldset aria-labelledby={titleId}>
                   <div className="flex flex-col">
                     {FEATURES.map((f) => (
-                      <SettingRow key={f.key} id={id(f.key)} label={f.label} helperText={f.help} checked={values[f.key]} onCheckedChange={(v) => set(f.key, v)} />
+                      <SettingRow key={f} id={id(f)} label={words[f].label} helperText={words[f].help} checked={values[f]} onCheckedChange={(v) => set(f, v)} />
                     ))}
                   </div>
                 </Fieldset>
               )}
             </SettingGroup>
-            <SettingGroup title="Pull request merging" lede="The ways a pull request may land. At least one stays on.">
+            <SettingGroup title={words.merging} lede={words.mergingLede}>
               {(titleId) => (
                 <Fieldset aria-labelledby={titleId} error={errorFor('merge')}>
                   <div id={id('merge')} tabIndex={-1} className="flex flex-col gap-4">
-                    <Checkbox label="Allow squash merging" helperText="Combine all commits into one" checked={values.squash} onCheckedChange={(v) => set('squash', v)} />
-                    <Checkbox label="Allow rebase merging" helperText="Replay commits onto the base branch" checked={values.rebase} onCheckedChange={(v) => set('rebase', v)} />
-                    <Checkbox label="Allow merge commits" helperText="Keep every commit and add a merge" checked={values.mergeCommit} onCheckedChange={(v) => set('mergeCommit', v)} />
+                    <Checkbox label={words.squash} helperText={words.squashHelp} checked={values.squash} onCheckedChange={(v) => set('squash', v)} />
+                    <Checkbox label={words.rebase} helperText={words.rebaseHelp} checked={values.rebase} onCheckedChange={(v) => set('rebase', v)} />
+                    <Checkbox label={words.mergeCommit} helperText={words.mergeCommitHelp} checked={values.mergeCommit} onCheckedChange={(v) => set('mergeCommit', v)} />
                     <div className="border-t border-edge-subtle pt-4">
-                      <Checkbox label="Delete head branches after merge" checked={values.autoDelete} onCheckedChange={(v) => set('autoDelete', v)} />
+                      <Checkbox label={words.autoDelete} checked={values.autoDelete} onCheckedChange={(v) => set('autoDelete', v)} />
                     </div>
                   </div>
                 </Fieldset>
