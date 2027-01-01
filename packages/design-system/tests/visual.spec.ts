@@ -1488,6 +1488,7 @@ test('LogViewer keeps focus when the line that has it is scrolled away', { tag: 
   await expect(second).toBeVisible();
   await page.keyboard.press('Tab');
   await expect(box.locator(':focus')).toHaveCount(0);
+  await expect(box).not.toBeFocused();
 });
 
 /**
