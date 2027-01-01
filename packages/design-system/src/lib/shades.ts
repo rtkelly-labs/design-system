@@ -44,8 +44,8 @@ export function shadeStarts(values: readonly number[], scale: ShadeScale = 'even
     const first = Math.floor(tidy(low / step));
     if (tidy((high - first * step) / step) <= SHADES.length) {
       const starts = [...new Set(SHADES.map((_, i) => times(tidy((first + i) * nice))))].filter((start) => start < high);
-      // Two numbers can be so close that there is nothing between them.
-      return starts.length > 1 ? starts : [low, high];
+      // Two numbers can be so close that no round one is between them, or too large for one to be exact.
+      return starts.length > 1 && starts.at(-1)! > low ? starts : [low, high];
     }
   }
   return [low];
