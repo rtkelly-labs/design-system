@@ -16,6 +16,8 @@ type Planted = { cls: string } | { attr: string } | { code: string } | { css: st
 export type Mistake = Planted &
   ({ state: 'held'; rule: string } | { state: 'open'; why: string } | { state: 'fine' });
 
+const IMPORTS = "import { Button, Card, SearchIcon, TabsPanel } from '@umbound/design-system'";
+
 export const MISTAKES: readonly Mistake[] = [
   { state: 'held', rule: 'tailwindSize', cls: 'text-sm' },
   { state: 'held', rule: 'tailwindWeight', cls: 'font-semibold' },
@@ -57,17 +59,20 @@ export const MISTAKES: readonly Mistake[] = [
   { state: 'held', rule: 'setVariable', css: ':root { --ds-control-sm-height: 2.75rem }' },
   { state: 'held', rule: 'restyledPart', cls: '[&>[data-slot=card]]:bg-surface-raised' },
   { state: 'held', rule: 'restyledPart', css: '.a > [data-slot=button] { padding: 4px }' },
-  {
-    state: 'open',
-    why: 'a component restyled by className: placing one looks the same to a rule that reads text',
-    code: '<Button className="bg-surface-raised border-0">Save</Button>',
-  },
+  { state: 'held', rule: 'restyledComponent', code: `<Button className="ml-auto border-0">Save</Button>;\n${IMPORTS}` },
+  { state: 'held', rule: 'restyledComponent', code: `<Card className={cn('mt-4', open && 'p-4')} />;\n${IMPORTS}` },
+  { state: 'open', why: 'a component restyled by a class worked out elsewhere', code: `<Card className={look} />;\nconst look = 'p-4';\n${IMPORTS}` },
+  { state: 'open', why: 'a component restyled by its style attribute', code: `<Card style={{ padding: 4 }} />;\n${IMPORTS}` },
 
   { state: 'open', why: 'a size off the spacing scale', cls: 'h-[200px]' },
 
   { state: 'fine', cls: 'type-body type-strong text-content-secondary' },
   { state: 'fine', cls: 'fill-current stroke-2 border-t-2 ring-accent-primary' },
   { state: 'fine', cls: '[&>[data-slot=card]]:max-w-none' },
+  { state: 'fine', code: `<Button className="ml-auto w-full max-sm:hidden">Save</Button>;\n${IMPORTS}` },
+  { state: 'fine', code: `<SearchIcon className="size-4 text-content-muted" />;\n${IMPORTS}` },
+  { state: 'fine', code: `<TabsPanel value="a" className="pt-4">Words</TabsPanel>;\n${IMPORTS}` },
+  { state: 'fine', code: `<Card title={<b className="px-4">Words</b>} />;\n${IMPORTS}` },
   { state: 'fine', cls: '[--ds-role-body-size:1.125rem]' },
   { state: 'fine', attr: 'style={{ width: 4 }} title="border"' },
   { state: 'fine', attr: 'href="#add"' },

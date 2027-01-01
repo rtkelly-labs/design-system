@@ -30,7 +30,10 @@ missing is where that stops.
 ## Consequences
 
 - An app's `data-slot` names are its own. The rule knows the system's from `api/slots.txt`, which is published for it.
-- A `className` on a component can still change its look, and no rule finds that.
+- A `className` may set what a component leaves alone, and not write over what it sets: a colour on an icon passes, and
+  padding on a `Card` does not. What each component sets is read from the component as it is drawn, into `api/looks.txt`, so
+  nobody keeps a list of what is allowed.
+- The words in a `TableCell` are the app's own, so their colour and role are too. Its padding follows the reader's density.
 
 ## Alternatives considered
 

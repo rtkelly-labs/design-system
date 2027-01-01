@@ -1,0 +1,145 @@
+A11yMenu	border ground ink
+A11ySettings	type
+Accordion	border ink
+AccordionItem	border
+ActivityGrid	ink type
+AlertDialog	border ground outline shadow type
+AlertList	border ground ink type
+AppShell	ground ink type
+Avatar	border
+Badge	border ground ink outline padding-x padding-y type
+BarChart	border ground type
+BlueskyIcon	ink
+BulletChart	type
+Button	border ground ink padding-x shadow type
+CTASection	border ground padding-x padding-y shadow
+Card	border ground ink padding-x padding-y
+ChangeBar	border ground
+ChangeCount	type
+ChangeIndex	border type
+Checkbox	border ground
+CodeView	border ground ink
+ColophonCard	border ground ink padding-x padding-y shadow
+ColorField	border ground ink padding-x padding-y type
+Combobox	border ground ink padding-x padding-y type
+CommandPalette	border ground outline shadow type
+CommitGraph	ink type
+ComparisonPoint	ink type
+ContextMenu	border ground ink padding-y shadow type
+DataTable	type
+DatePicker	border ground ink padding-x padding-y type
+DateRangePicker	border padding-x padding-y
+Decision	border ground shadow
+DeltaValue	ink type
+DependencyCircle	ink type
+DependencyLayers	ink type
+DependencyLink	ink
+DependencyNeighbours	ink type
+DiffView	border ground
+DisplayPanel	border ground ink shadow type
+DisplaySettings	ink type
+Divider	border
+Drawer	border ground outline shadow type
+DrawingSheet	border ground ink
+EmptyState	border ground padding-x padding-y
+ErrorSummary	border ground padding-x padding-y shadow
+Feature	border ground ink padding-x padding-y
+Fieldset	border padding-x padding-y
+FigureFrame	border ground ink type
+FileChangeTree	type
+FileDrop	border ground type
+FileStrips	ink type
+FilterBar	ink type
+FreshnessIndicator	ink type
+GanttChart	ink type
+Gauge	type
+GitHubIcon	ink
+Glyph	type
+HeatGrid	ground ink type
+IdChip	border ground ink type
+IncidentTimeline	ink type
+IndexedSection	border ground
+InlineAction	ink type
+Input	border ground ink padding-x padding-y type
+KeyedDiff	border
+LatencyHeatmap	ink type
+LatencyHistogram	ink type
+Legend	ink type
+Link	ink type
+LinkedInIcon	ink
+LogViewer	border ground ink type
+MailIcon	ink
+Menu	border ground ink padding-y shadow type
+MobileNav	border ground outline shadow type
+Modal	border ground outline shadow type
+NerdIcon	type
+NotFoundPage	ground ink padding-x padding-y
+NoteBlock	border ground padding-x padding-y shadow
+ObservabilityConsole	ground ink type
+PageHeader	ground padding-x padding-y
+PageTitle	border ink padding-x padding-y type
+Pagination	border
+Pipeline	ink
+Popover	border ground ink shadow type
+PricingTier	border ground ink padding-x padding-y
+Prose	type
+ProvenanceStrip	border
+PullRequestPage	ink padding-x padding-y type
+Radio	border ground
+RadioGroup	border padding-x padding-y
+ReferenceList	ink
+ReportDetails	border
+ReportDocument	ground ink padding-x padding-y type
+ReviewReportPage	ground ink padding-x padding-y type
+RunTree	border ground ink
+ScatterChart	ink type
+SectionContainer	padding-x
+SegmentedControl	ink
+Select	border ground ink padding-x padding-y type
+ServerErrorPage	ground ink padding-x padding-y
+ServiceMap	ink type
+SeverityBadge	border ground ink outline padding-x padding-y shadow type
+ShellPageTitle	border ground padding-x
+SiteFooter	border ground ink type
+SiteHeader	border ground ink type
+Skeleton	border ground
+SocialIcon	ink
+SplitPane	ink
+StagedFiles	border
+StatCard	border ground padding-x padding-y shadow
+StatusMark	border ink padding-x padding-y type
+StatusPage	ground ink padding-x padding-y
+SwatchCompare	ground padding-x padding-y
+Switch	border ground padding-x padding-y
+SymbolCard	border ground ink padding-x padding-y
+SymbolPopover	border ground ink padding-x padding-y type
+TLDR	border ground padding-x padding-y shadow
+Table	type
+TableCaption	ink type
+TableCell	border ground padding-x padding-y
+TableFooter	border ground ink type
+TableHead	border ground ink padding-x padding-y type
+TableHeader	border ground
+TablePagination	border type
+TableRow	border ground
+TabsList	border ground
+TabsTab	border ink padding-x type
+Tag	border ground ink padding-x padding-y type
+TelemetryGauge	border ground padding-x padding-y shadow type
+Terminal	ground ink outline padding-x padding-y type
+TerminalOutput	ground padding-x padding-y type
+TextArea	border ground ink padding-x padding-y type
+TickerTape	border ground ink type
+TimeRangePicker	ink type
+TimeSeriesChart	ink type
+ToolCall	border ground ink
+Tooltip	border ground ink padding-x padding-y shadow type
+TraceViewer	border ground ink padding-x padding-y type
+TraceWaterfall	ink type
+TrackCard	border ground ink shadow
+TreeView	ink
+TypeSpecimen	ink
+VerdictBand	border ground padding-x padding-y shadow
+Wizard	ink
+WorkingLine	ink type
+XIcon	ink

@@ -29,6 +29,7 @@
     "ds-lint": "./dist/cli/dsLint.js"
   },
   "files": [
+    "api/looks.txt",
     "api/slots.txt",
     "dist",
     "tokens",
@@ -82,6 +83,7 @@
     "check:previews:list": "node scripts/check-previews.mjs --list",
     "previews:reviewed": "node scripts/check-previews.mjs --reviewed",
     "slots:update": "UPDATE_SLOTS=1 vitest run src/slots",
+    "looks:update": "UPDATE_LOOKS=1 vitest run src/conformance/looks.test.tsx",
     "check:component-contract": "node scripts/check-component-contract.mjs",
     "check:component-contract:list": "node scripts/check-component-contract.mjs --list",
     "check:deployed": "node scripts/check-deployed.mjs",
