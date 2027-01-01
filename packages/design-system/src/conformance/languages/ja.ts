@@ -571,6 +571,15 @@ export const ja: Messages = {
     summaryOverSlo: (share, objective) => `${share}が目標の${objective}を超過。`,
     readout: (requests, markers, overSlo) => [requests, ...markers, ...(overSlo === null ? [] : [`SLO超過 ${overSlo}`])].join(' · '),
   },
+  heatGrid: {
+    empty: '表示するデータがありません。',
+    cell: (row, column, value) => `${row}、${column}：${value}`,
+    missing: 'データなし',
+    highest: (cell) => `最大：${cell}`,
+    summary: (rows, columns, highest) => `${rows}行${columns}列。${highest}。`,
+    range: (from, to) => `${from}～${to}`,
+    over: (from) => `${from}以上`,
+  },
   scatterChart: {
     title: (yLabel, xLabel) => `${xLabel}別の${yLabel}`,
     empty: (noun) => `描画する${nounForm(noun ?? { other: '点' }, 0, 'ja')}がありません。`,

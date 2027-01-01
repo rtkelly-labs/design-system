@@ -600,6 +600,16 @@ export const pl: Messages = {
     summaryOverSlo: (share, objective) => `${share} powyżej celu ${objective}.`,
     readout: (requests, markers, overSlo) => [requests, ...markers, ...(overSlo === null ? [] : [`${overSlo} powyżej SLO`])].join(' · '),
   },
+  heatGrid: {
+    empty: 'Brak danych do wyświetlenia.',
+    cell: (row, column, value) => `${row}, ${column}: ${value}`,
+    missing: 'brak danych',
+    highest: (cell) => `Najwyższa wartość: ${cell}`,
+    summary: (rows, columns, highest) =>
+      `${counted(rows, { one: 'wiersz', few: 'wiersze', many: 'wierszy', other: 'wiersza' })} na ${counted(columns, { one: 'kolumnę', few: 'kolumny', many: 'kolumn', other: 'kolumny' })}. ${highest}.`,
+    range: (from, to) => `od ${from} do ${to}`,
+    over: (from) => `${from} i więcej`,
+  },
   scatterChart: {
     title: (yLabel, xLabel) => `${yLabel} a ${xLabel}`,
     // `Brak` takes the genitive plural, which is the form that goes with 0.

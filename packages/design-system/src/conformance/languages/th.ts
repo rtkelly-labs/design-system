@@ -573,6 +573,15 @@ export const th: Messages = {
     summaryOverSlo: (share, objective) => `${share} เกินเป้าหมาย ${objective}`,
     readout: (requests, markers, overSlo) => [requests, ...markers, ...(overSlo === null ? [] : [`${overSlo} เกิน SLO`])].join(' · '),
   },
+  heatGrid: {
+    empty: 'ไม่มีข้อมูลที่จะแสดง',
+    cell: (row, column, value) => `${row}, ${column}: ${value}`,
+    missing: 'ไม่มีข้อมูล',
+    highest: (cell) => `สูงสุด: ${cell}`,
+    summary: (rows, columns, highest) => `${rows} แถว ${columns} คอลัมน์ ${highest}`,
+    range: (from, to) => `${from} ถึง ${to}`,
+    over: (from) => `${from} ขึ้นไป`,
+  },
   scatterChart: {
     title: (yLabel, xLabel) => `${yLabel} ตาม ${xLabel}`,
     empty: (noun) => `ไม่มี${noun ? ` ${nounForm(noun, 0, 'th')} ` : 'จุด'}ให้วาด`,

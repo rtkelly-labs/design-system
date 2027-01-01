@@ -561,6 +561,16 @@ export const de: Messages = {
     summaryOverSlo: (share, objective) => `${share} über dem Zielwert von ${objective}.`,
     readout: (written, markers, overSlo) => [written, ...markers, ...(overSlo === null ? [] : [`${overSlo} über SLO`])].join(' · '),
   },
+  heatGrid: {
+    empty: 'Keine Daten vorhanden.',
+    cell: (row, column, value) => `${row}, ${column}: ${value}`,
+    missing: 'keine Daten',
+    highest: (cell) => `Höchster Wert: ${cell}`,
+    summary: (rows, columns, highest) =>
+      `${counted(rows, { one: 'Zeile', other: 'Zeilen' })} mal ${counted(columns, { one: 'Spalte', other: 'Spalten' })}. ${highest}.`,
+    range: (from, to) => `${from} bis ${to}`,
+    over: (from) => `${from} und mehr`,
+  },
   scatterChart: {
     title: (yLabel, xLabel) => `${yLabel} nach ${xLabel}`,
     empty: (noun) => `Keine ${nounForm(noun ?? ['Punkt', 'Punkte'], 0, 'de')} vorhanden.`,

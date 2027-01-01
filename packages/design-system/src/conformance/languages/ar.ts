@@ -625,6 +625,16 @@ export const ar: Messages = {
     summaryOverSlo: (share, objective) => `${share} فوق الهدف ${objective}.`,
     readout: (requests, markers, overSlo) => [requests, ...markers, ...(overSlo === null ? [] : [`${overSlo} فوق SLO`])].join(' · '),
   },
+  heatGrid: {
+    empty: 'لا توجد بيانات للعرض.',
+    cell: (row, column, value) => `${row}، ${column}: ${value}`,
+    missing: 'لا توجد بيانات',
+    highest: (cell) => `الأعلى: ${cell}`,
+    // The noun first, so that it need not agree with a number on each side of it.
+    summary: (rows, columns, highest) => `الصفوف: ${number(rows)}، الأعمدة: ${number(columns)}. ${highest}.`,
+    range: (from, to) => `من ${from} إلى ${to}`,
+    over: (from) => `${from} فأكثر`,
+  },
   scatterChart: {
     title: (yLabel, xLabel) => `${yLabel} حسب ${xLabel}`,
     empty: (noun) => `لا توجد ${noun ? nounForm(noun, 0, 'ar') : POINT.zero} لرسمها.`,
