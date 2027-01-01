@@ -65,6 +65,7 @@ export { TYPE_RULES, TYPE_EXCEPTION_MARKER, scanTypeRules, typeExceptions } from
 export type { TypeRule } from './lib/typeRules';
 export * from './components/Avatar';
 export * from './components/PageTitle';
+export * from './components/PageState';
 export * from './components/PageHeader';
 export * from './components/Tag';
 export * from './components/Pagination';
@@ -135,6 +136,7 @@ export * from './components/Swatch';
 export * from './components/StatCard';
 export * from './components/Table';
 export * from './components/DataTable';
+export * from './components/ItemList';
 export * from './components/Modal';
 export * from './components/AlertDialog';
 export * from './components/Drawer';

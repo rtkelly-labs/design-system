@@ -530,7 +530,7 @@ things, in this order, and nothing competes with them:
 
 1. **The subject**: its title and identity.
 2. **Its state**: the one sentence a reader came for, such as whether it can merge. A headline in the
-   intent role for that state, then the reason in plain words.
+   intent role for that state, then the reason in plain words. `PageState` draws it.
 3. **Whether action is needed**: counts, worst first, in their status tones. `1 warn · 1 needs review · 2 pass`.
 
 Everything else is below the fold and drawn quieter. **Fold what is fine**: passing checks and unchanged
@@ -576,6 +576,9 @@ and headings are still in Barlow.
 - **The coloured bar is for one place**: over the section tabs of a page that has a big title and sections
   of its own. It is the strongest mark after the title. Never over a card, a table, a dialog or tabs
   inside a section.
+- **A list, or a table.** Things that each have a name and a state, such as jobs or keys, are an `ItemList`, with
+  the ones that need somebody first. Values compared down a column, sorted or selected are a `DataTable`. A table whose
+  columns hold one fact between them pushes that fact off the side of a phone.
 - **One reading line.** A short list is one column. Use two only when both fill, or hold different things.
 - **Tie far things together.** A value at the far end of a wide row needs a rule under the row, or to move
   closer.

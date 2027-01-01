@@ -68,10 +68,10 @@ export const COMPONENT_TIERS = {
   molecules: [
     'ButtonGroup', 'Card', 'StatCard', 'NoteBlock', 'TLDR', 'Fieldset', 'RadioGroup', 'ErrorSummary', 'Pagination',
     'Tabs', 'Menu', 'Popover', 'EmptyState', 'SwatchGroup', 'VerdictBand', 'ProvenanceStrip', 'ChangeBar', 'PageTitle',
-    'PageHeader', 'SiteNavItem', 'SegmentedControl', 'Feature', 'PricingTier', 'Table',
+    'PageState', 'PageHeader', 'SiteNavItem', 'SegmentedControl', 'Feature', 'PricingTier', 'Table',
   ],
   organisms: [
-    'DataTable', 'Modal', 'AlertDialog', 'Drawer', 'SiteHeader', 'SiteNav', 'MobileNav',
+    'DataTable', 'ItemList', 'Modal', 'AlertDialog', 'Drawer', 'SiteHeader', 'SiteNav', 'MobileNav',
     'SiteFooter', 'Hero', 'FeatureGrid', 'PricingGrid', 'CTASection', 'DiffView', 'KeyedDiff', 'ChangeIndex',
     'ReportSection',
   ],

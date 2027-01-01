@@ -107,11 +107,13 @@ const parts = {
   },
   metadata: { kind: 'block', props: { words: WORDS } },
   table: { kind: 'block', props: { words: WORDS, appearance: ['grid', 'quiet'], rows: ['3', '0'] }, live: { rows: 'grows' } },
+  'item-list': { kind: 'block', props: { words: WORDS, state: ['none', 'danger'], actions: ['one', 'two', 'none'] }, live: { state: 'grows' } },
   note: { kind: 'block', props: { words: WORDS } },
   empty: { kind: 'block', slots: { action: ['control'] }, props: { words: WORDS } },
   progress: { kind: 'block', props: { value: ['9', '48', '100'] }, live: { value: 'same' } },
   sparkline: { kind: 'block', props: {} },
   resource: { kind: 'block', props: { state: ['ready', 'loading', 'failed', 'stale'] }, live: { state: 'grows' } },
+  'page-state': { kind: 'block', props: { words: WORDS, intent: ['none', 'danger', 'success'] }, live: { intent: 'same' } },
   prose: { kind: 'block', props: { words: WORDS } },
 } as const satisfies Record<string, PartSpec>;
 

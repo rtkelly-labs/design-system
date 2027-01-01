@@ -232,6 +232,15 @@ indexed-section-index	IndexedSection
 indexed-section-title	IndexedSection
 inline	Inline
 inline-action	InlineAction
+item-list	ItemList
+item-list-actions	ItemList
+item-list-count	ItemList
+item-list-description	ItemList
+item-list-fact	ItemList
+item-list-group	ItemListGroup
+item-list-item	ItemListItem
+item-list-name	ItemList
+item-list-status	ItemList
 keyed-diff	KeyedDiff
 latency-heatmap	LatencyHeatmap
 latency-histogram	LatencyHistogram
@@ -252,6 +261,9 @@ nerd-icon	NerdIcon
 note-block	NoteBlock
 observability-console	ObservabilityConsole
 page-header	PageHeader
+page-state	PageState
+page-state-detail	PageState
+page-state-headline	PageState
 page-title	PageTitle
 pagination	Pagination
 pagination-ellipsis	Pagination

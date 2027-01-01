@@ -83,6 +83,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-layout-generatedbackground--default', snapshot: 'generatedbackground-default.png' },
   { id: 'components-layout-generatedbackground--isometric', snapshot: 'generatedbackground-isometric.png', fullPage: true },
   { id: 'components-layout-pagetitle--with-subtitle', snapshot: 'pagetitle-with-subtitle.png' },
+  { id: 'components-layout-pagestate--intents', snapshot: 'pagestate-intents.png' },
   { id: 'components-layout-pageheader--with-children', snapshot: 'pageheader-with-children.png' },
   { id: 'components-content-noteblock--all-types', snapshot: 'noteblock-all-types.png' },
   { id: 'components-content-tldr--default', snapshot: 'tldr-default.png' },
@@ -453,6 +454,10 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-layout-splitpane--horizontal', snapshot: 'splitpane-horizontal.png' },
   { id: 'components-layout-splitpane--vertical', snapshot: 'splitpane-vertical.png' },
   { id: 'components-layout-splitpane--stacked', snapshot: 'splitpane-stacked.png' },
+  // `ItemList` with columns, in a pane that has no room for them, and with no groups.
+  { id: 'components-data-itemlist--grouped', snapshot: 'itemlist-grouped.png' },
+  { id: 'components-data-itemlist--in-a-narrow-pane', snapshot: 'itemlist-in-a-narrow-pane.png' },
+  { id: 'components-data-itemlist--under-a-heading', snapshot: 'itemlist-under-a-heading.png' },
   { id: 'components-data-alertlist--mixed', snapshot: 'alertlist-mixed.png' },
   { id: 'components-data-alertlist--filtered', snapshot: 'alertlist-filtered.png' },
   { id: 'components-data-incidenttimeline--resolved', snapshot: 'incidenttimeline-resolved.png' },

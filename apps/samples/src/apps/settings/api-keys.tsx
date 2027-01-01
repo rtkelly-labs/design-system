@@ -9,6 +9,8 @@ import {
   ButtonGroup,
   ErrorSummary,
   Input,
+  ItemList,
+  ItemListItem,
   Select,
   useOptionalToast,
 } from '@rtkelly-labs/design-system';
@@ -40,10 +42,6 @@ const KINDS = [
   { value: 'restricted', label: 'Restricted: only the permissions you pick' },
   { value: 'secret', label: 'Secret: full access to the account' },
 ];
-
-/** A row reads down, not across, so on a phone nothing is off the side. */
-const LIST = 'm-0 list-none border-t border-edge-subtle p-0 lg:border-t-0';
-const ROW = 'grid items-center gap-x-6 gap-y-3 border-b border-edge-subtle py-5 last:border-b-0 lg:first:pt-0 sm:grid-cols-[minmax(0,1fr)_auto]';
 
 const mask = (v: string) => `${v.slice(0, 8)}${'•'.repeat(14)}${v.slice(-4)}`;
 const NAME_ID = 'key-name';
@@ -95,36 +93,41 @@ export function ApiKeys() {
     <div>
       <SettingGroup title="API keys" lede="They authenticate your server. A secret one is shown only when you ask.">
         {(titleId) => (
-          <ul aria-labelledby={titleId} className={LIST}>
+          <ItemList aria-labelledby={titleId} controlSize="xs">
             {keys.map((k) => {
               const shown = k.kind === 'publishable' || revealed.includes(k.id);
               return (
-                <li key={k.id} className={ROW}>
-                  <div className="flex min-w-0 flex-col gap-2">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <span className="font-sans font-bold text-content-primary">{k.name}</span>
+                <ItemListItem
+                  key={k.id}
+                  name={
+                    <span className="flex flex-wrap items-center gap-3">
+                      {k.name}
                       <Badge status accent={k.kind === 'secret' ? 'warning' : 'quiet'}>{k.kind}</Badge>
-                    </div>
-                    <code data-private={k.kind !== 'publishable' || undefined} className="font-mono text-sm break-all text-content-primary" aria-label={shown ? `${k.name} key value` : `${k.name} key, hidden`}>
+                    </span>
+                  }
+                  description={
+                    <code data-private={k.kind !== 'publishable' || undefined} className="type-code break-all text-content-primary" aria-label={shown ? `${k.name} key value` : `${k.name} key, hidden`}>
                       {shown ? k.value : mask(k.value)}
                     </code>
-                    <p className="m-0 font-sans text-sm text-content-secondary">Created {k.created}, last used {k.lastUsed}</p>
-                  </div>
-                  <ButtonGroup aria-label={`${k.name} key actions`} className="gap-2">
-                    {k.kind !== 'publishable' ? (
-                      <Button type="button" size="xs" aria-label={`Reveal ${k.name} key`} aria-pressed={shown} onClick={() => toggle(k.id)}>
-                        {shown ? 'Hide' : 'Reveal'}
+                  }
+                  facts={[`Created ${k.created}`, `Last used ${k.lastUsed}`]}
+                  actions={
+                    <ButtonGroup aria-label={`${k.name} key actions`} className="gap-2">
+                      {k.kind !== 'publishable' ? (
+                        <Button type="button" aria-label={`Reveal ${k.name} key`} aria-pressed={shown} onClick={() => toggle(k.id)}>
+                          {shown ? 'Hide' : 'Reveal'}
+                        </Button>
+                      ) : null}
+                      <CopyButton value={k.value} label={`${k.name} key`} secret={k.kind !== 'publishable'} />
+                      <Button type="button" onClick={() => setRolling(k)} aria-label={`Roll ${k.name}`}>
+                        Roll
                       </Button>
-                    ) : null}
-                    <CopyButton value={k.value} label={`${k.name} key`} secret={k.kind !== 'publishable'} />
-                    <Button type="button" size="xs" onClick={() => setRolling(k)} aria-label={`Roll ${k.name}`}>
-                      Roll
-                    </Button>
-                  </ButtonGroup>
-                </li>
+                    </ButtonGroup>
+                  }
+                />
               );
             })}
-          </ul>
+          </ItemList>
         )}
       </SettingGroup>
       <SettingGroup title="Create a key" lede="One for each thing that calls the API, so it can be rolled alone.">
@@ -143,17 +146,17 @@ export function ApiKeys() {
       </SettingGroup>
       <SettingGroup title="Webhooks" lede="They tell your server what happened.">
         {(titleId) => (
-          <ul aria-labelledby={titleId} className={LIST}>
+          <ItemList aria-labelledby={titleId}>
             {HOOKS.map((h) => (
-              <li key={h.id} className={ROW}>
-                <div className="flex min-w-0 flex-col gap-2">
-                  <code className="font-mono text-sm break-all text-content-primary">{h.url}</code>
-                  <p className="m-0 font-sans text-sm text-content-secondary">{h.events}</p>
-                </div>
-                <Badge status accent={h.status === 'enabled' ? 'success' : 'quiet'} className="justify-self-start">{h.status}</Badge>
-              </li>
+              <ItemListItem
+                key={h.id}
+                name={<code className="type-code break-all">{h.url}</code>}
+                intent={h.status === 'enabled' ? 'success' : undefined}
+                status={h.status === 'enabled' ? 'Enabled' : 'Disabled'}
+                description={h.events}
+              />
             ))}
-          </ul>
+          </ItemList>
         )}
       </SettingGroup>
 
