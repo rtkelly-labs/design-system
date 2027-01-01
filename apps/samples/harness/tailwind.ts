@@ -19,7 +19,7 @@ import { compile } from 'tailwindcss';
 const APP = path.join(import.meta.dirname, '..');
 
 /** Tailwind itself, then the design system's tokens and role utilities (`bg-surface-raised`, `text-content-muted`, `border-edge-strong`). */
-export const WITH_DESIGN_SYSTEM = '@import "tailwindcss";\n@import "@rtkelly-labs/design-system/theme.css";\n';
+export const WITH_DESIGN_SYSTEM = '@import "tailwindcss";\n@import "@umbound/design-system/theme.css";\n';
 
 /** Tailwind alone. */
 export const TAILWIND = '@import "tailwindcss";\n';

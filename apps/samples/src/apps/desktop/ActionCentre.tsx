@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Button, CloseIcon, Drawer, EmptyState, cn } from '@rtkelly-labs/design-system';
+import { Badge, Button, CloseIcon, Drawer, EmptyState, cn } from '@umbound/design-system';
 import { APPS } from './data';
 import type { Notification, NotificationAction } from './notifications';
 

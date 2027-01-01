@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, Modal } from '@rtkelly-labs/design-system';
+import { Button, Modal } from '@umbound/design-system';
 
 export default function BasicModal() {
   const [open, setOpen] = useState(false);

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Button, CheckIcon, CloseIcon, CopyIcon, Drawer, EmptyState, FileDrop, InlineAction, Stack, StagedFiles, Tabs, TabsList, TabsPanel, TabsTab, useCopyToClipboard } from '@rtkelly-labs/design-system';
+import { Button, CheckIcon, CloseIcon, CopyIcon, Drawer, EmptyState, FileDrop, InlineAction, Stack, StagedFiles, Tabs, TabsList, TabsPanel, TabsTab, useCopyToClipboard } from '@umbound/design-system';
 import type { Copy } from './copies';
 import type { Place } from './trail';
 import { aboutFolders } from '../../samples/files';

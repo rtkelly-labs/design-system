@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { TerminalRun } from '@rtkelly-labs/design-system';
+import type { TerminalRun } from '@umbound/design-system';
 import { PATHS, TEST_COMMAND, WORKING, isTests, outcomeOf, runTests, testOutcome } from './data';
 import type { Sources, TestResult } from './data';
 
