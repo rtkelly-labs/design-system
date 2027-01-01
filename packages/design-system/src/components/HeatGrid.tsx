@@ -162,6 +162,7 @@ export function HeatGrid({ ref, label, columns, rows, scale = 'even', valueDomai
     );
   }
 
+  const least = layout.names + columns.length * (layout.cell + 1) + 2;
   const most = values.reduce((a, b) => Math.max(a, b));
   const top = rows.findIndex((row) => row.values.slice(0, columns.length).includes(most));
   const highest = [top, rows[top]!.values.indexOf(most)] as const;
@@ -180,7 +181,10 @@ export function HeatGrid({ ref, label, columns, rows, scale = 'even', valueDomai
     const [row, column] = at;
     const go = (toRow: number, toColumn: number) => {
       setHover(undefined);
-      setActive([Math.max(0, Math.min(rows.length - 1, toRow)), Math.max(0, Math.min(columns.length - 1, toColumn))]);
+      const next = [Math.max(0, Math.min(rows.length - 1, toRow)), Math.max(0, Math.min(columns.length - 1, toColumn))] as const;
+      setActive(next);
+      // The grid scrolls where it is wider than its room.
+      document.getElementById(`${id}-${next[0]}-${next[1]}`)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     };
     switch (event.key) {
       case 'ArrowRight': go(row, column + 1); break;
@@ -208,7 +212,8 @@ export function HeatGrid({ ref, label, columns, rows, scale = 'even', valueDomai
           aria-label={label}
           aria-describedby={`${id}-summary`}
           aria-activedescendant={focused ? `${id}-${at[0]}-${at[1]}` : undefined}
-          width={(layout.names + columns.length * (layout.cell + 1) + 2) * zoom}
+          // Wider than its room only when its cells are as narrow as they can be. A page that is not measured, such as a print, has all of it.
+          width={least > width + 1 ? least * zoom : '100%'}
           className={styles.grid({ class: onCellSelect && 'cursor-pointer' })}
           onKeyDown={onKeyDown}
           onFocus={() => setFocused(true)}

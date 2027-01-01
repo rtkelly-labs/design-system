@@ -51,6 +51,12 @@ describe('HeatGrid', () => {
     };
     expect(fill([30, 31])).toBe(fill([30, 99]));
   });
+  it('fills the width it has, and is wider only when its cells can be no narrower', () => {
+    const { container, rerender } = render(<HeatGrid label="Errors" columns={columns} rows={rows} />);
+    expect(container.querySelector('table')?.getAttribute('width')).toBe('100%');
+    rerender(<HeatGrid label="Errors" columns={Array.from({ length: 80 }, (_, i) => `Team ${i}`)} rows={rows} />);
+    expect(Number(container.querySelector('table')?.getAttribute('width'))).toBeGreaterThan(640);
+  });
   it('says when there is nothing to show', () => {
     render(<HeatGrid label="Errors" columns={columns} rows={[{ name: 'checkout', values: [null, null, Number.NaN] }]} />);
     screen.getByText('No data to show.');
