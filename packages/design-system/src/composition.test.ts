@@ -129,8 +129,10 @@ describe('the lint rule', () => {
     ['<Stack><Stack><p>A</p><p>B</p></Stack><p>C</p></Stack>', 'a-group-is-tighter'],
     ['<Inline wrap={false}><span>Updated by the nightly run</span><Badge>new</Badge></Inline>', 'a-line-may-wrap'],
     ['<Inline wrap={false}><Button size="icon" aria-label="Back" /><Button size="sm">Save</Button></Inline>', 'a-line-may-wrap'],
+    ['<Inline wrap={false}><CheckIcon /><span className="hidden md:inline">Updated by the nightly run</span></Inline>', 'a-line-may-wrap'],
     ['<Inline wrap={false}><span><CheckIcon />Updated by the nightly run</span><Button size="icon" aria-label="Back" /></Inline>', 'a-line-may-wrap'],
     ['<Button>Request another review from the platform team</Button>', 'a-button-is-short'],
+    ['<Button><>Request another review from <b>the platform team</b></></Button>', 'a-button-is-short'],
     ['<Button><CheckIcon /><span>Request another review from <b>the platform team</b></span></Button>', 'a-button-is-short'],
   ])('reports %s', (jsx, id) => { expect(lint(jsx)).toEqual([id]); });
 
@@ -154,6 +156,8 @@ describe('the lint rule', () => {
     // No words, so nothing that a second line would help.
     '<Inline wrap={false}><Button size="icon" aria-label="Previous" /><Button size="icon" aria-label="Next" /></Inline>',
     '<Inline wrap={false}><CheckIcon /><span className="dot" /><Spinner /></Inline>',
+    '<Inline wrap={false}><CheckIcon /><span className="sr-only">Status</span></Inline>',
+    '<Inline wrap={false}><CheckIcon /><span className="hidden">Status</span></Inline>',
     '<Inline wrap={false}><span><Button size="icon-lg" aria-label="Previous" /></span><Button size="icon-lg" aria-label="Next" /></Inline>',
   ])('leaves %s', (jsx) => { expect(lint(jsx)).toEqual([]); });
 

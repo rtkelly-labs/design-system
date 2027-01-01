@@ -54,16 +54,24 @@ function valueOf(element, name) {
 const wordsIn = (element) => textOf(element).replace(/\s+/g, ' ').trim();
 const textOf = (element) => element.children.map((one) => {
   if (one.type === 'JSXText') return one.value;
+  if (one.type === 'JSXFragment') return textOf(one);
   if (one.type === 'JSXElement') return isPlain(one) ? textOf(one) : '';
   const value = one.type === 'JSXExpressionContainer' && one.expression.type === 'Literal' ? one.expression.value : undefined;
   return ['string', 'number'].includes(typeof value) ? String(value) : '';
 }).join('');
 
-/** True for an HTML element whose words are drawn, as far as its classes say. */
+const HIDDEN = /(?:^|\s)(?:sr-only|hidden)(?:\s|$)/;
+/** What brings a hidden element back at some width. */
+const SHOWN = /:(?:not-sr-only|contents|(?:inline-)?(?:block|flex|grid|table)|inline)(?:\s|$)/;
+
+/** True for an HTML element whose words are drawn at every width, as far as its classes say. */
 function isPlain(element) {
   const classes = valueOf(element, 'className');
-  return /^[a-z]/.test(nameOf(element)) && classes !== null && !/(?:^|\s)(?:sr-only|hidden)(?:\s|$)/.test(classes ?? '');
+  return /^[a-z]/.test(nameOf(element)) && classes !== null && !HIDDEN.test(classes ?? '');
 }
+
+/** True for an element that is drawn at no width, so it takes no room on a line. */
+const isHidden = (element) => { const classes = valueOf(element, 'className') ?? ''; return HIDDEN.test(classes) && !SHOWN.test(classes); };
 
 /** What a condition can come to, one entry for each branch of a chain. */
 const branches = (node) => (node?.type === 'ConditionalExpression' ? [...branches(node.consequent), ...branches(node.alternate)] : [node]);
@@ -115,7 +123,7 @@ function sceneOf(root, others, choose) {
     });
     if (!Object.hasOwn(COMPONENTS, name) || others.has(name)) {
       // Any other element decides the width of what is in it, as far as can be told from here.
-      if (!/^[a-z]/.test(name) || !element.children.length) return leaf(UNKNOWN);
+      if (!/^[a-z]/.test(name) || !element.children.length || isHidden(element)) return leaf(UNKNOWN);
       const cell = holding('cell', {});
       if (!wordsIn(element) || !cell.slots.children.length) return cell;
       // Its words are a part of their own, or an icon beside them would be all that is seen.
