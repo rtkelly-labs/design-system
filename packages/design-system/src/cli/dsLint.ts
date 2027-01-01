@@ -48,7 +48,7 @@ import { fileURLToPath } from 'node:url';
 
 import { FORM_RULES, formExceptions, scanFormRules } from '../lib/formRules.ts';
 import { DESIGN_DOC, citeIntent, type Intent } from '../lib/intents.ts';
-import { OVERRIDE_RULES, scanOverrideRules } from '../lib/overrideRules.ts';
+import { OVERRIDE_RULES, scanOverrideRules, type SystemParts } from '../lib/overrideRules.ts';
 import { TOKEN_RULES, scanTokenRules, type Finding } from '../lib/tokenRules.ts';
 import { ROLE_ONLY_RULES, TYPE_RULES, scanTypeRules, typeExceptions } from '../lib/typeRules.ts';
 import { withoutNonColours } from './colourContext.ts';
@@ -111,17 +111,21 @@ export const LINTED = /\.(?:[cm]?[jt]sx?|css|html|mdx)$/;
 /** Never a consumer's own source. */
 const SKIPPED_DIRS = new Set(['node_modules', 'dist', 'build', 'out', 'coverage', '.git', '.next', 'temp']);
 
-let slots: ReadonlySet<string> | undefined;
+let parts: SystemParts | undefined;
 
-/** The system's own slot names, from the inventory the package ships beside `dist`. */
-function slotNames(): ReadonlySet<string> {
-  slots ??= new Set(
-    readFileSync(path.resolve(import.meta.dirname, '../../api/slots.txt'), 'utf8')
-      .split('\n')
-      .map((line) => line.split('\t')[0])
-      .filter(Boolean),
-  );
-  return slots;
+/** One of the lists the package ships beside `dist`: a name, a tab, and what is known of it. */
+const inventory = (file: string) =>
+  readFileSync(path.resolve(import.meta.dirname, '../../api', file), 'utf8')
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => line.split('\t') as [string, string]);
+
+function systemParts(): SystemParts {
+  parts ??= {
+    slots: new Set(inventory('slots.txt').map(([slot]) => slot)),
+    looks: new Map(inventory('looks.txt').map(([component, looks]) => [component, new Set(looks.split(' '))])),
+  };
+  return parts;
 }
 
 /** Every finding and exception in one file's source. */
@@ -138,7 +142,7 @@ export function lintSource(
   if (families.includes('type')) add('type', scanTypeRules(source, options));
   if (families.includes('tokens')) add('tokens', scanTokenRules(withoutNonColours(file, source)));
   if (families.includes('form')) add('form', scanFormRules(source));
-  if (families.includes('overrides')) add('overrides', scanOverrideRules(file, source, slotNames()));
+  if (families.includes('overrides')) add('overrides', scanOverrideRules(file, source, systemParts()));
   const exceptions: LintException[] = [
     ...(families.includes('type') ? typeExceptions(source).map((e) => ({ file, family: 'type' as const, ...e })) : []),
     ...(families.includes('form') ? formExceptions(source).map((e) => ({ file, family: 'form' as const, ...e })) : []),

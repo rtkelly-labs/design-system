@@ -36,6 +36,7 @@ usually takes `--list`. These have names that do not explain them:
 | `pnpm previews:reviewed <Name>` | record that a component's summary and drawing are still right, after its code changed |
 | `pnpm test:compose` | build layouts nobody wrote and measure them; see [`docs/testing.md`](./docs/testing.md) |
 | `pnpm slots:update` | record an intended change to the public `data-slot` names |
+| `pnpm looks:update` | record which looks a component sets itself, which `ds-lint` keeps an app from writing over |
 | `pnpm edges:census`, then `pnpm edges:baseline` | record an intended change to how many heavy frames a story has |
 | `pnpm test:leaks` | find which test left something behind, when one passes alone and fails in the suite |
 

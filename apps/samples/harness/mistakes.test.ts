@@ -20,10 +20,13 @@ function dsLint(cwd: string, ...args: string[]): string {
 
 const planted = (m: Mistake) => ('cls' in m ? m.cls : 'attr' in m ? m.attr : 'code' in m ? m.code : m.css);
 
+/** An element of the page's own, up to its class. A class on a component is another kind of mistake, and a comment is none. */
+const ELEMENT = /^(?!\s*(?:\*|\/\/)).*?<[a-z][\w-]*(?: [^<>\n]*?)? className="/gm;
+
 /** The page with the mistake on an element in the middle of it, or after it. */
 function plant(source: string, mistake: Mistake): string {
   if ('code' in mistake) return `${source}\nexport const Planted = () => ${mistake.code};\n`;
-  const elements = [...source.matchAll(/^(?!\s*(?:\*|\/\/)).*? className="/gm)];
+  const elements = [...source.matchAll(ELEMENT)];
   const { index, 0: line } = elements[Math.floor(elements.length / 2)];
   const at = index + line.length;
   if ('cls' in mistake) return `${source.slice(0, at)}${mistake.cls} ${source.slice(at)}`;
@@ -43,7 +46,7 @@ function write(folder: string, page: string, source: string) {
 
 const pages = globSync('src/**/*.tsx', { cwd: ROOT })
   .map((page) => ({ page, source: readFileSync(path.join(ROOT, page), 'utf8') }))
-  .filter(({ source }) => /^(?!\s*(?:\*|\/\/)).*? className="/m.test(source));
+  .filter(({ source }) => source.search(ELEMENT) >= 0);
 
 for (const { page, source } of pages) write(AS_IT_IS, page, source);
 MISTAKES.forEach((mistake, index) => {

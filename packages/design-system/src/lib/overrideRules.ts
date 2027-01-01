@@ -1,19 +1,24 @@
 /**
  * The rules that say what a consumer may change, and what belongs to the system (ADR 0025).
  *
- * A consumer places a part, and asks for another look by prop. These find the two ways round that:
+ * A consumer places a part, and asks for another look by prop. These find the ways round that:
  *
  *   - `setVariable`: a `--ds-*` variable given another value. The ones a consumer may set are in `OPEN_VARIABLES`.
  *   - `restyledPart`: a part selected by its `data-slot` and given another look. Selecting one to place it, size
  *     it or find it is what a public slot name is for (ADR 0020), and passes.
  *
+ *   - `restyledComponent`: a component whose `className` writes over a look it sets itself. What each one sets is in
+ *     `api/looks.txt`, so a class for a look the component leaves alone passes: a colour on an icon, or padding on a
+ *     `TabsPanel`.
+ *
  * Unlike type and colour these need a declaration's selector, so a stylesheet is read as blocks and not by line.
  */
 
 import type { Intent } from './intents.ts';
+import { looksOf } from './looks.ts';
 import { scanRules, type Finding } from './tokenRules.ts';
 
-export type OverrideRuleId = 'setVariable' | 'restyledPart';
+export type OverrideRuleId = 'setVariable' | 'restyledPart' | 'restyledComponent';
 
 export interface OverrideRule {
   id: OverrideRuleId;
@@ -36,7 +41,19 @@ export const OVERRIDE_RULES: readonly OverrideRule[] = [
     label: "A part's colour, edge, type or padding changed through its data-slot",
     fix: "Use the component's own prop, such as variant, size or intent. If none fits, that is a design-system change. Placing or sizing a part is fine.",
   },
+  {
+    id: 'restyledComponent',
+    intent: 'part',
+    label: 'A className that writes over a look the component sets itself',
+    fix: "Leave the class out if it repeats what is there. Otherwise use the component's own prop, such as variant, size, intent or weight. If none fits, that is a design-system change. Placing or sizing a component is fine.",
+  },
 ];
+
+/** What the package knows about its own parts: every slot name, and the looks each component sets on its root. */
+export interface SystemParts {
+  slots: ReadonlySet<string>;
+  looks: ReadonlyMap<string, ReadonlySet<string>>;
+}
 
 /** The type settings and every field of a role (ADR 0017), a face for another script (ADR 0024), and where a focus ring sits. */
 export const OPEN_VARIABLES = /^--ds-(?:(?:role|font|weight|word)-|focus-(?:color|offset)$)/;
@@ -177,10 +194,80 @@ function scanMarkup(source: string, slots: ReadonlySet<string>): { ruleId: Overr
   return found;
 }
 
-/**
- * Every override in one file's source. `slots` is the system's own slot names, so a consumer's `data-slot` is its own.
- */
-export function scanOverrideRules(file: string, source: string, slots: ReadonlySet<string>): Finding<OverrideRuleId>[] {
+/** What an import takes from the system, by the name this file gives it: `{ Button as Go }`. */
+function importedComponents(source: string): Map<string, string> {
+  const names = new Map<string, string>();
+  for (const [, list] of source.matchAll(/\bimport\s+(?:\w+\s*,\s*)?\{([^}]*)\}\s*from\s*['"]@(?:umbound|rtkelly-labs|rtkelly13)\//g)) {
+    for (const [, name, local] of list.matchAll(/\b(?!type\b)([A-Z]\w*)(?:\s+as\s+(\w+))?/g)) names.set(local ?? name, name);
+  }
+  return names;
+}
+
+/** The end of a string that starts here. A quote with no partner on its line is an apostrophe. */
+function endOfString(source: string, at: number): number {
+  const quote = source[at];
+  for (let i = at + 1; i < source.length; i++) {
+    if (source[i] === '\\') i++;
+    else if (source[i] === quote) return i;
+    else if (source[i] === '\n' && quote !== '`') return at;
+  }
+  return at;
+}
+
+/** Where the brackets that open here close. */
+function endOfBraces(source: string, at: number): number {
+  let depth = 0;
+  for (let i = at; i < source.length; i++) {
+    if (/["'`]/.test(source[i])) i = endOfString(source, i);
+    else if (source[i] === '{') depth++;
+    else if (source[i] === '}' && --depth === 0) return i;
+  }
+  return source.length;
+}
+
+/** The value of an element's own `className`, from after its name. One inside another prop is another element's. */
+function classNameAt(source: string, from: number): { at: number; text: string } | undefined {
+  for (let i = from; i < source.length && source[i] !== '>'; i++) {
+    const named = /^className\s*=\s*(?=["'{])/.exec(source.slice(i, i + 24));
+    if (named && /\s/.test(source[i - 1])) {
+      const at = i + named[0].length;
+      return { at, text: source.slice(at, (source[at] === '{' ? endOfBraces : endOfString)(source, at) + 1) };
+    }
+    if (source[i] === '{') i = endOfBraces(source, i);
+    else if (source[i] === '"' || source[i] === "'") i = endOfString(source, i);
+  }
+  return undefined;
+}
+
+/** The classes written in a `className`: in its strings, and not in one it compares with. */
+function* classesIn(value: string): Generator<{ at: number; name: string }> {
+  for (const { index, 0: text } of value.matchAll(/(?<![=!]=\s*)(?:"[^"\n]*"|'[^'\n]*'|`[^`]*`)/g)) {
+    // Of what a template works out, only the strings in it are classes.
+    const written = text.slice(1, -1).replace(/\$\{[^}]*\}/g, (one) => one.replace(/("[^"]*"|'[^']*')|\S/g, (_, string?: string) => string ?? ' '));
+    for (const match of written.matchAll(CLASS)) yield { at: index + 1 + match.index, name: match[0] };
+  }
+}
+
+function scanComponents(source: string, looks: SystemParts['looks']): { ruleId: OverrideRuleId; at: number; match: string }[] {
+  const names = importedComponents(source);
+  const found: { ruleId: OverrideRuleId; at: number; match: string }[] = [];
+  if (!names.size) return found;
+  for (const tag of source.matchAll(/<([A-Z]\w*)(?:<[^<>]*>)?(?=[\s/>])/g)) {
+    const component = names.get(tag[1]);
+    const own = component && looks.get(component);
+    const className = own && classNameAt(source, tag.index + tag[0].length);
+    if (!className) continue;
+    for (const { at, name } of classesIn(className.text)) {
+      if (looksOf(name).some((look) => own.has(look))) {
+        found.push({ ruleId: 'restyledComponent', at: className.at + at, match: `<${component}> ${name}` });
+      }
+    }
+  }
+  return found;
+}
+
+/** Every override in one file's source. What the system does not know is the consumer's own: a slot, or a component. */
+export function scanOverrideRules(file: string, source: string, { slots, looks }: SystemParts): Finding<OverrideRuleId>[] {
   const lines = source.split('\n');
   let found: ReturnType<typeof scanMarkup>;
   if (file.endsWith('.css')) found = scanStylesheet(source, slots);
@@ -192,7 +279,7 @@ export function scanOverrideRules(file: string, source: string, slots: ReadonlyS
       styles.push(css);
       return start + blank(css) + all.slice(start.length + css.length);
     });
-    found = scanMarkup(markup, slots);
+    found = [...scanMarkup(markup, slots), ...scanComponents(markup, looks)];
     for (const css of styles) {
       const offset = code.indexOf(css);
       found.push(...scanStylesheet(css, slots).map((one) => ({ ...one, at: one.at + offset })));

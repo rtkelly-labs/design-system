@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { scanOverrideRules } from './overrideRules';
 
-const SLOTS = new Set(['button', 'badge', 'card', 'card-title']);
-const css = (source: string) => scanOverrideRules('a.css', source, SLOTS).map((f) => f.match);
-const tsx = (source: string) => scanOverrideRules('a.tsx', source, SLOTS).map((f) => f.match);
+const PARTS = {
+  slots: new Set(['button', 'badge', 'card', 'card-title']),
+  looks: new Map([['Button', new Set(['ground', 'border', 'padding-x'])], ['Card', new Set(['border', 'padding-x', 'padding-y'])]]),
+};
+const css = (source: string) => scanOverrideRules('a.css', source, PARTS).map((f) => f.match);
+const tsx = (source: string) => scanOverrideRules('a.tsx', source, PARTS).map((f) => f.match);
 
 describe('setVariable', () => {
   it('finds a variable of the system given another value', () => {
@@ -27,7 +30,7 @@ describe('setVariable', () => {
     expect(tsx('// --ds-surface-base: is the page\nconst a = 1;')).toEqual([]);
     expect(css('/* --ds-surface-base: red; */')).toEqual([]);
     expect(tsx('/*\n  --ds-space-1: 0\n*/')).toEqual([]);
-    expect(scanOverrideRules('a.html', '<!--\n<i style="--ds-space-1: 0"></i>\n-->', SLOTS)).toEqual([]);
+    expect(scanOverrideRules('a.html', '<!--\n<i style="--ds-space-1: 0"></i>\n-->', PARTS)).toEqual([]);
   });
 });
 
@@ -77,8 +80,32 @@ describe('restyledPart', () => {
   });
 });
 
+describe('restyledComponent', () => {
+  const app = (jsx: string) => tsx(`import { Button as Go, Card, Menu, SearchIcon } from '@umbound/design-system';\n${jsx}`);
+
+  it('finds a class that writes over a look the component sets', () => {
+    expect(app('<Go className="w-full bg-surface-raised px-2">a</Go>')).toEqual(['<Button> bg-surface-raised', '<Button> px-2']);
+    expect(app('<Card\n  id="a"\n  className="p-4!"\n/>')).toEqual(['<Card> p-4!']);
+    expect(app("<Card className={cn('mt-2', open && 'lg:border-2', `pt-1 ${tight ? 'pb-0' : ''}`)} />")).toEqual(['<Card> lg:border-2', '<Card> pt-1', '<Card> pb-0']);
+    expect(app('<Card onClick={() => a > b} className="[padding:0]" />')).toHaveLength(1);
+  });
+
+  it('leaves a class that places or sizes it, or sets what it leaves alone', () => {
+    expect(app('<Go className="ml-auto h-9 w-full max-sm:hidden text-center">a</Go>')).toEqual([]);
+    expect(app('<Go className="py-2 type-strong">a</Go> <SearchIcon className="text-content-muted" />')).toEqual([]);
+    expect(app('<Card className="[&_svg]:p-2 before:border" />')).toEqual([]);
+    expect(app("<Card className={size === 'p-4' ? 'w-4' : border} />")).toEqual([]);
+  });
+
+  it("leaves another element's class, and a component that is the consumer's own", () => {
+    expect(app(`<Card title={<b className="p-4">Don't</b>}><i className="p-4" /></Card>`)).toEqual([]);
+    expect(app('<Menu trigger={<Go className="border-0">a</Go>} />')).toEqual(['<Button> border-0']);
+    expect(tsx('import { Card } from "./ui";\n<Card className="p-4" />')).toEqual([]);
+  });
+});
+
 it('says which line, in a stylesheet, a component and a page with styles', () => {
-  const line = (file: string, source: string) => scanOverrideRules(file, source, SLOTS).map((f) => f.line);
+  const line = (file: string, source: string) => scanOverrideRules(file, source, PARTS).map((f) => f.line);
   expect(line('a.css', '/* a\n b */\n:root {\n  --ds-space-1: 0;\n}')).toEqual([4]);
   expect(line('a.tsx', '/* a */\n\nconst a = { "--ds-space-1": 0 };')).toEqual([3]);
   expect(line('a.html', '<p>a</p>\n<style>\n[data-slot=card] { color: red }\n</style>\n<i style="--ds-space-1: 0"></i>')).toEqual([3, 5]);
