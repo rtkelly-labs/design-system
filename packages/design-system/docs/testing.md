@@ -41,7 +41,8 @@ Read what survived, not the score, and expect some of it not to matter.
 and with larger text, high contrast and large targets. Each of those gets a different story of the component, and the next
 night the next one. What it asks is about states and transitions, not whether the data shown is right. It also runs the
 layout walk and a long property campaign beside it. It blocks nothing. The run's summary holds the report: for each
-finding, the rule, the component and its file, what the page was like, the steps, and the command that explores it again.
+finding, the rule, the component and its file, what the page was like, the steps, what focus and the popups did moment by moment
+where the rule is about those, and the command that explores it again.
 
 - **A finding is explored again.** One that comes back gets an issue labelled `exploration`, up to a limit each night.
   One met once is in the report only.
