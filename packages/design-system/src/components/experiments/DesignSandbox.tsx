@@ -275,7 +275,7 @@ export const DesignSandbox: React.FC = () => {
               <Badge accent="primary">Reusable engine</Badge>
             </Slide>
             <Slide title="Zero token drift principle">
-              <p className="type-code text-content-secondary mb-4">Every downstream app imports @rtkelly-labs/design-system/tailwind-preset.</p>
+              <p className="type-code text-content-secondary mb-4">Every downstream app imports @umbound/design-system/tailwind-preset.</p>
               <Badge accent="tertiary">Single source of truth</Badge>
             </Slide>
           </SlideDeck>

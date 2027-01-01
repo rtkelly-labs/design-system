@@ -1,4 +1,4 @@
-import { Badge, Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@rtkelly-labs/design-system';
+import { Badge, Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@umbound/design-system';
 import { componentDoc } from '@/lib/docs-data';
 import { Inline } from './Inline';
 

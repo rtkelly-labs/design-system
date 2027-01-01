@@ -3,8 +3,8 @@
 import { usePathname } from 'next/navigation';
 import { lazy, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { DocsHeader, AppShell, ShellPanel, SocialIcon, TableOfContents, useAppShell } from '@rtkelly-labs/design-system';
-import type { AppShellGroup, ShellPanelItem, TocEntry } from '@rtkelly-labs/design-system';
+import { DocsHeader, AppShell, ShellPanel, SocialIcon, TableOfContents, useAppShell } from '@umbound/design-system';
+import type { AppShellGroup, ShellPanelItem, TocEntry } from '@umbound/design-system';
 import { isTypingTarget } from '@/components/chrome/Search';
 import { CATALOGUE_HREF, REPO_URL, STORYBOOK_URL, isStorybookHref } from '@/lib/links';
 

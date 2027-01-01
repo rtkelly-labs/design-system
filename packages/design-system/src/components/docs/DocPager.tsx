@@ -41,7 +41,7 @@ export function DocPager({ ref, prev, next, className, labels, ...props }: DocPa
           <span className="docs-pager-dir type-label">
             <ArrowLeftIcon /> {messages.previous}
           </span>
-          <span className="wrap-anywhere type-heading-4">{prev.label}</span>
+          <span className="type-heading-4">{prev.label}</span>
         </DocsLink>
       ) : (
         <span aria-hidden="true" />
@@ -52,7 +52,7 @@ export function DocPager({ ref, prev, next, className, labels, ...props }: DocPa
           <span className="docs-pager-dir type-label">
             {messages.next} <ArrowRightIcon />
           </span>
-          <span className="wrap-anywhere type-heading-4">{next.label}</span>
+          <span className="type-heading-4">{next.label}</span>
         </DocsLink>
       ) : (
         <span aria-hidden="true" />

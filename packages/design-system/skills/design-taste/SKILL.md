@@ -3,7 +3,7 @@ name: design-taste
 description: >
   Judge and improve how a screen looks before calling it done. Activate when
   composing or restyling a page, panel, menu, dashboard or report with
-  @rtkelly-labs/design-system, or when one looks busy, flat, disjointed or
+  @umbound/design-system, or when one looks busy, flat, disjointed or
   generic. Covers what to decide first, how to critique a rendered screen, and
   which common design advice this brand overrules.
 metadata:

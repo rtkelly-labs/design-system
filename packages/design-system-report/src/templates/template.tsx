@@ -24,7 +24,7 @@ import {
   ReportDocument,
   ReportSection,
   StatCard,
-} from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
 
 const rows = [
   { check: 'tokens:check', status: 'pass', detail: 'theme.css matches levels.ts' },

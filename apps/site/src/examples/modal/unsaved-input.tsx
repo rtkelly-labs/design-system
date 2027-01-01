@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, Input, Modal, TextArea } from '@rtkelly-labs/design-system';
+import { Button, Input, Modal, TextArea } from '@umbound/design-system';
 
 export default function IncidentNote() {
   const [open, setOpen] = useState(false);

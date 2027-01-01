@@ -14,7 +14,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ChevronLeftIcon, ChevronRightIcon, cn } from '@rtkelly-labs/design-system';
+import { ChevronLeftIcon, ChevronRightIcon, cn } from '@umbound/design-system';
 
 export interface ScrollCue {
   /** Something is cut off at the start, or at the end. */
