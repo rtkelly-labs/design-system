@@ -154,12 +154,52 @@ describe('BarChart', () => {
     }
   });
 
+  const PARTS: BarChartDatum[] = [
+    { label: 'Cart', series: 'Low', value: 14 }, { label: 'Cart', series: 'High', value: 4 },
+    { label: 'Mail', series: 'High', value: 11 }, { label: 'Mail', series: 'Low', value: 17 },
+  ];
+  const printed = (container: HTMLElement) => [...container.querySelectorAll('[data-part="value"]')].map((text) => text.textContent);
+  const inKey = (container: HTMLElement) => [...container.querySelectorAll('[data-part="key"]')].map((entry) => entry.textContent);
+
+  it('names each series once in a key, and each bar with its series', () => {
+    const { container } = render(<BarChart data={PARTS} onBarClick={() => {}} />);
+    expect(inKey(container)).toEqual(['Low', 'High']);
+    expect(printed(container)).toEqual(['14', '4', '11', '17']);
+    expect(screen.getByRole('group', { name: 'Bar chart with 2 categories' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Mail, Low: 17' })).toBeDefined();
+  });
+
+  it('gives a series one colour, in every bar and in the key, whatever order the rows are in', () => {
+    const { container } = render(<BarChart data={PARTS} />);
+    const fill = (of: Element | null | undefined) => of?.getAttribute('fill');
+    const bars = [...container.querySelectorAll('rect.visx-bar')].map(fill);
+    const key = [...container.querySelectorAll('[data-part="key"]')].map((entry) => fill(entry.querySelector('rect')));
+    expect(key[0]).not.toBe(key[1]);
+    expect(bars).toEqual([key[0], key[1], key[1], key[0]]);
+  });
+
+  it('prints the total of a stack, and reads out its parts', () => {
+    const { container } = render(<BarChart data={PARTS} stacked />);
+    expect(printed(container)).toEqual(['18', '28']);
+    expect(container.querySelector('desc')?.textContent).toBe('Cart, Low: 14, Cart, High: 4, Mail, High: 11, Mail, Low: 17');
+  });
+
+  it('keeps a target on the axis, and says what it is', () => {
+    const { container } = render(<BarChart data={SAMPLE_DATA} target={{ value: 400, label: 'Target' }} />);
+    const line = container.querySelector('[data-part="target"]')!;
+    const bar = container.querySelectorAll('rect.visx-bar')[1]!;
+    expect(Number(line.getAttribute('y1'))).toBeGreaterThanOrEqual(0);
+    expect(Number(line.getAttribute('y1'))).toBeLessThan(Number(bar.getAttribute('y')));
+    expect(inKey(container)).toEqual(['Target: 400']);
+    expect(container.querySelector('desc')?.textContent).toContain('GAMMA: 30, Target: 400');
+  });
+
   it('prints a negative value clear of the category names', () => {
     const label = (value: number, props: Partial<BarChartProps>) => {
       const { container } = render(<BarChart data={[{ label: 'up', value: -value }, { label: 'down', value }]} {...props} />);
       // The value is the text beside its bar; the axes print theirs elsewhere.
       const bar = container.querySelectorAll('rect.visx-bar')[1];
-      const text = bar.parentElement!.querySelector('text')!;
+      const text = container.querySelectorAll('[data-part="value"]')[1]!;
       return { bar, text, x: Number(text.getAttribute('x')), y: Number(text.getAttribute('y')) };
     };
 
@@ -294,5 +334,13 @@ describe('BarChart', () => {
   it('reads a small value out in full', () => {
     const { container } = render(<BarChart data={[{ label: 'A', value: 0.0004 }, { label: 'B', value: 0.1 + 0.2 }]} />);
     expect(container.querySelector('desc')!.textContent).toBe('A: 0.0004, B: 0.3');
+  });
+  it('draws no target past the ends of an axis it is given, and still names it', () => {
+    const lines = (value: number) => {
+      const { container } = render(<BarChart data={[{ label: 'a', value: 40 }]} valueDomain={[0, 100]} target={{ value, label: 'Limit' }} />);
+      expect(container.querySelector('[data-part="key"]')?.textContent).toContain(`Limit: ${value}`);
+      return container.querySelectorAll('[data-part="target"]').length;
+    };
+    expect([80, 100, 200].map(lines)).toEqual([1, 1, 0]);
   });
 });
