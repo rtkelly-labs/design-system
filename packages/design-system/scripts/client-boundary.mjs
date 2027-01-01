@@ -58,7 +58,6 @@ import { ROOT, reachableModules } from './module-graph.mjs';
  * `@visx/scale` and `@visx/group` are hook-free and deliberately absent.
  */
 export const CLIENT_PACKAGES = [
-  '@visx/axis',
   '@visx/grid',
   '@visx/responsive',
   '@visx/shape',

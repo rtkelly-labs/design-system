@@ -70,7 +70,8 @@ export function BulletChart(
         title={title}
         summary={summary}
         label={label}
-        className="overflow-visible"
+        // The library's stylesheet is not ours to ship. Without it the target has no colour, and the bands are black.
+        className="overflow-visible fill-content-primary [&_line]:stroke-content-primary [&_line]:stroke-2"
       />
     </div>
   );
