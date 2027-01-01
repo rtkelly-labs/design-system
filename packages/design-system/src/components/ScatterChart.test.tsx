@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import * as fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
 import { ScatterChart, type ScatterPoint } from './ScatterChart';
 import { aboutWidth } from '../lib/chartText';
@@ -89,7 +90,44 @@ describe('ScatterChart', () => {
     render(<ScatterChart points={points} {...axes} formatY={formatY} />);
     formatY.mockClear();
     fireEvent.mouseMove(chart(), { clientX: 618, clientY: 28 });
-    // The one that is read out below, and no other.
-    expect(formatY.mock.calls).toEqual([[10]]);
+    // What is read out below was written when it was drawn.
+    expect(formatY).not.toHaveBeenCalled();
+  });
+
+  describe('grouped', () => {
+    const heap = Array.from({ length: 9 }, (_, i) => ({ id: `h${i}`, x: 500 + i / 10, y: 5 }));
+    const cells = (container: HTMLElement) => [...container.querySelectorAll('[role=gridcell]')];
+
+    it('makes one square of a heap, and leaves the rest as they are', () => {
+      const { container } = render(<ScatterChart points={[...points, ...heap]} {...axes} grouped />);
+      expect(cells(container).map((cell) => cell.getAttribute('data-id') ?? cell.getAttribute('data-count'))).toEqual(['9', 'a', 'b', 'c']);
+      expect(cells(container)[0]!.getAttribute('aria-label')).toMatch(/^9 points\. Lines: 4\d\d to 5\d\d\. Commits: 4\.\d+ to 5\.\d+$/);
+      expect(container.querySelector('[data-part="key"]')?.textContent).toBe('3 to 55 and over');
+    });
+    it('draws one that is named or selected over its square, and never selects a square', () => {
+      const onSelectedChange = vi.fn();
+      const { container } = render(<ScatterChart points={[...points, ...heap]} {...axes} grouped named={['h3']} defaultSelectedId="h4" onSelectedChange={onSelectedChange} />);
+      expect(cells(container).flatMap((cell) => cell.getAttribute('data-id') ?? []).sort()).toEqual(['a', 'b', 'c', 'h3', 'h4']);
+      fireEvent.focus(chart());
+      fireEvent.keyDown(chart(), { key: 'End' });
+      while (!active()!.startsWith('9 points')) fireEvent.keyDown(chart(), { key: 'ArrowLeft' });
+      fireEvent.keyDown(chart(), { key: 'Enter' });
+      expect(onSelectedChange).not.toHaveBeenCalled();
+    });
+    it('goes on from the square of a point that is no longer selected', () => {
+      render(<ScatterChart points={[...points, ...heap, { id: 'far', x: 5000, y: 9 }]} {...axes} grouped defaultSelectedId="h4" />);
+      fireEvent.focus(chart());
+      fireEvent.keyDown(chart(), { key: 'Escape' });
+      expect(active()).toMatch(/^9 points/);
+    });
+    it('draws or counts every point, whatever they are', async () => {
+      const value = fc.oneof(fc.integer({ min: 0, max: 50 }), fc.double({ min: -1000, max: 1000, noNaN: true }));
+      await fc.assert(fc.property(fc.array(fc.record({ x: value, y: value }), { minLength: 1, maxLength: 200 }), (list) => {
+        const { container, unmount } = render(<ScatterChart points={list.map((each, i) => ({ id: `${i}`, ...each }))} {...axes} grouped />);
+        expect(cells(container).reduce((sum, cell) => sum + Number(cell.getAttribute('data-count') ?? 1), 0)).toBe(list.length);
+        expect(container.innerHTML).not.toContain('NaN');
+        unmount();
+      }), { numRuns: 40 });
+    });
   });
 });

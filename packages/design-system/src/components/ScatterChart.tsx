@@ -7,7 +7,11 @@ import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
 import { useTextWidth } from '../hooks/useTextWidth';
 import { axisNumbers, fitTicks, HALO, placeNames, widest } from '../lib/chartText';
+import { intensityThresholds } from '../lib/latency';
 import { cn, recipe } from '../lib/recipe';
+import { ShadeKey } from '../lib/ShadeKey';
+import { SHADE_FILLS, shadeOf } from '../lib/shades';
+import { HEAP, heaps, type Square } from '../lib/squares';
 import { scatterChart as scatterChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
 import { formatNumber } from '../lib/format';
@@ -20,12 +24,17 @@ const MARGIN = { top: 26, right: 20, bottom: 42, left: 52 };
 const POINT = 8;
 /** How near the pointer has to be to a point, in pixels. */
 const REACH = 20;
+/** The side of a square that stands for several points. */
+const SIDE = 12;
+/** A point beside such squares, where it must not look like more than one of them. */
+const LONE = 5;
 
 const scatterChart = recipe({
   slots: {
     root: 'flex min-w-0 flex-col gap-1 type-note tabular-nums text-content-primary',
     frame: 'w-full min-w-0',
     chart: 'block max-w-full cursor-crosshair overflow-visible focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
+    footer: 'flex flex-wrap items-center justify-between gap-x-4 gap-y-1',
     readout: 'm-0 min-h-[1.5em] text-content-secondary',
     empty: 'm-0 border border-dashed border-edge-default px-3 py-6 text-center text-content-muted',
   },
@@ -49,6 +58,11 @@ export interface ScatterChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   yLabel: string;
   /** The ids of points whose names are always written. Name only the few that matter. */
   named?: readonly string[];
+  /**
+   * Draws points that lie in a heap as one square, the stronger the more there are, and leaves those on their own as
+   * they are. Use it from a few hundred points, when they cover each other. Default false.
+   */
+  grouped?: boolean;
   /** The id of the selected point, or `null` for none. Pass it to control the selection. */
   selectedId?: string | null;
   /** The id selected at first, for uncontrolled use. */
@@ -74,9 +88,26 @@ const SMALL = { maximumSignificantDigits: 3 };
 const format = (value: number, locale?: string) => formatNumber(value, locale, Math.abs(value) < 1 ? SMALL : undefined);
 
 /** A point's square, larger for one that stands out. */
-const square = (cx: number, cy: number, large: boolean) => {
-  const size = large ? POINT + 3 : POINT;
+const square = (cx: number, cy: number, large: boolean, small = false) => {
+  const size = large ? POINT + 3 : small ? LONE : POINT;
   return { x: cx - size / 2, y: cy - size / 2, width: size, height: size };
+};
+
+/** What is drawn: a point, or a square that stands for several. */
+interface Mark {
+  id: string;
+  /** The middle of it. */
+  cx: number;
+  cy: number;
+  /** As it is read out. */
+  said: string;
+  point?: ScatterPoint;
+  heap?: Square;
+}
+/** As exactly as a side of a square says anything: 96 to 101, and not 96.38 to 101.2. */
+const roundTo = (value: number, side: number) => {
+  const step = 10 ** Math.floor(Math.log10(side / 4));
+  return Number((Math.round(value / step) * step).toPrecision(12));
 };
 
 /** From zero to the values, or past zero to the ones on its other side. */
@@ -98,6 +129,8 @@ const extent = (values: readonly number[]): [number, number] => {
  * to the ends, Enter or Space selects and Escape clears. The point under the pointer or the
  * keyboard is read out below the chart, because names on every point would cover each other.
  *
+ * With `grouped`, a heap of points is one square. It is read out with how many it has, and cannot be selected.
+ *
  * For one measure use `BarChart`, and for one over time `TimeSeriesChart`.
  *
  * @example
@@ -118,6 +151,7 @@ export function ScatterChart(
     xLabel,
     yLabel,
     named = [],
+    grouped = false,
     selectedId: selectedProp,
     defaultSelectedId = null,
     onSelectedChange,
@@ -184,28 +218,46 @@ export function ScatterChart(
 
   const describe = (point: ScatterPoint) => messages.point(point.label ?? point.id, xLabel, formatX(point.x), yLabel, formatY(point.y));
   const selected = points.find((point) => point.id === selectedId);
+  const namedKey = named.join('\n');
+  // In the order the keyboard goes in.
+  const marks = useMemo((): Mark[] => {
+    const markOf = (point: ScatterPoint): Mark => ({ id: point.id, cx: x(point.x), cy: y(point.y), said: describe(point), point });
+    if (!grouped) return points.map(markOf);
+    const { squares, alone } = heaps(points.map((point) => ({ x: x(point.x), y: innerHeight - y(point.y) })), SIDE);
+    // One that matters is drawn over its square as well.
+    const kept = new Set([...namedKey.split('\n'), selectedId]);
+    const [wide, tall] = [Math.abs(x.invert(SIDE) - x.invert(0)), Math.abs(y.invert(SIDE) - y.invert(0))];
+    return [
+      ...squares.map(({ members, ...at }): Mark => {
+        // They are cut from the corner where the axes meet, so none is over an axis.
+        const heap = { x: at.x, y: innerHeight - at.y - SIDE, members };
+        const across = [heap.x, heap.x + SIDE].map((at) => formatX(roundTo(x.invert(at), wide))) as [string, string];
+        const up = [heap.y + SIDE, heap.y].map((at) => formatY(roundTo(y.invert(at), tall))) as [string, string];
+        return { id: `square ${heap.x} ${heap.y}`, cx: heap.x + SIDE / 2, cy: heap.y + SIDE / 2, heap, said: messages.square(messages.count(heap.members.length, noun[0], noun[1]), xLabel, across, yLabel, up) };
+      }),
+      ...[...new Set([...alone, ...squares.flatMap((heap) => heap.members.filter((i) => kept.has(points[i]!.id)))])].map((i) => markOf(points[i]!)),
+    ].sort((a, b) => a.cx - b.cx || a.cy - b.cy);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `describe` is made from the last ones, and `noun` from its two words
+  }, [points, grouped, namedKey, grouped ? selectedId : null, x, y, innerHeight, noun[0], noun[1], xLabel, yLabel, formatX, formatY, messages]);
+  // The lightest shade would be fainter than one point.
+  const starts = useMemo(() => [...new Set(intensityThresholds(marks.flatMap(({ heap }) => heap?.members.length ?? []), 3).map((start) => Math.max(HEAP, start)))], [marks]);
   // Kept while the pointer moves, because there can be thousands. The one it is at is drawn over them.
-  const marks = useMemo(
-    () => points
-      .map((point, index) => ({ point, index }))
+  const drawn = useMemo(
+    () => marks
+      .map((mark, index) => ({ mark, index }))
       // Painted last, so nothing covers the one that matters.
-      .sort((a, b) => Number(a.point === selected) - Number(b.point === selected))
-      .map(({ point, index }) => (
-        <rect
-          key={point.id}
-          id={`${id}-p${index}`}
-          role="gridcell"
-          aria-label={describe(point)}
-          aria-selected={point === selected}
-          data-id={point.id}
-          {...square(x(point.x), y(point.y), point === selected)}
+      .sort((a, b) => Number(b.mark.heap !== undefined) - Number(a.mark.heap !== undefined) || Number(a.mark.point !== undefined && a.mark.point === selected) - Number(b.mark.point !== undefined && b.mark.point === selected))
+      .map(({ mark: { id: key, cx, cy, said, point, heap }, index }) => {
+        const chosen = point !== undefined && point === selected;
+        const named = { id: `${id}-p${index}`, role: 'gridcell', 'aria-label': said, 'aria-selected': chosen };
+        return heap ? (
+          <rect key={key} {...named} data-count={heap.members.length} x={heap.x} y={heap.y} width={SIDE - 1} height={SIDE - 1} className={SHADE_FILLS[shadeOf(heap.members.length, starts)]} />
+        ) : (
           // Seen through, so that several in one place are darker than one.
-          fillOpacity={point === selected ? 1 : 0.55}
-          className={point === selected ? 'fill-accent-primary' : 'fill-content-secondary'}
-        />
-      )),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `describe` is made from the last five
-    [points, selected, x, y, id, xLabel, yLabel, formatX, formatY, messages],
+          <rect key={key} {...named} data-id={key} {...square(cx, cy, chosen, grouped)} fillOpacity={chosen ? 1 : 0.55} className={chosen ? 'fill-accent-primary' : 'fill-content-secondary'} />
+        );
+      }),
+    [marks, selected, id, starts, grouped],
   );
 
   if (!points.length) {
@@ -216,9 +268,11 @@ export function ScatterChart(
     );
   }
 
-  const indexOf = (pointId: string | null) => points.findIndex((point) => point.id === pointId);
-  const active = points[indexOf(activeId)] ?? selected ?? points[points.length - 1]!;
-  const shown = points[indexOf(hoverId)] ?? (focused ? active : selected);
+  const find = (markId: string | null) => marks.find((mark) => mark.id === markId);
+  const chosen = find(selectedId);
+  // A point that is no longer drawn by itself is in a square.
+  const active = find(activeId) ?? marks.find(({ heap }) => heap?.members.some((i) => points[i]!.id === activeId)) ?? chosen ?? marks[marks.length - 1]!;
+  const shown = find(hoverId) ?? (focused ? active : chosen);
   const many = messages.count(points.length, noun[0], noun[1]);
 
   const nearest = (event: MouseEvent<SVGSVGElement>) => {
@@ -226,25 +280,25 @@ export function ScatterChart(
     const ratio = box.width > 0 ? width / box.width : 1;
     const px = (event.clientX - box.left) * ratio - left;
     const py = (event.clientY - box.top) * ratio - MARGIN.top;
-    let best: ScatterPoint | undefined;
+    let best: Mark | undefined;
     let least = REACH;
-    for (const point of points) {
-      const away = Math.hypot(x(point.x) - px, y(point.y) - py);
-      if (away <= least) { best = point; least = away; }
+    for (const mark of marks) {
+      const away = Math.hypot(mark.cx - px, mark.cy - py);
+      if (away <= least) { best = mark; least = away; }
     }
     return best;
   };
 
   const onKeyDown = (event: KeyboardEvent<SVGSVGElement>) => {
-    const index = points.indexOf(active);
-    const go = (to: number) => { setHoverId(null); setActiveId(points[Math.max(0, Math.min(points.length - 1, to))]!.id); };
+    const index = marks.indexOf(active);
+    const go = (to: number) => { setHoverId(null); setActiveId(marks[Math.max(0, Math.min(marks.length - 1, to))]!.id); };
     switch (event.key) {
       case 'ArrowRight': go(index + 1); break;
       case 'ArrowLeft': go(index - 1); break;
       case 'Home': go(0); break;
-      case 'End': go(points.length - 1); break;
+      case 'End': go(marks.length - 1); break;
       case 'Enter':
-      case ' ': setSelectedId(active.id); break;
+      case ' ': if (active.point) setSelectedId(active.id); break;
       case 'Escape':
         if (!selected) return;
         // The keyboard stays where it is.
@@ -258,7 +312,7 @@ export function ScatterChart(
 
   // The selected one first, then in the order they were given.
   const labelled = [selected, ...named.map((name) => points.find((point) => point.id === name))].filter((point, i, all): point is ScatterPoint => point !== undefined && all.indexOf(point) === i);
-  const spots = placeNames(measure, labelled.map((point) => ({ text: point.label ?? point.id, x: x(point.x), y: y(point.y) })), points.map((point) => ({ x: x(point.x), y: y(point.y) })), innerWidth, innerHeight);
+  const spots = placeNames(measure, labelled.map((point) => ({ text: point.label ?? point.id, x: x(point.x), y: y(point.y) })), marks.map(({ cx, cy }) => ({ x: cx, y: cy })), innerWidth, innerHeight);
 
   return (
     <div ref={ref} data-slot="scatter-chart" {...props} className={styles.root({ className })}>
@@ -269,7 +323,7 @@ export function ScatterChart(
           tabIndex={0}
           aria-label={title}
           aria-describedby={`${id}-summary`}
-          aria-activedescendant={focused ? `${id}-p${points.indexOf(active)}` : undefined}
+          aria-activedescendant={focused ? `${id}-p${marks.indexOf(active)}` : undefined}
           {...chartFrame(zoom, width, height)}
           className={styles.chart({ class: CHART_TEXT })}
           onKeyDown={onKeyDown}
@@ -278,10 +332,10 @@ export function ScatterChart(
           onMouseMove={(event) => setHoverId(nearest(event)?.id ?? null)}
           onMouseLeave={() => setHoverId(null)}
           onClick={(event) => {
-            const point = nearest(event);
-            if (!point) return;
-            setActiveId(point.id);
-            setSelectedId(point.id);
+            const mark = nearest(event);
+            if (!mark) return;
+            setActiveId(mark.id);
+            if (mark.point) setSelectedId(mark.id);
           }}
         >
           <g aria-hidden="true" transform={`translate(${left},${MARGIN.top})`}>
@@ -302,16 +356,16 @@ export function ScatterChart(
             <path d={`M0 0V${innerHeight}H${innerWidth}`} fill="none" className="stroke-edge-default" />
           </g>
           <g role="row" transform={`translate(${left},${MARGIN.top})`}>
-            {marks}
+            {drawn}
           </g>
           {shown ? (
             <rect
               aria-hidden="true"
               data-part="active"
               transform={`translate(${left},${MARGIN.top})`}
-              {...square(x(shown.x), y(shown.y), true)}
+              {...(shown.heap ? { x: shown.heap.x, y: shown.heap.y, width: SIDE - 1, height: SIDE - 1 } : square(shown.cx, shown.cy, true))}
               strokeWidth={1.5}
-              className={cn('stroke-content-primary', shown === selected ? 'fill-accent-primary' : 'fill-content-secondary')}
+              className={cn('stroke-content-primary', shown.heap ? 'fill-none' : shown === chosen ? 'fill-accent-primary' : 'fill-content-secondary')}
             />
           ) : null}
           <g aria-hidden="true" data-part="names" transform={`translate(${left},${MARGIN.top})`}>
@@ -329,7 +383,10 @@ export function ScatterChart(
           </g>
         </svg>
       </div>
-      <p aria-hidden="true" data-part="readout" className={styles.readout()}>{shown ? describe(shown) : many}</p>
+      <div className={styles.footer()}>
+        <p aria-hidden="true" data-part="readout" className={styles.readout()}>{shown ? shown.said : many}</p>
+        {starts.length > 0 ? <ShadeKey starts={starts} written={starts.map((start) => formatNumber(start, locale))} range={messages.range} over={messages.over} /> : null}
+      </div>
     </div>
   );
 }

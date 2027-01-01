@@ -43,6 +43,7 @@ badge	Badge
 barchart	BarChart
 before-after	BeforeAfter
 blog-post	BlogPost
+box-plot	BoxPlot
 breadcrumbs	Breadcrumbs
 bullet-chart	BulletChart
 button	Button
@@ -253,6 +254,9 @@ nerd-icon	NerdIcon
 note-block	NoteBlock
 observability-console	ObservabilityConsole
 page-header	PageHeader
+page-state	PageState
+page-state-detail	PageState
+page-state-headline	PageState
 page-title	PageTitle
 pagination	Pagination
 pagination-ellipsis	Pagination

@@ -15,6 +15,7 @@ import {
   type ReactNode,
   type RefAttributes,
 } from 'react';
+import { focusFromKey } from '../lib/focusFromKey';
 import {
   describeLogEntry,
   highlightLogText,
@@ -294,27 +295,26 @@ export function LogViewer(
     return follow ? (order === 'asc' ? rows.length - 1 : 0) : 0;
   })();
   const rowRefs = useRef(new Map<string, HTMLButtonElement>());
-  const pendingFocus = useRef<string | null>(null);
+  const pendingFocus = useRef<{ id: string; focus: (node: HTMLElement) => void } | null>(null);
   // After every render: a move to a row the window had not yet drawn lands
   // once the virtualizer draws it.
   useEffect(() => {
-    const id = pendingFocus.current;
-    if (!id) return;
-    const node = rowRefs.current.get(id);
+    const pending = pendingFocus.current;
+    const node = pending && rowRefs.current.get(pending.id);
     if (!node) return;
     pendingFocus.current = null;
-    node.focus();
+    pending.focus(node);
   });
-  const moveTo = (index: number) => {
+  const moveTo = (index: number, focus: (node: HTMLElement) => void = focusFromKey) => {
     const target = rows[Math.max(0, Math.min(rows.length - 1, index))];
     if (!target) return;
-    pendingFocus.current = target.id;
+    pendingFocus.current = { id: target.id, focus };
     setActive({ line: target, among: entries });
     if (virtual) virtualizer.scrollToIndex(rows.indexOf(target), { align: 'auto' });
     const node = rowRefs.current.get(target.id);
     if (node) {
       pendingFocus.current = null;
-      node.focus();
+      focus(node);
     } else {
       // Not drawn yet: hold focus on the box, which owns the stop until the
       // window reaches the line and the effect above hands it over.
@@ -485,7 +485,7 @@ export function LogViewer(
             setIsHeld(true);
             return;
           }
-          if (event.target === event.currentTarget && activeIndex !== -1 && !pendingFocus.current) moveTo(activeIndex);
+          if (event.target === event.currentTarget && activeIndex !== -1 && !pendingFocus.current) moveTo(activeIndex, (node) => node.focus());
         }}
         onKeyDown={(event) => {
           // While the box holds the stop, it steers as the active line would.

@@ -473,7 +473,7 @@ export function ServiceMap(
               <span className={styles.groupTitle()}>{messages.outbound}</span>
               {outboundOf(selected.id).length ? <ul className="flex flex-col gap-1">{outboundOf(selected.id).map((edge) => edgeLink(edge, edge.to, '→'))}</ul> : <span className="text-content-muted">{messages.noOutbound}</span>}
             </div>
-            <button type="button" className={styles.clear()} onClick={() => { moveTo(selected.id); setSelectedId(null); }}>{messages.clear}</button>
+            <button type="button" className={styles.clear()} onClick={() => { moveTo(selected.id, (node) => node.focus()); setSelectedId(null); }}>{messages.clear}</button>
           </section>
         ) : null}
       </div>

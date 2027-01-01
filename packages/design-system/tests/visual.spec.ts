@@ -83,6 +83,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-layout-generatedbackground--default', snapshot: 'generatedbackground-default.png' },
   { id: 'components-layout-generatedbackground--isometric', snapshot: 'generatedbackground-isometric.png', fullPage: true },
   { id: 'components-layout-pagetitle--with-subtitle', snapshot: 'pagetitle-with-subtitle.png' },
+  { id: 'components-layout-pagestate--intents', snapshot: 'pagestate-intents.png' },
   { id: 'components-layout-pageheader--with-children', snapshot: 'pageheader-with-children.png' },
   { id: 'components-content-noteblock--all-types', snapshot: 'noteblock-all-types.png' },
   { id: 'components-content-tldr--default', snapshot: 'tldr-default.png' },
@@ -458,12 +459,16 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-code-filestrips--findings', snapshot: 'filestrips-findings.png' },
   { id: 'components-code-dependencylayers--broken', snapshot: 'dependencylayers-broken.png' },
   { id: 'components-code-dependencylayers--next-layer-only', snapshot: 'dependencylayers-next-layer-only.png' },
+  { id: 'components-data-boxplot--default', snapshot: 'boxplot-default.png' },
+  { id: 'components-data-boxplot--few-numbers', snapshot: 'boxplot-few-numbers.png' },
+  { id: 'components-data-boxplot--one-far-out', snapshot: 'boxplot-one-far-out.png' },
   { id: 'components-data-heatgrid--default', snapshot: 'heatgrid-default.png' },
   { id: 'components-data-heatgrid--hours-of-the-week', snapshot: 'heatgrid-hours-of-the-week.png' },
   { id: 'components-data-heatgrid--long-names', snapshot: 'heatgrid-long-names.png' },
   { id: 'components-data-heatgrid--with-missing-cells', snapshot: 'heatgrid-with-missing-cells.png' },
   { id: 'components-data-scatterchart--hotspots', snapshot: 'scatterchart-hotspots.png' },
   { id: 'components-data-scatterchart--requests', snapshot: 'scatterchart-requests.png' },
+  { id: 'components-data-scatterchart--many-points', snapshot: 'scatterchart-many-points.png' },
   { id: 'components-layout-splitpane--horizontal', snapshot: 'splitpane-horizontal.png' },
   { id: 'components-layout-splitpane--vertical', snapshot: 'splitpane-vertical.png' },
   { id: 'components-layout-splitpane--stacked', snapshot: 'splitpane-stacked.png' },
@@ -1029,6 +1034,15 @@ test('PullRequestPage is no wider than a narrow page', { tag: '@chromium-only' }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 });
 
+test('FileChangeTree\'s buttons wrap in a narrow sheet', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Layout checks run in the chromium project');
+  const id = 'docs-figures-drawingsheet--strong';
+  await page.setViewportSize({ width: 305, height: 700 });
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+});
+
 test.describe('Dividers', () => {
   for (const [level, style] of [['slate', 'solid'], ['sketch', 'dashed']] as const) {
     test(`a divider is a hairline, ${style} on ${level}`, { tag: '@chromium-only' }, async ({ page }) => {
@@ -1249,6 +1263,24 @@ test('ExperimentsView is no wider than a narrow page', { tag: '@chromium-only' }
     await waitForStoryReady(page, id);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   }
+});
+
+test('a German title breaks at a syllable once hyphens are on, and never in code', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'foundations-type-roles--hyphens';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  // The letters on the first line of the title, which starts with a word longer than it.
+  const firstLine = (region: string) => page.getByRole('region', { name: region }).getByRole('heading').evaluate(async (el) => {
+    await document.fonts.ready;
+    const text = el.firstChild as Text;
+    const letter = document.createRange();
+    const top = (at: number) => { letter.setStart(text, at); letter.setEnd(text, at + 1); return [...letter.getClientRects()].at(-1)!.top; };
+    return [...text.data].filter((_, at) => top(at) === top(0)).join('');
+  });
+  await expect.poll(() => firstLine('auto')).toBe('Benachrichtigungseinstel');
+  expect(await firstLine('manual')).toBe('Benachrichtigungseinstellu');
+  await expect(page.getByRole('region', { name: 'auto' }).locator('code')).toHaveCSS('hyphens', 'manual');
 });
 
 test.describe('Narrow containers', () => {

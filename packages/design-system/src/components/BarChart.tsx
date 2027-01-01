@@ -16,6 +16,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { focusFromKey } from '../lib/focusFromKey';
 import { cn } from '../lib/recipe';
 import { barChart as barChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
@@ -328,7 +329,7 @@ function BarChartCanvas({
   const stop = Math.min(active, data.length - 1);
   const moveTo = (index: number) => {
     setActive(index);
-    bars.current[index]?.focus();
+    focusFromKey(bars.current[index]);
   };
   const onBarKeyDown = (event: KeyboardEvent<SVGRectElement>, index: number) => {
     const last = data.length - 1;

@@ -12,7 +12,7 @@ export const DRAWN: Readonly<Record<string, PartName>> = {
   RadioGroup: 'radio-group', TimeRangePicker: 'time-range', FilterBar: 'filter-bar', Pagination: 'pagination', Tabs: 'tabs',
   Badge: 'badge', Tag: 'tag', IdChip: 'id-chip', StatusMark: 'status-mark', DeltaValue: 'delta-value', FreshnessIndicator: 'freshness',
   Avatar: 'avatar', Spinner: 'spinner', StatCard: 'stat-card', MetadataGrid: 'metadata', DataTable: 'table', NoteBlock: 'note',
-  EmptyState: 'empty', Progress: 'progress', Sparkline: 'sparkline', HeatGrid: 'heat-grid', ResourceState: 'resource',
+  EmptyState: 'empty', Progress: 'progress', Sparkline: 'sparkline', HeatGrid: 'heat-grid', BoxPlot: 'box-plot', ResourceState: 'resource', PageState: 'page-state',
 };
 
 const why = (reason: string, names: string) => Object.fromEntries(names.split(' ').map((name) => [name, reason]));
