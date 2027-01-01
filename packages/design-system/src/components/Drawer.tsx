@@ -1,6 +1,6 @@
 'use client';
 
-import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
+import type { HTMLAttributes, ReactNode, RefObject, RefAttributes } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { CloseIcon } from '../icons';
 import { useMessages } from './LocaleProvider';
@@ -59,6 +59,11 @@ export interface DrawerProps
    * discard it.
    */
   closeOnBackdropClick?: boolean;
+  /**
+   * What takes focus when it closes. Left out, it goes back to what had it when the drawer opened, which for
+   * a drawer that was open from the start is nothing: name the button that opens it.
+   */
+  finalFocus?: RefObject<HTMLElement | null>;
   /**
    * Merged into the panel's classes rather than appended, so a caller's width
    * genuinely wins over the default `max-w-sm`.
@@ -136,6 +141,7 @@ export function Drawer(
     placement = 'right',
     footer,
     closeOnBackdropClick = true,
+    finalFocus,
     labels,
     className,
     ...props
@@ -166,6 +172,7 @@ export function Drawer(
             // silently falls back to the first tabbable element. Reading
             // `.current` at focus time is the same intent without the race.
             initialFocus={() => popup.current}
+            finalFocus={finalFocus}
             data-slot="drawer"
             data-framed=""
             // The placement is on the element as well as in the classes.

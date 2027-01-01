@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'f441712474f7',
+  reviewed: '8c172b0bc0ed',
   entries: {
     MobileNav: {
       summary: "A site's navigation on a narrow screen: a button that opens it in a drawer.",

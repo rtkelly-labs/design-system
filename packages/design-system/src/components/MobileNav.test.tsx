@@ -49,6 +49,17 @@ describe('MobileNav', () => {
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
   });
 
+  it('gives focus to its trigger when a drawer that was open from the start closes', async () => {
+    render(
+      <MobileNav label="Primary" defaultOpen>
+        <Items />
+      </MobileNav>,
+    );
+    fireEvent.keyDown(await screen.findByRole('dialog'), { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Menu' })));
+  });
+
   it('closes when an item is followed, because a routed page does not unload', async () => {
     const onOpenChange = vi.fn();
     render(

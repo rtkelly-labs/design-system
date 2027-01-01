@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { MenuIcon } from '../icons';
 import { useControllableState } from '../hooks/useControllableState';
@@ -132,6 +132,7 @@ export function MobileNav(
     return () => list.removeEventListener('change', onWiden);
   }, [isOpen, collapseQuery, setOpen]);
 
+  const trigger = useRef<HTMLButtonElement>(null);
   const close = useCallback(() => setOpen(false), [setOpen]);
   const context = useMemo(
     () => ({ orientation: 'vertical' as const, inMenu: false, onNavigate: close }),
@@ -141,6 +142,7 @@ export function MobileNav(
   return (
     <>
       <Button
+        ref={trigger}
         type="button"
         size="sm"
         data-slot="mobile-nav-trigger"
@@ -155,6 +157,7 @@ export function MobileNav(
         ref={ref}
         open={drawerOpen}
         onOpenChange={setOpen}
+        finalFocus={trigger}
         placement="left"
         title={title ?? messages.title}
         footer={footer}
