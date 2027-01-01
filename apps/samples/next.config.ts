@@ -16,7 +16,7 @@ const config: NextConfig = {
   // The dev indicator badge would mark a live (`url`) variant in a blind trial:
   // a built variant has none, so the badge alone would say which pane is which.
   devIndicators: false,
-  experimental: { optimizePackageImports: ['@rtkelly-labs/design-system'] },
+  experimental: { optimizePackageImports: ['@umbound/design-system'] },
 };
 
 // Turbopack caches a compiled page and does not see the plugin's own files, so an

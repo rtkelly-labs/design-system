@@ -40,8 +40,8 @@ import {
   TabsTab,
   cn,
   useToast,
-} from '@rtkelly-labs/design-system';
-import type { AccentToken, StagedFile } from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
+import type { AccentToken, StagedFile } from '@umbound/design-system';
 import { shown, useTakesFiles } from '../../samples/useDesktop';
 import { SAID_ABOVE } from '../../samples/useEmbedded';
 import { reveal, useLinkedItem } from '../../samples/useLinkedItem';

@@ -1,6 +1,6 @@
-import '@rtkelly-labs/design-system/styles.css';
-import { A11yProvider, DEFAULT_LEVEL, LEVELS, THEME_ATTRIBUTE, THEME_LEVELS, ThemeProvider, ToastProvider, useTheme } from '@rtkelly-labs/design-system';
-import type { ThemeLevel } from '@rtkelly-labs/design-system';
+import '@umbound/design-system/styles.css';
+import { A11yProvider, DEFAULT_LEVEL, LEVELS, THEME_ATTRIBUTE, THEME_LEVELS, ThemeProvider, ToastProvider, useTheme } from '@umbound/design-system';
+import type { ThemeLevel } from '@umbound/design-system';
 import type { Preview } from '@storybook/nextjs-vite';
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';

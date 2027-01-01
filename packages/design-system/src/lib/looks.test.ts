@@ -27,5 +27,6 @@ it.each([
   ['[&_svg]:p-2', ''],
   ['[&>[data-slot=card]]:p-2', ''],
   ['before:border', ''],
+  ['print:prose-code:border', ''],
   ['peer', ''],
 ])('%s changes "%s"', (name, looks) => expect(looksOf(name).join(' ')).toBe(looks));

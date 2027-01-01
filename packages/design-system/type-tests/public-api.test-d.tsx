@@ -20,7 +20,7 @@ import {
   type Column,
   type DataTableProps,
   type ThemeLevel,
-} from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
 
 /**
  * The public type surface as a consumer compiles it: through the package's own

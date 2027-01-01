@@ -16,7 +16,7 @@ type Planted = { cls: string } | { attr: string } | { code: string } | { css: st
 export type Mistake = Planted &
   ({ state: 'held'; rule: string } | { state: 'open'; why: string } | { state: 'fine' });
 
-const IMPORTS = "import { Button, Card, SearchIcon, TabsPanel } from '@rtkelly-labs/design-system'";
+const IMPORTS = "import { Button, Card, SearchIcon, TabsPanel } from '@umbound/design-system'";
 
 export const MISTAKES: readonly Mistake[] = [
   { state: 'held', rule: 'tailwindSize', cls: 'text-sm' },

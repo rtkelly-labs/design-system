@@ -1,5 +1,5 @@
 /**
- * The Design Manifesto: `DESIGN.md` §1 of @rtkelly-labs/design-system, printed on A4.
+ * The Design Manifesto: `DESIGN.md` §1 of @umbound/design-system, printed on A4.
  *
  * It writes nothing of its own. The words come from the same parse as Storybook's landing page, and
  * the specimens are the same components, so there is no second copy to fall behind. The rules under
@@ -11,7 +11,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { ReactNode } from 'react';
-import { ThemeProvider, type ThemeLevel } from '@rtkelly-labs/design-system';
+import { ThemeProvider, type ThemeLevel } from '@umbound/design-system';
 import { BeliefText, Inline, SPECIMENS, parseManifesto, type Belief } from '../../design-system/src/stories/manifesto';
 import { PACKAGE } from '../../design-system/src/stories/packageInfo';
 import { QuadrantFrame } from '../../design-system/src/stories/tour';

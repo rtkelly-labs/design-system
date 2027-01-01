@@ -1,12 +1,12 @@
 # DESIGN.md — the manifesto, and the decisions under it
 
-**@rtkelly-labs/design-system** · the visual language for everything rtkelly labs makes: engineering tools, documentation,
+**@umbound/design-system** · the visual language for everything rtkelly labs makes: engineering tools, documentation,
 writing, terminals, and what agents generate.
 
 This file is the portable form of the brand, written for a person or an agent arriving with no context and asked to
 make something that looks like the rest. It holds decisions, not values: those are in `src/theme/`, and in the
 [token files](./packages/design-system/tokens) generated from it, installable as
-`@rtkelly-labs/design-system/tokens/slate.tokens.json`.
+`@umbound/design-system/tokens/slate.tokens.json`.
 
 **This file says what the design intends, and code holds the rules that follow from it.** Each rule names the heading here
 that it enforces, and says so when it fails, so a finding leads back to the reason. `pnpm rules` prints them the other way

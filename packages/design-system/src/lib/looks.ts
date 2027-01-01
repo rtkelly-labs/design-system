@@ -33,8 +33,8 @@ const PROPERTIES: readonly (readonly [RegExp, readonly Look[]])[] = [
   [/^(?:font|line-height|letter-spacing|text-(?:transform|decoration))/, ['type']],
 ];
 
-/** A variant that selects something in or beside the element: `[&_svg]`, `before`, `*`. */
-const ELSEWHERE = /^(?:\*{1,2}|before|after|placeholder|file|marker|selection|backdrop|first-letter|first-line|\[.*&[^\s_>+~]*[\s_>+~].*\])$/;
+/** A variant that selects something in or beside the element: `[&_svg]`, `before`, `*`, `prose-code`. */
+const ELSEWHERE = /^(?:\*{1,2}|prose-[\w-]+|before|after|placeholder|file|marker|selection|backdrop|first-letter|first-line|\[.*&[^\s_>+~]*[\s_>+~].*\])$/;
 
 /** Split at each `:` that is not in brackets: `lg:[&:hover]:bg-x`. */
 function variantsOf(name: string): string[] {

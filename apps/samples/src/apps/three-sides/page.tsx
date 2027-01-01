@@ -1,4 +1,4 @@
-import { CodeBlock } from '@rtkelly-labs/design-system';
+import { CodeBlock } from '@umbound/design-system';
 import { FrontPage, Hero, PlaceSection, SampleLinks } from '../front/Front';
 import { PLACES } from '../front/places';
 import { Cube, CubeMark } from './Cube';
@@ -7,8 +7,8 @@ import { Parts } from './Parts';
 const [DOCS, COMPONENTS, EXAMPLES] = PLACES;
 
 const STEPS = [
-  { title: 'Install', file: 'Terminal', language: 'bash', code: 'pnpm add @rtkelly-labs/design-system' },
-  { title: 'Import', file: 'app/globals.css', language: 'css', code: '@import "@rtkelly-labs/design-system/styles.css";' },
+  { title: 'Install', file: 'Terminal', language: 'bash', code: 'pnpm add @umbound/design-system' },
+  { title: 'Import', file: 'app/globals.css', language: 'css', code: '@import "@umbound/design-system/styles.css";' },
   { title: 'Use', file: 'app/page.tsx', language: 'tsx', code: '<Button variant="primary">Save changes</Button>' },
 ] as const;
 

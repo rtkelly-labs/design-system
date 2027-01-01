@@ -173,14 +173,14 @@ const CLASS = /(?:[^\s"'`[\]]|\[(?:[^\s[\]]|\[[^\s[\]]*\])*\])+/g;
 
 function scanMarkup(source: string, slots: ReadonlySet<string>): { ruleId: OverrideRuleId; at: number; match: string }[] {
   const found: { ruleId: OverrideRuleId; at: number; match: string }[] = [];
-  // `[--ds-x:…]`, `'--ds-x': …` and `setProperty('--ds-x', …)`, and not one arm of a condition or a `case`.
-  for (const match of source.matchAll(/(?<!(?:\?|\bcase)\s*['"`]?)(--ds-[\w-]+)(?=['"`]?\]?\s*:)|(?<=\bsetProperty\(\s*['"`])(--ds-[\w-]+)/g)) {
+  // `[--ds-x:…]`, `'--ds-x': …` and `setProperty('--ds-x', …)`, and not one arm of a condition, a `case` or a type.
+  for (const match of source.matchAll(/(?<!(?:\?|\bcase)\s*['"`]?)(--ds-[\w-]+)(?=['"`]?\]?\s*:(?!\s*(?:string|number)\b))|(?<=\bsetProperty\(\s*['"`])(--ds-[\w-]+)/g)) {
     if (!OPEN_VARIABLES.test(match[0])) found.push({ ruleId: 'setVariable', at: match.index, match: match[0] });
   }
   for (const match of source.matchAll(CLASS)) {
     if (!match[0].includes('data-slot')) continue;
     const variants = splitOutside(match[0], /:/);
-    const utility = variants.pop()!.replace(/^!/, '');
+    const utility = variants.pop()!.replace(/^!|!$/g, '');
     // `[padding:0]` is the property itself.
     const written = /^\[([a-z-]+):/i.exec(utility)?.[1].toLowerCase();
     if (!(written ? LOOK_PROPERTY : LOOK_UTILITY).test(written ?? utility)) continue;
@@ -275,14 +275,13 @@ export function scanOverrideRules(file: string, source: string, { slots, looks }
   else {
     // A comment that names a variable sets nothing. What `scanRules` reads is what is not one.
     const code = scanRules(withoutComments(source, IN_CODE, /\.(?:html|mdx)$/.test(file)), [{ id: 'line', pattern: /^.*$/gm }]).map((line) => line.match).join('\n');
-    const styles: string[] = [];
-    const markup = code.replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi, (all, start: string, css: string) => {
-      styles.push(css);
+    const styles: { css: string; offset: number }[] = [];
+    const markup = code.replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi, (all, start: string, css: string, _end: string, at: number) => {
+      styles.push({ css, offset: at + start.length });
       return start + blank(css) + all.slice(start.length + css.length);
     });
     found = [...scanMarkup(markup, slots), ...scanComponents(markup, looks)];
-    for (const css of styles) {
-      const offset = code.indexOf(css);
+    for (const { css, offset } of styles) {
       found.push(...scanStylesheet(css, slots).map((one) => ({ ...one, at: one.at + offset })));
     }
   }

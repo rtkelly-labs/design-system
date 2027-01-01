@@ -28,6 +28,7 @@ describe('setVariable', () => {
     expect(css('.a { color: var(--ds-text-primary); --own: var(--ds-space-4) }')).toEqual([]);
     expect(tsx("const a = on ? '--ds-surface-base' : '--ds-surface-raised';")).toEqual([]);
     expect(tsx('// --ds-surface-base: is the page\nconst a = 1;')).toEqual([]);
+    expect(tsx('type Values = { "--ds-space-1": string; "--ds-space-2": number }')).toEqual([]);
     expect(css('/* --ds-surface-base: red; */')).toEqual([]);
     expect(tsx('/*\n  --ds-space-1: 0\n*/')).toEqual([]);
     expect(scanOverrideRules('a.html', '<!--\n<i style="--ds-space-1: 0"></i>\n-->', PARTS)).toEqual([]);
@@ -49,6 +50,8 @@ describe('restyledPart', () => {
     expect(css('[ data-slot = button ] { COLOR: red }')).toHaveLength(1);
     expect(tsx('<div className="[&_[data-slot=button]]:[padding:0]" />')).toHaveLength(1);
     expect(tsx('<div className="[&_[data-slot=button]]:[width:0]" />')).toEqual([]);
+    expect(tsx('<div className="[&_[data-slot=card]]:text-center! [&_[data-slot=card]]:!text-center" />')).toEqual([]);
+    expect(tsx('<div className="[&_[data-slot=card]]:p-0!" />')).toHaveLength(1);
   });
 
   it('follows nesting, and a rule inside a media query', () => {
@@ -110,4 +113,6 @@ it('says which line, in a stylesheet, a component and a page with styles', () =>
   expect(line('a.css', '/* a\n b */\n:root {\n  --ds-space-1: 0;\n}')).toEqual([4]);
   expect(line('a.tsx', '/* a */\n\nconst a = { "--ds-space-1": 0 };')).toEqual([3]);
   expect(line('a.html', '<p>a</p>\n<style>\n[data-slot=card] { color: red }\n</style>\n<i style="--ds-space-1: 0"></i>')).toEqual([3, 5]);
+  const style = '<style>\n[data-slot=card] { color: red }\n</style>\n';
+  expect(line('a.html', style + style)).toEqual([2, 5]);
 });

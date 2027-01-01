@@ -1,4 +1,4 @@
-import { AppsIcon, ContextMenu, cn } from '@rtkelly-labs/design-system';
+import { AppsIcon, ContextMenu, cn } from '@umbound/design-system';
 import { APPS } from './data';
 import { WindowItems } from './WindowItems';
 import type { WindowItemsProps } from './WindowItems';

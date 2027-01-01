@@ -1,6 +1,6 @@
 ---
 version: "1.0"
-name: "@rtkelly-labs/design-system"
+name: "@umbound/design-system"
 description: "Machine-readable design tokens for Google Stitch CLI and automated parsers for rtkelly labs."
 themes:
   default: "slate"

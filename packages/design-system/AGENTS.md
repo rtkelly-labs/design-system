@@ -1,6 +1,6 @@
 # AGENTS.md
 
-`@rtkelly-labs/design-system`: the design system for ryankelly.dev and every project beside it, published to npm.
+`@umbound/design-system`: the design system for ryankelly.dev and every project beside it, published to npm.
 Package manager is **pnpm**, Node 22 or later.
 
 ## The documents

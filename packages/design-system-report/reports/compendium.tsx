@@ -1,5 +1,5 @@
 /**
- * The Compendium: one plate per component of @rtkelly-labs/design-system, as an A4 print document.
+ * The Compendium: one plate per component of @umbound/design-system, as an A4 print document.
  *
  * Three jobs, in this order of importance: a golden artifact (the HTML is deterministic and every
  * plate and state carries stable `data-component` / `data-state` / `data-rung` attributes, so a text
@@ -24,7 +24,7 @@
 
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { LEVELS, ThemeProvider, type ThemeLevel } from '@rtkelly-labs/design-system';
+import { LEVELS, ThemeProvider, type ThemeLevel } from '@umbound/design-system';
 import { RUNGS, blockKey, blocksOf, orderedPlates, type Block, type PlateSpec } from './compendium.registry';
 import { FRONT_SHEETS, FULL, paginate } from './compendium.layout';
 import { FaceSpecimen } from './compendium.faces';
