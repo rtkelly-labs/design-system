@@ -16,7 +16,7 @@
  *                              base's: exports added, removed and changed, and
  *                              internal declarations changed. The base's report
  *                              is its own `api` part: `surface/report.d.ts`
- *                              inside `<sha>-api.tar.gz` on the week's
+ *                              inside `<sha>-api.tar.gz` on that day's
  *                              `evidence-*` release (`sameAs` followed); a
  *                              base from before that is read from its
  *                              committed `api/index.d.ts`

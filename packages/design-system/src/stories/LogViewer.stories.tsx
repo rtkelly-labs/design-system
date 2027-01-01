@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useState } from 'react';
+import { expect, fireEvent } from 'storybook/test';
 import { LogViewer } from '../components/LogViewer';
 import type { LogSeverity } from '../lib/severity';
 import { TimeRangePicker, TimeRangeProvider } from '../components/TimeRange';
@@ -118,6 +119,17 @@ function LiveTail() {
 export const Live: Story = {
   render: () => <LiveTail />,
   parameters: { docs: { description: { story: 'Tail mode: while you are at the bottom, new lines keep it there. Scroll up and a "Jump to latest (N new)" button counts what arrived since.' } } },
+};
+
+/** The reader has scrolled up while following, so the way back to the end is offered. */
+export const ScrolledAway: Story = {
+  args: { entries: tail, follow: true },
+  play: async ({ canvas, canvasElement }) => {
+    const list = canvasElement.querySelector('[data-slot="log-viewer-scroll"]')!;
+    list.scrollTop = 0;
+    await fireEvent.scroll(list);
+    await expect(await canvas.findByRole('button', { name: /Jump to latest/ })).toBeVisible();
+  },
 };
 
 /** The shared window decides which lines show. */

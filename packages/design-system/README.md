@@ -60,9 +60,11 @@ says so.
 pnpm exec ds-lint src
 ```
 
-`ds-lint` finds type and colour written as a value, such as `text-sm`, `font-size: 13px`, `#fff` or `bg-red-500`, and says
-what to use instead. It does not find `red` or `rgb(255 0 0)`. Run it in CI rather than copying the rules: it fails on any
-finding. `--only tokens` or `--only type` checks one kind. `--roles-only` also refuses `font-mono`,
+`ds-lint` finds type and colour written as a value, such as `text-sm`, `font-size: 13px`, `#fff` or `bg-red-500`, and what
+the design never has, such as a rounded corner, a blurred shadow or `<Badge>FAILED</Badge>`. Each finding says what to use
+instead, and which part of [`DESIGN.md`](https://github.com/umbound/design-system/blob/main/DESIGN.md) it enforces. It does
+not find `red` or `rgb(255 0 0)`. Run it in CI rather than copying the rules: it fails on any finding. `--rules` prints them
+all, and `--only tokens`, `--only type` or `--only form` checks one kind. `--roles-only` also refuses `font-mono`,
 `font-bold` and `text-body`, so that every size, weight and font comes from a role.
 
 A line that has to stay is listed in a file, with the reason, and passed with `--exceptions-file`:
