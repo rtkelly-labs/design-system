@@ -35,11 +35,14 @@ describe('seriesFills', () => {
     for (const at of [0, 1, 2]) expect(nearest(fills(3, 'emphasis', at))).toBeGreaterThan(0.08);
   });
   it('gives no two series the same look, whatever there is', async () => {
-    const accents = fc.array(fc.constantFrom(undefined, 'primary' as const, 'secondary' as const, 'success' as const), { minLength: 1, maxLength: 20 });
-    await fc.assert(fc.property(accents, fc.constantFrom('categorical' as const, 'ordered' as const, 'emphasis' as const), fc.nat(), (given, strategy, at) => {
+    const accents = fc.array(fc.constantFrom(undefined, 'primary' as const, 'secondary' as const, 'success' as const), { minLength: 1, maxLength: 6 });
+    const plain = fc.integer({ min: 1, max: 20 }).map((count): undefined[] => Array.from({ length: count }));
+    await fc.assert(fc.property(fc.oneof(accents, plain), fc.constantFrom('categorical' as const, 'ordered' as const, 'emphasis' as const), fc.nat(), (given, strategy, at) => {
       const made = seriesFills(given, strategy, at % given.length);
       for (const kind of ['lines', 'readerLines'] as const) expect(new Set(made.map((fill) => `${fillColor(fill)} ${fill[kind]}`)).size).toBe(given.length);
-    }));
+      // There are five kinds of lines.
+      expect(Math.max(...made.map((fill) => fill.lines))).toBeLessThanOrEqual(5);
+    }), { numRuns: 500 });
   });
   it('keeps a colour that has a meaning, and has lines for a reader who cannot see it', () => {
     expect(seriesFills(['success', 'danger'], 'ordered', 0)).toEqual([
