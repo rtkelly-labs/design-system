@@ -208,7 +208,7 @@ ATTRIBUTE_HUNKS[0]!.lines[7]!.comments = [
 ];
 
 export const DEFAULT_PULL_REQUEST: PullRequestData = {
-  repository: 'rtkelly-labs/Parquet.SourceGenerator',
+  repository: 'umbound/Parquet.SourceGenerator',
   number: 412,
   title: 'feat(schema): FieldId and AdjustedToUtc on column attributes',
   state: 'open',

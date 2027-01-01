@@ -22,6 +22,9 @@ import { useMessages } from './LocaleProvider';
 
 type Words = MessagesOf<'a11ySettings'>;
 
+/** The panel's words, and the name of the button that closes it, which is the `Popover`'s or the `Modal`'s. */
+type PanelLabels = Labels<'a11ySettings'> & Pick<Labels<'modal'>, 'close'>;
+
 /** Whether the reader has chosen anything. */
 export const a11yChanged = (state: A11yState): boolean => serialiseA11yState(state) !== null;
 
@@ -111,8 +114,8 @@ export interface DisplayPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   defaultOpen?: boolean;
   /** Merged into the panel's classes. */
   className?: string;
-  /** Words to use instead of this component's own, for this one alone (ADR 0024). They reach the settings inside. */
-  labels?: Labels<'a11ySettings'>;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). They reach the settings inside, and `close` the button in the corner. */
+  labels?: PanelLabels;
 }
 
 /**
@@ -136,6 +139,7 @@ export function DisplayPanel({
 }: DisplayPanelProps & RefAttributes<HTMLDivElement>) {
   const messages = useMessages('a11ySettings', a11ySettingsMessages, labels);
   const title = givenTitle ?? messages.title;
+  const closeLabels = labels && { close: labels.close };
   const phone = useSyncExternalStore(onPhoneChange, isPhone, () => false);
   const reader = useOptionalA11y();
   const a11y = accessibility ? reader : undefined;
@@ -196,7 +200,7 @@ export function DisplayPanel({
   );
   if (!phone) {
     return (
-      <Popover ref={ref} title={title} trigger={trigger} side={side} align={align} open={open} onOpenChange={change} className={cn(a11y && A11Y_PANEL, className)} {...props}>
+      <Popover ref={ref} title={title} trigger={trigger} side={side} align={align} open={open} onOpenChange={change} className={cn(a11y && A11Y_PANEL, className)} labels={closeLabels} {...props}>
         {content}
       </Popover>
     );
@@ -219,6 +223,7 @@ export function DisplayPanel({
         onOpenChange={change}
         footer={<Button variant="primary" onClick={() => change(false)}>{messages.done}</Button>}
         className={className}
+        labels={closeLabels}
         {...props}
       >
         {content}
@@ -233,7 +238,7 @@ export interface A11yMenuProps extends Omit<ButtonHTMLAttributes<HTMLButtonEleme
   /** Open on first render, uncontrolled: for a story. */
   defaultOpen?: boolean;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). They reach the panel it opens. */
-  labels?: Labels<'a11ySettings'>;
+  labels?: PanelLabels;
 }
 
 const TRIGGER =

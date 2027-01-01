@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { cn, recipe } from '../lib/recipe';
 
 /**
@@ -142,18 +142,19 @@ export interface NerdIconProps extends HTMLAttributes<HTMLSpanElement> {
  * ```
  */
 export function NerdIcon({
+  ref,
   name,
   accent,
   size,
   label,
   className,
   ...props
-}: NerdIconProps) {
+}: NerdIconProps & RefAttributes<HTMLSpanElement>) {
   const glyph = NERD_GLYPHS[name] || '?';
   const styles = iconStyles({ accent, size });
 
   return (
-    <span data-slot="nerd-icon"
+    <span ref={ref} data-slot="nerd-icon"
       className={styles.root({ class: className })}
       role={label ? 'img' : undefined}
       aria-label={label}
