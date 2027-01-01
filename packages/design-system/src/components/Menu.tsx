@@ -76,9 +76,11 @@ export function Menu(
   const styles = menuSurface();
   const opener = useRef<HTMLButtonElement>(null);
   // Base UI gives focus back, except from a menu that Tab closed and that was opened again before it had gone.
+  const isLeft = useRef(false);
   const giveBack = (isOpen: boolean) => {
     // A frame later, or the Enter that chose an item would go on to press the trigger.
-    if (!isOpen) requestAnimationFrame(() => {
+    // Focus that Tab took off the page, past the last stop, is where it should be.
+    if (!isOpen && !isLeft.current) requestAnimationFrame(() => {
       if (document.activeElement === document.body) opener.current?.focus({ preventScroll: true });
     });
   };
@@ -88,7 +90,10 @@ export function Menu(
     <BaseMenu.Root
       open={open}
       defaultOpen={defaultOpen}
-      onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}
+      onOpenChange={(next, { reason }) => {
+        isLeft.current = !next && reason === 'focus-out';
+        onOpenChange?.(next);
+      }}
       onOpenChangeComplete={giveBack}
     >
       <BaseMenu.Trigger ref={opener} render={trigger} />
