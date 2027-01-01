@@ -1,7 +1,7 @@
 import type { Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '50276ecae34f',
+  reviewed: 'ca45ee7510e1',
   entries: {
     Breadcrumbs: {
       summary: 'The path from the top of the docs to this page.',

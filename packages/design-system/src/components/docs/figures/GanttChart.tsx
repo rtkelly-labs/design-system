@@ -7,6 +7,9 @@
 
 import type * as React from 'react';
 import { cn } from '../../../lib/recipe';
+import { ganttChart as ganttChartMessages } from '../../../messages/en/figures';
+import { withLabels } from '../../../messages/messages';
+import type { Labels } from '../../../messages/messages';
 
 const DAY_MS = 86_400_000;
 const MAX_RANGE_DAYS = 3660;
@@ -29,6 +32,8 @@ export interface GanttChartProps extends React.HTMLAttributes<HTMLElement> {
   range?: { start: string; end: string };
   /** Number of character cells used to draw each bar. Clamped to 1–120. */
   columns?: number;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'ganttChart'>;
   /** Additional classes for the renderer root. */
   className?: string;
 }
@@ -83,7 +88,8 @@ function labelsThatFit(labels: Map<number, { label: string; from: string }>, cel
 }
 
 /** Renders a dated schedule on a bounded, fixed-cell calendar scale. */
-export function GanttChart({ ref, items, range, columns = 48, className, ...rest }: GanttChartProps & React.RefAttributes<HTMLElement>) {
+export function GanttChart({ ref, items, range, columns = 48, className, labels, ...rest }: GanttChartProps & React.RefAttributes<HTMLElement>) {
+  const messages = withLabels(ganttChartMessages, labels);
   const valid = items.map((item) => ({ ...item, startTime: parseDate(item.start), endTime: parseDate(item.end) }))
     .filter((item): item is GanttItem & { startTime: number; endTime: number } => item.startTime !== null && item.endTime !== null && item.startTime <= item.endTime);
   const rangeStart = range ? parseDate(range.start) : (valid.length ? Math.min(...valid.map((item) => item.startTime)) : null);
@@ -93,10 +99,10 @@ export function GanttChart({ ref, items, range, columns = 48, className, ...rest
   const empty = !visible.length || rangeStart == null || rangeEnd == null || rangeStart > rangeEnd || days > MAX_RANGE_DAYS;
   const cells = Math.max(1, Math.min(MAX_COLUMNS, Math.round(Number.isFinite(columns) ? columns : 48)));
 
-  if (empty) return <section data-slot="gantt-chart" ref={ref} aria-label="Gantt chart" {...rest} className={cn('type-data text-content-primary', className)}><p className="text-content-muted">{items.length ? 'No valid schedule in the selected date range.' : 'No schedule items to display.'}</p><p className="sr-only">Empty schedule.</p></section>;
+  if (empty) return <section data-slot="gantt-chart" ref={ref} aria-label={messages.label} {...rest} className={cn('type-data text-content-primary', className)}><p className="text-content-muted">{items.length ? messages.noneInRange : messages.noItems}</p><p className="sr-only">{messages.empty}</p></section>;
 
   const span = rangeEnd! - rangeStart! + DAY_MS;
-  const summary = `Schedule date range: ${iso(rangeStart!)} through ${iso(rangeEnd!)}.`;
+  const summary = messages.range(iso(rangeStart!), iso(rangeEnd!));
   const ticks = Array.from({ length: days }, (_, i) => rangeStart! + i * DAY_MS)
     .filter((time) => { const day = new Date(time).getUTCDate(); return days <= 42 ? new Date(time).getUTCDay() === 1 : day === 1; });
   if (!ticks.includes(rangeStart!)) ticks.unshift(rangeStart!);
@@ -113,11 +119,11 @@ export function GanttChart({ ref, items, range, columns = 48, className, ...rest
   }
   labelsThatFit(tickLabels, cells);
 
-  return <section data-slot="gantt-chart" ref={ref} aria-label="Gantt chart" {...rest} className={cn('flex min-w-0 flex-col gap-3 type-data text-content-primary', className)}>
+  return <section data-slot="gantt-chart" ref={ref} aria-label={messages.label} {...rest} className={cn('flex min-w-0 flex-col gap-3 type-data text-content-primary', className)}>
     <p className="sr-only">{summary}</p>
     {/* One grid for the rows and the dates: the names take what they need, up to two fifths. */}
     <div className="grid grid-cols-[fit-content(40%)_minmax(0,1fr)] gap-3">
-      <ul aria-label="Scheduled items" className="col-span-full grid grid-cols-subgrid gap-y-2">
+      <ul aria-label={messages.items} className="col-span-full grid grid-cols-subgrid gap-y-2">
         {visible.map((item, row) => {
           const start = Math.max(rangeStart!, item.startTime);
           const end = Math.min(rangeEnd! + DAY_MS, item.endTime + DAY_MS);
@@ -127,7 +133,7 @@ export function GanttChart({ ref, items, range, columns = 48, className, ...rest
           const hasProgress = item.complete != null && Number.isFinite(item.complete);
           const progress = hasProgress ? Math.max(0, Math.min(1, item.complete!)) : 1;
           const done = Math.round(width * progress);
-          return <li aria-label={`${item.label}, ${item.start} through ${item.end}${hasProgress ? `, ${Math.round(progress * 100)}% complete` : ''}`} className="col-span-full grid grid-cols-subgrid items-center" key={`${item.label}-${item.start}-${row}`}>
+          return <li aria-label={messages.item(item.label, item.start, item.end, hasProgress ? Math.round(progress * 100) : undefined)} className="col-span-full grid grid-cols-subgrid items-center" key={`${item.label}-${item.start}-${row}`}>
             <span className="wrap-anywhere">{item.label}</span><span aria-hidden="true" className="flex min-w-0 select-none">{Array.from({ length: cells }, (_, index) => { const inside = index >= from && index < to; const completed = inside && index < from + done; return <span className={cn('min-w-0 flex-1 overflow-hidden text-center', completed ? 'text-accent-primary' : inside ? 'text-content-secondary' : 'text-content-muted')} key={index}>{completed ? '█' : inside ? '░' : '·'}</span>; })}</span>
           </li>;
         })}

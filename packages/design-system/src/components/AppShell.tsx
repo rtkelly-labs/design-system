@@ -31,6 +31,9 @@ import { Menu, MenuRadioGroup, MenuRadioItem } from './Menu';
 import { Popover } from './Popover';
 import { PortalTypeSetContext } from './portalTheme';
 import type { SegmentedControlChoice } from './SegmentedControl';
+import { useMessages } from './LocaleProvider';
+import { appShell as appShellMessages } from '../messages/en/shell';
+import type { Labels, MessagesOf } from '../messages/messages';
 
 /** A choice about the application itself, for the menu's footer. It takes effect at once, and the application keeps it. */
 export interface AppShellSetting {
@@ -643,11 +646,17 @@ interface DockProps {
   onChoose: (id: string) => (event: MouseEvent) => void;
   onMenu: () => void;
   menuRef: Ref<HTMLButtonElement>;
+  messages: MessagesOf<'appShell'>;
 }
 
 /** The pages gone between all day, under the bottom edge until they are reached for. */
-function Dock({ label, pages, elsewhere, activeId, highlight, onChoose, onMenu, menuRef }: DockProps) {
+function Dock({ label, pages, elsewhere, activeId, highlight, onChoose, onMenu, menuRef, messages }: DockProps) {
   const styles = shell();
+  const allName = !elsewhere
+    ? messages.allName(label)
+    : elsewhere.note == null
+      ? messages.allNameLook(elsewhere.label, label)
+      : messages.allNameNote(String(elsewhere.note), elsewhere.label, label);
   // Escape puts it away under a pointer that is still on it, until the pointer or the focus comes back.
   const [dismissed, setDismissed] = useState(false);
   const nav = useRef<HTMLElement>(null);
@@ -676,7 +685,7 @@ function Dock({ label, pages, elsewhere, activeId, highlight, onChoose, onMenu, 
   }, [dismissed]);
   const urgent = mostUrgent([...pages.map(({ item }) => item), ...(elsewhere ? [elsewhere] : [])]);
   return (
-    <nav ref={nav} data-slot="app-shell-dock" data-dismissed={dismissed ? '' : undefined} aria-label={`${label}, main pages`} className={styles.dock()}>
+    <nav ref={nav} data-slot="app-shell-dock" data-dismissed={dismissed ? '' : undefined} aria-label={messages.dock(label)} className={styles.dock()}>
       {/* What needs acting on shows on the handle too, or hiding the dock would hide it. */}
       <span aria-hidden="true" data-slot="app-shell-handle" className={styles.handle()}>
         <span className="h-px w-10 bg-content-secondary" />
@@ -707,9 +716,9 @@ function Dock({ label, pages, elsewhere, activeId, highlight, onChoose, onMenu, 
             );
           })}
           <li className="border-l border-edge-default">
-            <button ref={menuRef} type="button" aria-label={elsewhere ? `All, ${elsewhere.note ?? 'needs a look'} in ${elsewhere.label}, ${label}` : `All, ${label}`} aria-expanded={false} className={styles.dockEntry()} onClick={onMenu}>
+            <button ref={menuRef} type="button" aria-label={allName} aria-expanded={false} className={styles.dockEntry()} onClick={onMenu}>
               <AppsIcon className="size-6" />
-              <span aria-hidden="true">All</span>{' '}
+              <span aria-hidden="true">{messages.all}</span>{' '}
               {elsewhere && <span className="absolute top-1 right-3" aria-hidden="true"><Count item={elsewhere} /></span>}
             </button>
           </li>
@@ -800,7 +809,7 @@ export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'cla
    * corner. A section needs an `href` to be here.
    */
   dock?: readonly string[];
-  /** The search field's prompt. */
+  /** The search field's prompt. The `searchPlaceholder` message by default: `Go to…`. */
   searchPlaceholder?: string;
   /** Whether the index is showing, controlled. Leave it unset and the shell keeps its own state. */
   open?: boolean;
@@ -819,6 +828,8 @@ export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'cla
   shortcut?: boolean;
   /** Merged into the root's classes. */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'appShell'>;
   /** `dense` for an application people work in all day: its titles are smaller. See `docs/adr/0017-type-is-asked-for-by-role.md`. */
   'data-type-set'?: TypeSet;
 }
@@ -861,11 +872,12 @@ interface FooterProps {
   facts: readonly AppShellFact[];
   /** The reader's settings, where they are offered here. */
   a11y: A11yContextValue | undefined;
+  messages: MessagesOf<'appShell'>;
 }
 
 const chosen = ({ choices, value }: AppShellSetting) => choices.find((choice) => choice.value === value)?.label ?? value;
 
-function FooterBar({ settings, facts, a11y, open }: FooterProps & { open: boolean }) {
+function FooterBar({ settings, facts, a11y, open, messages }: FooterProps & { open: boolean }) {
   const styles = foot({ open });
   return (
     <div data-slot="app-shell-bar" className={styles.bar()}>
@@ -893,7 +905,7 @@ function FooterBar({ settings, facts, a11y, open }: FooterProps & { open: boolea
           side="top"
           trigger={(
             <button type="button" className={styles.segment({ class: styles.opens() })}>
-              Display
+              {messages.display}
               {' '}
               <strong>{describeA11y(a11y.state)}</strong>
             </button>
@@ -929,11 +941,11 @@ function FooterBar({ settings, facts, a11y, open }: FooterProps & { open: boolea
   );
 }
 
-function FooterCorner({ settings, facts, a11y, always }: FooterProps & { always: boolean }) {
+function FooterCorner({ settings, facts, a11y, always, messages }: FooterProps & { always: boolean }) {
   const styles = foot({ always });
   const urgent = facts.filter((fact) => fact.intent === 'danger' || fact.intent === 'warning');
   // With the reader's settings in it, it is the panel every other button opens, and has its name.
-  const name = a11y ? 'Display' : 'Options';
+  const name = a11y ? messages.display : messages.options;
   return (
     <DisplayPanel
       side="top"
@@ -1009,10 +1021,11 @@ interface PreviewProps {
   item: ShellPanelItem;
   at: number;
   onStep: (by: number) => void;
+  messages: MessagesOf<'appShell'>;
 }
 
 /** What one entry looks like, beside the list it is in. */
-function Preview({ item, at, onStep }: PreviewProps) {
+function Preview({ item, at, onStep, messages }: PreviewProps) {
   const styles = shell();
   const options = previewsOf(item);
   const option = options[at];
@@ -1022,10 +1035,10 @@ function Preview({ item, at, onStep }: PreviewProps) {
       {option && options.length > 1 && (
         <div className={styles.options()}>
           <span className={styles.option()}>{option.label}</span>
-          <span className={styles.optionCount()}>{at + 1} of {options.length}</span>
+          <span className={styles.optionCount()}>{messages.previewCount(at + 1, options.length)}</span>
           {/* The arrow keys do this from the entry, so these are no tab stops. */}
-          <button type="button" tabIndex={-1} aria-label="Previous preview" className={styles.step()} onClick={() => onStep(-1)}><ArrowLeftIcon size="sm" /></button>
-          <button type="button" tabIndex={-1} aria-label="Next preview" className={styles.step()} onClick={() => onStep(1)}><ArrowRightIcon size="sm" /></button>
+          <button type="button" tabIndex={-1} aria-label={messages.previousPreview} className={styles.step()} onClick={() => onStep(-1)}><ArrowLeftIcon size="sm" /></button>
+          <button type="button" tabIndex={-1} aria-label={messages.nextPreview} className={styles.step()} onClick={() => onStep(1)}><ArrowRightIcon size="sm" /></button>
         </div>
       )}
       <div className={styles.about()}>
@@ -1045,7 +1058,7 @@ const SCROLL_PADDING = 24;
  * ended. Pressing it moves on by most of a screen. The entries are all there
  * for the keyboard and a screen reader, so this is no tab stop.
  */
-function MoreBelow({ scroller }: { scroller: HTMLElement | null }) {
+function MoreBelow({ scroller, messages }: { scroller: HTMLElement | null; messages: MessagesOf<'appShell'> }) {
   const styles = shell();
   const strip = useRef<HTMLButtonElement>(null);
   // `null` when everything is in view, and empty when what is below is the rest of what shows.
@@ -1076,12 +1089,12 @@ function MoreBelow({ scroller }: { scroller: HTMLElement | null }) {
           type="button"
           tabIndex={-1}
           data-slot="app-shell-more"
-          aria-label={`More below${below && `: ${below}`}`}
+          aria-label={below ? messages.moreBelowNamed(below) : messages.moreBelow}
           className={styles.more()}
           onClick={() => scroller?.scrollBy({ top: scroller.clientHeight * 0.8 })}
         >
           <ChevronDownIcon size="sm" />
-          <span className="truncate">{below || 'More'}</span>
+          <span className="truncate">{below || messages.more}</span>
         </button>
       )}
     </div>
@@ -1171,17 +1184,19 @@ export function AppShell(
     menu = 'index',
     highlight = 'urgent',
     dock,
-    searchPlaceholder = 'Go to…',
+    searchPlaceholder,
     open: controlledOpen,
     defaultOpen = false,
     onOpenChange,
     onNavigate,
     shortcut = true,
     className,
+    labels,
     [TYPE_SET_ATTRIBUTE]: typeSet,
     ...props
   }: AppShellProps & RefAttributes<HTMLDivElement>,
 ) {
+  const messages = useMessages('appShell', appShellMessages, labels);
   const inheritedTypeSet = useContext(PortalTypeSetContext);
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const open = controlledOpen ?? ownOpen;
@@ -1409,7 +1424,7 @@ export function AppShell(
     const timer = setTimeout(() => setLingers(false), MEDIA_DEFINITIONS.web.motion.considered);
     return () => clearTimeout(timer);
   }, [open]);
-  const preview = looked && lingers && room && <Preview item={looked} at={at} onStep={turn} />;
+  const preview = looked && lingers && room && <Preview item={looked} at={at} onStep={turn} messages={messages} />;
   // With no panel, the lists that have previews are tiles with the previews on them.
   const pictured = (items: readonly ShellPanelItem[]) => looked !== undefined && lingers && !room && items.some((item) => item.preview);
   const watch = (id: string) => {
@@ -1633,11 +1648,11 @@ export function AppShell(
         type="button"
         data-slot="app-shell-corner"
         className={styles.corner()}
-        aria-label={active ? `${label}, ${active.label}` : label}
+        aria-label={active ? messages.cornerOn(label, active.label) : label}
         aria-expanded={open}
         aria-controls={id}
         aria-keyshortcuts={shortcut ? 'Control+K Meta+K' : undefined}
-        title={shortcut ? `${label} (Ctrl K or ⌘ K)` : label}
+        title={shortcut ? messages.cornerShortcut(label) : label}
         onClick={() => setOpen(!open)}
       >
         {open ? <CloseIcon size="xl" /> : <IndexIcon size="xl" className={here ? styles.mark() : undefined} />}
@@ -1651,8 +1666,8 @@ export function AppShell(
             type="text"
             data-slot="app-shell-search"
             className={styles.search()}
-            aria-label={`Search ${label}`}
-            placeholder={searchPlaceholder}
+            aria-label={messages.search(label)}
+            placeholder={searchPlaceholder ?? messages.searchPlaceholder}
             autoComplete="off"
             spellCheck={false}
             enterKeyHint="go"
@@ -1807,16 +1822,16 @@ export function AppShell(
             {preview}
           </nav>
         )}
-        <MoreBelow scroller={scroller} />
+        <MoreBelow scroller={scroller} messages={messages} />
         <p role="status" className={styles.status()}>
-          {searching && matches.length === 0 ? `Nothing matches “${text.trim()}”.` : ''}
+          {searching && matches.length === 0 ? messages.nothingMatches(text.trim()) : ''}
         </p>
-        {hasFooter && <FooterCorner settings={settings} facts={facts} a11y={a11y} always={footer === 'corner'} />}
+        {hasFooter && <FooterCorner settings={settings} facts={facts} a11y={a11y} always={footer === 'corner'} messages={messages} />}
       </div>
       {hasDock && !open && (
-        <Dock label={label} pages={docked} elsewhere={elsewhere} activeId={activeId} highlight={highlight} onChoose={choose} onMenu={() => setOpen(true)} menuRef={all} />
+        <Dock label={label} pages={docked} elsewhere={elsewhere} activeId={activeId} highlight={highlight} onChoose={choose} onMenu={() => setOpen(true)} menuRef={all} messages={messages} />
       )}
-      {hasFooter && footer === 'bar' && <FooterBar settings={settings} facts={facts} a11y={a11y} open={open} />}
+      {hasFooter && footer === 'bar' && <FooterBar settings={settings} facts={facts} a11y={a11y} open={open} messages={messages} />}
 
       <div ref={sheet} data-slot="app-shell-sheet" className={styles.sheet()}>
         <div aria-hidden="true" className={styles.edge()} />
@@ -1830,7 +1845,7 @@ export function AppShell(
           type="button"
           tabIndex={-1}
           data-slot="app-shell-back"
-          aria-label="Back to the page"
+          aria-label={messages.back}
           className={styles.back()}
           onClick={() => setOpen(false)}
         />
@@ -1929,6 +1944,8 @@ export interface ShellPageProps extends Omit<HTMLAttributes<HTMLElement>, 'class
   children: ReactNode;
   /** Merged into the `<main>`'s classes. */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'appShell'>;
 }
 
 /**
@@ -1946,8 +1963,9 @@ export interface ShellPageProps extends Omit<HTMLAttributes<HTMLElement>, 'class
  * ```
  */
 export function ShellPage(
-  { ref, title, count, actions, context, layout = 'flow', titlePlacement = 'header', children, className, ...props }: ShellPageProps & RefAttributes<HTMLElement>,
+  { ref, title, count, actions, context, layout = 'flow', titlePlacement = 'header', children, className, labels, ...props }: ShellPageProps & RefAttributes<HTMLElement>,
 ) {
+  const messages = useMessages('appShell', appShellMessages, labels);
   const hasContext = context != null && context !== false;
   const chrome = hasContext ? 'bar' : 'icon';
   const titleInContent = titlePlacement === 'content' && !hasContext;
@@ -1991,7 +2009,7 @@ export function ShellPage(
             <div
               ref={strip}
               data-slot="shell-page-context"
-              {...(scrolls && { role: 'region', tabIndex: 0, 'aria-label': `${title} bar` })}
+              {...(scrolls && { role: 'region', tabIndex: 0, 'aria-label': messages.contextBar(title) })}
               className={styles.context()}
             >
               {context}

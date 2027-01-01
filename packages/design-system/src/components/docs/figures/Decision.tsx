@@ -1,6 +1,9 @@
 import type * as React from 'react';
 import { cn } from '../../../lib/recipe';
 import { childItems, defineFigureItem } from './FigureFrame';
+import { decision as decisionMessages } from '../../../messages/en/figures';
+import { withLabels } from '../../../messages/messages';
+import type { Labels } from '../../../messages/messages';
 
 export interface DecisionOption {
   /** The option, as a short heading. */
@@ -27,14 +30,17 @@ export interface DecisionProps extends React.HTMLAttributes<HTMLDivElement> {
   recommendation?: React.ReactNode;
   /** `<Option>` items. */
   children?: React.ReactNode;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'decision'>;
   /** Additional classes for the frame. */
   className?: string;
 }
 
 /** A decision laid out as options with costs, with the recommended one marked. */
 export function Decision(
-  { ref, question, context, options: optionsProp, recommendation, children, className, ...rest }: DecisionProps & React.RefAttributes<HTMLDivElement>,
+  { ref, question, context, options: optionsProp, recommendation, children, className, labels, ...rest }: DecisionProps & React.RefAttributes<HTMLDivElement>,
 ) {
+  const messages = withLabels(decisionMessages, labels);
   const options = optionsProp ?? childItems(children, Option);
   const picked = options.find((o) => o.picked);
   return (
@@ -48,14 +54,14 @@ export function Decision(
           <div key={`${o.title}-${i}`} data-slot="decision-option" className={cn('flex flex-col gap-2 border-b border-edge-subtle px-4 py-3 @xl:odd:border-r', o.picked && 'bg-surface-sunken')}>
             <p className="m-0 flex items-baseline justify-between gap-2 type-heading-4 text-content-primary">
               <span>{o.title}</span>
-              {o.picked && <span className="border-2 border-intent-success px-1 type-status text-intent-success">Recommended</span>}
+              {o.picked && <span className="border-2 border-intent-success px-1 type-status text-intent-success">{messages.recommended}</span>}
             </p>
             {o.children && <div className="type-data text-content-secondary [&_p]:m-0">{o.children}</div>}
-            {o.cost && <p className="m-0 type-note text-content-muted">cost: <span>{o.cost}</span></p>}
+            {o.cost && <p className="m-0 type-note text-content-muted">{`${messages.cost} `}<span>{o.cost}</span></p>}
           </div>
         ))}
       </div>
-      <span className="sr-only">{options.length === 0 ? 'No options.' : `${options.length} option${options.length === 1 ? '' : 's'}${picked ? `, recommended: ${picked.title}` : ''}.`}</span>
+      <span className="sr-only">{options.length === 0 ? messages.empty : messages.summary(options.length, picked ? picked.title : undefined)}</span>
       {recommendation && <div className="px-4 py-3 type-data text-content-primary [&_p]:m-0">{recommendation}</div>}
     </div>
   );

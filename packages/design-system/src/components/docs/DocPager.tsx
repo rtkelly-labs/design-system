@@ -2,6 +2,9 @@ import type { HTMLAttributes, RefAttributes } from 'react';
 import { ArrowLeftIcon, ArrowRightIcon } from '../../icons';
 import { DocsLink } from './DocsLinkProvider';
 import { cn } from '../../lib/recipe';
+import { docPager as docPagerMessages } from '../../messages/en/shell';
+import { withLabels } from '../../messages/messages';
+import type { Labels } from '../../messages/messages';
 
 export interface DocPagerTarget {
   label: string;
@@ -13,6 +16,8 @@ export interface DocPagerProps extends Omit<HTMLAttributes<HTMLElement>, 'childr
   prev?: DocPagerTarget;
   /** The page after this one. Left out, its half stays empty. */
   next?: DocPagerTarget;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'docPager'>;
 }
 
 /**
@@ -25,15 +30,16 @@ export interface DocPagerProps extends Omit<HTMLAttributes<HTMLElement>, 'childr
  * Renders an empty spacer when only one side exists so `next` stays
  * right-aligned on a page with no predecessor.
  */
-export function DocPager({ ref, prev, next, className, ...props }: DocPagerProps & RefAttributes<HTMLElement>) {
+export function DocPager({ ref, prev, next, className, labels, ...props }: DocPagerProps & RefAttributes<HTMLElement>) {
   if (!prev && !next) return null;
+  const messages = withLabels(docPagerMessages, labels);
 
   return (
-    <nav data-slot="doc-pager" ref={ref} className={cn('not-prose docs-pager print:hidden', className)} aria-label="Page navigation" {...props}>
+    <nav data-slot="doc-pager" ref={ref} className={cn('not-prose docs-pager print:hidden', className)} aria-label={messages.label} {...props}>
       {prev ? (
         <DocsLink href={prev.href} className="docs-pager-link" rel="prev">
           <span className="docs-pager-dir type-label">
-            <ArrowLeftIcon /> Previous
+            <ArrowLeftIcon /> {messages.previous}
           </span>
           <span className="wrap-anywhere type-heading-4">{prev.label}</span>
         </DocsLink>
@@ -44,7 +50,7 @@ export function DocPager({ ref, prev, next, className, ...props }: DocPagerProps
       {next ? (
         <DocsLink href={next.href} className="docs-pager-link docs-pager-next" rel="next">
           <span className="docs-pager-dir type-label">
-            Next <ArrowRightIcon />
+            {messages.next} <ArrowRightIcon />
           </span>
           <span className="wrap-anywhere type-heading-4">{next.label}</span>
         </DocsLink>

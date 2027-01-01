@@ -98,4 +98,9 @@ describe('Pipeline', () => {
     expect(screen.queryByText('No stages yet.')).not.toBeNull();
     expect(screen.queryByRole('list')).toBeNull();
   });
+
+  it('says nothing when its words are set to null', () => {
+    render(<Pipeline stages={[]} empty={null} />);
+    expect(screen.queryByText('No stages yet.')).toBeNull();
+  });
 });

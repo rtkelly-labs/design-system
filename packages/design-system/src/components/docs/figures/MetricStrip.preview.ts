@@ -2,7 +2,7 @@ import { boxes, type Preview } from '../../../lib/preview.ts';
 import { FIGURE } from './FigureFrame.preview.ts';
 
 export const preview: Preview = {
-  reviewed: '1d3104d48fd9',
+  reviewed: '87bd01733241',
   entries: {
     MetricStrip: {
       summary: 'A row of headline figures, to read before the detail.',

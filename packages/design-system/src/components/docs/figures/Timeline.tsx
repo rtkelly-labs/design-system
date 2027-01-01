@@ -19,6 +19,9 @@ import {
   type FigurePalette,
 } from './FigureFrame';
 import { cn } from '../../../lib/recipe';
+import { timeline as timelineMessages } from '../../../messages/en/figures';
+import { withLabels } from '../../../messages/messages';
+import type { Labels } from '../../../messages/messages';
 
 export type TimelineState = 'done' | 'now' | 'next';
 
@@ -39,6 +42,8 @@ export interface TimelineProps extends React.HTMLAttributes<HTMLDivElement> {
   children?: ReactNode;
   /** Accent palette used for current and upcoming events. */
   palette?: FigurePalette;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'timeline'>;
   /** Additional classes for this timeline. */
   className?: string;
 }
@@ -75,14 +80,15 @@ function eventsOf(children: ReactNode): TimelineEvent[] {
 }
 
 /** Renders a dated sequence with explicit done, current, and upcoming states. */
-export function Timeline({ ref, label = 'Timeline', events: eventsProp, children, palette, className, ...rest }: TimelineProps & React.RefAttributes<HTMLDivElement>) {
+export function Timeline({ ref, label, events: eventsProp, children, palette, className, labels, ...rest }: TimelineProps & React.RefAttributes<HTMLDivElement>) {
+  const messages = withLabels(timelineMessages, labels);
   const events = eventsProp ?? eventsOf(children);
   // A log of what has happened has one mark throughout, which says nothing.
   const mixed = events.some((event) => (event.state ?? 'done') !== 'done');
 
   return (
       <FigureBody data-slot="timeline" ref={ref} {...rest} className={className}>
-        <ol className="grid grid-cols-[1.25rem_fit-content(40%)_minmax(0,1fr)] gap-x-4" aria-label={label}>
+        <ol className="grid grid-cols-[1.25rem_fit-content(40%)_minmax(0,1fr)] gap-x-4" aria-label={label ?? messages.label}>
           {events.map((event, index) => {
             const state = event.state ?? 'done';
             const last = index === events.length - 1;
@@ -99,7 +105,7 @@ export function Timeline({ ref, label = 'Timeline', events: eventsProp, children
             );
           })}
         </ol>
-        <span className="sr-only">{events.length === 0 ? 'Empty timeline.' : `${events.length} timeline event${events.length === 1 ? '' : 's'}.`}</span>
+        <span className="sr-only">{events.length === 0 ? messages.empty : messages.summary(events.length)}</span>
       </FigureBody>
   );
 }

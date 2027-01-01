@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { blogPost as blogPostMessages } from '../../messages/en/shell';
 
 /** Who wrote a post, as `BlogPost`'s byline and author card display it. */
 export interface BlogAuthor {
@@ -33,8 +34,8 @@ export interface BlogAuthor {
 // the card has never linked the name, and a link would move the default's
 // rendering.
 export const DEFAULT_AUTHOR: BlogAuthor = {
-  name: 'Ryan Kelly',
-  description: 'ryankelly.dev • Systems Architecture & Brutalist UI',
+  name: blogPostMessages.authorName,
+  description: blogPostMessages.authorDescription,
 };
 
 // First letter of the first word, plus first letter of the last word when
@@ -56,11 +57,12 @@ export function deriveInitials(name: string): string {
 // A string is a name. Naming the default author gets the default author
 // whole, so `author="Ryan Kelly"` renders exactly as omitting the prop does;
 // any other name gets only itself, so a guest is never given the default's
-// description.
-export function resolveAuthor(author: string | BlogAuthor | undefined): BlogAuthor {
-  if (author === undefined) return DEFAULT_AUTHOR;
+// description. `fallback` is the default author in the words of the caller,
+// where they are not the package's own.
+export function resolveAuthor(author: string | BlogAuthor | undefined, fallback: BlogAuthor = DEFAULT_AUTHOR): BlogAuthor {
+  if (author === undefined) return fallback;
   if (typeof author === 'string') {
-    return author === DEFAULT_AUTHOR.name ? DEFAULT_AUTHOR : { name: author };
+    return author === fallback.name ? fallback : { name: author };
   }
   return author;
 }

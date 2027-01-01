@@ -4,6 +4,9 @@ import { useCallback, useMemo } from 'react';
 import type { HTMLAttributes, MouseEvent, RefAttributes } from 'react';
 import { useActiveHeading } from '../../hooks/useActiveHeading';
 import { cn } from '../../lib/recipe';
+import { useMessages } from '../LocaleProvider';
+import { tableOfContents as tableOfContentsMessages } from '../../messages/en/shell';
+import type { Labels } from '../../messages/messages';
 
 export interface TocEntry {
   /** Anchor id, without the leading `#`. */
@@ -26,6 +29,8 @@ export interface TableOfContentsProps extends Omit<HTMLAttributes<HTMLElement>, 
   spy?: boolean;
   /** Added to the `nav`. */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'tableOfContents'>;
 }
 
 /**
@@ -42,13 +47,16 @@ export function TableOfContents(
     toc,
     fromDepth = 2,
     toDepth = 3,
-    label = 'On this page',
+    label,
     spy = true,
     className = '',
-    'aria-label': ariaLabel = 'Table of contents',
+    'aria-label': ariaLabel,
+    labels,
     ...props
   }: TableOfContentsProps & RefAttributes<HTMLElement>,
 ) {
+  const messages = useMessages('tableOfContents', tableOfContentsMessages, labels);
+  const heading = label === undefined ? messages.label : label;
   const visible = useMemo(
     () => toc.filter((e) => e.depth >= fromDepth && e.depth <= toDepth),
     [toc, fromDepth, toDepth],
@@ -78,8 +86,8 @@ export function TableOfContents(
   if (visible.length === 0) return null;
 
   return (
-    <nav ref={ref} {...props} data-slot="table-of-contents" className={cn('not-prose', className)} aria-label={ariaLabel}>
-      {label && <p className="docs-toc-label type-group">{label}</p>}
+    <nav ref={ref} {...props} data-slot="table-of-contents" className={cn('not-prose', className)} aria-label={ariaLabel ?? messages.nav}>
+      {heading && <p className="docs-toc-label type-group">{heading}</p>}
       <ul className="docs-toc-list">
         {visible.map((entry) => (
           <li

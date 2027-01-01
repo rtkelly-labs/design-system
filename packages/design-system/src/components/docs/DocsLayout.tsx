@@ -6,6 +6,9 @@ import { useOnWiden, useWideViewport } from '../../hooks/useWideViewport';
 import { cn } from '../../lib/recipe';
 import { Drawer } from '../Drawer';
 import { SidebarSectionsContext, type SectionOverrides } from './sidebarSections';
+import { useMessages } from '../LocaleProvider';
+import { docsLayout as docsLayoutMessages } from '../../messages/en/shell';
+import type { Labels } from '../../messages/messages';
 
 interface DocsLayoutOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'> {
   /** Rendered above everything, sticky. Normally a `DocsHeader`. */
@@ -20,6 +23,8 @@ interface DocsLayoutOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, 'child
   sidebarTitle?: string;
   /** Added to the outermost element. */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'docsLayout'>;
 }
 
 /** An open drawer holds focus, so whatever opens it has to be able to close it. */
@@ -70,11 +75,13 @@ export function DocsLayout(
     children,
     sidebarOpen = false,
     onCloseSidebar,
-    sidebarTitle = 'Navigation',
+    sidebarTitle,
     className = '',
+    labels,
     ...props
   }: DocsLayoutProps & RefAttributes<HTMLDivElement>,
 ) {
+  const messages = useMessages('docsLayout', docsLayoutMessages, labels);
   const wide = useWideViewport();
   const drawerOpen = sidebarOpen && !wide;
   const [inDrawer, setInDrawer] = useState(false);
@@ -97,7 +104,7 @@ export function DocsLayout(
         href="#docs-content"
         className="docs-skip-link sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:border-2 focus:border-edge-strong focus:bg-surface-base focus:px-4 focus:py-2 focus:type-strong focus:text-content-primary"
       >
-        Skip to content
+        {messages.skip}
       </a>
 
       {header}
@@ -114,7 +121,7 @@ export function DocsLayout(
                 open={drawerOpen}
                 onOpenChange={(next) => { if (!next) onCloseSidebar?.(); }}
                 placement="left"
-                title={sidebarTitle}
+                title={sidebarTitle ?? messages.sidebarTitle}
               >
                 <DrawerSidebar onPresence={setInDrawer}>{sidebar}</DrawerSidebar>
               </Drawer>

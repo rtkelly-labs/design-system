@@ -8,6 +8,9 @@ import { Tabs, TabsList, TabsPanel, TabsTab } from '../Tabs';
 import type { TabsVariant } from '../Tabs';
 import { CodeBlock, CodeBlockAttachment, type CodeBlockProps } from './CodeBlock';
 import { useTabGroup } from './codeTabsStore';
+import { useMessages } from '../LocaleProvider';
+import { codeTabs as codeTabsMessages } from '../../messages/en/shell';
+import type { Labels } from '../../messages/messages';
 
 /**
  * The code-block language switcher every developer documentation portal has:
@@ -137,6 +140,8 @@ export interface CodeTabsProps
   label?: string;
   /** Added to the box around the strip and the code. */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'codeTabs'>;
 }
 
 /**
@@ -144,12 +149,13 @@ export interface CodeTabsProps
  * stays in the page, and blocks sharing a `group` switch together.
  */
 export function CodeTabs(
-  { ref, children, group, variant = 'merged', accent = 'primary', label, className = '', ...props }: CodeTabsProps & RefAttributes<HTMLDivElement>,
+  { ref, children, group, variant = 'merged', accent = 'primary', label, className = '', labels, ...props }: CodeTabsProps & RefAttributes<HTMLDivElement>,
 ) {
+  const messages = useMessages('codeTabs', codeTabsMessages, labels);
   const tabs = flattenFragments(children)
     .filter(isValidElement<CodeTabProps>)
     .map((child, index) => ({
-      label: child.props.label || `Tab ${index + 1}`,
+      label: child.props.label || messages.tab(index + 1),
       language: child.props.language,
       tokens: child.props.tokens,
       body: child.props.children,
@@ -180,8 +186,8 @@ export function CodeTabs(
       className={cn('my-6', className)}
     >
       <TabsList
-        label={name ?? 'Code variants'}
-        caption={variant === 'segmented' ? (name ?? 'source') : undefined}
+        label={name ?? messages.label}
+        caption={variant === 'segmented' ? (name ?? messages.caption) : undefined}
       >
         {tabs.map((tab) => (
           <TabsTab key={tab.label} value={tab.label}>

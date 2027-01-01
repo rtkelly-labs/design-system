@@ -2,7 +2,7 @@ import { boxes, type Preview } from '../../../lib/preview.ts';
 import { FIGURE } from './FigureFrame.preview.ts';
 
 export const preview: Preview = {
-  reviewed: '4a0d5307a024',
+  reviewed: '7dff9c11dc39',
   entries: {
     SwatchCompare: {
       summary: 'A palette before and after a change, colour by colour.',

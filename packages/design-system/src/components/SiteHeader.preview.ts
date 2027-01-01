@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '0f9b11f8d4e1',
+  reviewed: 'ced1672fe15e',
   entries: {
     SiteHeader: {
       summary: "A site's banner: brand, navigation and actions. It folds on a narrow screen.",

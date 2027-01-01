@@ -8,6 +8,9 @@ import { childrenToText, slugify } from '../../lib/slug';
 import { HEADING_EMPHASIS, accentVar } from '../../lib/theme';
 import type { AccentToken } from '../../lib/theme';
 import { cn } from '../../lib/recipe';
+import { useMessages } from '../LocaleProvider';
+import { anchorHeading as anchorHeadingMessages } from '../../messages/en/shell';
+import type { Labels } from '../../messages/messages';
 
 export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -32,6 +35,8 @@ export interface AnchorHeadingProps
    * without every heading restating it.
    */
   emphasis?: AccentToken;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'anchorHeading'>;
   /** Added to the heading element. */
   className?: string;
 }
@@ -57,8 +62,10 @@ export function AnchorHeading({
   anchor = true,
   emphasis,
   className = '',
+  labels,
   ...rest
 }: AnchorHeadingProps & RefAttributes<HTMLHeadingElement>) {
+  const messages = useMessages('anchorHeading', anchorHeadingMessages, labels);
   const Tag = `h${level}` as const;
   const { copied, failed, copy } = useCopyToClipboard();
 
@@ -115,24 +122,24 @@ export function AnchorHeading({
           )}
           style={{ color }}
           // Constant: the status below is the one place that says how the copy went.
-          aria-label="Copy link to this section"
-          title="Copy link to this section"
+          aria-label={messages.copyLink}
+          title={messages.copyLink}
         >
           {copied ? (
             <>
               <CheckIcon size="sm" />
-              <span>Copied</span>
+              <span>{messages.copied}</span>
             </>
           ) : failed ? (
             <>
               {/* `prose.css` hides the label in a narrow column, so the mark has to stay. */}
               <span aria-hidden="true" className="inline!">✕</span>
-              <span>Copy failed</span>
+              <span>{messages.failed}</span>
             </>
           ) : (
             <>
               <LinkIcon size="sm" />
-              <span>Copy link</span>
+              <span>{messages.copy}</span>
             </>
           )}
         </a>
@@ -140,7 +147,7 @@ export function AnchorHeading({
       {/* Inside the heading, since a sibling would take the `h2 + *` spacing from what follows. */}
       {anchor && (
         <span role="status" className="sr-only">
-          {copied ? 'Link copied' : failed ? 'Copy failed' : ''}
+          {copied ? messages.copiedStatus : failed ? messages.failed : ''}
         </span>
       )}
     </Tag>

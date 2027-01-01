@@ -9,6 +9,9 @@ import { Button } from './Button';
 import { Drawer } from './Drawer';
 import { SiteNav } from './SiteNav';
 import { COLLAPSE_QUERY, SiteHeaderCollapseContext, SiteNavContext } from './siteNavContext';
+import { useMessages } from './LocaleProvider';
+import { mobileNav as mobileNavMessages } from '../messages/en/shell';
+import type { Labels } from '../messages/messages';
 
 function canMatchMedia(): boolean {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function';
@@ -43,9 +46,9 @@ export interface MobileNavProps
   label: string;
   /** `SiteNavItem`s — normally the very same ones the desktop `SiteNav` gets. */
   children: ReactNode;
-  /** The drawer's title, and so its accessible name. `Menu` by default. */
+  /** The drawer's title, and so its accessible name. The `title` message by default: `Menu`. */
   title?: string;
-  /** The trigger button's visible label, and so its accessible name. `MENU` by default. */
+  /** The trigger button's visible label, and so its accessible name. The `trigger` message by default: `Menu`. */
   triggerLabel?: string;
   /** Controlled open state. Leave unset and the component manages its own. */
   open?: boolean;
@@ -57,6 +60,8 @@ export interface MobileNavProps
   footer?: ReactNode;
   /** Merged into the drawer panel's classes. */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'mobileNav'>;
 }
 
 /**
@@ -94,16 +99,18 @@ export function MobileNav(
     ref,
     label,
     children,
-    title = 'Menu',
-    triggerLabel = 'Menu',
+    title,
+    triggerLabel,
     open,
     defaultOpen = false,
     onOpenChange,
     footer,
     className,
+    labels,
     ...props
   }: MobileNavProps & RefAttributes<HTMLDivElement>,
 ) {
+  const messages = useMessages('mobileNav', mobileNavMessages, labels);
   const [isOpen, setOpen] = useControllableState(open, defaultOpen, onOpenChange);
   // Inside a `SiteHeader`, past its `collapseAt` the trigger is hidden by CSS
   // but the portalled drawer is not, so the drawer is kept shut there and an
@@ -142,14 +149,14 @@ export function MobileNav(
         onClick={() => setOpen(true)}
       >
         <MenuIcon size="sm" />
-        {triggerLabel}
+        {triggerLabel ?? messages.trigger}
       </Button>
       <Drawer
         ref={ref}
         open={drawerOpen}
         onOpenChange={setOpen}
         placement="left"
-        title={title}
+        title={title ?? messages.title}
         footer={footer}
         {...props}
         className={cn(className)}

@@ -7,6 +7,9 @@ import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
 import type { CodeToken } from '../../lib/code';
 import { CodePath, CodeText } from '../../lib/CodeLines';
 import { cn } from '../../lib/recipe';
+import { useMessages } from '../LocaleProvider';
+import { codeBlock as codeBlockMessages } from '../../messages/en/shell';
+import type { Labels } from '../../messages/messages';
 
 export interface CodeBlockProps extends HTMLAttributes<HTMLDivElement> {
   /** The code. A string, or the highlighted markup an MDX pipeline produces. */
@@ -30,6 +33,8 @@ export interface CodeBlockProps extends HTMLAttributes<HTMLDivElement> {
    * inside a tab panel attaches without the author knowing the prop exists.
    */
   attached?: boolean;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'codeBlock'>;
   /**
    * Attributes for the `<pre>` itself, such as what a highlighter wrote on it. Everything else you
    * pass, a `ref` and `style` included, goes to the frame.
@@ -76,8 +81,10 @@ export function CodeBlock({
   preProps,
   className,
   style,
+  labels,
   ...props
 }: CodeBlockProps & RefAttributes<HTMLDivElement>) {
+  const messages = useMessages('codeBlock', codeBlockMessages, labels);
   const attachedByContext = useContext(CodeBlockAttachment);
   const isAttached = attached ?? attachedByContext;
   const preRef = useRef<HTMLPreElement>(null);
@@ -98,10 +105,10 @@ export function CodeBlock({
       onClick={onCopy}
       className={cn(COPY, bar ? '-my-1' : 'mt-3 mr-3', copied && 'text-intent-success', failed && 'text-intent-danger')}
       // Constant: the status below is the one place that says how the copy went.
-      aria-label="Copy code"
+      aria-label={messages.copyCode}
     >
       {copied ? <CheckIcon size="sm" /> : failed ? <FailedIcon size="sm" /> : <CopyIcon size="sm" />}
-      <span aria-hidden="true">{copied ? 'Copied' : failed ? 'Failed' : 'Copy'}</span>
+      <span aria-hidden="true">{copied ? messages.copied : failed ? messages.failed : messages.copy}</span>
     </button>
   );
 
@@ -129,14 +136,14 @@ export function CodeBlock({
           `scrollable-region-focusable`, and a real trap rather than a technicality:
           the content is simply unreachable without a pointer.
         */}
-        <pre ref={preRef} tabIndex={0} role="region" aria-label={title ?? 'Code'} {...preProps}>
+        <pre ref={preRef} tabIndex={0} role="region" aria-label={title ?? messages.code} {...preProps}>
           {tokens && typeof children === 'string' ? <code><CodeText text={children} tokens={tokens} /></code> : children}
         </pre>
         {!bar && button}
       </div>
       {copyable && (
         <span role="status" className="sr-only">
-          {copied ? 'Code copied' : failed ? 'Copy failed' : ''}
+          {copied ? messages.copiedStatus : failed ? messages.failedStatus : ''}
         </span>
       )}
     </div>

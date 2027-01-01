@@ -12,6 +12,9 @@ import { FigureBody, textOf } from './FigureFrame';
 import { TerminalPieces } from '../../../lib/TerminalPieces';
 import { recipe } from '../../../lib/recipe';
 import { readTranscript, TERMINAL_LINE_INK } from '../../../lib/terminalText';
+import { terminalOutput as terminalOutputMessages } from '../../../messages/en/figures';
+import { withLabels } from '../../../messages/messages';
+import type { Labels } from '../../../messages/messages';
 
 export interface TerminalOutputProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Accessible name; the enclosing FigureFrame owns the caption. */
@@ -26,6 +29,8 @@ export interface TerminalOutputProps extends React.HTMLAttributes<HTMLDivElement
   children?: ReactNode;
   /** Wraps long lines under their own start. Without it they scroll sideways. */
   wrap?: boolean;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'terminalOutput'>;
   /** Additional classes for this block. */
   className?: string;
 }
@@ -56,13 +61,14 @@ const terminalOutput = recipe({
  * `✕`, `FAIL`, `error:`, `warning:`) and a summary by its count of failures.
  */
 export function TerminalOutput(
-  { ref, label = 'Shell', prompt = '$', wrap = false, children, className, ...rest }: TerminalOutputProps & React.RefAttributes<HTMLDivElement>,
+  { ref, label, prompt = '$', wrap = false, children, className, labels, ...rest }: TerminalOutputProps & React.RefAttributes<HTMLDivElement>,
 ) {
+  const messages = withLabels(terminalOutputMessages, labels);
   const lines = readTranscript(textOf(children), prompt);
   const styles = terminalOutput({ wrap });
   return (
     <FigureBody data-slot="terminal-output" ref={ref} {...rest} className={styles.root({ class: className })}>
-      <pre className={styles.lines()} role="region" tabIndex={0} aria-label={`${label} terminal output`}>
+      <pre className={styles.lines()} role="region" tabIndex={0} aria-label={messages.region(label ?? messages.label)}>
         {lines.map((line, index) => (
           <code key={index} data-kind={line.kind} className={styles.line({ command: line.kind === 'command', class: TERMINAL_LINE_INK[line.coloured ? 'output' : line.kind] })}>
             <span aria-hidden="true" className={styles.prompt()}>{line.kind === 'command' ? prompt : ' '}</span>
@@ -70,7 +76,7 @@ export function TerminalOutput(
           </code>
         ))}
       </pre>
-      <span className="sr-only">Terminal output with {lines.length} line{lines.length === 1 ? '' : 's'}.</span>
+      <span className="sr-only">{messages.summary(lines.length)}</span>
     </FigureBody>
   );
 }
