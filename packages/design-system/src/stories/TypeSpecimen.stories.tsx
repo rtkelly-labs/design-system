@@ -45,12 +45,10 @@ export const YourOwnSet: Story = {
 const LONG_TITLES: readonly (readonly [lang: string, text: string])[] = [
   ['de', 'Datenschutzgrundverordnung für Kleinunternehmen'],
   ['fi', 'Järjestelmänvalvojakäyttöoikeusasetukset'],
-  ['ja', '請求書の自動処理に失敗したため再試行しています'],
-  ['th', 'การประมวลผลใบแจ้งหนี้อัตโนมัติล้มเหลวและกำลังลองใหม่'],
   ['en', 'acme.billing.release.checks.accessibility'],
 ];
 
-/** Titles with a word longer than the line, in several languages and as a name with no spaces. A heading breaks the word, so it stays inside its box. */
+/** Titles with a word longer than the line, in German, in Finnish and as a name with no spaces. A heading breaks the word, so it stays inside its box. */
 export const LongWords: Story = {
   render: () => (
     <div className="flex w-64 flex-col gap-6 border border-edge-default p-4 text-content-primary">
