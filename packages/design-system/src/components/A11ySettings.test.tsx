@@ -172,6 +172,16 @@ describe('the panel', () => {
     expect(sent).not.toHaveBeenCalled();
   });
 
+  it('runs the cleanup that the ref of its button gave back, on a phone', () => {
+    onPhone();
+    const cleanup = vi.fn();
+    const ref = vi.fn(() => cleanup);
+    const { unmount } = render(<DisplayPanel trigger={<button ref={ref}>Look</button>} />);
+    unmount();
+    expect(cleanup).toHaveBeenCalledOnce();
+    expect(ref).not.toHaveBeenCalledWith(null);
+  });
+
   it('says nothing when it is closed as it was opened', async () => {
     render(<Page />);
     fireEvent.click(screen.getByRole('button', { name: 'Look' }));

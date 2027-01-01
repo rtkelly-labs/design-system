@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe as suite, expect, it } from 'vitest';
-import { describe, file, group, issueBody, knownAs, readTrace, report, RULES, write } from './exploration-report.mjs';
+import { describe, file, group, issueBody, knownAs, pick, readTrace, report, RULES, VIEWS, write } from './exploration-report.mjs';
 
 const state = (index, ms, action, violations = []) => ({ index, metadata: { timestamp: 1_000_000 + ms * 1000, action, violations } });
 const key = (code) => ({ PressKey: { code } });
@@ -33,6 +33,27 @@ suite('reading a trace', () => {
   });
 });
 
+suite('what is explored', () => {
+  const entries = ['a', 'b', 'c'].map((name) => ({ type: 'story', title: 'Menu', id: `menu--${name}` }));
+  const all = [...entries, { type: 'story', title: 'Menu', id: 'menu--driven', tags: ['play-fn'] }, { type: 'docs', title: 'Menu', id: 'menu--docs' }, { type: 'story', title: 'Tag', id: 'tag--a' }];
+  const ids = (turn) => pick(all, ['ltr', 'phone'], turn).map(({ story, as }) => `${story} ${as}`);
+
+  it('is a story of each component in each view, and another the next night', () => {
+    expect(ids(0)).toEqual(['menu--a ltr', 'menu--b phone', 'tag--a ltr', 'tag--a phone']);
+    expect(ids(1)).toEqual(['menu--b ltr', 'menu--c phone', 'tag--a ltr', 'tag--a phone']);
+  });
+
+  it('comes to every story in every view', () => {
+    const met = new Set([0, 1, 2].flatMap(ids));
+    for (const { id } of entries) for (const as of ['ltr', 'phone']) expect(met).toContain(`${id} ${as}`);
+  });
+
+  it('asks Storybook only for what its toolbar can do', () => {
+    const preview = readFileSync('.storybook/preview.ts', 'utf8');
+    for (const view of ['sketch', 'reader']) expect(preview).toMatch(new RegExp(`^ {4}${VIEWS[view].globals.split(':')[0]}: \\{`, 'm'));
+  });
+});
+
 suite('a finding', () => {
   it('is one for a rule and a component, told by the shortest walk that came back', () => {
     const findings = group([found({ as: 'phone', again: 0, actions: 2 }), found({ actions: 40 }), found({ story: 'menu--open', actions: 12 }), found({ component: 'Components/Overlays/Drawer' })]);
@@ -46,6 +67,11 @@ suite('a finding', () => {
     const [finding] = group([found({ as: 'rtl' })]);
     const text = write(finding, { commit: 'abc1234' });
     for (const part of ['src/components/Menu.tsx', 'button Actions', '1. Press Tab', '--as rtl', 'direction:rtl', 'abc1234']) expect(text).toContain(part);
+  });
+
+  it('does not claim to have come back when it could not be explored again', () => {
+    expect(write(group([found({ again: 0, tries: 0 })])[0])).toContain('Not known');
+    expect(write(group([found({ again: 0, tries: 1 })])[0])).toContain('not again');
   });
 
   it('mentions nobody, whatever the page said', () => {

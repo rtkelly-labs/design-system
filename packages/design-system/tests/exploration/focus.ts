@@ -11,7 +11,7 @@ import { actions, extract, weighted } from '@antithesishq/bombadil/browser';
 import { clicks, scroll, waitOnce } from '@antithesishq/bombadil/browser/defaults/actions';
 import { did } from './did.ts';
 import { pointAt } from './pointing.ts';
-import { keepStill, lost, moving, SETTLE } from './settled.ts';
+import { keepStill, lost, moving, POPUP, SETTLE } from './settled.ts';
 
 export * from './page.ts';
 
@@ -49,17 +49,17 @@ const canTab = extract(({ document }) =>
 const ARROWS_HOME_END = [35, 36, 37, 38, 39, 40];
 const isPassive = () => ['Hover', 'Wait', 'Scroll'].includes(did.current);
 
-/** Focus is in something that opens over the page, or on what opened it. */
-const atPopup = extract(({ document }) =>
-  document.activeElement?.closest('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="tooltip"], [aria-haspopup], [aria-expanded], [data-base-ui-focus-guard]') != null);
+/** Focus is in something that opens over the page. */
+const inPopup = extract(({ document }) => document.activeElement?.closest(`${POPUP}, [data-base-ui-focus-guard]`) != null);
 
 /**
  * Pointing, scrolling and waiting are not requests to move focus, so nothing may take it. A popup takes
- * it as it opens and gives it back as it closes, a moment after it was asked to.
+ * it as it opens and gives it back as it closes, a moment after it was asked to, and a menu's highlight
+ * follows the pointer.
  */
 export const focusIsNeverTaken = always(() => {
-  const before = { focus: focus.current, atPopup: atPopup.current };
-  return next(() => !isPassive() || focus.current === before.focus || focus.current === null || before.atPopup || atPopup.current
+  const before = { focus: focus.current, inPopup: inPopup.current, moving: moving.current };
+  return next(() => !isPassive() || focus.current === before.focus || focus.current === null || before.inPopup || inPopup.current || before.moving || moving.current
     || (before.focus !== null && !focusable.current.includes(before.focus)));
 });
 

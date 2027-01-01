@@ -11,7 +11,8 @@
  *   pnpm build-storybook && pnpm test:explore
  *   pnpm test:explore --seconds 120
  *   pnpm test:explore components-data-runtree--replay     any story, by id
- *   pnpm test:explore --every --as ltr,rtl,phone          one story of every component, in each view
+ *   pnpm test:explore --every --as ltr,phone,narrow       one story of every component, in each view
+ *   pnpm test:explore --every --turn 3                    another story of each: a turn moves on by one
  *   pnpm test:explore --every --shard 1/4                 a quarter of them
  *   pnpm test:explore --storybook <dir>                   another build, to compare
  *   pnpm test:explore --merge <dir>                       one report from the shards' findings
@@ -27,7 +28,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { preview } from 'vite';
-import { group, knownAs, readTrace, report, title } from './exploration-report.mjs';
+import { group, knownAs, pick, readTrace, report, title, VIEWS } from './exploration-report.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const AT_ONCE = 2;
@@ -69,6 +70,7 @@ const { values, positionals } = parseArgs({
     every: { type: 'boolean', default: false },
     as: { type: 'string', default: 'ltr' },
     shard: { type: 'string', default: '1/1' },
+    turn: { type: 'string', default: '0' },
     /** Finding something is the point of a nightly run, so only a run that could not be made fails it. */
     'report-only': { type: 'boolean', default: false },
     merge: { type: 'string' },
@@ -115,35 +117,34 @@ if (missing.length) {
 }
 const { entries } = JSON.parse(readFileSync(path.join(outDir, 'index.json'), 'utf8'));
 
-/** The first story of each component that does not drive itself. A play function's presses would be taken for the walk's. */
-function everyComponent() {
-  const first = new Map();
-  for (const entry of Object.values(entries)) {
-    if (entry.type === 'story' && !entry.tags?.includes('play-fn') && !first.has(entry.title)) first.set(entry.title, entry.id);
-  }
-  return [...first.values()];
-}
-const stories = positionals.length ? positionals : values.every ? everyComponent() : [...STORIES, ...CONTROLS];
-const unknown = stories.filter((story) => !entries[story]);
+const stories = positionals.length ? positionals : [...STORIES, ...CONTROLS];
+const unknown = values.every ? [] : stories.filter((story) => !entries[story]);
 if (unknown.length) {
   console.error(`No such story: ${unknown.join(', ')}`);
   process.exit(1);
 }
 
-const VIEWS = { ltr: { query: '', args: [] }, rtl: { query: '&globals=direction:rtl', args: [] }, phone: { query: '', args: ['--width', '390', '--height', '844'] } };
 let views = values.as.split(',');
 const noView = views.filter((view) => !VIEWS[view]);
 if (noView.length) {
   console.error(`No such view: ${noView.join(', ')}. There are ${Object.keys(VIEWS).join(', ')}.`);
   process.exit(1);
 }
-// Without the toolbar's Direction switch the query does nothing, and a run would pass for one it was not.
-if (views.includes('rtl') && !/^\s*direction: \{/m.test(readFileSync(path.join(ROOT, '.storybook/preview.ts'), 'utf8'))) {
-  console.log('Storybook has no Direction switch here, so nothing is explored right to left.');
-  views = views.filter((view) => view !== 'rtl');
-}
+// Without its switch in the toolbar a view's query does nothing, and a run would pass for one it was not.
+const switches = readFileSync(path.join(ROOT, '.storybook/preview.ts'), 'utf8');
+views = views.filter((view) => {
+  const [name] = VIEWS[view].globals?.split(':') ?? [];
+  const there = !name || new RegExp(`^ {4}${name}: \\{`, 'm').test(switches);
+  if (!there) console.log(`Storybook has no ${name} switch here, so nothing is explored as ${view}.`);
+  return there;
+});
 const [shard, shards] = values.shard.split('/').map(Number);
-const jobs = stories.flatMap((story) => views.map((as) => ({ story, as }))).filter((_, index) => index % shards === shard - 1);
+const turn = Number(values.turn);
+if (!/^\d+\/\d+$/.test(values.shard) || shard < 1 || shard > shards || !Number.isInteger(turn) || turn < 0) {
+  console.error(`--shard ${values.shard} --turn ${values.turn}: a shard is 1/4 to 4/4, and a turn a whole number.`);
+  process.exit(1);
+}
+const jobs = (values.every ? pick(Object.values(entries), views, turn) : stories.flatMap((story) => views.map((as) => ({ story, as })))).filter((_, index) => index % shards === shard - 1);
 
 // `mpa`, or a page that is not there is answered with Storybook's own.
 const server = await preview({ root: ROOT, appType: 'mpa', configFile: false, logLevel: 'silent', build: { outDir }, preview: { port: 8104 } });
@@ -155,19 +156,21 @@ const bombadil = (args) => new Promise((resolve) => {
   child.on('close', (code) => resolve({ code, log }));
 });
 
-/** One walk. Bombadil exits 0 when nothing was found, 2 on a violation, and 1 when it could not run. */
+/** One walk. Bombadil exits 0 when nothing was found, 2 on a violation, and anything else when it could not run: then there is an `error`. */
 async function walk({ story, as }, { name, pictures, stop }) {
   const trace = path.join(OUT, `${name}.bin`);
   const { code, log } = await bombadil([
     'browser', 'test', '--headless', '--no-sandbox', ...(pictures ? [] : ['--no-screenshots']), ...(stop ? ['--exit-on-violation'] : []),
-    '--time-limit', `${values.seconds}s`, '--output-path-overwrite', '--output-path', trace, ...VIEWS[as].args,
-    `${origin}iframe.html?id=${story}&viewMode=story${VIEWS[as].query}`, `tests/exploration/${isControl(story) ? 'controls' : 'focus'}.ts`,
+    '--time-limit', `${values.seconds}s`, '--output-path-overwrite', '--output-path', trace, ...(VIEWS[as].size ? ['--width', `${VIEWS[as].size[0]}`, '--height', `${VIEWS[as].size[1]}`] : []),
+    `${origin}iframe.html?id=${story}&viewMode=story${VIEWS[as].globals ? `&globals=${VIEWS[as].globals}` : ''}`, `tests/exploration/${isControl(story) ? 'controls' : 'focus'}.ts`,
   ]);
   writeFileSync(path.join(OUT, `${name}.log`), log);
   const actions = log.match(/^\d\d:\d\d\.\d+ /gm)?.length ?? 0;
-  if (code !== 2) return { code, log, actions, found: [], trace };
-  const lines = (await bombadil(['trace', '--json', trace])).log.split('\n').filter((line) => line.startsWith('{"index"'));
-  return { code, log, actions, found: readTrace(lines.map((line) => JSON.parse(line))), trace };
+  const why = (text) => text.match(/^Error: .*$/m)?.[0] ?? (text.trim().split('\n').at(-1) || 'no output');
+  if (code !== 2) return { code, actions, found: [], trace, error: code === 0 ? undefined : why(log) };
+  const read = await bombadil(['trace', '--json', trace]);
+  const found = read.code === 0 ? readTrace(read.log.split('\n').filter((line) => line.startsWith('{"index"')).map((line) => JSON.parse(line))) : [];
+  return { code, actions, found, trace, error: found.length ? undefined : `It broke a rule, and its trace could not be read: ${why(read.log)}` };
 }
 
 /** The page as the rule broke, from the trace of a walk that took pictures. */
@@ -189,18 +192,21 @@ async function explore(job) {
   // A known finding would end every walk before it got to a new one.
   const stop = !known.some((one) => one.component === component);
   const first = await walk(job, { name, stop });
-  const error = first.code === 0 || first.code === 2 ? undefined : (first.log.match(/^Error: .*$/m)?.[0] ?? first.log.trim().split('\n').at(-1) ?? 'no output');
+  const { error } = first;
   runs.push({ story, as, component, code: first.code, actions: first.actions, error });
-  console.log(`${first.code === 0 ? 'clean' : first.code === 2 ? 'FOUND' : 'ERROR'}  ${name}  ${first.actions} actions${first.found.map(({ rule }) => `\n       ${rule}`).join('')}${error ? `\n       ${error}` : ''}`);
+  console.log(`${error ? 'ERROR' : first.code === 0 ? 'clean' : 'FOUND'}  ${name}  ${first.actions} actions${first.found.map(({ rule }) => `\n       ${rule}`).join('')}${error ? `\n       ${error}` : ''}`);
   if (first.code === 0 && values.every) for (const kind of ['bin', 'log']) rmSync(path.join(OUT, `${name}.${kind}`));
   if (!first.found.length) return;
   const more = [];
   for (const time of [1, 2]) more.push({ name: `${name}.again-${time}`, ...await walk(job, { name: `${name}.again-${time}`, pictures: true, stop }) });
+  // One that could not run says nothing about whether the finding comes back.
+  const ran = more.filter((run) => !run.error);
+  for (const run of more) if (run.error) runs.push({ story, as, component, code: run.code, actions: run.actions, error: `Exploring it again: ${run.error}` });
   for (const one of first.found) {
-    const again = more.flatMap((run) => run.found.filter(({ rule }) => rule === one.rule).map((found) => ({ ...found, name: run.name, trace: run.trace })));
+    const again = ran.flatMap((run) => run.found.filter(({ rule }) => rule === one.rule).map((found) => ({ ...found, name: run.name, trace: run.trace })));
     const shortest = [{ ...one, name }, ...again].sort((a, b) => a.actions - b.actions)[0];
     const picture = again[0] ? await photograph(again[0].trace, again[0].state, `${name}.${one.rule}`) : null;
-    met.push({ ...shortest, trace: undefined, name: undefined, story, as, component, source: source?.replace(/^\.\//, ''), stories: importPath.replace(/^\.\//, ''), again: again.length, tries: more.length, files: [`${shortest.name}.bin`, `${shortest.name}.log`, ...(picture ? [picture] : [])] });
+    met.push({ ...shortest, trace: undefined, name: undefined, story, as, component, source: source?.replace(/^\.\//, ''), stories: importPath.replace(/^\.\//, ''), again: again.length, tries: ran.length, files: [`${shortest.name}.bin`, `${shortest.name}.log`, ...(picture ? [picture] : [])] });
   }
 }
 
@@ -210,5 +216,5 @@ await Promise.all(Array.from({ length: AT_ONCE }, async () => {
 }));
 await server.close();
 const fresh = finish(met, runs);
-const broken = runs.some((run) => run.code !== 0 && run.code !== 2);
+const broken = runs.some((run) => run.error);
 process.exit(broken || (fresh.length && !values['report-only']) ? 1 : 0);

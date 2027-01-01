@@ -23,11 +23,34 @@ export const RULES = {
   popupIsOnScreen: ['a popup is partly off the screen', 'What opens is on the screen from side to side.', ['cut']],
   controlsHaveNames: ['a control has no name', 'Everything that can be used says what it is (WCAG 4.1.2).', ['unnamed']],
   referencesResolve: ['an ARIA reference points at nothing', 'An `aria-*` reference names an element that is there.', ['astray']],
+  transitionsFinish: ['a transition never finishes', 'What starts to open or close is done within two seconds.', ['stuck']],
+  expandedIsTrue: ['a control says open when it is closed, or closed when it is open', '`aria-expanded` agrees with what the control opens (WCAG 4.1.2).', ['untrue']],
   idsAreUnique: ['two elements share an id', 'An id is on one element only.', ['twice']],
 };
 
 const KEYS = { 8: 'Backspace', 9: 'Tab', 13: 'Enter', 27: 'Escape', 32: 'Space', 33: 'PageUp', 34: 'PageDown', 35: 'End', 36: 'Home', 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown' };
-const AS = { ltr: 'left to right', rtl: 'right to left', phone: 'phone width' };
+
+/** What a story can be explored as: what it is called, Storybook's global for it, and the window. */
+export const VIEWS = {
+  ltr: { name: 'left to right' },
+  rtl: { name: 'right to left', globals: 'direction:rtl' },
+  phone: { name: 'phone width', size: [390, 844] },
+  narrow: { name: '320 px wide', size: [320, 640] },
+  sketch: { name: 'the light theme', globals: 'level:sketch' },
+  reader: { name: 'larger text, high contrast and large targets at phone width', globals: 'reader:helped', size: [390, 844] },
+};
+const nameOf = (as) => VIEWS[as]?.name ?? as;
+
+/**
+ * A story of each component for each view. Every view gets a different one where there are enough, and each
+ * turn moves them on by one, so every story is met in every view in time. Not one with a play function,
+ * whose presses would be taken for the walk's.
+ */
+export function pick(entries, views, turn = 0) {
+  const byComponent = Map.groupBy(entries.filter((entry) => entry.type === 'story' && !entry.tags?.includes('play-fn')), (entry) => entry.title);
+  return [...byComponent.values()].flatMap((own) => views.map((as, index) => ({ story: own[(turn + index) % own.length].id, as })));
+}
+
 const clip = (text, length) => (text.length > length ? `${text.slice(0, length - 1)}…` : text);
 
 /** An action of a trace as an instruction to a person. */
@@ -103,15 +126,15 @@ export function write(finding, { commit, run } = {}) {
   const { rule, component, story, as, source, stories, again, tries, seen: values, steps, actions, files = [] } = finding;
   const last = steps.slice(-15);
   const state = Object.entries(values).map(([name, value]) => `${name} = ${clip(JSON.stringify(value, null, 1).replace(/\n\s*/g, ' '), 500)}`);
-  const view = { ltr: '', rtl: '&globals=direction:rtl', phone: '' }[as] ?? '';
+  const view = VIEWS[as]?.globals ? `&globals=${VIEWS[as].globals}` : '';
   return [
     `**Rule.** ${RULES[rule]?.[1] ?? rule} (\`${rule}\` in \`tests/exploration/\`)`,
     '',
     `| | |\n|---|---|`,
     `| Component | ${component}${source ? `, \`${source}\`` : ''} |`,
     `| Stories | \`${stories}\` |`,
-    `| Met in | ${finding.met.map((one) => `\`${one.story}\` ${AS[one.as] ?? one.as} (${one.again} of ${one.tries} more runs)`).join('<br>')} |`,
-    `| How sure | ${again === tries ? 'Every run since has met it.' : again > 0 ? 'It comes and goes, so timing matters.' : 'Met once and not again. It may be a race, or chance.'} |`,
+    `| Met in | ${finding.met.map((one) => `\`${one.story}\` ${nameOf(one.as)} (${one.again} of ${one.tries} more runs)`).join('<br>')} |`,
+    `| How sure | ${tries === 0 ? 'Not known. Exploring it again could not be done.' : again === tries ? 'Every run since has met it.' : again > 0 ? 'It comes and goes, so timing matters.' : 'Met once and not again. It may be a race, or chance.'} |`,
     ...(commit ? [`| Commit | ${commit} |`] : []),
     ...(run ? [`| Run | ${run} |`] : []),
     '',
@@ -121,7 +144,7 @@ export function write(finding, { commit, run } = {}) {
     ...state,
     '```',
     '',
-    `**What led to it** (${last.length < steps.length ? `the last ${last.length} of ${actions} actions` : `all ${actions} actions`}, ${AS[as] ?? as})`,
+    `**What led to it** (${last.length < steps.length ? `the last ${last.length} of ${actions} actions` : `all ${actions} actions`}, ${nameOf(as)})`,
     '',
     ...last.map((step, index) => `${index + 1}. ${step.until > step.at ? `Wait ${duration(step.until - step.at)}` : step.text}${index ? ` · ${duration(step.at - last[index - 1].until)} later` : ''}`),
     '',
@@ -138,10 +161,10 @@ export function write(finding, { commit, run } = {}) {
 
 /** The whole night: what is new first, then what comes and goes, then what is known. */
 export function report({ findings, runs, known = [], commit, run }) {
-  const count = (code) => runs.filter((one) => one.code === code).length;
+  const count = (code) => runs.filter((one) => one.code === code && !one.error).length;
   const fresh = findings.filter((finding) => !knownAs(finding, known));
   const old = findings.filter((finding) => knownAs(finding, known));
-  const errors = runs.filter((one) => one.code !== 0 && one.code !== 2);
+  const errors = runs.filter((one) => one.error);
   const actions = runs.reduce((sum, one) => sum + one.actions, 0);
   return [
     '# Exploration',
@@ -151,7 +174,7 @@ export function report({ findings, runs, known = [], commit, run }) {
     ...(fresh.length ? ['| To follow up | Met again | Story |', '|---|---|---|', ...fresh.map((one) => `| ${title(one)} | ${one.again} of ${one.tries} | \`${one.story}\` |`), ''] : ['Nothing new.', '']),
     ...fresh.flatMap((one) => [`## ${title(one)}`, '', write(one, { commit, run }), '']),
     ...(old.length ? ['## Already known', '', ...old.map((one) => `- ${title(one)}. ${knownAs(one, known)}`), ''] : []),
-    ...(errors.length ? ['## Could not run', '', ...errors.map((one) => `- \`${one.story}\` ${AS[one.as]}: ${one.error}`), ''] : []),
+    ...(errors.length ? ['## Could not run', '', ...errors.map((one) => `- \`${one.story}\` ${nameOf(one.as)}: ${one.error}`), ''] : []),
   ].join('\n');
 }
 

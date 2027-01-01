@@ -143,11 +143,11 @@ describe('ServiceMap', () => {
     fireEvent.click(link);
     const details = document.querySelector<HTMLElement>('[data-slot="service-map-details"]')!;
     expect(document.activeElement).toBe(details);
-    expect(details.getAttribute('aria-label')).not.toContain('api');
+    expect(details.getAttribute('aria-label')).toContain('db');
 
     const clear = screen.getByRole('button', { name: /clear/i });
     clear.focus();
     fireEvent.click(clear);
-    expect(document.activeElement?.getAttribute('data-slot')).toBe('service-map-node');
+    expect(document.activeElement).toBe(node('db'));
   });
 });
