@@ -15,7 +15,7 @@
  * Every name is checked against the package's exports by the type below, so a
  * component that is renamed or removed fails `pnpm typecheck` here.
  */
-type Exported = keyof typeof import('@rtkelly-labs/design-system');
+type Exported = keyof typeof import('@umbound/design-system');
 
 export const TIERS = [
   {

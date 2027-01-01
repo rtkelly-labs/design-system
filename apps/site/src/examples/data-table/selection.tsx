@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, DataTable } from '@rtkelly-labs/design-system';
+import { Button, DataTable } from '@umbound/design-system';
 import { DEPLOYMENTS } from '@/data/fixtures';
 
 // Out here, so that choosing a row does not hand the table new data, which would send it back to page 1.

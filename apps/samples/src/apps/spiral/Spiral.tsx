@@ -1,4 +1,4 @@
-import { cn } from '@rtkelly-labs/design-system';
+import { cn } from '@umbound/design-system';
 import { PLACES } from '../front/places';
 import { ARMS } from './arms';
 

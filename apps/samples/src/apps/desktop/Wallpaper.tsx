@@ -1,4 +1,4 @@
-import { GeneratedBackground, contourBackground, terrainMeshBackground } from '@rtkelly-labs/design-system';
+import { GeneratedBackground, contourBackground, terrainMeshBackground } from '@umbound/design-system';
 import { Floor, Sun } from '../blog/Horizon';
 
 /** In the order they are offered. The first is the desktop's own. */

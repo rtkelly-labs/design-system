@@ -1,6 +1,6 @@
 'use client';
 
-import { GitBranchIcon } from '@rtkelly-labs/design-system';
+import { GitBranchIcon } from '@umbound/design-system';
 import { BRANCH, languageOf } from './data';
 
 const STATUS = 'flex h-full cursor-pointer items-center gap-1.5 border-0 bg-transparent px-2 text-inherit hover:bg-content-inverse/15 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-content-inverse';

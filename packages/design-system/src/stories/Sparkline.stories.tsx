@@ -60,7 +60,7 @@ export const AgainstABaseline: Story = {
 /** The chart draws no text. `DeltaValue` beside it says how far the newest value is from the baseline. */
 export const BesideItsDelta: Story = {
   render: () => (
-    <dl className="m-0 grid w-fit grid-cols-[auto_auto_auto] items-center gap-x-6 gap-y-3 type-note text-content-primary">
+    <dl className="m-0 grid w-fit grid-cols-[auto_auto_auto] items-center gap-x-6 gap-y-3 max-sm:grid-cols-1 type-note text-content-primary">
       {[
         { name: 'Bundle size', unit: 'kB', baseline: 210, data: [208, 212, 209, 215, 211, 218, 224, 231] },
         { name: 'Build time', unit: 's', baseline: 94, data: [95, 93, 96, 92, 90, 88, 84, 81] },

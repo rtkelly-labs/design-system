@@ -8,8 +8,8 @@ import {
   GeneratedBackground,
   SegmentedControl,
   contourBackground,
-} from '@rtkelly-labs/design-system';
-import type { Background, BackgroundFamily } from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
+import type { Background, BackgroundFamily } from '@umbound/design-system';
 
 const titled = (word: string) => word[0].toUpperCase() + word.slice(1);
 
