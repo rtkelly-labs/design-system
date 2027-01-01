@@ -189,8 +189,10 @@ test('what a person picks out is on the chart, and the charts hold every line', 
   assert.match(draw(lines, 'lines', 'One line picked out'), /"emphasisSeriesId":"T6"/);
   assert.match(draw(lines, 'lines', 'One line picked out', 'T2'), /"emphasisSeriesId":"T2"/);
   assert.match(draw('Day,Temp A,Temp B\n2026-01-01,10,-10\n2026-01-02,20,-9', 'change', 'A small chart for each'), /"yDomain":\[-10,/);
-  const cold = read(parseRows(`time,Temp\n${Array.from({ length: 300 }, (_, i) => `2026-01-${String((i % 28) + 1).padStart(2, '0')}T${String(i % 24).padStart(2, '0')}:10,${-5 - (i % 9)}`).join('\n')}`));
-  assert.ok(answers(cold).every(({ question, arranged }) => shortlist(arranged.facts, question.says).options.every((option) => option.chart !== 'LatencyHeatmap')));
+  for (const from of [-5, 0]) {
+    const cold = read(parseRows(`time,Temp\n${Array.from({ length: 300 }, (_, i) => `2026-01-${String((i % 28) + 1).padStart(2, '0')}T${String(i % 24).padStart(2, '0')}:10,${from + (i % 9)}`).join('\n')}`));
+    assert.ok(answers(cold).every(({ question, arranged }) => shortlist(arranged.facts, question.says).options.every((option) => option.chart !== 'LatencyHeatmap')));
+  }
 });
 
 test('words from a file do not change the code around them', () => {
