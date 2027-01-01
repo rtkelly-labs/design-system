@@ -592,6 +592,20 @@ moves that way and `intent.danger` when it moves against it. Below 2% it stays u
 "within noise". At 10% or more it is bold, with a rule beside it. A change with no declared direction
 keeps the `delta` roles. `DeltaValue` is the one implementation.
 
+### Words on a chart give way in an order
+
+A chart is given data nobody has seen, so its words are placed by what fits, and never by a fixed number of
+pixels. No two touch, none leaves the chart, and what gives way is always the least that can:
+
+1. **Fewer steps on the axis**, two to five round numbers in one unit for the whole axis. The axis stays.
+2. **Fewer digits**, `12.8k` and then `13k`, until two bars that look different would read the same.
+3. **Another place.** A name goes on two lines, upright bars turn sideways, and a name beside a point moves
+   to the nearest clear spot with a line to it.
+4. **Left out, the most important last.** A warning's words go before a danger's, and its line stays.
+
+The exact value is always read out. `src/lib/chartText.ts` is the one implementation, and
+`chartLabels.test.tsx` draws each chart on random data to hold it.
+
 ### A page declares its chrome
 
 A permanent sidebar and top bar are two bands of navigation round the work, all day. `AppShell` has

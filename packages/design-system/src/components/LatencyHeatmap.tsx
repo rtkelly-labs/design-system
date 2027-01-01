@@ -25,6 +25,7 @@ import {
   type LatencyPoint,
 } from '../lib/latency';
 import { bucketTimes, formatClock, formatRange, formatTimeTick, normaliseRange, timeTicks, type TimeRange } from '../lib/timeRange';
+import { nudgeLabels } from '../lib/timeSeries';
 import { formatTraceDuration } from '../lib/trace';
 import { useMessages } from './LocaleProvider';
 import { useTimeCursor, useTimeRange } from './TimeRange';
@@ -213,6 +214,9 @@ export function LatencyHeatmap(
   const innerHeight = Math.max(10, height - MARGIN.top - MARGIN.bottom);
   const cellWidth = innerWidth / columns;
   const cellHeight = innerHeight / rows;
+  // Each overlay is named where it ends, and two that end together are a line of text apart.
+  const overlayEnds = overlays.flatMap(({ p, rows: at }) => at.filter(Number.isFinite).slice(-1).map((end) => ({ p, y: innerHeight - end * cellHeight })));
+  const overlayAt = nudgeLabels(overlayEnds.map((end) => end.y), 15, 0, innerHeight);
   const gap = Math.max(0, Number.isFinite(cellGap) ? cellGap : 1);
   // The default gap of 1 drops away on cells too small to spare it.
   const gapX = Math.min(gap, cellWidth / 2, gap === 1 && cellWidth <= 4 ? 0 : Number.POSITIVE_INFINITY);
@@ -427,14 +431,11 @@ export function LatencyHeatmap(
                 d += `${open ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`;
                 open = true;
               });
-              let lastColumn = overlay.rows.length - 1;
-              while (lastColumn >= 0 && !Number.isFinite(overlay.rows[lastColumn])) lastColumn -= 1;
+              const named = overlayEnds.findIndex((end) => end.p === overlay.p);
               return (
                 <g key={overlay.p} data-part="percentile-overlay" data-percentile={overlay.p}>
                   <path d={d} fill="none" strokeWidth={1.5} strokeLinejoin="round" className={OVERLAY_STROKES[index % OVERLAY_STROKES.length]} />
-                  {lastColumn >= 0 ? (
-                    <text x={innerWidth + 2} y={innerHeight - overlay.rows[lastColumn]! * cellHeight} dominantBaseline="central" className="fill-content-secondary">{messages.percentile(overlay.p)}</text>
-                  ) : null}
+                  {named >= 0 ? <text x={innerWidth + 2} y={overlayAt[named]} dominantBaseline="central" className="fill-content-secondary">{messages.percentile(overlay.p)}</text> : null}
                 </g>
               );
             })}

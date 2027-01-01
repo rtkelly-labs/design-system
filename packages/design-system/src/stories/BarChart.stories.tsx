@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect } from 'storybook/test';
 import { BarChart, type BarChartDatum } from '../components/BarChart';
 import { barsBetween } from '../lib/between';
 import { ResponsiveChartContainer } from '../components/ResponsiveChartContainer';
@@ -68,6 +69,19 @@ export const NegativeValuesHorizontal: Story = {
  */
 export const PartWay: Story = {
   args: { data: barsBetween([], SAMPLE_DATA, 0.4), valueDomain: [0, 4000], formatValue: (value) => value.toFixed(0), width: 540, height: 280 },
+};
+
+const SERVICES = [['checkout-api', 12840], ['billing-worker', 9320], ['search-indexer', 7410], ['notifications', 6105], ['image-resizer', 2260], ['web', 640]].map(([label, value]) => ({ label: String(label), value: Number(value) }));
+
+/** A name goes on two lines where that makes it fit, and a long value is printed as `12.8k`. It is read out in full. */
+export const LongNames: Story = {
+  args: { data: SERVICES, width: 660, height: 280, ariaLabel: 'Requests by service' },
+};
+
+/** The same bars with less room. Their names no longer fit under them, so they turn sideways. */
+export const LongNamesOnAPhone: Story = {
+  args: { ...LongNames.args, width: 320 },
+  play: async ({ canvas }) => { await expect(canvas.getByText('notifications')).toBeVisible(); },
 };
 
 /** No data. The chart keeps its size and says `emptyMessage` instead. */
