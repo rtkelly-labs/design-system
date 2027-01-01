@@ -136,6 +136,7 @@ export * from './components/RadioGroup';
 // The form-level half of validation (issue 50): the field errors above,
 // gathered at the top of the form as links that move focus to each field.
 export * from './components/ErrorSummary';
+export * from './components/Wizard';
 export * from './components/Swatch';
 export * from './components/StatCard';
 export * from './components/Table';
@@ -271,6 +272,7 @@ export * from './components/code/DependencyNeighbours';
 export * from './components/code/FileStrips';
 export * from './components/code/DependencyLayers';
 export * from './components/ScatterChart';
+export * from './components/HeatGrid';
 export * from './components/SplitPane';
 export * from './components/AlertList';
 export * from './components/IncidentTimeline';

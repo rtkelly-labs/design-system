@@ -14,11 +14,11 @@
 
 import type { Browser, Page } from 'playwright';
 
-/** One photographed thing: a cell of a plate, a chapter of the tour, or the typefaces. */
+/** One photographed thing: a cell of a plate, a chapter of the tour, the typefaces or the printing. */
 export interface Unit {
-  /** `component/state/rung`, `Tour/<chapter>` or `Typefaces`. The same in both documents. */
+  /** `component/state/rung`, `Tour/<chapter>`, `Typefaces` or `Printing`. The same in both documents. */
   key: string;
-  /** What the diff is grouped by: the component, or `Tour` or `Typefaces`. */
+  /** What the diff is grouped by: the component, or `Tour`, `Typefaces` or `Printing`. */
   name: string;
   /** The state and the rung, or the chapter. */
   detail: string;
@@ -95,6 +95,7 @@ function flatten(): Collected {
   const found: { el: HTMLElement; key: string; name: string; detail: string }[] = [
     ...[...document.querySelectorAll<HTMLElement>('[data-chapter]')].map((el) => ({ el, key: `Tour/${el.dataset.chapter}`, name: 'Tour', detail: el.dataset.chapter! })),
     ...[...document.querySelectorAll<HTMLElement>('#faces header + div')].map((el) => ({ el, key: 'Typefaces', name: 'Typefaces', detail: '' })),
+    ...[...document.querySelectorAll<HTMLElement>('#printing header + div')].map((el) => ({ el, key: 'Printing', name: 'Printing', detail: '' })),
     ...[...document.querySelectorAll<HTMLElement>('[data-component][data-state][data-rung]')].map((el) => {
       const { component, state } = el.dataset;
       // The dark theme was `midnight` up to v0.20.0.

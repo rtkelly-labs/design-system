@@ -29,6 +29,7 @@
     "ds-lint": "./dist/cli/dsLint.js"
   },
   "files": [
+    "api/slots.txt",
     "dist",
     "tokens",
     "terminal",
@@ -101,7 +102,7 @@
     "deps:list": "node scripts/check-deps.mjs --list",
     "knip": "knip --no-progress",
     "dev": "tsup --watch",
-    "typecheck": "node node_modules/@typescript/native/bin/tsc --noEmit && node node_modules/@typescript/native/bin/tsc -p tests/composition",
+    "typecheck": "node node_modules/@typescript/native/bin/tsc --noEmit && node node_modules/@typescript/native/bin/tsc -p tests/composition && node node_modules/@typescript/native/bin/tsc -p tests/exploration",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
@@ -182,7 +183,6 @@
     "@tanstack/react-hotkeys": "^1.1.0",
     "@tanstack/react-table": "^9.3.8",
     "@tanstack/react-virtual": "^3.15.6",
-    "@visx/axis": "^4.0.0",
     "@visx/grid": "^4.0.0",
     "@visx/group": "^4.0.0",
     "@visx/responsive": "^4.0.0",

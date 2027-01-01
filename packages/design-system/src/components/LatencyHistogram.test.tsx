@@ -80,13 +80,14 @@ describe('LatencyHistogram', () => {
     });
   });
 
-  it('keeps the axis inside a small height, with every label above the bars', () => {
-    const { container } = render(<LatencyHistogram samples={samples} slo={{ value: 20 }} height={90} />);
+  it('keeps the axis and half its height for the bars when it is small, and leaves out the lowest percentiles', () => {
+    const { container } = render(<LatencyHistogram samples={samples} percentiles={[99, 50, 90]} slo={{ value: 20 }} height={90} />);
     const top = Number(/,(\d+)/.exec(container.querySelector('[role="row"]')!.getAttribute('transform')!)![1]);
-    // The plot is at least 10px, and the axis labels sit 18px under it.
-    expect(top + 10 + 18).toBeLessThanOrEqual(90);
+    // The axis labels sit 18px under the bars.
+    expect(top + 18).toBeLessThanOrEqual(90 * 0.75);
+    expect([...container.querySelectorAll('[data-part="percentile"] text')].map((text) => text.textContent)).toEqual([expect.stringMatching(/^p99/)]);
     const tops = [...container.querySelectorAll('[data-part="percentile"] text, [data-part="slo"] text')].map((text) => Number(text.getAttribute('y')));
-    expect(new Set(tops).size).toBe(4);
+    expect(new Set(tops).size).toBe(2);
     expect(Math.max(...tops)).toBeLessThan(top);
   });
 

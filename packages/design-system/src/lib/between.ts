@@ -17,13 +17,15 @@ const isValue = (value: number | null | undefined): value is number => typeof va
 
 const between = (from: number, to: number, moment: number): number => from * (1 - moment) + to * moment;
 
+const nameOf = (bar: BarChartDatum) => JSON.stringify([bar.label, bar.series]);
+
 /**
- * Bars on their way to `to`, matched by label. One that `from` does not have grows from zero, so `[]`
+ * Bars on their way to `to`, matched by label and series. One that `from` does not have grows from zero, so `[]`
  * grows them all; one that only `from` has is not drawn.
  */
 export function barsBetween(from: readonly BarChartDatum[], to: readonly BarChartDatum[], moment: number): BarChartDatum[] {
-  const start = new Map(from.map((bar) => [bar.label, bar.value]));
-  return to.map((bar) => ({ ...bar, value: between(start.get(bar.label) ?? 0, bar.value, moment) }));
+  const start = new Map(from.map((bar) => [nameOf(bar), bar.value]));
+  return to.map((bar) => ({ ...bar, value: between(start.get(nameOf(bar)) ?? 0, bar.value, moment) }));
 }
 
 /**

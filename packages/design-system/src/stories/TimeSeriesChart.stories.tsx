@@ -125,6 +125,15 @@ export const Latency: Story = {
   },
 };
 
+/** Limits and events close together. Their words go to the nearest clear place, and the least important lose theirs first. */
+export const CloseTogether: Story = {
+  args: {
+    ...Latency.args,
+    thresholds: [{ value: 500, label: 'SLO p99', intent: 'danger' }, { value: 480, label: 'Warn', intent: 'warning' }, { value: 440, label: 'Budget', intent: 'warning' }],
+    annotations: [{ time: NOW - 27 * MINUTE, label: 'deploy v4.12' }, { time: NOW - 24 * MINUTE, label: 'flag on' }, { time: NOW - 22 * MINUTE, label: 'rollback', intent: 'warning' }],
+  },
+};
+
 /** Requests per second by status class, as stacked areas. */
 export const Throughput: Story = {
   args: {

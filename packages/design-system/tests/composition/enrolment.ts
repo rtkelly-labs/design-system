@@ -12,14 +12,14 @@ export const DRAWN: Readonly<Record<string, PartName>> = {
   RadioGroup: 'radio-group', TimeRangePicker: 'time-range', FilterBar: 'filter-bar', Pagination: 'pagination', Tabs: 'tabs',
   Badge: 'badge', Tag: 'tag', IdChip: 'id-chip', StatusMark: 'status-mark', DeltaValue: 'delta-value', FreshnessIndicator: 'freshness',
   Avatar: 'avatar', Spinner: 'spinner', StatCard: 'stat-card', MetadataGrid: 'metadata', DataTable: 'table', ItemList: 'item-list', NoteBlock: 'note',
-  EmptyState: 'empty', Progress: 'progress', Sparkline: 'sparkline', ResourceState: 'resource',
+  EmptyState: 'empty', Progress: 'progress', Sparkline: 'sparkline', HeatGrid: 'heat-grid', ResourceState: 'resource',
 };
 
 const why = (reason: string, names: string) => Object.fromEntries(names.split(' ').map((name) => [name, reason]));
 
 /** Not something a page puts beside something else. */
 export const LEFT_OUT: Readonly<Record<string, string>> = {
-  ...why('A whole page, or the frame of one. It composes; it is not composed.', 'ReportDocument ReviewReportPage PullRequestPage AppShell DisplaySettings StatusPage NotFoundPage ServerErrorPage BlogPost LoremIpsumPost ExperimentsView DesignSandbox SaasLandingPage ObservabilityConsole DocsLayout Slide SlideDeck DrawingSheet'),
+  ...why('A whole page, or the frame of one. It composes; it is not composed.', 'ReportDocument ReviewReportPage PullRequestPage AppShell Wizard DisplaySettings StatusPage NotFoundPage ServerErrorPage BlogPost LoremIpsumPost ExperimentsView DesignSandbox SaasLandingPage ObservabilityConsole DocsLayout Slide SlideDeck DrawingSheet'),
   ...why('It floats over the page, so it takes no room in it.', 'Modal AlertDialog Drawer Tooltip Popover SymbolPopover Menu ContextMenu CommandPalette ChartTooltip A11yMenu DisplayPanel'),
   ...why('A page has one, at an edge of it.', 'SiteHeader SiteNav MobileNav SiteFooter DocsHeader DocsSidebar DocPager Breadcrumbs TableOfContents TickerTape'),
   ...why('A full-width band of a landing page.', 'Hero FeatureGrid PricingGrid CTASection'),
