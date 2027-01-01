@@ -21,23 +21,36 @@ export interface SeriesFill {
   readerLines: number;
 }
 
-/** Past these, a colour comes round again with lines over it. */
+/** Past these, a colour comes round again. */
 const CATEGORIES = [['var(--ds-accent-primary)', 1], ['var(--ds-accent-secondary)', 0.3], ['var(--ds-text-secondary)', 0.5], ['var(--ds-accent-primary)', 0.1]] as const;
 /** From light to strong, as far apart as they can be. */
 const step = (i: number, count: number, from: number, to: number) => (count < 2 ? to : from + ((to - from) * i) / (count - 1));
 
-/** A fill for each series, first to last. `accents` has the colour a caller gave one for its meaning, which it keeps. */
+/** How many lines each has, with more of them where its colour and lines are both taken. */
+function linesOver(fills: readonly SeriesFill[], kind: 'lines' | 'readerLines'): number[] {
+  const taken = new Set<string>();
+  return fills.map((fill) => {
+    let lines = fill[kind];
+    while (taken.has(`${fillColor(fill)} ${lines}`)) lines += 1;
+    taken.add(`${fillColor(fill)} ${lines}`);
+    return lines;
+  });
+}
+
+/** A fill for each series, first to last, no two alike. `accents` has the colour a caller gave one for its meaning, which it keeps. */
 export function seriesFills(accents: readonly (AccentToken | undefined)[], strategy: SeriesColorStrategy, emphasised: number): SeriesFill[] {
   const count = accents.length;
-  return accents.map((accent, i) => {
+  const fills = accents.map((accent, i): SeriesFill => {
     if (accent) return { role: accentVar(accent), share: 1, lines: 0, readerLines: i };
     if (strategy === 'ordered') return { role: 'var(--ds-accent-primary)', share: step(i, count, 0.1, 1), lines: 0, readerLines: 0 };
     if (strategy === 'emphasis') return i === emphasised
       ? { role: 'var(--ds-accent-primary)', share: 1, lines: 0, readerLines: 0 }
       : { role: 'var(--ds-text-secondary)', share: step(i - Number(i > emphasised), count - 1, 0.5, 0.1), lines: 0, readerLines: 0 };
     const [role, share] = CATEGORIES[i % CATEGORIES.length]!;
-    return { role, share, lines: Math.floor(i / CATEGORIES.length), readerLines: i };
+    return { role, share, lines: 0, readerLines: i };
   });
+  const [lines, readerLines] = [linesOver(fills, 'lines'), linesOver(fills, 'readerLines')];
+  return fills.map((fill, i) => ({ ...fill, lines: lines[i]!, readerLines: readerLines[i]! }));
 }
 
 /** As a colour for `fill`. */
