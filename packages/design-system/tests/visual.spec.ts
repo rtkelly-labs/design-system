@@ -1188,6 +1188,8 @@ for (const [story, title] of [
   ['components-marketing-pricinggrid--default', '[data-slot="pricing-grid"] h2'],
   ['components-data-traceviewer--checkout', '[data-slot="trace-viewer"] h3'],
   ['docs-content-prose--default', '[data-slot="prose"] h2'],
+  // A compact stage's title is a label, and says so for itself.
+  ['components-data-pipeline--compact', '[data-slot="pipeline-stage"] .type-label'],
 ] as const) {
   test(`${story} — a word longer than the line stays on a phone`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
@@ -1195,7 +1197,7 @@ for (const [story, title] of [
     await page.goto(`/iframe.html?id=${story}&viewMode=story`);
     await waitForStoryReady(page, story);
     const heading = page.locator(title).first();
-    for (const word of ['Rechtsschutzversicherungsgesellschaften', 'acme.billing.release.checks.accessibility']) {
+    for (const word of ['Rechtsschutzversicherungsgesellschaften', 'acme.billing.release.checks.accessibility.keyboard.navigation']) {
       const over = await heading.evaluate(async (el, text) => {
         await document.fonts.ready;
         el.textContent = text;
