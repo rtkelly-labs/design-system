@@ -169,7 +169,7 @@ export function placeLevels(measure: TextWidth, levels: readonly Level[], width:
       const text = texts.find((t) => measure(t, true) <= width) ?? cutName(measure, texts[texts.length - 1]!, width, true);
       const at = [-4, 13, -4 - LINE, 13 + LINE, -4 - 2 * LINE].map((d) => y + d).find((t) => t >= 9 && t <= height - 2
         && out.every((o) => !o || Math.abs(o.y - t) >= LINE)
-        && levels.every((other) => other.y < t - 11 || other.y > t + 2));
+        && !levels.some((other) => other.y >= t - 11 && other.y <= t + 2));
       if (at !== undefined) out[i] = { y: at, text };
       return at !== undefined;
     });
