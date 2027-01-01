@@ -108,7 +108,7 @@ function layOut({ data, width, height: wanted, orientation, showValues, valueDom
   // Given ends stay as they are while the bars move, so what is written is decided from them.
   const ends = valueDomain ?? values;
   const domain = valueEnds(ends);
-  const ways = formatValue ? [(value: number) => withMinus(formatValue(value))] : valueNumbers(ends, locale);
+  const ways = formatValue ? [(value: number) => withMinus(formatValue(value))] : valueNumbers(ends, locale, valueDomain !== undefined);
   const room = (way: (value: number) => string) => widest(measure, [...values, ...(valueDomain ?? [])].map(way), true);
 
   const axisFor = (plot: number, along: 'x' | 'y', range: [number, number]) =>

@@ -37,6 +37,12 @@ describe('BarChart', () => {
     expect(container.querySelector('rect')).not.toBeNull();
   });
 
+  it('never prints different bars alike on a given axis', () => {
+    const data = [1_840_000, 1_620_000, 2_310_000].map((value, i) => ({ label: 'ABC'[i]!, value }));
+    render(<BarChart orientation="horizontal" width={180} data={data} valueDomain={[0, 10_000_000]} />);
+    for (const text of ['1.8M', '1.6M', '2.3M']) expect(screen.getByText(text)).toBeDefined();
+  });
+
   it('prints and reads out values as formatValue gives them', () => {
     render(<BarChart data={[{ label: 'A', value: -36.700000001 }]} formatValue={(value) => value.toFixed(1)} onBarClick={() => {}} />);
     expect(screen.getByText('−36.7')).toBeDefined();

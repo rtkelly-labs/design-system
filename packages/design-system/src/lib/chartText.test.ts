@@ -41,6 +41,30 @@ describe('chartText', () => {
     const [placed, lost] = placeLevels(aboutWidth, [{ y: 50, texts: ['Page'], weight: 2 }, { y: NaN, texts: ['Warn'], weight: 1 }], 200, 100);
     expect([placed?.text, lost]).toEqual(['Page', undefined]);
   });
+  it('never writes two values alike that are 5% of a given axis apart', async () => {
+    const share = fc.double({ min: 0, max: 1, noNaN: true });
+    await fc.assert(fc.property(fc.integer({ min: 10_000, max: 2_000_000_000 }), share, fc.double({ min: 0.051, max: 1, noNaN: true }), (most, from, apart) => {
+      const low = from * (1 - apart) * most;
+      for (const way of valueNumbers([0, most], undefined, true)) expect(way(low)).not.toBe(way(low + apart * most));
+    }), { numRuns: 1000 });
+  });
+  it('places a level as if one outside the plot were not there', async () => {
+    const at = (y: fc.Arbitrary<number>) => fc.record({ y, texts: fc.tuple(word), weight: fc.integer({ min: 0, max: 2 }) });
+    const outside = at(fc.oneof(fc.integer({ min: -40, max: -1 }), fc.integer({ min: 61, max: 100 })));
+    await fc.assert(fc.property(fc.array(at(fc.integer({ min: 0, max: 60 })), { maxLength: 4 }), fc.array(outside, { maxLength: 3 }), (levels, others) => {
+      expect(placeLevels(aboutWidth, [...levels, ...others], 400, 60).slice(0, levels.length)).toEqual(placeLevels(aboutWidth, levels, 400, 60));
+    }), { numRuns: 1000 });
+  });
+  it('cuts a name between characters, never inside one', async () => {
+    const characters = fc.array(fc.constantFrom('a', '-', 'é', 'e\u0301', '😀', '👩‍💻', '🇬🇧', '語'), { minLength: 1, maxLength: 20 });
+    await fc.assert(fc.property(characters, fc.integer({ min: 20, max: 160 }), (name, room) => {
+      const text = cutName(aboutWidth, name.join(''), room);
+      if (text === name.join('') || text === '…') return;
+      const [start, end] = text.split('…');
+      expect(name.map((_, i) => name.slice(0, i).join(''))).toContain(start);
+      expect(name.map((_, i) => name.slice(i).join(''))).toContain(end);
+    }), { numRuns: 1000 });
+  });
   it('breaks a name after a hyphen, a space or a slash, and cuts its middle', () => {
     expect(breakNames(aboutWidth, ['image-resizer', 'web'], 70)).toEqual([['image-', 'resizer'], ['web']]);
     expect(breakNames(aboutWidth, ['notifications'], 60)).toBeUndefined();
