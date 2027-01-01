@@ -22,6 +22,8 @@ export interface Facts {
   moments: number;
   /** Measures in each row. */
   numbers: number;
+  /** The lowest number there is. */
+  least: number;
 }
 
 export type Shape = 'figure' | 'names' | 'grid' | 'repeats' | 'numbers' | 'time' | 'readings' | 'events' | 'links' | 'places';
@@ -111,7 +113,7 @@ export const TREE: Record<Shape, Partial<Record<Says, Leaf>>> = {
     ranking: all(missing('Lines of position', 'Shows who overtook whom', 'Hides by how much'), { ...TABLE, name: 'Table with a small line in each row' }),
   },
   readings: {
-    distribution: all({ name: 'Heatmap over time', chart: 'LatencyHeatmap', good: 'Shows two groups that an average hides', catch: 'Needs many readings' }, { ...HISTOGRAM, catch: 'Hides when it happened' }, missing('A dot for each reading', 'Shows every one, and the odd ones out', 'Busy when there are many')),
+    distribution: all({ name: 'Heatmap over time', chart: 'LatencyHeatmap', good: 'Shows two groups that an average hides', catch: 'Needs many readings', only: (f) => f.least >= 0 }, { ...HISTOGRAM, catch: 'Hides when it happened' }, missing('A dot for each reading', 'Shows every one, and the odd ones out', 'Busy when there are many')),
   },
   events: {
     change: all({ name: 'Timeline', chart: 'IncidentTimeline', good: 'The order, and what each was', catch: 'Long when there are many' }),

@@ -21,6 +21,8 @@ export function finding({ rows, facts, unit, partial }: Arranged, says: Says): s
   const numbers = of('number');
   const measure = numbers[0];
   const say = (value: number) => write(value, unit);
+  /** For `half are 5 or less`, which rounding could make untrue. */
+  const near = (value: number) => (Number.parseFloat(say(value).replaceAll(',', '')) === value ? say(value) : `about ${say(value)}`);
   if (rows.length === 0 || facts.shape === 'events') return undefined;
   if (!measure) return undefined;
   const values = rows.map((row) => Number(row[measure]));
@@ -40,10 +42,10 @@ export function finding({ rows, facts, unit, partial }: Arranged, says: Says): s
     // A step with a few readings in it says little.
     const [top] = steps.filter((step) => step.size >= rows.length / steps.length / 2).sort((a, b) => b.middle - a.middle || a.at.localeCompare(b.at, 'en'));
     const usual = median(values);
-    return top && usual > 0 && top.middle > usual * 1.2 ? `${every === 'day' || every === 'month' ? writeTime(top.at) : `The ${every} from ${writeTime(top.at)}`} was highest: half were ${say(top.middle)} or more` : undefined;
+    return top && usual > 0 && top.middle > usual * 1.2 ? `${every === 'day' || every === 'month' || every === 'year' ? writeTime(top.at) : `The ${every} from ${writeTime(top.at)}`} was highest: half were ${near(top.middle)} or more` : undefined;
   }
   if (says === 'distribution') {
-    const [middle, high] = [say(median(values)), say(quantile(values, 0.9))];
+    const [middle, high] = [near(median(values)), near(quantile(values, 0.9))];
     return facts.shape === 'repeats' || rows.length < 10 || middle === high ? undefined : `Half are ${middle} or less, and one in ten is ${high} or more`;
   }
   if (facts.shape === 'figure') {
@@ -75,7 +77,7 @@ export function finding({ rows, facts, unit, partial }: Arranged, says: Says): s
     }
     const [most, second] = [...ends].sort((a, b) => Math.abs(b.last - b.first) - Math.abs(a.last - a.first));
     if (!most || most.points.length < 2) return undefined;
-    const called = (name: string) => (names[0] ? name : name === 'How many' ? 'The count' : name === 'Failed' ? 'The share that failed' : plain(name));
+    const called = (name: string) => (names[0] ? name : name.startsWith('How many') ? 'The count' : name.startsWith('Failed') ? 'The share that failed' : plain(name));
     const moved = Math.abs(most.last - most.first);
     // A spike that is over by the end would be missed by looking at the ends.
     const [spike] = ends.map(({ name, points }) => ({ name, usual: median(points.map((point) => point.value)), peak: points.reduce((high, point) => (point.value > high.value ? point : high)) })).sort((a, b) => b.peak.value - b.usual - (a.peak.value - a.usual));

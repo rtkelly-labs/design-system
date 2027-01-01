@@ -9,9 +9,9 @@ import { exampleIn } from '@/lib/charts/examples';
 import { finding } from '@/lib/charts/finding';
 import { median, quantile } from '@/lib/charts/maths';
 import { arrange, columnsOf, detail, marks, measured, questions, subjectOf, type Arranged, type Columns, type Detail, type Every, type Focus, type How, type Question } from '@/lib/charts/questions';
-import { given, parseRows, read, type Answer, type Reading } from '@/lib/charts/read';
+import { answerTo, given, parseRows, read, type Answer, type Reading } from '@/lib/charts/read';
 import { SAMPLES } from '@/lib/charts/samples';
-import { specOf, type Added } from '@/lib/charts/spec';
+import { loudest, specOf, type Added } from '@/lib/charts/spec';
 import { extras, shortlist, type Kind, type Option, type Row } from '@/lib/charts/tree';
 import { write, writeTime } from '@/lib/charts/words';
 import { ChartPreview } from './ChartPreview';
@@ -21,12 +21,12 @@ const PASTED = 'Pasted rows';
 const UNREAD = 'I could not read rows from that. It needs a first line of column names, or a JSON list of objects.';
 const NONE: ReadonlySet<string> = new Set();
 const KINDS: Record<Kind | 'skip', string> = { number: 'Number', name: 'Name', time: 'Time', place: 'Place', skip: 'Not used' };
-const SPAN: Record<Every, string> = { given: 'As in the file', minute: 'Each minute', 'five minutes': 'Every five minutes', hour: 'Each hour', day: 'Each day', week: 'Each week', month: 'Each month' };
+const SPAN: Record<Every, string> = { given: 'As in the file', minute: 'Each minute', 'five minutes': 'Every five minutes', hour: 'Each hour', day: 'Each day', week: 'Each week', month: 'Each month', year: 'Each year' };
 const ROW = 'flex w-full cursor-pointer items-center justify-between gap-4 text-left text-content-primary';
 const CHOICE = `${ROW} border border-edge-default bg-surface-base p-4 hover:border-edge-strong hover:bg-surface-raised aria-pressed:border-accent-primary`;
 
-/** `limits` has one for each thing measured, because a limit in milliseconds means nothing to a count. */
-interface Source { name: string; rows: readonly Row[]; cut: boolean; added: Added; limits: Readonly<Record<string, number>> }
+/** `limits` has one for each thing measured, or nothing where a person emptied it, because a limit in milliseconds means nothing to a count. */
+interface Source { name: string; rows: readonly Row[]; cut: boolean; added: Added; limits: Readonly<Record<string, number | ''>> }
 const measures = ({ of }: Question) => (typeof of === 'string' ? of : `column ${of[0]}`);
 function open(name: string, text: string, added: Added = {}): Source {
   const all = parseRows(text);
@@ -68,6 +68,9 @@ const draws = (asked: Asked): readonly Option[] => shortlist(asked.arranged.fact
 /** What is on, without what these rows have no place for. */
 const suiting = (on: ReadonlySet<string>, { arranged }: Asked, chart: string | undefined): ReadonlySet<string> => { const can = extras(arranged.facts, chart).map((extra) => extra.id); return new Set([...on].filter((id) => can.includes(id))); };
 
+/** The limit a person gave, unless they emptied it. */
+const limitOf = (source: Source, question: Question) => { const limit = source.limits[measures(question)]; return limit === '' ? undefined : limit; };
+
 type At = 'data' | 'columns' | 'question' | 'detail' | 'chart' | 'finish';
 const Lines = ({ children }: { children: ReactNode }) => <ul className="m-0 list-none border-t border-edge-subtle p-0">{children}</ul>;
 
@@ -96,7 +99,7 @@ export function ChartTool() {
   const choose = (next: string | undefined) => { setWanted(next); setChosen({}); setPicked(undefined); setOn(NONE); setHeadline(undefined); };
   const answer = (next: Readonly<Record<string, Answer>>) => { setAnswers({ ...answers, ...next }); choose(undefined); };
   const look = (next: Focus) => { setFocus({ ...focus, ...next }); choose(undefined); };
-  const add = ({ limit, ...next }: Added) => { if (source && question) setSource({ ...source, added: { ...source.added, ...next }, limits: limit === undefined ? source.limits : { ...source.limits, [measures(question)]: limit } }); };
+  const add = ({ limit, ...next }: Adding) => { if (source && question) setSource({ ...source, added: { ...source.added, ...next }, limits: limit === undefined ? source.limits : { ...source.limits, [measures(question)]: limit } }); };
   /** Takes the rows, and stops to ask about them only where something in them is unclear. */
   const take = (name: string, text: string, added?: Added) => {
     picks.current += 1;
@@ -154,7 +157,7 @@ export function ChartTool() {
         lead={none ? 'There is nothing to draw in these rows yet. A chart needs a number, a date, or a name that is used more than once.' : source.cut ? `Only the first ${write(MOST_ROWS)} rows are used.` : undefined}>
         <div className="grid gap-8">
           {doubts.map((doubt) => (
-            <RadioGroup key={doubt.column} legend={`${doubt.column}: ${doubt.about}`} value={answers[doubt.column] ?? doubt.choices[0]!.answer} onValueChange={(next) => answer({ [doubt.column]: next as Answer })}>
+            <RadioGroup key={doubt.column} legend={`${doubt.column}: ${doubt.about}`} value={answerTo(answers, doubt.column) ?? doubt.choices[0]!.answer} onValueChange={(next) => answer({ [doubt.column]: next as Answer })}>
               {doubt.choices.map((choice) => <Radio key={choice.answer} value={choice.answer} label={choice.label} />)}
             </RadioGroup>
           ))}
@@ -231,7 +234,7 @@ export function ChartTool() {
         <div className={`grid grid-cols-[minmax(0,1fr)] items-start gap-4 ${drawn.length > 1 ? '@5xl:grid-cols-[repeat(2,minmax(0,1fr))]' : ''}`} data-part="shortlist">
           {drawn.map((one) => (
             <article key={one.name} className={`min-w-0 border ${one === option ? 'border-accent-primary' : 'border-edge-default'}`}>
-              <div inert className="max-h-96 overflow-hidden border-b border-edge-subtle p-4"><ChartPreview plan={{ arranged: asked.arranged, says: asked.question.says, option: one, on: suiting(new Set([...on].filter((id) => id === 'limit')), asked, one.chart), added: { ...source.added, limit: source.limits[measures(asked.question)] }, measure: asked.measure }} /></div>
+              <div inert className="max-h-96 overflow-hidden border-b border-edge-subtle p-4"><ChartPreview plan={{ arranged: asked.arranged, says: asked.question.says, option: one, on: suiting(new Set([...on].filter((id) => id === 'limit')), asked, one.chart), added: { ...source.added, limit: limitOf(source, asked.question) }, measure: asked.measure }} /></div>
               <div className="p-4">
                 <h3 className="m-0 type-heading-4">{one.name}</h3>
                 <p className="m-0 mt-1 type-note text-content-secondary">{one.good}. {one.catch}.</p>
@@ -275,13 +278,14 @@ export function ChartTool() {
   );
 }
 
+type Adding = Omit<Added, 'limit'> & { limit?: number | '' };
 interface FinishProps {
   source: Source;
   asked: Asked;
   option: Option;
   on: ReadonlySet<string>;
   setOn: (on: ReadonlySet<string>) => void;
-  add: (next: Added) => void;
+  add: (next: Adding) => void;
   headline: string | undefined;
   setHeadline: (title: string) => void;
 }
@@ -291,36 +295,40 @@ function Finish({ source, asked, option, on, setOn, add, headline, setHeadline }
   const { arranged, question, measure } = asked;
   const { rows, facts } = arranged;
   const first = (...kinds: string[]) => facts.fields.find((field) => kinds.includes(field.kind))?.name;
-  const [number, time, named] = [first('number'), first('time'), first('name', 'place')];
+  const [number, time] = [first('number'), first('time')];
+  const groups = facts.fields.filter((field) => field.kind === 'name' || field.kind === 'place');
+  // Where there is a chart for each of one, the bars are the other, which has more.
+  const named = facts.shape === 'grid' ? groups.toSorted((a, b) => a.distinct - b.distinct)[1]?.name : groups[0]?.name;
+  const lined = option.name.startsWith('One line');
   const moments = time ? [...new Set(rows.map((row) => String(row[time])))].sort() : [];
   const from = source.added;
   // The last step that had started when it happened.
   const near = from.event && moments.findLast((moment) => moment <= from.event!.time);
-  const biggest = number && named ? [...rows].sort((a, b) => Number(b[number]) - Number(a[number]))[0]?.[named] : undefined;
   const values = number ? rows.map((row) => Number(row[number])) : [];
-  const names = named ? [...new Set(rows.map((row) => String(row[named])))] : [];
+  const sizes = named && number ? rows.map((row) => ({ id: String(row[named]), most: Number(row[number]) })) : lined ? facts.fields.filter((field) => field.kind === 'number').map(({ name }) => ({ id: name, most: Math.max(...rows.map((row) => Number(row[name]))) })) : [];
+  const names = [...new Set(sizes.map((one) => one.id))];
+  const limit = source.limits[measures(question)] ?? (values.length > 0 ? Math.round(quantile(values, 0.9) || median(values)) : '');
   const added: Added = {
-    limit: source.limits[measures(question)] ?? (values.length > 0 ? Math.round(quantile(values, 0.9) || median(values)) : undefined),
+    limit: limit === '' ? undefined : limit,
     event: moments.length > 0 ? { time: near ?? moments[Math.floor(moments.length / 2)]!, label: from.event?.label ?? 'What happened' } : undefined,
-    pick: from.pick !== undefined && names.includes(from.pick) ? from.pick : biggest === undefined ? undefined : String(biggest),
+    pick: from.pick !== undefined && names.includes(from.pick) ? from.pick : sizes.length > 0 ? loudest(sizes) : undefined,
     change: from.change ?? '',
   };
   const title = headline ?? asked.found ?? '';
-  const [limit, setLimit] = useState<string>();
-  const shown = suiting(limit === '' ? new Set([...on].filter((id) => id !== 'limit')) : on, asked, option.chart);
-  const plan = { arranged, says: question.says, option, on: shown, added, measure };
+  const plan = { arranged, says: question.says, option, on: suiting(on, asked, option.chart), added, measure };
   const code = codeOf(specOf(plan), title);
   const more = extras(facts, option.chart).filter((extra) => extra.how && (extra.id !== 'pick' || names.length > 1));
   const field: Partial<Record<string, ReactNode>> = {
-    limit: <div className="max-w-60"><Input label={`Limit${arranged.unit ? ` (${arranged.unit})` : ''}`} type="number" inputMode="decimal" value={limit ?? added.limit ?? ''} onChange={(event) => { const { value } = event.target; setLimit(value); if (value !== '') add({ limit: Number(value) }); }} /></div>,
+    limit: <div className="max-w-60"><Input label={`Limit${arranged.unit ? ` (${arranged.unit})` : ''}`} type="number" inputMode="decimal" value={limit} onChange={(event) => add({ limit: event.target.value === '' ? '' : Number(event.target.value) })} /></div>,
     change: <div className="max-w-60"><Input label="Change" placeholder="+3 since last week" value={added.change} onChange={(event) => add({ change: event.target.value })} /></div>,
     events: added.event ? <div className="grid gap-3 sm:grid-cols-2"><Input label="What happened" value={added.event.label} onChange={(event) => add({ event: { ...added.event!, label: event.target.value } })} /><Select native label="When" value={added.event.time} onValueChange={(next) => add({ event: { ...added.event!, time: next } })} options={moments.map((value) => ({ value, label: writeTime(value, moments) }))} /></div> : undefined,
-    pick: <div className="max-w-80"><Select native label="Which one" value={added.pick} onValueChange={(pick) => add({ pick })} options={names.map((value) => ({ value, label: value }))} /></div>,
+    pick: <div className="max-w-80"><Select native label={lined ? 'The line picked out' : 'Which one'} value={added.pick} onValueChange={(pick) => add({ pick })} options={names.map((value) => ({ value, label: value }))} /></div>,
   };
   return (
     <div className="grid gap-8">
       <div className="min-w-0 border border-edge-default p-4 @4xl:p-6" data-part="preview">{title ? <h3 className="m-0 mb-4 type-heading-3">{title}</h3> : null}<ChartPreview plan={plan} /></div>
       <div className="max-w-xl"><Input label="Title" value={title} onChange={(event) => setHeadline(event.target.value)} helperText={headline === undefined && title ? 'Worked out from your data. Change it to say what matters.' : undefined} /></div>
+      {lined && names.length > 1 ? field.pick : null}
       {more.length > 0 ? (
         <div className="grid gap-6 md:grid-cols-2">{more.map((extra) => (
           <div key={extra.id} className="grid content-start gap-3">

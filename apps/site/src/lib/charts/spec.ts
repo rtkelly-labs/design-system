@@ -24,7 +24,7 @@ export interface Plan { arranged: Arranged; says: Says; option: Option; on: Read
 /** To four figures, or to a whole number where that is more. */
 const count = (value: number) => (Math.abs(value) >= 1000 ? Math.round(value) : Number(value.toPrecision(4)));
 /** Written out for code: `12%` or `120 ms`. */
-const written = (unit: string | undefined) => (unit ? fn(`(value) => \`\${(Math.abs(value) < 100 ? Number(value.toPrecision(3)) : Math.round(value)).toLocaleString('en')}${unit === '%' ? '%' : ` ${unit}`}\``, (value: never) => write(value, unit)) : fn("(value) => value.toLocaleString('en')", (value: never) => (value as number).toLocaleString('en')));
+const written = (unit: string | undefined) => (unit ? fn(`(value) => \`\${value.toLocaleString('en', Math.abs(value) < 100 ? { maximumSignificantDigits: 3 } : { maximumFractionDigits: 0 })}${unit === '%' ? '%' : ` ${unit}`}\``, (value: never) => write(value, unit)) : fn("(value) => value.toLocaleString('en')", (value: never) => (value as number).toLocaleString('en')));
 /** For the ends of bars that were cut from the readings, where every digit would be noise. The charts write milliseconds themselves. */
 const rough = (unit: string | undefined) => (unit === 'ms' ? undefined : unit ? written(unit) : fn("(value) => value.toLocaleString('en', { maximumSignificantDigits: 3 })", (value: never) => (value as number).toLocaleString('en', { maximumSignificantDigits: 3 })));
 /** The histogram and the heatmap count requests unless they are told what. */
@@ -33,6 +33,9 @@ const readings = () => ({ requests: fn('(written) => `${written} readings`', (te
 const groupBy = (rows: readonly Row[], name: string) => group(rows, (row) => String(row[name]));
 const small = (children: Spec[]) => el('div', { className: 'grid gap-6 md:grid-cols-2' }, ...children);
 const headed = (title: string, chart: Spec) => el('div', {}, el('h4', { className: 'm-0 mb-2 type-label text-content-primary' }, title), chart);
+
+/** The line to pick out when nobody has: the one that goes highest. */
+export const loudest = (lines: readonly { id: string; most: number }[]) => lines.reduce((top, line) => (line.most > top.most ? line : top)).id;
 
 export function specOf({ arranged, says, option, on, added, measure: about }: Plan): Spec {
   const { rows, facts, unit } = arranged;
@@ -63,8 +66,8 @@ export function specOf({ arranged, says, option, on, added, measure: about }: Pl
       return el('div', { className: 'flex items-center gap-6' }, el('span', { className: 'type-stat' }, write(points.at(-1)!, unit)), el('Sparkline', { data: points, baseline: limit, marker: true, width: 180, height: 40 }));
     }
     const trend = on.has('trend') ? [{ id: 'Trend', label: 'Trend', points: rollingMean(series[0]!.points) }] : [];
-    const most = Math.max(...series.flatMap((one) => one.points.map((point) => point[1])), limit ?? -Infinity);
-    const least = Math.min(...values, limit ?? Infinity);
+    const all = [...series.flatMap((one) => one.points.map((point) => point[1])), ...(limit === undefined ? [] : [limit])];
+    const [least, most] = [Math.min(...all), Math.max(...all)];
     const shared = {
       unit,
       annotations: on.has('events') && added.event ? [{ time: moment(added.event.time), label: added.event.label }] : undefined,
@@ -72,14 +75,14 @@ export function specOf({ arranged, says, option, on, added, measure: about }: Pl
     };
     if (option.name.startsWith('A small chart')) {
       const low = Math.min(0, least);
-      const scale = [low, most + (most - low) * 0.05 || 1];
+      const scale = [low, most + ((most - low) * 0.05 || 1)];
       return small(series.map((one) => headed(one.label, el('TimeSeriesChart', { title: one.label, showTitle: false, series: [one], legend: 'none', height: 170, density: 'compact', yDomain: scale, ...shared }))));
     }
     const picked = option.name.startsWith('One line') || trend.length > 0;
     const stacked = option.name.startsWith('Stacked');
     return el('TimeSeriesChart', {
       title: about, showTitle: false, series: [...trend, ...series], height: 320, legend: series.length + trend.length > 1 ? 'top' : 'none',
-      variant: stacked ? 'stacked' : undefined, colorStrategy: picked ? 'emphasis' : undefined, emphasisSeriesId: picked ? (trend.length > 0 ? 'Trend' : added.pick ?? series[0]!.id) : undefined,
+      variant: stacked ? 'stacked' : undefined, colorStrategy: picked ? 'emphasis' : undefined, emphasisSeriesId: picked ? (trend.length > 0 ? 'Trend' : series.find((one) => one.id === added.pick)?.id ?? loudest(series.map((one) => ({ id: one.id, most: Math.max(...one.points.map((point) => point[1])) })))) : undefined,
       // A line may start above zero, and does where its changes would be too small to see.
       yDomain: !stacked && least > most * 0.6 ? 'data' : undefined, ...shared,
     });
@@ -104,9 +107,11 @@ export function specOf({ arranged, says, option, on, added, measure: about }: Pl
       notes.push(`Each bar is the difference from the average, ${write(average, unit)}.`);
     }
     if (data.length > 20) {
-      const rest = data.slice(10);
+      // The one a person picks out is there too, wherever it comes.
+      const shown = data.filter((bar, i) => i < 10 || (on.has('pick') && bar.label === added.pick));
+      const rest = data.filter((bar) => !shown.includes(bar));
       notes.push(share ? `The other ${rest.length} have ${write(sum(rest.map((bar) => bar.value)), '%')} between them.` : `${rest.length} more are not shown.`);
-      data = data.slice(0, 10);
+      data = shown;
     }
     const chart = el('BarChart', { data: accent(data), responsive: true, orientation: !time && data.length > 5 ? 'horizontal' : undefined, height: !time && data.length > 5 ? Math.max(200, data.length * 34) : 300, formatValue: written(share ? '%' : unit), ariaLabel: about });
     return notes.length > 0 ? el('div', {}, chart, el('p', { className: 'm-0 mt-2 type-note text-content-secondary' }, notes.join(' '))) : chart;

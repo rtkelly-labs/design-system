@@ -137,6 +137,62 @@ test('numbers below zero stay on their charts', () => {
   assert.ok(Number(low) <= -10 && Number(high) > -9);
 });
 
+test('dates are real ones, and what is left out is said, however they are written', () => {
+  const days = (odd: string, ...more: string[]) => read(parseRows(`day;n\n${[...more, odd].map((day, i) => `${day};${i}`).join('\n')}`));
+  const many = (write: (day: string) => string) => Array.from({ length: 12 }, (_, i) => write(String(i + 13)));
+  for (const [odd, write] of [['2026-02-30', (day: string) => `2026-02-${day}`], ['02/13/2026', (day: string) => `${day}/02/2026`], ['TBC', (day: string) => `${day}/02/2026`], ['30 Feb 2026', (day: string) => `${day} Feb 2026`]] as const) {
+    const from = days(odd, ...many(write));
+    assert.deepEqual([from.kinds.day, from.rows[0]!.day, from.rows.at(-1)!.day, from.doubts.length], ['time', '2026-02-13', null, 1], odd);
+    assert.ok(from.doubts[0]!.about.includes(`“${odd}”`), odd);
+  }
+  // A time of day has no place among dates.
+  assert.deepEqual(read(parseRows('t,n\n09:30,4\n2026-01-01T10:00Z,5'), { t: 'time' }).rows.map((row) => row.t), [null, '2026-01-01T10:00:00']);
+  // What a person says goes before how it looks.
+  const slashed = parseRows('Day,Value\n01/02/2026,1\n02/02/2026,2');
+  assert.deepEqual([read(slashed, { Day: 'number' }).rows[0]!.Day, read(slashed, { Day: 'name' }).rows[0]!.Day, read(slashed, { Day: 'month-first' }).rows[0]!.Day], [null, '01/02/2026', '2026-01-02']);
+});
+
+test('a column can be called anything, and ids stay as they are', () => {
+  assert.deepEqual(read(parseRows('constructor,n\na,1\nb,2')).kinds, { constructor: 'name', n: 'number' });
+  assert.equal(codeOf({ el: 'DataTable', props: { data: parseRows('__proto__,n\na,1') } }, '').includes("['__proto__']: 'a'"), true);
+  assert.equal(read(parseRows('Product,n\n007,1\n008,2\n009,3\n010,4\n011,5\nunknown,6')).rows[0]!.Product, '007');
+  assert.deepEqual(answers(read(parseRows('How many\na\na\nb'))).map(({ arranged }) => arranged.rows)[0], [{ 'How many': 'a', 'How many (2)': 2 }, { 'How many': 'b', 'How many (2)': 1 }]);
+});
+
+test('times keep what the file says of them: no day, and no month', () => {
+  const clock = read(parseRows(`time,latency_ms\n${Array.from({ length: 300 }, (_, i) => `${String(9 + Math.floor(i / 60)).padStart(2, '0')}:${String(i % 60).padStart(2, '0')},${i >= 120 && i < 125 ? 900 : 10}`).join('\n')}`));
+  for (const { question, arranged } of answers(clock)) assert.doesNotMatch(`${JSON.stringify(arranged.rows)}${finding(arranged, question.says)}`, /2026|Jan/);
+  const years = read(parseRows(`Year,Kind\n${[2015, 2015, 2016, 2018, 2018, 2018, 2019].flatMap((year) => [year, year]).map((year) => `${year},a`).join('\n')}`));
+  assert.deepEqual(answers(years).find(({ question }) => question.id === 'busy')!.arranged.rows.map((row) => [row.Year, row['How many']]).toSorted(), [['2015', 4], ['2016', 2], ['2017', 0], ['2018', 6], ['2019', 2]]);
+});
+
+test('a sentence holds after rounding, and the code writes numbers as the chart does', async () => {
+  const halves = read(parseRows(`n\n${'0\n'.repeat(10)}${'100.6\n'.repeat(10)}`));
+  const { arranged } = answers(halves)[0]!;
+  assert.match(finding(arranged, 'distribution')!, /one in ten is about 101 or more$/);
+  await fc.assert(fc.property(fc.double({ min: -1e6, max: 1e6, noNaN: true }), fc.constantFrom('ms', '%', 's'), (value, unit) => {
+    const spec = specOf({ arranged: { rows: [{ a: 'x', n: 1 }, { a: 'y', n: 2 }], kinds: {}, unit, partial: false, facts: { rows: 2, fields: [{ name: 'a', kind: 'name', distinct: 2 }, { name: 'n', kind: 'number', distinct: 2 }], shape: 'names', names: 2, groups: 2, moments: 0, numbers: 1, least: 1 } }, says: 'ranking', option: { name: 'Bars', chart: 'BarChart', good: '', catch: '' }, on: new Set(), added: {}, measure: 'n' });
+    const format = spec.props.formatValue as ((value: number) => string) & { code: string };
+    assert.equal((new Function(`return ${format.code}`)() as (value: number) => string)(value), format(value));
+  }));
+});
+
+test('what a person picks out is on the chart, and the charts hold every line', () => {
+  const draw = (text: string, id: string, chart: string, pick?: string) => {
+    const { question, way, how, arranged } = answers(read(parseRows(text))).find((one) => one.question.id === id)!;
+    const option = shortlist(arranged.facts, question.says).options.find((one) => one.name === chart)!;
+    return JSON.stringify(specOf({ arranged, says: question.says, option, on: new Set(['pick']), added: { pick }, measure: measured(question, way, how) }));
+  };
+  const teams = `Team,Sales\n${Array.from({ length: 30 }, (_, i) => `T${i},${100 - i}`).join('\n')}`;
+  assert.match(draw(teams, 'rank', 'Bars for the top ten', 'T29'), /"label":"T29","value":71,"accent":"primary".*19 more are not shown/);
+  const lines = `Day,Team,Sales\n${[1, 2].flatMap((day) => Array.from({ length: 7 }, (_, i) => `2026-01-0${day},T${i},${i * day}`)).join('\n')}`;
+  assert.match(draw(lines, 'lines', 'One line picked out'), /"emphasisSeriesId":"T6"/);
+  assert.match(draw(lines, 'lines', 'One line picked out', 'T2'), /"emphasisSeriesId":"T2"/);
+  assert.match(draw('Day,Temp A,Temp B\n2026-01-01,10,-10\n2026-01-02,20,-9', 'change', 'A small chart for each'), /"yDomain":\[-10,/);
+  const cold = read(parseRows(`time,Temp\n${Array.from({ length: 300 }, (_, i) => `2026-01-${String((i % 28) + 1).padStart(2, '0')}T${String(i % 24).padStart(2, '0')}:10,${-5 - (i % 9)}`).join('\n')}`));
+  assert.ok(answers(cold).every(({ question, arranged }) => shortlist(arranged.facts, question.says).options.every((option) => option.chart !== 'LatencyHeatmap')));
+});
+
 test('words from a file do not change the code around them', () => {
   const code = codeOf({ el: 'BarChart', props: { data: [{ label: '<North team', value: 1 }, { label: 'a\r\nb', value: 2 }] } }, '');
   assert.match(code, /import \{ BarChart(, type \w+)? \}/);
@@ -165,7 +221,7 @@ test('every chart sent to is one the package has, and every branch can show the 
   assert.ok(Object.keys(EXTRAS).every((chart) => sent.has(chart)));
 });
 
-const value = fc.oneof(fc.integer({ min: -1e6, max: 1e6 }), fc.integer({ min: 200, max: 504 }), fc.double({ noNaN: true, min: -1e12, max: 1e12 }), fc.constantFrom('web', 'api', 'failed', 'passed', '東京', '2026-01-02', '2026-03', '2026-01-02T10:20', '2026-01-02 10:20:30 UTC', '2026-01-02T10:20:30+05', '2026-13-45', '007', '09:30', ''), fc.string(), fc.constant(null));
+const value = fc.oneof(fc.integer({ min: -1e6, max: 1e6 }), fc.integer({ min: 200, max: 504 }), fc.double({ noNaN: true, min: -1e12, max: 1e12 }), fc.constantFrom('web', 'api', 'failed', 'passed', '東京', '2026-01-02', '2026-03', '2026-01-02T10:20', '2026-01-02 10:20:30 UTC', '2026-01-02T10:20:30+05', '2026-13-45', '2026-02-30', '13/02/2026', '30 Feb 2026', '007', '09:30', ''), fc.string(), fc.constant(null));
 /** Columns of one kind, as most files have, and some of anything at all. */
 const column = fc.oneof(fc.constant(value), fc.constant(fc.integer({ min: 0, max: 900 }) as fc.Arbitrary<string | number | null>), fc.constant(fc.constantFrom('a', 'b', 'c') as fc.Arbitrary<string | number | null>), fc.constant(fc.integer({ min: 0, max: 5000 }).map((minutes) => new Date(Date.UTC(2026, 0, 1) + minutes * 60_000).toISOString().slice(0, 16)) as fc.Arbitrary<string | number | null>));
 const table = fc.array(fc.tuple(fc.oneof(fc.constantFrom('From', 'To', 'Year', 'City', 'Day', 'status', 'duration_ms', 'sales', 'cpu'), fc.string({ minLength: 1 }).filter((name) => name !== '__proto__')), column), { minLength: 1, maxLength: 6 })
