@@ -55,6 +55,7 @@ GanttChart	ink type
 Gauge	type
 GitHubIcon	ink
 Glyph	type
+HeatGrid	ground ink type
 IdChip	border ground ink type
 IncidentTimeline	ink type
 IndexedSection	border ground
@@ -139,5 +140,6 @@ TrackCard	border ground ink shadow
 TreeView	ink
 TypeSpecimen	ink
 VerdictBand	border ground padding-x padding-y shadow
+Wizard	ink
 WorkingLine	ink type
 XIcon	ink
