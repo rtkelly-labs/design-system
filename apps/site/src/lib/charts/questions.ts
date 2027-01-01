@@ -254,7 +254,8 @@ export function arrange(reading: Reading, question: Question, outcome: Outcome |
   const time = question.keys.find((key) => reading.kinds[key] === 'time');
   const numbers = typeof question.of === 'string' ? [] : question.of;
   const unit = question.of === 'failed' ? '%' : numbers[0] ? unitOf(numbers[0]) : undefined;
-  const source = complete(reading, question);
+  // A row that does not say how it ended has neither failed nor gone well.
+  const source = complete(reading, question).filter((row) => question.of !== 'failed' || (outcome !== undefined && (row[outcome.column] ?? '') !== ''));
   const finish = (rows: readonly Row[], kinds: Kinds, partial = false): Arranged => ({ rows, kinds, facts: describe(rows, kinds, shapeOf(question, reading.kinds)), unit, partial });
   const keyKinds = Object.fromEntries(question.keys.map((key) => [key, reading.kinds[key]!]));
   if (question.raw) return finish(source.map((row) => Object.fromEntries([...question.keys, ...numbers].map((name) => [name, row[name]!]))), { ...keyKinds, ...Object.fromEntries(numbers.map((name) => [name, 'number' as const])) });

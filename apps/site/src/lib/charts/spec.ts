@@ -135,6 +135,6 @@ export function specOf({ arranged, says, option, on, added, measure: about }: Pl
   const target = numbers[1] ? Number(rows[0]![numbers[1]]) : undefined;
   const value = values[0]!;
   if (option.chart === 'BulletChart') return el('div', { className: 'flex flex-wrap items-center gap-4' }, el('span', { className: 'type-label' }, `${measure} ${write(value, unit)}`), el('BulletChart', { value, target: target ?? value, bands: [0.6, 0.85, 1.1].map((part) => count(part * Math.max(value, target ?? 0))), width: 280, height: 32 }));
-  if (option.chart === 'Gauge') return el('p', { className: 'm-0' }, `${measure}: `, el('Gauge', { value, target, max: Math.max(100, value), showValue: true }));
+  if (option.chart === 'Gauge') return el('p', { className: 'm-0' }, `${measure}: `, el('Gauge', { value, target, max: Math.max(100, value, target ?? 0), showValue: true }));
   return el('StatCard', { title: measure, value: write(value, unit), subtitle: target === undefined ? undefined : `${numbers[1]} ${write(target, unit)}`, change: on.has('change') && added.change ? added.change : says === 'deviation' && target !== undefined ? `${write(value - target, unit)} from ${numbers[1]}` : undefined, changeType: 'neutral' });
 }

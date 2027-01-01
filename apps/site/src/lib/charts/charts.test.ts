@@ -67,6 +67,23 @@ test('counts a status of 500 as failed, and a 404 as not', () => {
   assert.deepEqual([...columnsOf(from).outcome!.failed], ['503']);
 });
 
+test('a row that does not say how it ended is not one that went well', () => {
+  const from = read(parseRows('route,status\n/a,500\n/a,\n/b,200\n/b,200\n/c,\n/c,'));
+  const question = questions(from, columnsOf(from)).find((one) => one.id === 'fails')!;
+  assert.deepEqual(arrange(from, question, columnsOf(from).outcome, { how: 'total', every: 'given' }).rows.map((row) => row['Failed']), [100, 0]);
+});
+
+test('a year has four digits', () => {
+  assert.deepEqual([[2024, 2025], [275761, 275762]].map(([one, other]) => read([{ Year: one!, a: 1 }, { Year: other!, a: 2 }]).kinds['Year']), ['time', 'number']);
+});
+
+test('a gauge reaches its target', () => {
+  const { question, way, how, arranged } = answers(read(parseRows('Used,Target\n68,800'))).find(({ question: { says } }) => says === 'deviation' || says === 'magnitude')!;
+  const option = shortlist(arranged.facts, question.says).options.find((one) => one.chart === 'Gauge')!;
+  const spec = specOf({ arranged, says: question.says, option, on: new Set(), added: {}, measure: measured(question, way, how) });
+  assert.match(JSON.stringify(spec), /"target":800,"max":800/);
+});
+
 test('a step on which nothing happened counts none', () => {
   const from = read(parseRows(`day,what\n${'2026-01-01,a\n'.repeat(10)}2026-01-04,a\n2026-01-05,b`));
   const question = questions(from, columnsOf(from)).find((one) => one.id === 'busy')!;

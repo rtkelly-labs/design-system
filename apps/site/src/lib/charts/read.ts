@@ -15,7 +15,7 @@ const isNumber = (value: unknown) => String(value ?? '').trim() !== '' && Number
 
 function kindOf(name: string, values: readonly (string | number | null | undefined)[]): Kind {
   const years = /^year$/i.test(name);
-  if (values.length > 0 && values.every((value) => TIME.test(String(value)) || (years && Number(value) > 1000))) return 'time';
+  if (values.length > 0 && values.every((value) => TIME.test(String(value)) || (years && /^[1-9]\d{3}$/.test(String(value))))) return 'time';
   if (PLACE.test(name)) return 'place';
   const numbers = values.length > 0 && !CODE.test(name) && values.every(isNumber);
   // `404` is a name for what happened, and not an amount.
