@@ -294,6 +294,7 @@ order, and nothing competes with them:
 
 1. **The subject**: its title and identity.
 2. **Its state**: the one sentence a reader came for, such as whether it can merge, then the reason in plain words.
+   `PageState` draws it.
 3. **Whether action is needed**: counts, worst first. `1 warn · 1 needs review · 2 pass`.
 
 Everything else is below and quieter. **Fold what is fine** behind a line that says how many it holds. **Say a thing

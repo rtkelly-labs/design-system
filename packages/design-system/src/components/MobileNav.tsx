@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { MenuIcon } from '../icons';
 import { useControllableState } from '../hooks/useControllableState';
@@ -132,6 +132,15 @@ export function MobileNav(
     return () => list.removeEventListener('change', onWiden);
   }, [isOpen, collapseQuery, setOpen]);
 
+  // A drawer that was open from the start has nothing to give focus back to, so it is given the trigger. Any
+  // later one goes back to what opened it, which need not be the trigger when `open` is controlled.
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [wasOpen, setWasOpen] = useState(drawerOpen);
+  const [fromStart, setFromStart] = useState(drawerOpen);
+  if (wasOpen !== drawerOpen) {
+    setWasOpen(drawerOpen);
+    if (drawerOpen) setFromStart(false);
+  }
   const close = useCallback(() => setOpen(false), [setOpen]);
   const context = useMemo(
     () => ({ orientation: 'vertical' as const, inMenu: false, onNavigate: close }),
@@ -141,6 +150,7 @@ export function MobileNav(
   return (
     <>
       <Button
+        ref={trigger}
         type="button"
         size="sm"
         data-slot="mobile-nav-trigger"
@@ -155,6 +165,7 @@ export function MobileNav(
         ref={ref}
         open={drawerOpen}
         onOpenChange={setOpen}
+        finalFocus={fromStart ? trigger : undefined}
         placement="left"
         title={title ?? messages.title}
         footer={footer}

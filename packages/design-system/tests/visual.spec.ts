@@ -83,6 +83,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-layout-generatedbackground--default', snapshot: 'generatedbackground-default.png' },
   { id: 'components-layout-generatedbackground--isometric', snapshot: 'generatedbackground-isometric.png', fullPage: true },
   { id: 'components-layout-pagetitle--with-subtitle', snapshot: 'pagetitle-with-subtitle.png' },
+  { id: 'components-layout-pagestate--intents', snapshot: 'pagestate-intents.png' },
   { id: 'components-layout-pageheader--with-children', snapshot: 'pageheader-with-children.png' },
   { id: 'components-content-noteblock--all-types', snapshot: 'noteblock-all-types.png' },
   { id: 'components-content-tldr--default', snapshot: 'tldr-default.png' },
@@ -1265,6 +1266,24 @@ test('ExperimentsView is no wider than a narrow page', { tag: '@chromium-only' }
     await waitForStoryReady(page, id);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   }
+});
+
+test('a German title breaks at a syllable once hyphens are on, and never in code', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'foundations-type-roles--hyphens';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  // The letters on the first line of the title, which starts with a word longer than it.
+  const firstLine = (region: string) => page.getByRole('region', { name: region }).getByRole('heading').evaluate(async (el) => {
+    await document.fonts.ready;
+    const text = el.firstChild as Text;
+    const letter = document.createRange();
+    const top = (at: number) => { letter.setStart(text, at); letter.setEnd(text, at + 1); return [...letter.getClientRects()].at(-1)!.top; };
+    return [...text.data].filter((_, at) => top(at) === top(0)).join('');
+  });
+  await expect.poll(() => firstLine('auto')).toBe('Benachrichtigungseinstel');
+  expect(await firstLine('manual')).toBe('Benachrichtigungseinstellu');
+  await expect(page.getByRole('region', { name: 'auto' }).locator('code')).toHaveCSS('hyphens', 'manual');
 });
 
 test.describe('Narrow containers', () => {
