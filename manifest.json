@@ -1,0 +1,17 @@
+{
+  "pr": "914",
+  "head": "d28af0de1f666705fd1fc8653df142745b77834b",
+  "base": "7075fee94263a1cd2bfae33c61f9dad43b13280c",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 488,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "boxplot-default",
+    "boxplot-few-numbers",
+    "boxplot-one-far-out"
+  ],
+  "unavailable": [],
+  "failures": []
+}
