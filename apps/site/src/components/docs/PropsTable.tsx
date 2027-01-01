@@ -3,10 +3,9 @@ import { componentDoc } from '@/lib/docs-data';
 import { Inline } from './Inline';
 
 /**
- * A component's props, exactly as react-docgen-typescript reads them from the
- * package source — the same extractor and options Storybook's props table
- * uses. Nothing here is typed by hand, so a renamed prop or a new JSDoc shows
- * up on the next build.
+ * A component's props, as its types in the package say (`scripts/props.mts`).
+ * Nothing here is typed by hand, so a renamed prop or a new JSDoc shows up on
+ * the next build.
  *
  * The first paragraph of each description is shown; the rest (this package
  * writes long rationale into its JSDoc) folds behind a disclosure.

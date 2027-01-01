@@ -65,8 +65,8 @@ export default function OverviewPage() {
           that same file, highlighted at build time, so the code you copy is the code that ran.
         </li>
         <li>
-          Props tables come from react-docgen-typescript run over the package source, with Storybook&apos;s own options.
-          The index files components by their Storybook titles and category order.
+          Props tables are read from the types in the package source by TypeScript. The index files components by their
+          Storybook titles and category order.
         </li>
         <li>
           Fake data comes from a seeded generator with a fixed start time. Every build, and every screenshot, shows the

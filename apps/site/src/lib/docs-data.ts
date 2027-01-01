@@ -2,7 +2,7 @@ import data from '@/generated/docs-data.json';
 
 /**
  * The package's own description of itself — story titles, the sidebar
- * vocabulary and react-docgen-typescript's props — as written by
+ * vocabulary and the props each component takes — as written by
  * `scripts/generate-docs-data.mts`. Nothing in here is authored by the site.
  */
 

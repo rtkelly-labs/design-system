@@ -162,7 +162,7 @@ export const MANIFEST = {
     kind: 'dev',
     why: 'Bundles the declarations TypeScript 7 emits into `dist/index.d.ts`. `tsup` has a step for this, but it needs the API that ended with 6.',
   },
-  typescript: { kind: 'dev', why: 'The compiler API that typescript-eslint and the scripts read. Held on 6: `import ts from \'typescript\'` gives only the version on 7, whose API is new and under other names. It moves when typescript-eslint and react-docgen-typescript (`apps/site`) do; our own scripts can then import the old API from `@typescript/typescript6`.' },
+  typescript: { kind: 'dev', why: 'The compiler API that typescript-eslint and the scripts read. Held on 6: `import ts from \'typescript\'` gives only the version on 7, whose API is new and under other names. It moves when typescript-eslint does; our own scripts can then import the old API from `@typescript/typescript6`.' },
   '@typescript/native': {
     kind: 'dev',
     why: 'TypeScript 7 (`npm:typescript@7`), for `pnpm typecheck` and the declarations in `dist/`. Goes away when `typescript` itself moves to 7.',
