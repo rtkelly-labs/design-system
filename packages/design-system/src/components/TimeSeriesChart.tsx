@@ -30,6 +30,7 @@ import {
   nearestIndex,
   nearestTimeIndex,
   nudgeLabels,
+  pointsAlong,
   pointsInRange,
   resolveTimeDomain,
   splitRuns,
@@ -618,7 +619,7 @@ export function TimeSeriesChart(
     weight: t.intent === 'danger' ? 1 : 0,
   })), innerWidth - 8, innerHeight);
   // The words go along their line to where no series, and no note, runs through them.
-  const drawnLines = [...geometry.flatMap((g) => g.lines), ...sortedNotes.map((note) => [0, innerHeight].map((at) => ({ x: xScale(note.time), y: at })))];
+  const drawnLines = [...geometry.flatMap((g) => pointsAlong(g.lines, curve)), ...sortedNotes.map((note) => [0, innerHeight].map((at) => ({ x: xScale(note.time), y: at })))];
   const levelEnds = levelAt.map((words) => (words ? clearOfLines(drawnLines, measure(words.text, true), words.y, innerWidth - 4) : 0));
 
   const legendButtons = series.length && (legend === 'top' || legend === 'bottom') ? (
