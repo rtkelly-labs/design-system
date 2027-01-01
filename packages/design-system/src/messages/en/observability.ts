@@ -155,8 +155,8 @@ export const incidentTimeline = {
 };
 
 export const latencyHeatmap = {
-  /** How many requests, with the count as it is written (`1.2k`) and the count itself for the plural. */
-  requests: (written: string, count: number) => `${written} ${plural(count, 'request', 'requests')}`,
+  /** How many requests. */
+  requests: (requests: ShortCount) => short(requests, 'request', 'requests'),
   /** The name of the chart, when it has no title. */
   label: 'Latency heatmap',
   /** In place of the chart, when there is no sample. */
@@ -179,8 +179,8 @@ export const latencyHeatmap = {
 };
 
 export const latencyHistogram = {
-  /** How many requests, with the count as it is written (`1.2k`) and the count itself for the plural. */
-  requests: (written: string, count: number) => `${written} ${plural(count, 'request', 'requests')}`,
+  /** How many requests. */
+  requests: (requests: ShortCount) => short(requests, 'request', 'requests'),
   /** The name of the chart, when it has no title. */
   label: 'Latency distribution',
   /** In place of the chart, when there is no sample. */
@@ -254,7 +254,7 @@ export const serviceMap = {
   /** In the panel and read out: what kind of thing it is, in full. */
   kind: (kind: ServiceKindName): string => SERVICE_KIND[kind],
   /** In a box: its requests. */
-  requestsShort: ([, written]: ShortCount) => `${written} req`,
+  requestsShort: ({ written }: ShortCount) => `${written} req`,
   /** In a box: its error rate. `rate` is written already: `2%`. */
   errorsShort: (rate: string) => `${rate} err`,
   /** In a box: its latency. `p95` is left out when it is not known. */
@@ -281,7 +281,7 @@ export const serviceMap = {
     [
       node.name,
       node.kindShort,
-      `${node.requests[1]} req`,
+      `${node.requests.written} req`,
       `${node.errorRate} err`,
       `avg ${node.average}`,
       ...(node.p95 === undefined ? [] : [`p95 ${node.p95}`]),

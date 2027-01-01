@@ -16,10 +16,9 @@ const files = (count: number) => counted(count, { one: 'Datei', other: 'Dateien'
 const inFiles = (count: number) => `in ${counted(count, { one: 'Datei', other: 'Dateien' })}`;
 const lines = (count: number) => counted(count, { one: 'Zeile', other: 'Zeilen' });
 const calls = (count: number) => counted(count, { one: 'Werkzeugaufruf', other: 'Werkzeugaufrufe' });
-const requests = (written: string, count: number) => `${written} ${plural(count, { one: 'Anfrage', other: 'Anfragen' })}`;
 
 const TOKEN = { one: 'Token', other: 'Tokens' };
-const short = ([count, written]: ShortCount, forms: Parameters<typeof plural>[1]) => `${written} ${plural(count, forms)}`;
+const short = ({ count, written }: ShortCount, forms: Parameters<typeof plural>[1]) => `${written} ${plural(count, forms)}`;
 
 const A11Y_CHOICES: Record<string, Record<string, string>> = {
   colors: { standard: 'Standard', 'red-green': 'Rot-Grün', 'blue-yellow': 'Blau-Gelb', none: 'Keine Farben' },
@@ -539,7 +538,7 @@ export const de: Messages = {
     })[kind],
   },
   latencyHeatmap: {
-    requests,
+    requests: (requests) => short(requests, { one: 'Anfrage', other: 'Anfragen' }),
     label: 'Heatmap der Antwortzeiten',
     empty: 'Keine Messwerte.',
     cell: (cell) => `${cell} UTC`,
@@ -551,7 +550,7 @@ export const de: Messages = {
     perCell: (count) => `${count} pro Zelle`,
   },
   latencyHistogram: {
-    requests,
+    requests: (requests) => short(requests, { one: 'Anfrage', other: 'Anfragen' }),
     label: 'Verteilung der Antwortzeiten',
     empty: 'Keine Messwerte.',
     marker: (percentile, latency) => `p${percentile} ${latency}`,
@@ -582,30 +581,29 @@ export const de: Messages = {
   serviceMap: {
     title: 'Dienstübersicht',
     empty: 'Keine Dienste vorhanden.',
-    summaryCounts: ([services, servicesWritten], [connections, connectionsWritten]) =>
-      `${servicesWritten} ${plural(services, { one: 'Dienst', other: 'Dienste' })}, ${connectionsWritten} ${plural(connections, { one: 'Verbindung', other: 'Verbindungen' })}.`,
-    summaryFlagged: ([flagged, written], threshold, names) =>
-      `${written} ${plural(flagged, { one: 'Dienst', other: 'Dienste' })} über dem Fehlerschwellenwert von ${threshold}: ${names.join(', ')}.`,
+    summaryCounts: (services, connections) => `${short(services, { one: 'Dienst', other: 'Dienste' })}, ${short(connections, { one: 'Verbindung', other: 'Verbindungen' })}.`,
+    summaryFlagged: (flagged, threshold, names) =>
+      `${short(flagged, { one: 'Dienst', other: 'Dienste' })} über dem Fehlerschwellenwert von ${threshold}: ${names.join(', ')}.`,
     summaryNoneFlagged: (threshold) => `Kein Dienst über dem Fehlerschwellenwert von ${threshold}.`,
     kindShort: (kind) => ({ service: 'Dienst', database: 'DB', queue: 'Schlange', external: 'extern' })[kind],
     kind: (kind) => SERVICE_KIND[kind],
-    requestsShort: ([, written]) => `${written} Anfr.`,
+    requestsShort: ({ written }) => `${written} Anfr.`,
     errorsShort: (rate) => `${rate} Fehler`,
     latency: (average, p95) => `Ø ${average}${p95 === undefined ? '' : ` · p95 ${p95}`}`,
-    edge: ([count, written], rate) => `${written} ${plural(count, { one: 'Aufruf', other: 'Aufrufe' })} · ${rate} Fehler`,
+    edge: (calls, rate) => `${short(calls, { one: 'Aufruf', other: 'Aufrufe' })} · ${rate} Fehler`,
     node: (node) =>
       [
         node.name,
         node.kindShort,
-        `${node.requests[1]} Anfr.`,
+        `${node.requests.written} Anfr.`,
         `${node.errorRate} Fehler`,
         `Ø ${node.average}`,
         ...(node.p95 === undefined ? [] : [`p95 ${node.p95}`]),
         ...(node.overThreshold ? ['über dem Fehlerschwellenwert'] : []),
         ...(node.kind === node.kindShort ? [] : [node.kind]),
-        `${node.errors[1]} Fehler bei ${node.requests[1]} ${plural(node.requests[0], { one: 'Anfrage', other: 'Anfragen' })}`,
-        `aufgerufen von ${node.calledBy[1]} ${plural(node.calledBy[0], { one: 'Dienst', other: 'Diensten' })}`,
-        `ruft ${node.calls[1]} ${plural(node.calls[0], { one: 'Dienst', other: 'Dienste' })} auf`,
+        `${node.errors.written} Fehler bei ${short(node.requests, { one: 'Anfrage', other: 'Anfragen' })}`,
+        `aufgerufen von ${short(node.calledBy, { one: 'Dienst', other: 'Diensten' })}`,
+        `ruft ${short(node.calls, { one: 'Dienst', other: 'Dienste' })} auf`,
       ].join(', '),
     details: (name) => `Einzelheiten zu ${name}`,
     requests: 'Anfragen',

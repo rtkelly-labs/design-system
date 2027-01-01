@@ -19,7 +19,10 @@ export function nounForm(noun: Noun, count: number, locale: string): string {
 }
 
 /**
- * A count, and how the component writes it short: `[12400, '12.4k']`. The count chooses the form of the noun, and the
- * short one is what is drawn.
+ * A count, and how the component writes it: `{ count: 12400, written: '12.4k' }`. The count chooses the form of the noun,
+ * and what is written is what is drawn. Both have a name, so an i18n library takes it as its values.
  */
-export type ShortCount = readonly [count: number, written: string];
+export interface ShortCount {
+  readonly count: number;
+  readonly written: string;
+}

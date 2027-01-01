@@ -65,7 +65,7 @@ const PASSED = { one: 'zaliczone', few: 'zaliczone', many: 'zaliczonych', other:
 const FAILED = { one: 'nieudane', few: 'nieudane', many: 'nieudanych', other: 'nieudanego' };
 const RUNNING = { one: 'działa', few: 'działają', many: 'działa', other: 'działa' };
 
-const short = ([count, written]: ShortCount, forms: Parameters<typeof plural>[1]): string => `${written} ${plural(count, forms)}`;
+const short = ({ count, written }: ShortCount, forms: Parameters<typeof plural>[1]): string => `${written} ${plural(count, forms)}`;
 const two = (value: number): string => String(value).padStart(2, '0');
 
 const ALERT = { firing: 'aktywny', pending: 'oczekujący', acknowledged: 'przyjęty', silenced: 'wyciszony', resolved: 'rozwiązany' };
@@ -578,7 +578,7 @@ export const pl: Messages = {
     })[kind],
   },
   latencyHeatmap: {
-    requests: (written, count) => short([count, written], REQUEST),
+    requests: (requests) => short(requests, REQUEST),
     label: 'Mapa cieplna opóźnień',
     empty: 'Brak próbek.',
     cell: (cell) => `${cell} UTC`,
@@ -590,7 +590,7 @@ export const pl: Messages = {
     perCell: (count) => `${count} na komórkę`,
   },
   latencyHistogram: {
-    requests: (written, count) => short([count, written], REQUEST),
+    requests: (requests) => short(requests, REQUEST),
     label: 'Rozkład opóźnień',
     empty: 'Brak próbek.',
     marker: (percentile, latency) => `p${percentile} ${latency}`,
@@ -627,7 +627,7 @@ export const pl: Messages = {
     summaryNoneFlagged: (threshold) => `Żadna nie przekracza progu błędów ${threshold}.`,
     kindShort: (kind) => ({ service: 'usł.', database: 'baza', queue: 'kolejka', external: 'zewn.' })[kind],
     kind: (kind) => ({ service: 'usługa', database: 'baza danych', queue: 'kolejka', external: 'usługa zewnętrzna' })[kind],
-    requestsShort: ([, written]) => `${written} żąd.`,
+    requestsShort: ({ written }) => `${written} żąd.`,
     errorsShort: (rate) => `${rate} bł.`,
     latency: (average, p95) => `śr. ${average}${p95 === undefined ? '' : ` · p95 ${p95}`}`,
     edge: (calls, rate) => `${short(calls, CALL)} · ${rate} bł.`,
@@ -635,7 +635,7 @@ export const pl: Messages = {
       [
         node.name,
         node.kindShort,
-        `${node.requests[1]} żąd.`,
+        `${node.requests.written} żąd.`,
         `${node.errorRate} bł.`,
         `śr. ${node.average}`,
         ...(node.p95 === undefined ? [] : [`p95 ${node.p95}`]),

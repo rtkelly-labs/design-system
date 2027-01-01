@@ -58,8 +58,9 @@ prove that on a few languages chosen for the trouble they cause.**
     reason.
 12. **What is counted can have every form its language has.** A noun an author gives is a pair, which is enough for
     English, or a form for each plural category: `{ one, few, many, other }` in Polish. `nounForm` picks the one that goes
-    with a count, and a translation uses it too. A number the component writes short is given as a `ShortCount`,
-    `[12400, '12.4k']`: the count chooses the form and the short one is said.
+    with a count, and a translation uses it too. A number the component writes itself is given as a `ShortCount`,
+    `{ count: 12400, written: '12.4k' }`: the count chooses the form and the written one is said. They are named, so that an
+    i18n library takes them as they are.
 13. **The package is tested in real languages, and publishes none of them.** They are in `src/conformance/languages`, each
     for what it does to a layout or a sentence: long words, right to left, several plural forms, a script with no spaces,
     marks above and below a letter. A machine wrote them and no reader has checked them, so they show what the

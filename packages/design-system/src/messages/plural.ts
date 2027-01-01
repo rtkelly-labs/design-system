@@ -17,4 +17,4 @@ export const number = (value: number): string => numbers.format(value);
 export const counted = (count: number, one: string, other: string): string => `${number(count)} ${plural(count, one, other)}`;
 
 /** A count written short, and its noun: `1 token`, `12.4k tokens`. */
-export const short = ([count, written]: ShortCount, one: string, other: string): string => `${written} ${plural(count, one, other)}`;
+export const short = ({ count, written }: ShortCount, one: string, other: string): string => `${written} ${plural(count, one, other)}`;

@@ -20,6 +20,7 @@
  * Everything here is pure: no clock, no randomness.
  */
 
+import type { ShortCount } from '../messages/noun';
 import type { TimeRange } from './timeRange';
 import { formatTraceDuration } from './trace';
 
@@ -356,7 +357,7 @@ export function formatLatencyRange(from: number, to: number, format: (ms: number
  * `1 request`, `342 requests`. `say` writes it in another language: it is given the count as written (`1.2k`), and the
  * count itself for the plural.
  */
-export function formatRequests(count: number, say?: (written: string, count: number) => string): string {
+export function formatRequests(count: number, say?: (requests: ShortCount) => string): string {
   const written = formatCount(count);
-  return say ? say(written, count) : `${written} ${count === 1 ? 'request' : 'requests'}`;
+  return say ? say({ count, written }) : `${written} ${count === 1 ? 'request' : 'requests'}`;
 }

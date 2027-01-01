@@ -15,7 +15,7 @@ const counted = (count: number, forms: Forms): string =>
   (count === 1 || count === 2 ? plural(count, forms) : `${number(count)} ${plural(count, forms)}`);
 
 /** A count the component wrote short: `[1204, '1.2k']`. */
-const short = ([count, written]: ShortCount, forms: Forms): string =>
+const short = ({ count, written }: ShortCount, forms: Forms): string =>
   (count === 1 || count === 2 ? plural(count, forms) : `${written} ${plural(count, forms)}`);
 
 /** A count and the author's noun for it, or ours. */
@@ -603,7 +603,7 @@ export const ar: Messages = {
     kind: (kind) => INCIDENT_KIND[kind],
   },
   latencyHeatmap: {
-    requests: (written, count) => short([count, written], REQUEST),
+    requests: (requests) => short(requests, REQUEST),
     label: 'خريطة حرارية لزمن الاستجابة',
     empty: 'لا عيّنات.',
     cell: (cell) => `${cell} UTC`,
@@ -615,7 +615,7 @@ export const ar: Messages = {
     perCell: (count) => `${count} لكل خلية`,
   },
   latencyHistogram: {
-    requests: (written, count) => short([count, written], REQUEST),
+    requests: (requests) => short(requests, REQUEST),
     label: 'توزيع زمن الاستجابة',
     empty: 'لا عيّنات.',
     marker: (percentile, latency) => `p${percentile} ${latency}`,
