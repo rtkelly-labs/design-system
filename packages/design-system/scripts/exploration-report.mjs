@@ -14,7 +14,7 @@ export const RULES = {
   noUncaughtExceptions: ['an exception is not caught', 'Nothing throws outside React.', ['uncaughtExceptions']],
   noUnhandledPromiseRejections: ['a promise is rejected and nothing handles it', 'Every rejection is handled.'],
   noConsoleErrors: ['an error is logged', 'The console stays clean.', ['consoleErrors']],
-  focusComesBack: ['focus is lost and does not come back', 'When what had focus goes, focus lands somewhere within a second (WCAG 2.4.3).', ['lost']],
+  focusComesBack: ['focus is lost and does not come back', 'When what had focus goes, focus lands somewhere by the time it has gone (WCAG 2.4.3).', ['lost']],
   focusIsNeverTaken: ['focus moves when nobody asked', 'Pointing, scrolling and waiting never move focus (WCAG 3.2.1).'],
   focusIsNotBuried: ['focus is on something hidden from screen readers', 'Focus is never inside `aria-hidden` or `inert` (WCAG 4.1.2).', ['buried']],
   tabMovesOn: ['Tab does not leave', 'There is no keyboard trap (WCAG 2.1.2).'],
@@ -23,7 +23,7 @@ export const RULES = {
   popupIsOnScreen: ['a popup is partly off the screen', 'What opens is on the screen from side to side.', ['cut']],
   controlsHaveNames: ['a control has no name', 'Everything that can be used says what it is (WCAG 4.1.2).', ['unnamed']],
   referencesResolve: ['an ARIA reference points at nothing', 'An `aria-*` reference names an element that is there.', ['astray']],
-  transitionsFinish: ['a transition never finishes', 'What starts to open or close is done within two seconds.', ['stuck']],
+  transitionsFinish: ['something takes too long to open or close', 'What opens or closes takes the time its own styles say, and a few frames.', ['late']],
   expandedIsTrue: ['a control says open when it is closed, or closed when it is open', '`aria-expanded` agrees with what the control opens (WCAG 4.1.2).', ['untrue']],
   idsAreUnique: ['two elements share an id', 'An id is on one element only.', ['twice']],
 };

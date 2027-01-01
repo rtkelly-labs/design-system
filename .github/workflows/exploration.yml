@@ -119,14 +119,14 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
 
-      # A defect that is not in `known.json` is a finding. Ending without saying how many there are is a failure.
+      # A defect that is not in `known.json` is a finding. Ending before its report is written is a failure.
       - name: Known Defects, and Anything New
         run: |
           code=0
           pnpm test:compose --check > layouts.log 2>&1 || code=$?
           cat layouts.log
           { echo "## Layouts ($([ "$code" = 0 ] && echo 'nothing new' || echo 'to follow up'))"; echo '```text'; tail -n 60 layouts.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          [ "$code" = 0 ] || grep -q ' to look at\.$' layouts.log
+          [ "$code" = 0 ] || grep -Eq '^[0-9]+ findings in ' layouts.log
 
       - name: Upload Findings
         if: success() || failure()

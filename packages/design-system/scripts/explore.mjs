@@ -145,6 +145,10 @@ if (!/^\d+\/\d+$/.test(values.shard) || shard < 1 || shard > shards || !Number.i
   process.exit(1);
 }
 const jobs = (values.every ? pick(Object.values(entries), views, turn) : stories.flatMap((story) => views.map((as) => ({ story, as })))).filter((_, index) => index % shards === shard - 1);
+if (jobs.length === 0) {
+  console.error(`--shard ${values.shard}: nothing to explore.`);
+  process.exit(1);
+}
 
 // `mpa`, or a page that is not there is answered with Storybook's own.
 const server = await preview({ root: ROOT, appType: 'mpa', configFile: false, logLevel: 'silent', build: { outDir }, preview: { port: 8104 } });

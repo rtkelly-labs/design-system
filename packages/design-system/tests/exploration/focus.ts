@@ -6,12 +6,12 @@
  * one component, so any story can be given to it.
  */
 
-import { always, eventually, next, now } from '@antithesishq/bombadil';
+import { always, next } from '@antithesishq/bombadil';
 import { actions, extract, weighted } from '@antithesishq/bombadil/browser';
 import { clicks, scroll, waitOnce } from '@antithesishq/bombadil/browser/defaults/actions';
 import { did } from './did.ts';
 import { pointAt } from './pointing.ts';
-import { keepStill, lost, moving, POPUP, SETTLE } from './settled.ts';
+import { arriving, keepStill, lost, moving, POPUP, PROMPT } from './settled.ts';
 
 export * from './page.ts';
 
@@ -58,13 +58,13 @@ const inPopup = extract(({ document }) => document.activeElement?.closest(`${POP
  * follows the pointer.
  */
 export const focusIsNeverTaken = always(() => {
-  const before = { focus: focus.current, inPopup: inPopup.current, moving: moving.current };
+  const before = { focus: focus.current, inPopup: inPopup.current, moving: moving.current || arriving.current };
   return next(() => !isPassive() || focus.current === before.focus || focus.current === null || before.inPopup || inPopup.current || before.moving || moving.current
     || (before.focus !== null && !focusable.current.includes(before.focus)));
 });
 
-/** When what had focus goes, focus lands somewhere within a second. It is never left on the page. */
-export const focusComesBack = always(now(() => lost.current === null).or(eventually(() => lost.current === null).within(SETTLE, 'milliseconds')));
+/** When what had focus goes, focus lands somewhere by the time it has gone. It is never left on the page. */
+export const focusComesBack = always(() => lost.current === null || lost.current.for <= PROMPT);
 
 /** A date, a time or a frame is one element with stops inside it, and Tab goes through them. A colour's own picker takes the keys. */
 const hasParts = extract(({ document }) => document.activeElement?.matches('input[type="date"], input[type="datetime-local"], input[type="time"], input[type="color"], iframe') ?? false);

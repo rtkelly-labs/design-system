@@ -55,7 +55,7 @@ describe('the theme', () => {
     expect(screen.getAllByRole('radiogroup')[0]).toBe(themes());
     fireEvent.click(within(themes()).getByRole('radio', { name: 'Sketch' }));
     expect(level()).toBe('sketch');
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Back to standard' }).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Back to standard' }).getAttribute('aria-disabled')).toBe('true');
     fireEvent.click(screen.getByRole('radio', { name: 'High' }));
     fireEvent.click(screen.getByRole('button', { name: 'Back to standard' }));
     expect(level()).toBe('sketch');

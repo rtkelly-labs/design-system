@@ -1,11 +1,11 @@
 /**
- * What must hold for any page, whatever it shows and whatever was done to it. Each has a second to
- * come right, because a popup that is still opening is not a fault.
+ * What must hold for any page, whatever it shows and whatever was done to it. What a component decides by
+ * itself has a few frames to be right (`PROMPT`). What waits for a size or for data has a second.
  */
 
 import { always, eventually, now } from '@antithesishq/bombadil';
 import { extract } from '@antithesishq/bombadil/browser';
-import { buried, POPUP, SETTLE } from './settled.ts';
+import { buried, clock, late, POPUP, PROMPT, SETTLE } from './settled.ts';
 
 const soon = (holds: () => boolean) => always(now(holds).or(eventually(holds).within(SETTLE, 'milliseconds')));
 
@@ -53,10 +53,15 @@ const unnamed = extract(({ document }) => {
     if (element.matches('[aria-hidden="true"]') || !element.checkVisibility({ visibilityProperty: true })) return '';
     return element.getAttribute('aria-label') ?? element.getAttribute('alt') ?? [...element.childNodes].map(said).join('');
   };
+  // A label that is hidden as a whole still gives its name to what points at it. A hidden part of one does not.
+  const label = (id: string) => {
+    const at = document.getElementById(id);
+    return !at ? '' : at.checkVisibility({ visibilityProperty: true }) && !at.closest('[aria-hidden="true"]') ? said(at) : at.textContent ?? '';
+  };
   return [...document.querySelectorAll<HTMLElement>('button, a[href], input:not([type="hidden"]), select, textarea, [role="button"], [role="menuitem"], [role="option"], [role="tab"], [role="treeitem"]')]
     .filter((at) => at.checkVisibility() && !at.closest('[aria-hidden="true"], [inert], .sb-wrapper'))
     .filter((at) => {
-      const by = (at.getAttribute('aria-labelledby') ?? '').split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? '').join('');
+      const by = (at.getAttribute('aria-labelledby') ?? '').split(/\s+/).map(label).join('');
       const labels = [...((at as HTMLInputElement).labels ?? [])].map(said).join('');
       // A `<title>` is never drawn, and is a name all the same.
       const drawn = [...at.querySelectorAll('svg title')].filter((inside) => !inside.closest('[aria-hidden="true"]')).map((inside) => inside.textContent ?? '').join('');
@@ -86,33 +91,32 @@ const twice = extract(({ document }) => {
 /** No two elements share an id, or a label belongs to whichever is first. */
 export const idsAreUnique = soon(() => twice.current.length === 0);
 
-const stuck = extract(({ document, window }) => {
-  const kept = window as unknown as { changing?: WeakMap<Element, number> };
-  const since = (kept.changing ??= new WeakMap());
-  const now = window.performance.now();
-  const all = [...document.querySelectorAll('[data-starting-style], [data-ending-style]')];
-  for (const at of document.querySelectorAll('*')) if (!all.includes(at)) since.delete(at);
-  return all.filter((at) => {
-    if (!since.has(at)) since.set(at, now);
-    return now - since.get(at)! > 2 * SETTLE;
-  }).map((at) => at.outerHTML.slice(0, 160));
-});
+/** What opens or closes takes the time its own styles say. Longer, and it is see-through or in the way. */
+export const transitionsFinish = always(() => late.current.length === 0);
 
-/** What starts to open or close gets there. One that stops half way is see-through, or in the way. */
-export const transitionsFinish = always(() => stuck.current.length === 0);
-
-const untrue = extract(({ document }) =>
-  [...document.querySelectorAll('[aria-expanded][aria-controls]')].flatMap((at) => {
+const untrue = extract(({ document, window }) => {
+  const kept = window as unknown as { untrue?: Map<Element, number> };
+  const since = (kept.untrue ??= new Map());
+  const now = clock(window);
+  const wrong = [...document.querySelectorAll('[aria-expanded][aria-controls]')].flatMap((at) => {
     const opens = document.getElementById(at.getAttribute('aria-controls')!);
     if (!opens || at.closest('[aria-hidden="true"], [inert]')) return [];
     const open = at.getAttribute('aria-expanded') === 'true';
     const there = !opens.hasAttribute('hidden') && opens.checkVisibility({ visibilityProperty: true });
     // A sidebar that is closed may leave a rail, so only a popup has to be gone.
-    return open === there || (!open && !opens.matches(POPUP)) ? [] : [`${at.outerHTML.slice(0, 160)} and what it opens is ${there ? 'there' : 'hidden'}`];
-  }));
+    // One that is on its way out has been closed.
+    if (open === there || (!open && (!opens.matches(POPUP) || opens.closest('[data-ending-style]')))) return [];
+    return [{ at, what: `${at.outerHTML.slice(0, 160)} and what it opens is ${there ? 'there' : 'hidden'}` }];
+  });
+  for (const at of since.keys()) if (!wrong.some((one) => one.at === at)) since.delete(at);
+  return wrong.filter(({ at }) => {
+    if (!since.has(at)) since.set(at, now);
+    return now - since.get(at)! > PROMPT;
+  }).map(({ what }) => what);
+});
 
 /** A control that says it is open or closed is right. */
-export const expandedIsTrue = soon(() => untrue.current.length === 0);
+export const expandedIsTrue = always(() => untrue.current.length === 0);
 
 /** Focus is never left on something a screen reader has been told is not there. */
-export const focusIsNotBuried = soon(() => buried.current === null);
+export const focusIsNotBuried = always(() => buried.current === null || buried.current.for <= PROMPT);
