@@ -154,15 +154,15 @@ export function DisplayPanel({
 
   // The phone's dialog gives focus back to what had it, read here before the dialog takes it. Where nothing had it, as when
   // the page opens with the panel, or that has gone since, the button gets it.
-  const finalFocus = useRef<HTMLElement | null>(null);
+  const had = useRef<Element | null>(null);
   useLayoutEffect(() => {
-    if (!phone || !open) return undefined;
-    const [had, button] = [document.activeElement, opener.current];
-    finalFocus.current = had instanceof HTMLElement && had !== document.body ? had : button;
-    return () => {
-      if (!finalFocus.current?.isConnected) finalFocus.current = button;
-    };
-  }, [phone, open, opener]);
+    if (phone && open) had.current = document.activeElement;
+  }, [phone, open]);
+  const finalFocus = useRef<HTMLElement | null>(null);
+  // Each time, the last being as it closes: either may have been replaced while it was open.
+  useLayoutEffect(() => {
+    finalFocus.current = had.current instanceof HTMLElement && had.current !== document.body && had.current.isConnected ? had.current : opener.current;
+  });
 
   const change = (next: boolean) => {
     setOpen(next);

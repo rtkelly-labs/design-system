@@ -128,6 +128,16 @@ describe('the panel', () => {
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Before' })));
   });
 
+  it('gives focus to the button there is now when it was replaced while a phone\'s dialog was open', async () => {
+    onPhone();
+    const panel = (key: string) => <DisplayPanel defaultOpen trigger={<button key={key} type="button">Look</button>} labels={{ close: 'Shut' }} />;
+    const { rerender } = render(panel('one'));
+    await waitFor(() => expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true));
+    rerender(panel('two'));
+    fireEvent.click(screen.getByRole('button', { name: 'Shut' }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Look' })));
+  });
+
   it('gives focus to its button when what had it is gone, and the next time it is opened', async () => {
     onPhone();
     const { rerender } = render(<Before />);
