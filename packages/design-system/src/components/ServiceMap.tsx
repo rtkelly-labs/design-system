@@ -264,7 +264,7 @@ export function ServiceMap(
 
   if (!layout.nodes.length) {
     return (
-      <div ref={ref} dir="ltr" data-slot="service-map" {...props} className={styles.root({ className })}>
+      <div ref={ref} data-slot="service-map" {...props} dir="ltr" className={styles.root({ className })}>
         <p dir="auto" className={styles.empty()}>{messages.empty}</p>
       </div>
     );
@@ -295,7 +295,7 @@ export function ServiceMap(
   );
 
   return (
-    <div ref={ref} dir="ltr" data-slot="service-map" {...props} className={styles.root({ className })}>
+    <div ref={ref} data-slot="service-map" {...props} dir="ltr" className={styles.root({ className })}>
       <p id={summaryId} className="sr-only">{summary}</p>
       <div className={styles.layout()}>
         <svg
@@ -443,29 +443,29 @@ export function ServiceMap(
           <section data-slot="service-map-details" aria-label={messages.details(selected.id)} className={styles.details()}>
             <div className={styles.heading()}>
               <span className="truncate">{selected.id}</span>
-              <span className="shrink-0 type-note text-content-muted">{messages.kind(selected.kind ?? 'service')}</span>
+              <span className="shrink-0 type-note text-content-muted"><bdi>{messages.kind(selected.kind ?? 'service')}</bdi></span>
             </div>
             <dl className={styles.stat()}>
-              <dt className={styles.term()}>{messages.requests}</dt>
+              <dt className={styles.term()}><bdi>{messages.requests}</bdi></dt>
               <dd className={styles.value()}>{formatServiceCount(selected.requests)}</dd>
-              <dt className={styles.term()}>{messages.errors}</dt>
+              <dt className={styles.term()}><bdi>{messages.errors}</bdi></dt>
               <dd className={styles.value({ danger: selected.errors > 0 })}>{formatServiceCount(selected.errors)}</dd>
-              <dt className={styles.term()}>{messages.errorRate}</dt>
+              <dt className={styles.term()}><bdi>{messages.errorRate}</bdi></dt>
               <dd className={styles.value({ danger: over(selected) })}>{formatServiceErrorRate(selected.errors, selected.requests)}</dd>
-              <dt className={styles.term()}>{messages.averageLatency}</dt>
+              <dt className={styles.term()}><bdi>{messages.averageLatency}</bdi></dt>
               <dd className={styles.value()}>{formatTraceDuration(selected.avgDuration)}</dd>
-              <dt dir="auto" className={styles.term()}>{messages.p95Latency}</dt>
+              <dt className={styles.term()}><bdi>{messages.p95Latency}</bdi></dt>
               <dd className={styles.value()}>{selected.p95Duration !== undefined ? formatTraceDuration(selected.p95Duration) : '—'}</dd>
             </dl>
             <div className={styles.group()}>
-              <span className={styles.groupTitle()}>{messages.inbound}</span>
+              <span className={styles.groupTitle()}><bdi>{messages.inbound}</bdi></span>
               {inboundOf(selected.id).length ? <ul className="flex flex-col gap-1">{inboundOf(selected.id).map((edge) => edgeLink(edge, edge.from, '←'))}</ul> : <span dir="auto" className="text-content-muted">{messages.noInbound}</span>}
             </div>
             <div className={styles.group()}>
-              <span className={styles.groupTitle()}>{messages.outbound}</span>
+              <span className={styles.groupTitle()}><bdi>{messages.outbound}</bdi></span>
               {outboundOf(selected.id).length ? <ul className="flex flex-col gap-1">{outboundOf(selected.id).map((edge) => edgeLink(edge, edge.to, '→'))}</ul> : <span dir="auto" className="text-content-muted">{messages.noOutbound}</span>}
             </div>
-            <button type="button" className={styles.clear()} onClick={() => setSelectedId(null)}>{messages.clear}</button>
+            <button type="button" className={styles.clear()} onClick={() => setSelectedId(null)}><bdi>{messages.clear}</bdi></button>
           </section>
         ) : null}
       </div>

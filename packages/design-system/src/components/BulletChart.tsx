@@ -55,10 +55,10 @@ export function BulletChart(
   return (
     <div
       ref={ref}
-      dir="ltr"
       data-slot="bullet-chart"
       className={cn('inline-flex items-center font-mono', className)}
       {...props}
+      dir="ltr"
     >
       <MicroBullet
         value={value}

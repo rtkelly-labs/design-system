@@ -128,7 +128,7 @@ export function DependencyCircle(
 
   if (!slots.length) {
     return (
-      <div ref={ref} dir="ltr" data-slot="dependency-circle" {...props} className={styles.root({ className })}>
+      <div ref={ref} data-slot="dependency-circle" {...props} dir="ltr" className={styles.root({ className })}>
         <p dir="auto" className={styles.muted()}>{messages.empty}</p>
       </div>
     );
@@ -223,13 +223,13 @@ export function DependencyCircle(
 
   const direction = (heading: string, items: readonly Neighbour[], none: string, linkTo: (id: string) => { from: string; to: string }) => (
     <div data-part="direction" className="flex flex-col gap-1">
-      <p className={styles.kind()}>{heading}</p>
+      <p className={styles.kind()}><bdi>{heading}</bdi></p>
       {items.length ? (
         <ul className={styles.list()}>
           {items.map((item) => (
             <li key={item.id} className="m-0 flex gap-1 p-0">
               <button type="button" data-slot="dependency-circle-details-link" className={styles.link()} onClick={() => setSelectedId(item.id)}>
-                <span className="min-w-0 wrap-anywhere">{item.label}</span>
+                <span className="min-w-0 wrap-anywhere"><bdi>{item.label}</bdi></span>
                 {item.links > 1 || item.inferred ? (
                   <span dir="auto" className="shrink-0 text-content-muted">{messages.neighbour(item.links, item.inferred)}</span>
                 ) : null}
@@ -242,7 +242,7 @@ export function DependencyCircle(
                   aria-label={messages.linesLabel(label(linkTo(item.id).from), label(linkTo(item.id).to))}
                   onClick={() => onLinkSelect(linkTo(item.id))}
                 >
-                  {messages.lines}
+                  <bdi>{messages.lines}</bdi>
                 </button>
               ) : null}
             </li>
@@ -253,7 +253,7 @@ export function DependencyCircle(
   );
 
   return (
-    <div ref={ref} dir="ltr" data-slot="dependency-circle" {...props} className={styles.root({ className })}>
+    <div ref={ref} data-slot="dependency-circle" {...props} dir="ltr" className={styles.root({ className })}>
       <div className={styles.body()}>
         <div className={styles.figure()}>
           <p id={`${uid}-summary`} className="sr-only">{summary}</p>
@@ -332,14 +332,14 @@ export function DependencyCircle(
         {selected ? (
           <section data-slot="dependency-circle-details" aria-label={messages.details(selected.label)} className={styles.details()}>
             <div>
-              <p className={styles.name()}>{selected.label}</p>
+              <p className={styles.name()}><bdi>{selected.label}</bdi></p>
               <p dir="auto" className={styles.kind()}>
                 {selected.kind === 'group' ? messages.groupOf(sizeOf(selected.id)) : selected.group !== undefined ? messages.inGroup(label(selected.group)) : null}
               </p>
             </div>
             {direction(messages.uses, neighbours(selected, 'uses'), selected.kind === 'group' ? messages.nothingOutside : messages.nothing, (id) => ({ from: selected.id, to: id }))}
             {direction(messages.usedBy, neighbours(selected, 'usedBy'), selected.kind === 'group' ? messages.nothingOutside : messages.nothing, (id) => ({ from: id, to: selected.id }))}
-            <button type="button" className={styles.clear()} onClick={() => setSelectedId(null)}>{messages.clear}</button>
+            <button type="button" className={styles.clear()} onClick={() => setSelectedId(null)}><bdi>{messages.clear}</bdi></button>
           </section>
         ) : null}
       </div>

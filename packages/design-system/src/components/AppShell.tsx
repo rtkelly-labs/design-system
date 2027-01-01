@@ -34,7 +34,7 @@ import type { SegmentedControlChoice } from './SegmentedControl';
 import { useMessages } from './LocaleProvider';
 import { appShell as appShellMessages } from '../messages/en/shell';
 import type { Labels, MessagesOf } from '../messages/messages';
-import { inlineKey, isRtl } from '../lib/direction';
+import { inlineKey } from '../lib/direction';
 
 /** A choice about the application itself, for the menu's footer. It takes effect at once, and the application keeps it. */
 export interface AppShellSetting {
@@ -364,7 +364,7 @@ const shell = recipe({
     via: 'type-note',
     preview: 'sticky top-0 hidden self-start border border-edge-default bg-surface-base md:[@media(hover:hover)]:block',
     frame: 'relative h-44 overflow-hidden border-b border-edge-default',
-    art: 'absolute top-0 start-0 w-max max-w-104 min-w-24 origin-top-left rtl:origin-top-right',
+    art: 'absolute top-0 start-0 w-max max-w-104 min-w-24 origin-top-left rtl:origin-top-right [--way:1] rtl:[--way:-1]',
     // Where the panel has no room, a list with previews is tiles: at least two across, each with its picture over its name.
     pictures: 'm-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(7rem,50%-0.375rem),1fr))] gap-3 p-0 px-3 max-[24rem]:gap-2',
     // The link is the whole tile, with room kept for the picture, which lies over it: a link cannot hold what may have links in it.
@@ -1001,9 +1001,8 @@ function Fitted({ children, className, gap, least = 0 }: { children: ReactNode; 
     const fit = () => {
       const scale = Math.max(least, Math.min(1, (into.clientWidth - gap * 2) / from.scrollWidth, (into.clientHeight - gap * 2) / from.scrollHeight));
       const middle = (room: number, size: number) => Math.max(gap, (room - size * scale) / 2);
-      // Right to left it is laid out from the other edge, so it comes in from there.
-      const across = middle(into.clientWidth, from.scrollWidth) * (isRtl(into) ? -1 : 1);
-      from.style.transform = `translate(${across}px, ${middle(into.clientHeight, from.scrollHeight)}px) scale(${scale})`;
+      // Right to left it is laid out from the other edge, so it comes in from there. In CSS, so that it follows a page that turns.
+      from.style.transform = `translate(calc(${middle(into.clientWidth, from.scrollWidth)}px * var(--way)), ${middle(into.clientHeight, from.scrollHeight)}px) scale(${scale})`;
     };
     fit();
     // What is drawn may arrive late, or change size once it has its data.

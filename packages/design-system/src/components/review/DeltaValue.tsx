@@ -137,7 +137,7 @@ export function DeltaValue(
       <span dir="auto">{withUnit(after)}</span>
       <span dir="auto" data-slot="delta-value-change" className={cn(trendTone(trend, size), (size === 'major' || (trend === 'against' && size !== 'noise')) && 'type-strong')}>
         {signed(change, format)}
-        {rel != null ? <span className="ps-1 text-content-muted">({rel})</span> : null}
+        {rel != null ? <bdi className="ps-1 text-content-muted">({rel})</bdi> : null}
       </span>
       {/* A move has a trend only when a direction was given. */}
       {trend ? (

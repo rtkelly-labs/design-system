@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'd9f0444af2f9',
+  reviewed: '1f6d7398e6ee',
   entries: {
     TraceWaterfall: {
       summary: "A trace's spans as bars on one time axis, nested by parent.",

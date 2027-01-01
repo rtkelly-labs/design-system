@@ -1,7 +1,7 @@
 import type { Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '44b64bdf8252',
+  reviewed: 'c114915a01f3',
   entries: {
     KeyedDiff: {
       summary: 'Records that changed, matched by their identity and not by line.',

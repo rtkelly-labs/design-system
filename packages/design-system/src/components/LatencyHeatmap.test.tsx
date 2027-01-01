@@ -62,7 +62,7 @@ describe('LatencyHeatmap', () => {
     const onCellSelect = vi.fn<(cell: LatencyCell) => void>();
     render(<LatencyHeatmap points={points} range={range} onCellSelect={onCellSelect} />);
     fireEvent.mouseMove(grid(), at(3, 2));
-    expect(screen.getByText(/^13:03–13:04 · .+ · \d+ requests?$/)).toBeTruthy();
+    expect(document.querySelector('[data-part="readout"]')?.textContent).toMatch(/^13:03–13:04 · .+ · \d+ requests?$/);
     fireEvent.mouseDown(grid(), { ...at(3, 2), button: 0 });
     fireEvent.mouseUp(grid(), at(3, 2));
     expect(onCellSelect.mock.calls[0]![0]).toMatchObject({ column: 3, row: 2, timeRange: { from: range.from + 3 * 60_000, to: range.from + 4 * 60_000 } });

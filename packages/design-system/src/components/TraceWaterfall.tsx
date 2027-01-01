@@ -263,14 +263,14 @@ export function TraceWaterfall(
 
   if (!model.spans.length) {
     return (
-      <div ref={ref} dir="ltr" data-slot="trace-waterfall" {...props} className={styles.root({ className })}>
+      <div ref={ref} data-slot="trace-waterfall" {...props} dir="ltr" className={styles.root({ className })}>
         <p dir="auto" className={styles.empty()}>{messages.empty}</p>
       </div>
     );
   }
 
   return (
-    <div ref={ref} dir="ltr" data-slot="trace-waterfall" data-live={model.inFlightCount > 0 || undefined} {...props} className={styles.root({ className })}>
+    <div ref={ref} data-slot="trace-waterfall" data-live={model.inFlightCount > 0 || undefined} {...props} dir="ltr" className={styles.root({ className })}>
       <p className="sr-only">{summary}</p>
       <div aria-hidden="true" data-part="axis" className={styles.axis()}>
         <span>{messages.span}</span>

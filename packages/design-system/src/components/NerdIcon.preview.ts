@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '9d94b8066b69',
+  reviewed: '4e5a3b2d8f0d',
   entries: {
     NerdIcon: {
       summary: 'Developer glyphs from the Nerd Font, in monospace.',

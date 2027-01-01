@@ -98,11 +98,11 @@ export function MetadataGrid(
                   href={item.href}
                   className="type-data type-strong text-accent-secondary hover:underline truncate large-targets:min-h-11 large-targets:content-center"
                 >
-                  {item.value}
+                  <bdi>{item.value}</bdi>
                 </a>
               ) : (
                 <span className="type-data type-strong text-content-primary">
-                  {item.value}
+                  <bdi>{item.value}</bdi>
                 </span>
               )}
             </div>
@@ -124,7 +124,7 @@ export function MetadataGrid(
                 data-slot="metadata-grid-value"
                 className="type-data type-strong text-content-primary"
               >
-                {published ?? '—'}
+                <bdi>{published ?? '—'}</bdi>
               </span>
             </div>
 
@@ -143,7 +143,7 @@ export function MetadataGrid(
                 data-slot="metadata-grid-value"
                 className="type-data type-strong text-accent-primary"
               >
-                {readTime ?? '—'}
+                <bdi>{readTime ?? '—'}</bdi>
               </span>
             </div>
 

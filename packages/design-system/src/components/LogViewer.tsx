@@ -403,7 +403,7 @@ export function LogViewer(
                 ))}
                 {entry.traceId ? (
                   <div className="contents">
-                    <dt className={styles.key()}>{messages.traceId}</dt>
+                    <dt className={styles.key()}><bdi>{messages.traceId}</bdi></dt>
                     <dd className={styles.value()}>
                       {entry.traceId}
                       {onTraceSelect ? (
@@ -413,7 +413,7 @@ export function LogViewer(
                           className={styles.traceButton()}
                           onClick={() => onTraceSelect(entry.traceId as string, entry)}
                         >
-                          {messages.viewTrace}
+                          <bdi>{messages.viewTrace}</bdi>
                         </button>
                       ) : null}
                     </dd>
@@ -421,7 +421,7 @@ export function LogViewer(
                 ) : null}
                 {entry.spanId ? (
                   <div className="contents">
-                    <dt className={styles.key()}>{messages.spanId}</dt>
+                    <dt className={styles.key()}><bdi>{messages.spanId}</bdi></dt>
                     <dd className={styles.value()}>{entry.spanId}</dd>
                   </div>
                 ) : null}
@@ -437,7 +437,7 @@ export function LogViewer(
   const empty = emptyText ?? (filteredOut ? messages.noMatch : messages.empty);
 
   return (
-    <div ref={ref} dir="ltr" data-slot="log-viewer" data-follow={follow || undefined} {...props} className={styles.root({ className })}>
+    <div ref={ref} data-slot="log-viewer" data-follow={follow || undefined} {...props} dir="ltr" className={styles.root({ className })}>
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- scroll tracks tail mode, mouseleave releases the shared cursor, focus and keys stand in for an active line the window has not drawn */}
       <div
         ref={scrollRef}
@@ -464,9 +464,9 @@ export function LogViewer(
           <div aria-hidden="true" data-slot="log-viewer-header" className={styles.header()}>
             <span />
             <span dir="auto">{messages.columnTime}</span>
-            <span>{messages.columnLevel}</span>
-            {hasServices ? <span>{messages.columnService}</span> : null}
-            <span>{messages.columnMessage}</span>
+            <span dir="auto">{messages.columnLevel}</span>
+            {hasServices ? <span dir="auto">{messages.columnService}</span> : null}
+            <span dir="auto">{messages.columnMessage}</span>
           </div>
         ) : null}
         {rows.length === 0 ? (

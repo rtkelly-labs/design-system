@@ -603,7 +603,7 @@ export function TimeSeriesChart(
       {all.map((entry) => (
         <button key={entry.id} type="button" aria-pressed={!hidden.has(entry.id)} data-series={entry.id} className={styles.toggle()} onClick={() => toggleSeries(entry.id)}>
           <Swatch tone={entry.tone} className={cn(hidden.has(entry.id) && 'opacity-30')} />
-          {entry.label}
+          <bdi>{entry.label}</bdi>
         </button>
       ))}
     </div>
@@ -612,12 +612,12 @@ export function TimeSeriesChart(
   return (
     <div
       ref={ref}
-      dir="ltr"
       data-slot="time-series-chart"
       data-variant={variant}
       data-density={density}
       data-breach={breaching || undefined}
       {...props}
+      dir="ltr"
       className={styles.root({ className })}
     >
       {title && showTitle ? <p dir="auto" className={styles.title()}>{title}</p> : null}

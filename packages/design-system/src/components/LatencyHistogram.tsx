@@ -253,7 +253,7 @@ export function LatencyHistogram(
 
   if (!total) {
     return (
-      <div ref={ref} dir="ltr" data-slot="latency-histogram" data-empty="" {...props} className={styles.root({ className })}>
+      <div ref={ref} data-slot="latency-histogram" data-empty="" {...props} dir="ltr" className={styles.root({ className })}>
         {title ? <p dir="auto" className={styles.title()}>{title}</p> : null}
         <p dir="auto" className={styles.empty()}>{messages.empty}</p>
       </div>
@@ -289,7 +289,7 @@ export function LatencyHistogram(
   const label = title ?? messages.label;
 
   return (
-    <div ref={ref} dir="ltr" data-slot="latency-histogram" {...props} className={styles.root({ className })}>
+    <div ref={ref} data-slot="latency-histogram" {...props} dir="ltr" className={styles.root({ className })}>
       {title ? <p dir="auto" aria-hidden="true" className={styles.title()}>{title}</p> : null}
       <p id={`${id}-summary`} className="sr-only">{summary}</p>
       <div ref={measureRef} className={styles.frame()}>
@@ -400,7 +400,7 @@ export function LatencyHistogram(
         </svg>
       </div>
       <p dir="auto" aria-hidden="true" data-part="readout" className={styles.readout()}>
-        {shown !== null && buckets[shown] ? describe(buckets[shown]) : messages.readout(formatRequests(total, messages.requests), markers.map(markerText), slo && overSlo !== null ? formatShare(overSlo) : null)}
+        {shown !== null && buckets[shown] ? <>{formatLatencyRange(buckets[shown].from, buckets[shown].to, formatValue)} · <bdi>{formatRequests(buckets[shown].count, messages.requests)}</bdi></> : messages.readout(formatRequests(total, messages.requests), markers.map(markerText), slo && overSlo !== null ? formatShare(overSlo) : null)}
       </p>
     </div>
   );
