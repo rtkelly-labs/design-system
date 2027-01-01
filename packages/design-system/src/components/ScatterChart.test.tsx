@@ -110,7 +110,8 @@ describe('ScatterChart', () => {
       expect(cells(container).flatMap((cell) => cell.getAttribute('data-id') ?? []).sort()).toEqual(['a', 'b', 'c', 'h3', 'h4']);
       fireEvent.focus(chart());
       fireEvent.keyDown(chart(), { key: 'End' });
-      while (!active()!.startsWith('9 points')) fireEvent.keyDown(chart(), { key: 'ArrowLeft' });
+      for (const _ of cells(container)) if (!active()!.startsWith('9 points')) fireEvent.keyDown(chart(), { key: 'ArrowLeft' });
+      expect(active()).toMatch(/^9 points/);
       fireEvent.keyDown(chart(), { key: 'Enter' });
       expect(onSelectedChange).not.toHaveBeenCalled();
     });
@@ -119,6 +120,16 @@ describe('ScatterChart', () => {
       fireEvent.focus(chart());
       fireEvent.keyDown(chart(), { key: 'Escape' });
       expect(active()).toMatch(/^9 points/);
+    });
+    it('takes any id, and the smallest numbers there are', () => {
+      const three = ['a', 'b', 'line\nbreak'].map((id) => ({ id, x: 0, y: 0 }));
+      const { container, rerender } = render(<ScatterChart points={[...three, { id: 'square 0 200', x: 100, y: 10 }]} {...axes} grouped named={['line\nbreak']} />);
+      expect(cells(container).flatMap((cell) => cell.getAttribute('data-id') ?? [])).toEqual(['line\nbreak', 'square 0 200']);
+      fireEvent.focus(chart());
+      fireEvent.keyDown(chart(), { key: 'End' });
+      expect(active()).toMatch(/^square 0 200/);
+      rerender(<ScatterChart points={[...three, { id: 'c', x: Number.MIN_VALUE, y: Number.MIN_VALUE }]} {...axes} grouped />);
+      expect(container.innerHTML).not.toContain('NaN');
     });
     it('draws or counts every point, whatever they are', async () => {
       const value = fc.oneof(fc.integer({ min: 0, max: 50 }), fc.double({ min: -1000, max: 1000, noNaN: true }));
