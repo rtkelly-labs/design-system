@@ -356,7 +356,7 @@ row. A control's own `size` is an override.
   label is beside it, so bare on a line it takes all of it. Put it in a box sized for its answer (`w-56`), or
   `min-w-0 flex-1` for the one that takes what is left.
 - **One question to a screen only when an answer decides the next.** That is `Wizard`, for something done
-  once. Every answer stays in view beside the question. Fields that do not depend on each other are one form.
+  once. Every answer stays in view beside the question, where there is room. Fields that do not depend on each other are one form.
 - **A line that holds words may wrap.** `wrap={false}` is for marks and icon buttons.
 - **A button says its action in about twenty characters.** Its height is fixed, so a second line is drawn
   over its edge. The detail goes beside it.
