@@ -26,7 +26,7 @@ export const COMMAND = commandOf(manifest.scripts.compendium);
 /** What `renderReports` and `--pdf` do to a report, in the order they do it (src/render.ts, src/cli.ts). */
 const STEPS: readonly { name: string; does: string }[] = [
   { name: 'Lint', does: 'The source is read against the rules below. An error stops here.' },
-  { name: 'Typecheck', does: 'With the TypeScript of the report\u2019s own project. A wrong prop stops here.' },
+  { name: 'Typecheck', does: 'Runs by default with the report\u2019s own TypeScript; skipped here by --no-typecheck.' },
   { name: 'Render', does: 'esbuild bundles the report, and React renders it once to static markup.' },
   { name: 'Style', does: 'Tailwind compiles the classes that are in the markup, and no others.' },
   { name: 'Embed', does: 'The stylesheet and the fonts the text uses go inside the one HTML file.' },
