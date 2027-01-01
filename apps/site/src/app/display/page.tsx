@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { DisplaySettings } from '@rtkelly-labs/design-system';
+import { DisplaySettings } from '@umbound/design-system';
 import { SiteChrome } from '@/components/chrome/SiteChrome';
 import { PageIntro } from '@/components/docs/PageIntro';
 

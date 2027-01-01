@@ -13,7 +13,7 @@ export default function OverviewPage() {
     <Article article={article}>
       <Heading article={article} id="what-it-is" />
       <p>
-        <code>@rtkelly-labs/design-system</code> is the visual language of ryankelly.dev, packaged as React components and
+        <code>@umbound/design-system</code> is the visual language of ryankelly.dev, packaged as React components and
         Tailwind v4 tokens. <strong>{MANIFESTO.line}</strong> <Inline text={MANIFESTO.lead} />
       </p>
       <p>

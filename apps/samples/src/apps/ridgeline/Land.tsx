@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { cn, useOptionalA11y } from '@rtkelly-labs/design-system';
+import { cn, useOptionalA11y } from '@umbound/design-system';
 import { HILLS, MOUNTAINS, WIDTH } from './ridges';
 
 /** Every accent at full strength, on paper too: the title is cut out of them, and needs them solid. */

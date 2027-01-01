@@ -1,4 +1,4 @@
-// @rtkelly-labs/design-system main entrypoint
+// @umbound/design-system main entrypoint
 
 export * from './tokens';
 
@@ -60,9 +60,14 @@ export * from './components/review';
 // lints at budget zero with exactly these.
 export { TOKEN_RULES, scanRules, scanTokenRules } from './lib/tokenRules';
 export type { Finding, TokenRule } from './lib/tokenRules';
-// The type rules, for the same reason. `ds-lint` runs both over a consumer's files.
+// The type and form rules, for the same reason. `ds-lint` runs all three over a consumer's files.
 export { TYPE_RULES, TYPE_EXCEPTION_MARKER, scanTypeRules, typeExceptions } from './lib/typeRules';
 export type { TypeRule } from './lib/typeRules';
+export { FORM_RULES, FORM_EXCEPTION_MARKER, scanFormRules, formExceptions } from './lib/formRules';
+export type { FormRule } from './lib/formRules';
+// What a rule enforces, for a tool that prints its findings.
+export { INTENTS, citeIntent } from './lib/intents';
+export type { Intent } from './lib/intents';
 export * from './components/Avatar';
 export * from './components/PageTitle';
 export * from './components/PageHeader';
@@ -131,6 +136,7 @@ export * from './components/RadioGroup';
 // The form-level half of validation (issue 50): the field errors above,
 // gathered at the top of the form as links that move focus to each field.
 export * from './components/ErrorSummary';
+export * from './components/Wizard';
 export * from './components/Swatch';
 export * from './components/StatCard';
 export * from './components/Table';

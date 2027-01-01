@@ -55,14 +55,14 @@ import type { Labels } from '../../messages/messages';
  *   <CodeTab label="pnpm">
  *
  *     ```bash
- *     pnpm add @rtkelly-labs/design-system
+ *     pnpm add @umbound/design-system
  *     ```
  *
  *   </CodeTab>
  *   <CodeTab label="npm">
  *
  *     ```bash
- *     npm install @rtkelly-labs/design-system
+ *     npm install @umbound/design-system
  *     ```
  *
  *   </CodeTab>

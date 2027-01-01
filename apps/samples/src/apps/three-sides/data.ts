@@ -1,4 +1,4 @@
-import type { LatencyPoint, PipelineItem, TimeSeries } from '@rtkelly-labs/design-system';
+import type { LatencyPoint, PipelineItem, TimeSeries } from '@umbound/design-system';
 
 /** What the three components on the cube show. Fixed, so every render draws the same. */
 

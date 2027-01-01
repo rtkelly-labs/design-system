@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * The environment reset in `src/test-setup.ts` must not reset itself.
@@ -26,5 +26,25 @@ describe('the test environment baseline', () => {
 
   it('survives the reset, as the same object', () => {
     expect(read()).toBe(first);
+  });
+});
+
+/** jsdom asks for a rendering update when the focused element goes, and waits for it on whatever clock is set. */
+describe('a test that puts the real timers back itself', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('removes the focused element on a fake clock', () => {
+    vi.useFakeTimers();
+    const button = document.body.appendChild(document.createElement('button'));
+    button.focus();
+    expect(document.activeElement).toBe(button);
+    button.remove();
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('leaves animation frames running for the next one', async () => {
+    const frame = vi.fn();
+    requestAnimationFrame(frame);
+    await vi.waitFor(() => expect(frame).toHaveBeenCalledTimes(1));
   });
 });

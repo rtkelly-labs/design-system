@@ -217,7 +217,7 @@ export const MUTANTS: readonly MutantSpec[] = [
   { kind: 'nowrap-hidden', css: 'white-space:nowrap;overflow:hidden', kills: ['escape', 'spill', 'truncation'] },
   { kind: 'flex-min-width', css: 'min-width:600px;flex:none', kills: ['escape', 'spill', 'overlap'] },
   { kind: 'negative-margin', css: 'margin-top:-14px;margin-left:-30px', kills: ['overlap', 'escape', 'spill'] },
-  { kind: 'missing-font', css: "font-family:'NoSuchFamily9' !important", kills: ['font'] },
+  { kind: 'missing-font', css: "font-family:'NoSuchFamily9' !important", kills: ['font'] }, // ds-allow-form: a family that does not exist, to see it caught
 ];
 
 export interface MutationResult {
