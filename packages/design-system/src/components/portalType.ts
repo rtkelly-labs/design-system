@@ -2,7 +2,7 @@
 
 import { useCallback, useRef } from 'react';
 import { CONTROL_SIZES } from '../theme/media';
-import { FACE_SETTING, STRENGTH_SETTING, TYPE_ROLES, TYPE_ROLE_FIELDS } from '../theme/type';
+import { FACE_SETTING, HEADING_HYPHENS, STRENGTH_SETTING, TYPE_ROLES, TYPE_ROLE_FIELDS } from '../theme/type';
 
 // The type settings for a surface portalled out of its trigger's subtree.
 //
@@ -16,6 +16,7 @@ const SETTINGS = [
   ...Object.values(STRENGTH_SETTING),
   '--ds-word-text',
   '--ds-word-code',
+  HEADING_HYPHENS,
   // The control step (ADR 0012), which the options of a field with no `size` of its own take.
   '--ds-control-size',
   '--ds-control-leading',

@@ -56,6 +56,10 @@ nobody skips a tag to get a size.
 stays inside its box. The other roles do not: in a button, a badge or a table it lets columns shrink until short
 words break too. A component with one of those says so itself.
 
+**Hyphens in headings are a setting, and off.** `--ds-heading-hyphens: auto` breaks a long word at a syllable, by
+the page's `lang`. It is off because an English title rarely needs one. Words under twelve letters never get one,
+so a word that fits on the next line stays whole. The browser brings the word lists and does not have every language.
+
 **Strength still belongs to each part.** A part chooses `type-strong` or `type-normal` where it differs
 from its role. The setting says only what "strong" looks like, so this is not the page-wide weight
 switch that [DESIGN.md §6](../../../../DESIGN.md) rejects.

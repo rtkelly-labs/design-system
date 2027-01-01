@@ -1218,6 +1218,24 @@ test('ExperimentsView is no wider than a narrow page', { tag: '@chromium-only' }
   }
 });
 
+test('a German title breaks at a syllable once hyphens are on, and never in code', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'foundations-type-roles--hyphens';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  // The letters on the first line of the word.
+  const firstLine = (region: string) => page.getByRole('region', { name: region }).getByText('Datenschutzgrundverordnung').evaluate(async (el) => {
+    await document.fonts.ready;
+    const text = el.firstChild as Text;
+    const letter = document.createRange();
+    const top = (at: number) => { letter.setStart(text, at); letter.setEnd(text, at + 1); return [...letter.getClientRects()].at(-1)!.top; };
+    return [...text.data].filter((_, at) => top(at) === top(0)).join('');
+  });
+  await expect.poll(() => firstLine('auto')).toBe('Datenschutz');
+  expect(await firstLine('manual')).not.toBe('Datenschutz');
+  await expect(page.getByRole('region', { name: 'auto' }).locator('code')).toHaveCSS('hyphens', 'manual');
+});
+
 test.describe('Narrow containers', () => {
   for (const entry of NARROW_CASES) {
     test(`${entry.story} — text fits at ${entry.width}px`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {

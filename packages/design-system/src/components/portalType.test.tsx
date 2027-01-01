@@ -5,7 +5,7 @@ import { Select } from './Select';
 
 // The list is portalled to `body`, outside the form, where neither an inherited set nor a swapped
 // setting reaches it. In a page the values come from `[data-type-set]` rules; here they are inline.
-const settings = { '--ds-role-body-size': '0.875rem', '--ds-font-body': 'Georgia' } as CSSProperties;
+const settings = { '--ds-role-body-size': '0.875rem', '--ds-font-body': 'Georgia', '--ds-heading-hyphens': 'auto' } as CSSProperties;
 const open = async () => {
   fireEvent.click(screen.getByRole('combobox'));
   // The portal's root, round the popup.
@@ -19,6 +19,7 @@ describe('a portalled list', () => {
     const root = await open();
     expect(root.style.getPropertyValue('--ds-role-body-size')).toBe('0.875rem');
     expect(root.style.getPropertyValue('--ds-font-body')).toBe('Georgia');
+    expect(root.style.getPropertyValue('--ds-heading-hyphens')).toBe('auto');
   });
 
   it('takes what the form has made of a control size', async () => {

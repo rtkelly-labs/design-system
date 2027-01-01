@@ -69,6 +69,29 @@ export const LongWords: Story = {
   },
 };
 
+/** German titles as they are by default, and with `--ds-heading-hyphens: auto` on their container. Only a long word gets a hyphen, and the browser needs the page's `lang` to place it. */
+export const Hyphens: Story = {
+  render: () => (
+    <div lang="de" className="flex flex-wrap gap-6 text-content-primary">
+      {(['manual', 'auto'] as const).map((hyphens) => (
+        <section key={hyphens} aria-label={hyphens} style={{ '--ds-heading-hyphens': hyphens } as CSSProperties} className="flex w-72 flex-col gap-2 border border-edge-default p-4">
+          <p lang="en" className="m-0 type-note text-content-muted">{hyphens === 'auto' ? 'Hyphens on' : 'Hyphens off'}</p>
+          <p className="m-0 type-heading-1">Datenschutzgrundverordnung</p>
+          <p className="m-0 type-heading-2">Rechnungen automatisch verarbeiten und Kunden benachrichtigen</p>
+          <h3 className="m-0 type-heading-3">Benachrichtigungseinstellungen für <code>notificationPreferencesOverride</code></h3>
+        </section>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const on = canvas.getByRole('region', { name: 'auto' });
+    const off = canvas.getByRole('region', { name: 'manual' });
+    await expect(getComputedStyle(on.querySelector('h3')!).hyphens).toBe('auto');
+    await expect(getComputedStyle(on.querySelector('code')!).hyphens).toBe('manual');
+    await expect(getComputedStyle(off.querySelector('h3')!).hyphens).toBe('manual');
+  },
+};
+
 function Panel({ set }: { set: TypeSet }) {
   return (
     <figure data-type-set={set} className="m-0 flex min-w-0 flex-col gap-2 text-content-primary">

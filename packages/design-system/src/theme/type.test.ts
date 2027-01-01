@@ -79,6 +79,13 @@ describe('what a consumer can change', () => {
     expect(fixed).toEqual([]);
   });
 
+  it('is whether a heading is hyphenated, which no heading is until it is asked for', () => {
+    for (const [name] of roles) {
+      if (name.startsWith('heading-')) expect(utility(name), name).toContain('hyphens: var(--ds-heading-hyphens, manual);');
+      else expect(utility(name), name).not.toContain('hyphen');
+    }
+  });
+
   it('is never pinned on :root, where a container could not swap it', () => {
     const root = [...css.matchAll(/:root[^{]*\{([^}]*)\}/g)].map((m) => m[1]).join('');
     expect(root).not.toContain('--ds-role-');

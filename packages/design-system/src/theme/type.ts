@@ -79,6 +79,12 @@ export const FACE_SETTING: Readonly<Record<TypeFace, string>> = { heading: '--ds
 export const STRENGTH_SETTING: Readonly<Record<TypeStrength, string>> = { normal: '--ds-ink-weight', strong: '--ds-weight-bold' };
 
 /**
+ * Whether a long word in a heading is hyphenated, by the language of the page. Off unless it is set to
+ * `auto`. Only a word of twelve letters or more is, so one that fits on the next line goes there whole.
+ */
+export const HEADING_HYPHENS = '--ds-heading-hyphens';
+
+/**
  * The space added between words. Barlow's own is 0.20 of the em, and small words ran together. In
  * `rem`, so every size gains the same pixel; code keeps its own, because its columns line up.
  */
