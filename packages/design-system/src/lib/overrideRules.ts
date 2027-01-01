@@ -94,7 +94,7 @@ function splitOutside(text: string, separator: RegExp): string[] {
 function selectsPart(selector: string, slots: ReadonlySet<string>): boolean {
   const subject = splitOutside(withoutConditions(selector), /[\s>+~]/).filter(Boolean).at(-1) ?? '';
   return [...subject.matchAll(/\[\s*data-slot\s*(\^?)=\s*['"]?([\w-]+)['"]?\s*\]/g)].some(([, prefix, name]) =>
-    prefix ? [...slots].some((slot) => slot.startsWith(name)) : slots.has(name),
+    prefix ? [...slots].some((slot) => slot.startsWith(name!)) : slots.has(name!),
   );
 }
 
@@ -110,7 +110,8 @@ function scanStylesheet(source: string, slots: ReadonlySet<string>): { ruleId: O
     const text = css.slice(from, end);
     const named = /^\s*(--[\w-]+|[a-z-]+)\s*:/i.exec(text);
     if (!named) return;
-    const property = named[1].startsWith('--') ? named[1] : named[1].toLowerCase();
+    const name = named[1]!;
+    const property = name.startsWith('--') ? name : name.toLowerCase();
     const at = from + text.search(/\S/);
     if (property.startsWith('--ds-')) {
       if (!OPEN_VARIABLES.test(property)) found.push({ ruleId: 'setVariable', at, match: tidy(text) });
@@ -165,7 +166,7 @@ function scanMarkup(source: string, slots: ReadonlySet<string>): { ruleId: Overr
     const variants = splitOutside(match[0], /:/);
     const utility = variants.pop()!.replace(/^!|!$/g, '');
     // `[padding:0]` is the property itself.
-    const written = /^\[([a-z-]+):/i.exec(utility)?.[1].toLowerCase();
+    const written = /^\[([a-z-]+):/i.exec(utility)?.[1]!.toLowerCase();
     if (!(written ? LOOK_PROPERTY : LOOK_UTILITY).test(written ?? utility)) continue;
     const reaches = variants.some(
       (variant) =>
@@ -201,6 +202,6 @@ export function scanOverrideRules(file: string, source: string, slots: ReadonlyS
     .sort((a, b) => a.at - b.at)
     .map(({ ruleId, at, match }) => {
       const line = source.slice(0, at).split('\n').length;
-      return { ruleId, line, match, text: lines[line - 1].trim() };
+      return { ruleId, line, match, text: lines[line - 1]!.trim() };
     });
 }

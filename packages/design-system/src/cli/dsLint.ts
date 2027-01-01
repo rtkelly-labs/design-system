@@ -118,7 +118,7 @@ function slotNames(): ReadonlySet<string> {
   slots ??= new Set(
     readFileSync(path.resolve(import.meta.dirname, '../../api/slots.txt'), 'utf8')
       .split('\n')
-      .map((line) => line.split('\t')[0])
+      .map((line) => line.split('\t')[0]!)
       .filter(Boolean),
   );
   return slots;
