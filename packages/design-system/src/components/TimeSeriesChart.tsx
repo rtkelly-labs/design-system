@@ -476,6 +476,9 @@ export function TimeSeriesChart(
   const drawOrder = colorStrategy === 'emphasis'
     ? [...geometry.filter((g) => g.entry.id !== emphasised), ...geometry.filter((g) => g.entry.id === emphasised)]
     : geometry;
+  // Where each line runs, for the words of a limit to keep off. Kept while the pointer moves.
+  const limited = thresholds.length > 0;
+  const seriesLines = useMemo(() => (limited ? geometry.flatMap((g) => pointsAlong(g.lines, curve)) : []), [limited, geometry, curve]);
 
   // Every sample time on screen: what the keyboard steps through.
   const stepTimes = useMemo(() => unionTimes(visible.map((entry) => entry.inRange)), [visible]);
@@ -619,7 +622,7 @@ export function TimeSeriesChart(
     weight: t.intent === 'danger' ? 1 : 0,
   })), innerWidth - 8, innerHeight);
   // The words go along their line to where no series, and no note, runs through them.
-  const drawnLines = [...geometry.flatMap((g) => pointsAlong(g.lines, curve)), ...sortedNotes.map((note) => [0, innerHeight].map((at) => ({ x: xScale(note.time), y: at })))];
+  const drawnLines = [...seriesLines, ...sortedNotes.map((note) => [0, innerHeight].map((at) => ({ x: xScale(note.time), y: at })))];
   const levelEnds = levelAt.map((words) => (words ? clearOfLines(drawnLines, measure(words.text, true), words.y, innerWidth - 4) : 0));
 
   const legendButtons = series.length && (legend === 'top' || legend === 'bottom') ? (
