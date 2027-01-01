@@ -48,9 +48,11 @@ export interface PreparedVariant {
 
 /** Where the samples app sits inside a monorepo checkout. */
 export const SAMPLES_DIR = path.join('apps', 'samples');
-const SAMPLES = '@umbound/design-system-samples';
 const PACKAGE_DIR = 'packages/design-system';
-const PACKAGE = '@umbound/design-system';
+
+/** Read a workspace package name from its checked-out manifest so pre-rename revisions match too. */
+const readPackageName = (dir: string) =>
+  (JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')) as { name: string }).name;
 
 /** The package a variant's samples are built on: the one beside them, or another commit's. */
 type PackageSource = { kind: 'local' } | { kind: 'git'; sha: string };
@@ -80,9 +82,12 @@ function installPackage(checkout: string, app: string, source: PackageSource) {
     // The whole folder becomes that commit's: files it does not have must go too.
     run('git', ['restore', `--source=${source.sha}`, '--staged', '--worktree', '--', PACKAGE_DIR], checkout);
   }
+  // Read package names from the checked-out manifests so comparisons against pre-rename commits still match.
+  const samples = readPackageName(app);
+  const pkg = readPackageName(path.join(checkout, PACKAGE_DIR));
   // Another commit's package may ask for versions this lockfile does not have.
-  run('pnpm', ['install', source.kind === 'git' ? '--no-frozen-lockfile' : '--frozen-lockfile', '--filter', `${SAMPLES}...`], checkout);
-  run('pnpm', ['--filter', PACKAGE, 'build'], checkout);
+  run('pnpm', ['install', source.kind === 'git' ? '--no-frozen-lockfile' : '--frozen-lockfile', '--filter', `${samples}...`], checkout);
+  run('pnpm', ['--filter', pkg, 'build'], checkout);
 }
 
 export function prepare(spec: VariantSpec, repo: string): PreparedVariant {
