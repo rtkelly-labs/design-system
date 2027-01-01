@@ -169,7 +169,7 @@ export const projectCta: CtaFixture = {
   title: 'Read the docs',
   body: 'Install the package, import the stylesheet, and wrap the app in a ThemeProvider.',
   primary: { label: 'Get started', href: '/docs' },
-  secondary: { label: 'View source', href: 'https://github.com/rtkelly-labs/design-system' },
+  secondary: { label: 'View source', href: 'https://github.com/umbound/design-system' },
   accent: 'secondary',
 };
 

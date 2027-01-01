@@ -15,6 +15,7 @@ import {
 } from '../lib/timeRange';
 import { useMessages } from './LocaleProvider';
 import { timeRange as timeRangeMessages } from '../messages/en/controls';
+import { withLabels } from '../messages/messages';
 import type { Labels } from '../messages/messages';
 
 export interface TimeRangeState {
@@ -38,6 +39,9 @@ export interface TimeCursorState {
 }
 
 const RangeContext = createContext<TimeRangeState | null>(null);
+/** The provider's own `labels` when its presets are the package's, and null when they were given and have names. */
+const PresetLabelsContext = createContext<Labels<'timeRange'> | null>(null);
+const NO_LABELS: Labels<'timeRange'> = {};
 const CursorContext = createContext<TimeCursorState | null>(null);
 
 /**
@@ -122,7 +126,9 @@ export function TimeRangeProvider({ now, defaultPresetId = '1h', range: rangePro
 
   return (
     <RangeContext.Provider value={rangeValue}>
-      <CursorContext.Provider value={cursorValue}>{children}</CursorContext.Provider>
+      <PresetLabelsContext.Provider value={givenPresets ? null : labels ?? NO_LABELS}>
+        <CursorContext.Provider value={cursorValue}>{children}</CursorContext.Provider>
+      </PresetLabelsContext.Provider>
     </RangeContext.Provider>
   );
 }
@@ -180,15 +186,19 @@ export function TimeRangePicker(
 ) {
   const messages = useMessages('timeRange', timeRangeMessages, labels);
   const state = useTimeRange();
+  const providerLabels = useContext(PresetLabelsContext);
+  const presetWords = useMessages('timeRange', timeRangeMessages, providerLabels ? withLabels(providerLabels, labels) : undefined);
   const [lastPreset, setLastPreset] = useState<string | null>(state?.presetId ?? null);
   if (state?.presetId && state.presetId !== lastPreset) setLastPreset(state.presetId);
   const styles = timeRangePicker({ size: size ?? 'inherit' });
   if (!state) return null;
   const custom = state.presetId === null;
+  // The package's presets are named here, so the picker's words and a `LocaleProvider` around it count.
+  const presets = providerLabels ? timeRangePresets(presetWords) : state.presets;
   return (
     <div ref={ref} data-slot="time-range-picker" {...props} className={styles.root({ className })}>
       <div role="group" aria-label={label ?? messages.label} data-slot="time-range-presets" className={styles.presets()}>
-        {state.presets.map((preset) => (
+        {presets.map((preset) => (
           <button key={preset.id} type="button" aria-pressed={state.presetId === preset.id} onClick={() => state.selectPreset(preset.id)} className={styles.preset()}>
             {preset.label}
           </button>
@@ -198,7 +208,7 @@ export function TimeRangePicker(
       <span className={styles.range()}>{messages.utc(formatRange(state.range))}</span>
       {custom && lastPreset ? (
         <button type="button" onClick={() => state.selectPreset(lastPreset)} className={styles.reset()}>
-          {messages.resetTo(state.presets.find((preset) => preset.id === lastPreset)?.label ?? '')}
+          {messages.resetTo(presets.find((preset) => preset.id === lastPreset)?.label ?? '')}
         </button>
       ) : null}
     </div>

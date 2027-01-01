@@ -86,6 +86,15 @@ describe('TablePagination', () => {
     expect(onPageSizeChange).toHaveBeenCalledWith(50, 2);
   });
 
+  it('leaves the order of the sentence to its message, with the range strong wherever that puts it', () => {
+    const labels = { status: (range: string, noun: string, count?: number) => `${count} ${noun}: ${range}` };
+    const { rerender } = render(<TablePagination currentPage={2} pageSize={25} rowCount={100} labels={labels} onPageChange={() => {}} />);
+    expect(says()).toBe('100 rows: 26–50');
+    expect(screen.getByText('26–50').className).toContain('type-strong');
+    rerender(<TablePagination currentPage={2} pageSize={25} rowCount={100} labels={{ status: () => 'Page two' }} onPageChange={() => {}} />);
+    expect(says()).toBe('Page two');
+  });
+
   it('says a page is loading while the last one is still shown', () => {
     render(<TablePagination currentPage={3} pageSize={25} rowCount={500} busy onPageChange={() => {}} />);
     expect(screen.getByText('Loading page 3')).toBeDefined();

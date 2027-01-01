@@ -103,29 +103,29 @@ export function SocialIcon(
   );
 }
 
-export type NamedSocialIconProps = Omit<SocialIconProps, 'name'>;
+export type NamedSocialIconProps = PropsWithoutRef<Omit<SocialIconProps, 'name'>> & RefAttributes<SVGSVGElement | HTMLAnchorElement>;
 
 /** GitHub brand mark. */
-export function GitHubIcon(props: NamedSocialIconProps) {
-  return <SocialIcon name="github" {...props} />;
+export function GitHubIcon({ ref, ...props }: NamedSocialIconProps) {
+  return <SocialIcon ref={ref} name="github" {...props} />;
 }
 
 /** LinkedIn brand mark. */
-export function LinkedInIcon(props: NamedSocialIconProps) {
-  return <SocialIcon name="linkedin" {...props} />;
+export function LinkedInIcon({ ref, ...props }: NamedSocialIconProps) {
+  return <SocialIcon ref={ref} name="linkedin" {...props} />;
 }
 
 /** Bluesky brand mark. */
-export function BlueskyIcon(props: NamedSocialIconProps) {
-  return <SocialIcon name="bluesky" {...props} />;
+export function BlueskyIcon({ ref, ...props }: NamedSocialIconProps) {
+  return <SocialIcon ref={ref} name="bluesky" {...props} />;
 }
 
 /** X brand mark. */
-export function XIcon(props: NamedSocialIconProps) {
-  return <SocialIcon name="x" {...props} />;
+export function XIcon({ ref, ...props }: NamedSocialIconProps) {
+  return <SocialIcon ref={ref} name="x" {...props} />;
 }
 
 /** Email envelope mark. */
-export function MailIcon(props: NamedSocialIconProps) {
-  return <SocialIcon name="mail" {...props} />;
+export function MailIcon({ ref, ...props }: NamedSocialIconProps) {
+  return <SocialIcon ref={ref} name="mail" {...props} />;
 }

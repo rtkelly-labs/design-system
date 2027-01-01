@@ -1,6 +1,6 @@
 # DESIGN.md — the manifesto, and the rules under it
 
-**@rtkelly-labs/design-system** · the foundational visual language for rtkelly labs (`@rtkelly-labs`):
+**@rtkelly-labs/design-system** · the foundational visual language for rtkelly labs (`@umbound`):
 engineering tooling (`oxbow`, `rig`, `Diffra`), documentation portals (`docs.ryankelly.dev`),
 technical publications (`ryankelly.dev`), terminal interfaces, and agent-generated presentation layers.
 

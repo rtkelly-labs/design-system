@@ -608,7 +608,7 @@ export interface TabsTabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElemen
   onClose?: () => void;
   /**
    * The close button's tooltip and its accessible name, so name the tab: `Close index.ts`. Without
-   * it the tooltip is the `close` message, `Close`, and the name is that followed by the tab's own.
+   * it the tooltip is the `close` message, `Close`, and the name is the `closeTab` message, with the tab's own in it.
    */
   closeLabel?: string;
   /**
@@ -622,6 +622,9 @@ export interface TabsTabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElemen
   /** Merged onto the tab. */
   className?: string;
 }
+
+/** Stands for the tab's name in the `closeTab` message. Never drawn: the message is split at it. */
+const TAB_NAME = '{tab}';
 
 /**
  * One tab in a {@link TabsList}.
@@ -696,6 +699,9 @@ export function TabsTab(
 
   if (!onClose) return tab;
 
+  // A tab can hold anything, so its name is pointed at and not copied. These are the words each side of it.
+  const closeName = messages.closeTab(TAB_NAME).split(TAB_NAME);
+
   // Shown when the tab is selected, hovered or focused; otherwise a dirty tab
   // shows its mark in the same place and a clean one shows nothing.
   const showClose = selected && !dirty
@@ -740,9 +746,8 @@ export function TabsTab(
             <button
               type="button"
               tabIndex={-1}
-              id={closeId}
-              aria-label={closeLabel ?? messages.close}
-              aria-labelledby={closeLabel ? undefined : `${closeId} ${context.tabId(value)}`}
+              aria-label={closeLabel}
+              aria-labelledby={closeLabel ? undefined : closeName.map((_, at) => `${closeId}-${at}`).join(` ${context.tabId(value)} `)}
               data-slot="tabs-close-action"
               className="sr-only"
               onClick={(event) => {
@@ -751,7 +756,9 @@ export function TabsTab(
                 if (closing) focusNeighbour(closing);
                 onClose();
               }}
-            />,
+            >
+              {closeLabel ? null : closeName.map((words, at) => <span key={at} id={`${closeId}-${at}`}>{words}</span>)}
+            </button>,
             closeHost,
           )
         : null}

@@ -289,6 +289,7 @@ export type DataTableProps<T extends RowData> = DataTableSharedProps<T> &
  * true row count when the body is windowed.
  */
 export function DataTable<T extends RowData>({
+  ref,
   table: providedTable,
   columns,
   data,
@@ -588,6 +589,7 @@ export function DataTable<T extends RowData>({
 
   const table = (
     <Table
+      ref={ref}
       {...tableProps}
       className={className}
       label={ownsScroll ? null : regionLabel}

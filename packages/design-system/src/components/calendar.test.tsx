@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Calendar } from './calendar';
+import { LocaleProvider } from './LocaleProvider';
 
 // `calendar.model.test.tsx` covers which day the keyboard moves to. These are what the days say and take.
 const base = { locale: 'en-GB', today: '2026-03-12', onChoose: () => {} };
@@ -14,6 +15,15 @@ describe('Calendar', () => {
     expect(screen.getAllByRole('columnheader').map((head) => head.getAttribute('abbr'))).toEqual(
       ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
     );
+  });
+
+  it('follows the page\'s locale, and its own before it', () => {
+    const { rerender } = render(<LocaleProvider locale="de-DE"><Calendar {...base} locale={undefined} value="2026-03-18" /></LocaleProvider>);
+    expect(screen.getByRole('grid', { name: 'März 2026' })).toBeTruthy();
+    expect(screen.getAllByRole('columnheader')[0]!.getAttribute('abbr')).toBe('Montag');
+    expect(day('Mittwoch, 18. März 2026')).toBeTruthy();
+    rerender(<LocaleProvider locale="de-DE"><Calendar {...base} value="2026-03-18" /></LocaleProvider>);
+    expect(screen.getByRole('grid', { name: 'March 2026' })).toBeTruthy();
   });
 
   it('marks today, and selects the chosen day only', () => {
