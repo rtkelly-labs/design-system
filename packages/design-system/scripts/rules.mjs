@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { RULES } from '../tests/composition/rules.ts';
 import { FORM_RULES } from '../src/lib/formRules.ts';
 import { INTENTS, citeIntent } from '../src/lib/intents.ts';
+import { OVERRIDE_RULES } from '../src/lib/overrideRules.ts';
 import { TOKEN_RULES } from '../src/lib/tokenRules.ts';
 import { ROLE_ONLY_RULES, TYPE_RULES } from '../src/lib/typeRules.ts';
 import { designHeadings } from './design-headings.mjs';
@@ -19,7 +20,7 @@ import { onceAPage } from './eslint-once-rule.mjs';
 
 const published = (rules, by) => rules.map(({ id, intent, label, fix }) => ({ id, intent, says: `${label}. ${fix}`, by }));
 const rules = [
-  ...published([...TOKEN_RULES, ...TYPE_RULES, ...FORM_RULES], 'ds-lint'),
+  ...published([...TOKEN_RULES, ...TYPE_RULES, ...FORM_RULES, ...OVERRIDE_RULES], 'ds-lint'),
   ...published(ROLE_ONLY_RULES, 'ds-lint --roles-only'),
   ...Object.entries(RULES).map(([id, { intent, says, guard }]) => ({ id, intent, says, by: guard === 'lint' ? 'eslint' : 'not enforced: usually right' })),
   { id: 'once-a-page', intent: 'budget', says: onceAPage.meta.docs.description, by: 'eslint' },

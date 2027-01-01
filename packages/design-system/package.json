@@ -29,6 +29,7 @@
     "ds-lint": "./dist/cli/dsLint.js"
   },
   "files": [
+    "api/slots.txt",
     "dist",
     "tokens",
     "terminal",
