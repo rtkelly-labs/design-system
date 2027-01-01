@@ -31,3 +31,6 @@ pnpm -r test
 
 `packageManager` in `package.json` names the pnpm version, and CI reads it from there. pnpm 10 and later switch to it by
 themselves. pnpm 9 ignores it, and the settings in `pnpm-workspace.yaml` with it, so upgrade that first.
+
+To move to another pnpm, change `packageManager`, run `pnpm install`, and commit `pnpm-lock.yaml` with it: the lockfile pins
+pnpm too, and a frozen install fails when the two differ.

@@ -34,7 +34,7 @@ export function CardFrame({
       className="flex shrink-0 flex-col overflow-hidden border-2 border-edge-strong bg-surface-base text-content-primary"
     >
       <header className="flex items-center justify-between border-b-2 border-edge-strong px-4 py-2 font-mono text-[10px] font-bold">
-        <span>rtkelly-labs / design-system</span>
+        <span>umbound / design-system</span>
         <span className="text-content-muted">
           {levelLabel} · {String(index).padStart(2, '0')}/{String(total).padStart(2, '0')}
         </span>

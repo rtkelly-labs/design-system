@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import { NerdIcon, type NerdIconAccent, type NerdIconName } from './NerdIcon';
 
@@ -30,6 +30,7 @@ export interface GlyphProps extends HTMLAttributes<HTMLSpanElement> {
  * ```
  */
 export function Glyph({
+  ref,
   name,
   accent,
   size = 'md',
@@ -37,10 +38,11 @@ export function Glyph({
   label,
   className,
   ...props
-}: GlyphProps) {
+}: GlyphProps & RefAttributes<HTMLSpanElement>) {
   if (name) {
     return (
       <NerdIcon
+        ref={ref}
         name={name}
         accent={accent}
         size={size}
@@ -52,7 +54,7 @@ export function Glyph({
   }
 
   return (
-    <span data-slot="glyph"
+    <span ref={ref} data-slot="glyph"
       className={cn(
         'inline-flex items-center font-mono select-none',
         accent === 'primary' && 'text-accent-primary',

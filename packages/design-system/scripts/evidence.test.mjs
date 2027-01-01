@@ -550,10 +550,10 @@ describe('stored renders as a "before"', () => {
 
 describe('repoFromRemote', () => {
   it('reads owner/name from ssh, scp-like and https remotes', () => {
-    expect(repoFromRemote('git@github.com:rtkelly-labs/design-system.git\n')).toBe('rtkelly-labs/design-system');
-    expect(repoFromRemote('ssh://git@github.com/rtkelly-labs/design-system.git')).toBe('rtkelly-labs/design-system');
-    expect(repoFromRemote('https://github.com/rtkelly-labs/design-system')).toBe('rtkelly-labs/design-system');
-    expect(repoFromRemote('https://github.com/rtkelly-labs/design-system.git/')).toBe('rtkelly-labs/design-system');
+    expect(repoFromRemote('git@github.com:umbound/design-system.git\n')).toBe('umbound/design-system');
+    expect(repoFromRemote('ssh://git@github.com/umbound/design-system.git')).toBe('umbound/design-system');
+    expect(repoFromRemote('https://github.com/umbound/design-system')).toBe('umbound/design-system');
+    expect(repoFromRemote('https://github.com/umbound/design-system.git/')).toBe('umbound/design-system');
   });
   it('is null for anything that is not a GitHub remote', () => {
     expect(repoFromRemote('https://gitlab.com/a/b.git')).toBeNull();

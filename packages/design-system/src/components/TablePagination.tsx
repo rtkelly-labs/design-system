@@ -72,6 +72,10 @@ export function TablePagination(
   const totalPages = exact ? Math.max(1, Math.ceil(rowCount / pageSize)) : undefined;
   const page = Math.max(1, Math.min(currentPage, totalPages ?? currentPage));
   const last = exact ? Math.min(page * pageSize, rowCount) : page * pageSize;
+  const range = messages.range((page - 1) * pageSize + 1, last);
+  const status = messages.status(range, noun, rowCount || undefined, rowCountIs);
+  // The range is drawn strong wherever the sentence has it.
+  const at = status.indexOf(range);
   // A size the caller is using but did not list still has to be the one chosen.
   const sizes = [...new Set([...pageSizes, pageSize])].sort((a, b) => a - b);
 
@@ -95,7 +99,7 @@ export function TablePagination(
       <p role="status" data-slot="table-pagination-status" className="flex min-h-control items-center gap-2 tabular-nums text-content-secondary">
         {busy && <Spinner size="sm" label={messages.loadingPage(page)} />}
         {exact && rowCount === 0 ? messages.none(noun) : (
-          <span><span className="type-strong text-content-primary">{messages.range((page - 1) * pageSize + 1, last)}</span> {messages.total(noun, rowCount || undefined, rowCountIs)}</span>
+          <span>{at < 0 ? status : <>{status.slice(0, at)}<span className="type-strong text-content-primary">{range}</span>{status.slice(at + range.length)}</>}</span>
         )}
       </p>
       {onPageSizeChange && (
