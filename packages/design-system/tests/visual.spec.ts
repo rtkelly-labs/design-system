@@ -1479,7 +1479,15 @@ test('LogViewer keeps focus when the line that has it is scrolled away', { tag: 
   // It stays where it was scrolled to, and the next key goes on from the line.
   expect(await box.evaluate((element) => element.scrollTop)).toBeGreaterThan(1000);
   await page.keyboard.press('ArrowDown');
-  await expect(box.locator('[aria-posinset="2"] button').first()).toBeFocused();
+  const second = box.locator('[aria-posinset="2"] button').first();
+  await expect(second).toBeFocused();
+  // Away and back again: the line is drawn, and `Tab` still leaves the list rather than going to it.
+  await box.evaluate((element) => { element.scrollTop = element.scrollHeight / 2; });
+  await expect(box).toBeFocused();
+  await box.evaluate((element) => { element.scrollTop = 0; });
+  await expect(second).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(box.locator(':focus')).toHaveCount(0);
 });
 
 /**

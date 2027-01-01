@@ -141,6 +141,20 @@ describe('LogViewer', () => {
     }
   });
 
+  it('stays one tab stop while it stands in for a focused line that was filtered out', () => {
+    const lines = ['a', 'b', 'c'].map((id) => ({ id, time: NOW, severity: 'info' as const, message: `line ${id}` }));
+    const { container, rerender } = render(<LogViewer entries={lines} />);
+    const stops = () => [...container.querySelectorAll<HTMLElement>('[data-slot="log-viewer-scroll"], [data-slot="log-viewer-scroll"] button')].filter((node) => node.tabIndex === 0);
+    const log = container.querySelector<HTMLElement>('[data-slot="log-viewer-scroll"]')!;
+    act(() => screen.getByRole('button', { name: /line b/ }).focus());
+    rerender(<LogViewer entries={lines.filter(({ id }) => id !== 'b')} />);
+    expect(document.activeElement).toBe(log);
+    expect(stops()).toEqual([log]);
+    // Once left, the line that took its place is the stop.
+    act(() => log.blur());
+    expect(stops()).toEqual([screen.getByRole('button', { name: /line c/ })]);
+  });
+
   it('states why it is empty', () => {
     const { rerender } = render(<LogViewer entries={[]} />);
     expect(screen.getByText(/No log lines in this range\./)).toBeTruthy();

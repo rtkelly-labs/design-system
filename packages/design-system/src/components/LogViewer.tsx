@@ -325,6 +325,8 @@ export function LogViewer(
   // steers as that line would, without going back to it.
   const focusInList = useRef(false);
   const holding = useRef(false);
+  // The one tab stop is the box for as long, or Tab would go to a line rather than leave.
+  const [isHeld, setIsHeld] = useState(false);
   useLayoutEffect(() => {
     if (!focusInList.current || document.activeElement !== document.body) return;
     focusInList.current = false;
@@ -332,7 +334,7 @@ export function LogViewer(
     scrollRef.current?.focus({ preventScroll: true });
     holding.current = false;
   });
-  const activeRendered = activeIndex !== -1 && rendered.includes(activeIndex);
+  const isLineStop = !isHeld && activeIndex !== -1 && rendered.includes(activeIndex);
 
   const setOpen = (id: string, open: boolean) => {
     setExpanded((current) => {
@@ -390,7 +392,7 @@ export function LogViewer(
             if (node) rowRefs.current.set(entry.id, node);
             else rowRefs.current.delete(entry.id);
           }}
-          tabIndex={index === activeIndex ? 0 : -1}
+          tabIndex={index === activeIndex && !isHeld ? 0 : -1}
           aria-expanded={open}
           aria-controls={open ? detailId : undefined}
           aria-label={describeLogEntry(entry, messages.timeZone)}
@@ -468,17 +470,21 @@ export function LogViewer(
         aria-label={label ?? messages.label}
         // The list is the one tab stop. When the active line has been windowed
         // away, the box itself takes the stop and hands focus back to it.
-        tabIndex={activeRendered ? -1 : 0}
+        tabIndex={isLineStop ? -1 : 0}
         className={styles.scroll()}
         style={scrollBoxStyle(height)}
         onScroll={onScroll}
         onMouseLeave={leave}
         onBlur={() => {
           focusInList.current = false;
+          setIsHeld(false);
         }}
         onFocus={(event) => {
           focusInList.current = event.target !== event.currentTarget;
-          if (holding.current) return;
+          if (holding.current) {
+            setIsHeld(true);
+            return;
+          }
           if (event.target === event.currentTarget && activeIndex !== -1 && !pendingFocus.current) moveTo(activeIndex);
         }}
         onKeyDown={(event) => {
