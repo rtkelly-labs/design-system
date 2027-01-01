@@ -28,7 +28,6 @@ missing is where that stops.
 
 - An app's `data-slot` names are its own. The rule knows the system's from `api/slots.txt`, which is published for it.
 - A `className` on a component can still change its look, and no rule finds that.
-- The samples are consumers ([0023](./0023-samples-are-a-workspace-package.md)) and are not held to this yet.
 
 ## Alternatives considered
 

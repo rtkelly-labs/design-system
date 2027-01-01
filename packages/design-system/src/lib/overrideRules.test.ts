@@ -26,6 +26,8 @@ describe('setVariable', () => {
     expect(tsx("const a = on ? '--ds-surface-base' : '--ds-surface-raised';")).toEqual([]);
     expect(tsx('// --ds-surface-base: is the page\nconst a = 1;')).toEqual([]);
     expect(css('/* --ds-surface-base: red; */')).toEqual([]);
+    expect(tsx('/*\n  --ds-space-1: 0\n*/')).toEqual([]);
+    expect(scanOverrideRules('a.html', '<!--\n<i style="--ds-space-1: 0"></i>\n-->', SLOTS)).toEqual([]);
   });
 });
 
@@ -38,6 +40,12 @@ describe('restyledPart', () => {
     expect(css('[data-slot^="card"] { box-shadow: none }')).toHaveLength(1);
     expect(tsx('<div className="lg:[&>[data-slot=card-title]]:hover:text-accent-primary" />')).toHaveLength(1);
     expect(tsx('<div className="[&>[data-slot=card],&>.mine]:bg-surface-raised" />')).toHaveLength(1);
+  });
+
+  it('finds it however it is written', () => {
+    expect(css('[ data-slot = button ] { COLOR: red }')).toHaveLength(1);
+    expect(tsx('<div className="[&_[data-slot=button]]:[padding:0]" />')).toHaveLength(1);
+    expect(tsx('<div className="[&_[data-slot=button]]:[width:0]" />')).toEqual([]);
   });
 
   it('follows nesting, and a rule inside a media query', () => {
@@ -60,6 +68,8 @@ describe('restyledPart', () => {
   });
 
   it('is not thrown by a string or a URL that holds a brace or a semicolon', () => {
+    expect(css('[data-slot=card] { content: "/*"; color: red } /* after */')).toHaveLength(1);
+    expect(tsx(`const files = 'src/*.ts'; const a = { '--ds-space-1': 0 }; /* after */`)).toHaveLength(1);
     expect(css('.a::before { content: "};{" } .b { background: url(data:a;b,c}) } [data-slot=card] { color: red }')).toHaveLength(1);
   });
 });

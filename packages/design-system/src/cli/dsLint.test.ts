@@ -170,7 +170,7 @@ describe('main', () => {
     expect(run('--exceptions-file', file, root).code).toBe(1);
     const pruned = run('--exceptions-file', file, '--prune', root);
     expect(pruned).toMatchObject({ code: 1, out: expect.stringContaining('font-weight: 650') });
-    expect(entries()).toEqual([{ file: expect.any(String), match: 'font-size: 11px', reason: 'here before the check', count: 1 }]);
+    expect(entries()).toEqual([{ file: expect.any(String), match: 'font-size: 11px', reason: 'here before the check', count: 1, kind: 'type' }]);
   });
 
   it('says nothing of an entry for a file it was not asked to read', () => {
@@ -180,6 +180,9 @@ describe('main', () => {
     const before = readFileSync(file, 'utf8');
     expect(run('--exceptions-file', file, '--prune', path.join(root, 'a.css')).code).toBe(0);
     expect(readFileSync(file, 'utf8')).toBe(before);
+    writeFileSync(path.join(root, 'c.css'), '.c { font-size: 13px }');
+    expect(run('--exceptions-file', file, '--adopt', 'again', path.join(root, 'c.css')).code).toBe(2);
+    rmSync(path.join(root, 'c.css'));
     rmSync(path.join(root, 'b.css'));
     expect(run('--exceptions-file', file, root)).toMatchObject({ code: 1, out: expect.stringContaining('excuses nothing any more') });
   });

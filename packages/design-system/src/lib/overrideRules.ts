@@ -44,6 +44,15 @@ const LOOK_UTILITY =
 
 const blank = (text: string) => text.replace(/[^\n]/g, ' ');
 
+/** The source with its comments blanked. What opens one inside a string or a `url()` does not: `content: "/*"`, `'src/*.ts'`. */
+function withoutComments(source: string, html = false): string {
+  const text = source.replace(
+    /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`[^`\n]*`|\burl\([^"')]*\))|\/\*[\s\S]*?\*\//gi,
+    (all, kept?: string) => kept ?? blank(all),
+  );
+  return html ? text.replace(/<!--[\s\S]*?-->/g, blank) : text;
+}
+
 /** The text with each `:has(…)` and `:not(…)` taken out: they ask about a part, and select something else. */
 function withoutConditions(selector: string): string {
   let out = selector;
@@ -75,7 +84,7 @@ function splitOutside(text: string, separator: RegExp): string[] {
 /** Whether what a selector selects is a part of the system, and not something in or round one. */
 function selectsPart(selector: string, slots: ReadonlySet<string>): boolean {
   const subject = splitOutside(withoutConditions(selector), /[\s>+~]/).filter(Boolean).at(-1) ?? '';
-  return [...subject.matchAll(/\[data-slot(\^?)=\s*['"]?([\w-]+)['"]?\s*\]/g)].some(([, prefix, name]) =>
+  return [...subject.matchAll(/\[\s*data-slot\s*(\^?)=\s*['"]?([\w-]+)['"]?\s*\]/g)].some(([, prefix, name]) =>
     prefix ? [...slots].some((slot) => slot.startsWith(name)) : slots.has(name),
   );
 }
@@ -84,15 +93,15 @@ const tidy = (text: string) => text.replace(/\s+/g, ' ').trim();
 
 function scanStylesheet(source: string, slots: ReadonlySet<string>): { ruleId: OverrideRuleId; at: number; match: string }[] {
   const found: { ruleId: OverrideRuleId; at: number; match: string }[] = [];
-  const css = source.replace(/\/\*[\s\S]*?\*\//g, blank);
+  const css = withoutComments(source);
   const open: string[] = [];
   let from = 0;
 
   const declaration = (end: number) => {
     const text = css.slice(from, end);
-    const named = /^\s*(--[\w-]+|[a-z-]+)\s*:/.exec(text);
+    const named = /^\s*(--[\w-]+|[a-z-]+)\s*:/i.exec(text);
     if (!named) return;
-    const property = named[1];
+    const property = named[1].startsWith('--') ? named[1] : named[1].toLowerCase();
     const at = from + text.search(/\S/);
     if (property.startsWith('--ds-')) {
       if (!OPEN_VARIABLES.test(property)) found.push({ ruleId: 'setVariable', at, match: tidy(text) });
@@ -146,7 +155,9 @@ function scanMarkup(source: string, slots: ReadonlySet<string>): { ruleId: Overr
     if (!match[0].includes('data-slot')) continue;
     const variants = splitOutside(match[0], /:/);
     const utility = variants.pop()!.replace(/^!/, '');
-    if (!LOOK_UTILITY.test(utility)) continue;
+    // `[padding:0]` is the property itself.
+    const written = /^\[([a-z-]+):/i.exec(utility)?.[1].toLowerCase();
+    if (!(written ? LOOK_PROPERTY : LOOK_UTILITY).test(written ?? utility)) continue;
     const reaches = variants.some(
       (variant) =>
         variant.startsWith('[') && variant.includes('&') &&
@@ -166,7 +177,7 @@ export function scanOverrideRules(file: string, source: string, slots: ReadonlyS
   if (file.endsWith('.css')) found = scanStylesheet(source, slots);
   else {
     // A comment that names a variable sets nothing. What `scanRules` reads is what is not one.
-    const code = scanRules(source, [{ id: 'line', pattern: /^.*$/gm }]).map((line) => line.match).join('\n');
+    const code = scanRules(withoutComments(source, /\.(?:html|mdx)$/.test(file)), [{ id: 'line', pattern: /^.*$/gm }]).map((line) => line.match).join('\n');
     const styles: string[] = [];
     const markup = code.replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi, (all, start: string, css: string) => {
       styles.push(css);

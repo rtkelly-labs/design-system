@@ -80,6 +80,8 @@ export interface FileException {
   reason: string;
   /** How many findings it excuses. Without it, every one with this text. */
   count?: number;
+  /** The kind of rule it was adopted under, which is how `--adopt` knows that it has run. */
+  kind?: RuleFamily;
 }
 
 const FIXES: Record<string, string> = Object.fromEntries(
@@ -174,9 +176,9 @@ export function applyExceptionsFile(
 /** One entry for each finding of a file with the same text, with how many there are. */
 export function exceptionsFor(findings: readonly LintFinding[], reason: string): FileException[] {
   const entries = new Map<string, FileException & { count: number }>();
-  for (const { file, match } of findings) {
+  for (const { file, match, family } of findings) {
     const key = `${file}\n${match.trim()}`;
-    const entry = entries.get(key) ?? { file, match: match.trim(), reason, count: 0 };
+    const entry = entries.get(key) ?? { file, match: match.trim(), reason, count: 0, kind: family };
     entry.count++;
     entries.set(key, entry);
   }
@@ -328,7 +330,7 @@ function lint(argv: readonly string[], log: typeof console.log, error: typeof co
 
   if (adopt !== undefined) {
     const before = existsSync(exceptionsFile!) ? readExceptionsFile(exceptionsFile!) : [];
-    const listed = applyExceptionsFile(findings, before).excused.map((f) => f.family);
+    const listed = [...before.map((entry) => entry.kind), ...applyExceptionsFile(findings, before).excused.map((f) => f.family)];
     const again = families.filter((family) => listed.includes(family));
     if (again.length) {
       throw usageError(`--adopt takes a kind once, and ${exceptionsFile} lists ${again.join(' and ')} already. Fix the finding, or add an entry by hand.`);

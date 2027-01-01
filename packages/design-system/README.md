@@ -70,7 +70,8 @@ It fails on any finding, and says what to write instead. `ds-lint --rules` print
 | `tokens` | a written colour, such as `#fff` or `bg-red-500`. It does not find `red` or `rgb(255 0 0)` |
 | `overrides` | a part given another look through its `data-slot`, or a `--ds-*` variable that is not yours to set |
 
-You may place or size a part, and set the type variables. [ADR
+You may place or size a part. You may set `--ds-role-*`, `--ds-font-*`, `--ds-weight-*`, `--ds-word-*`,
+`--ds-focus-color` and `--ds-focus-offset`, and no other `--ds-*`. [ADR
 0025](https://github.com/rtkelly-labs/design-system/blob/main/packages/design-system/docs/adr/0025-what-a-consumer-may-change.md)
 says where the line is. `--only type` checks one kind. `--roles-only` also refuses `font-mono`, `font-bold` and `text-body`,
 so that every size, weight and font comes from a role.
@@ -83,7 +84,7 @@ pnpm exec ds-lint --exceptions-file ds-exceptions.json src
 ```
 
 Each entry names a file, the text found and how many there are. One more fails, and so does an entry that excuses nothing,
-so the list only shrinks. `--prune` takes out what you have fixed. `--adopt` lists each kind once: when a new version brings
+so the list only shrinks. An entry you wrote without a `count` excuses any number, so add one. `--prune` takes out what you have fixed. `--adopt` lists each kind once: when a new version brings
 a kind of rule, add `--only` with its name.
 
 ## Use colours by their job
