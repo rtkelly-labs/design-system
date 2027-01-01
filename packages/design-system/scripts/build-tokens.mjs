@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 import { LEVELS, THEME_LEVELS, FIXED_COLOURS, INK_WEIGHT, READER_COLOR_SETS } from '../src/theme/levels.ts';
 import { applyHighContrast, applyReaderColors } from '../src/theme/preferences.ts';
-import { CONTROL_SIZE_ATTRIBUTE, CSS_MEDIUM, LOOPS, LOOP_KEYFRAMES, MEDIA_DEFINITIONS } from '../src/theme/media.ts';
+import { CONTROL_SIZES, CONTROL_SIZE_ATTRIBUTE, CSS_MEDIUM, LOOPS, LOOP_KEYFRAMES, MEDIA_DEFINITIONS, READER_TEXT_BOOST, stepAtDensity } from '../src/theme/media.ts';
 import { FACE_SETTING, STRENGTH_SETTING, TYPE_ROLES, TYPE_SETS, TYPE_SET_ATTRIBUTE, WORD_SPACE } from '../src/theme/type.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -38,7 +38,7 @@ const BANNER = `/* GENERATED FILE — DO NOT EDIT.
  * Import order in a consumer's entrypoint:
  *
  *   @import "tailwindcss";
- *   @import "@rtkelly-labs/design-system/theme.css";
+ *   @import "@umbound/design-system/theme.css";
  *
  * ============================================================================
  * How the cascade works here, because it is not obvious
@@ -285,6 +285,12 @@ function nearestVariant(attr, value, depth) {
   return `&${selector}`;
 }
 
+/** A size of text, with what the reader's text size adds to it: READER_TEXT_BOOST in src/theme/media.ts. */
+const boosted = (size) => `calc(${size} + var(--ds-text-boost))`;
+
+/** Tailwind's own sizes above `text-xs`, up to where text is large already. */
+const TAILWIND_TEXT = { sm: 0.875, base: 1, lg: 1.125, xl: 1.25, '2xl': 1.5, '3xl': 1.875, '4xl': 2.25 };
+
 /**
  * The web Medium's geometry and time, as `--ds-*` custom properties.
  *
@@ -303,13 +309,15 @@ function mediumVariables(medium) {
   const push = (name, value) => lines.push(`  --ds-${name}: ${value};`);
   const u = def.unit === 'rem' ? 'rem' : 'px';
 
+  // 0 until the reader asks for larger text (ADR 0018).
+  push('text-boost', `0${u}`);
   def.spacing.forEach((step, i) => push(`space-${i}`, step === 0 ? '0' : `${step}${u}`));
   for (const [name, step] of Object.entries(def.type)) {
     // `type-`, not `text-`: `--ds-text-primary` is already a *colour* on the
     // Level axis. Two axes sharing a prefix is exactly the conflation ADR 0004
     // exists to prevent, and a reader seeing `--ds-text-body` next to
     // `--ds-text-muted` has no way to tell a size from an ink.
-    push(`type-${name}`, `${step.size}${u}`);
+    push(`type-${name}`, boosted(`${step.size}${u}`));
     push(`leading-${name}`, `${step.lineHeight}`);
   }
   for (const [name, value] of Object.entries(def.weight)) push(`weight-${name}`, `${value}`);
@@ -331,9 +339,9 @@ function mediumVariables(medium) {
   for (const [name, step] of Object.entries(def.control)) {
     push(`control-${name}-height`, `${step.height}${u}`);
     push(`control-${name}-inset`, `${step.inset}${u}`);
-    push(`control-${name}-size`, `${step.size}${u}`);
-    push(`control-${name}-leading`, `${step.leading}${u}`);
-    push(`control-${name}-glyph`, `${step.glyph}${u}`);
+    push(`control-${name}-size`, boosted(`${step.size}${u}`));
+    push(`control-${name}-leading`, boosted(`${step.leading}${u}`));
+    push(`control-${name}-glyph`, boosted(`${step.glyph}${u}`));
     push(`control-${name}-gap`, `${step.gap}${u}`);
   }
 
@@ -352,6 +360,8 @@ function mediumTheme(medium) {
   }
   // Tailwind's own smallest step is the caption's size, so `text-xs` cannot fall below the scale.
   lines.push('  --text-xs: var(--ds-type-caption);');
+  // Its other sizes stay, and grow with the reader's text size as the scale does.
+  for (const [name, size] of Object.entries(TAILWIND_TEXT)) lines.push(`  --text-${name}: ${boosted(`${size}rem`)};`);
   for (const name of Object.keys(def.weight)) {
     lines.push(`  --font-weight-${name}: var(--ds-weight-${name});`);
   }
@@ -453,6 +463,9 @@ function typeSets() {
  * The font and the word space are important because `styles.css` forces both on bare heading and code
  * tags: a role has to win whichever tag carries it. So a role's font is changed by its variable, and
  * a `font-*` utility beside it does nothing.
+ *
+ * A heading breaks a word that is longer than its line. The other roles do not: in a button, a badge
+ * or a table cell, `anywhere` lets a column shrink until short words break too.
  */
 function typeUtilities() {
   const roles = Object.entries(TYPE_ROLES).map(([name, role]) => {
@@ -460,13 +473,13 @@ function typeUtilities() {
     const [size, leading] = role.size.page;
     return `@utility type-${name} {
   font-family: ${own('face', `var(${FACE_SETTING[role.face]})`)} !important;
-  font-size: ${own('size', `${size}rem`)};
+  font-size: ${boosted(own('size', `${size}rem`))};
   line-height: ${own('leading', leading)};
   font-weight: ${own('strength', `var(${STRENGTH_SETTING[role.strength]})`)};
   letter-spacing: ${own('tracking', roleTracking(role, 'page'))};
   word-spacing: ${own('word', `var(--ds-word-${role.face === 'code' ? 'code' : 'text'})`)} !important;
   text-transform: ${own('case', roleCase(role, 'page'))};
-  font-variant-numeric: ${own('figures', role.figures ? 'tabular-nums' : 'normal')};
+  font-variant-numeric: ${own('figures', role.figures ? 'tabular-nums' : 'normal')};${name.startsWith('heading-') ? '\n  overflow-wrap: anywhere;' : ''}
 }`;
   });
   const strengths = Object.entries(STRENGTH_SETTING).map(([name, setting]) => `@utility type-${name} {\n  font-weight: var(${setting});\n}`);
@@ -564,6 +577,37 @@ function changedVariables(definition, changed) {
   return levelVariables(changed).split('\n').filter((line) => line && !before.has(line)).join('\n');
 }
 
+/** The side of a large target, in CSS pixels: WCAG 2.5.5. */
+const LARGE_TARGET_PX = 44;
+const LARGE_TARGET = `${LARGE_TARGET_PX / 16}rem`;
+
+/** The control scale at a density: each step with the space of the one it becomes, and its own type. Never a wider inset: a phone has height to give, and no width. */
+function controlStepsAt(medium, density) {
+  const { control, unit } = MEDIA_DEFINITIONS[medium];
+  return CONTROL_SIZES.flatMap((size) => {
+    const to = stepAtDensity(size, density);
+    const { height, gap } = control[to];
+    const moved = { height, inset: Math.min(control[size].inset, control[to].inset), gap };
+    return Object.entries(moved)
+      .filter(([field, value]) => value !== control[size][field])
+      .map(([field, value]) => `  --ds-control-${size}-${field}: ${value}${unit};`);
+  }).join('\n');
+}
+
+/** The steps large targets raise to {@link LARGE_TARGET_PX}, and at a density only those the rule for the standard one leaves wrong. */
+function largeControlSteps(medium, density = 'standard') {
+  const { control, unit } = MEDIA_DEFINITIONS[medium];
+  const least = LARGE_TARGET_PX / 16;
+  return CONTROL_SIZES.map((size) => {
+    const drawn = control[stepAtDensity(size, density)].height;
+    const already = density !== 'standard' && control[size].height < least ? least : drawn;
+    return [size, Math.max(least, drawn), already];
+  })
+    .filter(([, height, already]) => height !== already)
+    .map(([size, height]) => `  --ds-control-${size}-height: ${height}${unit};`)
+    .join('\n');
+}
+
 /**
  * The reader's settings (ADR 0018): overrides of whichever Level is active,
  * selected by a `data-a11y-*` attribute that is on the document only while the
@@ -621,6 +665,30 @@ ${blocks('[data-a11y-contrast="high"]', (_, def) => applyHighContrast(def))}
 /* Motion is \`motion-reduce:\`, above. This is the one movement no class asks for. */
 :root[data-a11y-motion="reduced"] {
   scroll-behavior: auto;
+}
+
+/* Text. Every size of text has this in it, and nothing else does. */
+${Object.entries(READER_TEXT_BOOST).filter(([, boost]) => boost > 0).map(([text, boost]) => `:root[data-a11y-text="${text}"] {\n  --ds-text-boost: ${boost}rem;\n}`).join('\n\n')}
+
+/* Density. Every step of the control scale takes the space of the next one down
+ * or up, and keeps its type, so a control follows whatever its size. Roomy makes
+ * none wider. */
+${['compact', 'roomy'].map((density) => `:root[data-a11y-density="${density}"] {\n${controlStepsAt(CSS_MEDIUM, density)}\n}`).join('\n\n')}
+
+/* Targets. Every step of the control scale under 44px is raised to it, so a
+ * control follows whatever its size. One off the scale uses \`large-targets:\`. */
+:root[data-a11y-targets="large"] {
+${largeControlSteps(CSS_MEDIUM)}
+}
+
+${['compact', 'roomy'].map((density) => `:root[data-a11y-targets="large"][data-a11y-density="${density}"] {\n${largeControlSteps(CSS_MEDIUM, density)}\n}`).join('\n\n')}
+
+/* In \`base\`, so a utility on the control still wins. An \`sr-only\` one has no target to size. */
+@layer base {
+  :root[data-a11y-targets="large"] :is(button, summary):not(.sr-only) {
+    min-width: ${LARGE_TARGET};
+    min-height: ${LARGE_TARGET};
+  }
 }
 `;
 }
@@ -695,7 +763,10 @@ ${['strong', 'quiet'].map((weight) => `@custom-variant ${weight} (${weightVarian
  * own, answered by the page's setting as well as the system's: \`reduced\` asks
  * for it with the system silent, and \`full\` declines it. \`reader-colors:\` is
  * for what colour alone was telling apart, while any reader colour set is on, and
- * \`high-contrast:\` for what one surface against another was. */
+ * \`high-contrast:\` for what one surface against another was.
+ * \`large-targets:\` is for a control off the control scale, while the reader asks
+ * for large ones, and \`touch-targets:\` for one that a touch screen makes large too.
+ * \`roomy:\` is for one off the scale while the page is roomy. */
 @custom-variant motion-reduce {
   @media (prefers-reduced-motion: reduce) {
     &:where(:root:not([data-a11y-motion="full"]), :root:not([data-a11y-motion="full"]) *) {
@@ -707,7 +778,17 @@ ${['strong', 'quiet'].map((weight) => `@custom-variant ${weight} (${weightVarian
   }
 }
 @custom-variant reader-colors (&:where(:root[data-a11y-colors] *));
-@custom-variant high-contrast (&:where(:root[data-a11y-contrast="high"] *));`);
+@custom-variant high-contrast (&:where(:root[data-a11y-contrast="high"] *));
+@custom-variant large-targets (&:where(:root[data-a11y-targets="large"] *));
+@custom-variant roomy (&:where(:root[data-a11y-density="roomy"] *));
+@custom-variant touch-targets {
+  @media (any-pointer: coarse) {
+    @slot;
+  }
+  &:where(:root[data-a11y-targets="large"] *) {
+    @slot;
+  }
+}`);
 
   sections.push(`
 /* ==========================================================================
@@ -814,10 +895,16 @@ ${loopTheme()}
    * Every stack ends its shipped part with the two symbol faces, before any
    * system font: both are unicode-range bounded, so they draw only what the text
    * face lacks, and a symbol never falls to whatever the machine has installed.
-   * check:fonts holds every rendered character to that. */
-  --ds-font-display: var(--font-barlow, "Barlow"), "Symbols Nerd Font Mono", "DS Symbols", sans-serif;
-  --ds-font-body: var(--font-barlow, "Barlow"), "Symbols Nerd Font Mono", "DS Symbols", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --ds-font-mono: var(--font-jetbrains-mono, "JetBrains Mono"), "Symbols Nerd Font Mono", "DS Symbols", "Courier New", monospace;
+   * check:fonts holds every rendered character to that.
+   *
+   * After them is a place for a consumer's face for a script these do not draw
+   * (ADR 0024): \`--ds-font-body-more: "Noto Sans Arabic"\`. It comes after the
+   * symbols so that no character the package draws itself changes, and before
+   * the system's so that the script is not left to the machine. Unset, it
+   * repeats the first face, which adds nothing. */
+  --ds-font-display: var(--font-barlow, "Barlow"), "Symbols Nerd Font Mono", "DS Symbols", var(--ds-font-display-more, var(--font-barlow, "Barlow")), sans-serif;
+  --ds-font-body: var(--font-barlow, "Barlow"), "Symbols Nerd Font Mono", "DS Symbols", var(--ds-font-body-more, var(--font-barlow, "Barlow")), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ds-font-mono: var(--font-jetbrains-mono, "JetBrains Mono"), "Symbols Nerd Font Mono", "DS Symbols", var(--ds-font-mono-more, var(--font-jetbrains-mono, "JetBrains Mono")), "Courier New", monospace;
 }`);
 
   sections.push(`

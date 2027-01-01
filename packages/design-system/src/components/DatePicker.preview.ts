@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'ea4b95fae746',
+  reviewed: '03ee13057abb',
   entries: {
     DatePicker: {
       summary: 'A day, or a day and a time, typed or picked from a calendar.',

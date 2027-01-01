@@ -1,27 +1,27 @@
-# @rtkelly-labs/design-system
+# @umbound/design-system
 
 The design system for **ryankelly.dev** and every project beside it. **Chalk on slate, ink on paper**: two themes, `slate`
 and `sketch`, each drawn on its own terms, with square corners, hard lines and very little emphasis.
 
 - **See it**: [design-system.ryankelly.dev](https://design-system.ryankelly.dev) has every component, with its props.
-- **How it should look**: [`DESIGN.md`](https://github.com/rtkelly-labs/design-system/blob/main/DESIGN.md)
-- **Why it is built this way**: [the decision records](https://github.com/rtkelly-labs/design-system/tree/main/packages/design-system/docs/adr)
+- **How it should look**: [`DESIGN.md`](https://github.com/umbound/design-system/blob/main/DESIGN.md)
+- **Why it is built this way**: [the decision records](https://github.com/umbound/design-system/tree/main/packages/design-system/docs/adr)
 
 ## Install
 
 ```bash
-pnpm add @rtkelly-labs/design-system tailwindcss @tailwindcss/typography
+pnpm add @umbound/design-system tailwindcss @tailwindcss/typography
 ```
 
 ES modules only, for React and Tailwind v4, on Node 22 or later. Components that need no browser render on the server.
 Before 1.0 a minor version may break: the
-[release notes](https://github.com/rtkelly-labs/design-system/releases) say what to do.
+[release notes](https://github.com/umbound/design-system/releases) say what to do.
 
 ## Set up
 
 ```tsx
-import '@rtkelly-labs/design-system/styles.css';
-import { Button, Card, PageTitle, ThemeProvider } from '@rtkelly-labs/design-system';
+import '@umbound/design-system/styles.css';
+import { Button, Card, PageTitle, ThemeProvider } from '@umbound/design-system';
 
 export function App() {
   return (
@@ -40,7 +40,7 @@ in your own stylesheet:
 
 ```css
 @import "tailwindcss";
-@import "@rtkelly-labs/design-system/theme.css";
+@import "@umbound/design-system/theme.css";
 ```
 
 With `next build --webpack`, add the package to `experimental.optimizePackageImports`, or unused components stay in the
@@ -56,26 +56,45 @@ says so.
 
 ## Check your own code
 
-```bash
-pnpm exec ds-lint src
-```
-
-`ds-lint` finds type and colour written as a value, such as `text-sm`, `font-size: 13px`, `#fff` or `bg-red-500`, and says
-what to use instead. It does not find `red` or `rgb(255 0 0)`. Run it in CI rather than copying the rules: it fails on any
-finding. `--only tokens` or `--only type` checks one kind.
-
-A line that has to stay is listed in a file, with the reason, and passed with `--exceptions-file`:
+`ds-lint` comes with the package, so there is nothing else to install. Put it in a script and run that in CI:
 
 ```json
-[{ "file": "src/chip.css", "match": "font-size: 11px", "reason": "Matches GitHub's label chips" }]
+{ "scripts": { "lint:design": "ds-lint src" } }
 ```
 
-An entry with no reason fails, and so does one that no longer excuses anything.
+It fails on any finding, and says what to write instead and which part of
+[`DESIGN.md`](https://github.com/umbound/design-system/blob/main/DESIGN.md) it enforces. `ds-lint --rules` prints every rule.
+There are four kinds:
+
+| | Finds |
+|---|---|
+| `type` | text with a written size or weight, such as `text-sm` or `font-size: 13px` |
+| `tokens` | a written colour, such as `#fff` or `bg-red-500`. It does not find `red` or `rgb(255 0 0)` |
+| `form` | what the design never has, such as a rounded corner, a blurred shadow or `<Badge>FAILED</Badge>` |
+| `overrides` | a part given another look through its `data-slot`, or a `--ds-*` variable that is not yours to set |
+
+You may place or size a part. You may set `--ds-role-*`, `--ds-font-*`, `--ds-weight-*`, `--ds-word-*`,
+`--ds-focus-color` and `--ds-focus-offset`, and no other `--ds-*`. [ADR
+0025](https://github.com/umbound/design-system/blob/main/packages/design-system/docs/adr/0025-what-a-consumer-may-change.md)
+says where the line is. `--only type` checks one kind. `--roles-only` also refuses `font-mono`, `font-bold` and `text-body`,
+so that every size, weight and font comes from a role.
+
+**To start with code that has findings**, list them once, with the reason, and pass the list from then on:
+
+```bash
+pnpm exec ds-lint --exceptions-file ds-exceptions.json --adopt "Here before the check" src
+pnpm exec ds-lint --exceptions-file ds-exceptions.json src
+```
+
+Each entry names a file, the text found and how many there are. One more fails, and so does an entry that excuses nothing,
+so the list only shrinks. An entry you wrote without a `count` excuses any number, so add one. `--prune` takes out what you
+have fixed. `--adopt` lists each rule once: when a new version brings a rule, run it again, and it lists what that rule finds
+and nothing else.
 
 ## Use colours by their job
 
 ```tsx
-import { Badge, accentVar } from '@rtkelly-labs/design-system';
+import { Badge, accentVar } from '@umbound/design-system';
 
 <Badge accent="danger">Failed</Badge>
 <p className="bg-surface-raised text-intent-danger" />
@@ -83,8 +102,8 @@ import { Badge, accentVar } from '@rtkelly-labs/design-system';
 ```
 
 A colour is asked for by what it does, never by what it looks like, so it is right on both themes. Outside the browser, use
-the [Design Tokens](https://www.designtokens.org) files under `@rtkelly-labs/design-system/tokens/` and the terminal
-schemes under `@rtkelly-labs/design-system/terminal/`.
+the [Design Tokens](https://www.designtokens.org) files under `@umbound/design-system/tokens/` and the terminal
+schemes under `@umbound/design-system/terminal/`.
 
 ## Documentation sites
 
@@ -93,9 +112,50 @@ provider so that Markdown looks the same everywhere, and wrap the application in
 router:
 
 ```tsx
-<DocsLinkProvider component={({ href, ...props }) => <Link to={href} {...props} />}>
+<DocsLinkProvider component={({ href, ...props }) => <RouterLink to={href} {...props} />}>
   <App />
 </DocsLinkProvider>
+```
+
+## Another language
+
+The package says everything in English, and every word of it can be replaced. `en` is the whole catalogue and `Messages` is
+its type. A message is a string, or a function from its values to a string, so the words can come from whatever i18n
+library the application has, or from an object written by hand:
+
+```tsx
+'use client';
+import { LocaleProvider, type MessagesOverride } from '@umbound/design-system';
+
+const german: MessagesOverride = {
+  modal: { close: 'Dialog schließen', dismiss: 'Schließen' },
+};
+
+export function Language({ children }: { children: React.ReactNode }) {
+  return (
+    <LocaleProvider locale="de" messages={german}>
+      {children}
+    </LocaleProvider>
+  );
+}
+```
+
+- `locale` is what numbers, dates and sorting follow. Left out, they are written as English, as the words are, so a
+  server and a browser draw the same page.
+- A component takes `labels` to replace its words for itself alone: `<Modal labels={{ close: 'Close settings' }} />`.
+- A component drawn on the server reads no provider, so it takes `labels`, and `locale` where it writes a number or a
+  date, each time.
+- The provider goes in a `'use client'` file, because a message can be a function.
+
+Barlow draws Latin and Vietnamese, and JetBrains Mono adds Cyrillic and Greek. For another script, load a face for it and
+name it after the package's own:
+
+```css
+:root {
+  --ds-font-body-more: "Noto Sans Arabic";
+  --ds-font-display-more: "Noto Sans Arabic";
+  --ds-font-mono-more: "Noto Sans Arabic";
+}
 ```
 
 ## Screenshots, PDFs and video
@@ -111,6 +171,6 @@ The package ships skills in `skills/`: how to use it, and how to judge the resul
 ## Try an unreleased change
 
 Comment `/publish-dev` on a pull request. After a maintainer approves the build, install it with
-`pnpm add @rtkelly-labs/design-system@dev`.
+`pnpm add @umbound/design-system@dev`.
 
 MIT. Some components are adapted from mdxcn, and the icons are Material Symbols: see the `LICENSE-*` files.

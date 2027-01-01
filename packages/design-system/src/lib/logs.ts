@@ -108,12 +108,20 @@ export function highlightLogText(text: string, query: string | undefined): LogHi
   const needle = query?.trim().toLowerCase();
   if (!needle) return [{ text, match: false }];
   const haystack = text.toLowerCase();
+  // Where each lower-case character came from: `İ` becomes two, and everything after it moves along by one.
+  const origin = text.split('').flatMap((character, index) => (character === 'İ' ? [index, index] : [index]));
   const parts: LogHighlightPart[] = [];
   let at = 0;
-  for (let hit = haystack.indexOf(needle); hit !== -1; hit = haystack.indexOf(needle, at)) {
-    if (hit > at) parts.push({ text: text.slice(at, hit), match: false });
-    parts.push({ text: text.slice(hit, hit + needle.length), match: true });
-    at = hit + needle.length;
+  let from = 0;
+  for (let hit = haystack.indexOf(needle); hit !== -1; hit = haystack.indexOf(needle, from)) {
+    const start = origin[hit]!;
+    const end = origin[hit + needle.length - 1]! + 1;
+    if (start > at) parts.push({ text: text.slice(at, start), match: false });
+    parts.push({ text: text.slice(start, end), match: true });
+    at = end;
+    from = hit + needle.length;
+    // Half of an `İ` marks all of it, so the other half cannot match again.
+    if (origin[from] === end - 1) from += 1;
   }
   if (at < text.length) parts.push({ text: text.slice(at), match: false });
   return parts.length ? parts : [{ text, match: false }];
@@ -146,7 +154,7 @@ export function nearestLogIndex(entries: readonly LogEntry[], time: number | nul
   return low;
 }
 
-/** What a screen reader hears for one line: time, severity, service, message. */
-export function describeLogEntry(entry: LogEntry): string {
-  return [`${formatTimestamp(entry.time, 'millisecond')} UTC`, severityLabel(entry.severity), entry.service, entry.message].filter(Boolean).join(', ');
+/** What a screen reader hears for one line: what it shows, in its order, then the time zone. */
+export function describeLogEntry(entry: LogEntry, timeZone = 'time in UTC'): string {
+  return [formatTimestamp(entry.time, 'millisecond'), severityLabel(entry.severity), entry.service, entry.message, timeZone].filter(Boolean).join(', ');
 }

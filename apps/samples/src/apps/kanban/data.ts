@@ -3,6 +3,9 @@
  * no toLocaleString, so server and client render the same markup.
  */
 
+/** The board that is open, which is what the bar or the window over it says. */
+export const BOARD = 'Sprint 42 board';
+
 export type ColumnId = 'backlog' | 'doing' | 'review' | 'done' | 'blocked';
 export type Priority = 'P0' | 'P1' | 'P2' | 'P3';
 export type LabelId = 'ui' | 'api' | 'infra' | 'docs' | 'a11y' | 'perf';
@@ -39,13 +42,13 @@ export const COLUMNS: Column[] = [
 
 export const ASSIGNEES = ['AK', 'MR', 'JT', 'SO', 'PL'] as const;
 
-export const LABELS: Record<LabelId, { text: string; accent: 'primary' | 'secondary' | 'tertiary' | 'quiet' | 'info' | 'warning' | 'success' }> = {
-  ui: { text: 'ui', accent: 'primary' },
-  api: { text: 'api', accent: 'secondary' },
-  infra: { text: 'infra', accent: 'tertiary' },
-  docs: { text: 'docs', accent: 'quiet' },
-  a11y: { text: 'a11y', accent: 'success' },
-  perf: { text: 'perf', accent: 'warning' },
+export const LABELS: Record<LabelId, { text: string }> = {
+  ui: { text: 'ui' },
+  api: { text: 'api' },
+  infra: { text: 'infra' },
+  docs: { text: 'docs' },
+  a11y: { text: 'a11y' },
+  perf: { text: 'perf' },
 };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

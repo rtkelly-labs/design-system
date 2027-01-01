@@ -1,4 +1,4 @@
-import { forwardRef, type ForwardRefExoticComponent, type RefAttributes, type SVGProps } from 'react';
+import type { FunctionComponent, RefAttributes, SVGProps } from 'react';
 import { cn } from '../lib/recipe';
 
 /** 16, 20, 24, 32 and 40px. */
@@ -13,10 +13,10 @@ export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'children' | 'r
   label?: string;
 }
 
-export type Icon = ForwardRefExoticComponent<IconProps & RefAttributes<SVGSVGElement>>;
+export type Icon = FunctionComponent<IconProps & RefAttributes<SVGSVGElement>>;
 
 function build(name: string, d: string, drawn: boolean, lead?: string): Icon {
-  const Component: Icon = forwardRef<SVGSVGElement, IconProps>(({ size, label, className, ...props }, ref) => (
+  const Component: Icon = ({ ref, size, label, className, ...props }) => (
     <svg
       ref={ref}
       data-slot="icon"
@@ -34,7 +34,7 @@ function build(name: string, d: string, drawn: boolean, lead?: string): Icon {
       {lead && <path data-part="lead" d={lead} stroke="currentColor" />}
       <path d={d} />
     </svg>
-  ));
+  );
   Component.displayName = `${name}Icon`;
   return Component;
 }

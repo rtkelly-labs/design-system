@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'c02c99e80b7a',
+  reviewed: '294554bfe836',
   entries: {
     Slider: {
       summary: 'A number set by feel, between two ends.',

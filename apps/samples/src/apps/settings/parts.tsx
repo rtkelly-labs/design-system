@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Button, ButtonGroup, Switch, useOptionalToast } from '@rtkelly-labs/design-system';
+import { Button, ButtonGroup, Switch, useOptionalToast } from '@umbound/design-system';
 
 /**
  * Pieces the settings examples share. None of these exist in the package; each
@@ -86,7 +86,7 @@ export function SaveBar({
       className="sticky bottom-0 z-10 mt-8 flex flex-wrap items-center gap-3 border-t strong:border-t-2 border-edge-default strong:border-edge-strong bg-surface-raised px-4 py-3 strong:shadow-hard-sm"
       data-dirty={dirtyCount > 0}
     >
-      <p role="status" className="m-0 mr-auto font-mono text-sm text-content-secondary">
+      <p role="status" className="m-0 mr-auto type-data text-content-secondary">
         {dirtyCount > 0 ? `${dirtyCount} unsaved ${dirtyCount === 1 ? 'change' : 'changes'}` : 'All changes saved'}
       </p>
       <ButtonGroup aria-label="Save changes">

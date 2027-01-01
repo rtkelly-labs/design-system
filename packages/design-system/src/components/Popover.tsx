@@ -1,12 +1,15 @@
 'use client';
 
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactElement, ReactNode } from 'react';
+import type { HTMLAttributes, ReactElement, ReactNode, RefAttributes } from 'react';
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { CloseIcon } from '../icons';
+import { useMessages } from './LocaleProvider';
+import { popover as popoverMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 import { recipe } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
 import { floatingSurface, floatingParts } from './floatingSurface';
+import { useFocusReturn } from './focusReturn';
 import type { OverlayAlign, OverlaySide } from './Tooltip';
 
 export interface PopoverProps
@@ -37,6 +40,8 @@ export interface PopoverProps
   onOpenChange?: (open: boolean) => void;
   /** Merged into the popup's classes — a caller's `w-96` wins over `w-80`. */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'popover'>;
 }
 
 // A panel: a reading width, and a height capped at the room below (or above)
@@ -73,8 +78,9 @@ const popover = recipe({
  * </Popover>
  * ```
  */
-export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover(
+export function Popover(
   {
+    ref,
     trigger,
     title,
     children,
@@ -83,13 +89,15 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
     open,
     defaultOpen,
     onOpenChange,
+    labels,
     className,
     ...props
-  },
-  ref,
+  }: PopoverProps & RefAttributes<HTMLDivElement>,
 ) {
   const styles = popover();
+  const [opener, attach] = useFocusReturn();
   const parts = floatingParts();
+  const messages = useMessages('popover', popoverMessages, labels);
 
   const portalTheme = usePortalThemeAttribute();
   return (
@@ -98,9 +106,10 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
       defaultOpen={defaultOpen}
       onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}
     >
-      <BasePopover.Trigger render={trigger} />
+      <BasePopover.Trigger ref={opener} render={trigger} />
       <BasePopover.Portal>
         <BasePopover.Positioner
+          ref={attach}
           {...portalTheme}
           side={side}
           align={align}
@@ -127,7 +136,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
               <BasePopover.Close
                 data-slot="popover-close"
                 className={parts.close()}
-                aria-label="Close"
+                aria-label={messages.close}
               >
                 <CloseIcon size="sm" />
               </BasePopover.Close>
@@ -140,4 +149,4 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
       </BasePopover.Portal>
     </BasePopover.Root>
   );
-});
+}

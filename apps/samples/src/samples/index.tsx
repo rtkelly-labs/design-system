@@ -5,12 +5,11 @@ import {
   DEFAULT_PULL_REQUEST,
   DEFAULT_REVIEW_REPORT,
   GeneratedBackground,
-  ObservabilityConsole,
   PullRequestPage,
   ReviewReportPage,
   SaasLandingPage,
   terrainMeshBackground,
-} from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
 import DocsHomePage from '@/apps/docs-home/page';
 import ThreeSidesPage from '@/apps/three-sides/page';
 import SpiralPage from '@/apps/spiral/page';
@@ -22,6 +21,7 @@ import StillWaterPage from '@/apps/still-water/page';
 import MoonrisePage from '@/apps/moonrise/page';
 import LinesPage from '@/apps/lines/page';
 import KanbanBoard from '@/apps/kanban/board';
+import Console from '@/apps/observability/app';
 import InboxApp from '@/apps/inbox/app';
 import RepositorySettings from '@/apps/settings/repository-settings';
 import DeploymentConfiguration from '@/apps/configuration/deployment';
@@ -32,6 +32,7 @@ import VerdictLandingPage from '@/apps/landing-verdict/page';
 import EditorWorkbench from '@/apps/editor/workbench';
 import CodeExamples from '@/apps/code/app';
 import BackgroundsApp from '@/apps/backgrounds/app';
+import Display from '@/apps/display/page';
 import Colours from '@/apps/colours/app';
 import Desktop from '@/apps/desktop/app';
 import Sandbox from '@/apps/sandbox/app';
@@ -57,6 +58,7 @@ const SAMPLE_PAGES: Record<string, (props: { title?: string }) => ReactNode> = {
   ),
   editor: () => <EditorWorkbench />,
   desktop: () => <Desktop />,
+  display: () => <Display />,
   colours: () => <Colours />,
   'landing-page': () => (
     <main id="main-content" className="relative isolate bg-surface-base text-content-primary">
@@ -79,7 +81,7 @@ const SAMPLE_PAGES: Record<string, (props: { title?: string }) => ReactNode> = {
   'still-water': (props) => <StillWaterPage {...props} />,
   moonrise: (props) => <MoonrisePage {...props} />,
   lines: (props) => <LinesPage {...props} />,
-  observability: () => <ObservabilityConsole />,
+  observability: () => <Console />,
   'review-report': () => (
     <main id="main-content" className="bg-surface-base text-content-primary">
       <ReviewReportPage report={DEFAULT_REVIEW_REPORT} />

@@ -1,6 +1,7 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode, Ref } from 'react';
+import type { HTMLAttributes, ReactNode, Ref, RefAttributes } from 'react';
 import { recipe } from '../lib/recipe';
+import { statusPage as statusPageMessages } from '../messages/en/observability';
+import { withLabels, type Labels } from '../messages/messages';
 import { Button } from './Button';
 import { EmptyState } from './EmptyState';
 
@@ -19,7 +20,7 @@ const statusPage = recipe({
   slots: {
     root: 'flex w-full justify-center px-4 py-16 md:py-24',
     state:
-      'w-full max-w-2xl [&_[data-slot=empty-state-title]]:max-w-full [&_[data-slot=empty-state-title]]:wrap-break-word [&_[data-slot=empty-state-title]]:type-heading-1',
+      'w-full max-w-2xl [&_[data-slot=empty-state-title]]:max-w-full [&_[data-slot=empty-state-title]]:type-heading-1',
     /**
      * The status code: large, and in the muted role like `EmptyState`'s own
      * glyph, because the title carries the status in words and this only
@@ -93,9 +94,8 @@ export interface StatusPageProps
  * />
  * ```
  */
-export const StatusPage = forwardRef<HTMLElement, StatusPageProps>(function StatusPage(
-  { title, code, description, action, children, standalone = false, className, ...props },
-  ref,
+export function StatusPage(
+  { ref, title, code, description, action, children, standalone = false, className, ...props }: StatusPageProps & RefAttributes<HTMLElement>,
 ) {
   const styles = statusPage({ standalone });
   const rootProps = {
@@ -133,14 +133,16 @@ export const StatusPage = forwardRef<HTMLElement, StatusPageProps>(function Stat
       {state}
     </div>
   );
-});
+}
 
 /** Shared by the two presets: every `StatusPage` prop, with the copy optional. */
 export interface StatusPagePresetProps extends Omit<StatusPageProps, 'title'> {
   /** Where the default action goes. The site root, `/`, by default. */
   homeHref?: string;
-  /** The default action's label. `GO HOME` by default. */
+  /** The default action's label. The `home` message, `Go home`, by default. */
   homeLabel?: string;
+  /** Words to use instead of this page's own (ADR 0024). */
+  labels?: Labels<'statusPage'>;
 }
 
 function homeAction(homeHref: string, homeLabel: string) {
@@ -169,29 +171,33 @@ export interface NotFoundPageProps extends StatusPagePresetProps {
  * <main id="main-content"><NotFoundPage /></main>
  * ```
  */
-export const NotFoundPage = forwardRef<HTMLElement, NotFoundPageProps>(function NotFoundPage(
+export function NotFoundPage(
   {
-    title = 'Page not found',
+    ref,
+    title,
+    /** The short code shown large above the title. */
     code = '404',
-    description = 'Nothing lives at this address. It may have moved, or the link that brought you here may be wrong.',
+    /** What happened, and whether it is the reader's to fix. */
+    description,
     homeHref = '/',
-    homeLabel = 'Go home',
+    homeLabel,
     action,
+    labels,
     ...props
-  },
-  ref,
+  }: NotFoundPageProps & RefAttributes<HTMLElement>,
 ) {
+  const messages = withLabels(statusPageMessages, labels);
   return (
     <StatusPage
       ref={ref}
-      title={title}
+      title={title ?? messages.notFoundTitle}
       code={code}
-      description={description}
-      action={action ?? homeAction(homeHref, homeLabel)}
+      description={description === undefined ? messages.notFoundDescription : description}
+      action={action ?? homeAction(homeHref, homeLabel ?? messages.home)}
       {...props}
     />
   );
-});
+}
 
 export interface ServerErrorPageProps extends StatusPagePresetProps {
   /** The page's `<h1>`. "Something went wrong" by default; `code` is `500`. */
@@ -222,28 +228,32 @@ export interface ServerErrorPageProps extends StatusPagePresetProps {
  * </ServerErrorPage>
  * ```
  */
-export const ServerErrorPage = forwardRef<HTMLElement, ServerErrorPageProps>(function ServerErrorPage(
+export function ServerErrorPage(
   {
-    title = 'Something went wrong',
+    ref,
+    title,
+    /** The short code shown large above the title. */
     code = '500',
-    description = 'The server hit an error it could not recover from. It is not something you did — try again in a moment.',
+    /** What happened, and whether it is the reader's to fix. */
+    description,
     homeHref = '/',
-    homeLabel = 'Go home',
+    homeLabel,
     action,
     standalone = true,
+    labels,
     ...props
-  },
-  ref,
+  }: ServerErrorPageProps & RefAttributes<HTMLElement>,
 ) {
+  const messages = withLabels(statusPageMessages, labels);
   return (
     <StatusPage
       ref={ref}
-      title={title}
+      title={title ?? messages.serverErrorTitle}
       code={code}
-      description={description}
-      action={action ?? homeAction(homeHref, homeLabel)}
+      description={description === undefined ? messages.serverErrorDescription : description}
+      action={action ?? homeAction(homeHref, homeLabel ?? messages.home)}
       standalone={standalone}
       {...props}
     />
   );
-});
+}

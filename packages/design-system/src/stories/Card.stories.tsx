@@ -14,10 +14,7 @@ export default meta;
 type Story = StoryObj<typeof Card>;
 
 /**
- * The **inferred** form: no `variant`, no `title`, so the component picks the
- * panel from the presence of children. This is what every call site predating
- * `variant` looks like, and the reason `variant` exists — adding a title here
- * would silently turn this into a floated blog card.
+ * With no `variant` a card is a panel, whatever else it is given.
  */
 export const Default: Story = {
   render: () => (
@@ -39,9 +36,8 @@ export const Default: Story = {
  * the left edge and a badge. No filename bar, no width constraint, no opinion
  * about what goes inside.
  *
- * Note both of these carry a `title` and stay panels. Without the explicit
- * `variant` they would each render as a full blog card instead, which is
- * exactly the surprise the prop removes.
+ * This is the default form, so `variant` can be left out. `href`, `imgSrc`,
+ * `art` and `filename` belong to the other form and are type errors here.
  */
 export const Panel: Story = {
   render: () => (
@@ -54,8 +50,7 @@ export const Panel: Story = {
 
 /**
  * `variant="card"` — a filename bar across the top, then title, description and
- * a trailing `Learn more →` when `href` is set. It carries its own width
- * and float classes, so it belongs in a card grid rather than standing alone in
+ * a trailing `Learn more →` when `href` is set. It carries its own width, so it belongs in a card grid rather than standing alone in
  * a layout you control.
  */
 export const FullCard: Story = {
@@ -74,9 +69,6 @@ export const FullCard: Story = {
 /**
  * The two forms from *identical content*, differing only in `variant`. Left is
  * a panel, right is a card, and both carry the same title and description.
- *
- * With `variant` omitted both of these would be the right-hand one — which is
- * the inference stated as plainly as it can be.
  */
 export const SameContentBothForms: Story = {
   render: () => (
@@ -106,9 +98,9 @@ export const SameContentBothForms: Story = {
  */
 export const SameSizeAtAnyWeight: Story = {
   render: () => (
-    <div style={{ display: 'grid', gap: '1rem', justifyItems: 'start' }}>
+    <div style={{ display: 'grid', gap: '1rem' }}>
       {(['panel', 'card'] as const).map((variant) => (
-        <div key={variant} data-testid={variant} style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 260px)', gap: '1rem', alignItems: 'start' }}>
+        <div key={variant} data-testid={variant} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(260px, 100%), 260px))', gap: '1rem', alignItems: 'start' }}>
           {([{}, { weight: 'strong' }, { accent: 'danger' }, { weight: 'strong', accent: 'danger' }] as const).map((look, index) => (
             <Card key={index} variant={variant} title="prod-eu" description="Waiting for approval." className="md:w-full" {...look} />
           ))}

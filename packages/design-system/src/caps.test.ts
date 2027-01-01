@@ -14,7 +14,7 @@ type Use = 'title' | 'status' | 'group';
 
 /** One entry for each use, in the order they are written in the file. */
 const ALLOWED: Record<string, readonly Use[]> = {
-  'AlertList.tsx': ['group', 'status'],
+  'AlertList.tsx': ['group'],
   'Badge.tsx': ['status'],
   'CommandPalette.tsx': ['group'],
   'Fieldset.tsx': ['group'],
@@ -29,7 +29,9 @@ const ALLOWED: Record<string, readonly Use[]> = {
   'TelemetryGauge.tsx': ['status'],
   'TraceWaterfall.tsx': ['status'],
   'TrackCard.tsx': ['status'],
+  'docs/DocsSidebar.tsx': ['group'],
   'docs/Prose.tsx': ['title'],
+  'docs/TableOfContents.tsx': ['group'],
   'docs/figures/Decision.tsx': ['status'],
   'docs/figures/SwatchCompare.tsx': ['status'],
   'floatingSurface.ts': ['group'],

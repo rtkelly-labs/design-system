@@ -1,13 +1,24 @@
 'use client';
 
 import { createContext, useCallback, useContext, useRef } from 'react';
-import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
-import { CheckIcon, CopyIcon } from '../../icons';
+import type { CSSProperties, HTMLAttributes, ReactNode, RefAttributes } from 'react';
+import { CheckIcon, CopyIcon, FailedIcon } from '../../icons';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
+import type { CodeToken } from '../../lib/code';
+import { CodePath, CodeText } from '../../lib/CodeLines';
 import { cn } from '../../lib/recipe';
+import { useMessages } from '../LocaleProvider';
+import { codeBlock as codeBlockMessages } from '../../messages/en/shell';
+import type { Labels } from '../../messages/messages';
 
-export interface CodeBlockProps extends HTMLAttributes<HTMLPreElement> {
+export interface CodeBlockProps extends HTMLAttributes<HTMLDivElement> {
+  /** The code. A string, or the highlighted markup an MDX pipeline produces. */
   children: ReactNode;
+  /**
+   * The code as a highlighter cut it up, one list for each line, drawn in the `syntax` roles as `CodeView`
+   * does. For `children` that is a string. Markup from Shiki's CSS variables theme needs none: it takes the same colours.
+   */
+  tokens?: readonly (readonly CodeToken[])[];
   /** Filename or caption shown in the header bar. */
   title?: string;
   /** Language tag shown on the right of the header bar. Under a tab strip, only beside a `title`. */
@@ -22,6 +33,13 @@ export interface CodeBlockProps extends HTMLAttributes<HTMLPreElement> {
    * inside a tab panel attaches without the author knowing the prop exists.
    */
   attached?: boolean;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'codeBlock'>;
+  /**
+   * Attributes for the `<pre>` itself, such as what a highlighter wrote on it. Everything else you
+   * pass, a `ref` and `style` included, goes to the frame.
+   */
+  preProps?: HTMLAttributes<HTMLPreElement>;
 }
 
 /**
@@ -38,6 +56,10 @@ export const CodeBlockAttachment = createContext(false);
  */
 const ATTACHED_STYLE: CSSProperties = { marginTop: 0, borderTopWidth: 0 };
 
+/** As wide as it is when it says `Copied`, so nothing beside it moves. */
+const COPY =
+  'inline-flex min-w-16 shrink-0 large-targets:min-h-11 cursor-pointer items-center justify-end gap-1 py-1 type-note text-content-secondary hover:text-content-primary hover:underline print:hidden';
+
 /**
  * Fenced code block with a copy button and an optional filename bar.
  *
@@ -45,19 +67,24 @@ const ATTACHED_STYLE: CSSProperties = { marginTop: 0, borderTopWidth: 0 };
  * button's own label never ends up in the clipboard — an easy thing to get
  * wrong when the control is rendered inside the measured element.
  *
- * The button is always in the DOM (revealed on hover/focus via CSS) instead of
- * being conditionally rendered on hover: a mount-on-hover button cannot be
- * reached by keyboard at all.
+ * The button is always in sight, in the header or beside the code, and never over it. Shown on hover, it
+ * was not there for anyone who did not go looking, and it covered the end of a long line.
  */
 export function CodeBlock({
+  ref,
   children,
+  tokens,
   title,
   language,
   copyable = true,
   attached,
-  className = '',
-  ...rest
-}: CodeBlockProps) {
+  preProps,
+  className,
+  style,
+  labels,
+  ...props
+}: CodeBlockProps & RefAttributes<HTMLDivElement>) {
+  const messages = useMessages('codeBlock', codeBlockMessages, labels);
   const attachedByContext = useContext(CodeBlockAttachment);
   const isAttached = attached ?? attachedByContext;
   const preRef = useRef<HTMLPreElement>(null);
@@ -68,43 +95,40 @@ export function CodeBlock({
     if (text) void copy(text);
   }, [copy]);
 
+  // Under tabs the strip has named the code already, so a bar with only its language is a second one.
+  const bar = Boolean(title || (language && !isAttached));
+
+  const button = copyable && (
+    <button
+      type="button"
+      data-slot="code-block-copy"
+      onClick={onCopy}
+      className={cn(COPY, bar ? '-my-1' : 'mt-3 mr-3', copied && 'text-intent-success', failed && 'text-intent-danger')}
+      // Constant: the status below is the one place that says how the copy went.
+      aria-label={messages.copyCode}
+    >
+      {copied ? <CheckIcon size="sm" /> : failed ? <FailedIcon size="sm" /> : <CopyIcon size="sm" />}
+      <span aria-hidden="true">{copied ? messages.copied : failed ? messages.failed : messages.copy}</span>
+    </button>
+  );
+
   return (
     <div data-slot="code-block"
+      ref={ref}
       className={cn('docs-codeblock', className)}
-      style={isAttached ? ATTACHED_STYLE : undefined}
+      style={isAttached ? { ...ATTACHED_STYLE, ...style } : style}
       data-attached={isAttached ? 'true' : undefined}
+      {...props}
     >
-      {/* Under tabs the strip has named the code already, so a bar with only its language is a second one. */}
-      {(title || (language && !isAttached)) && (
-        <div className="docs-codeblock-bar">
-          {title && <span className="docs-codeblock-title">{title}</span>}
-          {language && <span className="docs-codeblock-lang">{language}</span>}
+      {bar && (
+        <div className="docs-codeblock-bar bg-surface-sunken">
+          {title && <span className="docs-codeblock-title min-w-0 type-code type-strong"><CodePath path={title} /></span>}
+          {language && <span className={cn('docs-codeblock-lang shrink-0 type-note', title && 'ml-auto')}>{language}</span>}
+          {button}
         </div>
       )}
 
-      <div className="docs-codeblock-body bg-code-ground">
-        {copyable && (
-          <button
-            type="button"
-            onClick={onCopy}
-            className={cn(
-              'docs-codeblock-copy',
-              // The mark takes the icon's place, and stays when the pointer leaves the block.
-              failed && "opacity-100! *:hidden after:content-['✕']",
-            )}
-            data-copied={copied ? 'true' : undefined}
-            // Constant: the status below is the one place that says how the copy went.
-            aria-label="Copy code"
-            title="Copy code"
-          >
-            {copied ? <CheckIcon size="sm" /> : <CopyIcon size="sm" />}
-          </button>
-        )}
-        {copyable && (
-          <span role="status" className="sr-only">
-            {copied ? 'Code copied' : failed ? 'Copy failed' : ''}
-          </span>
-        )}
+      <div className="docs-codeblock-body flex items-start bg-code-ground type-code">
         {/*
           `tabIndex={0}` because the block scrolls horizontally at narrow widths
           (`prose.css` gives it `overflow-x: auto`). A scrollable region that
@@ -112,10 +136,16 @@ export function CodeBlock({
           `scrollable-region-focusable`, and a real trap rather than a technicality:
           the content is simply unreachable without a pointer.
         */}
-        <pre ref={preRef} tabIndex={0} role="region" aria-label={title ?? 'Code'} {...rest}>
-          {children}
+        <pre ref={preRef} tabIndex={0} role="region" aria-label={title ?? messages.code} {...preProps}>
+          {tokens && typeof children === 'string' ? <code><CodeText text={children} tokens={tokens} /></code> : children}
         </pre>
+        {!bar && button}
       </div>
+      {copyable && (
+        <span role="status" className="sr-only">
+          {copied ? messages.copiedStatus : failed ? messages.failedStatus : ''}
+        </span>
+      )}
     </div>
   );
 }

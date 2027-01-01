@@ -1,11 +1,11 @@
-# @rtkelly-labs/design-system-report
+# @umbound/design-system-report
 
 Render a `.tsx` file to **one self-contained `.html` file**, styled by
-[`@rtkelly-labs/design-system`](https://github.com/rtkelly-labs/design-system). There is nothing to build and nothing to
+[`@umbound/design-system`](https://github.com/umbound/design-system). There is nothing to build and nothing to
 serve.
 
 ```bash
-pnpm add -D @rtkelly-labs/design-system @rtkelly-labs/design-system-report esbuild tailwindcss
+pnpm add -D @umbound/design-system @umbound/design-system-report esbuild tailwindcss
 npx ds-report audit.tsx                          # audit.html
 npx ds-report audit.tsx --theme slate,sketch     # one file for each theme
 npx ds-report audit.tsx --pdf                    # and on paper
@@ -14,7 +14,7 @@ npx ds-report --help
 
 ```tsx
 // audit.tsx: all it needs is a default export
-import { NoteBlock, ReportDocument, ReportSection, StatCard } from '@rtkelly-labs/design-system';
+import { NoteBlock, ReportDocument, ReportSection, StatCard } from '@umbound/design-system';
 
 export default function Report() {
   return (

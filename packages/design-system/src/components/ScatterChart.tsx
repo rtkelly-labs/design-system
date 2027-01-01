@@ -1,10 +1,17 @@
 'use client';
 
 import { scaleLinear } from '@visx/scale';
-import { forwardRef, useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent } from 'react';
+import { useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type RefAttributes , forwardRef, useCallback} from 'react';
 import { useControllableState } from '../hooks/useControllableState';
+import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
+import { useTextWidth } from '../hooks/useTextWidth';
+import { axisNumbers, fitTicks, HALO, placeNames, widest } from '../lib/chartText';
 import { cn, recipe } from '../lib/recipe';
+import { scatterChart as scatterChartMessages } from '../messages/en/observability';
+import type { Labels } from '../messages/messages';
+import { formatNumber } from '../lib/format';
+import { useLocale, useMessages } from './LocaleProvider';
 
 /** Width used before (or without) a measurement: jsdom, a server render. */
 const FALLBACK_WIDTH = 640;
@@ -13,8 +20,6 @@ const MARGIN = { top: 26, right: 20, bottom: 42, left: 52 };
 const POINT = 8;
 /** How near the pointer has to be to a point, in pixels. */
 const REACH = 20;
-/** About how wide a character of a label is. */
-const CHAR = 7;
 
 const scatterChart = recipe({
   slots: {
@@ -50,23 +55,23 @@ export interface ScatterChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   defaultSelectedId?: string | null;
   /** Called with the id that a click, Enter or Space selects, or `null` when Escape clears it. */
   onSelectedChange?: (id: string | null) => void;
-  /** What a point is, one and several. Default `point` and `points`. */
+  /** What a point is, one and several. Default: the `nounOne` and `nounSeveral` messages, `point` and `points`. */
   noun?: readonly [one: string, several: string];
-  /** Format a horizontal value. Default: with thousands separators. */
+  /** Format a horizontal value. Default: in full where a point is read out, and as `5M` on the axis. */
   formatX?: (value: number) => string;
-  /** Format a vertical value. Default: with thousands separators. */
+  /** Format a vertical value. Default: in full where a point is read out, and as `5M` on the axis. */
   formatY?: (value: number) => string;
   /** Height of the chart in pixels. Default 280. */
   height?: number;
-  /** The chart's accessible name. Default: the two axes, such as `Commits by Lines`. */
+  /** The chart's accessible name. Default: the `title` message, the two axes, such as `Commits by Lines`. */
   title?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'scatterChart'>;
 }
 
 /** A value under one keeps three digits that say something, or a small one would read as 0. */
-const format = (value: number) => value.toLocaleString('en', Math.abs(value) < 1 ? { maximumSignificantDigits: 3 } : undefined);
-
-/** About how wide the widest of some labels is. */
-const widest = (labels: readonly string[]) => Math.max(0, ...labels.map((label) => label.length)) * CHAR;
+const SMALL = { maximumSignificantDigits: 3 };
+const format = (value: number, locale?: string) => formatNumber(value, locale, Math.abs(value) < 1 ? SMALL : undefined);
 
 /** A point's square, larger for one that stands out. */
 const square = (cx: number, cy: number, large: boolean) => {
@@ -106,8 +111,9 @@ const extent = (values: readonly number[]): [number, number] => {
  * />
  * ```
  */
-export const ScatterChart = forwardRef<HTMLDivElement, ScatterChartProps>(function ScatterChart(
+export function ScatterChart(
   {
+    ref,
     points: given,
     xLabel,
     yLabel,
@@ -115,19 +121,30 @@ export const ScatterChart = forwardRef<HTMLDivElement, ScatterChartProps>(functi
     selectedId: selectedProp,
     defaultSelectedId = null,
     onSelectedChange,
-    noun = ['point', 'points'],
-    formatX = format,
-    formatY = format,
-    height = 280,
-    title = `${yLabel} by ${xLabel}`,
+    noun: nounProp,
+    formatX: givenFormatX,
+    formatY: givenFormatY,
+    height: outerHeight = 280,
+    title: titleProp,
+    labels,
     className,
     ...props
-  },
-  ref,
+  }: ScatterChartProps & RefAttributes<HTMLDivElement>,
 ) {
   const id = useId();
+  const messages = useMessages('scatterChart', scatterChartMessages, labels);
+  const locale = useLocale();
+  const measure = useTextWidth();
+  const written = useCallback((value: number) => format(value, locale), [locale]);
+  const formatX = givenFormatX ?? written;
+  const formatY = givenFormatY ?? written;
+  const noun = nounProp ?? [messages.nounOne, messages.nounSeveral];
+  const title = titleProp ?? messages.title(yLabel, xLabel);
   const styles = scatterChart();
-  const [measureRef, width] = useMeasuredWidth(FALLBACK_WIDTH);
+  const zoom = useChartZoom();
+  const [measureRef, measured] = useMeasuredWidth(FALLBACK_WIDTH);
+  const width = Math.floor(measured / zoom);
+  const height = outerHeight / zoom;
   const [selectedId, setSelectedId] = useControllableState<string | null>(selectedProp, defaultSelectedId, onSelectedChange);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
@@ -147,27 +164,25 @@ export const ScatterChart = forwardRef<HTMLDivElement, ScatterChartProps>(functi
   const domains = useMemo(() => ({ x: extent(points.map((point) => point.x)), y: extent(points.map((point) => point.y)) }), [points]);
   const innerHeight = Math.max(10, height - MARGIN.top - MARGIN.bottom);
   const { x, y, xTicks, yTicks, left, innerWidth } = useMemo(() => {
-    // The scales end on a tick, so a line or a number is always at the far end.
-    const axis = (domain: [number, number], count: number, write: (value: number) => string) => {
-      const scale = scaleLinear<number>({ domain, nice: count });
-      const ticks = scale.ticks(count).map((value) => ({ value, label: write(value) }));
-      return { scale, ticks, widest: widest(ticks.map((tick) => tick.label)) };
+    const fit = (domain: [number, number], along: 'x' | 'y', length: number, write: ((value: number) => string) | undefined) => {
+      const fitted = fitTicks(measure, () => scaleLinear<number>({ domain, range: along === 'x' ? [0, length] : [length, 0] }), (ticks) => write ?? axisNumbers(ticks, locale), along, length);
+      const ticks = fitted.ticks.map((value) => ({ value, label: fitted.write(value) }));
+      return { scale: fitted.scale, ticks, widest: widest(measure, ticks.map((tick) => tick.label)) };
     };
-    const up = axis(domains.y, Math.max(2, Math.floor(innerHeight / 50)), formatY);
+    const up = fit(domains.y, 'y', innerHeight, givenFormatY);
     const leftSide = Math.max(MARGIN.left, up.widest + 12);
-    // As many numbers across as there is room to write.
-    const room = (label: number) => Math.max(10, width - leftSide - Math.max(MARGIN.right, label / 2));
-    let count = Math.max(2, Math.floor(room(0) / 70));
-    let across = axis(domains.x, count, formatX);
-    while (count > 1 && across.ticks.length > 1 && (across.widest + CHAR) * (across.ticks.length - 1) > room(across.widest)) {
-      count -= 1;
-      across = axis(domains.x, count, formatX);
+    const inner = (right: number) => Math.max(10, width - leftSide - right);
+    // The last number is centred on the plot's edge, and needs half of itself past it. Giving it that can change the numbers.
+    let right = MARGIN.right;
+    let across = fit(domains.x, 'x', inner(right), givenFormatX);
+    while (across.widest / 2 > right) {
+      right = across.widest / 2;
+      across = fit(domains.x, 'x', inner(right), givenFormatX);
     }
-    const inner = room(across.widest);
-    return { x: across.scale.range([0, inner]), y: up.scale.range([innerHeight, 0]), xTicks: across.ticks, yTicks: up.ticks, left: leftSide, innerWidth: inner };
-  }, [domains, width, innerHeight, formatX, formatY]);
+    return { x: across.scale, y: up.scale, xTicks: across.ticks, yTicks: up.ticks, left: leftSide, innerWidth: inner(right) };
+  }, [domains, width, innerHeight, givenFormatX, givenFormatY, measure, locale]);
 
-  const describe = (point: ScatterPoint) => `${point.label ?? point.id}. ${xLabel}: ${formatX(point.x)}. ${yLabel}: ${formatY(point.y)}`;
+  const describe = (point: ScatterPoint) => messages.point(point.label ?? point.id, xLabel, formatX(point.x), yLabel, formatY(point.y));
   const selected = points.find((point) => point.id === selectedId);
   // Kept while the pointer moves, because there can be thousands. The one it is at is drawn over them.
   const marks = useMemo(
@@ -189,14 +204,14 @@ export const ScatterChart = forwardRef<HTMLDivElement, ScatterChartProps>(functi
           className={point === selected ? 'fill-accent-primary' : 'fill-content-secondary'}
         />
       )),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `describe` is made from the last four
-    [points, selected, x, y, id, xLabel, yLabel, formatX, formatY],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `describe` is made from the last five
+    [points, selected, x, y, id, xLabel, yLabel, formatX, formatY, messages],
   );
 
   if (!points.length) {
     return (
       <div ref={ref} data-slot="scatter-chart" data-empty="" {...props} className={styles.root({ className })}>
-        <p className={styles.empty()}>{`No ${noun[1]} to draw.`}</p>
+        <p className={styles.empty()}>{messages.empty(noun[1])}</p>
       </div>
     );
   }
@@ -204,7 +219,7 @@ export const ScatterChart = forwardRef<HTMLDivElement, ScatterChartProps>(functi
   const indexOf = (pointId: string | null) => points.findIndex((point) => point.id === pointId);
   const active = points[indexOf(activeId)] ?? selected ?? points[points.length - 1]!;
   const shown = points[indexOf(hoverId)] ?? (focused ? active : selected);
-  const many = `${format(points.length)} ${points.length === 1 ? noun[0] : noun[1]}`;
+  const many = messages.count(points.length, noun[0], noun[1]);
 
   const nearest = (event: MouseEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -241,11 +256,13 @@ export const ScatterChart = forwardRef<HTMLDivElement, ScatterChartProps>(functi
     event.preventDefault();
   };
 
-  const labelled = points.filter((point) => point === selected || named.includes(point.id));
+  // The selected one first, then in the order they were given.
+  const labelled = [selected, ...named.map((name) => points.find((point) => point.id === name))].filter((point, i, all): point is ScatterPoint => point !== undefined && all.indexOf(point) === i);
+  const spots = placeNames(measure, labelled.map((point) => ({ text: point.label ?? point.id, x: x(point.x), y: y(point.y) })), points.map((point) => ({ x: x(point.x), y: y(point.y) })), innerWidth, innerHeight);
 
   return (
     <div ref={ref} data-slot="scatter-chart" {...props} className={styles.root({ className })}>
-      <p id={`${id}-summary`} className="sr-only">{`${many}. ${xLabel} across, ${yLabel} up.${selected ? ` Selected: ${describe(selected)}` : ''}`}</p>
+      <p id={`${id}-summary`} className="sr-only">{messages.summary(many, xLabel, yLabel, selected ? describe(selected) : undefined)}</p>
       <div ref={measureRef} className={styles.frame()}>
         <svg
           role="grid"
@@ -253,10 +270,8 @@ export const ScatterChart = forwardRef<HTMLDivElement, ScatterChartProps>(functi
           aria-label={title}
           aria-describedby={`${id}-summary`}
           aria-activedescendant={focused ? `${id}-p${points.indexOf(active)}` : undefined}
-          width={width}
-          height={height}
-          viewBox={`0 0 ${width} ${height}`}
-          className={styles.chart()}
+          {...chartFrame(zoom, width, height)}
+          className={styles.chart({ class: CHART_TEXT })}
           onKeyDown={onKeyDown}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
@@ -300,14 +315,15 @@ export const ScatterChart = forwardRef<HTMLDivElement, ScatterChartProps>(functi
             />
           ) : null}
           <g aria-hidden="true" data-part="names" transform={`translate(${left},${MARGIN.top})`}>
-            {labelled.map((point) => {
-              const text = point.label ?? point.id;
-              // To the left of a point that has no room for its name on the right.
-              const flip = x(point.x) + 10 + text.length * CHAR > innerWidth;
+            {labelled.map((point, index) => {
+              const spot = spots[index];
+              if (!spot) return null;
               return (
-                <text key={point.id} x={x(point.x) + (flip ? -10 : 10)} y={y(point.y) - 3} textAnchor={flip ? 'end' : 'start'} className={point === selected ? 'fill-content-primary font-bold' : 'fill-content-primary'}>
-                  {text}
-                </text>
+                <g key={point.id}>
+                  {/* A name that had to move is joined to its point. */}
+                  {spot.y === y(point.y) && Math.abs(spot.x - x(point.x)) < 11 ? null : <line x1={x(point.x)} y1={y(point.y)} x2={spot.x + (spot.anchor === 'end' ? 3 : -3)} y2={spot.y} className="stroke-content-secondary" />}
+                  <text x={spot.x} y={spot.y} dominantBaseline="central" textAnchor={spot.anchor} className={cn('fill-content-primary', HALO, point === selected && 'type-strong')}>{spot.text}</text>
+                </g>
               );
             })}
           </g>
@@ -316,6 +332,4 @@ export const ScatterChart = forwardRef<HTMLDivElement, ScatterChartProps>(functi
       <p aria-hidden="true" data-part="readout" className={styles.readout()}>{shown ? describe(shown) : many}</p>
     </div>
   );
-});
-
-ScatterChart.displayName = 'ScatterChart';
+}

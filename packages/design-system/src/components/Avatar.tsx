@@ -1,16 +1,20 @@
 'use client';
 
 import { Avatar as BaseAvatar } from '@base-ui/react/avatar';
-import { forwardRef } from 'react';
+import type { RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import { accentVar } from '../lib/theme';
 import type { AccentToken } from '../lib/theme';
 import type React from 'react';
 
 export interface AvatarProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** Image URL. The initials show until it loads, and stay if it cannot. */
   src?: string;
+  /** What the image shows. Defaults to `Avatar`; pass the person or thing it stands for. */
   alt?: string;
+  /** Initials drawn when there is no image. Defaults to `RK`. */
   fallback?: string;
+  /** `sm` is 32px square, `md` 44px and `lg` 56px. */
   size?: 'sm' | 'md' | 'lg';
   /**
    * Which accent draws the ring and the offset shadow.
@@ -35,16 +39,18 @@ export interface AvatarProps extends React.HTMLAttributes<HTMLDivElement> {
  * actually loaded, and `Avatar.Fallback` covers every other case, including the
  * moment before it does.
  */
-export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(function Avatar({
+export function Avatar({
+  ref,
   src,
   alt = 'Avatar',
   fallback = 'RK',
   size = 'md',
   accent = 'primary',
+  /** Merged into the root's classes. */
   className = '',
   style,
   ...props
-}, ref) {
+}: AvatarProps & RefAttributes<HTMLDivElement>) {
   const getSizePx = () => {
     switch (size) {
       case 'sm': return '32px';
@@ -116,4 +122,4 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(function Avatar({
       </BaseAvatar.Fallback>
     </BaseAvatar.Root>
   );
-});
+}

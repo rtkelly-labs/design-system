@@ -1,6 +1,7 @@
 'use client';
 
-import { forwardRef, useCallback, useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent } from 'react';
+import { flushSync } from 'react-dom';
+import { useCallback, useId, useMemo, useRef, useState, type HTMLAttributes, type KeyboardEvent, type RefAttributes } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { useRovingFocus } from '../hooks/useRovingFocus';
 import { cn, recipe } from '../lib/recipe';
@@ -18,6 +19,9 @@ import {
   type ServiceNodeKind,
 } from '../lib/serviceGraph';
 import { formatTraceDuration, type TraceSpanInput } from '../lib/trace';
+import { serviceMap as serviceMapMessages } from '../messages/en/observability';
+import type { Labels, MessagesOf } from '../messages/messages';
+import { useMessages } from './LocaleProvider';
 
 /** Geometry in SVG user units. The SVG scales uniformly, so these are proportions. */
 const NODE_WIDTH = 200;
@@ -34,22 +38,23 @@ const serviceMap = recipe({
   slots: {
     root: '@container min-w-0 max-w-full [contain-intrinsic-inline-size:48rem] type-data text-content-primary',
     layout: 'flex min-w-0 flex-col gap-3 @3xl:flex-row @3xl:items-start',
-    canvas: 'block h-auto w-full min-w-0 flex-1 overflow-visible',
+    // The whole map is drawn to fit, so its text is the size of the map's and not of the page's.
+    canvas: 'block h-auto w-full min-w-0 flex-1 overflow-visible [--ds-text-boost:0rem]',
     node: 'cursor-pointer',
     name: 'fill-content-primary type-label',
     kind: 'fill-content-muted type-note',
     stats: 'fill-content-secondary type-note tabular-nums',
     latency: 'fill-content-muted type-note tabular-nums',
     label: 'fill-content-secondary type-note tabular-nums',
-    details: 'flex w-full shrink-0 flex-col gap-3 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-3 @3xl:w-72',
+    details: 'flex w-full shrink-0 flex-col gap-3 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base p-3 @3xl:w-72',
     heading: 'flex items-baseline justify-between gap-2 type-strong',
     stat: 'grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 type-note',
     term: 'text-content-muted',
     value: 'text-right tabular-nums',
     group: 'flex flex-col gap-1 type-note tabular-nums',
     groupTitle: 'type-group text-content-muted',
-    link: 'flex w-full cursor-pointer items-baseline justify-between gap-2 border border-edge-subtle bg-surface-base px-2 py-1 text-left hover:border-edge-strong hover:bg-surface-sunken',
-    clear: 'cursor-pointer self-start border border-edge-default px-2 py-1 type-note hover:bg-surface-sunken',
+    link: 'flex w-full cursor-pointer items-baseline justify-between gap-2 border border-edge-subtle bg-surface-base px-2 py-1 text-left hover:border-edge-strong hover:bg-surface-raised',
+    clear: 'cursor-pointer self-start border border-edge-default px-2 py-1 type-note hover:bg-surface-raised',
     empty: 'text-content-muted',
   },
   variants: {
@@ -57,12 +62,10 @@ const serviceMap = recipe({
   },
 });
 
-const KIND_LABEL: Record<ServiceNodeKind, string> = { service: 'svc', database: 'db', queue: 'queue', external: 'ext' };
-const KIND_WORD: Record<ServiceNodeKind, string> = { service: 'service', database: 'database', queue: 'queue', external: 'external service' };
+type ServiceMapMessages = MessagesOf<'serviceMap'>;
 
-function plural(count: number, one: string, many = `${one}s`): string {
-  return `${formatServiceCount(count)} ${count === 1 ? one : many}`;
-}
+/** A count for a message: as it is, which chooses the plural, and as it is drawn. */
+const short = (count: number) => [count, formatServiceCount(count)] as const;
 
 function rate(errors: number, total: number): number {
   return total > 0 ? errors / total : 0;
@@ -74,29 +77,30 @@ function edgeWeight(calls: number): number {
 }
 
 /** `1.2k calls · 2% err`. */
-function edgeLabel(edge: ServiceEdge): string {
-  return `${plural(edge.calls, 'call')} · ${formatServiceErrorRate(edge.errors, edge.calls)} err`;
+function edgeLabel(edge: ServiceEdge, messages: ServiceMapMessages): string {
+  return messages.edge(short(edge.calls), formatServiceErrorRate(edge.errors, edge.calls));
 }
 
 function truncate(text: string, max: number): string {
   return text.length <= max ? text : `${text.slice(0, Math.max(1, max - 1))}…`;
 }
 
-/** What a screen reader hears for one node — its box, said in words. */
-function describeNode(node: ServiceNode, inbound: number, outbound: number, overThreshold: boolean): string {
-  const kind = node.kind ?? 'service';
-  return [
-    node.id,
-    KIND_WORD[kind],
-    plural(node.requests, 'request'),
-    plural(node.errors, 'error'),
-    `${formatServiceErrorRate(node.errors, node.requests)} error rate`,
-    `average ${formatTraceDuration(node.avgDuration)}`,
-    ...(node.p95Duration !== undefined ? [`p95 ${formatTraceDuration(node.p95Duration)}`] : []),
-    ...(overThreshold ? ['over the error threshold'] : []),
-    `called by ${plural(inbound, 'service')}`,
-    `calls ${plural(outbound, 'service')}`,
-  ].join(', ');
+/** What a screen reader hears for one node: what its box shows, in its order, then what it does not. */
+function describeNode(node: ServiceNode, inbound: number, outbound: number, overThreshold: boolean, messages: ServiceMapMessages): string {
+  const kind: ServiceNodeKind = node.kind ?? 'service';
+  return messages.node({
+    name: node.id,
+    kindShort: messages.kindShort(kind),
+    kind: messages.kind(kind),
+    requests: short(node.requests),
+    errors: short(node.errors),
+    errorRate: formatServiceErrorRate(node.errors, node.requests),
+    average: formatTraceDuration(node.avgDuration),
+    p95: node.p95Duration === undefined ? undefined : formatTraceDuration(node.p95Duration),
+    overThreshold,
+    calledBy: short(inbound),
+    calls: short(outbound),
+  });
 }
 
 interface Box { x: number; y: number; width: number; height: number }
@@ -124,7 +128,7 @@ export interface ServiceMapProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
    * role and badged. Default `0.05`.
    */
   errorThreshold?: number;
-  /** Accessible name for the map. Default `Service map`. */
+  /** Accessible name for the map. Default: the `title` message, `Service map`. */
   title?: string;
   /**
    * Height of the drawing, as an SVG length (`320`, `"20rem"`). The graph is
@@ -138,6 +142,8 @@ export interface ServiceMapProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
    * only then; `always` shows all of them.
    */
   edgeLabels?: 'auto' | 'always' | 'interactive';
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'serviceMap'>;
 }
 
 /**
@@ -156,22 +162,24 @@ export interface ServiceMapProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
  * hand-rolled per the one-interaction-library rule. Everything is placed with
  * SVG attributes, so no inline style.
  */
-export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function ServiceMap(
+export function ServiceMap(
   {
+    ref,
     graph: graphProp,
     spans,
     selectedId: selectedProp,
     defaultSelectedId = null,
     onSelectedChange,
     errorThreshold = 0.05,
-    title = 'Service map',
+    title,
     height,
     edgeLabels = 'auto',
+    labels,
     className,
     ...props
-  },
-  ref,
+  }: ServiceMapProps & RefAttributes<HTMLDivElement>,
 ) {
+  const messages = useMessages('serviceMap', serviceMapMessages, labels);
   const graph = useMemo(() => graphProp ?? serviceGraph(spans ?? []), [graphProp, spans]);
   const layout = useMemo(
     () => layoutServiceGraph(graph, { nodeWidth: NODE_WIDTH, nodeHeight: NODE_HEIGHT, columnGap: COLUMN_GAP, rowGap: ROW_GAP }),
@@ -242,14 +250,21 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
       const edge = edgeByKey.get(`${placed.from}\u0000${placed.to}`);
       if (!edge) continue;
       const mid = serviceEdgeMidpoint(placed);
-      const width = edgeLabel(edge).length * LABEL_CHAR + 8;
+      const width = edgeLabel(edge, messages).length * LABEL_CHAR + 8;
       const box = { x: mid.x - width / 2, y: mid.y - LABEL_HEIGHT / 2, width, height: LABEL_HEIGHT };
       if (taken.some((other) => overlaps(box, other))) continue;
       taken.push(box);
       fits.add(`${placed.from}\u0000${placed.to}`);
     }
     return fits;
-  }, [layout, edgeByKey]);
+  }, [layout, edgeByKey, messages]);
+
+  const detailsRef = useRef<HTMLElement>(null);
+  /** From the details to a neighbour's. The button that was pressed is about to go, and focus would go with it. */
+  const walk = (id: string) => {
+    flushSync(() => setSelectedId(id));
+    detailsRef.current?.focus();
+  };
 
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const summaryId = `${uid}-summary`;
@@ -258,7 +273,7 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
   if (!layout.nodes.length) {
     return (
       <div ref={ref} data-slot="service-map" {...props} className={styles.root({ className })}>
-        <p className={styles.empty()}>No services to map.</p>
+        <p className={styles.empty()}>{messages.empty}</p>
       </div>
     );
   }
@@ -268,20 +283,21 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
   const viewHeight = layout.height + PAD * 2 + (hasBack ? ROW_GAP : 0);
   const flagged = graph.nodes.filter(over);
   const thresholdText = `${Number((errorThreshold * 100).toFixed(2))}%`;
-  const summary = `${plural(graph.nodes.length, 'service')}, ${plural(layout.edges.length, 'connection')}. ${
+  const summary = [
+    messages.summaryCounts(short(graph.nodes.length), short(layout.edges.length)),
     flagged.length
-      ? `${plural(flagged.length, 'service')} over the ${thresholdText} error threshold: ${flagged.map((node) => node.id).join(', ')}.`
-      : `None over the ${thresholdText} error threshold.`
-  }`;
+      ? messages.summaryFlagged(short(flagged.length), thresholdText, flagged.map((node) => node.id))
+      : messages.summaryNoneFlagged(thresholdText),
+  ].join(' ');
 
   const selected = selectedId ? nodeById.get(selectedId) : undefined;
   const nameChars = Math.floor((NODE_WIDTH - 20 - 40) / 7.8);
 
   const edgeLink = (edge: ServiceEdge, neighbour: string, arrow: string) => (
     <li key={`${edge.from}-${edge.to}`}>
-      <button type="button" data-slot="service-map-details-link" className={styles.link()} onClick={() => setSelectedId(neighbour)}>
+      <button type="button" data-slot="service-map-details-link" className={styles.link()} onClick={() => walk(neighbour)}>
         <span className="truncate">{arrow} {neighbour}</span>
-        <span className={cn('shrink-0 tabular-nums', edge.errors > 0 ? 'text-intent-danger' : 'text-content-secondary')}>{edgeLabel(edge)}</span>
+        <span className={cn('shrink-0 tabular-nums', edge.errors > 0 ? 'text-intent-danger' : 'text-content-secondary')}>{edgeLabel(edge, messages)}</span>
       </button>
     </li>
   );
@@ -293,7 +309,7 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
         <svg
           data-slot="service-map-canvas"
           role="group"
-          aria-label={title}
+          aria-label={title ?? messages.title}
           aria-describedby={summaryId}
           viewBox={`0 0 ${viewWidth} ${viewHeight}`}
           width="100%"
@@ -367,7 +383,7 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
                     data-selected={isSelected || undefined}
                     role="button"
                     aria-pressed={isSelected}
-                    aria-label={describeNode(node, inbound, outbound, flaggedNode)}
+                    aria-label={describeNode(node, inbound, outbound, flaggedNode, messages)}
                     transform={`translate(${placed.x} ${placed.y})`}
                     opacity={dimmed ? DIM : undefined}
                     className={styles.node()}
@@ -376,7 +392,8 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
                     onClick={() => setSelectedId(placed.id)}
                     onKeyDown={(event) => onKeyDown(event, placed)}
                   >
-                    <title>{placed.id}</title>
+                    {/* The tooltip. SVG never draws a title; hidden says so to what reads the box's text. */}
+                    <title className="hidden">{placed.id}</title>
                     {focusedId === placed.id ? (
                       <rect data-part="focus-ring" x={-5} y={-5} width={NODE_WIDTH + 10} height={NODE_HEIGHT + 10} rx={6} fill="none" strokeWidth={2} className="stroke-accent-primary" />
                     ) : null}
@@ -387,13 +404,13 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
                       strokeWidth={isSelected ? 3 : 2}
                       className={cn('fill-surface-raised', isSelected ? 'stroke-accent-primary' : flaggedNode ? 'stroke-intent-danger' : 'stroke-edge-strong')}
                     />
-                    <text x={10} y={22} className={styles.name()}>{truncate(placed.id, nameChars)}</text>
-                    <text x={NODE_WIDTH - 10} y={21} textAnchor="end" className={styles.kind()}>{KIND_LABEL[kind]}</text>
+                    <text x={10} y={22} className={styles.name()}>{truncate(placed.id, nameChars)}</text>{' '}
+                    <text x={NODE_WIDTH - 10} y={21} textAnchor="end" className={styles.kind()}>{messages.kindShort(kind)}</text>{' '}
                     <text x={10} y={42} className={styles.stats()}>
-                      {plural(node.requests, 'req', 'req')} · <tspan className={flaggedNode ? 'fill-intent-danger' : undefined}>{formatServiceErrorRate(node.errors, node.requests)} err</tspan>
-                    </text>
+                      {messages.requestsShort(formatServiceCount(node.requests))} · <tspan className={flaggedNode ? 'fill-intent-danger' : undefined}>{messages.errorsShort(formatServiceErrorRate(node.errors, node.requests))}</tspan>
+                    </text>{' '}
                     <text x={10} y={60} className={styles.latency()}>
-                      avg {formatTraceDuration(node.avgDuration)}{node.p95Duration !== undefined ? ` · p95 ${formatTraceDuration(node.p95Duration)}` : ''}
+                      {messages.latency(formatTraceDuration(node.avgDuration), node.p95Duration === undefined ? undefined : formatTraceDuration(node.p95Duration))}
                     </text>
                     {flaggedNode ? (
                       <g data-part="danger-badge" transform={`translate(${NODE_WIDTH} 0)`}>
@@ -417,7 +434,7 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
                   || touches(focusedId)
                   || touches(selectedId);
                 if (!shown) return null;
-                const text = edgeLabel(edge);
+                const text = edgeLabel(edge, messages);
                 const mid = serviceEdgeMidpoint(placed);
                 const width = text.length * LABEL_CHAR + 8;
                 return (
@@ -431,37 +448,35 @@ export const ServiceMap = forwardRef<HTMLDivElement, ServiceMapProps>(function S
           </g>
         </svg>
         {selected ? (
-          <section data-slot="service-map-details" aria-label={`${selected.id} details`} className={styles.details()}>
+          <section ref={detailsRef} tabIndex={-1} data-slot="service-map-details" aria-label={messages.details(selected.id)} className={styles.details()}>
             <div className={styles.heading()}>
               <span className="truncate">{selected.id}</span>
-              <span className="shrink-0 type-note text-content-muted">{KIND_WORD[selected.kind ?? 'service']}</span>
+              <span className="shrink-0 type-note text-content-muted">{messages.kind(selected.kind ?? 'service')}</span>
             </div>
             <dl className={styles.stat()}>
-              <dt className={styles.term()}>Requests</dt>
+              <dt className={styles.term()}>{messages.requests}</dt>
               <dd className={styles.value()}>{formatServiceCount(selected.requests)}</dd>
-              <dt className={styles.term()}>Errors</dt>
+              <dt className={styles.term()}>{messages.errors}</dt>
               <dd className={styles.value({ danger: selected.errors > 0 })}>{formatServiceCount(selected.errors)}</dd>
-              <dt className={styles.term()}>Error rate</dt>
+              <dt className={styles.term()}>{messages.errorRate}</dt>
               <dd className={styles.value({ danger: over(selected) })}>{formatServiceErrorRate(selected.errors, selected.requests)}</dd>
-              <dt className={styles.term()}>Avg latency</dt>
+              <dt className={styles.term()}>{messages.averageLatency}</dt>
               <dd className={styles.value()}>{formatTraceDuration(selected.avgDuration)}</dd>
-              <dt className={styles.term()}>p95 latency</dt>
+              <dt className={styles.term()}>{messages.p95Latency}</dt>
               <dd className={styles.value()}>{selected.p95Duration !== undefined ? formatTraceDuration(selected.p95Duration) : '—'}</dd>
             </dl>
             <div className={styles.group()}>
-              <span className={styles.groupTitle()}>Inbound</span>
-              {inboundOf(selected.id).length ? <ul className="flex flex-col gap-1">{inboundOf(selected.id).map((edge) => edgeLink(edge, edge.from, '←'))}</ul> : <span className="text-content-muted">Nothing calls this service.</span>}
+              <span className={styles.groupTitle()}>{messages.inbound}</span>
+              {inboundOf(selected.id).length ? <ul className="flex flex-col gap-1">{inboundOf(selected.id).map((edge) => edgeLink(edge, edge.from, '←'))}</ul> : <span className="text-content-muted">{messages.noInbound}</span>}
             </div>
             <div className={styles.group()}>
-              <span className={styles.groupTitle()}>Outbound</span>
-              {outboundOf(selected.id).length ? <ul className="flex flex-col gap-1">{outboundOf(selected.id).map((edge) => edgeLink(edge, edge.to, '→'))}</ul> : <span className="text-content-muted">Calls no other service.</span>}
+              <span className={styles.groupTitle()}>{messages.outbound}</span>
+              {outboundOf(selected.id).length ? <ul className="flex flex-col gap-1">{outboundOf(selected.id).map((edge) => edgeLink(edge, edge.to, '→'))}</ul> : <span className="text-content-muted">{messages.noOutbound}</span>}
             </div>
-            <button type="button" className={styles.clear()} onClick={() => setSelectedId(null)}>Clear selection</button>
+            <button type="button" className={styles.clear()} onClick={() => { moveTo(selected.id); setSelectedId(null); }}>{messages.clear}</button>
           </section>
         ) : null}
       </div>
     </div>
   );
-});
-
-ServiceMap.displayName = 'ServiceMap';
+}

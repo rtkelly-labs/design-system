@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '5ad954de6d9a',
+  reviewed: 'c012853c0633',
   entries: {
     Switch: {
       summary: 'Turns a setting on or off, at once.',

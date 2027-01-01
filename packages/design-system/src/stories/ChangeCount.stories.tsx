@@ -34,7 +34,7 @@ export const WithBar: Story = {
         ['metrics.txt', 23, 14],
         ['duplication.txt', 2, 2],
       ].map(([name, a, d]) => (
-        <div key={name as string} className="grid grid-cols-[14rem_6rem_auto] items-center gap-3">
+        <div key={name as string} className="grid grid-cols-[14rem_6rem_auto] items-center gap-3 max-sm:grid-cols-[6rem_auto] max-sm:[&>:first-child]:col-span-2">
           <span>{name}</span>
           <ChangeCount added={a as number} removed={d as number} />
           <ChangeBar added={a as number} removed={d as number} max={43} />

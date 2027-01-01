@@ -1,12 +1,12 @@
-// @rtkelly-labs/design-system main entrypoint
+// @umbound/design-system main entrypoint
 
 export * from './tokens';
 
 // The theme ladder — the single source for level names, level colours, and the
 // contrast arithmetic that gates them.
 export * from './theme/levels';
-export { CONTROL_SIZES, CONTROL_SIZE_ATTRIBUTE } from './theme/media';
-export type { ControlSize } from './theme/media';
+export { CONTROL_SIZES, CONTROL_SIZE_ATTRIBUTE, READER_DENSITIES } from './theme/media';
+export type { ControlSize, ReaderDensity } from './theme/media';
 export { TYPE_ROLES, TYPE_ROLE_FIELDS, TYPE_SETS, TYPE_SET_ATTRIBUTE } from './theme/type';
 export type { TypeFace, TypeRole, TypeRoleDefinition, TypeSet, TypeSize, TypeStrength } from './theme/type';
 export * from './theme/contrast';
@@ -16,9 +16,8 @@ export type { AnsiSlot, AnsiScheme, AnsiChrome } from './theme/ansi';
 // Semantic theming — prefer these over the raw palette in `tokens`.
 export * from './lib/theme';
 export * from './theme/recommended';
-// Only `cn` is public. `recipe`'s type comes from the library that implements
-// it, so exporting it would put that library back into the published .d.ts and
-// make replacing it a breaking change. Components import it directly.
+// Only `cn` is public. `recipe` is how the components are written, not something
+// a consumer calls. Components import it directly.
 export { cn } from './lib/recipe';
 export type { ClassInput } from './lib/recipe';
 export * from './lib/slug';
@@ -40,6 +39,7 @@ export * from './hooks/usePolledResource';
 // Primitives & Callouts
 export * from './components/Button';
 export * from './components/InlineAction';
+export * from './components/Link';
 export * from './components/ButtonGroup';
 export * from './components/buttonHues';
 export * from './components/Card';
@@ -60,9 +60,14 @@ export * from './components/review';
 // lints at budget zero with exactly these.
 export { TOKEN_RULES, scanRules, scanTokenRules } from './lib/tokenRules';
 export type { Finding, TokenRule } from './lib/tokenRules';
-// The type rules, for the same reason. `ds-lint` runs both over a consumer's files.
+// The type and form rules, for the same reason. `ds-lint` runs all three over a consumer's files.
 export { TYPE_RULES, TYPE_EXCEPTION_MARKER, scanTypeRules, typeExceptions } from './lib/typeRules';
 export type { TypeRule } from './lib/typeRules';
+export { FORM_RULES, FORM_EXCEPTION_MARKER, scanFormRules, formExceptions } from './lib/formRules';
+export type { FormRule } from './lib/formRules';
+// What a rule enforces, for a tool that prints its findings.
+export { INTENTS, citeIntent } from './lib/intents';
+export type { Intent } from './lib/intents';
 export * from './components/Avatar';
 export * from './components/PageTitle';
 export * from './components/PageHeader';
@@ -86,12 +91,20 @@ export * from './components/ThemeProvider';
 export * from './components/themeInitScript';
 export * from './components/a11yInitScript';
 export * from './components/A11yProvider';
-export { A11yMenu, A11ySettings } from './components/A11ySettings';
-export type { A11yMenuProps, A11ySettingsProps } from './components/A11ySettings';
+// Language (ADR 0024): the locale the components format for, and the words they say by themselves. `en` is the whole
+// English catalogue, which a translation has the shape of.
+export { LocaleProvider, useLocale } from './components/LocaleProvider';
+export type { LocaleProviderProps } from './components/LocaleProvider';
+export { en } from './messages/en';
+export type { Labels, Messages, MessagesOverride } from './messages/messages';
+export { A11yMenu, A11ySettings, DisplayPanel } from './components/A11ySettings';
+export type { A11yMenuProps, A11ySettingsProps, DisplayPanelProps } from './components/A11ySettings';
+export { DisplaySettings } from './components/DisplaySettings';
+export type { DisplaySettingsProps } from './components/DisplaySettings';
 export * from './components/NoteBlock';
 export * from './components/TLDR';
 // Named rather than `export *`: `Input.tsx` also exports the field recipe
-// `Select` draws its trigger with, and a recipe's type is `tailwind-variants`'.
+// `Select` draws its trigger with, and a recipe's slots and variants are not API.
 export { Input, TextArea } from './components/Input';
 export type { InputProps, TextAreaProps, LineFieldProps } from './components/Input';
 // The props every field control shares. `InputProps`, `CheckboxProps` and the rest
@@ -123,6 +136,7 @@ export * from './components/RadioGroup';
 // The form-level half of validation (issue 50): the field errors above,
 // gathered at the top of the form as links that move focus to each field.
 export * from './components/ErrorSummary';
+export * from './components/Wizard';
 export * from './components/Swatch';
 export * from './components/StatCard';
 export * from './components/Table';
@@ -257,6 +271,7 @@ export * from './components/code/DependencyNeighbours';
 export * from './components/code/FileStrips';
 export * from './components/code/DependencyLayers';
 export * from './components/ScatterChart';
+export * from './components/HeatGrid';
 export * from './components/SplitPane';
 export * from './components/AlertList';
 export * from './components/IncidentTimeline';

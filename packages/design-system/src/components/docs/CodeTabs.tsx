@@ -1,13 +1,16 @@
 'use client';
 
-import { Children, Fragment, forwardRef, isValidElement } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import { Children, Fragment, isValidElement } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { cn } from '../../lib/recipe';
 import type { AccentToken } from '../../lib/theme';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '../Tabs';
 import type { TabsVariant } from '../Tabs';
-import { CodeBlock, CodeBlockAttachment } from './CodeBlock';
+import { CodeBlock, CodeBlockAttachment, type CodeBlockProps } from './CodeBlock';
 import { useTabGroup } from './codeTabsStore';
+import { useMessages } from '../LocaleProvider';
+import { codeTabs as codeTabsMessages } from '../../messages/en/shell';
+import type { Labels } from '../../messages/messages';
 
 /**
  * The code-block language switcher every developer documentation portal has:
@@ -52,14 +55,14 @@ import { useTabGroup } from './codeTabsStore';
  *   <CodeTab label="pnpm">
  *
  *     ```bash
- *     pnpm add @rtkelly-labs/design-system
+ *     pnpm add @umbound/design-system
  *     ```
  *
  *   </CodeTab>
  *   <CodeTab label="npm">
  *
  *     ```bash
- *     npm install @rtkelly-labs/design-system
+ *     npm install @umbound/design-system
  *     ```
  *
  *   </CodeTab>
@@ -101,6 +104,8 @@ export interface CodeTabProps {
    * component wraps it in a `CodeBlock` itself. Fenced MDX carries its own.
    */
   language?: string;
+  /** The same string as a highlighter cut it up. See `tokens` on `CodeBlock`. */
+  tokens?: CodeBlockProps['tokens'];
   children: ReactNode;
 }
 
@@ -121,6 +126,7 @@ export interface CodeTabsProps
   children: ReactNode;
   /** Blocks sharing a group switch together, and the choice persists. */
   group?: string;
+  /** How the strip is drawn: `merged`, `underline` or `segmented`. Defaults to `merged`. */
   variant?: CodeTabsVariant;
   /**
    * Semantic accent for the selected tab. Accepts an `Emphasis` or an
@@ -132,29 +138,47 @@ export interface CodeTabsProps
    * accessible name of the tab list, ahead of `group`.
    */
   label?: string;
+  /** Added to the box around the strip and the code. */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'codeTabs'>;
 }
 
-export const CodeTabs = forwardRef<HTMLDivElement, CodeTabsProps>(function CodeTabs(
-  { children, group, variant = 'merged', accent = 'primary', label, className = '', ...props },
-  ref,
-) {
-  const tabs = flattenFragments(children)
-    .filter(isValidElement<CodeTabProps>)
-    .map((child, index) => ({
-      label: child.props.label || `Tab ${index + 1}`,
-      language: child.props.language,
-      body: child.props.children,
-    }));
+/**
+ * What a tab without a label is known by. In English whatever the tab says: a change of language must not lose the
+ * selection, nor one a group has saved. Another tab can be labelled the same, and then this one gives way.
+ */
+function unlabelledId(position: number, labels: readonly string[]): string {
+  let id = codeTabsMessages.tab(position);
+  while (labels.includes(id)) id += '*';
+  return id;
+}
 
-  const [selected, select] = useTabGroup(group, tabs[0]?.label ?? '');
+/**
+ * One snippet in several forms, one tab each: a package manager, a language, a shell. Every form
+ * stays in the page, and blocks sharing a `group` switch together.
+ */
+export function CodeTabs(
+  { ref, children, group, variant = 'merged', accent = 'primary', label, className = '', labels, ...props }: CodeTabsProps & RefAttributes<HTMLDivElement>,
+) {
+  const messages = useMessages('codeTabs', codeTabsMessages, labels);
+  const given = flattenFragments(children).filter(isValidElement<CodeTabProps>);
+  const tabs = given.map((child, index) => ({
+    id: child.props.label || unlabelledId(index + 1, given.map((each) => each.props.label)),
+    label: child.props.label || messages.tab(index + 1),
+    language: child.props.language,
+    tokens: child.props.tokens,
+    body: child.props.children,
+  }));
+
+  const [selected, select] = useTabGroup(group, tabs[0]?.id ?? '');
 
   // A group can be shared by blocks with different tab sets — `pnpm | npm` in
   // one and `pnpm | npm | yarn` in another. Fall back rather than showing an
   // empty block when the group's choice is not on offer here.
-  const activeLabel = tabs.some((tab) => tab.label === selected)
+  const active = tabs.some((tab) => tab.id === selected)
     ? selected
-    : (tabs[0]?.label ?? '');
+    : (tabs[0]?.id ?? '');
 
   const name = label ?? group;
 
@@ -164,7 +188,7 @@ export const CodeTabs = forwardRef<HTMLDivElement, CodeTabsProps>(function CodeT
     <Tabs
       ref={ref}
       {...props}
-      value={activeLabel}
+      value={active}
       onValueChange={select}
       variant={variant}
       font="mono"
@@ -172,11 +196,11 @@ export const CodeTabs = forwardRef<HTMLDivElement, CodeTabsProps>(function CodeT
       className={cn('my-6', className)}
     >
       <TabsList
-        label={name ?? 'Code variants'}
-        caption={variant === 'segmented' ? (name ?? 'source') : undefined}
+        label={name ?? messages.label}
+        caption={variant === 'segmented' ? (name ?? messages.caption) : undefined}
       >
         {tabs.map((tab) => (
-          <TabsTab key={tab.label} value={tab.label}>
+          <TabsTab key={tab.id} value={tab.id}>
             {tab.label}
           </TabsTab>
         ))}
@@ -188,9 +212,9 @@ export const CodeTabs = forwardRef<HTMLDivElement, CodeTabsProps>(function CodeT
           // every variant of a snippet is in the HTML for a crawler and a
           // switch costs no re-render of the code. That is what `keepMounted`
           // is for, and it is why this did not become a Base UI tablist.
-          <TabsPanel key={tab.label} value={tab.label} keepMounted>
+          <TabsPanel key={tab.id} value={tab.id} keepMounted>
             {typeof tab.body === 'string' ? (
-              <CodeBlock language={tab.language}>{tab.body}</CodeBlock>
+              <CodeBlock language={tab.language} tokens={tab.tokens}>{tab.body}</CodeBlock>
             ) : (
               tab.body
             )}
@@ -199,4 +223,4 @@ export const CodeTabs = forwardRef<HTMLDivElement, CodeTabsProps>(function CodeT
       </CodeBlockAttachment>
     </Tabs>
   );
-});
+}

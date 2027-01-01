@@ -1,7 +1,10 @@
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '../../../lib/recipe';
 import type { ThemeLevel } from '../../../theme/levels';
 import { Swatch } from '../../Swatch';
+import { swatchCompare as swatchCompareMessages } from '../../../messages/en/figures';
+import { withLabels } from '../../../messages/messages';
+import type { Labels } from '../../../messages/messages';
 
 export type VerdictTone = 'neutral' | 'success' | 'warning' | 'info';
 
@@ -30,6 +33,8 @@ export interface SwatchCompareProps extends React.HTMLAttributes<HTMLDivElement>
   columns: readonly SwatchColumn[];
   /** One row per state being compared, top to bottom. */
   rows: readonly SwatchRow[];
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'swatchCompare'>;
   /** Additional classes for the outer frame. */
   className?: string;
 }
@@ -42,19 +47,20 @@ const VERDICT: Record<VerdictTone, string> = {
 };
 
 /** Rows of colour across named columns, so a reader compares a palette before and after a change. */
-export const SwatchCompare = React.forwardRef<HTMLDivElement, SwatchCompareProps>(function SwatchCompare(
-  { label = 'Colour comparison', level, columns, rows, className, ...rest },
-  ref,
+export function SwatchCompare(
+  { ref, label: labelProp, level, columns, rows, className, labels, ...rest }: SwatchCompareProps & React.RefAttributes<HTMLDivElement>,
 ) {
+  const messages = withLabels(swatchCompareMessages, labels);
+  const label = labelProp ?? messages.label;
   // Focusable and named because it scrolls on a narrow screen; `Table` says why.
   return (
-    <div data-slot="swatch-compare" ref={ref} role="region" tabIndex={0} aria-label={`${label} scroll area`} {...rest} data-theme={level} className={cn('min-w-0 overflow-x-auto bg-surface-sunken p-3', className)}>
-      <table aria-label={label} className="w-full border-collapse font-mono text-xs">
+    <div data-slot="swatch-compare" ref={ref} role="region" tabIndex={0} aria-label={messages.scrollArea(label)} {...rest} data-theme={level} className={cn('min-w-0 overflow-x-auto bg-surface-sunken p-3', className)}>
+      <table aria-label={label} className="w-full border-collapse type-code">
         <thead>
           <tr>
-            <th scope="col" className="sr-only">State</th>
+            <th scope="col" className="sr-only">{messages.state}</th>
             {columns.map((c) => (
-              <th key={c.name} scope="col" className="px-1 pb-2 text-center font-bold text-content-muted">
+              <th key={c.name} scope="col" className="px-1 pb-2 text-center type-strong text-content-muted">
                 {c.name}
               </th>
             ))}
@@ -63,12 +69,12 @@ export const SwatchCompare = React.forwardRef<HTMLDivElement, SwatchCompareProps
         <tbody>
           {rows.map((row, ri) => (
             <tr key={`${row.label}-${ri}`}>
-              <th scope="row" className="pr-3 text-left font-bold text-content-muted">{row.label}</th>
+              <th scope="row" className="pr-3 text-left type-strong text-content-muted">{row.label}</th>
               {columns.map((c, i) => {
                 const value = row.values[i] ?? null;
                 return (
                   <td key={c.name} className="px-1 py-1 align-top">
-                    <Swatch value={value} name={value ?? `${row.label}: no ${c.name}`} layout="stacked" />
+                    <Swatch value={value} name={value ?? messages.missing(row.label, c.name)} layout="stacked" />
                   </td>
                 );
               })}
@@ -76,7 +82,7 @@ export const SwatchCompare = React.forwardRef<HTMLDivElement, SwatchCompareProps
           ))}
           {columns.some((c) => c.verdict) && (
             <tr>
-              <th scope="row" className="sr-only">Verdict</th>
+              <th scope="row" className="sr-only">{messages.verdict}</th>
               {columns.map((c) => (
                 <td key={c.name} className="px-1 pt-2 text-center">
                   {c.verdict && (
@@ -88,7 +94,7 @@ export const SwatchCompare = React.forwardRef<HTMLDivElement, SwatchCompareProps
           )}
         </tbody>
       </table>
-      <span className="sr-only">{rows.length === 0 || columns.length === 0 ? 'No colours.' : `${rows.length} row${rows.length === 1 ? '' : 's'} of ${columns.length} colour${columns.length === 1 ? '' : 's'}.`}</span>
+      <span className="sr-only">{rows.length === 0 || columns.length === 0 ? messages.empty : messages.summary(rows.length, columns.length)}</span>
     </div>
   );
-});
+}

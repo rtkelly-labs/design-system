@@ -1,6 +1,8 @@
-import { forwardRef, useId, type HTMLAttributes } from 'react';
+import { useId, type HTMLAttributes, type RefAttributes } from 'react';
 import { CodePath } from '../../lib/CodeLines';
 import { recipe } from '../../lib/recipe';
+import { fileStrips as fileStripsMessages } from '../../messages/en/review';
+import { withLabels, type Labels } from '../../messages/messages';
 
 const fileStrips = recipe({
   slots: {
@@ -14,7 +16,7 @@ const fileStrips = recipe({
     track: 'flex min-w-0 flex-1 items-center gap-2 pr-14',
     strip: 'block h-4 min-w-1 shrink-0 overflow-hidden border border-edge-default bg-surface-raised',
     count: 'whitespace-nowrap tabular-nums text-content-secondary',
-    findings: 'font-semibold text-intent-danger',
+    findings: 'type-strong text-intent-danger',
   },
   variants: {
     findings: { true: { track: 'pr-32' } },
@@ -44,12 +46,13 @@ export interface FileStripsFile {
 export interface FileStripsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** The files, in the order to show them. */
   files: readonly FileStripsFile[];
-  /** What a mark is, one and several. Default `place` and `places`. */
+  /** What a mark is, one and several. Default `place` and `places`, which are its messages. */
   noun?: readonly [one: string, several: string];
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'fileStrips'>;
 }
 
 const FILL: Record<FileStripTone, string> = { selected: 'fill-accent-primary stroke-accent-primary', finding: 'fill-intent-danger stroke-intent-danger' };
-const count = (n: number, [one, several]: readonly [string, string]) => `${n.toLocaleString('en')} ${n === 1 ? one : several}`;
 
 /**
  * Files as bars, each as long as its code, marked where something is.
@@ -69,18 +72,18 @@ const count = (n: number, [one, several]: readonly [string, string]) => `${n.toL
  * ]} />
  * ```
  */
-export const FileStrips = forwardRef<HTMLDivElement, FileStripsProps>(function FileStrips(
-  { files, noun = ['place', 'places'], className, ...props },
-  ref,
+export function FileStrips(
+  { ref, files, noun, className, labels, ...props }: FileStripsProps & RefAttributes<HTMLDivElement>,
 ) {
   const id = useId();
   const styles = fileStrips();
+  const messages = withLabels(fileStripsMessages, labels);
   const anyFinding = files.some((file) => file.marks.some((mark) => mark.tone === 'finding'));
   const longest = Math.max(1, ...files.map((file) => file.lines));
   return (
     <div ref={ref} data-slot="file-strips" {...props} className={styles.root({ className })}>
       <p id={id} className={styles.caption()}>
-        {files.length ? `Each bar is as long as its file. The longest is ${count(longest, ['line', 'lines'])}.` : 'No files to show.'}
+        {files.length ? messages.caption(longest) : messages.empty}
       </p>
       {files.length ? (
         <ul aria-describedby={id} className={styles.list()}>
@@ -104,9 +107,9 @@ export const FileStrips = forwardRef<HTMLDivElement, FileStripsProps>(function F
                   </svg>
                   <span className={styles.count()}>
                     {file.marks.length}
-                    <span className="sr-only">{` ${file.marks.length === 1 ? noun[0] : noun[1]}`}</span>
-                    {findings ? <>, <span className={styles.findings()}>{count(findings, ['finding', 'findings'])}</span></> : null}
-                    <span className="sr-only">{`, in ${count(file.lines, ['line', 'lines'])}`}</span>
+                    <span className="sr-only">{` ${messages.noun(file.marks.length, noun)}`}</span>
+                    {findings ? <>, <span className={styles.findings()}>{messages.findings(findings)}</span></> : null}
+                    <span className="sr-only">{messages.inLines(file.lines)}</span>
                   </span>
                 </span>
               </li>
@@ -116,9 +119,7 @@ export const FileStrips = forwardRef<HTMLDivElement, FileStripsProps>(function F
       ) : null}
     </div>
   );
-});
-
-FileStrips.displayName = 'FileStrips';
+}
 
 function percent(part: number, whole: number) {
   return Math.round((Math.min(part, whole) / Math.max(whole, 1)) * 10000) / 100;

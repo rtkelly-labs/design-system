@@ -3,10 +3,10 @@ name: Evidence Archive
 # The durable tier (docs/operations.md). Actions
 # artifacts expire; release assets do not. After every `main` run of `ci.yml`
 # and `reports.yml`, and the daily one of `storybook-walkthrough.yml`, this publishes the parts that
-# run *stored* — never the ones its manifest marks `same-as` — to the week's
-# rolling prerelease `evidence-<ISO week>` (`evidence-2026-W49`):
+# run *stored* — never the ones its manifest marks `same-as` — to that day's
+# prerelease `evidence-<UTC date>` (`evidence-2027-01-02`):
 #
-#   <sha>-<part>.json          bytes, import-graph, walkthrough-index
+#   <sha>-<part>.json          bytes, import-graph, score, walkthrough-index
 #   <sha>-<group>.tar.gz       api, snapshots, telemetry, playwright-report,
 #                              reports, walkthrough — one folder per part inside
 #   <sha>-manifest-<source>.json   uploaded last, so a manifest on a release
@@ -16,10 +16,10 @@ name: Evidence Archive
 # releases (and the "Latest" badge) are undisturbed, and with `GITHUB_TOKEN`,
 # which starts no workflow — nothing here keys on release events anyway.
 #
-# Weekly, not monthly: 2026-09 had 161 main commits, and at up to 12 assets a
-# commit that crosses GitHub's 1000-asset limit. The busiest week so far (70
-# commits) is 840 at worst; `publish` counts first and fails loudly rather
-# than cross the limit.
+# Daily, not weekly: a release holds 1000 assets, and the last week of 2026
+# filled its one in five days. The busiest day so far had 90 pushes to `main`,
+# which at up to 10 assets each is 900 at worst; `publish` counts first and
+# fails loudly rather than cross the limit.
 #
 # The only job in the evidence pipeline with `contents: write`. It runs on
 # `workflow_run`, so it executes this file as it is on the default branch —

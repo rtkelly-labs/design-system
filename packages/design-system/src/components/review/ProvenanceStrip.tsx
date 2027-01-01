@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '../../lib/recipe';
+import { provenanceStrip as provenanceStripMessages } from '../../messages/en/review';
+import { withLabels, type Labels } from '../../messages/messages';
 
 export interface ProvenanceItem {
   /** What the value is, in a few words: `Baseline commit`, `Trust`, `Comparator`. */
@@ -16,6 +18,8 @@ export interface ProvenanceStripProps extends React.HTMLAttributes<HTMLElement> 
   label?: string;
   /** Each fact the result can be traced back to, in reading order. */
   items: readonly ProvenanceItem[];
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'provenanceStrip'>;
   /** Additional classes for the strip. */
   className?: string;
 }
@@ -29,24 +33,24 @@ export interface ProvenanceStripProps extends React.HTMLAttributes<HTMLElement> 
  * character commit, a SHA-256 digest) and a reader checks it rather than skims it. A value that
  * was not recorded belongs here too, as a `StatusMark`, rather than being left out.
  */
-export const ProvenanceStrip = React.forwardRef<HTMLElement, ProvenanceStripProps>(function ProvenanceStrip(
-  { label = 'Provenance', items, className, ...rest },
-  ref,
+export function ProvenanceStrip(
+  { ref, label, items, className, labels, ...rest }: ProvenanceStripProps & React.RefAttributes<HTMLElement>,
 ) {
+  const messages = withLabels(provenanceStripMessages, labels);
   return (
-    <section ref={ref} aria-label={label} data-slot="provenance-strip" {...rest} className={cn('border-y border-t-2 border-edge-subtle border-t-edge-strong', className)}>
+    <section ref={ref} aria-label={label ?? messages.label} data-slot="provenance-strip" {...rest} className={cn('border-y border-t-2 border-edge-subtle border-t-edge-strong', className)}>
       <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-x-8">
         {items.map((item, index) => (
           <div key={`${item.label}-${index}`} data-slot="provenance-strip-item" className="flex min-w-0 flex-col gap-1.5 py-3">
-            <dt className="font-sans text-xs font-bold text-content-muted">{item.label}</dt>
+            <dt className="type-label text-content-muted">{item.label}</dt>
             {/* The note explains the value, so it shares its <dd>: a second <dd> would be an alternative value. */}
             <dd className="m-0 flex flex-col gap-1.5">
-              <span className="font-mono text-sm text-content-primary [overflow-wrap:anywhere]">{item.value}</span>
-              {item.note != null ? <span className="text-xs text-content-muted">{item.note}</span> : null}
+              <span className="type-code text-content-primary [overflow-wrap:anywhere]">{item.value}</span>
+              {item.note != null ? <span className="type-note text-content-muted">{item.note}</span> : null}
             </dd>
           </div>
         ))}
       </dl>
     </section>
   );
-});
+}

@@ -52,7 +52,7 @@ function run(command, args, cwd, allowFailure = false) {
   return { ok: result.status === 0, out };
 }
 
-const REPORT = `import { Card, ReportDocument, ReportSection, StatCard } from '@rtkelly-labs/design-system';
+const REPORT = `import { Card, ReportDocument, ReportSection, StatCard } from '@umbound/design-system';
 
 export default function Report() {
   return (
@@ -67,7 +67,7 @@ export default function Report() {
 `;
 
 /** A report the lint must refuse, to prove the rules ship and run. */
-const BAD_REPORT = `import { Card, ReportDocument } from '@rtkelly-labs/design-system';
+const BAD_REPORT = `import { Card, ReportDocument } from '@umbound/design-system';
 
 export default function Report() {
   return (
@@ -89,11 +89,11 @@ const pack = (dir) => {
 // minor, and failed this check until someone widened it.
 {
   const declared = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
-    .peerDependencies['@rtkelly-labs/design-system'];
+    .peerDependencies['@umbound/design-system'];
   check(
     `peer range ${declared} follows the design system's version`,
     declared === 'workspace:^',
-    'Declare @rtkelly-labs/design-system as "workspace:^" in packages/design-system-report/package.json.',
+    'Declare @umbound/design-system as "workspace:^" in packages/design-system-report/package.json.',
   );
 }
 
@@ -109,6 +109,8 @@ try {
     path.join(project, 'package.json'),
     JSON.stringify({ name: 'consumer', private: true, version: '1.0.0' }, null, 2),
   );
+  // pnpm asks a consumer whether esbuild may run its install script. It works without.
+  writeFileSync(path.join(project, 'pnpm-workspace.yaml'), 'allowBuilds:\n  esbuild: false\n');
   writeFileSync(path.join(project, 'report.tsx'), REPORT);
   writeFileSync(path.join(project, 'bad.tsx'), BAD_REPORT);
 
@@ -204,15 +206,15 @@ try {
   // has to produce an install instruction rather than a stack trace.
   //
   // This needs its own project. `pnpm remove esbuild` does *not* reproduce the
-  // scenario — pnpm's `auto-install-peers` is on by default, so a copy stays
+  // scenario — pnpm's `autoInstallPeers` is on by default, so a copy stays
   // resolvable from this package's own directory and the render simply succeeds.
   // An earlier version of this check did exactly that and passed while proving
-  // nothing. `auto-install-peers=false` plus never installing it is the real
+  // nothing. `autoInstallPeers: false` plus never installing it is the real
   // shape of a consumer who skipped an optional peer.
   console.log('\nA second project without the optional peer:');
   const bare = mkdtempSync(path.join(tmpdir(), 'ds-consumer-bare-'));
   try {
-    writeFileSync(path.join(bare, '.npmrc'), 'auto-install-peers=false\n');
+    writeFileSync(path.join(bare, 'pnpm-workspace.yaml'), 'autoInstallPeers: false\nallowBuilds:\n  esbuild: false\n');
     writeFileSync(
       path.join(bare, 'package.json'),
       JSON.stringify({ name: 'bare', private: true, version: '1.0.0' }, null, 2),

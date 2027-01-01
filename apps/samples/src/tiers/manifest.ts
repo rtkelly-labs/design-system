@@ -15,7 +15,7 @@
  * Every name is checked against the package's exports by the type below, so a
  * component that is renamed or removed fails `pnpm typecheck` here.
  */
-type Exported = keyof typeof import('@rtkelly-labs/design-system');
+type Exported = keyof typeof import('@umbound/design-system');
 
 export const TIERS = [
   {
@@ -62,7 +62,7 @@ export const COMPONENT_TIERS = {
   atoms: [
     'Button', 'InlineAction', 'Badge', 'Tag', 'Avatar', 'Input', 'TextArea', 'Select', 'Checkbox', 'Switch', 'Radio',
     'Spinner', 'Skeleton', 'Progress', 'Divider', 'NerdIcon', 'Glyph', 'Swatch', 'StatusMark',
-    'DeltaValue', 'ChangeCount', 'SiteLink', 'Tooltip', 'Legend',
+    'DeltaValue', 'ChangeCount', 'Link', 'SiteLink', 'Tooltip', 'Legend',
     'GeneratedBackground',
   ],
   molecules: [

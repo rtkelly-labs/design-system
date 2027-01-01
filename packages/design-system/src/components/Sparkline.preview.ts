@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'b52b573d91bb',
+  reviewed: '40cc09025051',
   entries: {
     Sparkline: {
       summary: 'A trend small enough to sit beside its number.',

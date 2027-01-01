@@ -1,14 +1,14 @@
-import '@rtkelly-labs/design-system/styles.css';
-import { A11yProvider, DEFAULT_LEVEL, LEVELS, THEME_ATTRIBUTE, THEME_LEVELS, ThemeProvider, ToastProvider, useTheme } from '@rtkelly-labs/design-system';
-import type { ThemeLevel } from '@rtkelly-labs/design-system';
+import '@umbound/design-system/styles.css';
+import { A11yProvider, DEFAULT_LEVEL, LEVELS, THEME_ATTRIBUTE, THEME_LEVELS, ThemeProvider, ToastProvider, useTheme } from '@umbound/design-system';
+import type { ThemeLevel } from '@umbound/design-system';
 import type { Preview } from '@storybook/nextjs-vite';
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import './keys';
 import './links';
 
-// The sample alone, as `?embed=1` has it.
-document.documentElement.setAttribute('data-embed', '');
+// The sample alone, as `?embed=1` has it, or in a window of the desktop.
+document.documentElement.setAttribute('data-embed', new URLSearchParams(location.search).get('embed') === 'window' ? 'window' : '');
 
 /** Keeps the page on the toolbar's level without starting it again, which would load every window of the desktop again. */
 function OnLevel({ level, children }: { level: ThemeLevel; children: ReactNode }) {

@@ -123,7 +123,7 @@ describe('no-custom-classname', () => {
   });
 
   /**
-   * `recipe` is this repo's name for `tv`, and it is not in the plugin's default
+   * `recipe` is this repo's own builder, and it is not in the plugin's default
    * function list. Without it configured the rule never looks inside a recipe —
    * which is where most class strings in this package live, so the rule would
    * appear to pass while checking almost nothing.
@@ -213,4 +213,34 @@ describe('scope', () => {
     });
     expect(result?.messages ?? []).toEqual([]);
   });
+}, 30_000);
+
+describe('once-a-page', () => {
+  const second = async (jsx: string) => (await lintComponent(`import { Button } from './Button';\nimport { Button as Action } from './Button';\nimport { PageHeader } from './PageHeader';\nimport { Card } from './Card';\n${wrap(jsx)}`)).filter((m) => m.startsWith('design-system/once-a-page'));
+
+  it.each([
+    ['two strong buttons', '<div><Button weight="strong">Publish</Button><p><Button weight="strong">Save</Button></p></div>'],
+    ['two under a fragment', '<><Card weight="strong" /><Card weight="strong" /></>'],
+    ['two titles', '<main><h1>Runs</h1><h1>Jobs</h1></main>'],
+    ['two cards, one in the first of two branches', '<main>{Math.random() > 0.5 ? <Card weight="strong" /> : <Button weight="strong">Stop</Button>}<Card weight="strong" /></main>'],
+    ['two cards, one in the second of two branches', '<main>{Math.random() > 0.5 ? <Button weight="strong">Stop</Button> : <Card weight="strong" />}<Card weight="strong" /></main>'],
+    ['one for each item, in the second of two branches', '<div>{Math.random() > 0.5 ? <Card weight="strong" /> : [1, 2].map((n) => <Card key={n} weight="strong" />)}</div>'],
+    ['two in one tab', `<div>{tab === 'runs' && <h1>Runs</h1>}{tab === 'runs' && <h1>Jobs</h1>}</div>`],
+    ['two on different conditions', `<div>{tab === 'runs' && <h1>Runs</h1>}{size === 'lg' && <h1>Jobs</h1>}</div>`],
+    ['a tab and what is beside it', `<div><h1>Team</h1>{tab === 'runs' && <h1>Runs</h1>}{tab === 'jobs' && <p>None</p>}</div>`],
+    ['two page headers', '<><PageHeader title="Runs" /><PageHeader title="Jobs" /></>'],
+    ['two under another name', '<div><Action weight="strong">Publish</Action><Action weight="strong">Save</Action></div>'],
+    ['one for each item, with nothing round them', '[1, 2].map((n) => <Card key={n} weight="strong" />)'],
+    ['one for each item, chosen in a block', '[1, 2].map((n) => { if (n > 1) return null; return <Card key={n} weight="strong" />; })'],
+    ['one for each item', '<ul>{[1, 2].map((n) => <Card key={n} weight="strong" />)}</ul>'],
+  ])('reports %s once', async (_name, jsx) => { expect(await second(jsx)).toHaveLength(1); });
+
+  it.each([
+    ['one of each kind', '<main><h1>Runs</h1><Card weight="strong"><Button weight="strong">Publish</Button></Card></main>'],
+    ['two that are never on screen together', '<div>{Math.random() > 0.5 ? <Button weight="strong">Stop</Button> : <Button weight="strong">Go</Button>}</div>'],
+    ['a fallback', '<main>{Math.random() > 0.5 && <h1>Runs</h1> || <h1>Jobs</h1>}</main>'],
+    ['one for each tab', `<div>{tab === 'runs' && <PageHeader title="Runs" />}{tab === 'jobs' && <PageHeader title="Jobs" />}</div>`],
+    ['one for each tab, under a fragment', `<>{page.tab === 'runs' && <h1>Runs</h1>}{page.tab === 'jobs' && <h1>Jobs</h1>}</>`],
+    ['the item that was chosen', '<ul>{[1, 2].map((n) => <Card key={n} weight={n === 1 ? "strong" : "quiet"} />)}</ul>'],
+  ])('leaves %s', async (_name, jsx) => { expect(await second(jsx)).toEqual([]); });
 }, 30_000);

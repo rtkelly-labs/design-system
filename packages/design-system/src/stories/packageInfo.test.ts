@@ -29,7 +29,7 @@ describe('the stories', () => {
   it('do not type the package name into an install command, or a version of this package', () => {
     const typed = stories
       .filter(([file]) => !file.endsWith('.mdx'))
-      .flatMap(([file, text]) => [...text.matchAll(/(?:add|install) @rtkelly-labs\/design-system\b|\bv\d+\.\d+[^\n]*MIT|MIT[^\n]*\bv\d+\.\d+/g)].map((m) => `${file}: ${m[0]}`));
+      .flatMap(([file, text]) => [...text.matchAll(/(?:add|install) @umbound\/design-system\b|\bv\d+\.\d+[^\n]*MIT|MIT[^\n]*\bv\d+\.\d+/g)].map((m) => `${file}: ${m[0]}`));
     expect(typed, 'use PACKAGE from packageInfo.ts').toEqual([]);
   });
 

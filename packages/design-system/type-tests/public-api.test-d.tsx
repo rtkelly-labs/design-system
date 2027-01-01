@@ -20,7 +20,7 @@ import {
   type Column,
   type DataTableProps,
   type ThemeLevel,
-} from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
 
 /**
  * The public type surface as a consumer compiles it: through the package's own
@@ -48,7 +48,7 @@ const hosts: Host[] = [{ name: 'web-1', region: 'eu', p99: 120 }];
 describe('variant props are closed unions', () => {
   it('names Button looks by job, and rejects anything else', () => {
     expectTypeOf<ButtonVariant>().toEqualTypeOf<
-      'quiet' | 'primary' | 'secondary' | 'tertiary' | 'inverse' | 'danger' | 'default' | 'bare'
+      'quiet' | 'primary' | 'secondary' | 'tertiary' | 'inverse' | 'danger' | 'bare'
     >();
     // @ts-expect-error — not a variant; a closed union is what makes a typo a compile error.
     assertType(<Button variant="ghost">Go</Button>);
@@ -74,6 +74,19 @@ describe('required and optional props', () => {
     assertType(<Modal open title="Delete">body</Modal>);
     // @ts-expect-error — no `currentPage`.
     assertType(<Pagination totalPages={3} />);
+  });
+
+  it('takes what only the card form of a Card draws with that form alone', () => {
+    assertType(<Card variant="card" title="Post" href="/post" imgSrc="/a.png" art="[]" filename="post.md" />);
+    assertType(<Card title="Panel" />);
+    // @ts-expect-error a panel draws no link
+    assertType(<Card title="Panel" href="/post" />);
+    // @ts-expect-error a panel draws no cover
+    assertType(<Card variant="panel" imgSrc="/a.png" />);
+    // @ts-expect-error a panel draws no art
+    assertType(<Card variant="panel" art="[]" />);
+    // @ts-expect-error a panel has no file name
+    assertType(<Card filename="post.md" />);
   });
 });
 

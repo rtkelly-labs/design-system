@@ -14,9 +14,9 @@
  *
  * ## A ratchet, per clause
  *
- * Every budget is the count on the day this landed, and CI fails only if one
- * rises. Per clause rather than one total, so an improvement to `recipe` cannot
- * pay for a regression in `ref`.
+ * Every budget is the count on the day this landed, and CI fails if one rises
+ * or drops below budget. Per clause rather than one total, so an improvement to
+ * `recipe` cannot pay for a regression in `ref`.
  *
  * Four clauses belong to a component, not to its file: `ref`, `displayName`,
  * `recipe` and `spread`. They are asked of each exported component
@@ -56,18 +56,20 @@ const LIB = path.join(ROOT, 'src/lib');
  */
 const PROVIDERS = {
   'backgroundMotion.tsx': 'Internal to GeneratedBackground, which holds the contract. Its element only holds the canvas.',
+  'displaySettingRows.tsx': 'Internal to A11ySettings and DisplaySettings, which hold the contract. It is the rows inside them.',
   'ThemeProvider.tsx': 'A context provider. Its children render, it does not.',
   'A11yProvider.tsx': 'A context provider. Its children render, it does not.',
+  'LocaleProvider.tsx': 'A context provider. Its children render, it does not.',
   'docs/DocsLinkProvider.tsx': 'A context provider for the link component.',
   'docs/mdxComponents.tsx': 'A mapping object handed to MDXProvider, not a component.',
 };
 
-/** Counts on the day this landed. Lower a line as it is paid down; delete at zero. */
+/** Counts on the day this landed. Lower a line in the same commit as it is paid down; delete at zero. */
 const BUDGET = {
-  untested: 17,
-  inlineStyle: 91,
-  classCalc: 2,
-  slotReach: 3,
+  untested: 0,
+  inlineStyle: 26,
+  classCalc: 1,
+  slotReach: 2,
 };
 
 /** Takes content and not composition: whole pages, demos and one internal part. */
@@ -89,40 +91,7 @@ const KNOWN_GAPS = {
   Slide: CLOSED,
   SlideDeck: CLOSED,
 
-  DataTable: CLASS_ONLY,
-  DocPager: CLASS_ONLY,
-  DocsHeader: CLASS_ONLY,
-  DocsSidebar: CLASS_ONLY,
-  PageHeader: CLASS_ONLY,
-
-  AnchorHeading: ['ref'],
-  BlueskyIcon: ['ref'],
-  CodeBlock: ['ref'],
-  GitHubIcon: ['ref'],
-  Glyph: ['ref'],
-  LinkedInIcon: ['ref'],
-  MailIcon: ['ref'],
-  NerdIcon: ['ref'],
-  PageTitle: ['ref'],
-  Prose: ['ref'],
-  Table: ['ref'],
-  TableBody: ['ref'],
-  TableCaption: ['ref'],
-  TableCell: ['ref'],
-  TableFooter: ['ref'],
-  TableHead: ['ref'],
-  TableHeader: ['ref'],
-  XIcon: ['ref'],
-
-  Tag: ['spread'],
-
   // Parts the package keeps to itself.
-  FigureArrow: CLASS_ONLY,
-  FigureProse: ['ref'],
-  FigureRule: ['ref'],
-  FigureRuleY: ['ref'],
-  FigureTick: ['ref'],
-  FigureTrack: ['ref'],
   FieldItem: CLOSED,
   FieldMessage: CLASS_ONLY,
 };
@@ -130,8 +99,8 @@ const KNOWN_GAPS = {
 const CLAUSE = {
   untested: 'has a co-located unit test',
   inlineStyle: 'keeps inline style objects out of reach of a caller\u2019s className',
-  ref: 'forwards its ref to the element it renders',
-  displayName: 'declares a displayName alongside forwardRef',
+  ref: 'takes `ref` as a prop, not through forwardRef, and gives it to the element it renders',
+  displayName: 'has a name for React to show: a named function, or a displayName',
   recipe: "composes classes with recipe()/cn() so a caller's className merges",
   spread: 'spreads unrecognised props onto the rendered element',
   classCalc: 'does no arithmetic in a class name',
@@ -310,9 +279,15 @@ if (over.length) {
     for (const f of missing.slice(0, 5)) console.error(`      ${f}`);
   }
   console.error('\nLower the budget when you pay one down; do not raise it to land a new component.');
-  process.exit(1);
+  process.exitCode = 1;
 }
 
-for (const [clause, missing] of under) {
-  console.log(`  ${clause}: ${missing.length} of ${BUDGET[clause]} — lower the budget.`);
+if (under.length) {
+  console.error(`\nComponent contract failed — ${under.length} clause(s) below budget:\n`);
+  for (const [clause, missing] of under) {
+    const action = missing.length === 0 ? 'delete the line' : `lower to ${missing.length}`;
+    console.error(`  - ${clause}: ${missing.length} of ${BUDGET[clause]} (${action})`);
+  }
+  console.error('\nLower BUDGET in scripts/check-component-contract.mjs in the commit that earned it.');
+  process.exitCode = 1;
 }

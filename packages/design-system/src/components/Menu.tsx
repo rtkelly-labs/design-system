@@ -1,12 +1,12 @@
 'use client';
 
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactElement, ReactNode } from 'react';
+import type { HTMLAttributes, ReactElement, ReactNode, RefAttributes } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { CheckIcon } from '../icons';
 import { cn } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
 import { floatingParts, menuSurface } from './floatingSurface';
+import { useFocusReturn } from './focusReturn';
 import type { OverlayAlign, OverlaySide } from './Tooltip';
 
 export interface MenuProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'> {
@@ -59,8 +59,9 @@ export interface MenuProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childre
  * </Menu>
  * ```
  */
-export const Menu = forwardRef<HTMLDivElement, MenuProps>(function Menu(
+export function Menu(
   {
+    ref,
     trigger,
     children,
     side = 'bottom',
@@ -70,10 +71,10 @@ export const Menu = forwardRef<HTMLDivElement, MenuProps>(function Menu(
     onOpenChange,
     className,
     ...props
-  },
-  ref,
+  }: MenuProps & RefAttributes<HTMLDivElement>,
 ) {
   const styles = menuSurface();
+  const [opener, attach] = useFocusReturn();
 
   const portalTheme = usePortalThemeAttribute();
   return (
@@ -82,9 +83,10 @@ export const Menu = forwardRef<HTMLDivElement, MenuProps>(function Menu(
       defaultOpen={defaultOpen}
       onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}
     >
-      <BaseMenu.Trigger render={trigger} />
+      <BaseMenu.Trigger ref={opener} render={trigger} />
       <BaseMenu.Portal>
         <BaseMenu.Positioner
+          ref={attach}
           {...portalTheme}
           side={side}
           align={align}
@@ -105,7 +107,7 @@ export const Menu = forwardRef<HTMLDivElement, MenuProps>(function Menu(
       </BaseMenu.Portal>
     </BaseMenu.Root>
   );
-});
+}
 
 export interface MenuItemProps extends Omit<HTMLAttributes<HTMLDivElement>, 'className'> {
   /** The label. Its first letter is what typeahead matches. */
@@ -135,9 +137,8 @@ export interface MenuItemProps extends Omit<HTMLAttributes<HTMLDivElement>, 'cla
  * Handle it with `onClick`, which fires for a pointer press and for Enter or
  * Space alike — Base UI routes the keyboard through the same handler.
  */
-export const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>(function MenuItem(
-  { children, intent, disabled = false, closeOnClick = true, className, ...props },
-  ref,
+export function MenuItem(
+  { ref, children, intent, disabled = false, closeOnClick = true, className, ...props }: MenuItemProps & RefAttributes<HTMLDivElement>,
 ) {
   const parts = floatingParts();
 
@@ -162,7 +163,7 @@ export const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>(function MenuI
       {children}
     </BaseMenu.Item>
   );
-});
+}
 
 export interface MenuRadioGroupProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange' | 'className'> {
@@ -189,33 +190,30 @@ export interface MenuRadioGroupProps
  * The chosen item carries `aria-checked` and a check mark; the mark, not the
  * colour, is what says which one is chosen.
  */
-export const MenuRadioGroup = forwardRef<HTMLDivElement, MenuRadioGroupProps>(
-  function MenuRadioGroup(
-    { label, value, defaultValue, onValueChange, children, className, ...props },
-    ref,
-  ) {
-    const parts = floatingParts();
+export function MenuRadioGroup(
+    { ref, label, value, defaultValue, onValueChange, children, className, ...props }: MenuRadioGroupProps & RefAttributes<HTMLDivElement>,
+) {
+  const parts = floatingParts();
 
-    return (
-      <BaseMenu.RadioGroup
-        ref={ref}
-        value={value}
-        defaultValue={defaultValue}
-        onValueChange={onValueChange ? (next: string) => onValueChange(next) : undefined}
-        data-slot="menu-radio-group"
-        className={className}
-        {...props}
-      >
-        {label ? (
-          <BaseMenu.GroupLabel data-slot="menu-group-label" className={parts.groupLabel()}>
-            {label}
-          </BaseMenu.GroupLabel>
-        ) : null}
-        {children}
-      </BaseMenu.RadioGroup>
-    );
-  },
-);
+  return (
+    <BaseMenu.RadioGroup
+      ref={ref}
+      value={value}
+      defaultValue={defaultValue}
+      onValueChange={onValueChange ? (next: string) => onValueChange(next) : undefined}
+      data-slot="menu-radio-group"
+      className={className}
+      {...props}
+    >
+      {label ? (
+        <BaseMenu.GroupLabel data-slot="menu-group-label" className={parts.groupLabel()}>
+          {label}
+        </BaseMenu.GroupLabel>
+      ) : null}
+      {children}
+    </BaseMenu.RadioGroup>
+  );
+}
 
 export interface MenuRadioItemProps extends Omit<HTMLAttributes<HTMLDivElement>, 'className'> {
   /** What choosing this item sets the group's value to. */
@@ -233,31 +231,29 @@ export interface MenuRadioItemProps extends Omit<HTMLAttributes<HTMLDivElement>,
 }
 
 /** One choice in a {@link MenuRadioGroup}. */
-export const MenuRadioItem = forwardRef<HTMLDivElement, MenuRadioItemProps>(
-  function MenuRadioItem({ value, children, closeOnClick = false, className, ...props }, ref) {
-    const parts = floatingParts();
+export function MenuRadioItem({ ref, value, children, closeOnClick = false, className, ...props }: MenuRadioItemProps & RefAttributes<HTMLDivElement>) {
+  const parts = floatingParts();
 
-    return (
-      <BaseMenu.RadioItem
-        ref={ref}
-        value={value}
-        closeOnClick={closeOnClick}
-        data-slot="menu-radio-item"
-        className={cn(parts.item(), className)}
-        {...props}
-      >
-        {/* The slot is always there so labels align whether or not they are
-            chosen; only the mark inside it mounts and unmounts. */}
-        <span aria-hidden="true" className={parts.indicator()}>
-          <BaseMenu.RadioItemIndicator data-slot="menu-radio-indicator">
-            <CheckIcon size="sm" />
-          </BaseMenu.RadioItemIndicator>
-        </span>
-        {children}
-      </BaseMenu.RadioItem>
-    );
-  },
-);
+  return (
+    <BaseMenu.RadioItem
+      ref={ref}
+      value={value}
+      closeOnClick={closeOnClick}
+      data-slot="menu-radio-item"
+      className={cn(parts.item(), className)}
+      {...props}
+    >
+      {/* The slot is always there so labels align whether or not they are
+          chosen; only the mark inside it mounts and unmounts. */}
+      <span aria-hidden="true" className={parts.indicator()}>
+        <BaseMenu.RadioItemIndicator data-slot="menu-radio-indicator">
+          <CheckIcon size="sm" />
+        </BaseMenu.RadioItemIndicator>
+      </span>
+      {children}
+    </BaseMenu.RadioItem>
+  );
+}
 
 export interface MenuSeparatorProps extends Omit<HTMLAttributes<HTMLDivElement>, 'className'> {
   /** Merged into the rule's classes. */
@@ -268,16 +264,14 @@ export interface MenuSeparatorProps extends Omit<HTMLAttributes<HTMLDivElement>,
  * A rule between groups of items — before the destructive action, or between
  * actions and settings. Announced as a separator; never a keyboard stop.
  */
-export const MenuSeparator = forwardRef<HTMLDivElement, MenuSeparatorProps>(
-  function MenuSeparator({ className, ...props }, ref) {
-    const parts = floatingParts();
-    return (
-      <BaseMenu.Separator
-        ref={ref}
-        data-slot="menu-separator"
-        className={cn(parts.separator(), className)}
-        {...props}
-      />
-    );
-  },
-);
+export function MenuSeparator({ ref, className, ...props }: MenuSeparatorProps & RefAttributes<HTMLDivElement>) {
+  const parts = floatingParts();
+  return (
+    <BaseMenu.Separator
+      ref={ref}
+      data-slot="menu-separator"
+      className={cn(parts.separator(), className)}
+      {...props}
+    />
+  );
+}

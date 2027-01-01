@@ -19,7 +19,7 @@
  *     `--strict` promotes them for CI.
  */
 
-import { TOKEN_RULES, scanRules, type TokenRule } from '@rtkelly-labs/design-system';
+import { TOKEN_RULES, citeIntent, scanRules, type TokenRule } from '@umbound/design-system';
 
 interface StaticRule {
   id: 'nondeterministic' | 'inert';
@@ -28,7 +28,7 @@ interface StaticRule {
   fix: string;
 }
 
-const STATIC_RULES: readonly StaticRule[] = [
+export const STATIC_RULES: readonly StaticRule[] = [
   {
     id: 'nondeterministic',
     label: 'Value that changes between runs',
@@ -70,11 +70,14 @@ export interface ReportProblem {
   match: string;
   text: string;
   fix: string;
+  /** What a rule of the design system enforces. A rule about reports has none. */
+  why?: string;
 }
 
-const LABELS = new Map<string, { label: string; fix: string }>(
-  [...TOKEN_RULES, ...STATIC_RULES].map((rule) => [rule.id, { label: rule.label, fix: rule.fix }]),
-);
+const LABELS = new Map<string, { label: string; fix: string; why?: string }>([
+  ...TOKEN_RULES.map((rule) => [rule.id, { label: rule.label, fix: rule.fix, why: citeIntent(rule.intent) }] as const),
+  ...STATIC_RULES.map((rule) => [rule.id, { label: rule.label, fix: rule.fix }] as const),
+]);
 
 /** Every problem in a report's source, worst first and then in file order. */
 export function lintReport(source: string): ReportProblem[] {
@@ -86,6 +89,7 @@ export function lintReport(source: string): ReportProblem[] {
         rule: finding.ruleId as ReportProblem['rule'],
         label: rule?.label ?? finding.ruleId,
         fix: rule?.fix ?? '',
+        why: rule?.why,
         line: finding.line,
         match: finding.match,
         text: finding.text,
@@ -114,7 +118,8 @@ export function formatProblems(file: string, problems: readonly ReportProblem[])
     blocks.push(
       `  ${first.severity === 'error' ? 'error' : 'warn '}  ${first.label} (${group.length})\n` +
         group.map((p) => `         ${file}:${p.line}  ${p.match}`).join('\n') +
-        `\n         → ${first.fix}`,
+        `\n         → ${first.fix}` +
+        (first.why ? `\n           Why: ${first.why}` : ''),
     );
   }
   return blocks.join('\n\n');

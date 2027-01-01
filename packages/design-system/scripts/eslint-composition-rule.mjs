@@ -6,6 +6,7 @@
  * holding there is taken out in one place.
  */
 
+import { citeIntent } from '../src/lib/intents.ts';
 import { RULES } from '../tests/composition/rules.ts';
 import { scenesOf } from './composition-from-jsx.mjs';
 
@@ -23,7 +24,7 @@ export const composition = {
     const others = new Set();
     return {
       ImportDeclaration(node) {
-        if (context.options[0]?.local || node.source.value === '@rtkelly-labs/design-system') return;
+        if (context.options[0]?.local || node.source.value === '@umbound/design-system') return;
         for (const one of node.specifiers) others.add(one.local.name);
       },
       JSXElement(node) {
@@ -34,7 +35,7 @@ export const composition = {
           for (const [id, rule] of LINTED) {
             // Once for an element, however many of the scenes it breaks the rule in.
             const broken = new Set(scenes.flatMap(({ scene, from }) => rule.breaks(scene).map((at) => from.get(at))));
-            for (const element of broken) if (element) context.report({ node: element.openingElement, message: `${rule.says} (${id})` });
+            for (const element of broken) if (element) context.report({ node: element.openingElement, message: `${rule.says} Why: ${citeIntent(rule.intent)}. (${id})` });
           }
         }
       },

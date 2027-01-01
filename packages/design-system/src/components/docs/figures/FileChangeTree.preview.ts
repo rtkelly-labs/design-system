@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '767e9e56a2e6',
+  reviewed: '528007484b79',
   entries: {
     FileChangeTree: {
       summary: 'A set of changed files, drawn as the folders they are in.',

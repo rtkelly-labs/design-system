@@ -1,9 +1,12 @@
 'use client';
 
-import { forwardRef, useCallback, useMemo } from 'react';
-import type { HTMLAttributes, MouseEvent } from 'react';
+import { useCallback, useMemo } from 'react';
+import type { HTMLAttributes, MouseEvent, RefAttributes } from 'react';
 import { useActiveHeading } from '../../hooks/useActiveHeading';
 import { cn } from '../../lib/recipe';
+import { useMessages } from '../LocaleProvider';
+import { tableOfContents as tableOfContentsMessages } from '../../messages/en/shell';
+import type { Labels } from '../../messages/messages';
 
 export interface TocEntry {
   /** Anchor id, without the leading `#`. */
@@ -24,7 +27,10 @@ export interface TableOfContentsProps extends Omit<HTMLAttributes<HTMLElement>, 
   label?: string | null;
   /** Disable scroll-spy — useful in Storybook and other non-scrolling frames. */
   spy?: boolean;
+  /** Added to the `nav`. */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'tableOfContents'>;
 }
 
 /**
@@ -35,19 +41,22 @@ export interface TableOfContentsProps extends Omit<HTMLAttributes<HTMLElement>, 
  * contents list would otherwise stack a history entry per section and turn the
  * browser back button into a section-by-section rewind.
  */
-export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(function TableOfContents(
+export function TableOfContents(
   {
+    ref,
     toc,
     fromDepth = 2,
     toDepth = 3,
-    label = 'On this page',
+    label,
     spy = true,
     className = '',
-    'aria-label': ariaLabel = 'Table of contents',
+    'aria-label': ariaLabel,
+    labels,
     ...props
-  },
-  ref,
+  }: TableOfContentsProps & RefAttributes<HTMLElement>,
 ) {
+  const messages = useMessages('tableOfContents', tableOfContentsMessages, labels);
+  const heading = label === undefined ? messages.label : label;
   const visible = useMemo(
     () => toc.filter((e) => e.depth >= fromDepth && e.depth <= toDepth),
     [toc, fromDepth, toDepth],
@@ -77,8 +86,8 @@ export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(fun
   if (visible.length === 0) return null;
 
   return (
-    <nav ref={ref} {...props} data-slot="table-of-contents" className={cn('not-prose', className)} aria-label={ariaLabel}>
-      {label && <p className="docs-toc-label">{label}</p>}
+    <nav ref={ref} {...props} data-slot="table-of-contents" className={cn('not-prose', className)} aria-label={ariaLabel ?? messages.nav}>
+      {heading && <p className="docs-toc-label type-group">{heading}</p>}
       <ul className="docs-toc-list">
         {visible.map((entry) => (
           <li
@@ -88,7 +97,7 @@ export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(fun
             <a
               href={`#${entry.id}`}
               onClick={(event) => onClick(event, entry.id)}
-              className="docs-toc-link"
+              className={cn('docs-toc-link type-note large-targets:min-h-11 large-targets:content-center', active === entry.id && 'type-strong')}
               data-active={active === entry.id ? 'true' : undefined}
               {...(active === entry.id ? { 'aria-current': 'location' as const } : {})}
             >
@@ -99,7 +108,7 @@ export const TableOfContents = forwardRef<HTMLElement, TableOfContentsProps>(fun
       </ul>
     </nav>
   );
-});
+}
 
 /**
  * Build a {@link TocEntry} list by reading headings out of the rendered DOM.

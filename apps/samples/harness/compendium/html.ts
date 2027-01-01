@@ -260,7 +260,7 @@ function renderCoverSheet(doc: CoverSheetInput, totalPages: number): string {
       ${failureNote}
     </div>
     <footer class="${C.sheetFoot}">
-      <span class="${C.kicker}">rtkelly-labs/design-system · apps/samples · ${editionLabel}</span>
+      <span class="${C.kicker}">umbound/design-system · apps/samples · ${editionLabel}</span>
       <span class="${C.kicker}">01 / ${String(totalPages).padStart(2, '0')}</span>
     </footer>
   </section>`;
@@ -468,7 +468,7 @@ export function renderCompendiumHtml(doc: CompendiumDocInput): string {
     {
       edition: 'detail',
       title: doc.title,
-      lede: 'Full-resolution detail edition of whole product pages built on <code>@rtkelly-labs/design-system</code>, across every reachable application path, theme level and viewport width, with DOM visual-weight facts under each plate.',
+      lede: 'Full-resolution detail edition of whole product pages built on <code>@umbound/design-system</code>, across every reachable application path, theme level and viewport width, with DOM visual-weight facts under each plate.',
       variants: doc.variants,
       levels: doc.levels,
       widths: doc.widths,
@@ -510,7 +510,7 @@ export function renderSummaryCompendiumHtml(doc: SummaryCompendiumDocInput): str
     {
       edition: 'summary',
       title: doc.title,
-      lede: 'Compact overview of each sample’s default path built on <code>@rtkelly-labs/design-system</code>, designed for fast visual review alongside <code>summary.json</code> DOM visual-weight facts.',
+      lede: 'Compact overview of each sample’s default path built on <code>@umbound/design-system</code>, designed for fast visual review alongside <code>summary.json</code> DOM visual-weight facts.',
       variants: doc.variants,
       levels: doc.levels,
       widths: summaryWidths.length > 0 ? summaryWidths : doc.widths,

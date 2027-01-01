@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { auditContrast, WEB_FLOOR } from './contrast';
 import { LEVELS } from './levels';
-import { CONTROL_SIZES, CSS_MEDIUM, MEDIA, MEDIA_DEFINITIONS, isMedium } from './media';
+import { CONTROL_SIZES, CSS_MEDIUM, MEDIA, MEDIA_DEFINITIONS, READER_DENSITIES, READER_TEXT_BOOST, isMedium, stepAtDensity } from './media';
 import type { Medium } from './media';
 
 describe('the Medium axis', () => {
@@ -125,14 +125,18 @@ describe('the control-height scale (ADR 0011)', () => {
     }
   });
 
-  it("fits each step's line and two edges inside its height", () => {
+  it("fits each step's line and glyph inside its height", () => {
     // The height is the border box, so a line box taller than what the edges
     // leave would push the control past its step and off the row's centre line.
     for (const medium of MEDIA) {
       const def = MEDIA_DEFINITIONS[medium];
       const rem = def.unit === 'rem' ? 16 : 1;
-      for (const size of CONTROL_SIZES) {
-        const step = def.control[size];
+      for (const size of CONTROL_SIZES) for (const density of READER_DENSITIES) {
+        // A density changes a step's space and keeps its type.
+        // The reader's text size adds to the type and never to the space, so there has to be room for the largest.
+        const own = def.control[size];
+        const boost = def.unit === 'rem' ? Math.max(...Object.values(READER_TEXT_BOOST)) : 0;
+        const step = { size: own.size + boost, leading: own.leading + boost, glyph: own.glyph + boost, height: def.control[stepAtDensity(size, density)].height };
         expect(step.leading * rem + 2 * def.borderWidth.edge, `${medium} ${size}`).toBeLessThanOrEqual(step.height * rem);
         expect(step.leading, `${medium} ${size}: leading below its font size`).toBeGreaterThanOrEqual(step.size);
         expect(step.glyph * rem, `${medium} ${size}: glyph taller than the inner box`).toBeLessThanOrEqual(
@@ -151,6 +155,12 @@ describe('the control-height scale (ADR 0011)', () => {
         if (i > 0) expect(gap, `${medium} ${CONTROL_SIZES[i]}`).toBeGreaterThan(gaps[i - 1]);
       }
     }
+  });
+
+  it('moves one step with the density, stops at the ends, and never puts a step past the next one', () => {
+    expect(CONTROL_SIZES.map((size) => stepAtDensity(size, 'compact'))).toEqual(['xs', 'xs', 'sm', 'md']);
+    expect(CONTROL_SIZES.map((size) => stepAtDensity(size, 'standard'))).toEqual([...CONTROL_SIZES]);
+    expect(CONTROL_SIZES.map((size) => stepAtDensity(size, 'roomy'))).toEqual(['sm', 'md', 'lg', 'lg']);
   });
 
   it('puts every web height on the 4px grid', () => {

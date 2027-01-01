@@ -1,7 +1,7 @@
 'use client';
 
-import { createContext, forwardRef, useContext } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import { createContext, useContext } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { Accordion as BaseAccordion } from '@base-ui/react/accordion';
 import { ChevronDownIcon } from '../icons';
 import { recipe } from '../lib/recipe';
@@ -15,7 +15,7 @@ const accordion = recipe({
     heading: 'm-0',
     trigger:
       'group flex min-h-control w-full cursor-pointer items-center justify-between gap-3 border-0 bg-transparent px-0 py-2 text-left '
-      + 'type-body type-strong text-control text-content-primary [@media(any-pointer:coarse)]:min-h-11 hover:text-accent-primary '
+      + 'type-body type-strong text-control text-content-primary touch-targets:min-h-11 hover:text-accent-primary '
       + 'data-[disabled]:cursor-not-allowed data-[disabled]:text-content-muted',
     icon: 'size-control-glyph shrink-0 group-data-[panel-open]:rotate-180',
     // The padding is on the inside: a panel hidden `until-found` keeps its own box.
@@ -62,9 +62,8 @@ export interface AccordionProps extends Omit<HTMLAttributes<HTMLDivElement>, 'de
  * </Accordion>
  * ```
  */
-export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(function Accordion(
-  { children, multiple = false, value, defaultValue, onValueChange, headingLevel = 3, className, ...props },
-  ref,
+export function Accordion(
+  { ref, children, multiple = false, value, defaultValue, onValueChange, headingLevel = 3, className, ...props }: AccordionProps & RefAttributes<HTMLDivElement>,
 ) {
   return (
     <HeadingLevelContext.Provider value={headingLevel}>
@@ -83,7 +82,7 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(function Acc
       </BaseAccordion.Root>
     </HeadingLevelContext.Provider>
   );
-});
+}
 
 export interface AccordionItemProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'className'> {
   /** What identifies it in the accordion's `value`. */
@@ -99,9 +98,8 @@ export interface AccordionItemProps extends Omit<HTMLAttributes<HTMLDivElement>,
 }
 
 /** One section of an {@link Accordion}. */
-export const AccordionItem = forwardRef<HTMLDivElement, AccordionItemProps>(function AccordionItem(
-  { value, title, children, disabled, className, ...props },
-  ref,
+export function AccordionItem(
+  { ref, value, title, children, disabled, className, ...props }: AccordionItemProps & RefAttributes<HTMLDivElement>,
 ) {
   const styles = accordion();
   const Heading = `h${useContext(HeadingLevelContext)}` as const;
@@ -127,4 +125,4 @@ export const AccordionItem = forwardRef<HTMLDivElement, AccordionItemProps>(func
       </BaseAccordion.Panel>
     </BaseAccordion.Item>
   );
-});
+}

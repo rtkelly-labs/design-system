@@ -13,11 +13,11 @@ metadata:
 
 These come before the rules below. (Added here; the rest is Vercel's, see `../README.md`.)
 
-- `packages/design-system` supports React 18 and 19. Leave out anything that needs 19 there: `useEffectEvent`,
-  `<Activity>`, `use()`, `ref` as a plain prop.
+- `packages/design-system` supports React 19, from 19.0. Leave out what came in 19.2 there: `useEffectEvent` and
+  `<Activity>`.
 - The apps are static exports, so the `server-` rules have nothing to act on, and no data library is installed for
   `client-swr-dedup`.
-- Import components from `@rtkelly-labs/design-system` itself, whatever `bundle-barrel-imports` says. It is built one
+- Import components from `@umbound/design-system` itself, whatever `bundle-barrel-imports` says. It is built one
   file per module, and `pnpm check:import-graph` holds what an import reaches.
 - Measure before adding `memo`, `useMemo` or `useCallback`, and say in the pull request what it saved.
 

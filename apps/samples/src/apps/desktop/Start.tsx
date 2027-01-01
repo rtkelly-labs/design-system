@@ -3,13 +3,15 @@
 import { useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { DEFAULT_PULL_REQUEST, ShellPanel, Sparkline, cn, useAppShell } from '@rtkelly-labs/design-system';
+import { Button, CloseIcon, DEFAULT_PULL_REQUEST, ShellPanel, Sparkline, cn, useAppShell } from '@umbound/design-system';
+import type { BarItem } from '../../samples/bridge';
 import { LATEST } from '../blog/posts';
 import { MIN_DAY, TODAY, hhmm } from '../calendar/model';
 import { ISSUES } from '../inbox/data';
 import { COLUMNS, INITIAL_ORDER } from '../kanban/data';
 import { APPS, NEXT_EVENT } from './data';
 import type { Place } from './trail';
+import type { DesktopWindow } from './windows';
 
 interface Tile {
   id: string;
@@ -55,14 +57,34 @@ const TILES: readonly Tile[] = [
   { id: 'settings', line: 'Workspace' },
 ];
 
+/** What an app has in a bar of its own. */
+export interface AppBar {
+  title: string;
+  items: readonly BarItem[];
+  pick: (id: string) => void;
+}
+
 export interface StartProps {
-  /** The apps with a window, front or not. */
-  running: readonly string[];
+  /** On a phone this is the dock too, so it starts with what is open, and has what the bar has no room for. */
+  phone: boolean;
+  windows: readonly DesktopWindow[];
+  front?: DesktopWindow;
+  /** What the app in front has, for a phone, where its own bar is not drawn. Must keep its identity. */
+  bar?: AppBar | null;
   /** Things opened before, newest first. Must keep its identity, as `onOpen` must. */
   recent: readonly Place[];
   /** Must keep its identity: the index lists the apps again whenever it changes. */
   onOpen: (id: string, item?: string) => void;
+  /** Files on the clipboard that have yet to be sent. */
+  files: number;
+  onClose: (id: string) => void;
+  /** These two must keep their identity as well. */
+  onClipboard: () => void;
+  onDesktop: () => void;
 }
+
+/** The tab of an open app, in the menu of a phone. */
+export const tabId = (id: string) => `tab-${id}`;
 
 /**
  * The desktop's part of the site's index, which makes that index a Start screen.
@@ -72,7 +94,7 @@ export interface StartProps {
  * finds: Ctrl or Command and K, "cal", Enter opens the calendar's window. Below
  * them the site's own pages still lead away from the desktop.
  */
-export function Start({ running, recent, onOpen }: StartProps) {
+export function Start({ phone, windows, front, bar, recent, files, onOpen, onClose, onClipboard, onDesktop }: StartProps) {
   const shell = useAppShell();
   const items = useMemo(
     // A step later: the index calls this from an effect, where React cannot draw the window at once for focus to go to.
@@ -88,18 +110,70 @@ export function Start({ running, recent, onOpen }: StartProps) {
     })),
     [recent, onOpen],
   );
+  const more = useMemo(
+    () => [
+      { id: 'clipboard', label: 'Clipboard', note: files || undefined, onSelect: () => queueMicrotask(onClipboard) },
+      { id: 'show-desktop', label: 'Show the desktop', onSelect: () => queueMicrotask(onDesktop) },
+    ],
+    [files, onClipboard, onDesktop],
+  );
+  const inApp = useMemo(
+    () => (bar?.items ?? []).map(({ id, label, current }) => ({ id: `in-app-${id}`, label, note: current ? 'Here' : undefined, onSelect: () => queueMicrotask(() => bar!.pick(id)) })),
+    [bar],
+  );
   const choose = (id: string, item?: string) => {
     // First, so that the desktop is no longer `inert` when the window takes focus.
     flushSync(() => shell?.setOpen(false));
     onOpen(id, item);
   };
+  if (phone) {
+    return (
+      <>
+        {/* Each is here from the start and hidden while it is empty, since the menu has them in the order they came. */}
+        <ShellPanel label="Open">
+          {windows.length > 0 && (
+            <ul className="m-0 flex list-none flex-col gap-1 p-0">
+              {windows.map((w) => {
+                const { name, Icon } = APPS.find((app) => app.id === w.id)!;
+                const active = w === front;
+                return (
+                  <li key={w.id} className="flex gap-1">
+                    <button
+                      type="button"
+                      id={tabId(w.id)}
+                      aria-current={active ? 'true' : undefined}
+                      onClick={() => choose(w.id)}
+                      className={cn(
+                        'flex h-12 min-w-0 flex-1 cursor-pointer items-center gap-3 border-0 px-3 text-left font-bold',
+                        active ? 'bg-accent-primary text-content-inverse' : 'bg-surface-raised text-content-primary',
+                      )}
+                    >
+                      <Icon size="md" />
+                      <span className="truncate">{name}</span>
+                    </button>
+                    <Button size="icon-lg" variant="quiet" aria-label={`Close ${name}`} onClick={() => onClose(w.id)}>
+                      <CloseIcon size="sm" />
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </ShellPanel>
+        <ShellPanel label={APPS.find((app) => app.id === front?.id)?.name ?? ''} items={inApp} />
+        <ShellPanel label="Apps" items={items} />
+        <ShellPanel label="Recent" items={places} />
+        <ShellPanel label="Desktop" items={more} />
+      </>
+    );
+  }
   return (
     <>
       <ShellPanel label="Start">
         <ul className="m-0 grid list-none auto-rows-32 grid-cols-2 gap-2 p-0">
           {TILES.map(({ id, wide, figure, line, item, urgent, chart }) => {
             const { name, Icon } = APPS.find((app) => app.id === id)!;
-            const open = running.includes(id);
+            const open = windows.some((w) => w.id === id);
             return (
               <li key={id} className={cn(wide && 'col-span-2')}>
                 <button

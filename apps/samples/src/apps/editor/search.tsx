@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import type { RefObject } from 'react';
-import { SearchIcon } from '@rtkelly-labs/design-system';
+import { SearchIcon } from '@umbound/design-system';
 import { Command } from 'cmdk';
 import { nameOf, search } from './data';
 import type { Found, Sources } from './data';
@@ -76,7 +76,7 @@ export function Search({ sources, text, onText, onGo, field }: SearchProps) {
               setOpen(false);
               onGo(one);
             }}
-            className="group flex min-h-8 cursor-pointer items-baseline gap-x-6 px-4 py-1.5 text-sm text-content-primary data-[selected=true]:bg-accent-primary data-[selected=true]:text-content-inverse pointer-coarse:min-h-11 pointer-coarse:py-2.5"
+            className="group flex min-h-control-sm cursor-pointer items-baseline gap-x-6 px-4 py-1.5 text-sm text-content-primary data-[selected=true]:bg-accent-primary data-[selected=true]:text-content-inverse pointer-coarse:min-h-11 pointer-coarse:py-2.5"
           >
             {one.kind === 'file'
               ? <span className="font-semibold">{one.text}</span>

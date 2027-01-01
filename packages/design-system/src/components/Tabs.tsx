@@ -1,12 +1,13 @@
 'use client';
 
-import { createContext, forwardRef, useContext, useId, useMemo, useState } from 'react';
+import { createContext, useContext, useId, useMemo, useState } from 'react';
 import type {
   ButtonHTMLAttributes,
   CSSProperties,
   HTMLAttributes,
   KeyboardEvent,
   ReactNode,
+  RefAttributes,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { useControllableState } from '../hooks/useControllableState';
@@ -15,6 +16,9 @@ import { cn, recipe } from '../lib/recipe';
 import { accentVar } from '../lib/theme';
 import type { AccentToken } from '../lib/theme';
 import { NerdIcon } from './NerdIcon';
+import { useMessages } from './LocaleProvider';
+import { tabs as tabsMessages } from '../messages/en/controls';
+import type { Labels, MessagesOf } from '../messages/messages';
 
 /**
  * The tab model this package has proven, promoted out of the one component
@@ -59,7 +63,7 @@ const tabs_ = recipe({
     // Never wider than what it is in, a wrapping row included, so that it is the strip that scrolls.
     root: 'min-w-0 max-w-full',
     strip: 'relative z-10 flex border strong:border-2 border-edge-default strong:border-edge-strong',
-    caption: 'truncate text-xs text-content-secondary',
+    caption: 'truncate type-note text-content-secondary',
     actions: 'ml-auto flex shrink-0 items-center gap-1 self-center pl-2',
     list: 'flex items-end',
     // Focus is the global outline, pulled inside: the strip scrolls, so it clips anything drawn
@@ -71,19 +75,19 @@ const tabs_ = recipe({
     // Siblings, not nested: a button inside `role="tab"` is invalid HTML.
     frame: 'group/tab relative inline-flex shrink-0 items-stretch',
     // Above the tab it overlays: a selected `merged` tab is `relative z-10` on an opaque fill.
-    close: 'absolute right-1 top-1/2 z-20 flex size-5 -translate-y-1/2 items-center justify-center text-content-muted after:absolute after:-inset-0.5 hover:bg-surface-sunken hover:text-content-primary',
+    close: 'absolute right-1 top-1/2 z-20 flex size-5 -translate-y-1/2 items-center justify-center text-content-muted after:absolute after:-inset-0.5 large-targets:right-0 hover:bg-surface-sunken hover:text-content-primary',
     // Square, as every mark here is: the radius is zero everywhere (DESIGN.md).
     dirty: 'size-2 bg-content-primary',
   },
   variants: {
     font: {
       sans: {
-        tab: 'font-sans text-sm font-semibold tracking-normal normal-case',
-        caption: 'font-sans text-xs font-semibold',
+        tab: 'type-data type-strong',
+        caption: 'type-label',
       },
       mono: {
-        tab: 'font-mono text-xs font-bold',
-        caption: 'font-mono text-xs font-bold',
+        tab: 'type-code type-strong',
+        caption: 'type-code type-strong',
       },
     },
     variant: {
@@ -108,7 +112,7 @@ const tabs_ = recipe({
       editor: {
         strip: 'items-stretch overflow-x-auto bg-surface-raised border-0 border-b border-edge-subtle strong:border-b-2 strong:border-edge-strong',
         list: 'gap-0',
-        tab: '-mb-px strong:-mb-0.5 h-control border-x border-x-transparent border-t strong:border-t-2 border-b strong:border-b-2 px-control text-sm',
+        tab: '-mb-px strong:-mb-0.5 h-control border-x border-x-transparent border-t strong:border-t-2 border-b strong:border-b-2 px-control',
       },
       // A title bar with a caption slot; the tabs are a segmented control.
       segmented: {
@@ -175,7 +179,7 @@ const tabs_ = recipe({
     },
     // Regular weight in a tool: VS Code, Zed and JetBrains all draw tab labels
     // at their body weight.
-    { variant: 'editor', class: { tab: 'font-normal' } },
+    { variant: 'editor', class: { tab: 'type-normal' } },
     {
       variant: 'editor',
       selected: true,
@@ -259,6 +263,8 @@ interface TabsContextValue {
   font: TabsFont;
   tabId: (value: string) => string;
   panelId: (value: string) => string;
+  /** The words of the tabs inside, with the root's `labels` over them. */
+  messages: MessagesOf<'tabs'>;
 }
 
 const TabsContext = createContext<TabsContextValue | null>(null);
@@ -291,6 +297,8 @@ function idPart(value: string): string {
 }
 
 export interface TabsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
+  /** Words to use instead of this component's own, for these tabs alone (ADR 0024). */
+  labels?: Labels<'tabs'>;
   /**
    * The selected tab's `value`, when the caller owns the selection. Supplying
    * it makes the component controlled: it renders what it is given and never
@@ -368,8 +376,9 @@ export interface TabsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChang
  * `value` + `onValueChange`; `CodeTabs` is the worked example of the
  * controlled form, driving the strip from a store shared across the page.
  */
-export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
+export function Tabs(
   {
+    ref,
     value,
     defaultValue,
     onValueChange,
@@ -380,10 +389,11 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
     children,
     className,
     style,
+    labels,
     ...props
-  },
-  ref,
+  }: TabsProps & RefAttributes<HTMLDivElement>,
 ) {
+  const messages = useMessages('tabs', tabsMessages, labels);
   const uid = useId();
   const [selected, select] = useControllableState(value, defaultValue ?? '', onValueChange);
 
@@ -396,8 +406,9 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
       font,
       tabId: (v) => `${uid}-tab-${idPart(v)}`,
       panelId: (v) => `${uid}-panel-${idPart(v)}`,
+      messages,
     }),
-    [selected, select, orientation, variant, font, uid],
+    [selected, select, orientation, variant, font, uid, messages],
   );
 
   const styles = tabs_({ variant, orientation, font });
@@ -421,7 +432,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
       </div>
     </TabsContext.Provider>
   );
-});
+}
 
 export interface TabsListProps extends HTMLAttributes<HTMLDivElement> {
   /**
@@ -522,8 +533,9 @@ function focusNeighbour(tab: HTMLElement) {
  * carries `role="tablist"`, not left on the wrapper, where they would name
  * nothing a screen reader announces.
  */
-export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsList(
+export function TabsList(
   {
+    ref,
     label,
     caption,
     actions,
@@ -532,8 +544,7 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsL
     'aria-label': ariaLabel,
     'aria-labelledby': ariaLabelledBy,
     ...props
-  },
-  ref,
+  }: TabsListProps & RefAttributes<HTMLDivElement>,
 ) {
   const { orientation, variant, font } = useTabsContext('TabsList');
   const [closeHost, setCloseHost] = useState<HTMLElement | null>(null);
@@ -572,7 +583,7 @@ export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(function TabsL
       ) : null}
     </div>
   );
-});
+}
 
 export interface TabsTabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'value'> {
   /**
@@ -598,7 +609,7 @@ export interface TabsTabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElemen
   onClose?: () => void;
   /**
    * The close button's tooltip and its accessible name, so name the tab: `Close index.ts`. Without
-   * it the tooltip is `Close` and the name is `Close` followed by the tab's own.
+   * it the tooltip is the `close` message, `Close`, and the name is the `closeTab` message, with the tab's own in it.
    */
   closeLabel?: string;
   /**
@@ -613,6 +624,9 @@ export interface TabsTabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElemen
   className?: string;
 }
 
+/** Stands for the tab's name in the `closeTab` message. Never drawn: the message is split at it. */
+const TAB_NAME = '{tab}';
+
 /**
  * One tab in a {@link TabsList}.
  *
@@ -622,11 +636,11 @@ export interface TabsTabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElemen
  * never by a surface swap: `pnpm check:contrast` asserts both devices clear 3:1
  * on every rung of the ladder and reports the surface pair that does not.
  */
-export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function TabsTab(
-  { value, children, className, onClick, onKeyDown, onClose, closeLabel, dirty = false, ...props },
-  ref,
+export function TabsTab(
+  { ref, value, children, className, onClick, onKeyDown, onClose, closeLabel, dirty = false, ...props }: TabsTabProps & RefAttributes<HTMLButtonElement>,
 ) {
   const context = useTabsContext('TabsTab');
+  const { messages } = context;
   const closeHost = useContext(TabsCloseHostContext);
   const uid = useId();
   const dirtyId = `${uid}-dirty`;
@@ -644,7 +658,7 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
       ref={ref}
       {...props}
       // Either one replaces the tab's text, and the unsaved changes in it.
-      aria-label={dirty && props['aria-label'] ? `${props['aria-label']}, unsaved changes` : props['aria-label']}
+      aria-label={dirty && props['aria-label'] ? messages.unsavedName(props['aria-label']) : props['aria-label']}
       aria-labelledby={
         dirty && props['aria-labelledby'] ? `${props['aria-labelledby']} ${dirtyId}` : props['aria-labelledby']
       }
@@ -677,14 +691,17 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
         moveBetweenTabs(event, context.orientation, context.select);
       }}
       // A closable tab keeps its trailing inset clear for the close button.
-      className={cn(styles.tab(), onClose && 'pr-7', className)}
+      className={cn(styles.tab(), onClose && 'pr-7 large-targets:pr-12', className)}
     >
       {children}
-      {dirty ? <span id={dirtyId} className="sr-only">, unsaved changes</span> : null}
+      {dirty ? <span id={dirtyId} className="sr-only">{messages.unsaved}</span> : null}
     </button>
   );
 
   if (!onClose) return tab;
+
+  // A tab can hold anything, so its name is pointed at and not copied. These are the words each side of it.
+  const closeName = messages.closeTab(TAB_NAME).split(TAB_NAME);
 
   // Shown when the tab is selected, hovered or focused; otherwise a dirty tab
   // shows its mark in the same place and a clean one shows nothing.
@@ -704,7 +721,7 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
         type="button"
         tabIndex={-1}
         aria-hidden="true"
-        title={closeLabel ?? 'Close'}
+        title={closeLabel ?? messages.close}
         data-slot="tabs-close"
         onClick={(event) => {
           event.stopPropagation();
@@ -730,9 +747,8 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
             <button
               type="button"
               tabIndex={-1}
-              id={closeId}
-              aria-label={closeLabel ?? 'Close'}
-              aria-labelledby={closeLabel ? undefined : `${closeId} ${context.tabId(value)}`}
+              aria-label={closeLabel}
+              aria-labelledby={closeLabel ? undefined : closeName.map((_, at) => `${closeId}-${at}`).join(` ${context.tabId(value)} `)}
               data-slot="tabs-close-action"
               className="sr-only"
               onClick={(event) => {
@@ -741,13 +757,15 @@ export const TabsTab = forwardRef<HTMLButtonElement, TabsTabProps>(function Tabs
                 if (closing) focusNeighbour(closing);
                 onClose();
               }}
-            />,
+            >
+              {closeLabel ? null : closeName.map((words, at) => <span key={at} id={`${closeId}-${at}`}>{words}</span>)}
+            </button>,
             closeHost,
           )
         : null}
     </span>
   );
-});
+}
 
 export interface TabsPanelProps extends HTMLAttributes<HTMLDivElement> {
   /** The {@link TabsTab} value this panel belongs to. */
@@ -776,9 +794,8 @@ export interface TabsPanelProps extends HTMLAttributes<HTMLDivElement> {
  * styling of its own: what a panel looks like is the surface it holds, and a
  * primitive that padded it would be wrong for half its uses.
  */
-export const TabsPanel = forwardRef<HTMLDivElement, TabsPanelProps>(function TabsPanel(
-  { value, keepMounted = false, children, className, ...props },
-  ref,
+export function TabsPanel(
+  { ref, value, keepMounted = false, children, className, ...props }: TabsPanelProps & RefAttributes<HTMLDivElement>,
 ) {
   const context = useTabsContext('TabsPanel');
   const selected = context.value === value;
@@ -801,4 +818,4 @@ export const TabsPanel = forwardRef<HTMLDivElement, TabsPanelProps>(function Tab
       {children}
     </div>
   );
-});
+}

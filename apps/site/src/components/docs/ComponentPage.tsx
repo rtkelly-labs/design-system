@@ -1,4 +1,4 @@
-import { AnchorHeading, Breadcrumbs, DocPager, Prose } from '@rtkelly-labs/design-system';
+import { AnchorHeading, Breadcrumbs, DocPager, Link, Prose } from '@umbound/design-system';
 import { componentHref, pagerFor, propsSectionId } from '@/content/registry';
 import type { ComponentPageDef } from '@/content/types';
 import { catalogueEntry, componentDoc, sourceHref, storybookHref } from '@/lib/docs-data';
@@ -36,19 +36,15 @@ export function ComponentPage({ page }: { page: ComponentPageDef }) {
       <Prose className="max-w-none">
         <PageIntro title={page.name} lede={page.lede}>
           <div className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs font-bold">
-            <a className="text-accent-primary underline decoration-2 underline-offset-4" href={storybookHref(entry)} target="_blank" rel="noopener noreferrer">
-              Storybook ↗
-            </a>
-            <a className="text-accent-primary underline decoration-2 underline-offset-4" href={sourceHref(doc.file)} target="_blank" rel="noopener noreferrer">
-              Source ↗
-            </a>
+            <Link href={storybookHref(entry)}>Storybook</Link>
+            <Link href={sourceHref(doc.file)}>Source</Link>
           </div>
         </PageIntro>
 
         <div className="not-prose">
           <Code
             title="import"
-            code={`import { ${[page.name, ...imports].join(', ')} } from '@rtkelly-labs/design-system';`}
+            code={`import { ${[page.name, ...imports].join(', ')} } from '@umbound/design-system';`}
           />
         </div>
 

@@ -1,5 +1,7 @@
 import { Fragment } from 'react';
-import { codeLines, codePieces, type CodeExcerpt, type CodeMark, type CodeMarkTone } from './code';
+import { codeLines, codePieces, type CodeExcerpt, type CodeMark, type CodeMarkTone, type CodeToken } from './code';
+import { codeLines as codeLinesMessages } from '../messages/en/review';
+import { withLabels, type Labels } from '../messages/messages';
 import { cn } from './recipe';
 import type { Syntax } from './theme';
 
@@ -16,8 +18,8 @@ type DrawnTone = Exclude<CodeMarkTone, 'plain'>;
 const BAR: Record<DrawnTone, string> = { selected: 'border-l-accent-primary', finding: 'border-l-intent-danger' };
 const ORDER: Record<CodeMarkTone, number> = { finding: 0, selected: 1, plain: 2 };
 const PICK: Record<DrawnTone, string> = {
-  selected: 'font-bold text-accent-primary underline decoration-2 underline-offset-4',
-  finding: 'font-bold text-intent-danger underline decoration-2 underline-offset-4',
+  selected: 'type-strong text-accent-primary underline decoration-2 underline-offset-4',
+  finding: 'type-strong text-intent-danger underline decoration-2 underline-offset-4',
 };
 
 /** The path of a file, its folders quieter than its name. */
@@ -25,9 +27,25 @@ export function CodePath({ path }: { path: string }) {
   const cut = path.lastIndexOf('/');
   return (
     <span className="min-w-0 wrap-anywhere">
-      {cut >= 0 ? <span className="font-normal text-content-muted">{path.slice(0, cut + 1)}</span> : null}
+      {cut >= 0 ? <span className="type-normal text-content-muted">{path.slice(0, cut + 1)}</span> : null}
       {path.slice(cut + 1)}
     </span>
+  );
+}
+
+/** Code as a highlighter cut it up, without line numbers. `CodeBlock` draws it. */
+export function CodeText({ text, tokens }: { text: string; tokens: readonly (readonly CodeToken[])[] }) {
+  return (
+    <>
+      {codeLines({ from: 1, text, tokens }).map((line) => (
+        <Fragment key={line.number}>
+          {line.number > 1 ? '\n' : null}
+          {codePieces(line).map((piece, at) => (piece.role ? <span key={at} className={ROLE[piece.role]}>{piece.text}</span> : piece.text))}
+        </Fragment>
+      ))}
+      {/* `codeLines` leaves out the empty line after it, and this is copied as it was written. */}
+      {text.endsWith('\n') ? '\n' : null}
+    </>
   );
 }
 
@@ -38,10 +56,13 @@ export interface CodeLinesProps {
   wrap?: boolean;
   /** Every line is there because it was picked, so the gaps between them and the bar beside each are left out. */
   picksOnly?: boolean;
+  /** Words to use instead of its own (ADR 0024). The component that draws it passes its own on. */
+  labels?: Labels<'codeLines'>;
 }
 
 /** Numbered lines of one file, in a region that scrolls sideways. `CodeView` and `ReferenceList` draw it. */
-export function CodeLines({ label, excerpts, marks = [], wrap = false, picksOnly = false }: CodeLinesProps) {
+export function CodeLines({ label, excerpts, marks = [], wrap = false, picksOnly = false, labels }: CodeLinesProps) {
+  const messages = withLabels(codeLinesMessages, labels);
   const shown = excerpts.map(codeLines).filter((lines) => lines.length > 0);
   return (
     // It takes focus so that the keyboard can scroll a long line into view.
@@ -56,8 +77,8 @@ export function CodeLines({ label, excerpts, marks = [], wrap = false, picksOnly
               {!picksOnly && before !== undefined && first !== before + 1 ? (
                 <tr data-part="gap">
                   <td className="border-y border-r border-edge-subtle bg-surface-raised px-2.5 text-right text-content-muted"><span aria-hidden="true">…</span></td>
-                  <td className="border-y border-edge-subtle bg-surface-raised px-2.5 font-sans text-content-muted">
-                    {first > before + 1 ? `${first - before - 1} ${first - before === 2 ? 'line' : 'lines'} not shown` : null}
+                  <td className="border-y border-edge-subtle bg-surface-raised px-2.5 type-data text-content-muted">
+                    {first > before + 1 ? messages.notShown(first - before - 1) : null}
                   </td>
                 </tr>
               ) : null}
@@ -74,8 +95,8 @@ export function CodeLines({ label, excerpts, marks = [], wrap = false, picksOnly
                   <Fragment key={line.number}>
                     <tr data-line={line.number} data-tone={tone ?? undefined}>
                       <td className={cn('w-px select-none whitespace-nowrap border-l-3 border-r border-l-transparent border-r-edge-subtle px-2.5 text-right align-top tabular-nums text-content-muted', ground, tone && BAR[tone])}>
-                        {tone ? <span className="sr-only">{tone === 'finding' ? 'finding on ' : 'selected '}</span> : null}
-                        <span className="sr-only">line </span>
+                        {tone ? <span className="sr-only">{`${tone === 'finding' ? messages.finding : messages.selected} `}</span> : null}
+                        <span className="sr-only">{`${messages.line} `}</span>
                         {line.number}
                       </td>
                       <td className={cn('px-2.5 align-top text-content-primary', wrap ? 'whitespace-pre-wrap wrap-anywhere' : 'whitespace-pre', ground)}>

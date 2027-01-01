@@ -1,12 +1,15 @@
 'use client';
 
-import { forwardRef, useEffect, useMemo, useRef } from 'react';
-import type { HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import type { HTMLAttributes, KeyboardEvent, ReactNode, RefAttributes } from 'react';
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, MinusIcon } from '../icons';
 import { useControllableState } from '../hooks/useControllableState';
 import { nearestShown, useRovingFocus } from '../hooks/useRovingFocus';
 import { recipe } from '../lib/recipe';
 import { booleanControl } from './booleanControl';
+import { useMessages } from './LocaleProvider';
+import { treeView as treeViewMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 export interface TreeViewItem {
   /** Unique in the whole tree, not only among its siblings. */
@@ -56,8 +59,10 @@ export interface TreeViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
    * opens, or is open from the start, to fetch them.
    */
   onLoadChildren?: (id: string) => void;
-  /** What an open branch says while its children are being fetched. */
+  /** What an open branch says while its children are being fetched. The `loading` message when left out. */
   loadingText?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'treeView'>;
   /**
    * Any number of items can be ticked, and none chosen: a checkbox on each
    * takes the place of `selectedId`. Ticking a branch ticks everything in it.
@@ -87,7 +92,7 @@ const treeView = recipe({
       'flex min-h-control-sm min-w-0 cursor-pointer items-center gap-1.5 border-l-4 border-transparent pr-2 pl-1 type-data select-none '
       + '[--ds-focus-offset:-2px] hover:bg-surface-raised aria-selected:border-accent-primary aria-selected:type-strong '
       + 'forced-colors:border-l-[Canvas] forced-colors:aria-selected:border-l-[Highlight] '
-      + 'aria-disabled:cursor-not-allowed aria-disabled:text-content-muted [@media(any-pointer:coarse)]:min-h-11',
+      + 'aria-disabled:cursor-not-allowed aria-disabled:text-content-muted touch-targets:min-h-11',
     guide: 'ml-2 w-2 shrink-0 self-stretch border-l border-edge-subtle',
     toggle: 'flex size-4 shrink-0 items-center justify-center text-content-secondary',
     icon: 'flex shrink-0 items-center text-content-secondary',
@@ -195,8 +200,9 @@ function boxes(items: readonly TreeViewItem[], ticked: ReadonlySet<string>, into
  * />
  * ```
  */
-export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeView(
+export function TreeView(
   {
+    ref,
     label,
     items,
     selectedId: selectedProp,
@@ -206,16 +212,18 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeV
     defaultExpandedIds = [],
     onExpandedChange,
     onLoadChildren,
-    loadingText = 'Loading…',
+    loadingText: givenLoadingText,
+    labels,
     checkable = false,
     checkedIds: checkedProp,
     defaultCheckedIds = [],
     onCheckedChange,
     className,
     ...props
-  },
-  ref,
+  }: TreeViewProps & RefAttributes<HTMLDivElement>,
 ) {
+  const messages = useMessages('treeView', treeViewMessages, labels);
+  const loadingText = givenLoadingText ?? messages.loading;
   const [selectedId, setSelectedId] = useControllableState<string | null>(selectedProp, defaultSelectedId, onSelectedChange);
   const [expandedIds, setExpandedIds] = useControllableState<readonly string[], string[]>(expandedProp, defaultExpandedIds, onExpandedChange);
   const open = useMemo(() => new Set(expandedIds), [expandedIds]);
@@ -381,4 +389,4 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeV
       })}
     </div>
   );
-});
+}

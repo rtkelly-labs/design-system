@@ -1,11 +1,19 @@
 {
-  "name": "@rtkelly-labs/design-system-samples",
+  "name": "@umbound/design-system-samples",
   "version": "0.0.0",
   "private": true,
-  "description": "Whole product pages built on @rtkelly-labs/design-system, and a harness for blind side-by-side trials of their variants.",
+  "description": "Whole product pages built on @umbound/design-system, and a harness for blind side-by-side trials of their variants.",
   "type": "module",
   "engines": {
     "node": ">=22.18"
+  },
+  "exports": {
+    "./calendar": "./src/apps/calendar/app.tsx",
+    "./editor": "./src/apps/editor/workbench.tsx",
+    "./inbox": "./src/apps/inbox/app.tsx",
+    "./kanban": "./src/apps/kanban/board.tsx",
+    "./settings": "./src/apps/settings/repository-settings.tsx",
+    "./host": "./src/samples/host.tsx"
   },
   "scripts": {
     "dev": "node scripts/build-info.mjs && next dev -p 8131",
@@ -21,10 +29,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint --max-warnings 0 .",
     "check:tokens": "node scripts/check-tokens.mjs",
-    "ds": "node scripts/design-system.mjs",
     "cards": "node scripts/cards.mjs",
-    "sandbox:sweep": "node scripts/sandbox-sweep.mjs",
-    "check:parity": "node scripts/design-system.mjs --parity"
+    "sandbox:sweep": "node scripts/sandbox-sweep.mjs"
   },
   "dependencies": {
     "@date-fns/utc": "^2.1.1",
@@ -35,7 +41,7 @@
     "@mdx-js/loader": "^3.2.0",
     "@mdx-js/react": "^3.2.0",
     "@next/mdx": "^16.5.3",
-    "@rtkelly-labs/design-system": "file:temp/design-system.tgz",
+    "@umbound/design-system": "workspace:*",
     "@tanstack/react-hotkeys": "^1.1.0",
     "cmdk": "^1.1.1",
     "date-fns": "^4.4.0",
@@ -63,14 +69,11 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-you-might-not-need-an-effect": "^1.4.1",
     "fast-check": "^5.0.1",
-    "playwright": "1.62.1",
+    "playwright": "1.66.1",
     "storybook": "^11.1.2",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.79.0",
     "vite": "^8.4.6"
-  },
-  "config": {
-    "designSystem": "local"
   }
 }

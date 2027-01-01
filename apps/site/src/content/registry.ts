@@ -1,4 +1,4 @@
-import type { AppShellGroup, AppShellPage, TocEntry } from '@rtkelly-labs/design-system';
+import type { AppShellGroup, AppShellPage, TocEntry } from '@umbound/design-system';
 import { CATEGORIES, POST_SECTIONS, catalogueEntry, storybookHref } from '@/lib/docs-data';
 import { CATALOGUE_HREF, REPO_URL, STORYBOOK_URL } from '@/lib/links';
 import type { SearchEntry } from '@/lib/search';

@@ -1,4 +1,4 @@
-import { getA11yInitScript, getThemeInitScript } from '@rtkelly-labs/design-system';
+import { getA11yInitScript, getThemeInitScript } from '@umbound/design-system';
 
 /** The theme and accessibility flash guard runs before first paint, rendered on the server. */
 export function ThemeInitScript() {

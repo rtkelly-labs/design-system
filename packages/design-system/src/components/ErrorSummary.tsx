@@ -1,8 +1,11 @@
 'use client';
 
-import { forwardRef, useCallback, useEffect, useId, useRef } from 'react';
-import type { ForwardedRef, HTMLAttributes, MouseEvent, ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef } from 'react';
+import type { HTMLAttributes, MouseEvent, ReactNode, Ref, RefAttributes } from 'react';
 import { recipe } from '../lib/recipe';
+import { useMessages } from './LocaleProvider';
+import { errorSummary as errorSummaryMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 // The danger edge is the signal that this box is about a failure; the heading
 // stays in the primary ink so it reads as a heading, and the links carry the
@@ -24,7 +27,7 @@ const errorSummary = recipe({
     description: 'max-w-prose type-body text-control-sm text-content-secondary',
     list: 'm-0 flex list-none flex-col gap-2 p-0',
     item: 'flex gap-2 type-body text-control-sm',
-    link: 'type-strong text-intent-danger underline underline-offset-4 hover:no-underline',
+    link: 'large-targets:min-h-11 large-targets:content-center type-strong text-intent-danger underline underline-offset-4 hover:no-underline',
   },
 });
 
@@ -56,9 +59,12 @@ export interface ErrorSummaryProps extends Omit<
   errors: readonly ErrorSummaryError[];
   /**
    * The heading, which is also the region's accessible name. Say that
-   * something is wrong, not what: the list says what.
+   * something is wrong, not what: the list says what. The `title` message
+   * when left out.
    */
   title?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'errorSummary'>;
   /**
    * The heading's level. `2` suits the usual place — the top of a form under
    * the page's `h1`. Set it where the form sits deeper in the outline.
@@ -119,7 +125,7 @@ function focusTargetFor(element: HTMLElement): HTMLElement | null {
 
 // Module scope, as in `dialogPopupRef.ts`: written inline, the assignment
 // reads to the compiler lint as a component mutating a captured value.
-function assignRef<T>(ref: ForwardedRef<T>, node: T | null) {
+function assignRef<T>(ref: Ref<T> | undefined, node: T | null) {
   if (typeof ref === 'function') {
     ref(node);
     return;
@@ -202,18 +208,20 @@ function followError(event: MouseEvent<HTMLAnchorElement>, id: string) {
  * />
  * ```
  */
-export const ErrorSummary = forwardRef<HTMLElement, ErrorSummaryProps>(function ErrorSummary(
+export function ErrorSummary(
   {
+    ref,
     errors,
-    title = 'There is a problem',
+    title,
     headingLevel = 2,
     focusOnAppear = true,
     children,
     className,
+    labels,
     ...props
-  },
-  ref,
+  }: ErrorSummaryProps & RefAttributes<HTMLElement>,
 ) {
+  const messages = useMessages('errorSummary', errorSummaryMessages, labels);
   const styles = errorSummary();
   const titleId = useId();
   const root = useRef<HTMLElement | null>(null);
@@ -247,7 +255,7 @@ export const ErrorSummary = forwardRef<HTMLElement, ErrorSummaryProps>(function 
       className={styles.root({ class: className })}
     >
       <Heading id={titleId} data-slot="error-summary-title" className={styles.title()}>
-        {title}
+        {title ?? messages.title}
       </Heading>
       {children && (
         // A `div`, not a `p`, for the reason `EmptyState` gives: the slot takes
@@ -273,4 +281,4 @@ export const ErrorSummary = forwardRef<HTMLElement, ErrorSummaryProps>(function 
       </ul>
     </section>
   );
-});
+}

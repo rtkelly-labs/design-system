@@ -50,7 +50,7 @@ export function cleanPoints(points: ReadonlyArray<TimeSeriesPoint>): ReadonlyArr
 }
 
 /** The first and last sample time across every series, or null with no samples. */
-export function dataExtent(series: ReadonlyArray<{ points: ReadonlyArray<TimeSeriesPoint> }>): TimeRange | null {
+function dataExtent(series: ReadonlyArray<{ points: ReadonlyArray<TimeSeriesPoint> }>): TimeRange | null {
   let from = Infinity;
   let to = -Infinity;
   for (const { points } of series) {
@@ -286,6 +286,30 @@ function monotoneTangents(points: readonly PlotPoint[]): number[] {
   return tangents;
 }
 
+/**
+ * Places along each run as `linePath` draws it, with a curve cut at least every 4px of the chart's width. A curve only rises or
+ * only falls between two readings, so a straight line between two places is never further than that from it, along the chart.
+ */
+export function pointsAlong(segments: ReadonlyArray<readonly PlotPoint[]>, curve: TimeSeriesCurve, width: number): PlotPoint[][] {
+  return segments.map((points) => {
+    const tangents = curve === 'monotone' && points.length > 2 ? monotoneTangents(points) : undefined;
+    return points.flatMap((b, k) => {
+      const a = points[k - 1];
+      if (a && curve === 'step') return [a.y, b.y].map((y) => ({ x: (a.x + b.x) / 2, y })).concat(b);
+      if (!a || !tangents) return [b];
+      const h = (b.x - a.x) / 3;
+      // The reading before the chart's first, or after its last, can be very far from it.
+      const first = Math.max(a.x, 0);
+      const count = Math.max(0, Math.ceil((Math.min(b.x, width + 4) - first) / 4));
+      return Array.from({ length: count }, (_, i) => {
+        const t = (first + 4 * i - a.x) / (b.x - a.x);
+        const s = 1 - t;
+        return { x: a.x + t * (b.x - a.x), y: s ** 3 * a.y + 3 * s * s * t * (a.y + tangents[k - 1]! * h) + 3 * s * t * t * (b.y - tangents[k]! * h) + t ** 3 * b.y };
+      }).concat(b);
+    });
+  });
+}
+
 /** Path commands through one unbroken run of points, starting with `start`. */
 function segmentCommands(points: readonly PlotPoint[], curve: TimeSeriesCurve, start: 'M' | 'L'): string {
   if (!points.length) return '';
@@ -390,18 +414,4 @@ export function logDomain(values: Iterable<number>, thresholds: Iterable<number>
   if (min > max) return [1, 10];
   if (min === max) return [min / 10, max * 10];
   return [min, max];
-}
-
-/**
- * Rows for marker labels left to right: row 0 where there is room, row 1 where
- * there is only room there, and the row that ends sooner where there is none.
- * `spans` are `[x, width]` in pixels, sorted by `x`.
- */
-export function labelRows(spans: ReadonlyArray<readonly [x: number, width: number]>): Array<0 | 1> {
-  const ends: [number, number] = [-Infinity, -Infinity];
-  return spans.map(([x, width]) => {
-    const row: 0 | 1 = x >= ends[0] || ends[0] <= ends[1] ? 0 : 1;
-    ends[row] = Math.max(ends[row], x + width);
-    return row;
-  });
 }

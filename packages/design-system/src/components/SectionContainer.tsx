@@ -1,15 +1,19 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 
 export interface SectionContainerProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'className'> {
+  /** What the column holds. */
   children: ReactNode;
+  /** Added to the section. A `max-w-*` here wins over its own. */
   className?: string;
 }
 
-export const SectionContainer = forwardRef<HTMLElement, SectionContainerProps>(function SectionContainer(
-  { children, className = '', ...props },
-  ref,
+/**
+ * A `section` held to a readable width and centred, with a gutter on narrow screens. It draws
+ * nothing of its own.
+ */
+export function SectionContainer(
+  { ref, children, className = '', ...props }: SectionContainerProps & RefAttributes<HTMLElement>,
 ) {
   return (
     /*
@@ -27,4 +31,4 @@ export const SectionContainer = forwardRef<HTMLElement, SectionContainerProps>(f
       {children}
     </section>
   );
-});
+}

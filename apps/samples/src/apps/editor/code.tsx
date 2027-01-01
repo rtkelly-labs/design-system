@@ -1,7 +1,7 @@
 'use client';
 
 import type { RefObject } from 'react';
-import { ChangeCount, ChevronRightIcon, Tabs, TabsList, TabsPanel, TabsTab, cn } from '@rtkelly-labs/design-system';
+import { ChangeCount, ChevronRightIcon, Tabs, TabsList, TabsPanel, TabsTab, cn } from '@umbound/design-system';
 import { countChange, diff, nameOf, symbolAt } from './data';
 import type { Note, NoteAction } from './data';
 import { Surface } from './surface';
@@ -50,7 +50,7 @@ export function Code({ tabs, path, onOpen, onClose, errorsIn, source, before, vi
 
       {tabs.map((one) => (
         <TabsPanel key={one} value={one} className="flex min-h-0 flex-1 flex-col">
-          <div className="flex h-8 shrink-0 items-center gap-1 pr-2 pl-4 text-sm text-content-muted pointer-coarse:h-11 print:hidden">
+          <div className="flex h-control-sm shrink-0 items-center gap-1 pr-2 pl-4 text-sm text-content-muted pointer-coarse:h-11 print:hidden">
             <p className="m-0 flex min-w-0 items-center gap-1 truncate">
               {[...path.split('/'), ...(symbol ? [symbol] : [])].map((part, i) => (
                 <span key={part} className="flex min-w-0 items-center gap-1">
@@ -97,7 +97,7 @@ function ShowChanges({ source, before, view, onView }: Pick<CodeProps, 'source' 
       type="button"
       aria-pressed={view === 'changes'}
       onClick={() => onView(view === 'changes' ? 'code' : 'changes')}
-      className="ml-auto flex h-7 shrink-0 cursor-pointer items-center gap-2 border-0 bg-transparent px-2 text-content-secondary hover:bg-surface-raised hover:text-content-primary focus-visible:outline-2 focus-visible:outline-accent-primary aria-pressed:bg-content-primary aria-pressed:text-surface-base pointer-coarse:h-11"
+      className="ml-auto flex h-control-xs shrink-0 cursor-pointer items-center gap-2 border-0 bg-transparent px-2 text-content-secondary hover:bg-surface-raised hover:text-content-primary focus-visible:outline-2 focus-visible:outline-accent-primary aria-pressed:bg-content-primary aria-pressed:text-surface-base pointer-coarse:h-11"
     >
       Show changes
       {view === 'code' && <ChangeCount added={change.added} removed={change.removed} noun={['line', 'lines']} className="text-xs" />}

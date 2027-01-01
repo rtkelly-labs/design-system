@@ -59,10 +59,13 @@ interface PdfPageLike {
   view: number[];
   getOperatorList(): Promise<unknown>;
   getTextContent(): Promise<{ items: (PdfTextItem | object)[] }>;
-  commonObjs: { get(id: string): { name?: string } | undefined; has(id: string): boolean };
+  commonObjs: { get(id: string): { name?: string } };
 }
 
-/** Fonts used on each page of the PDF that are not in the allowed set, with the characters drawn in them. */
+/**
+ * Fonts used on each page of the PDF that are not in the allowed set, with the characters drawn in them.
+ * Throws when pdf.js does not give a font's name: its own id for the font (`g_d0_f1`) says nothing about the face.
+ */
 export async function inspectFonts(
   pdfPath: string,
   cells: readonly { key: string; page: number; body: { x: number; y: number; w: number; h: number } }[] = [],
@@ -70,9 +73,10 @@ export async function inspectFonts(
   pageOffset = 0,
 ): Promise<FontFinding[]> {
   const pdfjs = (await import('pdfjs-dist/legacy/build/pdf.mjs')) as unknown as {
-    getDocument(o: { data: Uint8Array }): { promise: Promise<{ numPages: number; getPage(n: number): Promise<PdfPageLike> }> };
+    getDocument(o: { data: Uint8Array; fontExtraProperties: boolean }): { promise: Promise<{ numPages: number; getPage(n: number): Promise<PdfPageLike> }> };
   };
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(await readFile(pdfPath)) }).promise;
+  // A font's name is one of the extra properties: pdf.js leaves it out unless asked.
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(await readFile(pdfPath)), fontExtraProperties: true }).promise;
   const found = new Map<string, FontFinding>();
   for (let n = 1; n <= doc.numPages; n++) {
     if (pages && !pages.has(n)) continue;
@@ -81,12 +85,8 @@ export async function inspectFonts(
     const height = page.view[3]! - page.view[1]!;
     const items = (await page.getTextContent()).items.filter((i): i is PdfTextItem => 'fontName' in i && i.str.trim() !== '');
     for (const it of items) {
-      let name = it.fontName;
-      try {
-        name = page.commonObjs.get(it.fontName)?.name ?? it.fontName;
-      } catch {
-        /* keep the id */
-      }
+      const { name } = page.commonObjs.get(it.fontName);
+      if (name === undefined) throw new Error(`pdf.js gives no name for the font ${it.fontName} on page ${n + pageOffset}`);
       if (fontAllowed(name)) continue;
       const x = (it.transform[4]! * 96) / 72;
       const y = ((height - it.transform[5]!) * 96) / 72;
@@ -217,7 +217,7 @@ export const MUTANTS: readonly MutantSpec[] = [
   { kind: 'nowrap-hidden', css: 'white-space:nowrap;overflow:hidden', kills: ['escape', 'spill', 'truncation'] },
   { kind: 'flex-min-width', css: 'min-width:600px;flex:none', kills: ['escape', 'spill', 'overlap'] },
   { kind: 'negative-margin', css: 'margin-top:-14px;margin-left:-30px', kills: ['overlap', 'escape', 'spill'] },
-  { kind: 'missing-font', css: "font-family:'NoSuchFamily9' !important", kills: ['font'] },
+  { kind: 'missing-font', css: "font-family:'NoSuchFamily9' !important", kills: ['font'] }, // ds-allow-form: a family that does not exist, to see it caught
 ];
 
 export interface MutationResult {

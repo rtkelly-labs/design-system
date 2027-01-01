@@ -1,16 +1,19 @@
 'use client';
 
-import { forwardRef, type HTMLAttributes, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { type HTMLAttributes, type ReactNode, useEffect, useRef, useState, useSyncExternalStore, type RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import { prefersReducedMotion, watchReducedMotion } from '../lib/reducedMotion';
+import { tickerTape as tickerTapeMessages } from '../messages/en/observability';
+import type { Labels } from '../messages/messages';
 import { MEDIA_DEFINITIONS } from '../theme/media';
 import { Button } from './Button';
+import { useMessages } from './LocaleProvider';
 import { NerdIcon } from './NerdIcon';
 
 export interface TickerTapeProps extends HTMLAttributes<HTMLDivElement> {
   /** The items, shown one at a time and in this order. */
   items: ReactNode[];
-  /** Names the tape, and its region for a screen reader. */
+  /** Names the tape, and its region for a screen reader. Default: the `title` message, `Latest`. */
   title?: string;
   /** Fixed to the top of the viewport. */
   sticky?: boolean;
@@ -18,6 +21,8 @@ export interface TickerTapeProps extends HTMLAttributes<HTMLDivElement> {
   endAddon?: ReactNode;
   /** Start on the first item without advancing, until the reader presses play. Read once: changing it later does nothing. */
   defaultPaused?: boolean;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'tickerTape'>;
 }
 
 /** How long an item stays: long enough to read a line, and a whole multiple of the clock (`DESIGN.md` §8). */
@@ -39,10 +44,11 @@ const MOST_SQUARES = 8;
  * <TickerTape title="Latest" items={['Raft cluster is online', <a href="/r/8">v0.8.0 is out</a>]} />
  * ```
  */
-export const TickerTape = forwardRef<HTMLDivElement, TickerTapeProps>(function TickerTape(
-  { items, title = 'Latest', sticky = false, endAddon, defaultPaused = false, className, ...props },
-  ref,
+export function TickerTape(
+  { ref, items, title: titleProp, sticky = false, endAddon, defaultPaused = false, className, labels, ...props }: TickerTapeProps & RefAttributes<HTMLDivElement>,
 ) {
+  const messages = useMessages('tickerTape', tickerTapeMessages, labels);
+  const title = titleProp ?? messages.title;
   const reduced = useSyncExternalStore(watchReducedMotion, prefersReducedMotion, () => false);
   // Null until the reader or the caller decides, so the motion preference decides.
   const [choice, setChoice] = useState<boolean | null>(defaultPaused ? false : null);
@@ -77,7 +83,7 @@ export const TickerTape = forwardRef<HTMLDivElement, TickerTapeProps>(function T
       data-slot="ticker-tape"
       className={cn(
         sticky ? 'fixed top-0 right-0 left-0 z-50 shadow-hard-md' : 'relative',
-        '@container border-y border-edge-default bg-surface-base font-sans text-sm text-content-primary',
+        '@container border-y border-edge-default bg-surface-base type-data text-content-primary',
         className,
       )}
       {...props}
@@ -86,12 +92,12 @@ export const TickerTape = forwardRef<HTMLDivElement, TickerTapeProps>(function T
       <div className="flex flex-wrap items-stretch @[40rem]:flex-nowrap">
         <div
           data-slot="ticker-tape-title"
-          className="flex min-w-0 items-center gap-3 px-3 py-2 font-bold @[40rem]:shrink-0 @[40rem]:border-r @[40rem]:border-edge-default"
+          className="flex min-w-0 items-center gap-3 px-3 py-2 type-strong @[40rem]:shrink-0 @[40rem]:border-r @[40rem]:border-edge-default"
         >
           {title}
           {count > 1 && (
-            <span data-slot="ticker-tape-position" aria-hidden="true" className="flex gap-1 font-normal text-content-secondary tabular-nums">
-              {count > MOST_SQUARES ? `${current + 1} of ${count}` : items.map((_, index) => (
+            <span data-slot="ticker-tape-position" aria-hidden="true" className="flex gap-1 type-normal text-content-secondary tabular-nums">
+              {count > MOST_SQUARES ? messages.position(current + 1, count) : items.map((_, index) => (
                 <span
                   key={index}
                   data-current={index === current || undefined}
@@ -121,10 +127,10 @@ export const TickerTape = forwardRef<HTMLDivElement, TickerTapeProps>(function T
 
         {count > 1 && (
           <div data-slot="ticker-tape-controls" className="ml-auto flex shrink-0 items-center gap-1 px-2">
-            <Button type="button" size="icon-xs" aria-label={playing ? 'Pause' : 'Play'} onClick={() => setChoice(!playing)}>
+            <Button type="button" size="icon-xs" aria-label={playing ? messages.pause : messages.play} onClick={() => setChoice(!playing)}>
               <NerdIcon name={playing ? 'pause' : 'play'} size="xs" />
             </Button>
-            <Button type="button" size="icon-xs" aria-label="Next item" onClick={() => setPosition((current + 1) % count)}>
+            <Button type="button" size="icon-xs" aria-label={messages.next} onClick={() => setPosition((current + 1) % count)}>
               <NerdIcon name="chevron-right" size="xs" />
             </Button>
           </div>
@@ -138,4 +144,4 @@ export const TickerTape = forwardRef<HTMLDivElement, TickerTapeProps>(function T
       </div>
     </div>
   );
-});
+}

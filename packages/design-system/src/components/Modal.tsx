@@ -1,7 +1,6 @@
 'use client';
 
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode, RefObject } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes, RefObject } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { CloseIcon } from '../icons';
 import { cn } from '../lib/recipe';
@@ -10,6 +9,9 @@ import { dialogSurface } from './dialogSurface';
 import { usePopupRef } from './dialogPopupRef';
 import { Button } from './Button';
 import { ButtonGroup } from './ButtonGroup';
+import { useMessages } from './LocaleProvider';
+import { modal as modalMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 export interface ModalProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'className'> {
@@ -20,8 +22,11 @@ export interface ModalProps
    * control, and the default footer button. A state setter fits as it is.
    */
   onOpenChange: (open: boolean) => void;
+  /** The heading, which is also the dialog’s accessible name. */
   title: string;
+  /** The body. */
   children: ReactNode;
+  /** Actions along the bottom edge. Left out, there is one Close button. */
   footer?: ReactNode;
   /**
    * Close when the backdrop is clicked. On for the usual case; turn it off for
@@ -33,6 +38,14 @@ export interface ModalProps
    * out, focus goes to the dialog itself, so its title is what is announced.
    */
   initialFocus?: RefObject<HTMLElement | null>;
+  /**
+   * What takes focus when it closes. Left out, it goes back to what had it when the dialog opened, which for
+   * a dialog that was open from the start is nothing: name the button that opens it.
+   */
+  finalFocus?: RefObject<HTMLElement | null>;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'modal'>;
+  /** Added to the dialog itself. A `max-w-*` here wins over its own. */
   className?: string;
 }
 
@@ -78,8 +91,9 @@ export interface ModalProps
  * Pointing `initialFocus` at the popup restores what the hand-rolled
  * `tabIndex={-1}` container was for.
  */
-export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
+export function Modal(
   {
+    ref,
     open,
     onOpenChange,
     title,
@@ -87,12 +101,14 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
     footer,
     closeOnBackdropClick = true,
     initialFocus,
+    finalFocus,
+    labels,
     className,
     ...props
-  },
-  ref,
+  }: ModalProps & RefAttributes<HTMLDivElement>,
 ) {
   const slots = dialogSurface();
+  const messages = useMessages('modal', modalMessages, labels);
   const [popup, attachPopup] = usePopupRef(ref);
 
   const portalTheme = usePortalThemeAttribute();
@@ -119,6 +135,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
             // then silently falls back to the first tabbable element. Reading
             // `.current` at focus time is the same intent without the race.
             initialFocus={() => initialFocus?.current ?? popup.current}
+            finalFocus={finalFocus}
             data-slot="modal"
             data-framed=""
             // `class`, not an appended string: a caller's `max-w-3xl` would
@@ -142,7 +159,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
               <Dialog.Close
                 data-slot="modal-close"
                 className={slots.close()}
-                aria-label="Close dialog"
+                aria-label={messages.close}
               >
                 <CloseIcon size="md" />
               </Dialog.Close>
@@ -156,7 +173,7 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
             <ButtonGroup data-slot="modal-footer" controlSize="sm" className={slots.footer()}>
               {footer || (
                 <Button onClick={() => onOpenChange(false)}>
-                  Close
+                  {messages.dismiss}
                 </Button>
               )}
             </ButtonGroup>
@@ -165,4 +182,4 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
       </Dialog.Portal>
     </Dialog.Root>
   );
-});
+}

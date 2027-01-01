@@ -1,7 +1,7 @@
 import type { Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '306de897c4f1',
+  reviewed: '0911afbb7d4c',
   entries: {
     ChangeCount: {
       summary: 'The size of a change, as lines added and lines removed.',

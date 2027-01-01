@@ -7,6 +7,7 @@ import noEffect from 'eslint-plugin-react-you-might-not-need-an-effect';
 
 import { authoredClasses } from './scripts/authored-classes.mjs';
 import { composition } from './scripts/eslint-composition-rule.mjs';
+import { onceAPage } from './scripts/eslint-once-rule.mjs';
 import { stableSubscribe } from './scripts/eslint-subscribe-rule.mjs';
 import { noColourLiterals } from './scripts/eslint-token-rule.mjs';
 
@@ -53,7 +54,7 @@ import { noColourLiterals } from './scripts/eslint-token-rule.mjs';
  */
 
 // One object: flat config refuses the same plugin name given twice as different objects.
-const designSystem = { rules: { 'no-colour-literals': noColourLiterals, 'stable-subscribe': stableSubscribe, composition } };
+const designSystem = { rules: { 'no-colour-literals': noColourLiterals, 'stable-subscribe': stableSubscribe, composition, 'once-a-page': onceAPage } };
 
 export default tseslint.config(
   // First, so that the rules below win: it switches `rules-of-hooks` off in
@@ -112,7 +113,7 @@ export default tseslint.config(
       tailwindcss: {
         // Singular `src/style.css` is the plugin's default and does not exist here.
         cssConfigPath: 'src/styles.css',
-        // `recipe` is this repo's name for `tv`. Without it the plugin never looks
+        // `recipe` is this repo's own builder. Without it the plugin never looks
         // inside a recipe — which is where most class strings live.
         functions: ['classnames', 'clsx', 'cn', 'cva', 'tv', 'recipe', 'twMerge'],
       },
@@ -162,8 +163,8 @@ export default tseslint.config(
   },
 
   {
-    // Parts go together the way they were measured to hold (docs/testing.md). At zero, so an
-    // error. The apps' configs use it too.
+    // Parts go together the way they were measured to hold (docs/testing.md), and what a page has
+    // one of is written once (DESIGN.md §6). At zero, so errors. The apps' configs use it too.
     name: 'design-system/composition',
     files: ['src/components/**/*.tsx', 'src/stories/**/*.tsx'],
     languageOptions: {
@@ -171,7 +172,7 @@ export default tseslint.config(
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
     plugins: { 'design-system': designSystem },
-    rules: { 'design-system/composition': ['error', { local: true }] },
+    rules: { 'design-system/composition': ['error', { local: true }], 'design-system/once-a-page': ['error', { local: true }] },
   },
 
   {

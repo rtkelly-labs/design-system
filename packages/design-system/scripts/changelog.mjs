@@ -22,7 +22,7 @@ import { promisify } from 'node:util';
 
 import { REPO_ROOT } from './repo-root.mjs';
 
-const REPO = process.env.GITHUB_REPOSITORY ?? 'rtkelly-labs/design-system';
+const REPO = process.env.GITHUB_REPOSITORY ?? 'umbound/design-system';
 const PACKAGE = 'packages/design-system';
 const SHIPPED = [
   ...['src', 'tokens', 'terminal', 'skills', 'package.json'].map((name) => `${PACKAGE}/${name}`),
@@ -176,6 +176,20 @@ async function between(to, from) {
   return render(changes);
 }
 
+function previousReleaseTag(to) {
+  for (const pattern of ['v*', 'archive/rtkelly-labs/v*']) {
+    try {
+      return git('describe', '--tags', '--abbrev=0', '--match', pattern, `${to}^`).trim();
+    } catch {
+      // No tag matching this pattern is reachable from `${to}^`; try the next fallback.
+    }
+  }
+  if (git('rev-parse', '--is-shallow-repository').trim() === 'true') {
+    throw new Error('No release tag found in shallow clone; run `git fetch --unshallow --tags` first.');
+  }
+  return git('rev-list', '--max-parents=0', to).trim().split('\n')[0];
+}
+
 async function main(args) {
   if (args[0] === '--pr') {
     const { title: subject, body, number } = await pull(args[1]);
@@ -187,7 +201,7 @@ async function main(args) {
     }
     return;
   }
-  const [to = 'HEAD', from = git('describe', '--tags', '--abbrev=0', '--match', 'v*', `${to}^`).trim()] = args;
+  const [to = 'HEAD', from = previousReleaseTag(to)] = args;
   console.log(await between(to, from));
 }
 

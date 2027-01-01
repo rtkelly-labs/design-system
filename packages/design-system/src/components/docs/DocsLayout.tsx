@@ -1,11 +1,14 @@
 'use client';
 
-import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { useOnWiden, useWideViewport } from '../../hooks/useWideViewport';
 import { cn } from '../../lib/recipe';
 import { Drawer } from '../Drawer';
 import { SidebarSectionsContext, type SectionOverrides } from './sidebarSections';
+import { useMessages } from '../LocaleProvider';
+import { docsLayout as docsLayoutMessages } from '../../messages/en/shell';
+import type { Labels } from '../../messages/messages';
 
 interface DocsLayoutOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'> {
   /** Rendered above everything, sticky. Normally a `DocsHeader`. */
@@ -14,10 +17,14 @@ interface DocsLayoutOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, 'child
   sidebar?: ReactNode;
   /** Right rail. Normally a `TableOfContents`. Hidden below `xl`. */
   toc?: ReactNode;
+  /** The page, in the column between the rails. */
   children: ReactNode;
   /** The drawer's heading, and the name a screen reader announces as it opens. */
   sidebarTitle?: string;
+  /** Added to the outermost element. */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'docsLayout'>;
 }
 
 /** An open drawer holds focus, so whatever opens it has to be able to close it. */
@@ -59,20 +66,22 @@ function DrawerSidebar({ onPresence, children }: { onPresence: (present: boolean
  * A skip link to the content is the first thing a keyboard reaches, before the
  * header.
  */
-export const DocsLayout = forwardRef<HTMLDivElement, DocsLayoutProps>(function DocsLayout(
+export function DocsLayout(
   {
+    ref,
     header,
     sidebar,
     toc,
     children,
     sidebarOpen = false,
     onCloseSidebar,
-    sidebarTitle = 'Navigation',
+    sidebarTitle,
     className = '',
+    labels,
     ...props
-  },
-  ref,
+  }: DocsLayoutProps & RefAttributes<HTMLDivElement>,
 ) {
+  const messages = useMessages('docsLayout', docsLayoutMessages, labels);
   const wide = useWideViewport();
   const drawerOpen = sidebarOpen && !wide;
   const [inDrawer, setInDrawer] = useState(false);
@@ -93,9 +102,9 @@ export const DocsLayout = forwardRef<HTMLDivElement, DocsLayoutProps>(function D
     <div ref={ref} {...props} data-slot="docs-layout" className={cn('docs-layout', className)}>
       <a
         href="#docs-content"
-        className="docs-skip-link sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:border-2 focus:border-edge-strong focus:bg-surface-base focus:px-4 focus:py-2 focus:font-bold focus:text-content-primary"
+        className="docs-skip-link sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:border-2 focus:border-edge-strong focus:bg-surface-base focus:px-4 focus:py-2 focus:type-strong focus:text-content-primary"
       >
-        Skip to content
+        {messages.skip}
       </a>
 
       {header}
@@ -112,7 +121,7 @@ export const DocsLayout = forwardRef<HTMLDivElement, DocsLayoutProps>(function D
                 open={drawerOpen}
                 onOpenChange={(next) => { if (!next) onCloseSidebar?.(); }}
                 placement="left"
-                title={sidebarTitle}
+                title={sidebarTitle ?? messages.sidebarTitle}
               >
                 <DrawerSidebar onPresence={setInDrawer}>{sidebar}</DrawerSidebar>
               </Drawer>
@@ -128,4 +137,4 @@ export const DocsLayout = forwardRef<HTMLDivElement, DocsLayoutProps>(function D
       </div>
     </div>
   );
-});
+}

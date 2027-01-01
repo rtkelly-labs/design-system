@@ -2,7 +2,8 @@
 
 import { useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
-import { A11yProvider, ThemeProvider, ToastProvider, isThemeLevel } from '@rtkelly-labs/design-system';
+import { A11yProvider, ThemeProvider, ToastProvider, isThemeLevel } from '@umbound/design-system';
+import { PAGE_DENSITY } from './pageDensity';
 
 const never = () => () => {};
 /** Only by a level there is, as the head script has it. */
@@ -14,7 +15,7 @@ export function Providers({ children }: { children: ReactNode }) {
   const persist = !useSyncExternalStore(never, pinned, () => false);
   return (
     <ThemeProvider defaultLevel="slate" persist={persist}>
-      <A11yProvider>
+      <A11yProvider settingsHref="/display/" pageDensity={PAGE_DENSITY}>
         <ToastProvider>{children}</ToastProvider>
       </A11yProvider>
     </ThemeProvider>

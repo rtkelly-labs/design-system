@@ -1,7 +1,6 @@
 'use client';
 
-import { forwardRef } from 'react';
-import type { ComponentPropsWithRef, InputHTMLAttributes, Ref, TextareaHTMLAttributes } from 'react';
+import type { ComponentPropsWithRef, InputHTMLAttributes, Ref, RefAttributes, TextareaHTMLAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 import { Field as BaseField } from '@base-ui/react/field';
 import { mergeProps } from '@base-ui/react/merge-props';
@@ -37,8 +36,8 @@ import type { ControlSize } from '../theme/media';
  * Exported for `./Select` (#164), whose closed trigger has to look like the
  * native control it replaced — one recipe is what makes that true rather than
  * approximately true. `src/index.ts` names this module's exports rather than
- * re-exporting it wholesale, so the recipe, and the `tailwind-variants` type
- * it carries, stays out of the published `.d.ts`.
+ * re-exporting it wholesale, so the recipe, and the type it carries, stays out
+ * of the published `.d.ts`.
  */
 export const fieldControl = recipe({
   slots: {
@@ -150,8 +149,9 @@ export interface InputProps
  * field takes focus. It is not a live region. Pair a form with `ErrorSummary`,
  * which is what announces a failed submit.
  */
-export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
+export function Input(
   {
+    ref,
     label,
     error,
     helperText,
@@ -168,8 +168,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     id,
     style,
     ...props
-  },
-  ref,
+  }: InputProps & RefAttributes<HTMLInputElement>,
 ) {
   const styles = fieldControl({ invalid: Boolean(error), size: size ?? 'inherit' });
 
@@ -187,16 +186,15 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       />
     </FieldFrame>
   );
-});
-
-Input.displayName = 'Input';
+}
 
 export interface TextAreaProps
   extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'className'>,
     FieldProps {}
 
-export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextArea(
+export function TextArea(
   {
+    ref,
     label,
     error,
     helperText,
@@ -211,8 +209,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
     id,
     style,
     ...props
-  },
-  ref,
+  }: TextAreaProps & RefAttributes<HTMLTextAreaElement>,
 ) {
   const styles = fieldControl({ shape: 'box', invalid: Boolean(error) });
 
@@ -248,6 +245,4 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
       />
     </FieldFrame>
   );
-});
-
-TextArea.displayName = 'TextArea';
+}

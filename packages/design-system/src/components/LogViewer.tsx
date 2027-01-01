@@ -3,7 +3,6 @@
 import { ChevronDownIcon, ChevronRightIcon } from '../icons';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
-  forwardRef,
   useCallback,
   useEffect,
   useId,
@@ -14,6 +13,7 @@ import {
   type HTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
+  type RefAttributes,
 } from 'react';
 import { focusFromKey } from '../lib/focusFromKey';
 import {
@@ -27,6 +27,9 @@ import {
 import { recipe } from '../lib/recipe';
 import { formatTimestamp, normaliseRange, type TimeRange as TimeWindow } from '../lib/timeRange';
 import type { LogSeverity } from '../lib/severity';
+import { logViewer as logViewerMessages } from '../messages/en/traces';
+import type { Labels } from '../messages/messages';
+import { useMessages } from './LocaleProvider';
 import { SeverityBadge } from './SeverityBadge';
 import { useTimeCursor, useTimeRange } from './TimeRange';
 
@@ -57,13 +60,13 @@ const logViewer = recipe({
     // The columns are in `ch`, so the row keeps the code font its lines have and only the words are notes.
     header: 'sticky top-0 z-10 grid h-8 min-w-[36rem] items-center gap-3 border-b border-edge-default bg-surface-raised px-2 text-content-muted *:type-note',
     list: 'flex min-w-[36rem] flex-col',
-    row: 'flex flex-col border-l-2 border-l-transparent',
-    summary: 'grid h-8 w-full cursor-pointer items-center gap-3 border-b border-edge-subtle px-2 text-left hover:bg-surface-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
+    row: 'flex flex-col border-l-4 border-l-transparent',
+    summary: 'grid h-8 w-full cursor-pointer items-center gap-3 border-b border-edge-subtle pr-2 pl-1 text-left hover:bg-surface-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
     toggle: 'select-none text-center text-content-muted',
     time: 'whitespace-nowrap text-content-secondary',
     severity: 'flex',
     service: 'truncate text-content-secondary',
-    message: 'truncate',
+    body: 'truncate',
     detail: 'flex flex-col gap-2 border-b border-edge-subtle bg-surface-sunken px-2 py-2 pl-8',
     full: 'whitespace-pre-wrap break-words',
     fields: 'grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1',
@@ -72,7 +75,7 @@ const logViewer = recipe({
     traceButton: 'ml-3 cursor-pointer border border-accent-primary px-1.5 text-accent-primary hover:bg-accent-primary hover:text-content-inverse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
     mark: 'bg-accent-primary text-content-inverse',
     empty: 'px-3 py-8 text-center text-content-muted',
-    jump: 'absolute bottom-3 right-3 z-20 cursor-pointer border-2 border-edge-strong bg-surface-overlay px-2 py-1 text-content-primary shadow-hard-sm hover:bg-accent-primary hover:text-content-inverse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
+    jump: 'absolute bottom-3 right-3 z-20 cursor-pointer border-2 border-edge-strong bg-surface-raised px-2 py-1 text-content-primary shadow-hard-sm hover:bg-accent-primary hover:text-content-inverse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
   },
   variants: {
     // The service column collapses away when no line names one.
@@ -133,8 +136,10 @@ export interface LogViewerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   defaultExpanded?: readonly string[];
   /** Replaces the empty-state text. */
   emptyText?: ReactNode;
-  /** Accessible name for the list. Default `Log lines`. */
+  /** Accessible name for the list. Default: the `label` message, `Log lines`. */
   label?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'logViewer'>;
 }
 
 /**
@@ -150,8 +155,9 @@ export interface LogViewerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
  * through the lines, Enter or Space toggles one, Right expands and Left
  * collapses — hand-rolled, per the one-interaction-library rule.
  */
-export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function LogViewer(
+export function LogViewer(
   {
+    ref,
     entries,
     order = 'asc',
     query,
@@ -166,13 +172,14 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
     announce = false,
     defaultExpanded = [],
     emptyText,
-    label = 'Log lines',
+    label,
+    labels,
     className,
     ...props
-  },
-  ref,
+  }: LogViewerProps & RefAttributes<HTMLDivElement>,
 ) {
   const uid = useId();
+  const messages = useMessages('logViewer', logViewerMessages, labels);
   const shared = useTimeRange();
   const sharedCursor = useTimeCursor();
   const range = normaliseRange(rangeProp) ?? (followRange ? shared?.range ?? null : null);
@@ -270,11 +277,21 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
   };
 
   // ---- Roving focus ----------------------------------------------------
-  const [activeId, setActiveId] = useState<string | null>(null);
+  // The line, and the lines it was among: its place is still known when it has been filtered out, here or by the consumer.
+  const [active, setActive] = useState<{ line: LogEntry; among: readonly LogEntry[] } | null>(null);
+  const foundIndex = active === null ? -1 : rows.findIndex((entry) => entry.id === active.line.id);
+  // Where the active line was, when it has been filtered out: how many lines come before it.
+  const gap = (() => {
+    if (active === null || foundIndex !== -1) return null;
+    const { line, among } = active;
+    // Lines of the same time keep the order they came in.
+    const earlier = new Set(among.slice(0, among.findIndex((entry) => entry.id === line.id)).map((entry) => entry.id));
+    return rows.filter((entry) => (entry.time === line.time ? earlier.has(entry.id) : entry.time < line.time === (order === 'asc'))).length;
+  })();
   const activeIndex = (() => {
-    const found = activeId === null ? -1 : rows.findIndex((entry) => entry.id === activeId);
-    if (found !== -1) return found;
+    if (foundIndex !== -1) return foundIndex;
     if (!rows.length) return -1;
+    if (gap !== null) return Math.min(gap, rows.length - 1);
     return follow ? (order === 'asc' ? rows.length - 1 : 0) : 0;
   })();
   const rowRefs = useRef(new Map<string, HTMLButtonElement>());
@@ -292,7 +309,7 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
     const target = rows[Math.max(0, Math.min(rows.length - 1, index))];
     if (!target) return;
     pendingFocus.current = { id: target.id, focus };
-    setActiveId(target.id);
+    setActive({ line: target, among: entries });
     if (virtual) virtualizer.scrollToIndex(rows.indexOf(target), { align: 'auto' });
     const node = rowRefs.current.get(target.id);
     if (node) {
@@ -304,7 +321,20 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
       scrollRef.current?.focus({ preventScroll: true });
     }
   };
-  const activeRendered = activeIndex !== -1 && rendered.includes(activeIndex);
+  // A line that is scrolled out of the window, or filtered out, takes its focus along. The box has it then, and
+  // steers as that line would, without going back to it.
+  const focusInList = useRef(false);
+  const holding = useRef(false);
+  // The one tab stop is the box for as long, or Tab would go to a line rather than leave.
+  const [isHeld, setIsHeld] = useState(false);
+  useLayoutEffect(() => {
+    if (!focusInList.current || document.activeElement !== document.body) return;
+    focusInList.current = false;
+    holding.current = true;
+    scrollRef.current?.focus({ preventScroll: true });
+    holding.current = false;
+  });
+  const isLineStop = !isHeld && activeIndex !== -1 && rendered.includes(activeIndex);
 
   const setOpen = (id: string, open: boolean) => {
     setExpanded((current) => {
@@ -362,26 +392,26 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
             if (node) rowRefs.current.set(entry.id, node);
             else rowRefs.current.delete(entry.id);
           }}
-          tabIndex={index === activeIndex ? 0 : -1}
+          tabIndex={index === activeIndex && !isHeld ? 0 : -1}
           aria-expanded={open}
           aria-controls={open ? detailId : undefined}
-          aria-label={describeLogEntry(entry)}
+          aria-label={describeLogEntry(entry, messages.timeZone)}
           className={styles.summary()}
           onClick={() => {
-            setActiveId(entry.id);
+            setActive({ line: entry, among: entries });
             setOpen(entry.id, !open);
           }}
           onFocus={() => {
-            setActiveId(entry.id);
+            setActive({ line: entry, among: entries });
             hover(entry);
           }}
           onKeyDown={(event) => onRowKeyDown(event, index, entry)}
         >
           <span aria-hidden="true" className={styles.toggle()}>{open ? <ChevronDownIcon /> : <ChevronRightIcon />}</span>
-          <time dateTime={new Date(entry.time).toISOString()} className={styles.time()}>{stamp}</time>
-          <span className={styles.severity()}><SeverityBadge severity={entry.severity} className="px-1 py-0 border" /></span>
-          {hasServices ? <span className={styles.service()} title={entry.service}>{entry.service ?? ''}</span> : null}
-          <Highlighted text={entry.message} query={query} className={styles.message()} />
+          <time dateTime={new Date(entry.time).toISOString()} className={styles.time()}>{stamp}</time>{' '}
+          <span className={styles.severity()}><SeverityBadge severity={entry.severity} className="px-1 py-0 border" /></span>{' '}
+          {hasServices ? <span className={styles.service()} title={entry.service}>{entry.service ?? ''}</span> : null}{' '}
+          <Highlighted text={entry.message} query={query} className={styles.body()} />
         </button>
         {open ? (
           <div id={detailId} data-slot="log-viewer-detail" className={styles.detail()}>
@@ -396,7 +426,7 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
                 ))}
                 {entry.traceId ? (
                   <div className="contents">
-                    <dt className={styles.key()}>trace_id</dt>
+                    <dt className={styles.key()}>{messages.traceId}</dt>
                     <dd className={styles.value()}>
                       {entry.traceId}
                       {onTraceSelect ? (
@@ -406,7 +436,7 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
                           className={styles.traceButton()}
                           onClick={() => onTraceSelect(entry.traceId as string, entry)}
                         >
-                          View trace
+                          {messages.viewTrace}
                         </button>
                       ) : null}
                     </dd>
@@ -414,7 +444,7 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
                 ) : null}
                 {entry.spanId ? (
                   <div className="contents">
-                    <dt className={styles.key()}>span_id</dt>
+                    <dt className={styles.key()}>{messages.spanId}</dt>
                     <dd className={styles.value()}>{entry.spanId}</dd>
                   </div>
                 ) : null}
@@ -427,7 +457,7 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
   };
 
   const filteredOut = Boolean(query?.trim()) || Boolean(severities);
-  const empty = emptyText ?? (filteredOut ? 'No log lines match.' : 'No log lines in this range.');
+  const empty = emptyText ?? (filteredOut ? messages.noMatch : messages.empty);
 
   return (
     <div ref={ref} data-slot="log-viewer" data-follow={follow || undefined} {...props} className={styles.root({ className })}>
@@ -437,29 +467,43 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
         data-slot="log-viewer-scroll"
         role="log"
         aria-live={announce ? 'polite' : 'off'}
-        aria-label={label}
+        aria-label={label ?? messages.label}
         // The list is the one tab stop. When the active line has been windowed
         // away, the box itself takes the stop and hands focus back to it.
-        tabIndex={activeRendered ? -1 : 0}
+        tabIndex={isLineStop ? -1 : 0}
         className={styles.scroll()}
         style={scrollBoxStyle(height)}
         onScroll={onScroll}
         onMouseLeave={leave}
+        onBlur={() => {
+          focusInList.current = false;
+          setIsHeld(false);
+        }}
         onFocus={(event) => {
+          focusInList.current = event.target !== event.currentTarget;
+          if (holding.current) {
+            setIsHeld(true);
+            return;
+          }
           if (event.target === event.currentTarget && activeIndex !== -1 && !pendingFocus.current) moveTo(activeIndex, (node) => node.focus());
         }}
         onKeyDown={(event) => {
           // While the box holds the stop, it steers as the active line would.
-          if (event.target === event.currentTarget && activeIndex !== -1) onRowKeyDown(event, activeIndex, rows[activeIndex]);
+          if (event.target !== event.currentTarget || activeIndex === -1) return;
+          // A line that is gone has nothing to open or close, and its neighbour was not asked to.
+          if (gap !== null && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) return;
+          // From a line that is gone, down is the line after it and up the one before.
+          const from = gap === null ? activeIndex : event.key === 'ArrowDown' || event.key === 'PageDown' ? gap - 1 : gap;
+          onRowKeyDown(event, from, rows[activeIndex]);
         }}
       >
         {showHeader ? (
           <div aria-hidden="true" data-slot="log-viewer-header" className={styles.header()}>
             <span />
-            <span>Time (UTC)</span>
-            <span>Level</span>
-            {hasServices ? <span>Service</span> : null}
-            <span>Message</span>
+            <span>{messages.columnTime}</span>
+            <span>{messages.columnLevel}</span>
+            {hasServices ? <span>{messages.columnService}</span> : null}
+            <span>{messages.columnMessage}</span>
           </div>
         ) : null}
         {rows.length === 0 ? (
@@ -480,11 +524,9 @@ export const LogViewer = forwardRef<HTMLDivElement, LogViewerProps>(function Log
       </div>
       {follow && !pinned && rows.length ? (
         <button type="button" data-slot="log-viewer-jump" className={styles.jump()} onClick={jumpToLatest}>
-          Jump to latest{newCount ? ` (${newCount} new)` : ''}
+          {messages.jump(newCount)}
         </button>
       ) : null}
     </div>
   );
-});
-
-LogViewer.displayName = 'LogViewer';
+}

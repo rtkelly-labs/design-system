@@ -72,8 +72,8 @@ env:
   # on the run page for 7, because `evidence-archive.yml` publishes them as
   # release assets that do not expire.
   EVIDENCE_RETENTION: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 14 || 7 }}
-  # Which weekly release a main commit's evidence goes to is its commit time's
-  # ISO week; the manifest records it so the archive and readers agree.
+  # Which daily release a main commit's evidence goes to is its commit time's
+  # UTC date; the manifest records it so the archive and readers agree.
   EVIDENCE_COMMIT_TIME: ${{ github.event.head_commit.timestamp }}
 
 jobs:
@@ -86,7 +86,7 @@ jobs:
     # fonts and the rasteriser that printed a PDF are the ones that checked it.
     # `check:governance` holds every rendering job's image equal.
     container:
-      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --ipc=host --init
     # Container jobs default to sh; the render scripts use Bash.
     defaults:
@@ -110,10 +110,10 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
 
-      # The report package resolves `@rtkelly-labs/design-system` through its
+      # The report package resolves `@umbound/design-system` through its
       # `exports` map, so `dist/` has to exist first.
       - name: Build Package
-        run: pnpm --filter @rtkelly-labs/design-system build
+        run: pnpm --filter @umbound/design-system build
 
       # Strict, with --pdf: an overflowing sheet or a lint warning fails here.
       - name: Render Manifesto

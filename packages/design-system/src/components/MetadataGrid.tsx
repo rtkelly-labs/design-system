@@ -1,5 +1,8 @@
-import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
+import { metadataGrid as metadataGridMessages } from '../messages/en/controls';
+import { withLabels } from '../messages/messages';
+import type { Labels } from '../messages/messages';
 
 export interface MetadataGridSeries {
   /** Series title or name. */
@@ -32,6 +35,8 @@ export interface MetadataGridProps extends HTMLAttributes<HTMLDivElement> {
   tags?: string[];
   /** Arbitrary custom cells to override or augment standard editorial cells. */
   items?: MetadataGridCustomItem[];
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'metadataGrid'>;
 }
 
 /**
@@ -51,19 +56,20 @@ export interface MetadataGridProps extends HTMLAttributes<HTMLDivElement> {
  * />
  * ```
  */
-export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
-  function MetadataGrid(
+export function MetadataGrid(
     {
+      ref,
       published,
       readTime,
       series,
       tags,
       items,
       className,
+      labels,
       ...props
-    },
-    ref,
+    }: MetadataGridProps & RefAttributes<HTMLDivElement>,
   ) {
+    const messages = withLabels(metadataGridMessages, labels);
     return (
       <div
         ref={ref}
@@ -73,7 +79,7 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
         className={cn('@container min-w-0 max-w-full [contain-intrinsic-inline-size:28rem]', className)}
         {...props}
       >
-        <div className="grid grid-cols-2 @md:grid-cols-4 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base type-data text-content-primary divide-y strong:divide-y-2 @md:divide-y-0 strong:@md:divide-y-0 @md:divide-x strong:@md:divide-x-2 divide-edge-default strong:divide-edge-strong [&>*:nth-child(even)]:border-l strong:[&>*:nth-child(even)]:border-l-2 [&>*:nth-child(even)]:border-edge-default strong:[&>*:nth-child(even)]:border-edge-strong @md:[&>*:nth-child(even)]:border-l-0 strong:@md:[&>*:nth-child(even)]:border-l-0 strong:shadow-hard-sm">
+        <div className="grid grid-cols-2 @md:grid-cols-4 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base type-data break-words hyphens-auto text-content-primary divide-y strong:divide-y-2 @md:divide-y-0 strong:@md:divide-y-0 @md:divide-x strong:@md:divide-x-2 divide-edge-default strong:divide-edge-strong [&>*:nth-child(even)]:border-l strong:[&>*:nth-child(even)]:border-l-2 [&>*:nth-child(even)]:border-edge-default strong:[&>*:nth-child(even)]:border-edge-strong @md:[&>*:nth-child(even)]:border-l-0 strong:@md:[&>*:nth-child(even)]:border-l-0 strong:shadow-hard-sm">
         {items ? (
           items.map((item, idx) => (
             <div
@@ -90,7 +96,7 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
               {item.href ? (
                 <a
                   href={item.href}
-                  className="type-data type-strong text-accent-secondary hover:underline truncate"
+                  className="type-data type-strong text-accent-secondary hover:underline truncate large-targets:min-h-11 large-targets:content-center"
                 >
                   {item.value}
                 </a>
@@ -112,7 +118,7 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
                 data-slot="metadata-grid-label"
                 className="type-label text-content-muted mb-1"
               >
-                Published
+                {messages.published}
               </span>
               <span
                 data-slot="metadata-grid-value"
@@ -131,7 +137,7 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
                 data-slot="metadata-grid-label"
                 className="type-label text-content-muted mb-1"
               >
-                Read time
+                {messages.readTime}
               </span>
               <span
                 data-slot="metadata-grid-value"
@@ -150,13 +156,13 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
                 data-slot="metadata-grid-label"
                 className="type-label text-content-muted mb-1"
               >
-                Series track
+                {messages.series}
               </span>
               {series ? (
                 series.href ? (
                   <a
                     href={series.href}
-                    className="type-data type-strong text-accent-secondary hover:underline break-words"
+                    className="type-data type-strong text-accent-secondary hover:underline break-words large-targets:min-h-11 large-targets:content-center"
                     title={series.name}
                   >
                     {series.name}
@@ -175,7 +181,7 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
                 )
               ) : (
                 <span className="type-data type-strong text-content-muted">
-                  Standalone
+                  {messages.standalone}
                 </span>
               )}
             </div>
@@ -189,7 +195,7 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
                 data-slot="metadata-grid-label"
                 className="type-label text-content-muted mb-1"
               >
-                Topics
+                {messages.topics}
               </span>
               {tags && tags.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5 mt-0.5">
@@ -216,7 +222,4 @@ export const MetadataGrid = forwardRef<HTMLDivElement, MetadataGridProps>(
         </div>
       </div>
     );
-  },
-);
-
-MetadataGrid.displayName = 'MetadataGrid';
+}

@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import { Fragment, type HTMLAttributes, type ReactNode, type RefAttributes } from 'react';
 import { ChevronDownIcon, ChevronRightIcon } from '../icons';
 import { cn, recipe } from '../lib/recipe';
 import { childrenToText, slugify } from '../lib/slug';
@@ -23,23 +22,24 @@ const document_ = recipe({
     // often ends up. Utilities rather than an `@media print` block, because a
     // stylesheet is not where styling lives here.
     root: 'mx-auto w-full max-w-4xl bg-surface-base px-6 py-12 font-sans text-content-primary sm:px-8 print:max-w-none print:px-0 print:py-0',
-    header: 'mb-10 border-b strong:border-b-4 border-edge-default strong:border-edge-strong pb-6',
-    title: 'max-sm:wrap-anywhere font-display text-3xl font-bold uppercase leading-tight tracking-tight sm:text-4xl',
-    subtitle: 'mt-3 max-w-2xl font-sans text-base text-content-secondary',
+    // A long title is 30px on a phone. The size goes to the type role, which adds the reader's text size to it.
+    header: '[--phone-title:min(1.875rem,var(--ds-role-heading-1-size,2.25rem))] mb-10 border-b strong:border-b-4 border-edge-default strong:border-edge-strong pb-6',
+    title: 'max-sm:wrap-anywhere type-heading-1 max-sm:[--ds-role-heading-1-size:var(--phone-title)]',
+    subtitle: 'mt-3 max-w-2xl type-body text-content-secondary',
     meta: 'mt-6 flex flex-wrap gap-x-8 gap-y-3',
     metaItem: 'flex flex-col gap-0.5',
-    metaLabel: 'font-sans text-xs font-bold text-content-muted',
-    metaValue: 'font-sans text-sm text-content-secondary',
+    metaLabel: 'type-label text-content-muted',
+    metaValue: 'type-data text-content-secondary',
     body: 'flex flex-col gap-8',
     section: 'scroll-mt-4 break-inside-avoid',
     sectionTitle:
-      'mb-4 border-b-2 border-edge-subtle pb-2 font-display text-xl font-bold tracking-tight',
+      'mb-4 border-b-2 border-edge-subtle pb-2 type-heading-3',
     sectionBody: 'flex flex-col gap-4',
     details: 'group border-y border-edge-subtle',
     summary:
-      'flex cursor-pointer list-none items-center gap-3 px-3 py-3 font-sans text-sm font-bold '
+      'flex cursor-pointer list-none items-center gap-3 px-3 py-3 type-data type-strong '
       + 'text-content-primary marker:content-none hover:bg-surface-sunken',
-    summaryNote: 'font-normal text-content-muted',
+    summaryNote: 'type-normal text-content-muted',
     detailsBody: 'px-3 pt-1 pb-4',
   },
 });
@@ -63,6 +63,16 @@ export interface ReportDocumentProps extends Omit<HTMLAttributes<HTMLElement>, '
   className?: string;
 }
 
+/** A name such as `Acme.Billing.Invoices` may break after a dot, a slash or an underscore, before it breaks inside a word. */
+function withBreaks(title: string): ReactNode {
+  return title.split(/(?<=[./_])(?=\S)/).map((part, index) => (
+    <Fragment key={index}>
+      {index > 0 ? <wbr /> : null}
+      {part}
+    </Fragment>
+  ));
+}
+
 /**
  * The page frame for a generated report: a titled header with a metadata
  * strip, and a body that spaces its own sections.
@@ -81,16 +91,15 @@ export interface ReportDocumentProps extends Omit<HTMLAttributes<HTMLElement>, '
  * Use `ReportSection` for its parts and `ReportDetails` for anything folded
  * away; both are documented on this page.
  */
-export const ReportDocument = forwardRef<HTMLElement, ReportDocumentProps>(function ReportDocument(
-  { title, subtitle, meta, children, className, ...props },
-  ref,
+export function ReportDocument(
+  { ref, title, subtitle, meta, children, className, ...props }: ReportDocumentProps & RefAttributes<HTMLElement>,
 ) {
   const styles = document_();
 
   return (
     <article data-slot="report-document" ref={ref} className={cn(styles.root(), className)} {...props}>
       <header className={styles.header()}>
-        <h1 className={styles.title()}>{title}</h1>
+        <h1 className={styles.title()}>{typeof title === 'string' ? withBreaks(title) : title}</h1>
         {subtitle ? <p className={styles.subtitle()}>{subtitle}</p> : null}
         {meta && meta.length > 0 ? (
           <dl className={styles.meta()}>
@@ -106,7 +115,7 @@ export const ReportDocument = forwardRef<HTMLElement, ReportDocumentProps>(funct
       <div className={styles.body()}>{children}</div>
     </article>
   );
-});
+}
 
 /**
  * A titled section inside a report. Headings carry the display font from
@@ -127,9 +136,8 @@ export interface ReportSectionProps extends Omit<HTMLAttributes<HTMLElement>, 't
   className?: string;
 }
 
-export const ReportSection = forwardRef<HTMLElement, ReportSectionProps>(function ReportSection(
-  { title, id, children, className, ...props },
-  ref,
+export function ReportSection(
+  { ref, title, id, children, className, ...props }: ReportSectionProps & RefAttributes<HTMLElement>,
 ) {
   const styles = document_();
   const anchor = id ?? slugify(childrenToText(title));
@@ -139,7 +147,7 @@ export const ReportSection = forwardRef<HTMLElement, ReportSectionProps>(functio
       <div className={styles.sectionBody()}>{children}</div>
     </section>
   );
-});
+}
 
 /**
  * A collapsible block, built on `<details>`.
@@ -168,8 +176,7 @@ export interface ReportDetailsProps extends HTMLAttributes<HTMLDetailsElement> {
   className?: string;
 }
 
-export const ReportDetails = forwardRef<HTMLDetailsElement, ReportDetailsProps>(
-  function ReportDetails({ summary, note, open, children, className, ...props }, ref) {
+export function ReportDetails({ ref, summary, note, open, children, className, ...props }: ReportDetailsProps & RefAttributes<HTMLDetailsElement>) {
     const styles = document_();
     return (
       <details data-slot="report-details" ref={ref} open={open} className={cn(styles.details(), className)} {...props}>
@@ -185,14 +192,4 @@ export const ReportDetails = forwardRef<HTMLDetailsElement, ReportDetailsProps>(
         <div className={styles.detailsBody()}>{children}</div>
       </details>
     );
-  },
-);
-
-/*
- * `forwardRef` requires these: `check:component-contract` gates displayName at
- * budget 0, and without them a ref-forwarding component shows as
- * `ForwardRef(...)` in React DevTools and in a failing test's output.
- */
-ReportDocument.displayName = 'ReportDocument';
-ReportSection.displayName = 'ReportSection';
-ReportDetails.displayName = 'ReportDetails';
+}

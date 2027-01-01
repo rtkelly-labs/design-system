@@ -1,8 +1,8 @@
 {
-  "name": "@rtkelly-labs/design-system-site",
+  "name": "@umbound/design-system-site",
   "version": "0.0.0",
   "private": true,
-  "description": "The applied design-system website: a Next.js App Router consumer built entirely from @rtkelly-labs/design-system, with a live homepage and the component documentation.",
+  "description": "The applied design-system website: a Next.js App Router consumer built entirely from @umbound/design-system, with a live homepage and the component documentation.",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -12,6 +12,7 @@
     "dev": "pnpm generate && next dev -p 8101",
     "build": "pnpm generate && next build",
     "start": "node ../../scripts/serve-deploy.mjs out --mount /site --port 8102",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test \"src/**/*.test.ts\"",
     "typecheck": "pnpm generate && tsc --noEmit",
     "check:tokens": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-tokens.mjs",
     "lint": "eslint --max-warnings 0 ."
@@ -20,7 +21,8 @@
     "@mdx-js/loader": "^3.2.0",
     "@mdx-js/react": "^3.2.0",
     "@next/mdx": "^16.5.3",
-    "@rtkelly-labs/design-system": "workspace:*",
+    "@umbound/design-system": "workspace:*",
+    "@umbound/design-system-samples": "workspace:*",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -38,6 +40,8 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-you-might-not-need-an-effect": "^1.4.1",
+    "fast-check": "^5.0.1",
+    "minisearch": "^7.3.0",
     "react-docgen-typescript": "^2.4.0",
     "shiki": "^4.8.3",
     "tailwindcss": "^4.3.5",

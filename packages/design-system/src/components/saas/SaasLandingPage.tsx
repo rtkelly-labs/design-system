@@ -71,10 +71,6 @@ export interface SaasLandingPageProps {
   deployLog?: string;
 }
 
-const DIVIDER_STYLE: React.CSSProperties = {
-  margin: '3rem 0',
-};
-
 // This page's feature copy. It lives here rather than in `Feature`, which holds
 // none: the landing page is one composition of the marketing sections, and its
 // words are its own.
@@ -89,7 +85,7 @@ const FEATURES = [
     title: 'Rule engine',
     accent: 'tertiary',
     icon: <BoltIcon size="xl" />,
-    desc: 'Custom automated regex & payee matching rules to categorize statement imports effortlessly.',
+    desc: 'Regex and payee rules that put each imported statement line in a category.',
   },
   {
     title: 'Drive backups',
@@ -106,53 +102,26 @@ const FEATURES = [
 function DeployPreview({ log }: { log: string }) {
   return (
     <div
-      style={{
-        maxWidth: '800px',
-        margin: '0 auto',
-        border: '3px solid var(--ds-border-strong)',
-        backgroundColor: 'var(--ds-code-ground)',
-        overflow: 'hidden',
-      }}
       // The page spends its strong drawing on the launch action and the recommended tier
       // (DESIGN.md §6), so the terminal is framed but does not lift unless a strong region holds it.
-      className="strong:shadow-[8px_8px_0_0_var(--ds-accent-primary)]"
+      className="mx-auto max-w-200 overflow-hidden border-3 border-edge-strong bg-code-ground strong:shadow-[8px_8px_0_0_var(--ds-accent-primary)]"
     >
       <div
-        className="type-code type-strong"
-        style={{
-          padding: '0.6rem 1rem',
-          borderBottom: '2px solid var(--ds-border-strong)',
-          backgroundColor: 'var(--ds-text-primary)',
-          color: 'var(--ds-surface-base)',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          // Narrow screens: the status drops below the filename as a unit, rather than each
-          // breaking mid-word into a stack of fragments.
-          flexWrap: 'wrap',
-          columnGap: '1rem',
-          rowGap: '0.25rem',
-          whiteSpace: 'nowrap',
-        }}
+        // Narrow screens: the status drops below the filename as a unit, rather than each
+        // breaking mid-word into a stack of fragments.
+        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b-2 border-edge-strong bg-content-primary px-4 py-2.5 whitespace-nowrap text-surface-base type-code type-strong"
       >
         <span>terminal_engine_demo.sh</span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span style={{ width: '8px', height: '8px', backgroundColor: 'var(--ds-intent-success)', display: 'inline-block' }} />
+        <span className="flex items-center gap-2">
+          <span className="inline-block size-2 bg-intent-success" />
           Status: active
         </span>
       </div>
       <pre
-        className="type-code"
+        className="m-0 overflow-x-auto p-6 text-left text-intent-success type-code"
         tabIndex={0}
         role="region"
         aria-label="Deployment log"
-        style={{
-          padding: '1.5rem',
-          color: 'var(--ds-intent-success)',
-          textAlign: 'left',
-          overflowX: 'auto',
-          margin: 0,
-        }}
       >
 {log}
       </pre>
@@ -178,15 +147,7 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
   deployLog = DEFAULT_DEPLOY_LOG,
 }) => {
   return (
-    <div data-slot="saas-landing-page" data-weight="strong"
-      style={{
-        maxWidth: '1200px',
-        margin: '0 auto',
-        padding: '3rem 1.5rem',
-        color: 'var(--ds-text-primary)',
-        fontFamily: 'var(--ds-font-body)',
-      }}
-    >
+    <div data-slot="saas-landing-page" data-weight="strong" className="mx-auto max-w-300 px-6 py-12 text-content-primary">
       <Hero
         eyebrow={<Badge accent="primary">SaaS infrastructure</Badge>}
         title={title}
@@ -207,7 +168,7 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
         {deployLog ? <DeployPreview log={deployLog} /> : null}
       </Hero>
 
-      <Divider style={DIVIDER_STYLE} />
+      <Divider className="my-12" />
 
       <FeatureGrid title="Built for extreme performance & control">
         {FEATURES.map((feature) => (
@@ -217,7 +178,7 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
         ))}
       </FeatureGrid>
 
-      <Divider style={DIVIDER_STYLE} />
+      <Divider className="my-12" />
 
       <PricingGrid title="Transparent pricing">
         {pricingTiers.map((tier) => (
@@ -234,7 +195,7 @@ export const SaasLandingPage: React.FC<SaasLandingPageProps> = ({
             action={
               <Button
                 variant={tier.accent}
-                style={{ width: '100%', justifyContent: 'center', display: 'flex' }}
+                className="flex w-full justify-center"
               >
                 {tier.ctaText || 'Select plan'}
               </Button>

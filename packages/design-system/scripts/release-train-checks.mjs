@@ -21,22 +21,21 @@
  * `backup-main` is housekeeping and says nothing about whether `main` is fit
  * to deploy.
  *
- * `parity` (`samples-parity.yml`) checks the latest *release*, built from git,
- * against the registry's tarball. Its weekly run reports on whatever commit is
- * `main`'s head, which it says nothing about, so a mismatch in a release
- * already published must not hold the deployment of the commits after it.
- *
  * `evidence` (ci.yml's manifest job) and `archive` (evidence-archive.yml,
  * which GitHub attaches to main's head) record what CI produced; neither says
  * anything about the code, and a red or slow one must not hold a deployment.
+ * `score` (ci.yml) adds up what the other jobs already decided, so it is the same.
  *
  * `walkthrough` (storybook-walkthrough.yml) photographs every story and asserts
  * nothing. It takes up to seven minutes a day, and
  * a train that finds it running waits for the next one, eight to sixteen hours.
+ *
+ * `exploration` (exploration.yml) uses the components at random each night. What it finds may be as old as
+ * the component, so it is an issue to follow up and never a reason not to deploy.
  * Matching is by substring, so these also cover any job whose name contains
  * them — none of the gating jobs does.
  */
-const OBSERVERS = ['backup-main', 'deployment-drift', 'parity', 'evidence', 'archive', 'walkthrough'];
+const OBSERVERS = ['backup-main', 'deployment-drift', 'evidence', 'archive', 'walkthrough', 'score', 'exploration'];
 
 /**
  * The train's own run, excluded by **run id** rather than by name.
@@ -60,6 +59,15 @@ function runIdOf(check) {
   const url = check.html_url || check.details_url || '';
   const match = url.match(/\/actions\/runs\/(\d+)\b/);
   return match ? match[1] : null;
+}
+
+/**
+ * @param output  one check run as JSON on each line, from every page; `null` when the request failed
+ * @throws when there is no answer to read, because the train must not take that for a commit with no checks
+ */
+export function readCheckRuns(output) {
+  if (output === null) throw new Error('the request failed');
+  return output.split('\n').filter(Boolean).map((line) => JSON.parse(line));
 }
 
 /**

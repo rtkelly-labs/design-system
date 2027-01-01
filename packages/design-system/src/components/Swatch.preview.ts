@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'b3bf393d8529',
+  reviewed: '5607c41b7697',
   entries: {
     Swatch: {
       summary: 'One colour with its name and value.',

@@ -107,7 +107,7 @@ jobs:
     # only comparable if both sides were drawn in one environment, and the
     # "before" side is the merge base, rendered in this same job.
     container:
-      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --ipc=host --init
     defaults:
       run:
@@ -170,7 +170,7 @@ jobs:
         run: >-
           node "${GITHUB_WORKSPACE}/.pr-evidence-tool/packages/design-system/scripts/evidence.mjs" before
           --base-sha "${BASE_SHA}"
-          --image dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+          --image 6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
           --out "${RUNNER_TEMP}/stored" --report "${RUNNER_TEMP}/base-run.json"
 
       - name: Setup
@@ -319,7 +319,7 @@ jobs:
     needs: resolve
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --ipc=host --init
     defaults:
       run:
@@ -346,10 +346,8 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
 
-      # Packs the package and installs the tarball, as `samples.yml` does.
-      - name: Install Samples
-        working-directory: apps/samples
-        run: node scripts/design-system.mjs local
+      - name: Build the Design System
+        run: pnpm --filter @umbound/design-system build
 
       - name: Visual Review
         id: review

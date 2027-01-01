@@ -31,8 +31,26 @@ gate nothing ([ADR 0009](./adr/0009-no-golden-images.md)).
 - **The types a consumer gets are tested from the build**, with `pnpm test:types`, because the bundler rewrites them on the
   way out. Keep it to promises a consumer leans on.
 
-Mutation testing (`pnpm test:mutation`) and random exploration (`pnpm test:explore`) are instruments, not gates. They
-run on a pull request that asks by label. Read what survived, not the score, and expect some of it not to matter.
+Mutation testing (`pnpm test:mutation`, and `pnpm test:mutation:logic` for pure modules with string literals mutated)
+and random exploration (`pnpm test:explore`) are instruments, not gates. They run on a pull request that asks by label.
+Read what survived, not the score, and expect some of it not to matter.
+
+## What the nightly exploration finds
+
+`exploration.yml` uses every component at random each night: in both directions and themes, at phone width and narrower,
+and with larger text, high contrast and large targets. Each of those gets a different story of the component, and the next
+night the next one. What it asks is about states and transitions, not whether the data shown is right. It also runs the
+layout walk and a long property campaign beside it. It blocks nothing. The run's summary holds the report: for each
+finding, the rule, the component and its file, what the page was like, the steps, and the command that explores it again.
+
+- **A finding is explored again.** One that comes back gets an issue labelled `exploration`, up to a limit each night.
+  One met once is in the report only.
+- **Fixed: close the issue as completed.** If the finding is met again, the issue is reopened. First write the steps as an
+  ordinary test, because a random run may not meet it again for weeks.
+- **On purpose: close it as not planned**, and it is not reopened. The walk still ends there, so to explore past it add it
+  to `tests/exploration/known.json` with the reason.
+- **A new rule is tried against a planted fault.** The walk never stops pressing keys, and a rule that waits for the page
+  to settle can be put right by the next key. `settled.ts` is what keeps the walk still.
 
 ## Rules for putting parts together
 
@@ -45,8 +63,8 @@ and measured again, on seeds the rule was not written from. One that ends the de
 mattering is retired. A decision record is not undone by a result here.
 
 **Take the first of these that can be done**: make it impossible to put the parts together wrongly; lint it, with the same
-function the trial ran; warn while developing; write it down. The rules people follow are in
-[`DESIGN.md`](../../../DESIGN.md) §6 and §10, and one joins them when the owner says so.
+function the trial ran; warn while developing; write it down. `pnpm rules` prints the rules in force, and one joins them
+when the owner says so.
 
 **A known defect is pinned as its smallest layout, not as a seed**, because a seed becomes another walk when a part is
 added.

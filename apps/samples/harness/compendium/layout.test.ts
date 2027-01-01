@@ -283,34 +283,31 @@ test('buildSummaryJson and renderSummaryCompendiumHtml emit expected agent JSON 
   assert.match(html, /align: 1\/3 rows &gt;1px \(max Δh 4px · Δy 2px\)/);
 });
 
-test('CLI arg parsing accepts local, git, npm and path variants with optional labels and --edition', () => {
+test('CLI arg parsing accepts local and git variants with optional labels and --edition', () => {
   assert.deepEqual(parseVariantArg('main=git:origin/main', 0), {
     id: 'v1-main',
     label: 'main',
     designSystem: 'git:origin/main',
   });
-  assert.deepEqual(parseVariantArg('npm:0.21.0', 1), {
-    id: 'v2-npm_0.21.0',
-    label: 'npm:0.21.0',
-    designSystem: 'npm:0.21.0',
-  });
-  assert.deepEqual(parseVariantArg('local=path:../design-system', 2), {
-    id: 'v3-local',
-    label: 'local',
-    designSystem: 'path:../design-system',
+  assert.deepEqual(parseVariantArg('git:v0.21.0', 1), {
+    id: 'v2-git_v0.21.0',
+    label: 'git:v0.21.0',
+    designSystem: 'git:v0.21.0',
   });
   assert.deepEqual(parseVariantArg('head=local', 3), {
     id: 'v4-head',
     label: 'head',
     designSystem: 'local',
   });
-  assert.throws(() => parseVariantArg('invalid-source', 0), /expected local, git:<ref>/);
+  for (const refused of ['invalid-source', 'npm:0.21.0', 'path:../design-system']) {
+    assert.throws(() => parseVariantArg(refused, 0), /expected local, git:<ref>/);
+  }
 
   const defaults = parseCompendiumArgs([], '/repo');
   assert.equal(defaults.edition, 'both');
 
   const opts = parseCompendiumArgs(
-    ['--edition', 'summary', '--variant', 'git:origin/main', '--variant', 'npm:0.21.0', '--widths', 'phone', '--weights', 'strong,quiet'],
+    ['--edition', 'summary', '--variant', 'git:origin/main', '--variant', 'git:v0.21.0', '--widths', 'phone', '--weights', 'strong,quiet'],
     '/repo',
   );
   assert.equal(opts.edition, 'summary');

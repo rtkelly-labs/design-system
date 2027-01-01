@@ -21,8 +21,10 @@ import { fingerprint, previewProblems, stamp } from './previews.mjs';
 /** Component files that need no preview, each with the reason. */
 const EXEMPT = {
   'src/components/A11yProvider.tsx': 'A context provider. It draws nothing.',
+  'src/components/displaySettingRows.tsx': 'The rows inside A11ySettings and DisplaySettings, which have previews.',
   'src/components/Glyph.tsx': 'No story page of its own; Icons draws the set.',
   'src/components/LinkProvider.tsx': 'A context provider. It draws nothing.',
+  'src/components/LocaleProvider.tsx': 'A context provider. It draws nothing.',
   'src/components/PageJump.tsx': 'Internal to TablePagination.',
   'src/components/StagedFiles.tsx': 'No story page of its own; FileDrop shows it.',
   'src/components/Table.tsx': 'No story page of its own; DataTable is made of it.',
@@ -34,6 +36,7 @@ const EXEMPT = {
   'src/components/experiments/DesignSandbox.tsx': 'A bench for trying themes, not a component.',
   'src/components/experiments/ExperimentsView.tsx': 'A bench for trying ideas, not a component.',
   'src/components/fieldFrame.tsx': 'Internal to the form controls.',
+  'src/components/ResetButton.tsx': 'Internal to A11ySettings and DisplaySettings.',
   'src/components/marketing/SectionGrid.tsx': 'Internal to the marketing sections.',
 };
 

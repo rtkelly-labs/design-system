@@ -21,7 +21,7 @@ describe('TraceWaterfall', () => {
     expect(ref.current?.getAttribute('data-slot')).toBe('trace-waterfall');
     const tree = screen.getByRole('tree', { name: 'Trace waterfall' });
     expect(within(tree).getAllByRole('treeitem')).toHaveLength(4);
-    expect(screen.getByRole('treeitem', { name: 'payment.authorize, payments, starts at 160ms, takes 230ms, error, on the critical path' })).toBeTruthy();
+    expect(screen.getByRole('treeitem', { name: 'payment.authorize 230ms, error, payments, starts at 160ms, on the critical path' })).toBeTruthy();
     expect(screen.getByText('4 spans across 4 services over 400ms, 1 with errors.')).toBeTruthy();
     expect(screen.getByRole('treeitem', { name: /^SELECT cart_items/ }).getAttribute('aria-level')).toBe('3');
   });
@@ -87,7 +87,7 @@ describe('TraceWaterfall', () => {
   it('marks in-flight spans and grows them with now', () => {
     const live: TraceSpanInput[] = [{ id: 'r', name: 'deploy', service: 'ci', start: 0 }, { id: 's', parentId: 'r', name: 'build', service: 'ci', start: 0, end: 50 }];
     const { rerender, container } = render(<TraceWaterfall spans={live} now={100} />);
-    expect(screen.getByRole('treeitem', { name: 'deploy, ci, starts at 0ms, running for 100ms, on the critical path' })).toBeTruthy();
+    expect(screen.getByRole('treeitem', { name: 'deploy 100ms…, ci, starts at 0ms, still running, on the critical path' })).toBeTruthy();
     expect(container.querySelector('[data-slot="trace-waterfall"]')!.hasAttribute('data-live')).toBe(true);
     rerender(<TraceWaterfall spans={live} now={250} />);
     expect(screen.getByText('250ms…')).toBeTruthy();
@@ -137,7 +137,7 @@ describe('TraceWaterfall', () => {
     };
 
     // Inner budget inside TraceViewer (p-4 + border-2 = 36px) on a 320px phone with p-4 page padding (32px):
-    // 320 - 32 - 36 = 252px (15.75rem), minus row chrome (border-l-2 + px-1 = 0.625rem) and gap-2 (1rem) = 14.125rem.
+    // 320 - 32 - 36 = 252px (15.75rem), minus row chrome (border-l-4 + pl-0.5 + pr-1 = 0.625rem) and gap-2 (1rem) = 14.125rem.
     const narrowPhoneTrackBudgetRem = 14.125;
 
     const { container, rerender } = render(<TraceWaterfall spans={spans} />);
@@ -158,7 +158,7 @@ describe('TraceWaterfall', () => {
     const nameCell = within(row as HTMLElement).getByText('SELECT cart_items');
     expect(nameCell.className.split(/\s+/)).toContain('truncate');
     expect(nameCell.getAttribute('title')).toContain('SELECT cart_items');
-    expect(row.getAttribute('aria-label')).toContain('SELECT cart_items');
+    expect(screen.getByRole('treeitem', { name: /^SELECT cart_items/ })).toBe(row);
 
     rerender(<TraceWaterfall spans={agentRunTrace} now={AGENT_RUN_NOW} price={samplePrice} />);
     const agentAxis = container.querySelector('[data-part="axis"]')!;
@@ -173,7 +173,7 @@ describe('TraceWaterfall', () => {
     expect(agentWide).toEqual({ nameMin: 5, nameMax: 16, barMin: 8, duration: 8.5 });
 
     // Below 28rem the slowest/costliest badges hide so they cannot crowd out the span name;
-    // the row's accessible name keeps both facts.
+    // text that only a narrow row reads out keeps both facts.
     const slowestMark = container.querySelector('[data-span-id="b1"] [data-part="mark"]')!;
     const costliestMark = container.querySelector('[data-span-id="o2"] [data-part="mark"]')!;
     for (const mark of [slowestMark, costliestMark]) {
@@ -181,8 +181,11 @@ describe('TraceWaterfall', () => {
       expect(classes).toContain('hidden');
       expect(classes).toContain('@[28rem]:inline');
     }
-    expect(container.querySelector('[data-span-id="b1"]')!.getAttribute('aria-label')).toContain('slowest');
-    expect(agentRow.getAttribute('aria-label')).toContain('costliest');
+    for (const [id, mark] of [['b1', 'slowest'], ['o2', 'costliest']]) {
+      const spoken = container.querySelector(`[data-span-id="${id}"] .sr-only > span`)!;
+      expect(spoken.textContent).toBe(`, ${mark}`);
+      expect(spoken.className).toBe('@[28rem]:hidden');
+    }
   });
 });
 
@@ -191,13 +194,16 @@ describe('TraceWaterfall on an agent run', () => {
 
   it('names each span\'s kind, model, tokens and cost for a screen reader', () => {
     const { container } = render(<TraceWaterfall spans={agentRunTrace} now={AGENT_RUN_NOW} price={samplePrice} />);
-    const label = row(container, 'o2').getAttribute('aria-label')!;
-    expect(label).toContain('model call');
-    expect(label).toContain('opus-5.5');
-    expect(label).toContain('42k tokens');
-    expect(label).toContain('costs $0.25');
-    expect(label).toContain('costliest');
-    expect(row(container, 'b1').getAttribute('aria-label')).toContain('slowest');
+    expect(screen.getByRole('treeitem', { name: /^Stage the stack costliest 1\.3s · \$0\.25, model call, opus-5\.5, stack-keeper, starts at 25\.9s, 42k tokens/ })).toBe(row(container, 'o2'));
+    expect(screen.getByRole('treeitem', { name: /^run_benchmark slowest 12\.6s, tool call, bencher, starts at 9\.4s/ })).toBe(row(container, 'b1'));
+  });
+
+  it('takes each name from the row itself, so what is read cannot differ from what is shown', () => {
+    const { container } = render(<TraceWaterfall spans={agentRunTrace} now={AGENT_RUN_NOW} price={samplePrice} />);
+    for (const item of container.querySelectorAll('[role="treeitem"]')) {
+      expect(item.hasAttribute('aria-label')).toBe(false);
+      expect(item.querySelector('[data-part="mark"]')?.closest('[aria-hidden]')).toBeFalsy();
+    }
   });
 
   it('shows duration · cost, a kind glyph on every agent span, and marks in words', () => {
@@ -212,7 +218,7 @@ describe('TraceWaterfall on an agent run', () => {
     const { container } = render(<TraceWaterfall spans={agentRunTrace} now={AGENT_RUN_NOW} price={samplePrice} />);
     expect(row(container, 'o3').querySelector('[data-part="waiting"]')).not.toBeNull();
     expect(row(container, 'o3').textContent).toContain('needs you');
-    expect(row(container, 'o3').getAttribute('aria-label')).toContain('waiting on you');
+    expect(screen.getByRole('treeitem', { name: 'Push staging/5.4? needs you, decision, waiting on you for 2.9s' })).toBe(row(container, 'o3'));
     const hatched = row(container, 'orch').querySelector('[data-part="in-flight"]');
     expect(hatched?.getAttribute('fill')).toMatch(/^url\(#.+\)$/);
     expect(container.querySelector(`pattern[id="${hatched!.getAttribute('fill')!.slice(5, -1)}"]`)).not.toBeNull();

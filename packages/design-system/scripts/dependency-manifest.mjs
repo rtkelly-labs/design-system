@@ -23,9 +23,9 @@ export const MANIFEST = {
     kind: 'runtime',
     why: 'Self-hosted JetBrains Mono, the mono face. Four static weights, the same four as Barlow, so a weight means one thing in both faces.',
   },
-  'tailwind-variants': {
+  'tailwind-merge': {
     kind: 'runtime',
-    why: 'Builds the style recipes in src/lib/recipe.ts. Confined to that one file and deliberately absent from the published .d.ts, so it can be replaced without a breaking change. Held on 3: version 4 brings its own class merger, which doubles the size of a file every component loads.',
+    why: 'Knows which Tailwind utilities conflict, so that a caller\u2019s class wins. Confined to src/lib/recipe.ts, which has its own slot and variant builder, and deliberately absent from the published .d.ts, so it can be replaced without a breaking change. The builder is ours because the libraries that have one cost more, on the path of every component: with tailwind-variants the file is 14.1 KB on version 3 and 28.7 KB on 4, and it is 10.5 KB with this.',
   },
   '@tanstack/react-hotkeys': {
     kind: 'runtime',
@@ -33,7 +33,7 @@ export const MANIFEST = {
   },
   '@tanstack/react-table': {
     kind: 'runtime',
-    why: 'Headless data table state engine for DataTable (sorting, filtering, pagination, selection). Not a counter-example to the one-primitive-library rule: it has no DOM, no focus model and no ARIA, which is why DataTable writes its own semantics — and why neither primitive library replaces it. Held on 8: 9 has a new API, and DataTable has to be rewritten for it.',
+    why: 'Headless data table state engine for DataTable (sorting and pagination; a caller with a table of its own can bring more). Not a counter-example to the one-primitive-library rule: it has no DOM, no focus model and no ARIA, which is why DataTable writes its own semantics — and why neither primitive library replaces it.',
   },
   '@tanstack/react-virtual': {
     kind: 'runtime',
@@ -42,10 +42,6 @@ export const MANIFEST = {
   '@base-ui/react': {
     kind: 'runtime',
     why: 'The primitive layer — the one permitted focus-management implementation, and why it is this one: docs/adr/0021-one-interaction-library.md. Runtime rather than peer because a consumer should get working components without opting in. Brings 9 packages, all MIT (verified at 1.8.0, not just the 1.7.0 the evaluation measured).',
-  },
-  '@visx/axis': {
-    kind: 'runtime',
-    why: 'Rendering-only SVG axis geometry for composed brutalist charts (AxisBottom, AxisLeft). It owns no focus, popup, keyboard, or application interaction; see ADR 0005.',
   },
   '@visx/grid': {
     kind: 'runtime',
@@ -134,7 +130,7 @@ export const MANIFEST = {
   },
   '@axe-core/playwright': {
     kind: 'dev',
-    why: 'Runs axe against a rendered story in `tests/a11y.spec.ts` \u2014 the runtime half of the accessibility surface, where `eslint-plugin-jsx-a11y` is the static half. Nine gates could measure colour to two decimal places and none could observe an accessibility regression until this landed. Held on 4.13: 4.14 reports `label-content-name-mismatch` on the trace and log components, so fix those names in the change that moves it.',
+    why: 'Runs axe against a rendered story in `tests/a11y.spec.ts` \u2014 the runtime half of the accessibility surface, where `eslint-plugin-jsx-a11y` is the static half. Nine gates could measure colour to two decimal places and none could observe an accessibility regression until this landed.',
   },
   '@types/node': {
     kind: 'dev',
@@ -145,11 +141,16 @@ export const MANIFEST = {
     why: 'Detects unused and unlisted dependencies, files and exports. The usage half of this check; the reason half is this script.',
   },
   storybook: { kind: 'dev', why: 'The docs and review surface, and what both visual suites screenshot.' },
-  tsup: { kind: 'dev', why: 'Bundles ESM, CJS and types. Its declaration output needs TypeScript 6; see `typescript`.' },
-  typescript: { kind: 'dev', why: 'Declaration output, and the compiler API that `tsup`, ESLint and the scripts read. Held on 6: version 7 has no compiler API for them to read. `pnpm typecheck` runs 7, so it passes on an upgrade that breaks the build; `pnpm build` is what proves one.' },
+  tsup: { kind: 'dev', why: 'Writes the JavaScript in `dist/`, one file per source module. The declarations are `scripts/build-types.mjs`.' },
+  rolldown: { kind: 'dev', why: 'Runs `rolldown-plugin-dts`. The version Vite already brings.' },
+  'rolldown-plugin-dts': {
+    kind: 'dev',
+    why: 'Bundles the declarations TypeScript 7 emits into `dist/index.d.ts`. `tsup` has a step for this, but it needs the API that ended with 6.',
+  },
+  typescript: { kind: 'dev', why: 'The compiler API that typescript-eslint and the scripts read. Held on 6: `import ts from \'typescript\'` gives only the version on 7, whose API is new and under other names. It moves when typescript-eslint and react-docgen-typescript (`apps/site`) do; our own scripts can then import the old API from `@typescript/typescript6`.' },
   '@typescript/native': {
     kind: 'dev',
-    why: 'TypeScript 7 (`npm:typescript@7`), for `pnpm typecheck` and nothing else: the same check in about a seventh of the time. Goes away when `typescript` itself moves to 7.',
+    why: 'TypeScript 7 (`npm:typescript@7`), for `pnpm typecheck` and the declarations in `dist/`. Goes away when `typescript` itself moves to 7.',
   },
   vite: { kind: 'dev', why: 'Underlies the Storybook builder.' },
   vitest: {
@@ -185,5 +186,5 @@ export const MANIFEST = {
     kind: 'dev',
     why: 'Bundles consumer import sets through the package name, for `check:import-graph`. Pinned to the version `tsup` already resolves, so the measurement runs through the same bundler that produces `dist/` rather than a second one that would disagree with it.',
   },
-  jsdom: { kind: 'dev', why: 'DOM environment for the unit suite; the hooks under test read `document` and `navigator`. Held on 30: unit tests fail on 31.' },
+  jsdom: { kind: 'dev', why: 'DOM environment for the unit suite; the hooks under test read `document` and `navigator`.' },
 };

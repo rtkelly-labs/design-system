@@ -10,6 +10,9 @@ import type { ReactElement, ReactNode } from 'react';
 import { cn } from '../../../lib/recipe';
 import { DEFAULT_WEIGHT } from '../../../lib/theme';
 import type { Weight } from '../../../lib/theme';
+import { figureFrame as figureFrameMessages } from '../../../messages/en/figures';
+import { withLabels } from '../../../messages/messages';
+import type { Labels } from '../../../messages/messages';
 
 export type FigurePalette = 'mono' | 'duo' | 'multi';
 export type FigureTone = 'primary' | 'secondary' | 'tertiary' | 'idle' | 'empty';
@@ -85,6 +88,8 @@ export interface FigureFrameProps extends Omit<React.ComponentProps<'figure'>, '
    * quiet. What it holds follows it.
    */
   weight?: Weight;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'figureFrame'>;
 }
 
 const EDGE = 'border-edge-default strong:border-edge-strong';
@@ -111,34 +116,35 @@ const FRAME = {
  * Shared frame and title for one or more documentation renderers.
  * Renderers own their data and can also appear without a frame.
  */
-export const FigureFrame = React.forwardRef<HTMLElement, FigureFrameProps>(function FigureFrame({ title, form, weight = DEFAULT_WEIGHT, className, children, ...rest }, ref) {
+export function FigureFrame({ ref, title, form, weight = DEFAULT_WEIGHT, className, children, labels, ...rest }: FigureFrameProps & React.RefAttributes<HTMLElement>) {
+  const messages = withLabels(figureFrameMessages, labels);
   const resolved = form ?? 'auto';
   const look = FRAME[resolved];
   return (
     <figure data-slot="figure-frame"
       data-weight={weight}
       ref={ref}
-      aria-label={title ?? 'Document figure'}
-      className={cn('mx-auto my-8 w-full max-w-5xl font-sans text-sm text-content-primary in-data-framed:my-4 in-data-framed:first:mt-0 in-data-framed:last:mb-0', look.root, className)}
+      aria-label={title ?? messages.label}
+      className={cn('mx-auto my-8 w-full max-w-5xl type-data text-content-primary in-data-framed:my-4 in-data-framed:first:mt-0 in-data-framed:last:mb-0', look.root, className)}
       {...rest}
     >
-      {title ? <figcaption className={cn('not-prose text-sm font-bold', look.title)}>{title}</figcaption> : null}
+      {title ? <figcaption className={cn('not-prose type-data type-strong', look.title)}>{title}</figcaption> : null}
       {/* On the body and not the figure, so the title and the body still answer to the parent. */}
       <div data-framed={resolved === 'line' ? undefined : ''} className={cn('flex min-w-0 flex-col gap-6', look.body, title && look.titled)}>{children}</div>
     </figure>
   );
-});
+}
 
 /** Internal root for a renderer. The frame owns the inset. */
-export const FigureBody = React.forwardRef<HTMLDivElement, React.ComponentProps<'div'>>(function FigureBody({ className, ...props }, ref) {
+export function FigureBody({ ref, className, ...props }: React.ComponentProps<'div'> & React.RefAttributes<HTMLDivElement>) {
   // A figure draws its own `code` and lists, so an article's rules stop here.
   return <div data-slot="figure-body" ref={ref} className={cn('not-prose min-w-0', className)} {...props} />;
-});
+}
 
 /** Markdown children inside a documentation visual. */
-export function FigureProse({ className, ...props }: React.ComponentProps<'div'>) {
+export function FigureProse({ ref, className, ...props }: React.ComponentProps<'div'>) {
   return (
-    <div data-slot="figure-prose"
+    <div ref={ref} data-slot="figure-prose"
       className={cn(
         'flex min-w-0 flex-col gap-3 leading-relaxed',
         '[&_p]:m-0 [&_p]:text-pretty',
@@ -146,9 +152,9 @@ export function FigureProse({ className, ...props }: React.ComponentProps<'div'>
         '[&_ol]:m-0 [&_ol]:flex [&_ol]:list-none [&_ol]:flex-col [&_ol]:gap-1 [&_ol]:p-0',
         '[&_li]:relative [&_li]:pl-4 [&_li]:before:absolute [&_li]:before:left-0 [&_li]:before:text-content-muted [&_li]:before:content-[\'-\']',
         '[&_a]:text-content-primary [&_a]:underline [&_a]:decoration-dashed [&_a]:underline-offset-[0.2em]',
-        '[&_code]:font-semibold [&_code]:text-content-primary',
-        '[&_pre]:m-0 [&_pre]:whitespace-pre-wrap [&_pre_code]:font-normal [&_pre_code]:text-inherit',
-        '[&_strong]:font-semibold [&_strong]:text-content-primary',
+        '[&_code]:type-strong [&_code]:text-content-primary',
+        '[&_pre]:m-0 [&_pre]:whitespace-pre-wrap [&_pre_code]:type-normal [&_pre_code]:text-inherit',
+        '[&_strong]:type-strong [&_strong]:text-content-primary',
         '[&_em]:text-content-secondary [&_em]:not-italic',
         className,
       )}
@@ -158,29 +164,29 @@ export function FigureProse({ className, ...props }: React.ComponentProps<'div'>
 }
 
 /** A horizontal line inside a documentation visual. */
-export function FigureRule({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div data-slot="figure-rule" aria-hidden="true" className={cn('my-1 h-px w-full border-t border-edge-subtle', className)} {...props} />;
+export function FigureRule({ ref, className, ...props }: React.ComponentProps<'div'>) {
+  return <div ref={ref} data-slot="figure-rule" aria-hidden="true" className={cn('my-1 h-px w-full border-t border-edge-subtle', className)} {...props} />;
 }
 
 /** A vertical line inside a documentation visual. */
-export function FigureRuleY({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div data-slot="figure-rule-y" aria-hidden="true" className={cn('w-px self-stretch border-l border-edge-subtle', className)} {...props} />;
+export function FigureRuleY({ ref, className, ...props }: React.ComponentProps<'div'>) {
+  return <div ref={ref} data-slot="figure-rule-y" aria-hidden="true" className={cn('w-px self-stretch border-l border-edge-subtle', className)} {...props} />;
 }
 
 /** A full-width character track used by uptime and related figures. */
-export function FigureTrack({ className, ...props }: React.ComponentProps<'span'>) {
-  return <span data-slot="figure-track" aria-hidden="true" className={cn('flex w-full min-w-0 select-none', className)} {...props} />;
+export function FigureTrack({ ref, className, ...props }: React.ComponentProps<'span'>) {
+  return <span ref={ref} data-slot="figure-track" aria-hidden="true" className={cn('flex w-full min-w-0 select-none', className)} {...props} />;
 }
 
 /** One flexible cell in a character track. */
-export function FigureTick({ className, ...props }: React.ComponentProps<'span'>) {
-  return <span data-slot="figure-tick" className={cn('min-w-0 flex-1 overflow-hidden text-center', className)} {...props} />;
+export function FigureTick({ ref, className, ...props }: React.ComponentProps<'span'>) {
+  return <span ref={ref} data-slot="figure-tick" className={cn('min-w-0 flex-1 overflow-hidden text-center', className)} {...props} />;
 }
 
 /** An arrow between two nodes of a flow: a line that takes the room there is, and its head. */
-export function FigureArrow({ accent = false, stretch = false, className }: { accent?: boolean; stretch?: boolean; className?: string }) {
+export function FigureArrow({ ref, accent = false, stretch = false, className, ...props }: React.ComponentProps<'span'> & { accent?: boolean; stretch?: boolean }) {
   return (
-    <span data-slot="figure-arrow" aria-hidden="true" className={cn('flex min-w-8 items-center', accent ? 'text-accent-primary' : 'text-content-muted', stretch && 'flex-1', className)}>
+    <span ref={ref} data-slot="figure-arrow" aria-hidden="true" className={cn('flex min-w-8 items-center', accent ? 'text-accent-primary' : 'text-content-muted', stretch && 'flex-1', className)} {...props}>
       <span className="flex-1 border-t border-current" />
       <svg viewBox="0 0 8 6" className="h-1.5 w-2 shrink-0 fill-current"><path d="M0 0 8 3 0 6z" /></svg>
     </span>
@@ -195,10 +201,7 @@ type FigureItemComponent<P extends object> = ((props: WithChildren<P>) => null) 
 
 /** Defines an MDX-only data child that its parent renderer reads. */
 export function defineFigureItem<P extends object>(name: string): FigureItemComponent<P> {
-  const Item = (() => null) as unknown as FigureItemComponent<P>;
-  Item.displayName = name;
-  Item.graphItem = name;
-  return Item;
+  return Object.assign((_props: WithChildren<P>) => null, { displayName: name, graphItem: name });
 }
 
 function typeName(type: unknown): string {

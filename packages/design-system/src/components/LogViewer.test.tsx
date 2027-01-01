@@ -30,10 +30,10 @@ describe('LogViewer', () => {
     expect(ref.current?.getAttribute('data-slot')).toBe('log-viewer');
     expect(screen.getByTestId('logs')).toBe(ref.current);
     expect(rowIds(container)).toEqual([
-      'Oct 22 11:00:00.000 UTC, Debug, web, boot',
-      'Oct 22 13:10:00.000 UTC, Info, web, service started',
-      'Oct 22 13:50:00.000 UTC, Warn, postgres, slow query took 900ms',
-      'Oct 22 13:58:00.000 UTC, Error, payments, payment timeout after 3000ms',
+      'Oct 22 11:00:00.000, Debug, web, boot, time in UTC',
+      'Oct 22 13:10:00.000, Info, web, service started, time in UTC',
+      'Oct 22 13:50:00.000, Warn, postgres, slow query took 900ms, time in UTC',
+      'Oct 22 13:58:00.000, Error, payments, payment timeout after 3000ms, time in UTC',
     ]);
     expect(screen.getByRole('log').getAttribute('aria-live')).toBe('off');
     expect(container.querySelector('[data-slot="log-viewer-header"]')?.textContent).toContain('Service');
@@ -107,6 +107,63 @@ describe('LogViewer', () => {
     // Enter and Space are the native button's click.
     fireEvent.click(buttons[0]);
     expect(buttons[0].getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it.each(['asc', 'desc'] as const)('goes on from a focused line that is filtered out, %s', (order) => {
+    const lines = ['a', 'b', 'c', 'd', 'e'].map((id, index) => ({ id, time: NOW + index, severity: 'info' as const, message: `line ${id}` }));
+    const focusedLine = () => document.activeElement?.closest('[data-slot="log-viewer-row"]')?.textContent?.match(/line ./)?.[0];
+    for (const [key, next] of [['ArrowDown', order === 'asc' ? 'line e' : 'line c'], ['ArrowUp', order === 'asc' ? 'line c' : 'line e']]) {
+      const { container, rerender, unmount } = render(<LogViewer entries={lines} order={order} />);
+      act(() => screen.getByRole('button', { name: /line d/ }).focus());
+      rerender(<LogViewer entries={lines.filter(({ id }) => id !== 'd')} order={order} />);
+      const box = container.querySelector('[data-slot="log-viewer-scroll"]')!;
+      expect(document.activeElement).toBe(box);
+      fireEvent.keyDown(box, { key });
+      expect(focusedLine()).toBe(next);
+      unmount();
+    }
+  });
+
+  it.each([
+    ['asc', 'here'], ['desc', 'here'], ['asc', 'by the consumer'], ['desc', 'by the consumer'],
+  ] as const)('goes on from it among lines of the same time, %s, filtered %s', (order, where) => {
+    const lines = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, time: NOW, severity: id === 'b' ? 'warn' as const : 'info' as const, message: `line ${id}` }));
+    for (const [key, next] of [['ArrowDown', 'line c'], ['ArrowUp', 'line a']]) {
+      const { container, rerender, unmount } = render(<LogViewer entries={lines} order={order} />);
+      act(() => screen.getByRole('button', { name: /line b/ }).focus());
+      // A consumer may make the lines anew.
+      rerender(where === 'here'
+        ? <LogViewer entries={lines} order={order} severities={['info']} />
+        : <LogViewer entries={lines.filter(({ id }) => id !== 'b').map((line) => ({ ...line }))} order={order} />);
+      fireEvent.keyDown(container.querySelector('[data-slot="log-viewer-scroll"]')!, { key });
+      expect(document.activeElement?.closest('[data-slot="log-viewer-row"]')?.textContent).toContain(next);
+      unmount();
+    }
+  });
+
+  it.each([['ArrowRight', 'false'], ['ArrowLeft', 'true']])('leaves the other lines as they are when the focused one was filtered out, %s', (key, expanded) => {
+    const lines = ['a', 'b', 'c'].map((id) => ({ id, time: NOW, severity: 'info' as const, message: `line ${id}` }));
+    const { container, rerender } = render(<LogViewer entries={lines} />);
+    const line = (id: string) => screen.getByRole('button', { name: new RegExp(`line ${id}`) });
+    if (expanded === 'true') for (const id of ['a', 'c']) fireEvent.click(line(id));
+    act(() => line('b').focus());
+    rerender(<LogViewer entries={lines.filter(({ id }) => id !== 'b')} />);
+    fireEvent.keyDown(container.querySelector('[data-slot="log-viewer-scroll"]')!, { key });
+    expect(['a', 'c'].map((id) => line(id).getAttribute('aria-expanded'))).toEqual([expanded, expanded]);
+  });
+
+  it('stays one tab stop while it stands in for a focused line that was filtered out', () => {
+    const lines = ['a', 'b', 'c'].map((id) => ({ id, time: NOW, severity: 'info' as const, message: `line ${id}` }));
+    const { container, rerender } = render(<LogViewer entries={lines} />);
+    const stops = () => [...container.querySelectorAll<HTMLElement>('[data-slot="log-viewer-scroll"], [data-slot="log-viewer-scroll"] button')].filter((node) => node.tabIndex === 0);
+    const log = container.querySelector<HTMLElement>('[data-slot="log-viewer-scroll"]')!;
+    act(() => screen.getByRole('button', { name: /line b/ }).focus());
+    rerender(<LogViewer entries={lines.filter(({ id }) => id !== 'b')} />);
+    expect(document.activeElement).toBe(log);
+    expect(stops()).toEqual([log]);
+    // Once left, the line that took its place is the stop.
+    act(() => log.blur());
+    expect(stops()).toEqual([screen.getByRole('button', { name: /line c/ })]);
   });
 
   it('states why it is empty', () => {

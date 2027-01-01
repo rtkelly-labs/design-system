@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '0e5ba9172255',
+  reviewed: '320a9537863a',
   entries: {
     'Semantic Tokens': {
       summary: 'Every colour role, as it looks on the current theme.',

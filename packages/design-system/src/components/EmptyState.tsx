@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 
 /**
@@ -13,7 +12,7 @@ const emptyState = recipe({
   slots: {
     root:
       'flex max-w-full flex-col items-center gap-3 border border-dashed border-edge-default '
-      + 'bg-surface-raised px-6 py-10 text-center',
+      + 'bg-surface-base px-6 py-10 text-center',
     /** The glyph sits in the muted role: it is the least load-bearing thing here. */
     icon: 'flex items-center justify-center text-content-muted',
     title: 'type-heading-3 text-content-primary',
@@ -91,9 +90,8 @@ export interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
  * reader user navigates by. Where the empty state *is* the section or the page,
  * say so with `headingLevel`, and the title becomes that heading.
  */
-export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(function EmptyState(
-  { icon, title, headingLevel, description, action, children, className, ...props },
-  ref,
+export function EmptyState(
+  { ref, icon, title, headingLevel, description, action, children, className, ...props }: EmptyStateProps & RefAttributes<HTMLDivElement>,
 ) {
   const styles = emptyState();
   const Title = headingLevel ? (`h${headingLevel}` as const) : 'p';
@@ -125,4 +123,4 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(function E
       )}
     </div>
   );
-});
+}

@@ -21,4 +21,9 @@ describe('ChangeCount', () => {
     render(<ChangeCount added={1} removed={2} noun={['line', 'lines']} />);
     expect(screen.getByText('1 line added, 2 lines removed')).toBeTruthy();
   });
+
+  it('leaves the order of the spoken count to its message', () => {
+    render(<ChangeCount added={1} removed={2} labels={{ spoken: (added, removed) => `ajoutées : ${added}, supprimées : ${removed}` }} />);
+    expect(screen.getByText('ajoutées : 1, supprimées : 2')).toBeTruthy();
+  });
 });

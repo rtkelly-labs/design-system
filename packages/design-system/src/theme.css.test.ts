@@ -324,3 +324,34 @@ describe('weight variants match the nearest declared weight', () => {
     }
   });
 });
+
+/** The settings a reader has, which come after every level. */
+describe('large targets', () => {
+  const heights = (rules: string) => Object.fromEntries([...rules.matchAll(/--ds-control-(\w+)-height: ([\d.]+)rem/g)].map(([, size, rem]) => [size, Number(rem) * 16]));
+
+  it.each(['compact', 'roomy'])('leave no control step under 44px at the %s density', (density) => {
+    const at = {
+      ...heights(css.slice(0, css.indexOf(':root[data-a11y-density="compact"] {'))),
+      ...heights(blockBody(css, `:root[data-a11y-density="${density}"]`)),
+      ...heights(blockBody(css, ':root[data-a11y-targets="large"]')),
+      ...heights(blockBody(css, `:root[data-a11y-targets="large"][data-a11y-density="${density}"]`)),
+    };
+    expect(Object.keys(at)).toHaveLength(4);
+    expect(Object.entries(at).filter(([, px]) => px < 44)).toEqual([]);
+  });
+});
+
+describe('a place for a face for another script (ADR 0024)', () => {
+  const stack = (name: string) => css.match(new RegExp(`--ds-font-${name}: ([^;]+);`))?.[1] ?? '';
+
+  it.each(['display', 'body', 'mono'])('%s has one after the symbols and before the system', (name) => {
+    const [before, after] = stack(name).split(`, var(--ds-font-${name}-more, `);
+    expect(before).toMatch(/^var\(--font-[\w-]+, "[^"]+"\), "Symbols Nerd Font Mono", "DS Symbols"$/);
+    expect(after).toMatch(/, (sans-serif|monospace)$/);
+  });
+
+  it.each(['display', 'body', 'mono'])('%s repeats its first face when nothing is given, which adds nothing', (name) => {
+    const [first] = stack(name).split(/,\s*"Symbols/);
+    expect(stack(name)).toContain(`var(--ds-font-${name}-more, ${first})`);
+  });
+});

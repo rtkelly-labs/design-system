@@ -1,6 +1,7 @@
-import { CalendarIcon, CodeIcon, DashboardIcon, EditIcon, FileIcon, GitBranchIcon, InboxIcon, LineChartIcon, PipetteIcon, SettingsIcon } from '@rtkelly-labs/design-system';
-import type { Icon as IconType } from '@rtkelly-labs/design-system';
+import { CalendarIcon, CodeIcon, DashboardIcon, EditIcon, FileIcon, GitBranchIcon, InboxIcon, LineChartIcon, PipetteIcon, SettingsIcon, SlidersIcon } from '@umbound/design-system';
+import type { Icon as IconType } from '@umbound/design-system';
 import { MIN_DAY, NOW_MIN, SEED_EVENTS, TODAY, hhmm } from '../calendar/model';
+import { SAMPLES } from '../../samples/registry';
 import type { Notification } from './notifications';
 
 export interface DesktopApp {
@@ -11,6 +12,9 @@ export interface DesktopApp {
   /** Where it is, when it is not a sample of this site. It has to join the desktop: see `src/samples/bridge.ts`. */
   href?: string;
 }
+
+/** Where every setting of the reader's is: what a panel of them links to. */
+export const DISPLAY: DesktopApp = { id: 'display', name: 'Display', Icon: SlidersIcon };
 
 export const APPS: readonly DesktopApp[] = [
   { id: 'inbox', name: 'Inbox', Icon: InboxIcon },
@@ -23,6 +27,7 @@ export const APPS: readonly DesktopApp[] = [
   { id: 'blog-post', name: 'Writing', Icon: EditIcon },
   { id: 'colours', name: 'Colours', Icon: PipetteIcon },
   { id: 'settings', name: 'Settings', Icon: SettingsIcon },
+  DISPLAY,
 ];
 
 /** The time on the desktop: the calendar's, which stands still so that every render is the same. */
@@ -37,6 +42,9 @@ export const EARLIER: readonly Notification[] = [
   { key: 2, app: 'observability', title: 'Inventory sync lag > 10m', detail: 'Firing for 14 minutes', intent: 'warning', at: '10:28', unread: true },
   { key: 1, app: 'pull-request', title: 'kestrel asked for changes', detail: 'FieldId and AdjustedToUtc on column attributes', intent: 'info', at: '09:51', unread: false },
 ];
+
+/** What the window of an app says: what is open in it, for one that is always the same, or its name. */
+export const titleOf = ({ id, name }: DesktopApp) => SAMPLES.find(({ slug }) => slug === id)?.heading ?? name;
 
 export const APP_IDS = APPS.map((app) => app.id);
 

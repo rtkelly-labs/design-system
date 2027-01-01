@@ -16,8 +16,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  cn,
   useTheme,
-} from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
+import { SAID_ABOVE } from '../samples/useEmbedded';
 import { COMPONENT_TIERS, TIERS, type TierId } from './manifest';
 
 const KEYS = [
@@ -176,8 +178,8 @@ export default function AtomicLadder() {
       data-weight={picked === null ? undefined : picked ? 'strong' : 'quiet'}
       className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pt-8 pb-16 md:px-6">
       <header>
-        <h1 className="m-0 font-display text-4xl font-extrabold uppercase">Atomic ladder</h1>
-        <p className="mt-3 max-w-3xl text-content-secondary">
+        <h1 className={cn('m-0 mb-3 font-display text-4xl font-extrabold uppercase', SAID_ABOVE)}>Atomic ladder</h1>
+        <p className="m-0 max-w-3xl text-content-secondary">
           One small thing, a row in a list of API keys, followed from the colours it reads to the page it ends up on. Each
           tier is built only from the tier below, and is defined by what it is allowed to know.
         </p>

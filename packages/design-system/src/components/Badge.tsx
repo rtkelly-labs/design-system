@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import type { RefAttributes } from 'react';
 import type React from 'react';
 import { accentVar } from '../lib/theme';
 import type { AccentToken } from '../lib/theme';
@@ -48,9 +48,17 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
  * it is `border.strong`, and a filled mark also gains the small offset shadow.
  * The box does not change.
  */
-export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
-  { children, accent = 'primary', status = isIntent(accent), className = '', style, ...props },
-  ref,
+export function Badge(
+  {
+    ref,
+    children,
+    accent = 'primary',
+    status = isIntent(accent),
+    /** Merged into the root's classes. */
+    className = '',
+    style,
+    ...props
+  }: BadgeProps & RefAttributes<HTMLSpanElement>,
 ) {
   const filled = filledIntent(accent);
   return (
@@ -59,7 +67,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
       data-filled={filled ? '' : undefined}
       ref={ref}
       className={cn(
-        'inline-flex items-center gap-[0.4rem] border-2 px-[0.6rem] py-[0.2rem] type-strong font-sans text-[length:var(--ds-type-caption)]',
+        'inline-flex items-center gap-[0.4rem] border-2 px-[0.6rem] py-[0.2rem] type-label',
         status && 'uppercase',
         filled ? STATUS_FILL[filled] : 'border-edge-default strong:border-edge-strong bg-surface-base',
         shapeClass('label'),
@@ -77,4 +85,4 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
       {children}
     </span>
   );
-});
+}

@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useMemo, useRef, useState } from 'react';
-import type { InputHTMLAttributes, ReactNode, RefObject } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import type { InputHTMLAttributes, ReactNode, RefAttributes, RefObject } from 'react';
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox';
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useControllableState } from '../hooks/useControllableState';
@@ -17,6 +17,9 @@ import { usePortalType } from './portalType';
 import type { FieldProps } from './fieldFrame';
 import type { LineFieldProps } from './Input';
 import type { SelectOption } from './Select';
+import { useMessages } from './LocaleProvider';
+import { combobox as comboboxMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 export interface ComboboxOption extends SelectOption {
   /** The heading it is listed under. Groups come in the order their first options do, and options with none have no heading. */
@@ -29,7 +32,7 @@ interface ComboboxSharedProps
     LineFieldProps {
   /** The choices, in the order the list shows them. The same shape `Select` takes, and each can name a `group`. */
   options: readonly ComboboxOption[];
-  /** What the list says when nothing matches. */
+  /** What the list says when nothing matches. The `empty` message when left out. */
   emptyText?: string;
   /**
    * Called with what is typed, to fetch `options` that match it, and with `''`
@@ -40,8 +43,10 @@ interface ComboboxSharedProps
   onSearch?: (text: string) => void;
   /** Options are being fetched. The list says so above the ones it had, and Enter takes nothing until they come. */
   loading?: boolean;
-  /** What the list says while `loading`. */
+  /** What the list says while `loading`. The `loading` message when left out. */
   loadingText?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'combobox'>;
 }
 
 export interface ComboboxProps extends ComboboxSharedProps {
@@ -73,7 +78,7 @@ const chips = recipe({
     remove:
       'flex size-7 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-content-secondary '
       + '[--ds-focus-offset:-2px] hover:text-content-primary data-[disabled]:cursor-not-allowed data-[disabled]:text-content-muted '
-      + '[@media(any-pointer:coarse)]:size-11',
+      + 'touch-targets:size-11',
   },
 });
 
@@ -103,8 +108,9 @@ interface ComboboxFrameProps extends ComboboxSharedProps {
 }
 
 /** What `Combobox` and `MultiCombobox` share, which is all but how many can be chosen. */
-const ComboboxFrame = forwardRef<HTMLInputElement, ComboboxFrameProps>(function ComboboxFrame(
+function ComboboxFrame(
   {
+    ref,
     slot,
     multiple,
     chosen,
@@ -118,19 +124,20 @@ const ComboboxFrame = forwardRef<HTMLInputElement, ComboboxFrameProps>(function 
     style,
     size,
     labelPlacement = 'above',
-    emptyText = 'Nothing matches',
+    emptyText,
     onSearch,
     loading = false,
-    loadingText = 'Loading…',
+    loadingText,
+    labels,
     name,
     form,
     disabled,
     readOnly,
     required,
     ...props
-  },
-  ref,
+  }: ComboboxFrameProps & RefAttributes<HTMLInputElement>,
 ) {
+  const messages = useMessages('combobox', comboboxMessages, labels);
   const portalTheme = usePortalThemeAttribute();
   const { trigger, root, sync } = usePortalType();
   const [input, attach] = usePopupRef(ref);
@@ -207,12 +214,12 @@ const ComboboxFrame = forwardRef<HTMLInputElement, ComboboxFrameProps>(function 
         }}
       />
       <div className={field.buttons()}>
-        <BaseCombobox.Clear data-slot="combobox-clear" aria-label={multiple ? 'Clear all' : 'Clear'} className={field.button()}>
+        <BaseCombobox.Clear data-slot="combobox-clear" aria-label={multiple ? messages.clearAll : messages.clear} className={field.button()}>
           <CloseIcon className={GLYPH[step]} />
         </BaseCombobox.Clear>
         <BaseCombobox.Trigger
           data-slot="combobox-trigger"
-          aria-label="Show options"
+          aria-label={messages.showOptions}
           className={field.button()}
           // Base UI leaves a list open that the arrow keys opened, and hides the field from a screen reader.
           onMouseDown={(event) => {
@@ -267,7 +274,7 @@ const ComboboxFrame = forwardRef<HTMLInputElement, ComboboxFrameProps>(function 
                 {several.map((option) => (
                   <BaseCombobox.Chip key={option.value} aria-label={option.label} data-slot="combobox-chip" className={chip.chip()}>
                     <span className={chip.text()}>{option.label}</span>
-                    <BaseCombobox.ChipRemove aria-label={`Remove ${option.label}`} data-slot="combobox-chip-remove" className={chip.remove()}>
+                    <BaseCombobox.ChipRemove aria-label={messages.remove(option.label)} data-slot="combobox-chip-remove" className={chip.remove()}>
                       <CloseIcon size="sm" />
                     </BaseCombobox.ChipRemove>
                   </BaseCombobox.Chip>
@@ -293,10 +300,10 @@ const ComboboxFrame = forwardRef<HTMLInputElement, ComboboxFrameProps>(function 
             >
               {/* Both stay mounted, as an empty live region has to, so the padding is on what they say. */}
               <BaseCombobox.Status data-slot="combobox-status">
-                {loading && <div className={styles.empty()}>{loadingText}</div>}
+                {loading && <div className={styles.empty()}>{loadingText ?? messages.loading}</div>}
               </BaseCombobox.Status>
               <BaseCombobox.Empty data-slot="combobox-empty">
-                {!loading && <div className={styles.empty()}>{emptyText}</div>}
+                {!loading && <div className={styles.empty()}>{emptyText ?? messages.empty}</div>}
               </BaseCombobox.Empty>
               <BaseCombobox.List data-slot="combobox-list" className={styles.list({ class: 'data-[empty]:py-0' })}>
                 {groups
@@ -316,7 +323,7 @@ const ComboboxFrame = forwardRef<HTMLInputElement, ComboboxFrameProps>(function 
       </BaseCombobox.Root>
     </FieldFrame>
   );
-});
+}
 
 /**
  * One of a long list, found by typing.
@@ -338,7 +345,7 @@ const ComboboxFrame = forwardRef<HTMLInputElement, ComboboxFrameProps>(function 
  * <Combobox label="Repository" name="repo" options={repositories} placeholder="Search repositories" />
  * ```
  */
-export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Combobox({ value, defaultValue = '', onValueChange, ...props }, ref) {
+export function Combobox({ ref, value, defaultValue = '', onValueChange, ...props }: ComboboxProps & RefAttributes<HTMLInputElement>) {
   // Held here and not by Base UI, which looks for the default once: the options may not have arrived yet.
   const [chosen, setChosen] = useControllableState(value, defaultValue, onValueChange);
   return (
@@ -352,7 +359,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
       {...props}
     />
   );
-});
+}
 
 /**
  * Several of a long list, found by typing.
@@ -370,10 +377,9 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
  * <MultiCombobox label="Reviewers" name="reviewer" options={people} defaultValue={['ada']} />
  * ```
  */
-export const MultiCombobox = forwardRef<HTMLInputElement, MultiComboboxProps>(function MultiCombobox(
-  { value, defaultValue = [], onValueChange, ...props },
-  ref,
+export function MultiCombobox(
+  { ref, value, defaultValue = [], onValueChange, ...props }: MultiComboboxProps & RefAttributes<HTMLInputElement>,
 ) {
   const [chosen, setChosen] = useControllableState<readonly string[], string[]>(value, defaultValue, onValueChange);
   return <ComboboxFrame ref={ref} slot="multi-combobox" multiple chosen={chosen} onChoose={setChosen} {...props} />;
-});
+}

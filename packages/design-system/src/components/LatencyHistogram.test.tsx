@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { A11yProvider } from './A11yProvider';
+import { A11Y_DEFAULT } from './a11yInitScript';
 import { LATENCY_HISTOGRAM_VARIANTS, LatencyHistogram } from './LatencyHistogram';
 
 // 1…100ms, one sample each: p50 50.5, p90 90.1, p99 99.01.
@@ -17,6 +19,12 @@ describe('LatencyHistogram', () => {
     const sortedSamples = sort.mock.contexts.filter((array) => (array as unknown[]).length === samples.length);
     sort.mockRestore();
     expect(sortedSamples).toHaveLength(0);
+  });
+
+  it('keeps its default height when the reader asks for larger text', () => {
+    const storage = { read: () => ({ ...A11Y_DEFAULT, text: 'larger' as const }), write: () => {} };
+    render(<A11yProvider storage={storage}><LatencyHistogram samples={samples} /></A11yProvider>);
+    expect(Number(grid().getAttribute('height'))).toBeCloseTo(189);
   });
 
   it('summarises count, percentiles and the share over the SLO for a screen reader', () => {
@@ -72,13 +80,14 @@ describe('LatencyHistogram', () => {
     });
   });
 
-  it('keeps the axis inside a small height, with every label above the bars', () => {
-    const { container } = render(<LatencyHistogram samples={samples} slo={{ value: 20 }} height={90} />);
+  it('keeps the axis and half its height for the bars when it is small, and leaves out the lowest percentiles', () => {
+    const { container } = render(<LatencyHistogram samples={samples} percentiles={[99, 50, 90]} slo={{ value: 20 }} height={90} />);
     const top = Number(/,(\d+)/.exec(container.querySelector('[role="row"]')!.getAttribute('transform')!)![1]);
-    // The plot is at least 10px, and the axis labels sit 18px under it.
-    expect(top + 10 + 18).toBeLessThanOrEqual(90);
+    // The axis labels sit 18px under the bars.
+    expect(top + 18).toBeLessThanOrEqual(90 * 0.75);
+    expect([...container.querySelectorAll('[data-part="percentile"] text')].map((text) => text.textContent)).toEqual([expect.stringMatching(/^p99/)]);
     const tops = [...container.querySelectorAll('[data-part="percentile"] text, [data-part="slo"] text')].map((text) => Number(text.getAttribute('y')));
-    expect(new Set(tops).size).toBe(4);
+    expect(new Set(tops).size).toBe(2);
     expect(Math.max(...tops)).toBeLessThan(top);
   });
 

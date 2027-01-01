@@ -17,7 +17,6 @@ alert-list-item	AlertList
 alert-list-name	AlertList
 alert-list-select	AlertList
 alert-list-service	AlertList
-alert-list-severity	AlertList
 alert-list-summary	AlertList
 alert-list-value	AlertList
 anchor-heading	AnchorHeading
@@ -65,6 +64,7 @@ chart-tooltip-title	ChartTooltip
 checkbox	Checkbox
 checkbox-indicator	Checkbox
 code-block	CodeBlock
+code-block-copy	CodeBlock
 code-view	CodeView
 code-view-path	CodeView
 colophon-card	ColophonCard
@@ -129,6 +129,8 @@ diff-view-comment	DiffView
 diff-view-hunk	DiffView
 diff-view-path	DiffView
 diff-view-table	DiffView
+display-settings	DisplaySettings
+display-settings-sample	DisplaySettings
 divider	Divider
 doc-pager	DocPager
 docs-header	DocsHeader
@@ -207,6 +209,7 @@ gauge-bracket	Gauge
 gauge-value	Gauge
 generated-background	GeneratedBackground
 glyph	Glyph
+heat-grid	HeatGrid
 hero	Hero
 hero-actions	Hero
 hero-eyebrow	Hero
@@ -233,6 +236,7 @@ inline-action	InlineAction
 keyed-diff	KeyedDiff
 latency-heatmap	LatencyHeatmap
 latency-histogram	LatencyHistogram
+link	Link
 log-viewer	LogViewer
 log-viewer-detail	LogViewer
 log-viewer-header	LogViewer
@@ -507,6 +511,7 @@ verdict-band	VerdictBand
 verdict-band-context	VerdictBand
 verdict-band-outcome	VerdictBand
 verdict-band-title	VerdictBand
+wizard	Wizard
 working-line	WorkingLine
 working-line-elapsed	WorkingLine
 working-line-mark	WorkingLine

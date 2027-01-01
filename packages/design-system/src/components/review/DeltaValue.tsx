@@ -1,5 +1,8 @@
-import * as React from 'react';
+import type * as React from 'react';
+import { formatNumber } from '../../lib/format';
 import { cn } from '../../lib/recipe';
+import { deltaValue as deltaValueMessages } from '../../messages/en/review';
+import { withLabels, type Labels } from '../../messages/messages';
 
 /** Which way a measurement is preferred to move. Omit when neither is. */
 export type MetricDirection = 'higher-is-better' | 'lower-is-better';
@@ -20,13 +23,18 @@ export interface DeltaValueProps extends Omit<React.HTMLAttributes<HTMLSpanEleme
   significance?: DeltaSignificance;
   /** Also print the relative change. A zero baseline prints `n/a` rather than infinity. */
   relative?: boolean;
-  /** Formats each number. Defaults to a fixed `en` grouping, so output does not vary by machine. */
+  /** Formats each number. Left out, it is grouped for `locale`. */
   format?: (value: number) => string;
+  /** The locale numbers are written for. English when left out, so a server and a browser write the same. */
+  locale?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'deltaValue'>;
   /** Additional classes for the value. */
   className?: string;
 }
 
-const DEFAULT_FORMAT = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
+const TWO_PLACES = { maximumFractionDigits: 2 };
+const PERCENT = { style: 'percent', maximumFractionDigits: 1 } as const;
 
 function signed(value: number, format: (value: number) => string): string {
   if (value > 0) return `+${format(value)}`;
@@ -73,12 +81,12 @@ export function trendTone(trend: 'against' | 'with' | undefined, significance: '
  * move is acceptable is still the Assessment's call; this only says which way it went and how far. A new or missing measurement says so
  * in words, and a zero baseline makes the relative change `n/a` rather than an infinite percent.
  */
-export const DeltaValue = React.forwardRef<HTMLSpanElement, DeltaValueProps>(function DeltaValue(
-  { before, after, unit, direction, significance, relative = false, format = DEFAULT_FORMAT.format, className, ...rest },
-  ref,
+export function DeltaValue(
+  { ref, before, after, unit, direction, significance, relative = false, format = (value: number) => formatNumber(value, locale, TWO_PLACES), className, labels, locale, ...rest }: DeltaValueProps & React.RefAttributes<HTMLSpanElement>,
 ) {
+  const messages = withLabels(deltaValueMessages, labels);
   const withUnit = (value: number) => (unit ? `${format(value)} ${unit}` : format(value));
-  const base = 'inline-flex items-baseline gap-1.5 whitespace-nowrap font-sans text-sm tabular-nums';
+  const base = 'inline-flex items-baseline gap-1.5 whitespace-nowrap type-data';
 
   // NaN or an infinity is not a measurement: say so rather than report a zero or infinite move.
   const invalid = (v: number | null | undefined) => v != null && !Number.isFinite(v);
@@ -86,14 +94,14 @@ export const DeltaValue = React.forwardRef<HTMLSpanElement, DeltaValueProps>(fun
     return (
       <span ref={ref} data-slot="delta-value" data-state="unmeasured" {...rest} className={cn(base, 'text-content-muted', className)}>
         <span aria-hidden="true">—</span>
-        <span className="sr-only">not measured</span>
+        <span className="sr-only">{messages.notMeasured}</span>
       </span>
     );
   }
   if (before == null) {
     return (
       <span ref={ref} data-slot="delta-value" data-state="new" {...rest} className={cn(base, 'text-content-primary', className)}>
-        <span className="type-status text-content-muted">New</span>
+        <span className="type-status text-content-muted">{messages.new}</span>
         <span>{withUnit(after!)}</span>
       </span>
     );
@@ -102,7 +110,7 @@ export const DeltaValue = React.forwardRef<HTMLSpanElement, DeltaValueProps>(fun
     return (
       <span ref={ref} data-slot="delta-value" data-state="missing" {...rest} className={cn(base, 'text-content-secondary', className)}>
         <span className="line-through">{withUnit(before)}</span>
-        <span className="type-status text-content-muted">Gone</span>
+        <span className="type-status text-content-muted">{messages.gone}</span>
       </span>
     );
   }
@@ -113,30 +121,31 @@ export const DeltaValue = React.forwardRef<HTMLSpanElement, DeltaValueProps>(fun
       <span ref={ref} data-slot="delta-value" data-state="unchanged" {...rest} className={cn(base, 'text-content-muted', className)}>
         <span>{withUnit(after)}</span>
         <span aria-hidden="true">=</span>
-        <span className="sr-only">unchanged</span>
+        <span className="sr-only">{messages.unchanged}</span>
       </span>
     );
   }
 
   const trend = deltaTrend(change, direction);
   const size = deltaSignificance(before === 0 ? undefined : change / Math.abs(before), significance);
-  const rel = relative ? (before === 0 ? 'n/a' : `${signed((change / Math.abs(before)) * 100, (v) => DEFAULT_FORMAT.format(Number(v.toFixed(1))))}%`) : null;
+  const rel = relative ? (before === 0 ? messages.notApplicable : signed(change / Math.abs(before), (ratio) => formatNumber(ratio, locale, PERCENT))) : null;
   return (
     <span ref={ref} data-slot="delta-value" data-state="changed" data-trend={trend} data-significance={size} {...rest} className={cn(base, 'text-content-primary', className)}>
       <span className="text-content-secondary">{withUnit(before)}</span>
       <span aria-hidden="true" className="text-content-muted">→</span>
-      <span className="sr-only">to</span>
+      <span className="sr-only">{messages.to}</span>
       <span>{withUnit(after)}</span>
-      <span data-slot="delta-value-change" className={cn(trendTone(trend, size), (size === 'major' || (trend === 'against' && size !== 'noise')) && 'font-bold')}>
+      <span data-slot="delta-value-change" className={cn(trendTone(trend, size), (size === 'major' || (trend === 'against' && size !== 'noise')) && 'type-strong')}>
         {signed(change, format)}
         {rel != null ? <span className="pl-1 text-content-muted">({rel})</span> : null}
       </span>
+      {/* A move has a trend only when a direction was given. */}
       {trend ? (
         <>
-          <span aria-hidden="true" className={cn('text-xs', trendTone(trend, size))}>{change > 0 ? '▲' : '▼'}</span>
-          <span className="sr-only">{trend === 'against' ? `, against the preferred direction (${direction?.replace(/-/g, ' ')})` : `, with the preferred direction (${direction?.replace(/-/g, ' ')})`}</span>
+          <span aria-hidden="true" className={cn('type-note', trendTone(trend, size))}>{change > 0 ? '▲' : '▼'}</span>
+          <span className="sr-only">{messages.trend(trend, direction!)}</span>
         </>
       ) : null}
     </span>
   );
-});
+}

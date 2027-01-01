@@ -170,7 +170,7 @@ describe('CodeTabs', () => {
     );
     const bars = container.querySelectorAll('.docs-codeblock-bar');
     expect(bars).toHaveLength(1);
-    expect(bars[0]?.textContent).toBe('config.tsts');
+    expect(bars[0]?.textContent).toBe('config.tstsCopy');
   });
 
   it('still switches tabs and keeps its accent with the root props a caller adds', () => {
@@ -190,5 +190,25 @@ describe('CodeTabs', () => {
 
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(selectedTab(screen.getByRole('tablist'))?.textContent).toBe('npm');
+  });
+
+  it('keeps the chosen tab when the words for one without a label change', () => {
+    const block = (labels?: { tab: (position: number) => string }) => <CodeTabs labels={labels}><CodeTab label="">one</CodeTab><CodeTab label="">two</CodeTab></CodeTabs>;
+    const { rerender } = render(block());
+    fireEvent.click(screen.getByRole('tab', { name: 'Tab 2' }));
+    rerender(block({ tab: (position) => `Reiter ${position}` }));
+    expect(selectedTab(screen.getByRole('tablist'))?.textContent).toBe('Reiter 2');
+  });
+
+  it('restores the choice a group saved for a tab without a label', () => {
+    localStorage.setItem('ds-code-tabs:unlabelled', 'Tab 2');
+    render(<CodeTabs group="unlabelled" labels={{ tab: (position) => `Reiter ${position}` }}><CodeTab label="">one</CodeTab><CodeTab label="">two</CodeTab></CodeTabs>);
+    expect(selectedTab(screen.getByRole('tablist'))?.textContent).toBe('Reiter 2');
+  });
+
+  it('keeps a tab without a label apart from one labelled as it would be', () => {
+    render(<CodeTabs><CodeTab label="">one</CodeTab><CodeTab label="Tab 1">two</CodeTab></CodeTabs>);
+    expect(screen.getAllByRole('tab').map((tab) => tab.getAttribute('aria-selected'))).toEqual(['true', 'false']);
+    expect(new Set(screen.getAllByRole('tab').map((tab) => tab.id)).size).toBe(2);
   });
 });

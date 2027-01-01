@@ -2,7 +2,6 @@
 
 import {
   createContext,
-  forwardRef,
   Fragment,
   Suspense,
   useCallback,
@@ -15,14 +14,14 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import type { ElementType, HTMLAttributes, KeyboardEvent, MouseEvent, ReactElement, ReactNode, Ref } from 'react';
+import type { ElementType, HTMLAttributes, KeyboardEvent, MouseEvent, ReactElement, ReactNode, Ref, RefAttributes } from 'react';
 import { createPortal } from 'react-dom';
 import { AppsIcon, ArrowLeftIcon, ArrowRightIcon, ChevronDownIcon, CloseIcon, IndexIcon, SlidersIcon } from '../icons';
 import { accentFillClass } from '../lib/accentClasses';
 import { focusFromKey } from '../lib/focusFromKey';
 import { cn, recipe } from '../lib/recipe';
 import { shapeClass } from '../lib/shape';
-import { A11Y_PANEL, A11ySettings, a11yChanged, describeA11y } from './A11ySettings';
+import { DisplayPanel, a11yChanged, describeA11y } from './A11ySettings';
 import { useOptionalA11y } from './A11yProvider';
 import type { A11yContextValue } from './A11yProvider';
 import { MEDIA_DEFINITIONS } from '../theme/media';
@@ -32,8 +31,10 @@ import { SiteLink } from './LinkProvider';
 import { Menu, MenuRadioGroup, MenuRadioItem } from './Menu';
 import { Popover } from './Popover';
 import { PortalTypeSetContext } from './portalTheme';
-import { SegmentedControl } from './SegmentedControl';
 import type { SegmentedControlChoice } from './SegmentedControl';
+import { useMessages } from './LocaleProvider';
+import { appShell as appShellMessages } from '../messages/en/shell';
+import type { Labels, MessagesOf } from '../messages/messages';
 
 /** A choice about the application itself, for the menu's footer. It takes effect at once, and the application keeps it. */
 export interface AppShellSetting {
@@ -341,7 +342,7 @@ const shell = recipe({
       + 'text-content-secondary underline-offset-4 hover:text-content-primary hover:underline',
     landingTitle:
       'mx-3 mt-2 mb-2 flex border-b border-edge-default type-heading-3 text-content-primary',
-    landingLink: 'flex min-w-0 flex-1 items-center justify-between gap-3 text-content-primary no-underline',
+    landingLink: 'flex large-targets:min-h-11 min-w-0 flex-1 items-center justify-between gap-3 text-content-primary no-underline',
     // One column with a rule to a row, so a note at the far end stays with its page.
     landingList: 'm-0 list-none p-0 [&>li]:mx-3 [&>li]:border-b [&>li]:border-edge-subtle [&_a]:-mx-3 [&_a]:w-auto',
     /*
@@ -351,7 +352,7 @@ const shell = recipe({
     beside: 'grid content-start gap-x-4',
     parts: 'grid content-start gap-x-4 sm:grid-cols-[11rem_minmax(0,1fr)]',
     part:
-      'flex min-h-9 w-full cursor-pointer items-baseline justify-between gap-2 border-0 border-l-4 border-transparent bg-transparent '
+      'flex min-h-9 w-full cursor-pointer items-baseline large-targets:min-h-11 large-targets:items-center justify-between gap-2 border-0 border-l-4 border-transparent bg-transparent '
       + 'py-1.5 pr-2 pl-2 text-left type-body text-content-primary [--ds-focus-offset:-2px] hover:bg-surface-base '
       + 'aria-selected:bg-surface-base aria-selected:type-strong',
     partCount: 'type-data text-content-muted',
@@ -392,7 +393,7 @@ const shell = recipe({
     // A page's own content, on the line its entries' labels start on.
     panel: 'px-3 py-2 type-body',
     entry:
-      'flex min-h-11 w-full items-center gap-3 border-0 bg-transparent px-3 py-1 text-left type-body [@media(pointer:fine)]:min-h-9 '
+      'flex min-h-11 w-full items-center gap-3 border-0 bg-transparent px-3 py-1 text-left type-body [@media(pointer:fine)]:min-h-9 large-targets:min-h-11! '
       + 'cursor-pointer text-content-primary no-underline hover:bg-surface-base aria-[current=page]:type-strong aria-[current=true]:type-strong',
     // In a launcher an entry is a flat tile. Its border is there for the hover, the search and the
     // current page, whose line is what says so without the colour.
@@ -646,11 +647,17 @@ interface DockProps {
   onChoose: (id: string) => (event: MouseEvent) => void;
   onMenu: () => void;
   menuRef: Ref<HTMLButtonElement>;
+  messages: MessagesOf<'appShell'>;
 }
 
 /** The pages gone between all day, under the bottom edge until they are reached for. */
-function Dock({ label, pages, elsewhere, activeId, highlight, onChoose, onMenu, menuRef }: DockProps) {
+function Dock({ label, pages, elsewhere, activeId, highlight, onChoose, onMenu, menuRef, messages }: DockProps) {
   const styles = shell();
+  const allName = !elsewhere
+    ? messages.allName(label)
+    : elsewhere.note == null
+      ? messages.allNameLook(elsewhere.label, label)
+      : messages.allNameNote(String(elsewhere.note), elsewhere.label, label);
   // Escape puts it away under a pointer that is still on it, until the pointer or the focus comes back.
   const [dismissed, setDismissed] = useState(false);
   const nav = useRef<HTMLElement>(null);
@@ -679,7 +686,7 @@ function Dock({ label, pages, elsewhere, activeId, highlight, onChoose, onMenu, 
   }, [dismissed]);
   const urgent = mostUrgent([...pages.map(({ item }) => item), ...(elsewhere ? [elsewhere] : [])]);
   return (
-    <nav ref={nav} data-slot="app-shell-dock" data-dismissed={dismissed ? '' : undefined} aria-label={`${label}, main pages`} className={styles.dock()}>
+    <nav ref={nav} data-slot="app-shell-dock" data-dismissed={dismissed ? '' : undefined} aria-label={messages.dock(label)} className={styles.dock()}>
       {/* What needs acting on shows on the handle too, or hiding the dock would hide it. */}
       <span aria-hidden="true" data-slot="app-shell-handle" className={styles.handle()}>
         <span className="h-px w-10 bg-content-secondary" />
@@ -710,9 +717,9 @@ function Dock({ label, pages, elsewhere, activeId, highlight, onChoose, onMenu, 
             );
           })}
           <li className="border-l border-edge-default">
-            <button ref={menuRef} type="button" aria-label={elsewhere ? `${label}. ${elsewhere.label}: ${elsewhere.note ?? 'needs a look'}` : label} aria-expanded={false} className={styles.dockEntry()} onClick={onMenu}>
+            <button ref={menuRef} type="button" aria-label={allName} aria-expanded={false} className={styles.dockEntry()} onClick={onMenu}>
               <AppsIcon className="size-6" />
-              <span aria-hidden="true">All</span>
+              <span aria-hidden="true">{messages.all}</span>{' '}
               {elsewhere && <span className="absolute top-1 right-3" aria-hidden="true"><Count item={elsewhere} /></span>}
             </button>
           </li>
@@ -803,7 +810,7 @@ export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'cla
    * corner. A section needs an `href` to be here.
    */
   dock?: readonly string[];
-  /** The search field's prompt. */
+  /** The search field's prompt. The `searchPlaceholder` message by default: `Go to…`. */
   searchPlaceholder?: string;
   /** Whether the index is showing, controlled. Leave it unset and the shell keeps its own state. */
   open?: boolean;
@@ -822,6 +829,8 @@ export interface AppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'cla
   shortcut?: boolean;
   /** Merged into the root's classes. */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'appShell'>;
   /** `dense` for an application people work in all day: its titles are smaller. See `docs/adr/0017-type-is-asked-for-by-role.md`. */
   'data-type-set'?: TypeSet;
 }
@@ -850,7 +859,6 @@ const foot = recipe({
       'flex size-14 shrink-0 items-center justify-center border-t border-r strong:border-t-2 strong:border-r-2 border-edge-default strong:border-edge-strong bg-surface-base text-content-primary '
       + 'group-hover/foot:bg-surface-sunken group-hover/foot:text-accent-primary group-data-popup-open/foot:text-accent-primary',
     summary: 'flex items-center gap-3 pl-2 type-body text-content-secondary group-hover/foot:text-content-primary',
-    panel: 'grid gap-4 type-body',
     row: 'flex flex-wrap items-baseline justify-between gap-x-4',
     detail: 'mt-1 basis-full type-note text-content-secondary',
   },
@@ -865,11 +873,12 @@ interface FooterProps {
   facts: readonly AppShellFact[];
   /** The reader's settings, where they are offered here. */
   a11y: A11yContextValue | undefined;
+  messages: MessagesOf<'appShell'>;
 }
 
 const chosen = ({ choices, value }: AppShellSetting) => choices.find((choice) => choice.value === value)?.label ?? value;
 
-function FooterBar({ settings, facts, a11y, open }: FooterProps & { open: boolean }) {
+function FooterBar({ settings, facts, a11y, open, messages }: FooterProps & { open: boolean }) {
   const styles = foot({ open });
   return (
     <div data-slot="app-shell-bar" className={styles.bar()}>
@@ -893,20 +902,16 @@ function FooterBar({ settings, facts, a11y, open }: FooterProps & { open: boolea
         </Menu>
       ))}
       {a11y && (
-        <Popover
+        <DisplayPanel
           side="top"
-          title="Display"
-          className={A11Y_PANEL}
           trigger={(
             <button type="button" className={styles.segment({ class: styles.opens() })}>
-              Display
+              {messages.display}
               {' '}
               <strong>{describeA11y(a11y.state)}</strong>
             </button>
           )}
-        >
-          <A11ySettings />
-        </Popover>
+        />
       )}
       {facts.map((fact, at) => {
         const far = at === 0 && 'ml-auto';
@@ -937,52 +942,44 @@ function FooterBar({ settings, facts, a11y, open }: FooterProps & { open: boolea
   );
 }
 
-function FooterCorner({ settings, facts, a11y, always }: FooterProps & { always: boolean }) {
+function FooterCorner({ settings, facts, a11y, always, messages }: FooterProps & { always: boolean }) {
   const styles = foot({ always });
   const urgent = facts.filter((fact) => fact.intent === 'danger' || fact.intent === 'warning');
+  // With the reader's settings in it, it is the panel every other button opens, and has its name.
+  const name = a11y ? messages.display : messages.options;
   return (
-    <Popover
+    <DisplayPanel
       side="top"
-      title="Options"
-      className={a11y && A11Y_PANEL}
+      title={name}
+      settings={settings}
+      accessibility={a11y !== undefined}
       trigger={(
         <button type="button" data-slot="app-shell-options" className={styles.corner()}>
           <span className={styles.square()}><SlidersIcon size="md" /></span>
           <span className={styles.summary()}>
             <span>
-              <span className={cn(settings.length > 0 && 'sr-only')}>Options </span>
+              <span className={cn(settings.length > 0 && 'sr-only')}>{`${name} `}</span>
               {[...settings.map(chosen), ...(a11y && a11yChanged(a11y.state) ? [describeA11y(a11y.state)] : [])].join(', ')}
             </span>
             {urgent.map((fact) => (
-              <span key={fact.label} className={cn('px-1.5 text-sm font-bold', accentFillClass(fact.intent))}>{fact.value}</span>
+              <span key={fact.label} className={cn('px-1.5 type-data type-strong', accentFillClass(fact.intent))}>{fact.value}</span>
             ))}
           </span>
         </button>
       )}
     >
-      <div className={styles.panel()}>
-        {settings.map((setting) => (
-          <SegmentedControl key={setting.label} {...setting} data-control-size="sm" className="flex-wrap justify-between text-base" />
-        ))}
-        {a11y && (
-          <section aria-label="Display" className={cn(settings.length > 0 && 'border-t-2 border-edge-subtle pt-4')}>
-            <h4 className="m-0 mb-4 text-base font-bold">Display</h4>
-            <A11ySettings />
-          </section>
-        )}
-        {facts.length > 0 && (
-          <dl className={cn('m-0 grid gap-3', (settings.length > 0 || a11y) && 'border-t-2 border-edge-subtle pt-4')}>
-            {facts.map((fact) => (
-              <div key={fact.label} className={styles.row()}>
-                <dt className="text-content-secondary">{fact.label}</dt>
-                <dd className={cn('m-0 font-bold', fact.intent && ['px-1.5', accentFillClass(fact.intent)])}>{fact.value}</dd>
-                {fact.detail != null && <dd className={cn('m-0', styles.detail())}>{fact.detail}</dd>}
-              </div>
-            ))}
-          </dl>
-        )}
-      </div>
-    </Popover>
+      {facts.length > 0 && (
+        <dl className={cn('m-0 grid gap-3', (settings.length > 0 || a11y) && 'border-t-2 border-edge-subtle pt-4')}>
+          {facts.map((fact) => (
+            <div key={fact.label} className={styles.row()}>
+              <dt className="text-content-secondary">{fact.label}</dt>
+              <dd className={cn('m-0 type-strong', fact.intent && ['px-1.5', accentFillClass(fact.intent)])}>{fact.value}</dd>
+              {fact.detail != null && <dd className={cn('m-0', styles.detail())}>{fact.detail}</dd>}
+            </div>
+          ))}
+        </dl>
+      )}
+    </DisplayPanel>
   );
 }
 
@@ -1025,10 +1022,11 @@ interface PreviewProps {
   item: ShellPanelItem;
   at: number;
   onStep: (by: number) => void;
+  messages: MessagesOf<'appShell'>;
 }
 
 /** What one entry looks like, beside the list it is in. */
-function Preview({ item, at, onStep }: PreviewProps) {
+function Preview({ item, at, onStep, messages }: PreviewProps) {
   const styles = shell();
   const options = previewsOf(item);
   const option = options[at];
@@ -1038,10 +1036,10 @@ function Preview({ item, at, onStep }: PreviewProps) {
       {option && options.length > 1 && (
         <div className={styles.options()}>
           <span className={styles.option()}>{option.label}</span>
-          <span className={styles.optionCount()}>{at + 1} of {options.length}</span>
+          <span className={styles.optionCount()}>{messages.previewCount(at + 1, options.length)}</span>
           {/* The arrow keys do this from the entry, so these are no tab stops. */}
-          <button type="button" tabIndex={-1} aria-label="Previous preview" className={styles.step()} onClick={() => onStep(-1)}><ArrowLeftIcon size="sm" /></button>
-          <button type="button" tabIndex={-1} aria-label="Next preview" className={styles.step()} onClick={() => onStep(1)}><ArrowRightIcon size="sm" /></button>
+          <button type="button" tabIndex={-1} aria-label={messages.previousPreview} className={styles.step()} onClick={() => onStep(-1)}><ArrowLeftIcon size="sm" /></button>
+          <button type="button" tabIndex={-1} aria-label={messages.nextPreview} className={styles.step()} onClick={() => onStep(1)}><ArrowRightIcon size="sm" /></button>
         </div>
       )}
       <div className={styles.about()}>
@@ -1061,7 +1059,7 @@ const SCROLL_PADDING = 24;
  * ended. Pressing it moves on by most of a screen. The entries are all there
  * for the keyboard and a screen reader, so this is no tab stop.
  */
-function MoreBelow({ scroller }: { scroller: HTMLElement | null }) {
+function MoreBelow({ scroller, messages }: { scroller: HTMLElement | null; messages: MessagesOf<'appShell'> }) {
   const styles = shell();
   const strip = useRef<HTMLButtonElement>(null);
   // `null` when everything is in view, and empty when what is below is the rest of what shows.
@@ -1092,12 +1090,12 @@ function MoreBelow({ scroller }: { scroller: HTMLElement | null }) {
           type="button"
           tabIndex={-1}
           data-slot="app-shell-more"
-          aria-label={`More below${below && `: ${below}`}`}
+          aria-label={below ? messages.moreBelowNamed(below) : messages.moreBelow}
           className={styles.more()}
           onClick={() => scroller?.scrollBy({ top: scroller.clientHeight * 0.8 })}
         >
           <ChevronDownIcon size="sm" />
-          <span className="truncate">{below || 'More'}</span>
+          <span className="truncate">{below || messages.more}</span>
         </button>
       )}
     </div>
@@ -1164,6 +1162,12 @@ function MoreBelow({ scroller }: { scroller: HTMLElement | null }) {
  * tiles, and an entry's `live` gives its tile a figure or a few words. `highlight`
  * says what the one coloured tile means.
  *
+ * ## What it costs
+ *
+ * Navigation is one press further away than in a sidebar, and what needs acting on is
+ * not seen until the index is open. An application that must interrupt uses `Toast`.
+ * A short list comes first: past about six entries, group them or make a section.
+ *
  * @example
  * ```tsx
  * <AppShell label="Rig menu" activeId="jobs" groups={groups}>
@@ -1171,8 +1175,9 @@ function MoreBelow({ scroller }: { scroller: HTMLElement | null }) {
  * </AppShell>
  * ```
  */
-export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppShell(
+export function AppShell(
   {
+    ref,
     label,
     groups,
     activeId,
@@ -1186,18 +1191,19 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
     menu = 'index',
     highlight = 'urgent',
     dock,
-    searchPlaceholder = 'Go to…',
+    searchPlaceholder,
     open: controlledOpen,
     defaultOpen = false,
     onOpenChange,
     onNavigate,
     shortcut = true,
     className,
+    labels,
     [TYPE_SET_ATTRIBUTE]: typeSet,
     ...props
-  },
-  ref,
+  }: AppShellProps & RefAttributes<HTMLDivElement>,
 ) {
+  const messages = useMessages('appShell', appShellMessages, labels);
   const inheritedTypeSet = useContext(PortalTypeSetContext);
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const open = controlledOpen ?? ownOpen;
@@ -1425,7 +1431,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
     const timer = setTimeout(() => setLingers(false), MEDIA_DEFINITIONS.web.motion.considered);
     return () => clearTimeout(timer);
   }, [open]);
-  const preview = looked && lingers && room && <Preview item={looked} at={at} onStep={turn} />;
+  const preview = looked && lingers && room && <Preview item={looked} at={at} onStep={turn} messages={messages} />;
   // With no panel, the lists that have previews are tiles with the previews on them.
   const pictured = (items: readonly ShellPanelItem[]) => looked !== undefined && lingers && !room && items.some((item) => item.preview);
   const watch = (id: string) => {
@@ -1649,11 +1655,11 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
         type="button"
         data-slot="app-shell-corner"
         className={styles.corner()}
-        aria-label={active ? `${label}, ${active.label}` : label}
+        aria-label={active ? messages.cornerOn(label, active.label) : label}
         aria-expanded={open}
         aria-controls={id}
         aria-keyshortcuts={shortcut ? 'Control+K Meta+K' : undefined}
-        title={shortcut ? `${label} (Ctrl K or ⌘ K)` : label}
+        title={shortcut ? messages.cornerShortcut(label) : label}
         onClick={() => setOpen(!open)}
       >
         {open ? <CloseIcon size="xl" /> : <IndexIcon size="xl" className={here ? styles.mark() : undefined} />}
@@ -1667,8 +1673,8 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
             type="text"
             data-slot="app-shell-search"
             className={styles.search()}
-            aria-label={`Search ${label}`}
-            placeholder={searchPlaceholder}
+            aria-label={messages.search(label)}
+            placeholder={searchPlaceholder ?? messages.searchPlaceholder}
             autoComplete="off"
             spellCheck={false}
             enterKeyHint="go"
@@ -1699,7 +1705,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
                 {landing.section.label}
               </button>
             )}
-            {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
+            {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the arrow keys move between the links inside, which take the focus */}
             <nav ref={nav} data-slot="app-shell-nav" aria-label={landing.section.label} onKeyDown={onKeyDown}>
               <h2 className={styles.landingTitle({ class: parts.length > 0 && entered && 'max-sm:hidden' })}>
                 {landing.section.href === undefined ? landingLabel : (
@@ -1775,7 +1781,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
             )}
           </div>
         ) : (
-          // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the arrow keys move between the links inside, which take the focus
           <nav
             ref={setNav}
             data-slot="app-shell-nav"
@@ -1823,16 +1829,16 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
             {preview}
           </nav>
         )}
-        <MoreBelow scroller={scroller} />
+        <MoreBelow scroller={scroller} messages={messages} />
         <p role="status" className={styles.status()}>
-          {searching && matches.length === 0 ? `Nothing matches “${text.trim()}”.` : ''}
+          {searching && matches.length === 0 ? messages.nothingMatches(text.trim()) : ''}
         </p>
-        {hasFooter && <FooterCorner settings={settings} facts={facts} a11y={a11y} always={footer === 'corner'} />}
+        {hasFooter && <FooterCorner settings={settings} facts={facts} a11y={a11y} always={footer === 'corner'} messages={messages} />}
       </div>
       {hasDock && !open && (
-        <Dock label={label} pages={docked} elsewhere={elsewhere} activeId={activeId} highlight={highlight} onChoose={choose} onMenu={() => setOpen(true)} menuRef={all} />
+        <Dock label={label} pages={docked} elsewhere={elsewhere} activeId={activeId} highlight={highlight} onChoose={choose} onMenu={() => setOpen(true)} menuRef={all} messages={messages} />
       )}
-      {hasFooter && footer === 'bar' && <FooterBar settings={settings} facts={facts} a11y={a11y} open={open} />}
+      {hasFooter && footer === 'bar' && <FooterBar settings={settings} facts={facts} a11y={a11y} open={open} messages={messages} />}
 
       <div ref={sheet} data-slot="app-shell-sheet" className={styles.sheet()}>
         <div aria-hidden="true" className={styles.edge()} />
@@ -1846,7 +1852,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
           type="button"
           tabIndex={-1}
           data-slot="app-shell-back"
-          aria-label="Back to the page"
+          aria-label={messages.back}
           className={styles.back()}
           onClick={() => setOpen(false)}
         />
@@ -1854,7 +1860,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
     </div>
     </PortalTypeSetContext.Provider>
   );
-});
+}
 
 interface ShellPageContextValue {
   title: string;
@@ -1945,6 +1951,8 @@ export interface ShellPageProps extends Omit<HTMLAttributes<HTMLElement>, 'class
   children: ReactNode;
   /** Merged into the `<main>`'s classes. */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'appShell'>;
 }
 
 /**
@@ -1961,10 +1969,10 @@ export interface ShellPageProps extends Omit<HTMLAttributes<HTMLElement>, 'class
  * </ShellPage>
  * ```
  */
-export const ShellPage = forwardRef<HTMLElement, ShellPageProps>(function ShellPage(
-  { title, count, actions, context, layout = 'flow', titlePlacement = 'header', children, className, ...props },
-  ref,
+export function ShellPage(
+  { ref, title, count, actions, context, layout = 'flow', titlePlacement = 'header', children, className, labels, ...props }: ShellPageProps & RefAttributes<HTMLElement>,
 ) {
+  const messages = useMessages('appShell', appShellMessages, labels);
   const hasContext = context != null && context !== false;
   const chrome = hasContext ? 'bar' : 'icon';
   const titleInContent = titlePlacement === 'content' && !hasContext;
@@ -2008,7 +2016,7 @@ export const ShellPage = forwardRef<HTMLElement, ShellPageProps>(function ShellP
             <div
               ref={strip}
               data-slot="shell-page-context"
-              {...(scrolls && { role: 'region', tabIndex: 0, 'aria-label': `${title} bar` })}
+              {...(scrolls && { role: 'region', tabIndex: 0, 'aria-label': messages.contextBar(title) })}
               className={styles.context()}
             >
               {context}
@@ -2020,7 +2028,7 @@ export const ShellPage = forwardRef<HTMLElement, ShellPageProps>(function ShellP
       </main>
     </ShellPageContext.Provider>
   );
-});
+}
 
 export interface ShellPageTitleProps extends Omit<HTMLAttributes<HTMLElement>, 'className' | 'children'> {
   /** Merged into the row's classes. */
@@ -2033,9 +2041,8 @@ export interface ShellPageTitleProps extends Omit<HTMLAttributes<HTMLElement>, '
  * corner for the shell's control. Where the page has a bar the title is there
  * already, and this one does not show.
  */
-export const ShellPageTitle = forwardRef<HTMLElement, ShellPageTitleProps>(function ShellPageTitle(
-  { className, ...props },
-  ref,
+export function ShellPageTitle(
+  { ref, className, ...props }: ShellPageTitleProps & RefAttributes<HTMLElement>,
 ) {
   const context = useContext(ShellPageContext);
   if (!context?.titleInContent) return null;
@@ -2049,7 +2056,7 @@ export const ShellPageTitle = forwardRef<HTMLElement, ShellPageTitleProps>(funct
       {context.actions != null && <div data-slot="shell-page-actions" className={styles.actions()}>{context.actions}</div>}
     </header>
   );
-});
+}
 
 export interface ShellPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 'className'> {
   /** The panel's heading: "This order", "On this page". Its entries are found by it too. */
@@ -2094,9 +2101,8 @@ export interface ShellPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
  * </ShellPage>
  * ```
  */
-export const ShellPanel = forwardRef<HTMLDivElement, ShellPanelProps>(function ShellPanel(
-  { label, items = NO_ITEMS, accent, children, className, ...props },
-  ref,
+export function ShellPanel(
+  { ref, label, items = NO_ITEMS, accent, children, className, ...props }: ShellPanelProps & RefAttributes<HTMLDivElement>,
 ) {
   const id = useId();
   const panels = useContext(PanelsContext);
@@ -2110,4 +2116,4 @@ export const ShellPanel = forwardRef<HTMLDivElement, ShellPanelProps>(function S
   return host && hasContent
     ? createPortal(<div ref={ref} data-slot="shell-panel" className={cn('min-w-0', className)} {...props}>{children}</div>, host)
     : null;
-});
+}

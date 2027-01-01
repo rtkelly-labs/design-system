@@ -278,6 +278,7 @@ export const OBSERVABILITY_ALERTS = [
   { id: 'a2', name: 'Acquirer p99 > 1.5s', state: 'resolved' as const, severity: 'warning' as const, since: INCIDENT_TO, service: 'payments', summary: 'Upstream latency on POST /v1/charges', value: '212ms', threshold: '1.5s' },
   { id: 'a3', name: 'Inventory sync lag > 10m', state: 'firing' as const, severity: 'warning' as const, since: OBSERVABILITY_NOW - 14 * MINUTE, service: 'inventory', summary: 'Stock sync behind the warehouse feed', value: '14m', threshold: '10m', trend: [3, 4, 6, 7, 9, 11, 12, 14] },
   { id: 'a4', name: 'Postgres connection pool > 80%', state: 'pending' as const, severity: 'info' as const, since: OBSERVABILITY_NOW - 3 * MINUTE, service: 'postgres', summary: 'checkout pool at 83% of 50', value: '83%', threshold: '80%' },
+  { id: 'a6', name: 'Card declines > 5%', state: 'acknowledged' as const, severity: 'critical' as const, since: OBSERVABILITY_NOW - 9 * MINUTE, service: 'payments', summary: 'On-call is looking at the acquirer', value: '6.2%', threshold: '5%' },
   { id: 'a5', name: 'Kafka consumer lag', state: 'silenced' as const, severity: 'info' as const, since: OBSERVABILITY_NOW - 2 * 60 * MINUTE, service: 'events', summary: 'Silenced during broker maintenance', value: '1.2k', threshold: '1k' },
 ];
 

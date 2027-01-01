@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '2051dd650d7a',
+  reviewed: 'ad533d9a1c37',
   entries: {
     DateRangePicker: {
       summary: 'A first and a last day, typed or picked from one calendar.',

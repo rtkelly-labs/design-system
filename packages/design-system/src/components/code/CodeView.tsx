@@ -1,12 +1,14 @@
-import { forwardRef, type HTMLAttributes } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import type { CodeExcerpt, CodeMark } from '../../lib/code';
 import { CodeLines, CodePath } from '../../lib/CodeLines';
 import { recipe } from '../../lib/recipe';
+import { codeView as codeViewMessages } from '../../messages/en/review';
+import { withLabels, type Labels } from '../../messages/messages';
 
 const codeView = recipe({
   slots: {
-    root: 'min-w-0 border border-edge-default bg-surface-raised text-content-primary',
-    header: 'border-b border-edge-subtle bg-surface-sunken px-3 py-2 type-data font-semibold',
+    root: 'min-w-0 border border-edge-default bg-surface-base text-content-primary',
+    header: 'border-b border-edge-subtle bg-surface-raised px-3 py-2 type-data type-strong',
     link: 'text-inherit underline decoration-edge-default underline-offset-2 hover:decoration-current',
     empty: 'm-0 px-3 py-3 type-note text-content-muted',
   },
@@ -23,8 +25,10 @@ export interface CodeViewProps extends Omit<HTMLAttributes<HTMLElement>, 'childr
   marks?: readonly CodeMark[];
   /** Wrap long lines instead of scrolling them. */
   wrap?: boolean;
-  /** Accessible name for the code. Default: the path, or `Code`. */
+  /** Accessible name for the code. Default: the path, or its `label` message. */
   label?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'codeView'>;
 }
 
 /**
@@ -50,12 +54,12 @@ export interface CodeViewProps extends Omit<HTMLAttributes<HTMLElement>, 'childr
  * />
  * ```
  */
-export const CodeView = forwardRef<HTMLElement, CodeViewProps>(function CodeView(
-  { code, path, href, marks, wrap = false, label, className, ...props },
-  ref,
+export function CodeView(
+  { ref, code, path, href, marks, wrap = false, label, className, labels, ...props }: CodeViewProps & RefAttributes<HTMLElement>,
 ) {
   const excerpts = typeof code !== 'string' ? code : code === '' ? [] : [{ from: 1, text: code }];
   const styles = codeView();
+  const messages = withLabels(codeViewMessages, labels);
   return (
     <figure ref={ref} data-slot="code-view" {...props} className={styles.root({ className: ['m-0', className] })}>
       {path ? (
@@ -63,9 +67,7 @@ export const CodeView = forwardRef<HTMLElement, CodeViewProps>(function CodeView
           {href ? <a href={href} className={styles.link()}><CodePath path={path} /></a> : <CodePath path={path} />}
         </figcaption>
       ) : null}
-      {excerpts.length ? <CodeLines label={label ?? path ?? 'Code'} excerpts={excerpts} marks={marks} wrap={wrap} /> : <p className={styles.empty()}>No code to show.</p>}
+      {excerpts.length ? <CodeLines label={label ?? path ?? messages.label} excerpts={excerpts} marks={marks} wrap={wrap} labels={messages} /> : <p className={styles.empty()}>{messages.empty}</p>}
     </figure>
   );
-});
-
-CodeView.displayName = 'CodeView';
+}

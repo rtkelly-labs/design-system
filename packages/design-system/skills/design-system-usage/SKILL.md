@@ -1,8 +1,8 @@
 ---
 name: design-system-usage
 description: >
-  Build pages and components against @rtkelly-labs/design-system (React + Tailwind 4
-  system). Activate when importing from @rtkelly-labs/design-system,
+  Build pages and components against @umbound/design-system (React + Tailwind 4
+  system). Activate when importing from @umbound/design-system,
   theming with its Level ladder, or using DataTable, SlideDeck, ThemeProvider.
   Covers the token rules, the single-primitive-library rule, and the component
   surfaces an agent cannot discover from code alone.
@@ -11,17 +11,17 @@ metadata:
   version: '1.0'
 ---
 
-# Using @rtkelly-labs/design-system
+# Using @umbound/design-system
 
 React-only. Import components and the `cn`/`recipe` helpers from the package
 root; styles ship as one stylesheet you must import once:
 
 ```tsx no-check
-import '@rtkelly-labs/design-system/styles.css';
+import '@umbound/design-system/styles.css';
 ```
 
 ```tsx
-import { Button, DataTable, ThemeProvider } from '@rtkelly-labs/design-system';
+import { Button, DataTable, ThemeProvider } from '@umbound/design-system';
 ```
 
 ## Non-negotiables
@@ -31,12 +31,17 @@ import { Button, DataTable, ThemeProvider } from '@rtkelly-labs/design-system';
    `text-content-primary`, `border-edge-strong`, `text-intent-danger`. Hue
    names (`cyan`, `zinc-500`, hex literals) fail the repo's own lint gate.
 2. **Theme via `ThemeProvider` + `data-theme`.** The system ships Levels
-   (theme rungs); a page declares one Level and components inherit. Do not
-   write CSS custom properties that start with `--ds-` by hand.
+   (theme rungs); a page declares one Level and components inherit.
 3. **One primitive library.** Interaction primitives come from Base UI; the
    only other runtime engines permitted are TanStack headless engines
    (table/virtual/hotkeys). Do not add Radix, shadcn, MUI, or Chakra
    alongside — focus-management collisions are the reason.
+4. **Place a part, never restyle one.** Selecting a `data-slot` to place or size a part is
+   fine. Its colour, edge, type and padding come from a prop, and so does a smaller button.
+   Of the `--ds-*` variables, set only `--ds-role-*`, `--ds-font-*`, `--ds-weight-*`,
+   `--ds-word-*`, `--ds-focus-color` and `--ds-focus-offset`.
+5. **Run `pnpm exec ds-lint src` before you finish.** It finds breaks of 1 and 4, and says what
+   to write instead. Fix the finding. Never add to the exceptions file unless asked to.
 
 ## Icons
 
@@ -55,22 +60,25 @@ When the one you need is missing, draw it with `drawIcon(name, path)`:
    `NetworkIcon` and `TerminalIcon`, look at the picture, and redraw it if it stands out.
 
 ```tsx
-import { drawIcon } from '@rtkelly-labs/design-system';
+import { drawIcon } from '@umbound/design-system';
 
 export const PlugIcon = drawIcon('Plug', 'M8 3v6M16 3v6M5 9h14v6H5zM12 15v6');
 ```
 
 ## DataTable
 
-`columns` + `data` (legacy `Column<T>[]` or TanStack `ColumnDef<T>[]`), or pass
-a fully controlled `table` from `useReactTable` — never both. `pageSize`
+`columns` + `data` (`Column<T>[]`, or TanStack definitions typed
+`DataTableColumnDef<T>[]`), or pass a fully controlled `table` from TanStack
+Table 9's `useTable` — never both. A table made from `columns` sorts and
+pages; for filtering or anything else TanStack does, register the feature on
+your own `table`. `pageSize`
 attaches pagination; `virtualize` windows the body instead; without either,
 every row is mounted.
 
 The semantics are the component's, not TanStack's: every header has
 `scope="col"`, the sorted column's header has `aria-sort`, each sortable
 header is a native `<button>`, a `rowHeader` column (`meta.rowHeader` on a
-`ColumnDef`) renders `<th scope="row">`, and a windowed body reports the full
+`DataTableColumnDef`) renders `<th scope="row">`, and a windowed body reports the full
 dataset through `aria-rowcount` / `aria-rowindex`. Pass `caption` to say what
 the table is a table of — it becomes the table's accessible name.
 
@@ -86,7 +94,9 @@ One of a few that fit on screen: `RadioGroup`. One of up to about fifteen:
 day: `DatePicker`, which takes and gives `YYYY-MM-DD` text, never a `Date`;
 `DateTimePicker` adds a time, and `DateRangePicker` takes two days. A
 number where near enough is good enough: `Slider`; an exact one: `Input` with
-`type="number"`. `CommandPalette` runs commands and is not a form field, and it
+`type="number"`. Questions where an answer decides the next one: `Wizard`, one
+to a step; it holds no state, and the steps with an `answer` are the way back.
+`CommandPalette` runs commands and is not a form field, and it
 binds no key: open it from your own `⌘K` handler and from a button.
 
 ## SlideDeck keyboard
@@ -100,7 +110,7 @@ disables the bindings entirely — a page owning its keyboard should pass it.
 
 - **Wrong:** styling components with a second CSS-in-JS layer or Tailwind
   config overrides. **Correct:** compose classes with the exported `cn`
-  (tailwind-variants based); variants go through `recipe`.
+  (`tailwind-merge` based); variants go through `recipe`.
 - **Wrong:** rendering `DataTable` with thousands of rows and no `pageSize`.
   **Correct:** paginate or `virtualize` — the default mounts every row.
 - **Wrong:** assuming the package themes itself. **Correct:** wrap the app in

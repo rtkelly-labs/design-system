@@ -31,7 +31,7 @@ name: Publish Design System to npm
 #   - Dev: workflow_dispatch with dev=true (usually via the `/publish-dev` PR
 #     comment — see publish-dev-command.yml) stages
 #     `<version>-dev.<pr>.<short-sha>` under the `dev` dist-tag. Once approved,
-#     consumers can trial the branch: `pnpm add @rtkelly-labs/design-system@dev`.
+#     consumers can trial the branch: `pnpm add @umbound/design-system@dev`.
 #     Trusted publishing is scoped to this workflow FILE, not a branch, so
 #     dispatching it on a PR branch still authenticates. With a PR number, a
 #     separate job comments the stage id on that PR.
@@ -99,7 +99,7 @@ jobs:
         shell: bash
         run: |
           VERSION=$(node -p "require('./package.json').version")
-          if [ "$(npm view "@rtkelly-labs/design-system@${VERSION}" version 2> /dev/null)" = "${VERSION}" ]; then
+          if [ "$(npm view "@umbound/design-system@${VERSION}" version 2> /dev/null)" = "${VERSION}" ]; then
             echo "public=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -110,8 +110,6 @@ jobs:
       - name: Setup pnpm
         if: steps.public.outputs.public != 'true'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 9
 
       - name: Install Dependencies
         if: steps.public.outputs.public != 'true'
@@ -142,12 +140,12 @@ jobs:
           TAG="${{ inputs.dev == true && 'dev' || 'latest' }}"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 
-          if [ "${PUBLIC}" = "true" ] || npm view "@rtkelly-labs/design-system@${VERSION}" version > /dev/null 2>&1; then
+          if [ "${PUBLIC}" = "true" ] || npm view "@umbound/design-system@${VERSION}" version > /dev/null 2>&1; then
             echo "Version ${VERSION} is already public on npm. Nothing to stage."
             echo "state=public" >> "$GITHUB_OUTPUT"
             # An approved release is tagged by the first run that finds it public.
             if [ "${TAG}" = "latest" ] && [ -z "$(git ls-remote --tags origin "refs/tags/v${VERSION}")" ]; then
-              echo "sha=$(npm view "@rtkelly-labs/design-system@${VERSION}" gitHead)" >> "$GITHUB_OUTPUT"
+              echo "sha=$(npm view "@umbound/design-system@${VERSION}" gitHead)" >> "$GITHUB_OUTPUT"
               echo "needs-tag=true" >> "$GITHUB_OUTPUT"
             fi
             exit 0
@@ -185,19 +183,19 @@ jobs:
           {
             case "${STATE}" in
               staged)
-                echo "Staged **@rtkelly-labs/design-system@${VERSION}**. It is not public until a maintainer approves it with 2FA:"
+                echo "Staged **@umbound/design-system@${VERSION}**. It is not public until a maintainer approves it with 2FA:"
                 echo '```'
                 echo "npm stage approve ${STAGE_ID:-<stage-id>}"
                 echo '```'
-                echo "Or approve it in the Staged Packages tab on npmjs.com. \`npm stage list @rtkelly-labs/design-system\` shows what is waiting."
+                echo "Or approve it in the Staged Packages tab on npmjs.com. \`npm stage list @umbound/design-system\` shows what is waiting."
                 ;;
               waiting)
-                echo "**@rtkelly-labs/design-system@${VERSION}** is already staged and waiting for approval. \`npm stage list @rtkelly-labs/design-system\` shows its id."
+                echo "**@umbound/design-system@${VERSION}** is already staged and waiting for approval. \`npm stage list @umbound/design-system\` shows its id."
                 ;;
               *)
-                echo "**@rtkelly-labs/design-system@${VERSION}** is already public."
+                echo "**@umbound/design-system@${VERSION}** is already public."
                 echo '```'
-                echo "pnpm add @rtkelly-labs/design-system@${VERSION}"
+                echo "pnpm add @umbound/design-system@${VERSION}"
                 echo '```'
                 ;;
             esac
@@ -228,7 +226,7 @@ jobs:
               throw new Error(`Expected a PR number, got ${process.env.PR_NUMBER}`);
             }
             const body = [
-              `### Staged \`@rtkelly-labs/design-system@${version}\``,
+              `### Staged \`@umbound/design-system@${version}\``,
               '',
               'Nobody can install it until a maintainer approves it with 2FA:',
               '',
@@ -240,7 +238,7 @@ jobs:
               'Once approved:',
               '',
               '```bash',
-              `pnpm add @rtkelly-labs/design-system@${version}`,
+              `pnpm add @umbound/design-system@${version}`,
               '```',
             ].join('\n');
             await github.rest.issues.createComment({ ...context.repo, issue_number: pr, body });

@@ -2,6 +2,7 @@
  * What a window is, where it is drawn, and how a link says so: plain data, so
  * the rules can be tested without a browser. It knows nothing of the samples.
  */
+import type { Screen } from './screen.ts';
 
 export interface Rect {
   x: number;
@@ -56,13 +57,18 @@ export const newWindow = (id: string, windows: readonly DesktopWindow[]): Deskto
   id, rect: openingRect(windows), snap: null, minimised: false, z: Math.max(0, ...windows.map((w) => w.z)) + 1,
 });
 
-/** The nearest place to `rect` where its title bar can still be reached. */
-export function keepReachable(rect: Rect, area: Area): Rect {
-  return {
-    ...rect,
-    x: Math.min(Math.max(rect.x, REACH.x - rect.width), area.width - REACH.x),
-    y: Math.max(0, Math.min(rect.y, area.height - REACH.y)),
-  };
+/** The nearest place to `rect` that a window may have: where its title bar can be reached, or on a tablet all of it is seen. */
+export function settle(rect: Rect, { layout, ...area }: Screen): Rect {
+  if (layout === 'desktop') {
+    return {
+      ...rect,
+      x: Math.min(Math.max(rect.x, REACH.x - rect.width), area.width - REACH.x),
+      y: Math.max(0, Math.min(rect.y, area.height - REACH.y)),
+    };
+  }
+  const width = Math.min(rect.width, area.width);
+  const height = Math.min(rect.height, area.height);
+  return { width, height, x: Math.min(Math.max(0, rect.x), area.width - width), y: Math.min(Math.max(0, rect.y), area.height - height) };
 }
 
 /** Where a window let go at this point snaps: a side for a half, the top for all of it. */
@@ -73,14 +79,17 @@ export function snapAt(x: number, y: number, area: Area): Snap | null {
 }
 
 /** Where a window is drawn, which for a snapped one is not its own `rect`. */
-export function drawnRect({ rect, snap }: DesktopWindow, area: Area): Rect {
-  if (snap === 'full') return { x: 0, y: 0, ...area };
-  if (snap) return { x: snap === 'left' ? 0 : area.width / 2, y: 0, width: area.width / 2, height: area.height };
-  return { ...rect, x: Math.min(rect.x, area.width - REACH.x), y: Math.min(rect.y, area.height - REACH.y) };
+export function drawnRect({ rect, snap }: Pick<DesktopWindow, 'rect' | 'snap'>, screen: Screen): Rect {
+  const { layout, width, height } = screen;
+  if (snap === 'full' || layout === 'phone') return { x: 0, y: 0, width, height };
+  if (snap) return { x: snap === 'left' ? 0 : width / 2, y: 0, width: width / 2, height };
+  return settle(rect, screen);
 }
 
 export interface Spread {
   id: string;
+  /** Where it is drawn. */
+  from: Rect;
   /** Where it is seen, made small. */
   frame: Rect;
   /** What takes the window from where it is drawn to its frame. */
@@ -97,14 +106,14 @@ const FRAME_HEIGHT = 40;
  * Every window at once, minimised ones too, side by side and as large as fits.
  * In the order they were opened, so each is where it was the last time.
  */
-export function spreadOut(windows: readonly DesktopWindow[], area: Area, allFull = false): readonly Spread[] {
+export function spreadOut(windows: readonly DesktopWindow[], area: Screen): readonly Spread[] {
   const square = Math.ceil(windows.length / Math.ceil(Math.sqrt(windows.length * Math.min(1, area.width / area.height))));
   const rows = Math.max(1, Math.min(square, Math.floor((area.height - MARGIN) / (FRAME_HEIGHT + NAME + MARGIN))));
   const columns = Math.ceil(windows.length / rows);
   const width = Math.max(1, (area.width - MARGIN * (columns + 1)) / columns);
   const height = Math.max(1, (area.height - MARGIN * (rows + 1)) / rows - NAME);
   return windows.map((w, index) => {
-    const from = drawnRect(allFull ? { ...w, snap: 'full' } : w, area);
+    const from = drawnRect(w, area);
     const scale = Math.min(1, width / from.width, height / from.height);
     const frame = {
       width: from.width * scale,
@@ -112,7 +121,7 @@ export function spreadOut(windows: readonly DesktopWindow[], area: Area, allFull
       x: MARGIN + (index % columns) * (width + MARGIN) + (width - from.width * scale) / 2,
       y: MARGIN + Math.floor(index / columns) * (height + NAME + MARGIN) + (height - from.height * scale) / 2,
     };
-    return { id: w.id, frame, transform: `translate(${frame.x - from.x}px, ${frame.y - from.y}px) scale(${scale})` };
+    return { id: w.id, from, frame, transform: `translate(${frame.x - from.x}px, ${frame.y - from.y}px) scale(${scale})` };
   });
 }
 

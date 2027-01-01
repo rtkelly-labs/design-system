@@ -5,9 +5,12 @@
  * rendering and the design system's semantic token classes.
  */
 
-import * as React from 'react';
+import type * as React from 'react';
 import { FigureBody, FigureTick, FigureTrack, resolveGlyphs, words, type Glyphs, type FigurePalette } from './FigureFrame';
 import { cn } from '../../../lib/recipe';
+import { uptimeStrip as uptimeStripMessages } from '../../../messages/en/figures';
+import { withLabels } from '../../../messages/messages';
+import type { Labels } from '../../../messages/messages';
 
 export type UptimeStatus = 'ok' | 'degraded' | 'down' | 'empty';
 
@@ -26,6 +29,8 @@ export interface UptimeStripProps extends React.HTMLAttributes<HTMLDivElement> {
   glyphs?: Glyphs;
   /** Accent palette used for `ok` and `degraded`. `down` is always `intent.danger`. */
   palette?: FigurePalette;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'uptimeStrip'>;
   /** Additional classes for this strip. */
   className?: string;
 }
@@ -34,12 +39,13 @@ function statusClass(palette: FigurePalette | undefined, status: UptimeStatus): 
   if (status === 'ok') return 'text-accent-primary';
   if (status === 'degraded') return palette === 'multi' ? 'text-accent-secondary' : 'text-content-secondary';
   // The reason to read the strip, so it is a filled cell and the one mark in an intent colour.
-  if (status === 'down') return 'bg-intent-danger text-content-inverse font-bold';
+  if (status === 'down') return 'bg-intent-danger text-content-inverse type-strong';
   return 'text-content-muted';
 }
 
 /** Renders compact service health marks with a text summary for assistive technology. */
-export const UptimeStrip = React.forwardRef<HTMLDivElement, UptimeStripProps>(function UptimeStrip({ label = 'Uptime', days: daysProp, from, to, columns = 30, glyphs, palette, className, ...rest }, ref) {
+export function UptimeStrip({ ref, label, days: daysProp, from, to, columns = 30, glyphs, palette, className, labels, ...rest }: UptimeStripProps & React.RefAttributes<HTMLDivElement>) {
+  const messages = withLabels(uptimeStripMessages, labels);
   const days = words<UptimeStatus>(daysProp);
   const known = days.filter((day) => day !== 'empty');
   const ok = known.filter((day) => day === 'ok').length;
@@ -59,7 +65,7 @@ export const UptimeStrip = React.forwardRef<HTMLDivElement, UptimeStripProps>(fu
 
   return (
       <FigureBody data-slot="uptime-strip" ref={ref} {...rest} className={cn('flex flex-col items-start gap-4', className)}>
-        <div className="flex w-fit max-w-full flex-col gap-4 overflow-x-auto" role="region" tabIndex={0} aria-label={`${label} status chart`}>
+        <div className="flex w-fit max-w-full flex-col gap-4 overflow-x-auto" role="region" tabIndex={0} aria-label={messages.chart(label ?? messages.label)}>
           <div aria-hidden="true" className="flex select-none flex-col gap-1">
             {rows.map((row, rowIndex) => (
               <div key={rowIndex}>
@@ -75,12 +81,12 @@ export const UptimeStrip = React.forwardRef<HTMLDivElement, UptimeStripProps>(fu
           </div>
         </div>
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-content-muted">
-          <span><span className="text-accent-primary">{mark.ok}</span> up</span>
-          <span><span className={statusClass(palette, 'degraded')}>{mark.degraded}</span> slow</span>
-          <span><span className={statusClass(palette, 'down')}>{mark.down}</span> down</span>
-          {known.length < days.length ? <span>{mark.empty} no data</span> : null}
+          <span><span className="text-accent-primary">{mark.ok}</span>{` ${messages.up}`}</span>
+          <span><span className={statusClass(palette, 'degraded')}>{mark.degraded}</span>{` ${messages.slow}`}</span>
+          <span><span className={statusClass(palette, 'down')}>{mark.down}</span>{` ${messages.down}`}</span>
+          {known.length < days.length ? <span>{mark.empty}{` ${messages.noData}`}</span> : null}
         </p>
-        <span className="sr-only">{percent} percent uptime over {known.length} days{from && to ? `, ${from} to ${to}` : ''}{down ? `, ${down} down` : ''}.</span>
+        <span className="sr-only">{messages.summary(percent, known.length, down, from, to)}</span>
       </FigureBody>
   );
-});
+}

@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useContext, useEffect, useId } from 'react';
-import type { Ref } from 'react';
+import { useContext, useEffect, useId } from 'react';
+import type { ElementType, PropsWithoutRef, Ref, RefAttributes } from 'react';
 import type {
   AnchorHTMLAttributes,
   ButtonHTMLAttributes,
@@ -11,12 +11,19 @@ import type {
 } from 'react';
 import { recipe } from '../lib/recipe';
 import type { ControlSize } from '../theme/media';
+import { isExternalHref, useLinkComponent } from './LinkProvider';
+import type { LinkComponentProps } from './LinkProvider';
 import { Spinner } from './Spinner';
 import { buttonGroupContext } from './ButtonGroup';
 import { BUTTON_COLOUR_ROLE } from './buttonHues';
 import type { Weight } from '../lib/theme';
+import { useMessages } from './LocaleProvider';
+import { button as buttonMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 export interface ButtonBaseProps {
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'button'>;
   /**
    * The label. Written in caps at the call site rather than upper-cased in
    * CSS, so a screen reader is given the words rather than the shouting, and
@@ -31,11 +38,7 @@ export interface ButtonBaseProps {
    *   toolbar trigger: most buttons on a page.
    * - `secondary` — an `edge-strong` outline. The second action beside a
    *   primary one.
-   * - `primary` — filled `accent.primary`. The page's main action. `default`
-   *   is identical.
-   *
-   * No variant carries the hard shadow at rest unless the button is drawn
-   * strong — see `weight`. Every variant lifts on hover and sinks on press.
+   * - `primary` — filled `accent.primary`. The page's main action.
    * - `tertiary` — filled `accent.tertiary`, a third accent fill. On both
    *   Levels this is the same hue as `danger`, so never put it beside one.
    * - `inverse` — the primary content role as the fill, for maximum contrast;
@@ -43,6 +46,11 @@ export interface ButtonBaseProps {
    * - `danger` — an `intent.danger` outline and text, filled on hover and on
    *   keyboard focus. A destructive action. A variant rather than an `intent`
    *   prop because it is one look, not a hue that composes with the others.
+   * - `bare` — no edge and no fill until hovered: a toolbar's icon action
+   *   beside the content it acts on, not a page's action.
+   *
+   * No variant carries the hard shadow at rest unless the button is drawn
+   * strong — see `weight`. Every variant lifts on hover and sinks on press.
    *
    * Inside a `ButtonGroup` a `danger` button is checked against its neighbours
    * for sharing a hue; see `ButtonGroup`.
@@ -143,8 +151,7 @@ export type ButtonVariant =
     | 'tertiary'
     | 'inverse'
     | 'danger'
-    | 'bare'
-    | 'default';
+    | 'bare';
 
 /**
  * The `<button>` form. `href?: never` is what makes the union below
@@ -183,7 +190,8 @@ export type ButtonElementProps = ButtonOwnProps &
      * What is being waited for, as a screen reader hears it when `pending`
      * turns on — "Signing in", not "Loading". It is written into a visually
      * hidden `role="status"` region beside the button, which exists whenever
-     * `pending` is passed at all and is empty until it is `true`.
+     * `pending` is passed at all and is empty until it is `true`. The `pending`
+     * message when left out.
      */
     pendingLabel?: string;
   };
@@ -323,7 +331,6 @@ const button = recipe({
       inverse: INVERSE,
       danger: DANGER,
       bare: BARE,
-      default: PRIMARY,
     },
     /**
      * An anchor is not `inline-flex` by default and carries an underline, so the
@@ -369,6 +376,11 @@ function recipeSize(size: ButtonOwnProps['size'], square: boolean) {
   return size ?? 'inherit';
 }
 
+/** The link itself. The element comes from context, so it is a prop here and not a component made while rendering. */
+function ButtonAnchor({ component: Component, ...props }: { component: ElementType<LinkComponentProps> } & LinkComponentProps & RefAttributes<HTMLAnchorElement>) {
+  return <Component {...props} />;
+}
+
 /**
  * A button, or a link that looks like one.
  *
@@ -383,7 +395,8 @@ function recipeSize(size: ButtonOwnProps['size'], square: boolean) {
  * Passing `href` selects the anchor form, and TypeScript then offers anchor
  * attributes (`target`, `rel`, `download`) and withdraws button-only ones
  * (`disabled`, `type`) — the latter being the point, since `disabled` does
- * nothing whatsoever on an anchor.
+ * nothing whatsoever on an anchor. Under a `LinkProvider` a link inside the site
+ * goes through its router.
  *
  * ```tsx
  * <Button onClick={save}>Save</Button>
@@ -405,8 +418,7 @@ function recipeSize(size: ButtonOwnProps['size'], square: boolean) {
  * component that drops the ref silently breaks positioning, focus return and
  * outside-click detection in every primitive that wraps it.
  */
-export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(
-  function Button(props, ref) {
+export function Button({ ref, ...props }: PropsWithoutRef<ButtonProps> & RefAttributes<HTMLButtonElement | HTMLAnchorElement>) {
   const {
     children,
     variant = 'quiet',
@@ -414,9 +426,12 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
     square = false,
     weight,
     className,
+    labels,
     ...rest
   } = props;
+  const messages = useMessages('button', buttonMessages, labels);
   const size = recipeSize(sizeProp, square);
+  const RouterLink = useLinkComponent();
 
   // Tells an enclosing ButtonGroup what colour this button paints with, so it
   // can apply its danger rule. A no-op outside a group; the group does the dev-only check.
@@ -441,10 +456,13 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
       ...anchorProps
     } = rest as Omit<ButtonLinkProps, keyof ButtonOwnProps>;
     return (
-      <a data-slot="button"
+      <ButtonAnchor
+        component={isExternalHref(props.href) ? 'a' : RouterLink}
+        data-slot="button"
         ref={ref as Ref<HTMLAnchorElement>}
         data-weight={weight}
         {...anchorProps}
+        href={props.href}
         // A `target="_blank"` document can reach back through `window.opener`
         // unless told otherwise. Modern browsers imply `noopener`, but not
         // every renderer this package ships into is a modern browser, and an
@@ -456,13 +474,13 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
         className={button({ variant, size, asLink: true, class: className })}
       >
         {label}
-      </a>
+      </ButtonAnchor>
     );
   }
 
   const {
     pending,
-    pendingLabel = 'Working',
+    pendingLabel = messages.pending,
     ...buttonProps
   } = rest as Omit<ButtonElementProps, keyof ButtonOwnProps>;
   const isPending = pending === true && !buttonProps.disabled;
@@ -522,7 +540,7 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
       </span>
     </>
   );
-});
+}
 
 /** Replaced by a consumer's bundler, so a production build has no check in it (see `ButtonGroup`). */
 declare const process: { env: { NODE_ENV?: string } };

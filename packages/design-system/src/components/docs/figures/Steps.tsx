@@ -6,7 +6,7 @@
  */
 
 import type { ReactNode } from 'react';
-import * as React from 'react';
+import type * as React from 'react';
 import {
   childItems,
   defineFigureItem,
@@ -22,6 +22,9 @@ import {
 import { CheckIcon } from '../../../icons';
 import { cn } from '../../../lib/recipe';
 import type { Weight } from '../../../lib/theme';
+import { steps as stepsMessages } from '../../../messages/en/figures';
+import { withLabels } from '../../../messages/messages';
+import type { Labels } from '../../../messages/messages';
 
 export type StepState = 'done' | 'now' | 'next';
 
@@ -50,6 +53,8 @@ export interface StepsProps extends React.HTMLAttributes<HTMLDivElement> {
   weight?: Weight;
   /** The words for each state. `now` is drawn beside the title; the others are read out. */
   stateLabels?: Partial<Record<StepState, string>>;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'steps'>;
   /** Ordered Markdown list or `<Step>` content. */
   children?: ReactNode;
   /** Additional classes for the procedure. */
@@ -58,8 +63,6 @@ export interface StepsProps extends React.HTMLAttributes<HTMLDivElement> {
 
 /** MDX-only step item, for example `<Step title="Install">Run the CLI.</Step>`. */
 export const Step = defineFigureItem<StepProps>('Step');
-
-const STATE_LABELS: Record<StepState, string> = { done: 'Done', now: 'Now', next: 'Next' };
 
 function stepsOf(children: ReactNode): StepProps[] {
   const listed = listItems(children);
@@ -85,32 +88,33 @@ const BOX: Record<StepState | 'plain', string> = {
 };
 
 /** A numbered procedure on one line, with or without progress. */
-export const Steps = React.forwardRef<HTMLDivElement, StepsProps>(function Steps({ label = 'Steps', weight, stateLabels, children, className, ...rest }, ref) {
+export function Steps({ ref, label, weight, stateLabels, children, className, labels, ...rest }: StepsProps & React.RefAttributes<HTMLDivElement>) {
+  const messages = withLabels(stepsMessages, labels);
   const steps = stepsOf(children);
-  const words = { ...STATE_LABELS, ...stateLabels };
+  const words: Record<StepState, string> = { done: messages.done, now: messages.now, next: messages.next, ...stateLabels };
   return (
       <FigureBody ref={ref} {...rest} data-slot="steps" data-weight={weight} className={className}>
-        <ol className="flex flex-col" aria-label={`${label} procedure`}>
+        <ol className="flex flex-col" aria-label={messages.procedure(label ?? messages.label)}>
           {steps.map(({ title, state, marker, children: body }, index) => {
             const last = index === steps.length - 1;
             return <li className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3" key={`${index}-${title ?? ''}`} aria-current={state === 'now' ? 'step' : undefined}>
               <div aria-hidden="true" className="flex flex-col items-center">
-                <span data-slot="steps-marker" className={cn('flex h-7 min-w-7 shrink-0 items-center justify-center px-0.5 leading-none tabular-nums strong:border-2 strong:font-bold', BOX[state ?? 'plain'])}>
+                <span data-slot="steps-marker" className={cn('flex h-7 min-w-7 shrink-0 items-center justify-center px-0.5 leading-none tabular-nums strong:border-2 strong:type-strong', BOX[state ?? 'plain'])}>
                   {marker ?? (state === 'done' ? <><span className="strong:hidden">{index + 1}</span><CheckIcon className="quiet:hidden" /></> : index + 1)}
                 </span>
                 {last ? null : <span className={cn('flex-1 border-l border-edge-default quiet:my-1 strong:border-l-2', state === 'done' && 'strong:border-accent-primary', (state === 'now' || state === 'next') && 'border-dashed')} />}
               </div>
               <div className={cn('flex min-w-0 flex-col gap-1', !last && 'pb-5')}>
-                <p className="flex min-h-7 items-center gap-2 text-pretty text-content-primary strong:font-bold">
+                <p className="flex min-h-7 items-center gap-2 text-pretty text-content-primary strong:type-strong">
                   {title}
-                  {state === 'now' ? <span className="font-bold text-accent-primary">{words.now}</span> : state ? <span className="sr-only">({words[state]})</span> : null}
+                  {state === 'now' ? <span className="type-strong text-accent-primary">{words.now}</span> : state ? <span className="sr-only">({words[state]})</span> : null}
                 </p>
                 {body ? <FigureProse className="text-content-secondary">{body}</FigureProse> : null}
               </div>
             </li>;
           })}
         </ol>
-        <span className="sr-only">{steps.length === 0 ? 'Empty procedure.' : `${steps.length} step${steps.length === 1 ? '' : 's'}.`}</span>
+        <span className="sr-only">{steps.length === 0 ? messages.empty : messages.summary(steps.length)}</span>
       </FigureBody>
   );
-});
+}

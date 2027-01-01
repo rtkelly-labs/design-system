@@ -7,11 +7,14 @@
  */
 
 import type { ReactNode } from 'react';
-import * as React from 'react';
+import type * as React from 'react';
 import { FigureBody, textOf } from './FigureFrame';
 import { TerminalPieces } from '../../../lib/TerminalPieces';
 import { recipe } from '../../../lib/recipe';
 import { readTranscript, TERMINAL_LINE_INK } from '../../../lib/terminalText';
+import { terminalOutput as terminalOutputMessages } from '../../../messages/en/figures';
+import { withLabels } from '../../../messages/messages';
+import type { Labels } from '../../../messages/messages';
 
 export interface TerminalOutputProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Accessible name; the enclosing FigureFrame owns the caption. */
@@ -26,13 +29,15 @@ export interface TerminalOutputProps extends React.HTMLAttributes<HTMLDivElement
   children?: ReactNode;
   /** Wraps long lines under their own start. Without it they scroll sideways. */
   wrap?: boolean;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'terminalOutput'>;
   /** Additional classes for this block. */
   className?: string;
 }
 
 const terminalOutput = recipe({
   slots: {
-    root: 'overflow-x-auto bg-code-ground p-4 font-mono text-sm',
+    root: 'overflow-x-auto bg-code-ground p-4 type-code',
     lines: 'm-0 flex flex-col gap-0.5 leading-relaxed',
     line: 'grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-2',
     prompt: 'text-center text-accent-primary select-none',
@@ -55,15 +60,15 @@ const terminalOutput = recipe({
  * is quiet but for its tick. A line is judged by its first sign or word (`✓`,
  * `✕`, `FAIL`, `error:`, `warning:`) and a summary by its count of failures.
  */
-export const TerminalOutput = React.forwardRef<HTMLDivElement, TerminalOutputProps>(function TerminalOutput(
-  { label = 'Shell', prompt = '$', wrap = false, children, className, ...rest },
-  ref,
+export function TerminalOutput(
+  { ref, label, prompt = '$', wrap = false, children, className, labels, ...rest }: TerminalOutputProps & React.RefAttributes<HTMLDivElement>,
 ) {
+  const messages = withLabels(terminalOutputMessages, labels);
   const lines = readTranscript(textOf(children), prompt);
   const styles = terminalOutput({ wrap });
   return (
     <FigureBody data-slot="terminal-output" ref={ref} {...rest} className={styles.root({ class: className })}>
-      <pre className={styles.lines()} role="region" tabIndex={0} aria-label={`${label} terminal output`}>
+      <pre className={styles.lines()} role="region" tabIndex={0} aria-label={messages.region(label ?? messages.label)}>
         {lines.map((line, index) => (
           <code key={index} data-kind={line.kind} className={styles.line({ command: line.kind === 'command', class: TERMINAL_LINE_INK[line.coloured ? 'output' : line.kind] })}>
             <span aria-hidden="true" className={styles.prompt()}>{line.kind === 'command' ? prompt : ' '}</span>
@@ -71,7 +76,7 @@ export const TerminalOutput = React.forwardRef<HTMLDivElement, TerminalOutputPro
           </code>
         ))}
       </pre>
-      <span className="sr-only">Terminal output with {lines.length} line{lines.length === 1 ? '' : 's'}.</span>
+      <span className="sr-only">{messages.summary(lines.length)}</span>
     </FigureBody>
   );
-});
+}

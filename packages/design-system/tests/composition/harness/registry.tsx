@@ -2,7 +2,7 @@
 
 import { Fragment, type ReactNode } from 'react';
 import {
-  Avatar, Badge, Button, Card, Checkbox, DataTable, DeltaValue, EmptyState, FieldAction, Fieldset, FilterBar, FreshnessIndicator, IdChip,
+  Avatar, Badge, Button, Card, Checkbox, DataTable, DeltaValue, EmptyState, FieldAction, Fieldset, FilterBar, FreshnessIndicator, HeatGrid, IdChip,
   Inline, Input, MetadataGrid, NoteBlock, Pagination, Progress, Radio, RadioGroup, ResourceState, SegmentedControl, Select, SettingsIcon,
   Sparkline, Spinner, Stack, StatCard, StatusMark, Switch, Tabs, TabsList, TabsTab, Tag, TimeRangePicker, TimeRangeProvider, Toolbar,
 } from '../../../src/index';
@@ -128,6 +128,7 @@ const DRAW: Record<PartName, (props: Props) => ReactNode> = {
   empty: ({ get, slot }) => <EmptyState title={said('heading', get)} description="A run appears here when it starts." action={slot('action')} />,
   progress: ({ get }) => <Progress label="Statements sent" value={Number(get('value'))} />,
   sparkline: () => <Sparkline data={[4, 6, 5, 9, 12, 8, 14, 11, 16]} ariaLabel="Runs a day" />,
+  'heat-grid': () => <HeatGrid label="Runs by team and day" columns={['Mon', 'Tue', 'Wed', 'Thu', 'Fri']} rows={[{ name: 'Platform', values: [4, 6, 5, 9, 12] }, { name: 'Web', values: [8, 14, 11, 16, 3] }]} />,
   resource: ({ get }) => {
     const state = get('state');
     const data = state === 'ready' || state === 'stale' ? 'The last run sent 1,204 statements.' : undefined;

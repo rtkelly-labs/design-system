@@ -29,4 +29,12 @@ export const POSTS: readonly PostDef[] = [
     lede: 'Four ways to draw a codebase, the C4 levels to draw it at, and what every drawing has to say.',
     keywords: 'architecture C4 diagram dependency graph map matrix circle chord wheel treemap size codebase visualisation visualization',
   },
+  {
+    file: 'docs/guides/choosing-a-chart/page.mdx',
+    href: '/docs/guides/choosing-a-chart',
+    title: 'Choosing a chart',
+    group: 'Guides',
+    lede: 'Bring some rows, say what you want to know, and leave with a chart and its code.',
+    keywords: 'chart graph plot data visualisation visualization csv percentile p95 latency histogram heatmap line bar scatter which wizard',
+  },
 ];

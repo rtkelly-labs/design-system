@@ -118,11 +118,14 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-overlays-tooltip--on-an-icon-button', snapshot: 'tooltip-on-an-icon-button.png' },
   { id: 'components-overlays-popover--open', snapshot: 'popover-open.png' },
   { id: 'components-overlays-a11ymenu--open', snapshot: 'a11ymenu-open.png' },
+  { id: 'components-actions-forms-displaysettings--changed', snapshot: 'displaysettings-changed.png' },
+  { id: 'components-overlays-displaypanel--open', snapshot: 'displaypanel-open.png' },
   { id: 'components-overlays-menu--actions', snapshot: 'menu-actions.png' },
   { id: 'components-overlays-contextmenu--on-a-row', snapshot: 'contextmenu-on-a-row.png' },
   { id: 'components-overlays-contextmenu--nested-areas', snapshot: 'contextmenu-nested-areas.png' },
   // `fullPage`: the report frame is a page, and the part most likely to drift
   // — the header strip against the body rhythm — is only visible whole.
+  { id: 'components-reports-reportdocument--name-as-title', snapshot: 'reportdocument-name-as-title.png' },
   {
     id: 'components-reports-reportdocument--quality-gate',
     snapshot: 'reportdocument-quality-gate.png',
@@ -165,18 +168,27 @@ const CASES: readonly VisualCase[] = [
 
   { id: 'docs-layout-breadcrumbs--default', snapshot: 'breadcrumbs-default.png' },
   { id: 'docs-content-codeblock--with-title-and-language', snapshot: 'codeblock-with-title-and-language.png' },
+  { id: 'docs-content-codeblock--from-shiki', snapshot: 'codeblock-from-shiki.png' },
+  { id: 'docs-content-codeblock--one-long-line', snapshot: 'codeblock-one-long-line.png' },
+  { id: 'docs-content-codeblock--long-path-and-line', snapshot: 'codeblock-long-path-and-line.png' },
   { id: 'docs-content-codetabs--merged', snapshot: 'codetabs-merged.png' },
   { id: 'docs-content-prose--default', snapshot: 'prose-default.png', fullPage: true },
+  { id: 'docs-content-prose--whole-article', snapshot: 'prose-whole-article.png', fullPage: true },
+  { id: 'docs-content-prose--dense-page', snapshot: 'prose-dense-page.png', fullPage: true },
   { id: 'docs-content-anchorheading--levels', snapshot: 'anchorheading-levels.png' },
   { id: 'docs-layout-tableofcontents--default', snapshot: 'tableofcontents-default.png' },
   { id: 'docs-layout-docpager--both', snapshot: 'docpager-both.png' },
+  { id: 'docs-layout-docpager--long-titles', snapshot: 'docpager-long-titles.png' },
   { id: 'docs-layout-docsheader--with-search', snapshot: 'docsheader-with-search.png' },
   { id: 'docs-layout-docssidebar--default', snapshot: 'docssidebar-default.png' },
+  { id: 'docs-layout-docssidebar--dense', snapshot: 'docssidebar-dense.png' },
+  { id: 'docs-layout-docssidebar--long-names', snapshot: 'docssidebar-long-names.png' },
 
   { id: 'blog-blogpost--full-metadata', snapshot: 'blogpost-full-metadata.png', fullPage: true },
   // The author card as data and as a slot (issue 250): a guest's derived
   // initials, link and bio; an `Avatar` in the initials' place; and the
   // `authorCard` slot replacing the card. The default card is the row above.
+  { id: 'blog-blogpost--long-everything', snapshot: 'blogpost-long-everything.png', fullPage: true },
   { id: 'blog-blogpost--guest-author', snapshot: 'blogpost-guest-author.png', fullPage: true },
   { id: 'blog-blogpost--with-avatar', snapshot: 'blogpost-with-avatar.png', fullPage: true },
   { id: 'blog-blogpost--custom-author-card', snapshot: 'blogpost-custom-author-card.png', fullPage: true },
@@ -201,6 +213,7 @@ const CASES: readonly VisualCase[] = [
   // single reviewed PNG rather than eight almost-identical ones.
   { id: 'components-actions-forms-checkbox--all-states', snapshot: 'checkbox-all-states.png' },
   { id: 'components-actions-forms-a11ysettings--changed', snapshot: 'a11ysettings-changed.png' },
+  { id: 'components-actions-forms-a11ysettings--large-targets', snapshot: 'a11ysettings-large-targets.png' },
   { id: 'components-actions-forms-segmentedcontrol--default', snapshot: 'segmentedcontrol-default.png' },
   { id: 'components-actions-forms-filedrop--with-staged-files', snapshot: 'filedrop-with-staged-files.png' },
   { id: 'components-actions-forms-filedrop--with-an-error', snapshot: 'filedrop-with-an-error.png' },
@@ -251,6 +264,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-overlays-commandpalette--empty', snapshot: 'commandpalette-empty.png' },
   { id: 'components-overlays-commandpalette--from-a-button', snapshot: 'commandpalette-from-a-button.png' },
   { id: 'components-actions-forms-fieldset--all-states', snapshot: 'fieldset-all-states.png' },
+  { id: 'components-actions-forms-wizard--part-of-the-way', snapshot: 'wizard-part-of-the-way.png' },
+  { id: 'components-actions-forms-wizard--with-little-room', snapshot: 'wizard-with-little-room.png' },
   // The form layer's proof (issue 50): one account-settings form holding every
   // control, a disabled one, required ones, helper text and field errors, in
   // the state after a failed save — so `ErrorSummary` is asserted with focus
@@ -271,6 +286,10 @@ const CASES: readonly VisualCase[] = [
   // `InlineAction` in the table cells it was made for: the button form, a
   // disabled one, and the `href` form side by side.
   { id: 'components-actions-forms-inlineaction--in-table', snapshot: 'inlineaction-in-table.png' },
+  // `Link` in three sizes of text, the arrow on one that leaves, and beside the action it must match.
+  { id: 'components-actions-forms-link--in-sentence', snapshot: 'link-in-sentence.png' },
+  { id: 'components-actions-forms-link--external', snapshot: 'link-external.png' },
+  { id: 'components-actions-forms-link--beside-an-action', snapshot: 'link-beside-an-action.png' },
   // The weight ladder: quiet, secondary, primary, inverse in one row.
   // Baseline to be generated with `/update-snapshots` on the PR.
   { id: 'components-actions-forms-button--variants', snapshot: 'button-variants.png' },
@@ -301,6 +320,9 @@ const CASES: readonly VisualCase[] = [
     snapshot: 'account-flows-account-settings-failed.png',
     fullPage: true,
   },
+  { id: 'components-data-sparkline--against-a-baseline', snapshot: 'sparkline-against-a-baseline.png' },
+  { id: 'components-data-sparkline--beside-its-delta', snapshot: 'sparkline-beside-its-delta.png' },
+  { id: 'components-data-sparkline--baseline-edge-cases', snapshot: 'sparkline-baseline-edge-cases.png' },
   { id: 'components-data-statcard--system-health', snapshot: 'statcard-system-health.png' },
   { id: 'components-data-datatable--virtualized', snapshot: 'datatable-virtualized.png' },
   // The semantics at rest (#245): a caption, a row-header column in the body
@@ -380,6 +402,13 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-data-barchart--negative-values', snapshot: 'barchart-negative.png' },
   { id: 'components-data-barchart--negative-values-horizontal', snapshot: 'barchart-negative-horizontal.png' },
   { id: 'components-data-barchart--part-way', snapshot: 'barchart-part-way.png' },
+  { id: 'components-data-barchart--side-by-side', snapshot: 'barchart-side-by-side.png' },
+  { id: 'components-data-barchart--stacked', snapshot: 'barchart-stacked.png' },
+  { id: 'components-data-barchart--different-things', snapshot: 'barchart-different-things.png' },
+  { id: 'components-data-barchart--good-or-bad', snapshot: 'barchart-good-or-bad.png' },
+  { id: 'components-data-barchart--one-that-matters', snapshot: 'barchart-one-that-matters.png' },
+  { id: 'components-data-barchart--six-parts', snapshot: 'barchart-six-parts.png' },
+  { id: 'components-data-barchart--with-a-target', snapshot: 'barchart-with-a-target.png' },
   { id: 'components-data-sparkline--primary-trend', snapshot: 'sparkline-primary-trend.png' },
   { id: 'components-data-bulletchart--primary-benchmark', snapshot: 'bulletchart-primary-benchmark.png' },
   { id: 'components-data-charttooltip--primary', snapshot: 'charttooltip-primary.png' },
@@ -401,11 +430,14 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-data-pipeline--horizontal-compact', snapshot: 'pipeline-horizontal-compact.png' },
   { id: 'components-data-timerangepicker--last-hour', snapshot: 'timerangepicker-last-hour.png' },
   { id: 'components-feedback-severitybadge--log-levels', snapshot: 'severitybadge-log-levels.png' },
+  { id: 'components-feedback-severitybadge--severity-with-state', snapshot: 'severitybadge-severity-with-state.png' },
   { id: 'components-data-timeserieschart--latency', snapshot: 'timeserieschart-latency.png' },
   { id: 'components-data-latencyhistogram--checkout', snapshot: 'latencyhistogram-checkout.png' },
   { id: 'components-data-latencyheatmap--bimodal', snapshot: 'latencyheatmap-bimodal.png' },
   { id: 'components-data-logviewer--tail', snapshot: 'logviewer-tail.png' },
   { id: 'components-data-filterbar--default', snapshot: 'filterbar-default.png' },
+  // A pressed chip. The a11y suite reads these ids, and its text was too faint before it had one.
+  { id: 'components-data-filterbar--editing-a-chip', snapshot: 'filterbar-editing-a-chip.png' },
   { id: 'components-data-servicemap--checkout', snapshot: 'servicemap-checkout.png' },
   { id: 'components-data-dependencycircle--files', snapshot: 'dependencycircle-files.png' },
   { id: 'components-data-dependencycircle--selected', snapshot: 'dependencycircle-selected.png' },
@@ -426,12 +458,18 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-code-filestrips--findings', snapshot: 'filestrips-findings.png' },
   { id: 'components-code-dependencylayers--broken', snapshot: 'dependencylayers-broken.png' },
   { id: 'components-code-dependencylayers--next-layer-only', snapshot: 'dependencylayers-next-layer-only.png' },
+  { id: 'components-data-heatgrid--default', snapshot: 'heatgrid-default.png' },
+  { id: 'components-data-heatgrid--hours-of-the-week', snapshot: 'heatgrid-hours-of-the-week.png' },
+  { id: 'components-data-heatgrid--long-names', snapshot: 'heatgrid-long-names.png' },
+  { id: 'components-data-heatgrid--with-missing-cells', snapshot: 'heatgrid-with-missing-cells.png' },
   { id: 'components-data-scatterchart--hotspots', snapshot: 'scatterchart-hotspots.png' },
   { id: 'components-data-scatterchart--requests', snapshot: 'scatterchart-requests.png' },
   { id: 'components-layout-splitpane--horizontal', snapshot: 'splitpane-horizontal.png' },
   { id: 'components-layout-splitpane--vertical', snapshot: 'splitpane-vertical.png' },
   { id: 'components-layout-splitpane--stacked', snapshot: 'splitpane-stacked.png' },
   { id: 'components-data-alertlist--mixed', snapshot: 'alertlist-mixed.png' },
+  { id: 'components-data-alertlist--long-name-with-actions', snapshot: 'alertlist-long-name-with-actions.png' },
+  { id: 'components-data-alertlist--filtered', snapshot: 'alertlist-filtered.png' },
   { id: 'components-data-incidenttimeline--resolved', snapshot: 'incidenttimeline-resolved.png' },
   { id: 'components-feedback-freshnessindicator--fresh', snapshot: 'freshnessindicator-fresh.png' },
   { id: 'components-data-idchip--in-table', snapshot: 'idchip-in-table.png' },
@@ -473,16 +511,19 @@ const CASES: readonly VisualCase[] = [
   { id: 'docs-figures-flowdiagram--optimistic-ui', snapshot: 'flowdiagram-optimistic.png' },
   { id: 'docs-figures-flowdiagram--sketch-theme', snapshot: 'flowdiagram-sketch.png' },
   { id: 'docs-figures-timeline--shipped', snapshot: 'timeline-shipped.png' },
+  { id: 'docs-figures-timeline--long-dates', snapshot: 'timeline-long-dates.png' },
   { id: 'docs-figures-timeline--sketch-theme', snapshot: 'timeline-sketch.png' },
   { id: 'docs-figures-changesummary--default', snapshot: 'changesummary-default.png' },
   { id: 'docs-figures-changesummary--sketch-theme', snapshot: 'changesummary-sketch.png' },
   { id: 'docs-figures-beforeafter--default', snapshot: 'beforeafter-default.png' },
+  { id: 'docs-figures-beforeafter--long-names', snapshot: 'beforeafter-long-names.png' },
   { id: 'docs-figures-beforeafter--sketch-theme', snapshot: 'beforeafter-sketch.png' },
   { id: 'docs-figures-uptimestrip--default', snapshot: 'uptimestrip-default.png' },
   { id: 'docs-figures-uptimestrip--sketch-theme', snapshot: 'uptimestrip-sketch.png' },
   { id: 'docs-figures-treediagram--default', snapshot: 'treediagram-default.png' },
   { id: 'docs-figures-treediagram--sketch-theme', snapshot: 'treediagram-sketch.png' },
   { id: 'docs-figures-filechangetree--default', snapshot: 'filechangetree-default.png' },
+  { id: 'docs-figures-filechangetree--long-names', snapshot: 'filechangetree-long-names.png' },
   { id: 'docs-figures-filechangetree--sketch-theme', snapshot: 'filechangetree-sketch.png' },
   { id: 'docs-figures-drawingsheet--change-review', snapshot: 'drawingsheet-change-review.png' },
   { id: 'docs-figures-drawingsheet--sketch-theme', snapshot: 'drawingsheet-sketch.png' },
@@ -491,6 +532,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'docs-figures-activitygrid--blog-posting-cadence', snapshot: 'activitygrid-blog.png' },
   { id: 'docs-figures-activitygrid--sketch-theme', snapshot: 'activitygrid-sketch.png' },
   { id: 'docs-figures-ganttchart--editorial-calendar', snapshot: 'ganttchart-editorial.png' },
+  { id: 'docs-figures-ganttchart--on-a-phone', snapshot: 'ganttchart-on-a-phone.png' },
   { id: 'docs-figures-ganttchart--sketch-theme', snapshot: 'ganttchart-sketch.png' },
   { id: 'docs-figures-commitgraph--branches-and-merges', snapshot: 'commitgraph-branches.png' },
   { id: 'docs-figures-commitgraph--pull-request-stack', snapshot: 'commitgraph-stack.png' },
@@ -896,6 +938,15 @@ test.describe('Design System Visual Regression - Interaction states', () => {
   }
 });
 
+test('SlideDeck is no wider than a narrow page', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Layout checks run in the chromium project');
+  const id = 'presentation-slidedeck--with-speaker-notes';
+  await page.setViewportSize({ width: 305, height: 700 });
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+});
+
 test.describe('Design System Visual Regression - Components', () => {
   for (const { id, snapshot, fullPage, scrollUnderHeader } of CASES) {
     test(`${id}`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
@@ -967,6 +1018,15 @@ test('FreshnessIndicator stays on its line when it goes stale', { tag: '@chromiu
   const heights = await page.getByTestId('row').evaluateAll((rows) => rows.map((row) => Math.round(row.getBoundingClientRect().height)));
   expect(heights).toHaveLength(2);
   expect(heights[1]).toBe(heights[0]);
+});
+
+test('PullRequestPage is no wider than a narrow page', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Layout checks run in the chromium project');
+  const id = 'saas-pullrequest--sketch-theme';
+  await page.setViewportSize({ width: 305, height: 700 });
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 });
 
 test.describe('Dividers', () => {
@@ -1046,8 +1106,9 @@ interface NarrowCase {
   phone?: boolean;
   required: string;
   minWidth: number;
-  mayEllipsize?: string;
   wideGrid?: string;
+  /** How many columns `wideGrid` has with room and without. Five and two when left out. */
+  columns?: readonly [wide: number, narrow: number];
   /** Hidden to try content that needs far less than the wide layout's 31.25rem. */
   shorten?: string;
 }
@@ -1057,10 +1118,10 @@ const NARROW_CASES: NarrowCase[] = [
     story: 'components-data-alertlist--mixed',
     root: '[data-slot="alert-list"]',
     width: 360,
-    required: '[data-slot="alert-list-name"]',
-    minWidth: 56,
+    required: '[data-slot="alert-list-name"], [data-slot="alert-list-service"], [data-slot="alert-list-summary"]',
+    minWidth: 20,
     wideGrid: '[data-slot="alert-list-item"] > :first-child',
-    mayEllipsize: '[data-slot="alert-list-service"], [data-slot="alert-list-summary"]',
+    columns: [4, 1],
     shorten: '[data-slot="alert-list-name"], [data-slot="alert-list-service"], [data-slot="alert-list-summary"], [data-slot="alert-list-value"]',
   },
   {
@@ -1112,7 +1173,27 @@ test('Card keeps its size and its text keeps its place at any weight or accent',
     }));
     await expect.poll(async () => new Set((await measure()).map(String)).size, variant).toBe(1);
     expect(await measure()).toHaveLength(4);
+    const tops = await page.getByTestId(variant).evaluate((row) => [...row.children].map((card) => card.getBoundingClientRect().top));
+    expect(new Set(tops).size, `${variant}: side by side where there is room`).toBe(1);
   }
+});
+
+// jsdom has no `:focus-visible`, which is how Base UI tells a press from a key.
+test('a toast closed by a press gives focus back to the page, with others still open', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Focus checks run in the chromium project');
+  const id = 'components-feedback-toast--interactive';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const show = page.getByRole('button', { name: 'With action' });
+  await show.click();
+  await show.click();
+  const toasts = page.locator('[data-slot="toast"]');
+  await expect(toasts).toHaveCount(2);
+  await page.keyboard.press('Tab');
+  await expect(toasts.first()).toBeFocused();
+  await toasts.last().locator('[data-slot="toast-close"]').click();
+  await expect(toasts).toHaveCount(1);
+  await expect(show).toBeFocused();
 });
 
 test('NoteBlock keeps an address inside its frame', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
@@ -1134,6 +1215,42 @@ test('NoteBlock keeps an address inside its frame', { tag: '@chromium-only' }, a
   expect(past).toEqual([0, 0]);
 });
 
+// One rule in the heading roles, so these stand for every title: a card's, a dialog's, a section's, an article's.
+for (const [story, title] of [
+  ['components-feedback-emptystate--title-only', '[data-slot="empty-state-title"]'],
+  ['components-marketing-pricinggrid--default', '[data-slot="pricing-grid"] h2'],
+  ['components-data-traceviewer--checkout', '[data-slot="trace-viewer"] h3'],
+  ['docs-content-prose--default', '[data-slot="prose"] h2'],
+  // A compact stage's title is a label, and says so for itself.
+  ['components-data-pipeline--compact', '[data-slot="pipeline-stage"] .type-label'],
+] as const) {
+  test(`${story} — a word longer than the line stays on a phone`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+    await waitForStoryReady(page, story);
+    const heading = page.locator(title).first();
+    for (const word of ['Rechtsschutzversicherungsgesellschaften', 'acme.billing.release.checks.accessibility.keyboard.navigation']) {
+      const over = await heading.evaluate(async (el, text) => {
+        await document.fonts.ready;
+        el.textContent = text;
+        return [el.scrollWidth - el.clientWidth, document.documentElement.scrollWidth - innerWidth].map((px) => Math.max(0, px));
+      }, word);
+      expect(over, word).toEqual([0, 0]);
+    }
+  });
+}
+
+test('ExperimentsView is no wider than a narrow page', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Layout checks run in the chromium project');
+  await page.setViewportSize({ width: 305, height: 700 });
+  for (const id of ['showcase-experimentsview--custom-catalogue', 'showcase-experimentsview--default']) {
+    await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+    await waitForStoryReady(page, id);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  }
+});
+
 test.describe('Narrow containers', () => {
   for (const entry of NARROW_CASES) {
     test(`${entry.story} — text fits at ${entry.width}px`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
@@ -1148,45 +1265,45 @@ test.describe('Narrow containers', () => {
         await expect.poll(() => root.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(500);
         await root.evaluate((el) => { el.style.width = '600px'; });
         const grid = root.locator(entry.wideGrid).first();
-        const fiveColumns = /^(\S+ ){4}\S+$/;
-        await expect(grid).toHaveCSS('grid-template-columns', fiveColumns);
+        const [wideColumns, narrowColumns] = (entry.columns ?? [5, 2]).map((count) => new RegExp(`^(\\S+ ){${count - 1}}\\S+$`)) as [RegExp, RegExp];
+        await expect(grid).toHaveCSS('grid-template-columns', wideColumns);
         // A parent sized by its content: the narrow layout must not hold it narrow.
         const room = (width: number) => root.evaluate((el, px) => {
           el.style.width = '';
           el.parentElement!.style.cssText = `display: flex; flex-direction: column; align-items: flex-start; width: ${px}px`;
         }, width);
         await room(1000);
-        await expect(grid).toHaveCSS('grid-template-columns', fiveColumns);
+        await expect(grid).toHaveCSS('grid-template-columns', wideColumns);
         await room(entry.width);
-        await expect(grid).toHaveCSS('grid-template-columns', /^\S+ \S+$/);
+        await expect(grid).toHaveCSS('grid-template-columns', narrowColumns);
         await room(1000);
-        await expect(grid).toHaveCSS('grid-template-columns', fiveColumns);
+        await expect(grid).toHaveCSS('grid-template-columns', wideColumns);
         if (entry.shorten) {
           await root.locator(entry.shorten).evaluateAll((els: HTMLElement[]) => els.forEach((el) => { el.style.display = 'none'; }));
           await room(entry.width);
-          await expect(grid).toHaveCSS('grid-template-columns', /^\S+ \S+$/);
+          await expect(grid).toHaveCSS('grid-template-columns', narrowColumns);
           await room(1000);
-          await expect(grid).toHaveCSS('grid-template-columns', fiveColumns);
+          await expect(grid).toHaveCSS('grid-template-columns', wideColumns);
           await root.locator(entry.shorten).evaluateAll((els: HTMLElement[]) => els.forEach((el) => { el.style.display = ''; }));
         }
         await root.evaluate((el) => { el.parentElement!.style.cssText = ''; });
       }
       if (!entry.phone) await root.evaluate((el, width) => { el.style.width = width + 'px'; }, entry.width);
-      await expect.poll(() => root.evaluate(async (el, { required, minWidth, mayEllipsize, width }) => {
+      await expect.poll(() => root.evaluate(async (el, { required, minWidth, width, phone }) => {
         await document.fonts.ready;
         const issues: string[] = [];
         const bounds = el.getBoundingClientRect();
         if (bounds.width > width + 1) issues.push(`container grew to ${bounds.width}px`);
+        // Something may stick out of the page and not show: a table's `sr-only` words did.
+        const page = document.documentElement;
+        if (phone && page.scrollWidth > page.clientWidth) issues.push(`page scrolls sideways to ${page.scrollWidth}px`);
         const labels = el.querySelectorAll<HTMLElement>(required);
         if (!labels.length) issues.push(`missing ${required}`);
-        const optional = mayEllipsize ? el.querySelectorAll<HTMLElement>(mayEllipsize) : [];
-        for (const label of [...labels, ...optional]) {
+        for (const label of labels) {
           const rect = label.getBoundingClientRect();
-          const style = getComputedStyle(label);
-          const ellipsis = !label.matches(required) && style.textOverflow === 'ellipsis' && style.overflowX === 'hidden';
-          if (rect.width < (label.matches(required) ? minWidth : 1) || !rect.height ||
+          if (rect.width < minWidth || !rect.height ||
               rect.left < bounds.left - 1 || rect.right > bounds.right + 1 ||
-              (label.scrollWidth > label.clientWidth + 1 && !ellipsis) || label.scrollHeight > label.clientHeight + 1) {
+              label.scrollWidth > label.clientWidth + 1 || label.scrollHeight > label.clientHeight + 1) {
             issues.push(`${label.textContent} (${label.clientWidth} of ${label.scrollWidth}px)`);
           }
         }
@@ -1248,7 +1365,7 @@ test.describe('Narrow containers', () => {
     await page.goto(`/iframe.html?id=${id}&viewMode=story`);
     await waitForStoryReady(page, id);
     const cell = page.locator('[data-slot="alert-list-duration"]').first();
-    for (const text of ['resolved 23h 59m ago', 'silenced for 23h 59m', 'resolved 364d 23h ago']) {
+    for (const text of ['resolved 23h 59m ago', 'acknowledged for 23h 59m', 'resolved 364d 23h ago']) {
       const slack = await cell.evaluate((el, words) => {
         el.textContent = words;
         const range = document.createRange();
@@ -1273,8 +1390,8 @@ test.describe('Narrow containers', () => {
     const root = page.locator('[data-slot="alert-list"]');
     const grid = root.locator('[data-slot="alert-list-item"] > :first-child').first();
     await root.evaluate((el) => { el.style.width = '520px'; });
-    // 520px holds five columns at 16px text and not at 20px.
-    for (const [size, columns] of [['16px', /^(\S+ ){4}\S+$/], ['20px', /^\S+ \S+$/], ['16px', /^(\S+ ){4}\S+$/]] as const) {
+    // 520px holds four columns at 16px text and not at 20px.
+    for (const [size, columns] of [['16px', /^(\S+ ){3}\S+$/], ['20px', /^\S+$/], ['16px', /^(\S+ ){3}\S+$/]] as const) {
       await page.evaluate((px) => { document.documentElement.style.fontSize = px; }, size);
       await expect(grid).toHaveCSS('grid-template-columns', columns);
     }
@@ -1402,6 +1519,69 @@ test('TimeRangePicker keeps every preset inside a narrow pane', { tag: '@chromiu
   expect(clipped).toBe(0);
 });
 
+test('Menu gives focus back when it was opened again before it had closed', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Focus checks run in the chromium project');
+  const id = 'components-overlays-menu--actions';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  // The exit is as long as it is for a reader, or there is no time to open it again.
+  await page.addStyleTag({ content: '[data-slot="menu"] { transition: opacity 300ms !important; } [data-slot="menu"][data-ending-style] { opacity: 0; }' });
+  const opener = page.getByRole('button', { name: 'Actions' });
+  await opener.press('ArrowDown');
+  await expect(page.getByRole('menuitem').first()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await opener.press('ArrowDown');
+  await expect(page.getByRole('menuitem').first()).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});
+
+test('Popover gives focus back when it was opened again before it had closed', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Focus checks run in the chromium project');
+  const id = 'components-overlays-popover--interactive';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  await page.addStyleTag({ content: '[data-slot="popover"] { transition: opacity 300ms !important; } [data-slot="popover"][data-ending-style] { opacity: 0; }' });
+  const opener = page.getByRole('button', { name: 'What is a Level?' });
+  const close = page.locator('[data-slot="popover-close"]');
+  const at = (await opener.boundingBox())!;
+  await opener.press('Enter');
+  await expect(close).toBeFocused();
+  const opened = () => page.getByRole('dialog').evaluate((popup) => Promise.all(popup.getAnimations().map(({ finished }) => finished)));
+  await opened();
+  await page.keyboard.press('Tab');
+  // By a press: Base UI then gives focus to the popup that it has taken off the page.
+  await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+  await expect(close).toBeFocused();
+  await opened();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});
+
+for (const [when, isReopened] of [['', false], [' after it was opened again and an item chosen', true]] as const) test(`Menu does not take focus back from a Tab that leaves the page${when}`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Focus checks run in the chromium project');
+  const id = 'components-overlays-menu--actions';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  await page.addStyleTag({ content: '[data-slot="menu"] { transition: opacity 300ms !important; } [data-slot="menu"][data-ending-style] { opacity: 0; }' });
+  const opener = page.getByRole('button', { name: 'Actions' });
+  await opener.press('ArrowDown');
+  await expect(page.getByRole('menuitem').first()).toBeFocused();
+  await page.keyboard.press('Tab');
+  if (isReopened) {
+    await opener.press('ArrowDown');
+    await expect(page.getByRole('menuitem').first()).toBeFocused();
+    await page.keyboard.press('Enter');
+  }
+  // A browser without a window has nothing past the last stop and goes round to the first. With one, focus is off the page.
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await page.waitForTimeout(200);
+  await expect(opener).not.toBeFocused();
+});
+
 test.describe('Dock', () => {
   const id = 'components-layout-appshell--dock';
 
@@ -1432,6 +1612,33 @@ test.describe('Dock', () => {
     await page.keyboard.press('Escape');
     await expect(page.locator('[data-slot="app-shell-dock"] button')).toBeFocused();
   });
+});
+
+test('LogViewer keeps focus when the line that has it is scrolled away', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Focus checks run in the chromium project');
+  const id = 'components-data-logviewer--large';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const box = page.locator('[data-slot="log-viewer-scroll"]');
+  await box.getByRole('button').last().press('Home');
+  const first = box.locator('[aria-posinset="1"] button').first();
+  await expect(first).toBeFocused();
+  await box.evaluate((element) => { element.scrollTop = element.scrollHeight / 2; });
+  await expect(first).toHaveCount(0);
+  await expect(box).toBeFocused();
+  // It stays where it was scrolled to, and the next key goes on from the line.
+  expect(await box.evaluate((element) => element.scrollTop)).toBeGreaterThan(1000);
+  await page.keyboard.press('ArrowDown');
+  const second = box.locator('[aria-posinset="2"] button').first();
+  await expect(second).toBeFocused();
+  // Away and back again: the line is drawn, and `Tab` still leaves the list rather than going to it.
+  await box.evaluate((element) => { element.scrollTop = element.scrollHeight / 2; });
+  await expect(box).toBeFocused();
+  await box.evaluate((element) => { element.scrollTop = 0; });
+  await expect(second).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(box.locator(':focus')).toHaveCount(0);
+  await expect(box).not.toBeFocused();
 });
 
 /**

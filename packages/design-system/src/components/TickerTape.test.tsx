@@ -19,10 +19,6 @@ function preferReducedMotion() {
 
 describe('TickerTape', () => {
   beforeEach(() => vi.useFakeTimers());
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.unstubAllGlobals();
-  });
 
   it('shows one item, holds it, then replaces it and comes back round', () => {
     render(<TickerTape items={['One', 'Two']} />);

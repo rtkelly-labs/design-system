@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '3584dc5f1a67',
+  reviewed: '04f6084fafcd',
   entries: {
     LandingPage: {
       summary: "A product's landing page, made of the marketing parts.",

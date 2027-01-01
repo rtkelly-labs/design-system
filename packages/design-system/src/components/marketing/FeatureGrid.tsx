@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { recipe } from '../../lib/recipe';
 import { accentTextClass } from '../../lib/accentClasses';
 import type { AccentToken } from '../../lib/theme';
@@ -53,9 +52,9 @@ export interface FeatureGridProps
  * </FeatureGrid>
  * ```
  */
-export const FeatureGrid = forwardRef<HTMLElement, FeatureGridProps>(function FeatureGrid(props, ref) {
+export function FeatureGrid({ ref, ...props }: FeatureGridProps & RefAttributes<HTMLElement>) {
   return <SectionGrid ref={ref} slot="feature-grid" {...props} />;
-});
+}
 
 export interface FeatureProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /** The feature's name, set as the cell's `<h3>` in the accent. */
@@ -80,7 +79,7 @@ const feature = recipe({
   slots: {
     body: 'mt-2',
     icon: 'block',
-    description: 'mt-3 type-body text-content-primary opacity-90',
+    description: 'mt-3 type-body text-content-primary opacity-90 high-contrast:opacity-100',
   },
 });
 
@@ -99,9 +98,8 @@ const feature = recipe({
  * </Feature>
  * ```
  */
-export const Feature = forwardRef<HTMLDivElement, FeatureProps>(function Feature(
-  { title, icon, accent, children, className, ...props },
-  ref,
+export function Feature(
+  { ref, title, icon, accent, children, className, ...props }: FeatureProps & RefAttributes<HTMLDivElement>,
 ) {
   const styles = feature();
   return (
@@ -132,4 +130,4 @@ export const Feature = forwardRef<HTMLDivElement, FeatureProps>(function Feature
       </div>
     </Card>
   );
-});
+}

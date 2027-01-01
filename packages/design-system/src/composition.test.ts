@@ -126,6 +126,14 @@ describe('the lint rule', () => {
     ['<Inline>{busy ? <Button>Stop</Button> : <Input aria-label="Filter" />}<Tag>on</Tag></Inline>', 'a-field-on-a-line-has-a-width'],
     ['<Inline><Button size="lg">Add</Button>{busy ? <Button>Stop</Button> : late ? <Button size="sm">Skip</Button> : null}</Inline>', 'one-step-a-line'],
     ['<Inline><Button size="icon-lg" aria-label="Settings" /><Button size="sm">Add</Button></Inline>', 'one-step-a-line'],
+    ['<Stack><Stack><p>A</p><p>B</p></Stack><p>C</p></Stack>', 'a-group-is-tighter'],
+    ['<Inline wrap={false}><span>Updated by the nightly run</span><Badge>new</Badge></Inline>', 'a-line-may-wrap'],
+    ['<Inline wrap={false}><Button size="icon" aria-label="Back" /><Button size="sm">Save</Button></Inline>', 'a-line-may-wrap'],
+    ...['hidden md:inline', 'hidden md:flow-root', 'hidden md:inline!', 'sr-only focus:not-sr-only'].map((classes) => [`<Inline wrap={false}><CheckIcon /><span className="${classes}">Updated by the nightly run</span></Inline>`, 'a-line-may-wrap']),
+    ['<Inline wrap={false}><span><CheckIcon />Updated by the nightly run</span><Button size="icon" aria-label="Back" /></Inline>', 'a-line-may-wrap'],
+    ['<Button>Request another review from the platform team</Button>', 'a-button-is-short'],
+    ['<Button><>Request another review from <b>the platform team</b></></Button>', 'a-button-is-short'],
+    ['<Button><CheckIcon /><span>Request another review from <b>the platform team</b></span></Button>', 'a-button-is-short'],
   ])('reports %s', (jsx, id) => { expect(lint(jsx)).toEqual([id]); });
 
   it.each([
@@ -139,11 +147,23 @@ describe('the lint rule', () => {
     '<Inline><Button size="sm">Add</Button><Button size="icon" aria-label="Settings" /></Inline>',
     // Only a run would tell, so nothing is said.
     '<Inline><Button size={size}>Add</Button><Button {...rest}>Go</Button></Inline>',
+    '<Stack gap="lg"><Stack gap="sm"><p>A</p><p>B</p></Stack><p>C</p></Stack>',
+    '<Button>Read the install guide</Button>',
+    '<Button>{label}</Button>',
+    // None of these is drawn.
+    '<Button>Save<span className="sr-only"> the changes to the release notes</span></Button>',
+    '<Button>Read the install guide{false}{null}</Button>',
+    // No words, so nothing that a second line would help.
+    '<Inline wrap={false}><Button size="icon" aria-label="Previous" /><Button size="icon" aria-label="Next" /></Inline>',
+    '<Inline wrap={false}><CheckIcon /><span className="dot" /><Spinner /></Inline>',
+    '<Inline wrap={false}><CheckIcon /><span className="sr-only">Status</span></Inline>',
+    '<Inline wrap={false}><CheckIcon /><span className="hidden">Status</span></Inline>',
+    '<Inline wrap={false}><span><Button size="icon-lg" aria-label="Previous" /></span><Button size="icon-lg" aria-label="Next" /></Inline>',
   ])('leaves %s', (jsx) => { expect(lint(jsx)).toEqual([]); });
 
   it('knows a component of the same name from somewhere else', () => {
     const jsx = '<Toolbar><Input aria-label="Filter" /><Button>Go</Button></Toolbar>';
-    expect(lint(jsx, "import { Button, Input, Toolbar } from '@rtkelly-labs/design-system';")).toEqual(['a-field-on-a-line-has-a-width']);
-    expect(lint(jsx, "import { Button, Input } from '@rtkelly-labs/design-system'; import { Toolbar } from './OpsCommon';")).toEqual([]);
+    expect(lint(jsx, "import { Button, Input, Toolbar } from '@umbound/design-system';")).toEqual(['a-field-on-a-line-has-a-width']);
+    expect(lint(jsx, "import { Button, Input } from '@umbound/design-system'; import { Toolbar } from './OpsCommon';")).toEqual([]);
   });
 });

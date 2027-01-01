@@ -1,13 +1,15 @@
 'use client';
 
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { AlertDialog as BaseAlertDialog } from '@base-ui/react/alert-dialog';
 import { cn } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
 import { dialogSurface } from './dialogSurface';
 import { Button } from './Button';
 import { ButtonGroup } from './ButtonGroup';
+import { useMessages } from './LocaleProvider';
+import { alertDialog as alertDialogMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 export interface AlertDialogProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'className'> {
@@ -20,6 +22,7 @@ export interface AlertDialogProps
   onOpenChange: (open: boolean) => void;
   /** The destructive action. Called instead of, not as well as, `onOpenChange`. */
   onConfirm: () => void;
+  /** The question being asked, which is also the dialog’s accessible name. */
   title: string;
   /**
    * What the action does, and what it costs. Short: this is wired as the
@@ -27,7 +30,9 @@ export interface AlertDialogProps
    * after the title.
    */
   children: ReactNode;
+  /** The confirming button. The `confirm` message when left out; name the action instead, as in `Delete domain`. */
   confirmLabel?: string;
+  /** The button that backs out. The `cancel` message when left out. */
   cancelLabel?: string;
   /**
    * Replaces the cancel/confirm pair outright, for the rare confirmation with
@@ -35,7 +40,10 @@ export interface AlertDialogProps
    * dialog closes it.
    */
   footer?: ReactNode;
+  /** Added to the dialog itself. A `max-w-*` here wins over its own. */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'alertDialog'>;
 }
 
 /**
@@ -66,21 +74,23 @@ export interface AlertDialogProps
  * safe answer ambiguous. Cancel is `AlertDialog.Close`, so it is also what a
  * touch screen reader finds when it looks for the way out.
  */
-export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function AlertDialog(
+export function AlertDialog(
   {
+    ref,
     open,
     onOpenChange,
     onConfirm,
     title,
     children,
-    confirmLabel = 'Confirm',
-    cancelLabel = 'Cancel',
+    confirmLabel,
+    cancelLabel,
     footer,
     className,
+    labels,
     ...props
-  },
-  ref,
+  }: AlertDialogProps & RefAttributes<HTMLDivElement>,
 ) {
+  const messages = useMessages('alertDialog', alertDialogMessages, labels);
   const slots = dialogSurface();
 
   const portalTheme = usePortalThemeAttribute();
@@ -140,12 +150,12 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
                   <BaseAlertDialog.Close
                     render={
                       <Button variant="quiet">
-                        {cancelLabel}
+                        {cancelLabel ?? messages.cancel}
                       </Button>
                     }
                   />
                   <Button onClick={onConfirm} variant="danger">
-                    {confirmLabel}
+                    {confirmLabel ?? messages.confirm}
                   </Button>
                 </>
               )}
@@ -155,4 +165,4 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
       </BaseAlertDialog.Portal>
     </BaseAlertDialog.Root>
   );
-});
+}

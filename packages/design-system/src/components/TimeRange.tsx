@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, forwardRef, useCallback, useContext, useMemo, useState, type HTMLAttributes, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState, type HTMLAttributes, type ReactNode, type RefAttributes } from 'react';
 import type { ControlSize } from '../theme/media';
 import { recipe } from '../lib/recipe';
 import {
@@ -9,9 +9,14 @@ import {
   formatRangeDuration,
   normaliseRange,
   presetRange,
+  timeRangePresets,
   type TimeRange,
   type TimeRangePreset,
 } from '../lib/timeRange';
+import { useMessages } from './LocaleProvider';
+import { timeRange as timeRangeMessages } from '../messages/en/controls';
+import { withLabels } from '../messages/messages';
+import type { Labels } from '../messages/messages';
 
 export interface TimeRangeState {
   /** The page's clock, as the provider was given it. */
@@ -34,6 +39,9 @@ export interface TimeCursorState {
 }
 
 const RangeContext = createContext<TimeRangeState | null>(null);
+/** The provider's own `labels` when its presets are the package's, and null when they were given and have names. */
+const PresetLabelsContext = createContext<Labels<'timeRange'> | null>(null);
+const NO_LABELS: Labels<'timeRange'> = {};
 const CursorContext = createContext<TimeCursorState | null>(null);
 
 /**
@@ -62,8 +70,10 @@ export interface TimeRangeProviderProps {
   range?: TimeRange;
   /** Called when the window changes, with the preset it came from. */
   onRangeChange?: (range: TimeRange, presetId: string | null) => void;
-  /** The windows the picker offers. Default `TIME_RANGE_PRESETS`. */
+  /** The windows the picker offers. Default `TIME_RANGE_PRESETS`, named by the `preset…` messages. */
   presets?: readonly TimeRangePreset[];
+  /** Words to use instead of the default presets' names, for this provider alone (ADR 0024). */
+  labels?: Labels<'timeRange'>;
   children?: ReactNode;
 }
 
@@ -75,7 +85,13 @@ export interface TimeRangeProviderProps {
  *
  * Renders nothing of its own — it is context, like `ThemeProvider`.
  */
-export function TimeRangeProvider({ now, defaultPresetId = '1h', range: rangeProp, onRangeChange, presets = TIME_RANGE_PRESETS, children }: TimeRangeProviderProps) {
+export function TimeRangeProvider({ now, defaultPresetId = '1h', range: rangeProp, onRangeChange, presets: givenPresets, labels, children }: TimeRangeProviderProps) {
+  const messages = useMessages('timeRange', timeRangeMessages, labels);
+  // The same list each time while the words are the package's own.
+  const presets = useMemo(
+    () => givenPresets ?? (messages === timeRangeMessages ? TIME_RANGE_PRESETS : timeRangePresets(messages)),
+    [givenPresets, messages],
+  );
   const initial = presets.find((preset) => preset.id === defaultPresetId) ?? presets[0];
   const [owned, setOwned] = useState<{ range: TimeRange; presetId: string | null }>(() => ({
     range: initial ? presetRange(initial, now) : { from: now - 3_600_000, to: now },
@@ -110,7 +126,9 @@ export function TimeRangeProvider({ now, defaultPresetId = '1h', range: rangePro
 
   return (
     <RangeContext.Provider value={rangeValue}>
-      <CursorContext.Provider value={cursorValue}>{children}</CursorContext.Provider>
+      <PresetLabelsContext.Provider value={givenPresets ? null : labels ?? NO_LABELS}>
+        <CursorContext.Provider value={cursorValue}>{children}</CursorContext.Provider>
+      </PresetLabelsContext.Provider>
     </RangeContext.Provider>
   );
 }
@@ -146,8 +164,10 @@ const timeRangePicker = recipe({
 });
 
 export interface TimeRangePickerProps extends HTMLAttributes<HTMLDivElement> {
-  /** Accessible name for the preset group. Default `Time range`. */
+  /** Accessible name for the preset group. The `label` message when left out. */
   label?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'timeRange'>;
   /**
    * The step of the control scale the preset strip takes — an override. Unset,
    * it takes its nearest container's step (ADR 0012), `md` outside any.
@@ -161,34 +181,36 @@ export interface TimeRangePickerProps extends HTMLAttributes<HTMLDivElement> {
  * last preset. Reads and writes the nearest `TimeRangeProvider`, and renders
  * nothing without one.
  */
-export const TimeRangePicker = forwardRef<HTMLDivElement, TimeRangePickerProps>(function TimeRangePicker(
-  { label = 'Time range', size, className, ...props },
-  ref,
+export function TimeRangePicker(
+  { ref, label, size, className, labels, ...props }: TimeRangePickerProps & RefAttributes<HTMLDivElement>,
 ) {
+  const messages = useMessages('timeRange', timeRangeMessages, labels);
   const state = useTimeRange();
+  const providerLabels = useContext(PresetLabelsContext);
+  const presetWords = useMessages('timeRange', timeRangeMessages, providerLabels ? withLabels(providerLabels, labels) : undefined);
   const [lastPreset, setLastPreset] = useState<string | null>(state?.presetId ?? null);
   if (state?.presetId && state.presetId !== lastPreset) setLastPreset(state.presetId);
   const styles = timeRangePicker({ size: size ?? 'inherit' });
   if (!state) return null;
   const custom = state.presetId === null;
+  // The package's presets are named here, so the picker's words and a `LocaleProvider` around it count.
+  const presets = providerLabels ? timeRangePresets(presetWords) : state.presets;
   return (
     <div ref={ref} data-slot="time-range-picker" {...props} className={styles.root({ className })}>
-      <div role="group" aria-label={label} data-slot="time-range-presets" className={styles.presets()}>
-        {state.presets.map((preset) => (
+      <div role="group" aria-label={label ?? messages.label} data-slot="time-range-presets" className={styles.presets()}>
+        {presets.map((preset) => (
           <button key={preset.id} type="button" aria-pressed={state.presetId === preset.id} onClick={() => state.selectPreset(preset.id)} className={styles.preset()}>
             {preset.label}
           </button>
         ))}
       </div>
-      {custom ? <span className={styles.custom()}>Zoomed · {formatRangeDuration(state.range.to - state.range.from)}</span> : null}
-      <span className={styles.range()}>{formatRange(state.range)} UTC</span>
+      {custom ? <span className={styles.custom()}>{messages.zoomed(formatRangeDuration(state.range.to - state.range.from))}</span> : null}
+      <span className={styles.range()}>{messages.utc(formatRange(state.range))}</span>
       {custom && lastPreset ? (
         <button type="button" onClick={() => state.selectPreset(lastPreset)} className={styles.reset()}>
-          Reset to {state.presets.find((preset) => preset.id === lastPreset)?.label}
+          {messages.resetTo(presets.find((preset) => preset.id === lastPreset)?.label ?? '')}
         </button>
       ) : null}
     </div>
   );
-});
-
-TimeRangePicker.displayName = 'TimeRangePicker';
+}

@@ -1,7 +1,9 @@
-import { forwardRef, type HTMLAttributes } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { accentTextClass } from '../lib/accentClasses';
 import { cn } from '../lib/recipe';
 import type { AccentToken } from '../lib/theme';
+import { gauge as gaugeMessages } from '../messages/en/observability';
+import { withLabels, type Labels } from '../messages/messages';
 
 export type GaugeVariant =
   | 'block'
@@ -10,8 +12,10 @@ export type GaugeVariant =
 
 export interface GaugeProps
   extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
-  /** Accessible label describing what the meter measures (default 'Progress'). */
+  /** Accessible label describing what the meter measures. Default: the `label` message, `Progress`. */
   label?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'gauge'>;
   /** Current value between min and max. */
   value: number;
   /** Minimum value range (default 0). */
@@ -43,6 +47,33 @@ const GLYPH_SETS: Record<
   line: { fill: '=', empty: '-', target: '|' },
 };
 
+interface GaugeCell {
+  char: string;
+  isFilled: boolean;
+  isTarget: boolean;
+}
+
+/** The bar's characters. A target the fill has passed keeps the fill's character and takes the target's colour. */
+function gaugeCells(variant: GaugeVariant, length: number, filledCount: number, targetIndex: number | null): GaugeCell[] {
+  const glyphs = GLYPH_SETS[variant] ?? GLYPH_SETS.block;
+  const { shades = [glyphs.fill] } = glyphs;
+  return Array.from({ length }, (_, i) => {
+    const isTarget = i === targetIndex;
+    if (i >= filledCount) return { char: isTarget ? glyphs.target : glyphs.empty, isFilled: false, isTarget };
+    const shade = Math.min(shades.length - 1, Math.floor((1 - i / filledCount) * shades.length));
+    return { char: shades[shade]!, isFilled: true, isTarget };
+  });
+}
+
+function GaugeBracket({ children }: { children: string }) {
+  if (!children) return null;
+  return (
+    <span data-slot="gauge-bracket" aria-hidden="true" className="text-content-muted">
+      {children}
+    </span>
+  );
+}
+
 /**
  * Foundational zero-dependency monospace meter primitive.
  *
@@ -56,10 +87,11 @@ const GLYPH_SETS: Record<
  * <Gauge value={68} target={80} variant="block" accent="primary" showValue />
  * ```
  */
-export const Gauge = forwardRef<HTMLSpanElement, GaugeProps>(
-  function Gauge(
+export function Gauge(
     {
-      label = 'Progress',
+      ref,
+      label,
+      labels,
       value,
       min = 0,
       max = 100,
@@ -72,15 +104,14 @@ export const Gauge = forwardRef<HTMLSpanElement, GaugeProps>(
       valueFormat,
       className,
       ...props
-    },
-    ref,
+    }: GaugeProps & RefAttributes<HTMLSpanElement>,
   ) {
+    const messages = withLabels(gaugeMessages, labels);
     const span = Math.max(0.0001, max - min);
     const clampedValue = Math.min(max, Math.max(min, value));
     const ratio = Math.min(1, Math.max(0, (clampedValue - min) / span));
     const filledCount = Math.round(ratio * length);
 
-    const glyphs = GLYPH_SETS[variant] ?? GLYPH_SETS.block;
     const targetIndex =
       target !== undefined && target >= min && target <= max
         ? Math.min(
@@ -89,32 +120,7 @@ export const Gauge = forwardRef<HTMLSpanElement, GaugeProps>(
           )
         : null;
 
-    // Build character array
-    const chars: { char: string; isFilled: boolean; isTarget: boolean }[] = [];
-
-    for (let i = 0; i < length; i++) {
-      const isTarget = targetIndex !== null && i === targetIndex;
-      if (isTarget && i >= filledCount) {
-        chars.push({ char: glyphs.target, isFilled: false, isTarget: true });
-      } else if (i < filledCount) {
-        if (variant === 'shade' && glyphs.shades) {
-          const shadeIndex = Math.min(
-            glyphs.shades.length - 1,
-            Math.floor((1 - i / filledCount) * glyphs.shades.length),
-          );
-          chars.push({
-            char: glyphs.shades[shadeIndex],
-            isFilled: true,
-            isTarget,
-          });
-        } else {
-          chars.push({ char: glyphs.fill, isFilled: true, isTarget });
-        }
-      } else {
-        chars.push({ char: glyphs.empty, isFilled: false, isTarget });
-      }
-    }
-
+    const cells = gaugeCells(variant, length, filledCount, targetIndex);
     const [openBracket, closeBracket] = brackets ?? ['', ''];
     const formattedValue = valueFormat
       ? valueFormat(clampedValue, ratio)
@@ -126,7 +132,7 @@ export const Gauge = forwardRef<HTMLSpanElement, GaugeProps>(
       <span
         ref={ref}
         role="meter"
-        aria-label={label ?? (props['aria-label'] || 'Progress')}
+        aria-label={label ?? (props['aria-label'] || messages.label)}
         aria-valuenow={clampedValue}
         aria-valuemin={min}
         aria-valuemax={max}
@@ -137,26 +143,18 @@ export const Gauge = forwardRef<HTMLSpanElement, GaugeProps>(
         )}
         {...props}
       >
-        {openBracket && (
-          <span
-            data-slot="gauge-bracket"
-            aria-hidden="true"
-            className="text-content-muted"
-          >
-            {openBracket}
-          </span>
-        )}
+        <GaugeBracket>{openBracket}</GaugeBracket>
         <span
           data-slot="gauge-bar"
           aria-hidden="true"
           className="inline-flex"
         >
-          {chars.map((item, idx) => (
+          {cells.map((item, idx) => (
             <span
               key={`gauge-char-${idx}`}
               className={
                 item.isTarget
-                  ? 'text-intent-warning font-bold'
+                  ? 'text-intent-warning type-strong'
                   : item.isFilled
                     ? accentClass
                     : 'text-content-muted'
@@ -166,26 +164,15 @@ export const Gauge = forwardRef<HTMLSpanElement, GaugeProps>(
             </span>
           ))}
         </span>
-        {closeBracket && (
-          <span
-            data-slot="gauge-bracket"
-            aria-hidden="true"
-            className="text-content-muted"
-          >
-            {closeBracket}
-          </span>
-        )}
+        <GaugeBracket>{closeBracket}</GaugeBracket>
         {showValue && (
           <span
             data-slot="gauge-value"
-            className="ml-1.5 font-mono text-xs font-bold text-content-primary"
+            className="ml-1.5 font-mono text-xs type-strong text-content-primary"
           >
             {formattedValue}
           </span>
         )}
       </span>
     );
-  },
-);
-
-Gauge.displayName = 'Gauge';
+}

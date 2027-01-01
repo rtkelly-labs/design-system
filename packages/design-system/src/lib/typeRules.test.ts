@@ -2,9 +2,28 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { TYPE_ROLES } from '../theme/type';
-import { TYPE_RULES, scanTypeRules, typeExceptions } from './typeRules';
+import { ROLE_ONLY_RULES, TYPE_RULES, scanTypeRules, typeExceptions } from './typeRules';
 
 const ids = (source: string) => scanTypeRules(source).map((finding) => finding.ruleId);
+
+describe('scanTypeRules with rolesOnly', () => {
+  const strict = (source: string) => scanTypeRules(source, { rolesOnly: true }).map((finding) => finding.match);
+
+  it('finds every face, weight and size that is not asked for by role', () => {
+    const raw = ['font-mono', 'font-sans', 'font-regular', 'font-medium', 'font-semibold', 'font-bold', 'font-extrabold', 'font-black',
+      'font-[550]', 'font-[Georgia]', 'font-[var(--mine)]', 'font-(--mine)', 'text-sm', 'text-body', 'text-hero'];
+    for (const name of raw) {
+      expect(strict(`<p className="p-2 ${name} m-0" />`)).toEqual([name]);
+      expect(strict(`<p className="[&_b]:${name}" />`)).toEqual([name]);
+    }
+  });
+
+  it('passes the roles, a variable with a similar name, and a colour', () => {
+    expect(strict('<p className="type-label strong:type-strong [&_b]:type-normal tabular-nums text-control text-content-primary" />')).toEqual([]);
+    expect(strict("const face = 'var(--ds-font-mono)'; const weight = 'var(--font-weight-bold)';")).toEqual([]);
+    expect(strict('<p className="font-monolith text-body-muted my-font-bold" />')).toEqual([]);
+  });
+});
 
 describe('scanTypeRules', () => {
   it('passes every role, and every step and weight of the scale', () => {
@@ -17,7 +36,7 @@ describe('scanTypeRules', () => {
 
   it('suggests only names the stylesheet has', () => {
     const theme = readFileSync(path.resolve(import.meta.dirname, '../theme.css'), 'utf8');
-    const named = TYPE_RULES.flatMap(({ fix }) => fix.match(/--ds-[\w-]+|(?<![\w-])(?:type|font)-(?!size|weight)[\w-]+/g) ?? []);
+    const named = [...TYPE_RULES, ...ROLE_ONLY_RULES].flatMap(({ fix }) => fix.match(/--ds-[\w-]+|(?<![\w-])(?:type|font)-(?!size|weight)[\w-]+/g) ?? []);
     expect(named.length).toBeGreaterThan(20);
     const missing = named.filter((name) =>
       name.startsWith('--') ? !theme.includes(`${name}:`)

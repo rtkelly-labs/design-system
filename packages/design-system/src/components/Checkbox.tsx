@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef } from 'react';
+import type { RefAttributes } from 'react';
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
 import { CheckIcon, MinusIcon } from '../icons';
 import { cn } from '../lib/recipe';
@@ -43,12 +43,15 @@ export interface CheckboxProps extends BooleanFieldProps {
  * <Checkbox name="terms" label="Accept the terms" required />
  * ```
  */
-export const Checkbox = forwardRef<HTMLSpanElement, CheckboxProps>(function Checkbox(
+export function Checkbox(
   {
+    ref,
     label,
     error,
     helperText,
+    /** Semantic accent for the focus border and the filled control. */
     accent = 'primary',
+    /** Merged onto the control itself, not the label-and-error group. */
     className = '',
     style,
     indeterminate = false,
@@ -62,8 +65,7 @@ export const Checkbox = forwardRef<HTMLSpanElement, CheckboxProps>(function Chec
     required,
     id,
     ...props
-  },
-  ref,
+  }: CheckboxProps & RefAttributes<HTMLSpanElement>,
 ) {
   const styles = booleanControl({ shape: 'box' });
 
@@ -99,4 +101,4 @@ export const Checkbox = forwardRef<HTMLSpanElement, CheckboxProps>(function Chec
       </BaseCheckbox.Root>
     </FieldFrame>
   );
-});
+}

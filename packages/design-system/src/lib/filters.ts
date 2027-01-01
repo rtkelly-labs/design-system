@@ -6,6 +6,9 @@
  * page uses to apply the result to its records.
  */
 
+import { filters as filtersMessages } from '../messages/en/controls';
+import type { MessagesOf } from '../messages/messages';
+
 /** `=` equals, `!=` does not equal, `~` contains, `!~` does not contain. `>`, `>=`, `<` and `<=` compare numbers. */
 export type FilterOperator = '=' | '!=' | '~' | '!~' | '>' | '>=' | '<' | '<=';
 
@@ -104,8 +107,10 @@ function findOperator(text: string): { index: number; operator: FilterOperator }
  *   and `>` are part of the text, as in `List<string>`.
  * - Text with no operator, or text wholly in quotes, is free text.
  * - An operator with nothing before it, or nothing after it, is an error.
+ *
+ * @param messages the words an error is said in, English when left out
  */
-export function tryParseFilter(text: string): FilterParseResult | null {
+export function tryParseFilter(text: string, messages: MessagesOf<'filters'> = filtersMessages): FilterParseResult | null {
   const trimmed = text.trim();
   if (!trimmed) return null;
   if (WHOLE_QUOTED.test(trimmed)) {
@@ -116,14 +121,14 @@ export function tryParseFilter(text: string): FilterParseResult | null {
   const key = trimmed.slice(0, found.index).trim();
   const rawValue = trimmed.slice(found.index + found.operator.length).trim();
   const compares = COMPARE.has(found.operator);
-  if (!key) return { ok: false, error: `Add a field name before ${found.operator}, as in ${compares ? `duration${found.operator}5` : `service${found.operator}checkout`}.` };
-  if (/[\s!]/.test(key)) return { ok: false, error: `“${key}” is not a field name. Field names have no spaces; put text in quotes to search for it.` };
+  if (!key) return { ok: false, error: messages.missingField(found.operator, compares ? `duration${found.operator}5` : `service${found.operator}checkout`) };
+  if (/[\s!]/.test(key)) return { ok: false, error: messages.notField(key) };
   const value = unquote(rawValue);
   if (!rawValue || (!value && !WHOLE_QUOTED.test(rawValue))) {
-    return { ok: false, error: `Add a value after ${key}${found.operator}.` };
+    return { ok: false, error: messages.missingValue(`${key}${found.operator}`) };
   }
   if (compares && !NUMBER.test(value)) {
-    return { ok: false, error: `“${value}” is not a plain number. Write ${key}${found.operator}5, or put the text in quotes to search for it.` };
+    return { ok: false, error: messages.notNumber(value, `${key}${found.operator}5`) };
   }
   return { ok: true, filter: { key, operator: found.operator, value } };
 }

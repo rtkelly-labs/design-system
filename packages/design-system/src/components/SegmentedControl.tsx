@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useId } from 'react';
-import type { HTMLAttributes } from 'react';
+import { useId } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { Radio as BaseRadio } from '@base-ui/react/radio';
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import { recipe } from '../lib/recipe';
@@ -15,8 +15,8 @@ const control = recipe({
     // `min-`, because a finger gets a taller choice than any step.
     choices: 'flex min-h-control border-2 border-edge-strong',
     choice:
-      'flex cursor-pointer items-center px-control type-body text-control text-content-primary [@media(any-pointer:coarse)]:min-h-11 '
-      + 'not-data-checked:hover:bg-surface-raised data-checked:bg-content-primary data-checked:text-surface-base '
+      'flex cursor-pointer items-center px-control type-body text-control text-content-primary touch-targets:min-h-11 large-targets:min-w-11 large-targets:justify-center '
+      + 'not-data-checked:hover:bg-surface-raised data-checked:bg-accent-primary data-checked:text-content-inverse '
       // Forced colours drop every fill that is not a system colour, and the fill is the only mark.
       + 'forced-colors:data-checked:bg-[Highlight] forced-colors:data-checked:text-[HighlightText]',
     // The browser also paints a page-coloured plate behind text there, which would hide the chosen word.
@@ -56,9 +56,8 @@ export interface SegmentedControlProps extends Omit<HTMLAttributes<HTMLDivElemen
  * no row. Three or more choices also say which one is current better than two
  * do. For showing one panel of several use `Tabs`, and for on and off `Switch`.
  */
-export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps>(function SegmentedControl(
-  { label, hideLabel = false, choices, value, onValueChange, className, ...props },
-  ref,
+export function SegmentedControl(
+  { ref, label, hideLabel = false, choices, value, onValueChange, className, ...props }: SegmentedControlProps & RefAttributes<HTMLDivElement>,
 ) {
   const id = useId();
   const styles = control({ hideLabel });
@@ -80,4 +79,4 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
       </BaseRadioGroup>
     </div>
   );
-});
+}

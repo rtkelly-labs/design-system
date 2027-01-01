@@ -186,12 +186,12 @@ for (const job of ALL_JOBS) {
   // A job that calls a reusable workflow cannot carry a ceiling: GitHub rejects
   // `timeout-minutes` beside `uses:`. For a workflow in this repo the ceilings
   // are the called jobs', which this same loop holds to the rule. For one in
-  // another rtkelly-labs repo they are out of this loop's reach, so the call
+  // another umbound repo they are out of this loop's reach, so the call
   // has to be pinned to a SHA: read the ceilings there when the pin is added or
   // bumped. Any other owner's reusable workflow still fails.
   const calls = job.body.find(({ text }) =>
     /^\s{4}uses:\s*\.\/\.github\/workflows\/\S+\.ya?ml\s*$/.test(text) ||
-    /^\s{4}uses:\s*rtkelly-labs\/[\w.-]+\/\.github\/workflows\/\S+\.ya?ml@[0-9a-f]{40}\s*(?:#.*)?$/.test(text));
+    /^\s{4}uses:\s*umbound\/[\w.-]+\/\.github\/workflows\/\S+\.ya?ml@[0-9a-f]{40}\s*(?:#.*)?$/.test(text));
   const hasCeiling = Boolean(calls) || job.body.some(({ text }) => /^\s{4}timeout-minutes:\s*\d+/.test(text));
   if (!hasCeiling) {
     problems.push(
@@ -577,31 +577,25 @@ for (const file of PROSE) {
 
 const RENDER_IMAGE = /^mcr\.microsoft\.com\/playwright:v(\d+\.\d+\.\d+)-noble@sha256:([0-9a-f]{64})$/;
 const RENDERS = /^\s*(?:-\s+)?run:.*(?:pnpm\s+(?:test:visual|test:a11y|walkthrough|manifesto|compendium)\b|playwright\s+test)/;
-const lockedPlaywright = /^ {2}'@playwright\/test@(\d+\.\d+\.\d+)':/m.exec(
-  readFileSync(path.join(GITHUB_ROOT, 'pnpm-lock.yaml'), 'utf8'),
-)?.[1];
+const ROOT_LOCK = readFileSync(path.join(GITHUB_ROOT, 'pnpm-lock.yaml'), 'utf8');
+const lockedPlaywright = /^ {2}'@playwright\/test@(\d+\.\d+\.\d+)':/m.exec(ROOT_LOCK)?.[1];
 /*
- * The samples (apps/samples) are their own pnpm root with their own lockfile
- * (ADR 0013), and `samples.yml` renders their compendium in the same image. Their
- * `playwright` looks for the Chromium of its own version, and the image carries
- * one: so the samples' lockfile must pin the root lockfile's version too.
+ * The samples (apps/samples) drive `playwright` itself, not `@playwright/test`, and
+ * `samples.yml` renders their compendium in the same image. `playwright` looks for
+ * the Chromium of its own version, and the image carries one: so every `playwright`
+ * the lockfile holds must be the version the image is built for.
  */
-const SAMPLES_LOCK = path.join(GITHUB_ROOT, 'apps/samples/pnpm-lock.yaml');
-const samplesPlaywright = (() => {
-  try {
-    return /^ {2}playwright@(\d+\.\d+\.\d+):/m.exec(readFileSync(SAMPLES_LOCK, 'utf8'))?.[1];
-  } catch {
-    return undefined;
-  }
-})();
-if (samplesPlaywright && samplesPlaywright !== lockedPlaywright) {
+const strayPlaywright = [...ROOT_LOCK.matchAll(/^ {2}playwright@(\d+\.\d+\.\d+):/gm)]
+  .map((match) => match[1])
+  .filter((version) => version !== lockedPlaywright);
+if (strayPlaywright.length) {
   problems.push(
-    `apps/samples/pnpm-lock.yaml pins playwright ${samplesPlaywright}, and the root lockfile ` +
-      `@playwright/test ${lockedPlaywright}. samples.yml renders in the image built for the root's ` +
-      `version, whose one Chromium is the only one there — bump both together.`,
+    `pnpm-lock.yaml has playwright ${[...new Set(strayPlaywright)].join(', ')} beside @playwright/test ${lockedPlaywright}. ` +
+      `The rendering jobs run in the image built for the second, whose one Chromium is the only one there — ` +
+      `bump \`playwright\` in apps/samples and \`@playwright/test\` together.`,
   );
 }
-note('render', !samplesPlaywright || samplesPlaywright === lockedPlaywright, `apps/samples playwright ${samplesPlaywright ?? '(no lockfile)'} = root ${lockedPlaywright}`);
+note('render', !strayPlaywright.length, `every playwright in the lockfile = @playwright/test ${lockedPlaywright}`);
 const images = new Map();
 
 for (const job of ALL_JOBS) {
@@ -613,15 +607,16 @@ for (const job of ALL_JOBS) {
         `pinned Playwright image, which carries Chromium; a second install is a second Chromium.`,
     );
   }
-  if (!texts.some((text) => RENDERS.test(text))) continue;
-
   const c = texts.findIndex((text) => /^ {4}container:\s*$/.test(text));
   const image = c < 0 ? null : /^ {6}image:\s*(\S+)\s*$/.exec(texts[c + 1] ?? '')?.[1];
   const options = c < 0 ? '' : /^ {6}options:\s*(.+)$/.exec(texts[c + 2] ?? '')?.[1] ?? '';
   const parsed = image && RENDER_IMAGE.exec(image);
+  const renders = texts.some((text) => RENDERS.test(text));
+  // `RENDERS` cannot know every command, so naming a Playwright image counts as well.
+  if (!renders && !texts.some((text) => /^[^#]*mcr\.microsoft\.com\/playwright/.test(text))) continue;
   if (!parsed) {
     problems.push(
-      `${at}: job \`${job.id}\` renders but does not run in the pinned image. Declare ` +
+      `${at}: job \`${job.id}\` renders or names a Playwright image, but does not run in the pinned one. Declare ` +
         `\`container: image: mcr.microsoft.com/playwright:v<version>-noble@sha256:<digest>\` — ` +
         `rule 5: a baseline is only comparable with one written in the same environment.`,
     );
@@ -635,6 +630,10 @@ for (const job of ALL_JOBS) {
         `the same version — bump both together.`,
     );
   }
+  images.set(image, [...(images.get(image) ?? []), `${job.file} ${job.id}`]);
+  note('render', true, `${at} — ${job.id}: v${parsed[1]} @ ${parsed[2].slice(0, 12)}`);
+  // What follows is what a job that renders needs.
+  if (!renders) continue;
   if (!texts.some((text) => /^\s*run:\s*git config --global --add safe\.directory "\$GITHUB_WORKSPACE"\s*$/.test(text))) {
     problems.push(
       `${at}: job \`${job.id}\` runs in a container without marking the workspace a safe ` +
@@ -648,7 +647,6 @@ for (const job of ALL_JOBS) {
   if (!texts.some((text) => /^ {8}shell:\s*bash\s*$/.test(text))) {
     problems.push(`${at}: job \`${job.id}\` needs \`defaults.run.shell: bash\` — container jobs default to sh, but the render scripts use Bash.`);
   }
-  images.set(image, [...(images.get(image) ?? []), `${job.file} ${job.id}`]);
   for (const text of texts) {
     if (/key=(?:visual-verdict|walkthrough-report)-|\s--image\s/.test(text) && !text.includes(parsed[2])) {
       problems.push(
@@ -657,7 +655,6 @@ for (const job of ALL_JOBS) {
       );
     }
   }
-  note('render', true, `${at} — ${job.id}: v${parsed[1]} @ ${parsed[2].slice(0, 12)}`);
 }
 if (images.size > 1) {
   problems.push(
@@ -721,7 +718,7 @@ for (const job of jobsOf('.github/workflows/ci.yml')) {
  */
 {
   // `package` skips one step on it, the report generator, and never the job.
-  const REUSERS = ['unit', 'package', 'site', 'samples', 'visual', 'evidence', 'verify'];
+  const REUSERS = ['unit', 'package', 'site', 'samples', 'visual', 'score', 'evidence', 'verify'];
   const jobs = jobsOf('.github/workflows/ci.yml').map((job) => ({
     id: job.id,
     body: job.body.map(({ text }) => text).join('\n'),

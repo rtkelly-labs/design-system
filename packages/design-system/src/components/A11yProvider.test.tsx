@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { prefersReducedMotion, watchReducedMotion } from '../lib/reducedMotion';
 import { FIXED_COLOURS } from '../theme/levels';
 import { A11ySettings } from './A11ySettings';
-import { A11yProvider, useA11y } from './A11yProvider';
+import { A11yProvider, useA11y, useReaderDensity } from './A11yProvider';
 import {
   A11Y_CHOICES,
   A11Y_DEFAULT,
@@ -15,6 +15,7 @@ import {
   A11Y_STORAGE_KEY,
   a11yAttribute,
   getA11yInitScript,
+  siteDensityOf,
   parseA11yState,
   resolveA11yAttribute,
   serialiseA11yState,
@@ -24,7 +25,7 @@ import type { A11yState } from './a11yInitScript';
 const root = document.documentElement;
 const applied = () => Object.fromEntries(A11Y_SETTINGS.map((setting) => [setting, root.getAttribute(a11yAttribute(setting))]));
 const clear = () => A11Y_SETTINGS.forEach((setting) => root.removeAttribute(a11yAttribute(setting)));
-const NOTHING = { colors: null, contrast: null, motion: null };
+const NOTHING = { colors: null, contrast: null, motion: null, text: null, density: null, targets: null };
 
 /** Node ships an experimental `localStorage` that shadows jsdom's; `test-setup.ts` restores the original. */
 function memoryStorage() {
@@ -54,6 +55,7 @@ function system(...asks: string[]) {
 }
 
 const MORE = '(prefers-contrast: more)';
+const TOUCH = '(pointer: coarse)';
 const STILL = '(prefers-reduced-motion: reduce)';
 const store = (value: unknown) => window.localStorage.setItem(A11Y_STORAGE_KEY, JSON.stringify(value));
 const runScript = () => new Function(getA11yInitScript())();
@@ -78,17 +80,17 @@ describe('getA11yInitScript', () => {
   });
 
   it('agrees with the provider for every combination, with and without the system asking', () => {
-    for (const asks of [[], [MORE]]) {
+    for (const asks of [[], [MORE], [TOUCH], [MORE, TOUCH]]) {
       system(...asks);
       for (const colors of A11Y_CHOICES.colors)
         for (const contrast of A11Y_CHOICES.contrast)
-          for (const motion of A11Y_CHOICES.motion) {
+          for (const motion of A11Y_CHOICES.motion) for (const targets of A11Y_CHOICES.targets) for (const density of A11Y_CHOICES.density) for (const text of A11Y_CHOICES.text) {
             clear();
-            const state: A11yState = { colors, contrast, motion };
+            const state: A11yState = { colors, contrast, motion, text, density, targets };
             store(state);
             runScript();
             expect(applied()).toEqual(
-              Object.fromEntries(A11Y_SETTINGS.map((s) => [s, resolveA11yAttribute(s, state[s], asks.length > 0)])),
+              Object.fromEntries(A11Y_SETTINGS.map((s) => [s, resolveA11yAttribute(s, state[s], (query) => asks.includes(query))])),
             );
           }
     }
@@ -122,12 +124,15 @@ describe('A11yProvider and A11ySettings', () => {
   it('applies a choice at once, keeps it, and goes back to standard', () => {
     render(<A11yProvider><A11ySettings /></A11yProvider>);
     const back = screen.getByRole<HTMLButtonElement>('button', { name: 'Back to standard' });
-    expect(back.disabled).toBe(true);
+    expect(back.getAttribute('aria-disabled')).toBe('true');
     pick('Colours', 'Red-green');
     pick('Motion', 'Reduced');
     expect(applied()).toEqual({ ...NOTHING, colors: 'red-green', motion: 'reduced' });
     expect(JSON.parse(window.localStorage.getItem(A11Y_STORAGE_KEY)!)).toEqual({ colors: 'red-green', motion: 'reduced' });
+    back.focus();
     fireEvent.click(back);
+    expect(document.activeElement).toBe(back);
+    expect(back.disabled).toBe(false);
     expect(applied()).toEqual(NOTHING);
     expect(window.localStorage.getItem(A11Y_STORAGE_KEY)).toBeNull();
   });
@@ -161,9 +166,152 @@ describe('A11yProvider and A11ySettings', () => {
     expect(applied().contrast).toBe('high');
   });
 
+  it('is roomy on a touch screen until the reader says otherwise, for scripts too', () => {
+    const change = system();
+    const Read = () => <output>{useReaderDensity()}</output>;
+    render(<A11yProvider><Read /><A11ySettings /></A11yProvider>);
+    const both = () => [applied().density, screen.getByRole('status').textContent];
+    expect(both()).toEqual([null, 'standard']);
+    act(() => change(TOUCH));
+    expect(both()).toEqual(['roomy', 'roomy']);
+    pick('Density', 'Compact');
+    expect(both()).toEqual(['compact', 'compact']);
+    pick('Density', 'Standard');
+    expect(both()).toEqual([null, 'standard']);
+  });
+
+  it('is as dense as the site says until the reader says otherwise, from the first paint', () => {
+    for (const asks of [[], [TOUCH]]) for (const site of ['compact', 'standard', 'roomy'] as const) for (const density of A11Y_CHOICES.density) {
+      system(...asks);
+      clear();
+      store({ density });
+      new Function(getA11yInitScript({ density: site }))();
+      const painted = applied().density;
+      const Read = () => <output>{useReaderDensity()}</output>;
+      const { unmount } = render(<A11yProvider density={site}><Read /></A11yProvider>);
+      expect(painted ?? 'standard').toBe(density === 'system' ? site : density);
+      expect(applied().density).toBe(painted);
+      expect(screen.getByRole('status').textContent).toBe(painted ?? 'standard');
+      unmount();
+    }
+  });
+
+  it('has a standard density with no provider, on any screen', () => {
+    system(TOUCH);
+    const Read = () => <output>{useReaderDensity()}</output>;
+    render(<Read />);
+    expect(screen.getByRole('status').textContent).toBe('standard');
+  });
+
+  describe('one page with text and density of its own', () => {
+    const go = (path: string) => act(() => {
+      window.history.pushState(null, '', path);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    const only = () => screen.getByRole('switch', { name: 'Text and density only on this page' });
+    beforeEach(() => window.history.replaceState(null, '', '/inbox/'));
+    afterEach(() => window.history.replaceState(null, '', '/'));
+
+    it('goes before the site there, and nowhere else', () => {
+      render(<A11yProvider><A11ySettings /></A11yProvider>);
+      pick('Density', 'Roomy');
+      fireEvent.click(only());
+      pick('Density', 'Compact');
+      pick('Text', 'Large');
+      expect(applied()).toMatchObject({ density: 'compact', text: 'large' });
+      go('/board/');
+      expect(applied()).toMatchObject({ density: 'roomy', text: null });
+      expect(only().getAttribute('aria-checked')).toBe('false');
+      pick('Density', 'Standard');
+      go('/inbox');
+      expect(applied()).toMatchObject({ density: 'compact', text: 'large' });
+      expect(JSON.parse(window.localStorage.getItem(A11Y_STORAGE_KEY)!)).toEqual({ density: 'standard', pages: { '/inbox': { text: 'large', density: 'compact' } } });
+      fireEvent.click(only());
+      expect(applied().density).toBeNull();
+      expect(JSON.parse(window.localStorage.getItem(A11Y_STORAGE_KEY)!)).toEqual({ density: 'standard' });
+    });
+
+    it('is there from the first paint, and can be standard on a touch screen', () => {
+      store({
+        density: 'roomy',
+        pages: { '/inbox': { text: 'larger', density: 'compact' }, '/board': { density: 'standard' }, '/console': { density: 'sideways', text: 4 }, '/none': null },
+      });
+      const at = (path: string) => {
+        clear();
+        window.history.replaceState(null, '', path);
+        runScript();
+        const painted = applied();
+        clear();
+        const { unmount } = render(<A11yProvider><span /></A11yProvider>);
+        expect(applied(), path).toEqual(painted);
+        unmount();
+        return [painted.density, painted.text];
+      };
+      system(TOUCH);
+      // What cannot be read is what it is until a reader chooses, which on a touch screen is roomy.
+      expect(['/inbox/', '/inbox', '/board/', '/console/', '/none', '/'].map(at)).toEqual([['compact', 'larger'], ['compact', 'larger'], [null, null], ['roomy', null], ['roomy', null], ['roomy', null]]);
+    });
+
+    it('goes with everything else on the way back to standard', () => {
+      store({ pages: { '/board': { density: 'compact' } } });
+      render(<A11yProvider><A11ySettings /></A11yProvider>);
+      fireEvent.click(screen.getByRole('button', { name: 'Back to standard' }));
+      expect(window.localStorage.getItem(A11Y_STORAGE_KEY)).toBeNull();
+    });
+  });
+
+  describe('a page that starts at a density of its own', () => {
+    const site = { density: 'standard', pageDensity: { '/board': 'compact', '/orders/*': 'roomy', '/orders/new': 'compact', '/orders/old/*': 'standard' } } as const;
+    afterEach(() => window.history.replaceState(null, '', '/'));
+
+    it('is found by its path, and then by the nearest page over it', () => {
+      expect(['/board/', '/board/1', '/orders', '/orders/7', '/orders/7/edit', '/orders/new', '/orders/old/7', '/'].map((path) => siteDensityOf(site, path, false)))
+        .toEqual(['compact', 'standard', 'standard', 'roomy', 'roomy', 'compact', 'standard', 'standard']);
+      expect(['/', '/a/b'].map((path) => siteDensityOf({ pageDensity: { '/*': 'compact' } }, path, false))).toEqual(['compact', 'compact']);
+      expect(siteDensityOf({ pageDensity: { '/board': 'compact' } }, '/', false)).toBeUndefined();
+    });
+
+    it('is the same in the script and in the provider, before and after the reader chooses', () => {
+      for (const [options, touch, chosen] of [[site, false, {}], [site, true, {}], [{ pageDensity: site.pageDensity }, true, {}], [site, false, { density: 'roomy' }], [site, false, { pages: { '/board': { density: 'standard' }, '/orders/new': {} } }]] as const) {
+        for (const path of ['/board/', '/orders/7/edit', '/orders/new', '/orders/old/7', '/']) {
+          store(chosen);
+          system(...(touch ? [TOUCH] : []));
+          clear();
+          window.history.replaceState(null, '', path);
+          new Function(getA11yInitScript(options))();
+          const painted = applied();
+          clear();
+          const { unmount } = render(<A11yProvider {...options}><span /></A11yProvider>);
+          expect(applied(), `${path} ${JSON.stringify(chosen)}`).toEqual(painted);
+          unmount();
+        }
+      }
+    });
+
+    it('is only where the reader has not chosen, and not on a touch screen', () => {
+      const change = system();
+      window.history.replaceState(null, '', '/board');
+      render(<A11yProvider {...site}><A11ySettings /></A11yProvider>);
+      expect(applied().density).toBe('compact');
+      pick('Density', 'Roomy');
+      expect(applied().density).toBe('roomy');
+      pick('Density', 'Auto');
+      expect(applied().density).toBe('compact');
+      act(() => change(TOUCH));
+      expect(applied().density).toBeNull();
+    });
+  });
+
+  it('follows a choice made in another tab', () => {
+    render(<A11yProvider><span /></A11yProvider>);
+    store({ density: 'compact', contrast: 'high' });
+    act(() => void window.dispatchEvent(new StorageEvent('storage', { key: A11Y_STORAGE_KEY })));
+    expect(applied()).toEqual({ ...NOTHING, density: 'compact', contrast: 'high' });
+  });
+
   it('renders the default on the server, whatever is stored', () => {
     store({ colors: 'none' });
-    expect(renderToString(<A11yProvider><A11ySettings /></A11yProvider>)).toMatch(/disabled=""[^>]*>[^]*Back to standard/);
+    expect(renderToString(<A11yProvider><A11ySettings /></A11yProvider>)).toMatch(/aria-disabled="true"[^>]*>[^]*Back to standard/);
   });
 
   it('hydrates to what is stored, and leaves what the init script put there', async () => {
@@ -178,7 +326,7 @@ describe('A11yProvider and A11ySettings', () => {
     expect(removed).not.toHaveBeenCalledWith('data-a11y-colors');
     expect(complained).not.toHaveBeenCalled();
     expect(applied().colors).toBe('none');
-    expect(within(host).getByRole<HTMLButtonElement>('button', { name: 'Back to standard' }).disabled).toBe(false);
+    expect(within(host).getByRole<HTMLButtonElement>('button', { name: 'Back to standard' }).getAttribute('aria-disabled')).toBeNull();
     removed.mockRestore();
     complained.mockRestore();
     act(() => app.unmount());

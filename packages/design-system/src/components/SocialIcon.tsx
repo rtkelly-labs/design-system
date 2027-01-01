@@ -1,4 +1,4 @@
-import { forwardRef, type AnchorHTMLAttributes, type Ref, type SVGProps } from 'react';
+import type { AnchorHTMLAttributes, Ref, PropsWithoutRef, SVGProps, RefAttributes } from 'react';
 import type { AccentToken } from '../lib/theme';
 import { accentTextClass } from '../lib/accentClasses';
 import { cn } from '../lib/recipe';
@@ -53,73 +53,79 @@ export interface SocialIconProps extends Omit<SVGProps<SVGSVGElement>, 'color'> 
  * All marks use semantic accent roles and `currentColor`, so both theme levels
  * resolve through the design-system token ladder.
  */
-export const SocialIcon = forwardRef<SVGSVGElement | HTMLAnchorElement, SocialIconProps>(
-  function SocialIcon(
-    { name, accent = 'primary', label, href, target, rel, className, ...svgProps },
+export function SocialIcon(
+  {
     ref,
-  ) {
-    const accessibleName = label ?? svgProps['aria-label'] ?? LABELS[name];
-    const svg = (
-      <svg
-        {...svgProps}
-        // The ref follows the rendered root only: inside an anchor the SVG is
-        // decoration, and a callback ref fired on both would run element
-        // setup/cleanup logic against the nested mark first.
-        ref={href ? undefined : (ref as Ref<SVGSVGElement>)}
-        data-slot="social-icon"
-        viewBox="0 0 24 24"
-        fill="currentColor"
-        aria-hidden={href ? true : undefined}
-        aria-label={href ? undefined : accessibleName}
-        role={href ? undefined : 'img'}
-        className={cn('inline-block size-5 shrink-0', accentTextClass(accent), className)}
-      >
-        <path d={PATHS[name]} />
-      </svg>
-    );
+    name,
+    /** Semantic role used for the current-colour mark. */
+    accent = 'primary',
+    label,
+    href,
+    target,
+    rel,
+    className,
+    ...svgProps
+  }: PropsWithoutRef<SocialIconProps> & RefAttributes<SVGSVGElement | HTMLAnchorElement>,
+) {
+  const accessibleName = label ?? svgProps['aria-label'] ?? LABELS[name];
+  const svg = (
+    <svg
+      {...svgProps}
+      // The ref follows the rendered root only: inside an anchor the SVG is
+      // decoration, and a callback ref fired on both would run element
+      // setup/cleanup logic against the nested mark first.
+      ref={href ? undefined : (ref as Ref<SVGSVGElement>)}
+      data-slot="social-icon"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden={href ? true : undefined}
+      aria-label={href ? undefined : accessibleName}
+      role={href ? undefined : 'img'}
+      className={cn('inline-block size-5 shrink-0', accentTextClass(accent), className)}
+    >
+      <path d={PATHS[name]} />
+    </svg>
+  );
 
-    if (!href) return svg;
+  if (!href) return svg;
 
-    return (
-      <a
-        ref={ref as Ref<HTMLAnchorElement>}
-        href={href}
-        target={target}
-        rel={rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined)}
-        aria-label={accessibleName}
-        className="inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
-      >
-        {svg}
-      </a>
-    );
-  },
-);
+  return (
+    <a
+      ref={ref as Ref<HTMLAnchorElement>}
+      href={href}
+      target={target}
+      rel={rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined)}
+      aria-label={accessibleName}
+      className="inline-flex items-center justify-center large-targets:min-h-11 large-targets:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+    >
+      {svg}
+    </a>
+  );
+}
 
-SocialIcon.displayName = 'SocialIcon';
-
-export type NamedSocialIconProps = Omit<SocialIconProps, 'name'>;
+export type NamedSocialIconProps = PropsWithoutRef<Omit<SocialIconProps, 'name'>> & RefAttributes<SVGSVGElement | HTMLAnchorElement>;
 
 /** GitHub brand mark. */
-export function GitHubIcon(props: NamedSocialIconProps) {
-  return <SocialIcon name="github" {...props} />;
+export function GitHubIcon({ ref, ...props }: NamedSocialIconProps) {
+  return <SocialIcon ref={ref} name="github" {...props} />;
 }
 
 /** LinkedIn brand mark. */
-export function LinkedInIcon(props: NamedSocialIconProps) {
-  return <SocialIcon name="linkedin" {...props} />;
+export function LinkedInIcon({ ref, ...props }: NamedSocialIconProps) {
+  return <SocialIcon ref={ref} name="linkedin" {...props} />;
 }
 
 /** Bluesky brand mark. */
-export function BlueskyIcon(props: NamedSocialIconProps) {
-  return <SocialIcon name="bluesky" {...props} />;
+export function BlueskyIcon({ ref, ...props }: NamedSocialIconProps) {
+  return <SocialIcon ref={ref} name="bluesky" {...props} />;
 }
 
 /** X brand mark. */
-export function XIcon(props: NamedSocialIconProps) {
-  return <SocialIcon name="x" {...props} />;
+export function XIcon({ ref, ...props }: NamedSocialIconProps) {
+  return <SocialIcon ref={ref} name="x" {...props} />;
 }
 
 /** Email envelope mark. */
-export function MailIcon(props: NamedSocialIconProps) {
-  return <SocialIcon name="mail" {...props} />;
+export function MailIcon({ ref, ...props }: NamedSocialIconProps) {
+  return <SocialIcon ref={ref} name="mail" {...props} />;
 }

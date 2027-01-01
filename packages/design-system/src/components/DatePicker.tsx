@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useId, useRef } from 'react';
-import type { InputHTMLAttributes, RefObject } from 'react';
+import { useId, useRef } from 'react';
+import type { InputHTMLAttributes, RefAttributes, RefObject } from 'react';
 import { Field as BaseField } from '@base-ui/react/field';
 import { mergeProps } from '@base-ui/react/merge-props';
 import { Popover as BasePopover } from '@base-ui/react/popover';
@@ -21,6 +21,9 @@ import { usePortalType } from './portalType';
 import type { CalendarOptions } from './calendar';
 import type { FieldProps } from './fieldFrame';
 import type { LineFieldProps } from './Input';
+import { useLocale, useMessages } from './LocaleProvider';
+import { datePicker as datePickerMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 export type { WeekDay } from './calendar';
 
@@ -37,6 +40,8 @@ interface DateFieldProps
   defaultOpen?: boolean;
   /** Called with the next open state of the calendar, whatever caused the change. */
   onOpenChange?: (open: boolean) => void;
+  /** Words to use instead of this component's own, and its calendar's, for this one alone (ADR 0024). */
+  labels?: Labels<'datePicker'> & Labels<'calendar'>;
 }
 
 export interface DatePickerProps extends DateFieldProps {
@@ -56,8 +61,9 @@ export interface DateTimePickerProps extends DateFieldProps {
 }
 
 /** What `DatePicker` and `DateTimePicker` share, which is all but whether there is a time. */
-const DateField = forwardRef<HTMLInputElement, DateFieldProps & { slot: string; value?: string; defaultValue?: string; defaultTime?: string }>(function DateField(
+function DateField(
   {
+    ref,
     slot,
     // Its presence is what makes this a field with a time.
     defaultTime,
@@ -76,17 +82,20 @@ const DateField = forwardRef<HTMLInputElement, DateFieldProps & { slot: string; 
     max: maxProp,
     isDateDisabled,
     weekStartsOn,
-    locale,
+    locale: givenLocale,
     today,
     open: openProp,
     defaultOpen = false,
     onOpenChange,
     disabled,
     readOnly,
+    labels,
     ...props
-  },
-  ref,
+  }: DateFieldProps & { slot: string; value?: string; defaultValue?: string; defaultTime?: string } & RefAttributes<HTMLInputElement>,
 ) {
+  const messages = useMessages('datePicker', datePickerMessages, labels);
+  const provided = useLocale();
+  const locale = givenLocale ?? provided;
   const [value, setValue] = useControllableState(valueProp, defaultValue, onValueChange);
   const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
   const locked = Boolean(disabled || readOnly);
@@ -105,7 +114,7 @@ const DateField = forwardRef<HTMLInputElement, DateFieldProps & { slot: string; 
   const max = withTime && maxProp && !maxProp.includes('T') ? `${maxProp}T23:59` : maxProp;
   const [day = '', time = ''] = value.split('T');
   const chosen = isCalendarDate(day) ? day : '';
-  const calendarLabel = withTime ? 'Choose a date and time' : 'Choose a date';
+  const calendarLabel = withTime ? messages.chooseDateTime : messages.chooseDate;
   // A day pressed on the first or last one allowed can have a time outside them.
   const setBoth = (nextDay: string, nextTime: string) => {
     const next = `${nextDay}T${nextTime}`;
@@ -180,6 +189,7 @@ const DateField = forwardRef<HTMLInputElement, DateFieldProps & { slot: string; 
                 weekStartsOn={weekStartsOn}
                 locale={locale}
                 today={today ?? todayHere()}
+                labels={labels}
                 onChoose={(next) => {
                   if (withTime) {
                     setBoth(next, time || defaultTime);
@@ -192,11 +202,11 @@ const DateField = forwardRef<HTMLInputElement, DateFieldProps & { slot: string; 
               {withTime && (
                 <div data-slot="date-picker-time" className="mt-3 flex items-center gap-2 border-t border-edge-subtle pt-3">
                   <label htmlFor={timeId} className="flex min-w-0 flex-1 items-center gap-2 type-label text-content-secondary">
-                    Time
+                    {messages.time}
                     <input
                       id={timeId}
                       type="time"
-                      aria-label="Time"
+                      aria-label={messages.time}
                       value={time}
                       // There is no time of no day.
                       disabled={!chosen}
@@ -206,7 +216,7 @@ const DateField = forwardRef<HTMLInputElement, DateFieldProps & { slot: string; 
                       className={fieldControl({ size: 'sm' }).control({ class: 'w-auto min-w-0 flex-1 tabular-nums' })}
                     />
                   </label>
-                  <Button size="sm" onClick={() => setOpen(false)}>Done</Button>
+                  <Button size="sm" onClick={() => setOpen(false)}>{messages.done}</Button>
                 </div>
               )}
             </BasePopover.Popup>
@@ -215,7 +225,7 @@ const DateField = forwardRef<HTMLInputElement, DateFieldProps & { slot: string; 
       </BasePopover.Root>
     </FieldFrame>
   );
-});
+}
 
 /**
  * A day, typed or picked from a calendar.
@@ -239,9 +249,9 @@ const DateField = forwardRef<HTMLInputElement, DateFieldProps & { slot: string; 
  * <DatePicker label="Starts on" name="start" min="2026-01-01" helperText="The first day of cover" />
  * ```
  */
-export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(function DatePicker(props, ref) {
+export function DatePicker({ ref, ...props }: DatePickerProps & RefAttributes<HTMLInputElement>) {
   return <DateField ref={ref} slot="date-picker" {...props} />;
-});
+}
 
 /**
  * A day and a time, typed or picked.
@@ -258,6 +268,6 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(function
  * <DateTimePicker label="Goes live" name="live" helperText="London time" />
  * ```
  */
-export const DateTimePicker = forwardRef<HTMLInputElement, DateTimePickerProps>(function DateTimePicker({ defaultTime = '09:00', ...props }, ref) {
+export function DateTimePicker({ ref, defaultTime = '09:00', ...props }: DateTimePickerProps & RefAttributes<HTMLInputElement>) {
   return <DateField ref={ref} slot="date-time-picker" defaultTime={defaultTime} {...props} />;
-});
+}

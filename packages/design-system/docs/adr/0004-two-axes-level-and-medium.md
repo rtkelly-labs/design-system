@@ -35,5 +35,5 @@ clock) and `graphic` (a fixed `viewBox`, no clock).
 - **Colours do not vary by Medium, but the contrast they must reach does.** A compressed frame reads worse than a browser.
 - Radius is a token whose value is zero, not a reset that reaches into a consumer's page.
 - This package never depends on a video renderer such as Remotion. A video pipeline is a consumer.
-- One later exception: a reader's own settings override colour, contrast and motion
-  ([0018](./0018-accessibility-is-the-readers-choice.md)).
+- One later exception: a reader's own settings override colour, contrast, motion, text size,
+  density and the size of controls ([0018](./0018-accessibility-is-the-readers-choice.md)).

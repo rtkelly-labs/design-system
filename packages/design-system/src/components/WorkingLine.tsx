@@ -1,4 +1,4 @@
-import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 import { CheckIcon, FailedIcon, HandIcon } from '../icons';
 import { formatTraceDuration } from '../lib/trace';
@@ -17,8 +17,8 @@ const workingLine = recipe({
   },
   variants: {
     size: {
-      xs: { root: 'text-xs' },
-      sm: { root: 'text-sm' },
+      xs: { root: 'type-note' },
+      sm: { root: 'type-data' },
     },
     status: {
       working: { mark: 'text-intent-info' },
@@ -77,9 +77,8 @@ export interface WorkingLineProps extends Omit<HTMLAttributes<HTMLDivElement>, '
  * politely when they change. The elapsed time is hidden from assistive
  * technology, so a ticking clock is not read out every second.
  */
-export const WorkingLine = forwardRef<HTMLDivElement, WorkingLineProps>(function WorkingLine(
-  { phase, phases, interval = 2400, status = 'working', startedAt, now, duration, summary, size = 'sm', still = false, className, ...props },
-  ref,
+export function WorkingLine(
+  { ref, phase, phases, interval = 2400, status = 'working', startedAt, now, duration, summary, size = 'sm', still = false, className, ...props }: WorkingLineProps & RefAttributes<HTMLDivElement>,
 ) {
   const styles = workingLine({ size, status });
   const elapsed = startedAt !== undefined && now !== undefined ? Math.max(0, now - startedAt) : duration;
@@ -109,9 +108,7 @@ export const WorkingLine = forwardRef<HTMLDivElement, WorkingLineProps>(function
       ) : null}
     </div>
   );
-});
-
-WorkingLine.displayName = 'WorkingLine';
+}
 
 /**
  * The phase a `phases` cycle is on at `elapsed`. Kept private: exported, the

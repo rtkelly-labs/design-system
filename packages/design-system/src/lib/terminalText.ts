@@ -115,7 +115,7 @@ function colourOf(style: Style): string | undefined {
 function classesOf(style: Style): string {
   return [
     colourOf(style),
-    style.bold && 'font-bold',
+    style.bold && 'type-strong',
     style.italic && 'italic',
     style.underline && 'underline',
     style.strike && 'line-through',
@@ -147,7 +147,7 @@ function kindOf(text: string): TerminalLineKind {
 
 /** The colour of a line that brought none of its own. */
 export const TERMINAL_LINE_INK: Record<TerminalLineKind, string> = {
-  command: 'font-bold text-content-primary',
+  command: 'type-strong text-content-primary',
   comment: 'text-content-muted',
   ok: 'text-content-secondary',
   warning: 'text-intent-warning',
@@ -216,7 +216,7 @@ export function readOutput(source: string): TerminalLine[] {
 }
 
 /** A line's text, without its colours. */
-export const textOfLine = (line: Pick<TerminalLine, 'pieces'>) => line.pieces.map((piece) => piece.text).join('');
+const textOfLine = (line: Pick<TerminalLine, 'pieces'>) => line.pieces.map((piece) => piece.text).join('');
 
 /** Reads a transcript: output in which a line that starts with `prompt` is a command, and one that starts with `#` a comment. */
 export function readTranscript(source: string, prompt = '$'): TerminalLine[] {

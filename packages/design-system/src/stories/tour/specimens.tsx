@@ -97,11 +97,11 @@ export function LevelDiptych() {
           <div className="flex flex-wrap items-center gap-2">
             <Badge status>Draft</Badge>
             <Badge accent="warning">Needs you</Badge>
-            <Tag text="tokens" accent="secondary" />
+            <Tag text="tokens" />
             <Button size="sm">Publish</Button>
           </div>
 
-          <Card panel title="Raised surface" description="Ground, edge and ink all follow the level." />
+          <Card title="Raised surface" description="Ground, edge and ink all follow the level." />
           <Input label="Input" placeholder="value" helperText="Sunken ground, 1px edge." />
           <Divider />
           <div className="grid grid-cols-2 gap-3">
@@ -526,7 +526,7 @@ export function AnsiTarget() {
               <span style={{ color: scheme.chrome.foreground }}>:</span>
               <span style={{ color: scheme.slots.blue }}>~/design-system</span>
               <span style={{ color: scheme.slots.cyan }}>$ </span>pnpm ansi:check{'\n'}
-              <span style={{ color: scheme.slots.brightGreen }}>✓</span> 16/16 slots resolved{'\n'}
+              <span style={{ color: scheme.slots.brightGreen }}>✓</span>{/* ds-allow-form: a terminal's own output */} 16/16 slots resolved{'\n'}
               <span style={{ color: scheme.slots.yellow }}>!</span> fixture diff clean
             </pre>
           </div>

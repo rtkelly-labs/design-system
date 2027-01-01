@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '9ae8aec70a2b',
+  reviewed: '9a00b7044dc5',
   entries: {
     SiteFooter: {
       summary: 'The foot of a site: who it is, columns of links and a closing strip.',

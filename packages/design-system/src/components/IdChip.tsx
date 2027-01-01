@@ -1,13 +1,15 @@
 'use client';
 
 import { CheckIcon, CopyIcon, FailedIcon } from '../icons';
-import { forwardRef } from 'react';
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { SiteLink } from './LinkProvider';
 import { Tooltip } from './Tooltip';
 import { truncateId } from '../lib/ids';
+import { useMessages } from './LocaleProvider';
+import { idChip as idChipMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 export interface IdChipProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children' | 'onCopy'> {
   /** The identifier — a trace id, span id or request id. Copied, linked and announced in full. */
@@ -22,6 +24,8 @@ export interface IdChipProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'chil
   copyable?: boolean;
   /** Called after a copy attempt, with whether it succeeded. */
   onCopy?: (value: string, ok: boolean) => void;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'idChip'>;
 }
 
 const idChip = recipe({
@@ -29,7 +33,7 @@ const idChip = recipe({
     root: 'inline-flex max-w-full items-stretch border border-edge-default bg-surface-sunken type-code text-control-xs leading-tight text-content-primary',
     label: 'flex items-center border-r border-edge-default px-1 type-note leading-tight text-content-muted',
     value: 'flex items-center whitespace-nowrap px-1 py-0.5',
-    link: 'text-accent-primary underline decoration-dotted underline-offset-2 hover:decoration-solid',
+    link: 'large-targets:min-h-11 large-targets:min-w-11 text-accent-primary underline decoration-dotted underline-offset-2 hover:decoration-solid',
     copy:
       'flex cursor-pointer items-center border-l border-edge-default px-1 text-content-secondary hover:bg-surface-raised hover:text-content-primary',
     copied: 'text-intent-success',
@@ -48,15 +52,14 @@ const idChip = recipe({
  * never navigates. After a copy the button reads `Copied` for two seconds,
  * announced as a status.
  */
-export const IdChip = forwardRef<HTMLSpanElement, IdChipProps>(function IdChip(
-  { value, label, truncate = 8, href, copyable = true, onCopy, className, ...props },
-  ref,
+export function IdChip(
+  { ref, value, label, truncate = 8, href, copyable = true, onCopy, className, labels, ...props }: IdChipProps & RefAttributes<HTMLSpanElement>,
 ) {
+  const messages = useMessages('idChip', idChipMessages, labels);
   const styles = idChip();
   const { copied, failed, copy } = useCopyToClipboard();
   const shown = truncateId(value, truncate);
   const name = label ? `${label} ${value}` : value;
-  const kind = label ? `${label} ID` : 'ID';
 
   const text = (
     <>
@@ -87,7 +90,7 @@ export const IdChip = forwardRef<HTMLSpanElement, IdChipProps>(function IdChip(
         <button
           type="button"
           data-slot="id-chip-copy"
-          aria-label={`Copy ${kind} ${value}`}
+          aria-label={messages.copy(value, label)}
           onClick={async () => {
             const ok = await copy(value);
             onCopy?.(value, ok);
@@ -95,17 +98,15 @@ export const IdChip = forwardRef<HTMLSpanElement, IdChipProps>(function IdChip(
           className={styles.copy()}
         >
           <span aria-hidden="true" className={copied ? styles.copied() : failed ? styles.failed() : undefined}>
-            {copied ? <><CheckIcon /> Copied</> : failed ? <><FailedIcon /> Failed</> : <CopyIcon />}
+            {copied ? <><CheckIcon /> {messages.copied}</> : failed ? <><FailedIcon /> {messages.failed}</> : <CopyIcon />}
           </span>
         </button>
       ) : null}
       {copyable ? (
         <span role="status" className="sr-only">
-          {copied ? 'Copied' : failed ? 'Copy failed' : ''}
+          {copied ? messages.copied : failed ? messages.copyFailed : ''}
         </span>
       ) : null}
     </span>
   );
-});
-
-IdChip.displayName = 'IdChip';
+}

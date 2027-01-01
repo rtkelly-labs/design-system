@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '3f3298b93ad2',
+  reviewed: '58399eea2001',
   entries: {
     StatusMark: {
       summary: 'One status from a review, as a fixed glyph and a word.',

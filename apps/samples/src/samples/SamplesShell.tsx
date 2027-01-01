@@ -4,15 +4,15 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { AppShell, LinkProvider } from '@rtkelly-labs/design-system';
-import type { AppShellFact, AppShellGroup, AppShellPage, AppShellPart, AppShellSection, AppShellSetting } from '@rtkelly-labs/design-system';
+import { AppShell, LinkProvider } from '@umbound/design-system';
+import type { AppShellFact, AppShellGroup, AppShellPage, AppShellPart, AppShellSection, AppShellSetting } from '@umbound/design-system';
 import { SAMPLES, SAMPLE_GROUPS } from './registry';
 import type { SampleGroup } from './registry';
 import { useBuildInfo } from './useBuildInfo';
 import { useDesktop } from './useDesktop';
 import { useEmbedded } from './useEmbedded';
 import { PageSettingContext } from './usePageSetting';
-import { useWeight } from './useWeight';
+import { useWeightSetting } from './useWeight';
 
 const HOME = 'index';
 
@@ -57,16 +57,11 @@ const GROUPS: AppShellGroup[] = [
 
 /** How heavily a sample's parts are drawn, the open page's own setting, and what was built. The theme is in the reader's settings, which the shell offers. */
 function useFooter(own: AppShellSetting | null): { settings: AppShellSetting[]; facts: AppShellFact[] } {
-  const [weight, setWeight] = useWeight();
+  const weight = useWeightSetting();
   const build = useBuildInfo();
   return {
     settings: [
-      {
-        label: 'Weight',
-        value: weight,
-        choices: [{ value: 'strong', label: 'Strong' }, { value: 'quiet', label: 'Quiet' }],
-        onValueChange: setWeight,
-      },
+      weight,
       ...(own ? [own] : []),
     ],
     facts: build
@@ -75,7 +70,7 @@ function useFooter(own: AppShellSetting | null): { settings: AppShellSetting[]; 
         value: build.designSystem.version,
         detail: (
           <>
-            Packed from {build.designSystem.source ?? 'an unrecorded source'}. Samples at <code>{build.sha.slice(0, 7)}</code>
+            {build.designSystem.source === 'local' ? 'Built with the samples' : <>Built from {build.designSystem.source}</>}. Samples at <code>{build.sha.slice(0, 7)}</code>
             {build.dirty && ', with local edits'}.
           </>
         ),

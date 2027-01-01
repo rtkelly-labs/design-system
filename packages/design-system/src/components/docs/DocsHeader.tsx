@@ -1,16 +1,18 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import type { ElementType, ReactNode } from 'react';
+import { useEffect, useImperativeHandle, useRef } from 'react';
+import type { ElementType, HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { AccessibilityIcon, CloseIcon, MenuIcon, PaletteIcon, SearchIcon } from '../../icons';
 import { DocsLink } from './DocsLinkProvider';
-import { A11Y_PANEL, A11ySettings } from '../A11ySettings';
+import { DisplayPanel } from '../A11ySettings';
 import { useOptionalA11y } from '../A11yProvider';
 import { useOptionalTheme } from '../ThemeProvider';
 import { LEVELS, isThemeLevel } from '../../theme/levels';
 import { cn } from '../../lib/recipe';
 import { Menu, MenuRadioGroup, MenuRadioItem } from '../Menu';
-import { Popover } from '../Popover';
+import { useMessages } from '../LocaleProvider';
+import { docsHeader as docsHeaderMessages } from '../../messages/en/shell';
+import type { Labels } from '../../messages/messages';
 
 export interface DocsNavItem {
   label: string;
@@ -20,7 +22,7 @@ export interface DocsNavItem {
   external?: boolean;
 }
 
-export interface DocsHeaderProps {
+export interface DocsHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   /** Brand text, rendered in capitals. */
   title: string;
   /** Href the brand links to. Defaults to the site root. */
@@ -35,10 +37,12 @@ export interface DocsHeaderProps {
   searchShortcut?: string;
   /** Controls the mobile sidebar toggle. Omit to hide it. */
   onToggleSidebar?: () => void;
+  /** Whether the drawer the toggle controls is open. */
   sidebarOpen?: boolean;
   /** Extra trailing content — version switcher, repo link, and so on. */
   children?: ReactNode;
-  className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'docsHeader'>;
 }
 
 /**
@@ -53,6 +57,7 @@ export interface DocsHeaderProps {
  * correct when the bar wraps on narrow screens or a consumer restyles it.
  */
 export function DocsHeader({
+  ref: forwardedRef,
   title,
   titleHref = '/',
   icon: Icon,
@@ -62,9 +67,13 @@ export function DocsHeader({
   onToggleSidebar,
   sidebarOpen = false,
   children,
-  className = '',
-}: DocsHeaderProps) {
-  const ref = useRef<HTMLElement | null>(null);
+  className,
+  labels,
+  ...props
+}: DocsHeaderProps & RefAttributes<HTMLElement>) {
+  const messages = useMessages('docsHeader', docsHeaderMessages, labels);
+  const ref = useRef<HTMLElement>(null);
+  useImperativeHandle(forwardedRef, () => ref.current!, []);
   /*
    * `useOptionalTheme`, not `useTheme`. A docs header is chrome, and ADR 0004
    * says a consumer may theme with the `data-theme` attribute alone and never
@@ -106,33 +115,34 @@ export function DocsHeader({
   }, []);
 
   return (
-    <header data-slot="docs-header" ref={ref} className={cn('not-prose docs-header print:hidden', className)}>
+    <header data-slot="docs-header" ref={ref} className={cn('not-prose docs-header print:hidden', className)} {...props}>
       <div className="docs-header-left">
         {onToggleSidebar && (
           <button
             type="button"
             onClick={onToggleSidebar}
             className="docs-header-icon-btn docs-header-sidebar-toggle"
-            aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'}
+            aria-label={sidebarOpen ? messages.closeNavigation : messages.openNavigation}
             aria-expanded={sidebarOpen}
           >
             {sidebarOpen ? <CloseIcon size="md" /> : <MenuIcon size="md" />}
           </button>
         )}
 
-        <DocsLink href={titleHref} className="docs-header-brand">
+        <DocsLink href={titleHref} className="docs-header-brand type-heading-4 large-targets:min-h-11">
           {Icon && <Icon className="docs-header-brand-icon" />}
           <span>{title}</span>
         </DocsLink>
       </div>
 
       {nav.length > 0 && (
-        <nav className="docs-header-nav" aria-label="Main">
+        <nav className="docs-header-nav" aria-label={messages.nav}>
           {nav.map((item) => (
             <DocsLink
               key={item.href}
               href={item.href}
-              className="docs-header-nav-link"
+              // The line under the current page stays by its word, so the press area goes round it.
+              className="docs-header-nav-link type-label large-targets:relative large-targets:min-w-11 large-targets:text-center large-targets:after:absolute large-targets:after:inset-x-0 large-targets:after:top-1/2 large-targets:after:mt-px large-targets:after:h-11 large-targets:after:-translate-y-1/2"
               {...(item.active ? { 'aria-current': 'page' as const } : {})}
             >
               {item.label}
@@ -148,13 +158,13 @@ export function DocsHeader({
           <button
             type="button"
             onClick={onSearch}
-            className="docs-header-search"
-            aria-label="Search documentation"
+            className="docs-header-search type-label"
+            aria-label={searchShortcut ? messages.searchNameShortcut(searchShortcut) : messages.searchName}
           >
             <SearchIcon size="sm" />
-            <span className="docs-header-search-label">Search</span>
+            <span className="docs-header-search-label">{messages.search}</span>{' '}
             {searchShortcut && (
-              <kbd className="docs-header-kbd">{searchShortcut}</kbd>
+              <kbd className="docs-header-kbd type-note">{searchShortcut}</kbd>
             )}
           </button>
         )}
@@ -174,14 +184,14 @@ export function DocsHeader({
               <button
                 type="button"
                 className="docs-header-icon-btn"
-                aria-label={`Theme level (current: ${LEVELS[theme.level].label})`}
+                aria-label={messages.themeLevel(LEVELS[theme.level].label)}
               >
                 <PaletteIcon size="md" />
               </button>
             }
           >
             <MenuRadioGroup
-              label="Level"
+              label={messages.level}
               value={theme.level}
               onValueChange={(next) => {
                 if (isThemeLevel(next)) theme.setLevel(next);
@@ -196,18 +206,14 @@ export function DocsHeader({
           </Menu>
         )}
         {a11y && (
-          <Popover
-            title="Display"
+          <DisplayPanel
             align="end"
-            className={A11Y_PANEL}
             trigger={
-              <button type="button" className="docs-header-icon-btn" aria-label="Display">
+              <button type="button" className="docs-header-icon-btn" aria-label={messages.display}>
                 <AccessibilityIcon size="md" />
               </button>
             }
-          >
-            <A11ySettings />
-          </Popover>
+          />
         )}
       </div>
     </header>

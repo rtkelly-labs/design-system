@@ -54,9 +54,8 @@ const SECTION = {
  * A section with a reference to point at: the reference, a heading, an optional actions slot and a
  * body. Works on its own, inside an article, or within a `DrawingSheet`.
  */
-export const IndexedSection = React.forwardRef<HTMLElement, IndexedSectionProps>(function IndexedSection(
-  { index, title, headingLevel = 3, actions, form, weight, children, className, ...rest },
-  ref,
+export function IndexedSection(
+  { ref, index, title, headingLevel = 3, actions, form, weight, children, className, ...rest }: IndexedSectionProps & React.RefAttributes<HTMLElement>,
 ) {
   const look = SECTION[form ?? 'auto'];
   const headingId = React.useId();
@@ -73,14 +72,14 @@ export const IndexedSection = React.forwardRef<HTMLElement, IndexedSectionProps>
       <header data-slot="indexed-section-header" className={cn('flex items-stretch', look.header)}>
         <span
           data-slot="indexed-section-index"
-          className="flex items-center pr-3 font-sans text-lg font-bold text-content-primary strong:min-w-12 strong:justify-center strong:bg-content-primary strong:px-3 strong:text-content-inverse"
+          className="flex items-center pr-3 type-heading-3 text-content-primary strong:min-w-12 strong:justify-center strong:bg-content-primary strong:px-3 strong:text-content-inverse"
         >
           {index}
         </span>
         <Heading
           id={headingId}
           data-slot="indexed-section-title"
-          className={cn('m-0 flex flex-1 items-center font-sans text-lg font-bold tracking-tight text-content-primary strong:px-4', look.title)}
+          className={cn('m-0 flex flex-1 items-center type-heading-3 text-content-primary strong:px-4', look.title)}
         >
           {title}
         </Heading>
@@ -95,4 +94,4 @@ export const IndexedSection = React.forwardRef<HTMLElement, IndexedSectionProps>
       </div>
     </section>
   );
-});
+}

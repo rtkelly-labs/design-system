@@ -2,7 +2,6 @@
 
 import { scaleLinear, scaleLog, scaleTime } from '@visx/scale';
 import {
-  forwardRef,
   useCallback,
   useId,
   useMemo,
@@ -12,23 +11,26 @@ import {
   type HTMLAttributes,
   type KeyboardEvent,
   type PointerEvent,
+  type RefAttributes,
 } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
+import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
 import { cn, recipe } from '../lib/recipe';
+import type { Density } from '../lib/theme';
 import { formatTimeTick, formatTimestamp, timeTicks, type TimeRange } from '../lib/timeRange';
 import {
   areaPath,
   cleanPoints,
   clipPoints,
   fittedDomain,
-  labelRows,
   formatMetric,
   linePath,
   logDomain,
   nearestIndex,
   nearestTimeIndex,
   nudgeLabels,
+  pointsAlong,
   pointsInRange,
   resolveTimeDomain,
   splitRuns,
@@ -42,7 +44,12 @@ import {
   type TimeSeries,
   type TimeSeriesCurve,
 } from '../lib/timeSeries';
+import { timeSeriesChart as timeSeriesChartMessages } from '../messages/en/observability';
+import type { Labels } from '../messages/messages';
+import { clearOfLines, HALO, insideTicks, LINE, placeLevels, placeNotes, thinTicks, widest } from '../lib/chartText';
+import { useTextWidth } from '../hooks/useTextWidth';
 import { ChartTooltip } from './ChartTooltip';
+import { useMessages } from './LocaleProvider';
 import { useTimeCursor, useTimeRange } from './TimeRange';
 
 export type { TimeSeries, TimeSeriesCurve, TimeSeriesPoint } from '../lib/timeSeries';
@@ -80,7 +87,7 @@ export const TIME_SERIES_VARIANTS = {
   yDomain: ['zero', 'data'],
   legend: ['top', 'bottom', 'none', 'inline'],
   colorStrategy: ['categorical', 'emphasis'],
-  density: ['regular', 'compact'],
+  density: ['comfortable', 'compact'],
 } as const;
 
 /** How the series are drawn. */
@@ -97,8 +104,6 @@ export type TimeSeriesYDomain = (typeof TIME_SERIES_VARIANTS.yDomain)[number] | 
 export type TimeSeriesLegend = (typeof TIME_SERIES_VARIANTS.legend)[number];
 /** How series are coloured. */
 export type TimeSeriesColorStrategy = (typeof TIME_SERIES_VARIANTS.colorStrategy)[number];
-/** Spacing and type size. */
-export type TimeSeriesDensity = (typeof TIME_SERIES_VARIANTS.density)[number];
 
 /** Width used until the container is measured (and always, in jsdom). */
 const FALLBACK_WIDTH = 640;
@@ -168,12 +173,12 @@ const timeSeriesChart = recipe({
     root: 'flex min-w-0 flex-col gap-2 type-note tabular-nums text-content-primary',
     title: 'type-label text-content-secondary',
     frame: 'w-full min-w-0',
-    plot: 'relative block w-full touch-pan-y select-none',
+    plot: 'relative block w-full touch-pan-y touch-pinch-zoom select-none',
     svg: 'block max-w-full overflow-visible',
     tick: 'fill-content-muted type-note tabular-nums',
     mark: 'type-label tabular-nums',
     legend: 'flex flex-wrap gap-1.5',
-    toggle: 'inline-flex cursor-pointer items-center gap-1.5 border border-edge-default px-2 py-0.5 text-content-primary transition-colors hover:bg-surface-raised motion-reduce:transition-none aria-[pressed=false]:text-content-muted aria-[pressed=false]:line-through',
+    toggle: 'inline-flex cursor-pointer items-center gap-1.5 border border-edge-default px-2 py-0.5 roomy:min-h-control-xs text-content-primary transition-colors hover:bg-surface-raised motion-reduce:transition-none aria-[pressed=false]:text-content-muted aria-[pressed=false]:line-through',
     readout: 'flex items-center justify-between gap-3 tabular-nums',
   },
   variants: {
@@ -237,8 +242,8 @@ export interface TimeSeriesChartProps extends Omit<HTMLAttributes<HTMLDivElement
   colorStrategy?: TimeSeriesColorStrategy;
   /** The series `emphasis` highlights. Default: the first series. */
   emphasisSeriesId?: string;
-  /** `regular` (default) or `compact` — smaller insets and type, no unit caption — for cards and small multiples. */
-  density?: TimeSeriesDensity;
+  /** `comfortable` (default) or `compact` — smaller insets and type, no unit caption — for cards and small multiples. */
+  density?: Density;
   /** Vertical markers at moments in time, such as deploys. */
   annotations?: readonly TimeSeriesAnnotation[];
   /** Draw the axes and their labels. Default true; false gives a sparkline-like plot. */
@@ -269,10 +274,12 @@ export interface TimeSeriesChartProps extends Omit<HTMLAttributes<HTMLDivElement
   zoomable?: boolean;
   /** Height of the plot in pixels, axes included. Default 220. */
   height?: number;
-  /** The chart's accessible name, and a small heading above it. */
+  /** The chart's accessible name, and a small heading above it. Without it, the name is the `label` message, `Time series chart`. */
   title?: string;
   /** Draw `title` as a visible heading. Default true; the accessible name stays either way. */
   showTitle?: boolean;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'timeSeriesChart'>;
 }
 
 /**
@@ -293,8 +300,9 @@ export interface TimeSeriesChartProps extends Omit<HTMLAttributes<HTMLDivElement
  * never used, so danger keeps its meaning. Every design choice — curve, markers, grid, scale, domain, legend,
  * colouring, density — is a prop; `TIME_SERIES_VARIANTS` lists their values.
  */
-export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(function TimeSeriesChart(
+export function TimeSeriesChart(
   {
+    ref,
     series,
     variant = 'line',
     curve = 'linear',
@@ -307,7 +315,7 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
     legend = 'bottom',
     colorStrategy = 'categorical',
     emphasisSeriesId,
-    density = 'regular',
+    density = 'comfortable',
     annotations = NO_ANNOTATIONS,
     showAxes = true,
     thresholds = NO_THRESHOLDS,
@@ -319,14 +327,15 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
     onHiddenSeriesChange,
     onRangeSelect,
     zoomable = true,
-    height = 220,
+    height: outerHeight = 220,
     title,
     showTitle = true,
+    labels,
     className,
     ...props
-  },
-  ref,
+  }: TimeSeriesChartProps & RefAttributes<HTMLDivElement>,
 ) {
+  const messages = useMessages('timeSeriesChart', timeSeriesChartMessages, labels);
   const shared = useTimeRange();
   const sharedCursor = useTimeCursor();
   const [localCursor, setLocalCursor] = useState<number | null>(null);
@@ -372,18 +381,15 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
   );
 
   const margin = plotMargin(compact, showAxes, inline, annotationsInDomain.length > 0);
-  const [parentRef, width] = useMeasuredWidth(FALLBACK_WIDTH);
-  const innerWidth = Math.max(1, width - margin.left - margin.right);
-  const innerHeight = Math.max(1, height - margin.top - margin.bottom);
-
+  const zoom = useChartZoom();
+  const [parentRef, measured] = useMeasuredWidth(FALLBACK_WIDTH);
+  const measure = useTextWidth();
+  const width = Math.floor(measured / zoom);
+  const height = outerHeight / zoom;
   const stacked = useMemo(() => (variant === 'stacked' ? stackSeries(visible.map((entry) => entry.drawn)) : null), [variant, visible]);
 
-  const xScale = useMemo(
-    () => scaleTime<number>({ domain: domain ? [domain.from, domain.to] : [0, 1], range: [0, innerWidth] }),
-    [domain, innerWidth],
-  );
-
-  const y = useMemo(() => {
+  /** The value axis, for a plot this high. */
+  const axisAt = useMemo(() => {
     const values: number[] = [];
     if (stacked && domain) {
       stacked.layers.forEach((layer) => layer.forEach((point) => {
@@ -396,29 +402,52 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
     const explicit = Array.isArray(yDomain) && Number.isFinite(yDomain[0]) && Number.isFinite(yDomain[1]) && yDomain[0] !== yDomain[1]
       ? ([Math.min(yDomain[0], yDomain[1]), Math.max(yDomain[0], yDomain[1])] as [number, number])
       : null;
-    const nTicks = Math.max(2, Math.floor(innerHeight / (compact ? 30 : 40)));
-    if (log) {
-      const positive = explicit && explicit[0] > 0 ? explicit : null;
-      const scale = scaleLog<number>({ domain: positive ?? logDomain(values, levels), range: [innerHeight, 0], nice: !positive });
-      const ticksAll = scale.ticks(nTicks);
-      const ticks = ticksAll.length > nTicks + 2 ? ticksAll.filter(isDecade) : ticksAll;
-      return {
-        // Zero and below sit on the plot's floor, where a log axis begins.
-        pos: (value: number) => (value <= 0 ? innerHeight : scale(value)),
-        ticks,
-        baseline: innerHeight,
-      };
-    }
-    const scale = scaleLinear<number>({
-      domain: explicit ?? (yDomain === 'data' ? fittedDomain(values) : valueDomain(values, levels)),
-      range: [innerHeight, 0],
-      nice: !explicit,
-    });
-    const [low, high] = scale.domain() as [number, number];
-    return { pos: (value: number) => scale(value), ticks: scale.ticks(nTicks), baseline: scale(Math.max(low, Math.min(high, 0))) };
-  }, [stacked, visible, domain, thresholds, innerHeight, log, yDomain, compact]);
+    return (plot: number) => {
+      const nTicks = Math.max(2, Math.min(4, Math.floor(plot / 50)));
+      if (log) {
+        const positive = explicit && explicit[0] > 0 ? explicit : null;
+        const scale = scaleLog<number>({ domain: positive ?? logDomain(values, levels), range: [plot, 0], nice: !positive });
+        const ticksAll = scale.ticks(nTicks);
+        const ticks = thinTicks(ticksAll.length > nTicks + 2 ? ticksAll.filter(isDecade) : ticksAll, scale);
+        return {
+          // Zero and below sit on the plot's floor, where a log axis begins.
+          pos: (value: number) => (value <= 0 ? plot : scale(value)),
+          ticks,
+          baseline: plot,
+        };
+      }
+      const scale = scaleLinear<number>({
+        domain: explicit ?? (yDomain === 'data' ? fittedDomain(values) : valueDomain(values, levels)),
+        range: [plot, 0],
+        nice: !explicit,
+      });
+      const [low, high] = scale.domain() as [number, number];
+      return { pos: (value: number) => scale(value), ticks: thinTicks(scale.ticks(nTicks), scale), baseline: scale(Math.max(low, Math.min(high, 0))) };
+    };
+  }, [stacked, visible, domain, thresholds, log, yDomain]);
 
-  const xTicks = domain ? timeTicks(domain, Math.max(2, Math.floor(innerWidth / (compact ? 90 : 110)))) : [];
+  const noteRows = annotationsInDomain.length ? Math.max(1, Math.floor((height * 0.25) / LINE)) : 1;
+  // Wider only for numbers that need it, so that charts one above another line up. Rows of notes make the plot shorter,
+  // which can change the numbers, and how many rows there are depends on the width.
+  const heights = Array.from({ length: noteRows }, (_, row) => Math.max(1, height - margin.top - margin.bottom - row * LINE));
+  if (showAxes) margin.left = Math.max(margin.left, widest(measure, heights.flatMap((plot) => axisAt(plot).ticks.map(formatValue))) + 10);
+  const innerWidth = Math.max(1, width - margin.left - margin.right);
+  // Notes are over the plot, never on it: one that would touch the last goes a row higher.
+  const sortedNotes = [...annotationsInDomain].sort((a, b) => a.time - b.time);
+  const noteAt = placeNotes(measure, sortedNotes.map((note) => ({ text: note.label, weight: note.intent === 'danger' ? 2 : note.intent === 'warning' ? 1 : 0, x: domain ? ((note.time - domain.from) / (domain.to - domain.from)) * innerWidth : 0 })), innerWidth + margin.right, noteRows);
+  margin.top += LINE * Math.max(0, ...noteAt.map((place) => place?.row ?? 0));
+  const innerHeight = Math.max(1, height - margin.top - margin.bottom);
+
+  const xScale = useMemo(
+    () => scaleTime<number>({ domain: domain ? [domain.from, domain.to] : [0, 1], range: [0, innerWidth] }),
+    [domain, innerWidth],
+  );
+
+  const y = useMemo(() => axisAt(innerHeight), [axisAt, innerHeight]);
+
+  const xTicks = domain ? timeTicks(domain, Math.max(2, Math.min(6, Math.floor(innerWidth / (compact ? 90 : 110))))) : [];
+  // A line of the grid is drawn for each, and its time where the words are inside the chart.
+  const xWords = domain ? insideTicks(measure, xTicks, xScale, (tick) => formatTimeTick(tick, domain.to - domain.from), [-margin.left, innerWidth + margin.right]) : [];
   const span = domain ? domain.to - domain.from : 0;
   const dangerLevel = thresholds.filter((threshold) => threshold.intent === 'danger').reduce((lowest, threshold) => Math.min(lowest, threshold.value), Infinity);
 
@@ -447,6 +476,9 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
   const drawOrder = colorStrategy === 'emphasis'
     ? [...geometry.filter((g) => g.entry.id !== emphasised), ...geometry.filter((g) => g.entry.id === emphasised)]
     : geometry;
+  // Where each line runs, for the words of a limit to keep off. Kept while the pointer moves.
+  const limited = thresholds.length > 0;
+  const seriesLines = useMemo(() => (limited ? geometry.flatMap((g) => pointsAlong(g.lines, curve, innerWidth)) : []), [limited, geometry, curve, innerWidth]);
 
   // Every sample time on screen: what the keyboard steps through.
   const stepTimes = useMemo(() => unionTimes(visible.map((entry) => entry.inRange)), [visible]);
@@ -483,24 +515,24 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
     return { time: at, rows };
   }, [cursorInDomain, cursor, stacked, stepTimes, visible]);
 
-  const describeValue = (value: number | null, entryUnit: string | undefined) => (value === null ? 'no data' : withUnit(formatValue(value), entryUnit ?? unit));
+  const describeValue = (value: number | null, entryUnit: string | undefined) => (value === null ? messages.noValue : withUnit(formatValue(value), entryUnit ?? unit));
   const readoutText = readout
-    ? `${formatTimestamp(readout.time)} UTC. ${readout.rows.map((row) => `${row.entry.label} ${describeValue(row.value, row.entry.unit)}`).join(', ')}.`
+    ? messages.readout(formatTimestamp(readout.time), readout.rows.map((row) => [row.entry.label, describeValue(row.value, row.entry.unit)] as const))
     : '';
 
   const summary = useMemo(() => {
     if (!hasData) return '';
-    const parts = visible.map((entry) => {
+    const parts = visible.flatMap((entry) => {
       const stats = summarisePoints(entry.inRange);
-      if (!stats) return `${entry.label}: no data.`;
-      const entryUnit = entry.unit ?? unit;
-      const breach = Number.isFinite(dangerLevel) && stats.max > dangerLevel ? ' Crosses the danger threshold.' : '';
-      return `${entry.label}: min ${withUnit(formatValue(stats.min), entryUnit)}, max ${withUnit(formatValue(stats.max), entryUnit)}, latest ${withUnit(formatValue(stats.latest), entryUnit)}.${breach}`;
+      if (!stats) return [messages.summaryNoData(entry.label)];
+      const write = (value: number) => withUnit(formatValue(value), entry.unit ?? unit);
+      const said = messages.summarySeries(entry.label, write(stats.min), write(stats.max), write(stats.latest));
+      return Number.isFinite(dangerLevel) && stats.max > dangerLevel ? [said, messages.summaryBreach] : [said];
     });
-    const lines = thresholds.map((threshold) => `${threshold.intent === 'danger' ? 'Danger' : 'Warning'} threshold ${threshold.label} at ${withUnit(formatValue(threshold.value), unit)}.`);
-    const notes = annotationsInDomain.map((note) => `${note.label} at ${formatTimestamp(note.time)} UTC.`);
+    const lines = thresholds.map((threshold) => messages.summaryThreshold(threshold.intent, threshold.label, withUnit(formatValue(threshold.value), unit)));
+    const notes = annotationsInDomain.map((note) => messages.summaryAnnotation(note.label, formatTimestamp(note.time)));
     return [...parts, ...lines, ...notes].join(' ');
-  }, [hasData, visible, thresholds, annotationsInDomain, dangerLevel, formatValue, unit]);
+  }, [hasData, visible, thresholds, annotationsInDomain, dangerLevel, formatValue, unit, messages]);
 
   // ── Pointer: crosshair and brush ────────────────────────────────────────
   const svgRef = useRef<SVGSVGElement>(null);
@@ -568,7 +600,7 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
   };
 
   const styles = timeSeriesChart({ zoomable, compact });
-  const label = title ?? 'Time series chart';
+  const label = title ?? messages.label;
   const areaOpacity = fillOpacity ?? (variant === 'stacked' ? 0.35 : 0.2);
   const markerRadius = compact ? 1.75 : 2.25;
   const cursorX = cursorInDomain && cursor !== null ? xScale(cursor) : null;
@@ -582,14 +614,19 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
   const endsPlaced = nudgeLabels(ends.map((end) => end.y), 14, 0, innerHeight);
   const inlineLabels = ends.map((end, index) => ({ entry: end.entry, y: endsPlaced[index]! }));
 
-  // Annotation labels drop to a second row where they would collide.
-  const charWidth = 7;
-  const sortedNotes = [...annotationsInDomain].sort((a, b) => a.time - b.time);
-  const noteRows = labelRows(sortedNotes.map((note) => [xScale(note.time), note.label.length * charWidth + 8] as const));
-  const annotationMarks = sortedNotes.map((note, index) => ({ note, x: xScale(note.time), row: noteRows[index]! }));
+  const annotationMarks = sortedNotes.map((note, index) => ({ note, x: xScale(note.time), place: noteAt[index] }));
+
+  const levelAt = placeLevels(measure, thresholds.map((t) => ({
+    y: y.pos(t.value),
+    texts: [`${t.label} · ${withUnit(formatValue(t.value), unit)}`, `${t.label} · ${formatValue(t.value)}`, t.label],
+    weight: t.intent === 'danger' ? 1 : 0,
+  })), innerWidth - 8, innerHeight);
+  // The words go along their line to where no series, and no note, runs through them.
+  const drawnLines = [...seriesLines, ...sortedNotes.map((note) => [0, innerHeight].map((at) => ({ x: xScale(note.time), y: at })))];
+  const levelEnds = levelAt.map((words) => (words ? clearOfLines(drawnLines, measure(words.text, true), words.y, innerWidth - 4) : 0));
 
   const legendButtons = series.length && (legend === 'top' || legend === 'bottom') ? (
-    <div role="group" aria-label={`${label} series`} data-part="legend" className={styles.legend()}>
+    <div role="group" aria-label={messages.series(label)} data-part="legend" className={styles.legend()}>
       {all.map((entry) => (
         <button key={entry.id} type="button" aria-pressed={!hidden.has(entry.id)} data-series={entry.id} className={styles.toggle()} onClick={() => toggleSeries(entry.id)}>
           <Swatch tone={entry.tone} className={cn(hidden.has(entry.id) && 'opacity-30')} />
@@ -613,9 +650,9 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
       {legend === 'top' ? legendButtons : null}
       <div ref={parentRef} className={styles.frame()}>
         {!hasData || !domain ? (
-          <svg role="img" aria-label={`${label}: no data in this range.`} width={width} height={height} viewBox={`0 0 ${width} ${height}`} className={styles.svg()}>
+          <svg role="img" aria-label={messages.emptyLabel(label)} {...chartFrame(zoom, width, height)} className={styles.svg({ class: CHART_TEXT })}>
             <rect x={0.5} y={0.5} width={width - 1} height={height - 1} className="fill-none stroke-edge-subtle" strokeDasharray="4 3" />
-            <text aria-hidden="true" x={width / 2} y={height / 2} textAnchor="middle" dominantBaseline="central" className="fill-content-muted type-note">No data in this range.</text>
+            <text aria-hidden="true" x={width / 2} y={height / 2} textAnchor="middle" dominantBaseline="central" className="fill-content-muted type-note">{messages.empty}</text>
           </svg>
         ) : (
           <div
@@ -629,7 +666,7 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
             aria-valuemin={domain.from}
             aria-valuemax={domain.to}
             aria-valuenow={readout ? readout.time : domain.from}
-            aria-valuetext={readout ? readoutText : 'No time selected. Use the arrow keys to step through samples.'}
+            aria-valuetext={readout ? readoutText : messages.noTime}
             tabIndex={0}
             data-part="plot"
             className={styles.plot()}
@@ -638,10 +675,8 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
             <svg
               ref={svgRef}
               aria-hidden="true"
-              width={width}
-              height={height}
-              viewBox={`0 0 ${width} ${height}`}
-              className={styles.svg()}
+              {...chartFrame(zoom, width, height)}
+              className={styles.svg({ class: CHART_TEXT })}
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
@@ -697,26 +732,25 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
                   ))}
                 </g>
 
-                {thresholds.map((threshold) => {
+                {thresholds.map((threshold, index) => {
                   const at = y.pos(threshold.value);
                   if (!(at >= 0) || at > innerHeight) return null;
                   const tone = MARK_TONES[threshold.intent];
+                  const words = levelAt[index];
                   return (
                     <g key={`threshold-${threshold.label}`} data-part="threshold" data-intent={threshold.intent}>
                       <line x1={0} x2={innerWidth} y1={at} y2={at} className={tone.stroke} strokeDasharray="5 4" strokeWidth={1.25} />
-                      <text x={innerWidth - 4} y={at - 4} textAnchor="end" className={cn(styles.mark(), tone.fill)}>
-                        {threshold.label} · {withUnit(formatValue(threshold.value), unit)}
-                      </text>
+                      {words ? <text x={levelEnds[index]} y={words.y} textAnchor="end" className={cn(styles.mark(), tone.fill, HALO)}>{words.text}</text> : null}
                     </g>
                   );
                 })}
 
-                {annotationMarks.map(({ note, x, row }) => {
+                {annotationMarks.map(({ note, x, place }) => {
                   const tone = MARK_TONES[note.intent ?? 'info'];
                   return (
                     <g key={`note-${note.time}-${note.label}`} data-part="annotation" data-intent={note.intent ?? 'info'}>
-                      <line x1={x} x2={x} y1={row === 0 ? -(compact ? 8 : 10) : 0} y2={innerHeight} className={tone.stroke} strokeDasharray="2 3" />
-                      <text x={x + 3} y={row === 0 ? -2 : compact ? 11 : 12} className={cn(styles.mark(), tone.fill)}>{note.label}</text>
+                      <line x1={x} x2={x} y1={place ? -10 - place.row * LINE : 0} y2={innerHeight} className={tone.stroke} strokeDasharray="2 3" />
+                      {place ? <text x={place.anchor === 'end' ? x - 3 : x + 3} textAnchor={place.anchor} y={-2 - place.row * LINE} className={cn(styles.mark(), tone.fill, HALO)}>{note.label}</text> : null}
                     </g>
                   );
                 })}
@@ -728,7 +762,7 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
                     {xTicks.map((tick) => (
                       <g key={`x-${tick}`} data-part="x-tick" transform={`translate(${xScale(tick)} ${innerHeight})`}>
                         <line y1={0} y2={4} className="stroke-edge-strong" />
-                        <text y={compact ? 16 : 18} textAnchor="middle" className={styles.tick()}>{formatTimeTick(tick, span)}</text>
+                        {xWords.includes(tick) ? <text y={compact ? 16 : 18} textAnchor="middle" className={styles.tick()}>{formatTimeTick(tick, span)}</text> : null}
                       </g>
                     ))}
                   </g>
@@ -756,7 +790,7 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
                 ) : null}
                 {readout && cursorX !== null ? (
                   <foreignObject x={tooltipX} y={0} width={TOOLTIP_WIDTH} height={tooltipHeight} data-part="tooltip" className="pointer-events-none overflow-visible">
-                    <ChartTooltip title={`${formatTimestamp(readout.time)} UTC`} className="w-full">
+                    <ChartTooltip title={messages.time(formatTimestamp(readout.time))} className="w-full">
                       {readout.rows.map((row) => (
                         <div key={row.entry.id} className={styles.readout()}>
                           <span className="flex min-w-0 items-center gap-1.5">
@@ -778,6 +812,4 @@ export const TimeSeriesChart = forwardRef<HTMLDivElement, TimeSeriesChartProps>(
       {hasData ? <p id={summaryId} className="sr-only">{summary}</p> : null}
     </div>
   );
-});
-
-TimeSeriesChart.displayName = 'TimeSeriesChart';
+}

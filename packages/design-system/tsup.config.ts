@@ -4,6 +4,7 @@ import path from 'node:path';
 import type { Plugin } from 'esbuild';
 import { defineConfig } from 'tsup';
 
+import { buildTypes } from './scripts/build-types.mjs';
 import { expandStarExports } from './scripts/expand-star-exports.mjs';
 import { reachableModules, ROOT, SOURCE, SRC } from './scripts/module-graph.mjs';
 
@@ -48,7 +49,7 @@ export default defineConfig({
    * One output file per source module (#301). A single flat `dist/index.js`
    * made `sideEffects` useless — it works at module granularity, and the whole
    * library was one module — so a consumer importing `Button` kept every
-   * module-level `forwardRef`, `recipe` and `createContext` call in the
+   * module-level `memo`, `recipe` and `createContext` call in the
    * package, and with them Base UI, visx and d3: 515 KB minified for any
    * subset at all. Per module, a bundler drops every file the consumer's
    * imports do not reach without having to prove a single statement pure.
@@ -64,9 +65,8 @@ export default defineConfig({
    */
   format: ['esm'],
   outExtension: () => ({ js: '.js' }),
-  // One declaration file for the public entry point, exactly as before, so the
-  // type surface the `api` evidence part records is unchanged by the output layout.
-  dts: { entry: 'src/index.ts' },
+  // One declaration file, for the public entry point: `scripts/build-types.mjs`.
+  dts: false,
   bundle: true,
   splitting: false,
   sourcemap: true,
@@ -81,5 +81,10 @@ export default defineConfig({
     // Named, not `export *`, so a server component's import of the barrel
     // reaches only the client modules it uses. See the script's header.
     await expandStarExports(dist);
+    // `pnpm dev` started on a type error prints it and waits for the fix. Anything else fails.
+    await buildTypes(dist).catch((error) => {
+      if (!process.argv.includes('--watch')) throw error;
+      console.error(error.message);
+    });
   },
 });

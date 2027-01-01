@@ -1,5 +1,5 @@
-import { forwardRef, useId } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import { useId } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { recipe } from '../../lib/recipe';
 import { PageTitle } from '../PageTitle';
 import type { SectionAlign } from './SectionGrid';
@@ -68,9 +68,8 @@ const hero = recipe({
  * />
  * ```
  */
-export const Hero = forwardRef<HTMLElement, HeroProps>(function Hero(
-  { title, subtitle, eyebrow, actions, children, framed = false, align = 'center', className, ...props },
-  ref,
+export function Hero(
+  { ref, title, subtitle, eyebrow, actions, children, framed = false, align = 'center', className, ...props }: HeroProps & RefAttributes<HTMLElement>,
 ) {
   const styles = hero({ align });
   const titleId = useId();
@@ -103,4 +102,4 @@ export const Hero = forwardRef<HTMLElement, HeroProps>(function Hero(
       ) : null}
     </section>
   );
-});
+}
