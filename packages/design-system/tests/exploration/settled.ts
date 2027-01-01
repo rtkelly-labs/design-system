@@ -34,16 +34,21 @@ const CHANGING = '[data-starting-style], [data-ending-style]';
 const isDrawn = (at: Element) => at.closest('[hidden]') === null && at.checkVisibility();
 const inTransition = (document: Document) => [...document.querySelectorAll(CHANGING)].some(isDrawn);
 
-/** What its styles say an exit takes. An entrance has its mark for one frame, and its transition after. */
+/**
+ * What its styles say an exit takes, and those of what leaves inside it: a dialog's frame has no transition and
+ * waits for the dialog. An entrance has its mark for one frame, and its transition after.
+ */
 const declared = (at: Element): number => {
   if (!at.hasAttribute('data-ending-style')) return 0;
-  const style = getComputedStyle(at);
   const longest = (times: string, delays: string) => {
     const ms = (list: string) => list.split(',').map((one) => parseFloat(one) * (one.trim().endsWith('ms') ? 1 : 1000) || 0);
     const wait = ms(delays);
     return Math.max(...ms(times).map((time, index) => time + wait[index % wait.length]!));
   };
-  return Math.max(longest(style.transitionDuration, style.transitionDelay), longest(style.animationDuration, style.animationDelay));
+  return Math.max(...[at, ...at.querySelectorAll('[data-ending-style]')].map((leaving) => {
+    const style = getComputedStyle(leaving);
+    return Math.max(longest(style.transitionDuration, style.transitionDelay), longest(style.animationDuration, style.animationDelay));
+  }));
 };
 
 interface Changes {
