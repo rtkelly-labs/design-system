@@ -196,8 +196,8 @@ export function read(raw: readonly Row[], answers: Readonly<Record<string, Answe
       fixes.set(name, (value) => (value === null ? null : way.says(value)));
       continue;
     }
-    // A column with no time in it stays what it was.
-    if (answer === 'time' && !(/^year$/i.test(name) && kindOf(name, values) === 'time')) { forced.delete(name); doubts.push({ column: name, about: `Nothing in it can be read as a time, such as “${String(values[0] ?? '')}”.`, choices: [{ label: 'Leave it as it was', answer: 'time' }, { label: 'Do not use it', answer: 'skip' }] }); }
+    // A column with no time in it is what its cells say it is.
+    if (answer === 'time' && !(/^year$/i.test(name) && kindOf(name, values) === 'time')) { forced.delete(name); doubts.push({ column: name, about: `Nothing in it can be read as a time, such as “${String(values[0] ?? '')}”.`, choices: [{ label: 'Leave it as I read it', answer: 'time' }, { label: 'Do not use it', answer: 'skip' }] }); }
     const words = values.filter((value) => !isNumber(value));
     let numeric = answer === 'number';
     // Among ids such as `007`, a word is one more id.
