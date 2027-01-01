@@ -10,6 +10,7 @@ import { always, eventually, next, now } from '@antithesishq/bombadil';
 import { actions, extract, weighted } from '@antithesishq/bombadil/browser';
 import { clicks, scroll, waitOnce } from '@antithesishq/bombadil/browser/defaults/actions';
 import { did } from './did.ts';
+import { pointAt } from './pointing.ts';
 import { keepStill, lost, moving, SETTLE } from './settled.ts';
 
 export * from './page.ts';
@@ -81,17 +82,8 @@ const stops = extract(({ document }) =>
     .map((tree) => tree.querySelectorAll('[role="treeitem"][tabindex="0"]').length));
 export const treeIsOneTabStop = always(() => stops.current.every((count) => count === 1));
 
-const targets = extract(({ document }) =>
-  [...document.querySelectorAll('[role="treeitem"], [data-slot="service-map-node"], [data-slot="alert-list-row"]')].slice(0, 30).map((item) => {
-    const { x, y, width, height } = item.getBoundingClientRect();
-    return { x: x + width / 2, y: y + height / 2, name: item.getAttribute('aria-label') };
-  }).filter(({ x, y }) => x > 0 && y > 0 && y < 700));
-
-const fingerprint = (accessibleName: string | null) => ({ testId: null, id: null, role: null, accessibleName, tag: '', href: null, nameAttr: null, placeholder: null, inputType: null, textContent: null, structuralPath: null });
-
 const keys = actions(() => [9, ...(focus.current === null ? [] : [...ARROWS_HOME_END, 13])].map((code) => ({ PressKey: { code } })));
 const back = actions(() => (focus.current === null ? [] : [{ PressKey: { code: 9, shift: true } }]));
-const pointAt = actions(() => targets.current.map(({ x, y, name }) => ({ Hover: { fingerprint: fingerprint(name), point: { x: [x, x], y: [y, y] } } })));
 
 const still = actions(() => ['Wait' as const]).when(keepStill);
 

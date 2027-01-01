@@ -24,7 +24,10 @@ export const lost = extract(({ document, window }) => {
     window.addEventListener('submit', (event) => event.preventDefault());
     window.addEventListener('click', (event) => {
       const link = (event.composedPath()[0] as Element | undefined)?.closest?.('a[href]');
-      if (link && !link.getAttribute('href')!.startsWith('#')) event.preventDefault();
+      if (!link) return;
+      // A link within the page sends focus to where it leads, which may be somewhere that cannot hold it.
+      if (link.getAttribute('href')!.startsWith('#')) sent();
+      else event.preventDefault();
     });
   }
   const now = window.performance.now();

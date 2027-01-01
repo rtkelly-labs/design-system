@@ -11,6 +11,7 @@ import { always, eventually, next, now } from '@antithesishq/bombadil';
 import { actions, extract, weighted } from '@antithesishq/bombadil/browser';
 import { clicks, waitOnce } from '@antithesishq/bombadil/browser/defaults/actions';
 import { did } from './did.ts';
+import { pointAt } from './pointing.ts';
 import { keepStill } from './settled.ts';
 
 export * from './focus.ts';
@@ -172,4 +173,4 @@ const back = actions(() => [press(9, { shift: true })]);
 
 const still = actions(() => ['Wait' as const]).when(keepStill);
 
-export const explore = weighted([[1, still], [1, weighted([[5, arrows], [5, controlKeys], [3, words], [3, digits], [1, back], [5, clicks], [1, waitOnce]]).when(() => !keepStill())]]);
+export const explore = weighted([[1, still], [1, weighted([[5, arrows], [5, controlKeys], [3, words], [3, digits], [1, back], [5, clicks], [2, pointAt], [1, waitOnce]]).when(() => !keepStill())]]);

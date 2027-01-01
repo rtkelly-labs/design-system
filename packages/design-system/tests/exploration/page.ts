@@ -21,7 +21,14 @@ export const storyStaysUp = always(() => shown.current === 'the story');
 
 const wide = extract(({ document }) => {
   const { scrollWidth, clientWidth } = document.documentElement;
-  return scrollWidth <= clientWidth ? null : { page: clientWidth, content: scrollWidth };
+  if (scrollWidth <= clientWidth) return null;
+  // The innermost few that reach past the edge. Not what is in something that scrolls by itself, unless that is
+  // all there is: a positioned element gets out of a frame that is not positioned.
+  const past = [...document.querySelectorAll('#storybook-root *, body > :not(#storybook-root, .sb-wrapper) *')].filter((at) => at.getBoundingClientRect().right + document.documentElement.scrollLeft > clientWidth + 1);
+  const scrolls = (at: Element | null): boolean => at !== null && at !== document.body && (getComputedStyle(at).overflowX !== 'visible' || scrolls(at.parentElement));
+  const widest = past.filter((at) => !scrolls(at.parentElement) && !past.some((inside) => inside !== at && at.contains(inside) && !scrolls(inside.parentElement)));
+  const loose = past.filter((at) => ['absolute', 'fixed'].includes(getComputedStyle(at).position));
+  return { page: clientWidth, content: scrollWidth, past: (widest.length ? widest : loose).slice(0, 4).map((at) => at.outerHTML.slice(0, 160)) };
 });
 
 /** The page never scrolls sideways (WCAG 1.4.10). What is wider than it scrolls inside its own frame. */

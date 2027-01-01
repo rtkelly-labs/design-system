@@ -5,22 +5,25 @@
  * Kept free of I/O so it can be tested. `explore.mjs` reads the traces and writes the files.
  */
 
-/** Each rule as a sentence, and where it comes from. A rule with no entry is named as it is in the code. */
+/**
+ * Each rule as a heading and a sentence, then what it reads in `tests/exploration/`: a rule that waits for
+ * the page to settle breaks without saying what it saw. A rule with no entry is named as it is in the code.
+ */
 export const RULES = {
-  storyStaysUp: ['the component throws', 'A component never throws, whatever is done to it.'],
-  noUncaughtExceptions: ['an exception is not caught', 'Nothing throws outside React.'],
+  storyStaysUp: ['the component throws', 'A component never throws, whatever is done to it.', ['shown']],
+  noUncaughtExceptions: ['an exception is not caught', 'Nothing throws outside React.', ['uncaughtExceptions']],
   noUnhandledPromiseRejections: ['a promise is rejected and nothing handles it', 'Every rejection is handled.'],
-  noConsoleErrors: ['an error is logged', 'The console stays clean.'],
-  focusComesBack: ['focus is lost and does not come back', 'When what had focus goes, focus lands somewhere within a second (WCAG 2.4.3).'],
+  noConsoleErrors: ['an error is logged', 'The console stays clean.', ['consoleErrors']],
+  focusComesBack: ['focus is lost and does not come back', 'When what had focus goes, focus lands somewhere within a second (WCAG 2.4.3).', ['lost']],
   focusIsNeverTaken: ['focus moves when nobody asked', 'Pointing, scrolling and waiting never move focus (WCAG 3.2.1).'],
-  focusIsNotBuried: ['focus is on something hidden from screen readers', 'Focus is never inside `aria-hidden` or `inert` (WCAG 4.1.2).'],
+  focusIsNotBuried: ['focus is on something hidden from screen readers', 'Focus is never inside `aria-hidden` or `inert` (WCAG 4.1.2).', ['buried']],
   tabMovesOn: ['Tab does not leave', 'There is no keyboard trap (WCAG 2.1.2).'],
-  treeIsOneTabStop: ['a tree has more or fewer than one tab stop', 'A tree is one stop in the tab order (WAI-ARIA APG).'],
-  pageIsNotWider: ['the page scrolls sideways', 'The page is never wider than the window (WCAG 1.4.10).'],
-  popupIsOnScreen: ['a popup is partly off the screen', 'What opens is on the screen from side to side.'],
-  controlsHaveNames: ['a control has no name', 'Everything that can be used says what it is (WCAG 4.1.2).'],
-  referencesResolve: ['an ARIA reference points at nothing', 'An `aria-*` reference names an element that is there.'],
-  idsAreUnique: ['two elements share an id', 'An id is on one element only.'],
+  treeIsOneTabStop: ['a tree has more or fewer than one tab stop', 'A tree is one stop in the tab order (WAI-ARIA APG).', ['stops']],
+  pageIsNotWider: ['the page scrolls sideways', 'The page is never wider than the window (WCAG 1.4.10).', ['wide']],
+  popupIsOnScreen: ['a popup is partly off the screen', 'What opens is on the screen from side to side.', ['cut']],
+  controlsHaveNames: ['a control has no name', 'Everything that can be used says what it is (WCAG 4.1.2).', ['unnamed']],
+  referencesResolve: ['an ARIA reference points at nothing', 'An `aria-*` reference names an element that is there.', ['astray']],
+  idsAreUnique: ['two elements share an id', 'An id is on one element only.', ['twice']],
 };
 
 const KEYS = { 8: 'Backspace', 9: 'Tab', 13: 'Enter', 27: 'Escape', 32: 'Space', 33: 'PageUp', 34: 'PageDown', 35: 'End', 36: 'Home', 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown' };
@@ -40,8 +43,8 @@ export function describe(action) {
 }
 
 /** Every value the rule read when it broke, under the name it has in `tests/exploration/`. */
-function seen(violation) {
-  const values = {};
+function seen(rule, violation, snapshots = []) {
+  const values = Object.fromEntries(snapshots.filter(({ name }) => RULES[rule]?.[2]?.includes(name)).map(({ name, value }) => [name, value]));
   const walk = (node) => {
     if (!node || typeof node !== 'object') return;
     for (const snapshot of Array.isArray(node.snapshots) ? node.snapshots : []) values[snapshot.name] = snapshot.value;
@@ -66,7 +69,7 @@ export function readTrace(states) {
       else steps.push({ at, until: at, text });
     }
     for (const { name, violation } of metadata.violations ?? []) {
-      if (!found.some((one) => one.rule === name)) found.push({ rule: name, state: index, at, actions: index, seen: seen(violation), steps: steps.map((step) => ({ ...step })) });
+      if (!found.some((one) => one.rule === name)) found.push({ rule: name, state: index, at, actions: index, seen: seen(name, violation, metadata.snapshots), steps: steps.map((step) => ({ ...step })) });
     }
   }
   return found;

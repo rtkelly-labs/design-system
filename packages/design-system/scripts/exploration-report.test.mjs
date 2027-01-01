@@ -19,6 +19,12 @@ suite('reading a trace', () => {
     expect(describe('Wait')).toBe('Wait');
   });
 
+  it('says what the page was like for a rule that only ran out of time', () => {
+    const last = state(1, 1000, 'Wait', [{ name: 'focusComesBack', violation: { Always: { violation: { Eventually: { reason: 'timeout' } } } } }]);
+    last.metadata.snapshots = [{ name: 'lost', value: { from: 'button Actions' } }, { name: 'did', value: 'Wait' }];
+    expect(readTrace([state(0, 0, null), last])[0].seen).toEqual({ lost: { from: 'button Actions' } });
+  });
+
   it('keeps what the rule read and every step up to it, with waits as one', () => {
     const [one, ...rest] = readTrace([state(0, 0, null), state(1, 10, key(36)), state(2, 20, 'Wait'), state(3, 900, 'Wait', [broke('focusComesBack', [{ name: 'lost', value: { for: 1000 } }])])]);
     expect(rest).toEqual([]);
