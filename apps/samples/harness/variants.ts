@@ -16,7 +16,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import type { VariantSpec } from './experiment.ts';
@@ -81,6 +81,15 @@ function installPackage(checkout: string, app: string, source: PackageSource) {
   if (source.kind === 'git') {
     // The whole folder becomes that commit's: files it does not have must go too.
     run('git', ['restore', `--source=${source.sha}`, '--staged', '--worktree', '--', PACKAGE_DIR], checkout);
+    // Align the restored package's name with what the checked-out samples depend on so swaps work across scope renames.
+    const appPkg = JSON.parse(readFileSync(path.join(app, 'package.json'), 'utf8')) as { dependencies?: Record<string, string> };
+    const expectedDep = Object.keys(appPkg.dependencies ?? {}).find((name) => name.endsWith('/design-system'));
+    const pkgPath = path.join(checkout, PACKAGE_DIR, 'package.json');
+    const restoredPkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as { name?: string };
+    if (expectedDep && restoredPkg.name !== expectedDep) {
+      restoredPkg.name = expectedDep;
+      writeFileSync(pkgPath, `${JSON.stringify(restoredPkg, null, 2)}\n`);
+    }
   }
   // Read package names from the checked-out manifests so comparisons against pre-rename commits still match.
   const samples = readPackageName(app);

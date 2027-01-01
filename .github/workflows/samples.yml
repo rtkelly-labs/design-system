@@ -124,6 +124,17 @@ jobs:
           set -euo pipefail
           sha="$(git rev-parse --verify --quiet "refs/remotes/origin/${DESIGN_SYSTEM}^{commit}" || git rev-parse --verify "${DESIGN_SYSTEM}^{commit}")"
           git restore --source="${sha}" --staged --worktree -- packages/design-system
+          node -e '
+            const fs = require("node:fs");
+            const appPkg = JSON.parse(fs.readFileSync("apps/samples/package.json", "utf8"));
+            const expected = Object.keys(appPkg.dependencies ?? {}).find((name) => name.endsWith("/design-system"));
+            const dsPath = "packages/design-system/package.json";
+            const dsPkg = JSON.parse(fs.readFileSync(dsPath, "utf8"));
+            if (expected && dsPkg.name !== expected) {
+              dsPkg.name = expected;
+              fs.writeFileSync(dsPath, `${JSON.stringify(dsPkg, null, 2)}\n`);
+            }
+          '
           pnpm install --no-frozen-lockfile
           echo "SAMPLES_PACKAGE_SHA=${sha}" >> "${GITHUB_ENV}"
 
