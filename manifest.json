@@ -1,0 +1,17 @@
+{
+  "pr": "882",
+  "head": "bd19b9858ae6944471c860611b8180124252268f",
+  "base": "31ea67108582f0ee368f8d0d5de3fc4a3641d457",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 494,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "itemlist-grouped",
+    "itemlist-in-a-narrow-pane",
+    "itemlist-under-a-heading"
+  ],
+  "unavailable": [],
+  "failures": []
+}
