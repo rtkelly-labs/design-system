@@ -115,6 +115,8 @@ export function questions(reading: Reading, columns: Columns): Question[] {
   const moments = time ? distinct(time) : 0;
   const keyed = (keys: readonly string[]) => new Set(rows.map((row) => JSON.stringify(keys.map((key) => row[key])))).size;
   const several = (keys: readonly string[]) => keyed(keys) < rows.length;
+  /** A few names with enough readings each to say how they spread. */
+  const varies = (column: string) => distinct(column) >= 2 && distinct(column) <= 12 && rows.length / distinct(column) >= 10;
   const list: (Question | false | undefined)[] = [];
 
   if (time) {
@@ -128,6 +130,7 @@ export function questions(reading: Reading, columns: Columns): Question[] {
       number !== undefined && moments >= 2 && name !== undefined && distinct(name) <= 12 && { id: 'lines', ask: `How does each ${inside(name)} compare over time?`, says: 'change', keys: [time, name], of: numbers },
       number !== undefined && name !== undefined && { id: 'rank', ask: words?.rank?.(inside(name)) ?? `Which ${inside(name)} has the ${adds ? 'most' : 'highest'} ${what}?`, says: 'ranking', keys: [name], of: numbers },
       number !== undefined && rows.length >= 30 ? { id: 'usual', ask: words?.usual ?? 'What is usual, and what is rare?', says: 'distribution', keys: [], of: numbers, raw: true } : false,
+      number !== undefined && name !== undefined && varies(name) && { id: 'spreads', ask: `How does each ${inside(name)} vary?`, says: 'distribution', keys: [name], of: numbers, raw: true },
       number !== undefined && rows.length >= 200 && moments >= 10 && (several([time]) || subject?.each) && { id: 'when', ask: words?.when ?? `When was ${what} unusual?`, says: 'distribution', keys: [time], of: numbers, raw: true },
       outcome !== undefined && spanned && { id: 'failing', ask: 'Are more of them failing?', says: 'change', keys: [time], of: 'failed', note: outcome.about },
       outcome !== undefined && name !== undefined && { id: 'fails', ask: `Which ${inside(name)} fails most?`, says: 'ranking', keys: [name], of: 'failed', note: outcome.about },
@@ -146,9 +149,10 @@ export function questions(reading: Reading, columns: Columns): Question[] {
       number !== undefined && name !== undefined && { id: 'rank', ask: words?.rank?.(inside(name)) ?? `Which ${inside(name)} has the ${adds ? 'most' : 'highest'} ${what}?`, says: 'ranking', keys: [name], of: numbers },
       outcome !== undefined && name !== undefined && several([name]) && { id: 'fails', ask: `Which ${inside(name)} fails most?`, says: 'ranking', keys: [name], of: 'failed', note: outcome.about },
       number !== undefined && pairs && distinct(other) >= 2 && { id: 'pairs', ask: `How does it differ by ${inside(name)} and ${inside(other)}?`, says: 'magnitude', keys: [name, other], of: numbers },
+      adds && pairs && distinct(other) >= 2 && Math.min(distinct(name), distinct(other)) <= 4 && { id: 'parts', ask: `What makes up each ${inside(name)}’s ${what}?`, says: 'part', keys: [name, other], of: numbers },
       adds && name !== undefined && { id: 'share', ask: `What share does each ${inside(name)} have?`, says: 'part', keys: [name], of: numbers },
       number !== undefined && rows.length >= 20 && { id: 'usual', ask: words?.usual ?? 'What is usual, and what is rare?', says: 'distribution', keys: [], of: numbers, raw: true },
-      number !== undefined && name !== undefined && several([name]) && distinct(name) <= 12 && rows.length / distinct(name) >= 10 && { id: 'spreads', ask: `How does each ${inside(name)} vary?`, says: 'distribution', keys: [name], of: numbers, raw: true },
+      number !== undefined && name !== undefined && varies(name) && { id: 'spreads', ask: `How does each ${inside(name)} vary?`, says: 'distribution', keys: [name], of: numbers, raw: true },
       number !== undefined && name !== undefined && !negative && !several([name]) && { id: 'average', ask: `Which ${inside(name)} is above average?`, says: 'deviation', keys: [name], of: numbers },
       !number && name !== undefined && several([name]) && { id: 'count', ask: `How many are there of each ${inside(name)}?`, says: 'ranking', keys: [name], of: 'rows' },
       !number && name !== undefined && several([name]) && { id: 'countshare', ask: `What share does each ${inside(name)} have?`, says: 'part', keys: [name], of: 'rows' },
@@ -207,9 +211,11 @@ export function detail(reading: Reading, question: Question): Detail {
   const sizeAt = (every: Every) => { const counts = new Map<string, number>(); for (const row of rows) { const key = JSON.stringify(question.keys.map((one) => (one === time ? startOf(String(row[one]), every) : row[one]))); counts.set(key, (counts.get(key) ?? 0) + 1); } return [...counts.values()]; };
   const steps = grouped ? everies(times) : [];
   const counting = typeof question.of === 'string';
-  const asGiven = !grouped || (!counting && moments <= (Math.max(...sizeAt('given'), 0) > 1 ? 60 : 200)) || steps.length === 0;
+  /** The most moments that are drawn as they are, and that are aimed for. Who is ahead is lost in more than a few. */
+  const [given, aim] = question.says === 'ranking' ? [24, 24] : [200, 60];
+  const asGiven = !grouped || (!counting && moments <= (Math.max(...sizeAt('given'), 0) > 1 ? aim : given)) || steps.length === 0;
   const points = (every: Every) => new Set(times.map((value) => startOf(value, every))).size;
-  const every: Every = asGiven ? 'given' : (steps.find((step) => points(step) <= 60 && rows.length / points(step) >= 3) ?? steps.at(-1)!);
+  const every: Every = asGiven ? 'given' : (steps.find((step) => points(step) <= aim && rows.length / points(step) >= 3) ?? steps.at(-1)!);
   const sizes = sizeAt(every);
   const size = median(sizes);
   const each = name !== undefined && !time ? inside(name) : every === 'given' ? 'moment' : every;
@@ -245,6 +251,7 @@ function shapeOf({ says, keys, raw }: Question, kinds: Kinds): Shape {
   if (time) return !raw ? 'time' : says === 'change' ? 'events' : 'readings';
   if (says === 'magnitude' || (says === 'deviation' && raw)) return keys.length === 2 ? 'grid' : 'figure';
   if (keys.length === 0) return 'numbers';
+  if (keys.length === 2) return 'grid';
   return raw && says === 'distribution' ? 'repeats' : 'names';
 }
 
@@ -320,13 +327,19 @@ export function marks(question: Question, { facts, rows }: Arranged, { how, ever
     case 'events': return 'A mark for each thing that happened, in order';
     case 'readings': return `A square for each time and range of ${numbers[0]}, stronger where there were more`;
     case 'links': return `An arrow for each pair, such as ${names.map((name) => rows[0]![name]).join(' to ')}`;
-    case 'repeats': return each(chart === 'Table' ? 'A row' : 'A histogram');
+    case 'repeats': return each(chart === 'Table' ? 'A row' : chart.startsWith('Box') ? 'A box' : 'A histogram');
+    case 'grid':
+      if (chart.startsWith('Grid')) return `${each('A square')}, stronger where ${numbers[0]} is higher`;
+      if (chart === 'Stacked bars') return `A bar for each ${inside(names[0]!)}, made of a part for each ${inside(names[1]!)}`;
+      break;
     case 'time':
+      if (chart === 'Lines of position') return `${each('A line')}, from place to place`;
       if (names.length > 0) return `${each(chart === 'Stacked areas' ? 'A band' : chart.startsWith('Table') ? 'A row' : 'A line')}, showing ${what}`;
       if (how === 'spread' && choices.length > 0) return `A line for each of ${listed(columns('number'))}, every ${every}`;
       return `A point ${every === 'given' ? `for each ${inside(time!)}` : `every ${every}`}, showing ${what}`;
   }
   if (chart === 'Table') return `${each('A row')}, showing ${what}`;
+  if (chart.startsWith('Squares')) return `A point for each reading, and a square where there are many, placed by ${numbers.join(' and ')}`;
   if (chart === 'Points') return `A point for each ${names[0] ? inside(names[0]) : 'reading'}, placed by its ${numbers.join(' and its ')}`;
   if (facts.shape === 'numbers') return `A bar for each range of ${numbers[0]}, as tall as the number of readings in it`;
   return `${/ten|biggest/.test(chart) ? `A bar for each of the ten highest out of ${rows.length}` : each('A bar')}, showing ${what}`;

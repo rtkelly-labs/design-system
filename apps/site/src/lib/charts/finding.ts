@@ -42,7 +42,11 @@ export function finding({ rows, facts, unit, partial }: Arranged, says: Says): s
     const usual = median(values);
     return top && usual > 0 && top.middle > usual * 1.2 ? `${every === 'day' || every === 'month' ? writeTime(top.at) : `The ${every} from ${writeTime(top.at)}`} was highest: half were over ${say(top.middle)}` : undefined;
   }
-  if (says === 'distribution') return facts.shape === 'repeats' || rows.length < 10 ? undefined : `Half are under ${say(median(values))}, and one in ten is over ${say(quantile(values, 0.9))}`;
+  if (facts.shape === 'repeats') {
+    const [top, next] = [...groupBy(rows, (row) => String(row[names[0]!]))].map(([name, list]) => ({ name, middle: median(list.map((row) => Number(row[measure]))) })).sort((a, b) => b.middle - a.middle);
+    return top && next && next.middle > 0 && top.middle > next.middle * 1.1 ? `${top.name} is usually highest: half are over ${say(top.middle)}` : undefined;
+  }
+  if (says === 'distribution') return rows.length < 10 ? undefined : `Half are under ${say(median(values))}, and one in ten is over ${say(quantile(values, 0.9))}`;
   if (facts.shape === 'figure') {
     const gap = says === 'deviation' && numbers[1] ? values[0]! - Number(rows[0]![numbers[1]]) : 0;
     return gap === 0 ? undefined : `${plain(measure)} is ${say(Math.abs(gap))} ${gap < 0 ? 'below' : 'above'} ${plain(numbers[1])}`;
@@ -78,6 +82,10 @@ export function finding({ rows, facts, unit, partial }: Arranged, says: Says): s
     return lines.length > 1 && names[0] ? `${most.name} changed most, from ${from} to ${to}` : `${called(most.name)} ${most.last > most.first ? 'rose' : 'fell'} from ${from} to ${to}`;
   }
 
+  if (facts.shape === 'grid' && says === 'part') {
+    const [top, next] = groupBy(rows, (row) => String(row[names[0]!])).map(([name, list]) => ({ name, all: sum(list.map((row) => Number(row[measure]))) })).sort((a, b) => b.all - a.all);
+    return top && next && top.all > next.all ? `${top.name} has the most, ${say(top.all)}` : undefined;
+  }
   const sizes = rows.map((row) => ({ name: names.slice(0, facts.shape === 'grid' ? 2 : 1).map((name) => row[name]).join(', '), value: Number(row[measure]) })).sort((a, b) => b.value - a.value);
   const [top, next] = sizes;
   if (!top || !next) return undefined;

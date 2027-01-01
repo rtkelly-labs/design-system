@@ -2,11 +2,11 @@
  * The chart itself, as data: a component's name and its props. `ChartPreview` draws it and `code.ts` prints it, so the
  * code somebody copies is the chart they were looking at.
  */
-import { groupBy as group, rollingMean, sum } from './maths.ts';
+import { groupBy as group, median, quantile, rollingMean, sum } from './maths.ts';
 import type { Arranged } from './questions.ts';
 import { given, moment } from './read.ts';
 import type { Option, Row, Says } from './tree.ts';
-import { write } from './words.ts';
+import { inSteps, shortTimes, write } from './words.ts';
 
 /** A function, and how it is written in code. */
 export type Written<Args extends never[] = never[], Out = unknown> = ((...args: Args) => Out) & { code: string };
@@ -84,6 +84,43 @@ export function specOf({ arranged, says, option, on, added, measure: about }: Pl
     });
   }
 
+  if (option.chart === 'RankChart') {
+    const moments = [...new Set(inOrder(rows).map((row) => String(row[time])))];
+    const lines = groupBy(rows, names[0]!).map(([name, list]) => { const at = new Map(list.map((row) => [String(row[time]), number(row)])); return { name, values: moments.map((each) => at.get(each) ?? null) }; });
+    return el('RankChart', { label: about, moments: shortTimes(moments), rows: lines, emphasis: on.has('pick') && added.pick ? [added.pick] : undefined, formatValue: unit ? written(unit) : undefined });
+  }
+  if (option.chart === 'BoxPlot') {
+    const lists = groupBy(rows, names[0]!).map(([label, list]) => ({ label, values: list.map((row) => number(row)) }));
+    return el('BoxPlot', { label: about, rows: lists.sort((a, b) => median(b.values) - median(a.values)), formatValue: unit ? written(unit) : undefined });
+  }
+  if (option.chart === 'HeatGrid' || option.name === 'Bars side by side' || option.name === 'Stacked bars') {
+    // The fewer are the colours, or the columns. Names with an order of their own keep it, and the rest go from the most.
+    const [few, many] = names.slice(0, 2).sort((a, b) => new Set(given(rows, a)).size - new Set(given(rows, b)).size) as [string, string];
+    const order = (by: string) => { const all = groupBy(rows, by).map(([name, list]) => ({ name, size: sum(list.map((row) => number(row))) })); return inSteps(all.map((one) => one.name)) ?? all.sort((a, b) => b.size - a.size).map((one) => one.name); };
+    const at = new Map(rows.map((row) => [JSON.stringify([String(row[many]), String(row[few])]), number(row)]));
+    const value = (row: string, column: string) => at.get(JSON.stringify([row, column]));
+    if (option.chart === 'HeatGrid') {
+      // Steps of the same size would put nearly every cell in the palest shade when a few are far above the rest.
+      const [low, high] = [Math.min(...values), Math.max(...values)];
+      const uneven = quantile(values, 0.75) < low + (high - low) / 4;
+      // Days and hours are read across.
+      const [down, across] = inSteps(order(many)) && !inSteps(order(few)) ? [few, many] : [many, few];
+      const cell = (row: string, column: string) => (down === many ? value(row, column) : value(column, row)) ?? null;
+      const columns = order(across);
+      return el('HeatGrid', { label: about, columns, rows: order(down).map((name) => ({ name, values: columns.map((column) => cell(name, column)) })), scale: uneven ? 'quantile' : undefined, formatValue: unit ? written(unit) : undefined });
+    }
+    const series = order(few);
+    const data = order(many).flatMap((label) => series.flatMap((name) => { const size = value(label, name); return size === undefined ? [] : [{ label, series: name, value: count(size) }]; }));
+    return el('BarChart', { data, responsive: true, height: 300, stacked: option.name === 'Stacked bars' || undefined, colorStrategy: inSteps(series) ? 'ordered' : undefined, formatValue: written(unit), ariaLabel: about });
+  }
+  if (option.name === 'One stacked bar') {
+    const total = sum(values) || 1;
+    const sizes = new Map(rows.map((row) => [String(row[names[0]!]), count((number(row) / total) * 100)]));
+    const steps = inSteps([...sizes.keys()]);
+    const series = steps ?? [...sizes.keys()].sort((a, b) => sizes.get(b)! - sizes.get(a)!);
+    return el('BarChart', { data: series.map((name) => ({ label: 'All', series: name, value: sizes.get(name)! })), responsive: true, orientation: 'horizontal', height: 130, stacked: true, colorStrategy: on.has('pick') ? 'emphasis' : steps ? 'ordered' : undefined, emphasisSeries: on.has('pick') ? added.pick ?? series[0] : undefined, formatValue: written('%'), ariaLabel: about });
+  }
+
   if (option.chart === 'BarChart') {
     const bars = (list: readonly Row[], by: string) => list.map((row) => ({ label: String(row[by]), value: count(number(row)) }));
     const accent = (data: readonly { label: string; value: number }[]) => (on.has('pick') ? data.map((bar) => ({ ...bar, accent: bar.label === (added.pick ?? data[0]?.label) ? 'primary' : 'quiet' })) : data);
@@ -93,7 +130,9 @@ export function specOf({ arranged, says, option, on, added, measure: about }: Pl
     }
     let data = bars(time ? inOrder(rows) : rows, names[0] ?? time);
     const notes: string[] = [];
-    if (!time) data.sort((a, b) => b.value - a.value);
+    const steps = time ? undefined : inSteps(data.map((bar) => bar.label));
+    if (steps && says !== 'ranking' && data.length <= 20) data.sort((a, b) => steps.indexOf(a.label) - steps.indexOf(b.label));
+    else if (!time) data.sort((a, b) => b.value - a.value);
     const total = sum(values);
     const share = says === 'part' && total > 0;
     if (share) data = data.map((bar) => ({ ...bar, value: count((bar.value / total) * 100) }));
@@ -107,7 +146,7 @@ export function specOf({ arranged, says, option, on, added, measure: about }: Pl
       notes.push(share ? `The other ${rest.length} have ${write(sum(rest.map((bar) => bar.value)), '%')} between them.` : `${rest.length} more are not shown.`);
       data = data.slice(0, 10);
     }
-    const chart = el('BarChart', { data: accent(data), responsive: true, orientation: !time && data.length > 5 ? 'horizontal' : undefined, height: !time && data.length > 5 ? Math.max(200, data.length * 34) : 300, formatValue: written(share ? '%' : unit), ariaLabel: about });
+    const chart = el('BarChart', { data: accent(data), responsive: true, orientation: !time && data.length > 5 ? 'horizontal' : undefined, height: !time && data.length > 5 ? Math.max(200, data.length * 34) : 300, target: limit === undefined ? undefined : { value: limit, label: 'Target' }, formatValue: written(share ? '%' : unit), ariaLabel: about });
     return notes.length > 0 ? el('div', {}, chart, el('p', { className: 'm-0 mt-2 type-note text-content-secondary' }, notes.join(' '))) : chart;
   }
 
@@ -115,7 +154,7 @@ export function specOf({ arranged, says, option, on, added, measure: about }: Pl
     const [across, up] = numbers as [string, string];
     const points = rows.map((row, i) => ({ id: names[0] ? String(row[names[0]]) : `Row ${i + 1}`, x: number(row, across), y: number(row, up) }));
     const top = [...points].sort((a, b) => b.x * b.y - a.x * a.y).map((point) => point.id);
-    return el('ScatterChart', { points: [...new Map(points.map((point) => [point.id, point])).values()], xLabel: across, yLabel: up, height: 320, named: on.has('pick') ? [...new Set([...(added.pick ? [added.pick] : []), ...top])].slice(0, 3) : undefined });
+    return el('ScatterChart', { points: [...new Map(points.map((point) => [point.id, point])).values()], xLabel: across, yLabel: up, height: 320, grouped: option.name.startsWith('Squares') || undefined, named: on.has('pick') ? [...new Set([...(added.pick ? [added.pick] : []), ...top])].slice(0, 3) : undefined });
   }
   if (option.chart === 'LatencyHistogram') {
     // Each step is ten times the last where the slowest are far from the rest, so that both can be seen.

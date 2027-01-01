@@ -290,7 +290,7 @@ function Finish({ source, asked, option, on, setOn, add, headline, setHeadline }
   };
   const title = headline ?? asked.found ?? '';
   const plan = { arranged, says: question.says, option, on, added, measure };
-  const more = extras(facts, option.chart).filter((extra) => extra.how && (extra.id !== 'pick' || names.length > 1));
+  const more = extras(facts, question.says, option.chart).filter((extra) => extra.how && (extra.id !== 'pick' || names.length > 1));
   const field: Partial<Record<string, ReactNode>> = {
     limit: <div className="max-w-60"><Input label={`Limit${arranged.unit ? ` (${arranged.unit})` : ''}`} type="number" inputMode="decimal" value={added.limit ?? ''} onChange={(event) => add({ limit: Number(event.target.value) })} /></div>,
     change: <div className="max-w-60"><Input label="Change" placeholder="+3 since last week" value={added.change} onChange={(event) => add({ change: event.target.value })} /></div>,

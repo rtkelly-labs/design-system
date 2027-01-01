@@ -21,3 +21,22 @@ export function writeTime(text: string): string {
   const name = MONTHS[Number(month) - 1]!;
   return day ? `${clock ? `${clock} on ` : ''}${Number(day)} ${name}` : `${name} ${year}`;
 }
+
+/** Some moments of one length, without what they all share: `Jan`, `12 Oct` or `10:40`. */
+export function shortTimes(times: readonly string[]): string[] {
+  const shared = (length: number) => new Set(times.map((time) => time.slice(0, length))).size === 1;
+  return times.map((time) => (!/^\d{4}-\d{2}/.test(time) ? time : time.length > 10 && shared(10) ? time.slice(11, 16) : time.length === 7 && shared(4) ? writeTime(time).slice(0, 3) : writeTime(time)));
+}
+
+/** Words that go from least to most, or from first to last. */
+const SCALES = [
+  ['very low', 'low', 'medium', 'high', 'very high', 'urgent', 'critical'], ['info', 'minor', 'warning', 'major', 'error', 'critical'], ['small', 'medium', 'large', 'extra large'], ['xs', 's', 'm', 'l', 'xl', 'xxl'],
+  ['never', 'rarely', 'sometimes', 'often', 'always'], ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'], MONTHS.map((month) => month.toLowerCase()),
+];
+/** Names in the order they have of their own, such as `Low`, `Medium` and `High`, or `18–24` and `25–34`. Nothing when they have none. */
+export function inSteps(names: readonly string[]): string[] | undefined {
+  const scale = SCALES.find((words) => names.every((name) => words.includes(name.trim().toLowerCase())));
+  const place = (name: string) => (scale ? scale.indexOf(name.trim().toLowerCase()) : /^\d/.test(name) ? Number.parseFloat(name) : NaN);
+  const places = names.map(place);
+  return names.length > 1 && !places.some(Number.isNaN) && new Set(places).size === names.length ? [...names].sort((a, b) => place(a) - place(b)) : undefined;
+}

@@ -9,6 +9,7 @@ import { arrange, columnsOf, detail, everies, marks, measured, questions, startO
 import { parseRows, read, type Reading } from './read.ts';
 import { SAMPLES } from './samples.ts';
 import { specOf } from './spec.ts';
+import { inSteps, shortTimes } from './words.ts';
 import { EXTRAS, extras, shortlist, TREE, type Row } from './tree.ts';
 
 const FILES = Object.values(SAMPLES).flat();
@@ -33,7 +34,7 @@ const answer = (file: string, id: string) => {
 
 test('asks of each example what people ask of data like it, the usual first', () => {
   const first = (file: string) => asks(file)[0];
-  assert.deepEqual(asks('requests.csv'), ['Is it getting slower?', 'How does each route compare over time?', 'Which route is slowest?', 'How slow is it usually, and at worst?', 'When was it slow?', 'Are more of them failing?', 'Which route fails most?', 'How busy is it?']);
+  assert.deepEqual(asks('requests.csv'), ['Is it getting slower?', 'How does each route compare over time?', 'Which route is slowest?', 'How slow is it usually, and at worst?', 'How does each route vary?', 'When was it slow?', 'Are more of them failing?', 'Which route fails most?', 'How busy is it?']);
   assert.equal(first('cpu.csv'), 'Is it running out of room?');
   assert.equal(first('lead-times.csv'), 'Is work finished any faster?');
   assert.equal(first('deployments.csv'), 'Are more of them failing?');
@@ -116,13 +117,43 @@ test('whatever the rows are, each question ends in a chart that can be drawn and
       if (said) assert.doesNotMatch(said.replaceAll(/[^\s]*\d[^\s]*/g, ''), /\b(NaN|∞)\b/);
       for (const option of options) {
         if (!option.chart || arranged.rows.length === 0) continue;
-        const on = new Set(extras(arranged.facts, option.chart).filter((extra) => extra.how).map((extra) => extra.id));
+        const on = new Set(extras(arranged.facts, question.says, option.chart).filter((extra) => extra.how).map((extra) => extra.id));
         const spec = specOf({ arranged, says: question.says, option, on, added: { limit: 5 }, measure: measured(question, way, how) });
         assert.doesNotMatch(JSON.stringify(spec, (_, one: unknown) => (typeof one === 'number' && !Number.isFinite(one) ? 'BROKEN' : one)), /BROKEN/);
         codeOf(spec, said ?? '');
       }
     }
   }), { numRuns: 600 });
+});
+
+/** The chart people usually want for a question about an example. */
+const usual = (file: string, id: string, name?: string) => {
+  const { question, arranged, usual: way, how } = answer(file, id);
+  const { options } = shortlist(arranged.facts, question.says);
+  const option = name ? options.find((one) => one.name === name)! : options[0]!;
+  return { name: option.name, spec: specOf({ arranged, says: question.says, option, on: new Set(), added: {}, measure: measured(question, way, how) }) };
+};
+test('sends names in pairs, several readings and places to the chart for them, set up for the rows', () => {
+  const tickets = usual('tickets.csv', 'pairs');
+  assert.deepEqual([tickets.name, tickets.spec.props.colorStrategy], ['Bars side by side', 'ordered']);
+  assert.deepEqual((tickets.spec.props.data as { series: string }[]).slice(0, 3).map((bar) => bar.series), ['Low', 'Medium', 'High']);
+  assert.equal(usual('tickets.csv', 'parts').spec.props.stacked, true);
+  assert.equal(finding(answer('tickets.csv', 'parts').arranged, 'part'), 'Mail has the most, 55');
+  assert.deepEqual((usual('tickets.csv', 'share', 'One stacked bar').spec.props.data as { series: string }[]).map((bar) => bar.series), ['Mail', 'Search', 'Admin', 'Cart']);
+  const errors = usual('errors-by-day.csv', 'pairs');
+  assert.deepEqual([errors.name, errors.spec.el, errors.spec.props.columns], ['Grid of shaded cells', 'HeatGrid', ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']]);
+  assert.equal(usual('responses.csv', 'together').spec.props.grouped, true);
+  assert.equal(usual('lead-times.csv', 'spreads').spec.el, 'BoxPlot');
+  const sales = usual('sales.csv', 'moved');
+  assert.deepEqual([sales.spec.el, (sales.spec.props.moments as string[])[0]], ['RankChart', 'Jan']);
+});
+
+test('names with an order of their own keep it, and others have none', () => {
+  assert.deepEqual(inSteps(['High', 'low', 'Medium']), ['low', 'Medium', 'High']);
+  assert.deepEqual(inSteps(['25–34', '18–24', '65+']), ['18–24', '25–34', '65+']);
+  assert.equal(inSteps(['web', 'low']), undefined);
+  assert.deepEqual(shortTimes(['2026-10-12T10:20', '2026-10-12T11:20']), ['10:20', '11:20']);
+  assert.deepEqual(shortTimes(['2025-12', '2026-01']), ['Dec 2025', 'Jan 2026']);
 });
 
 test('the order of the rows changes nothing', async () => {
@@ -198,7 +229,7 @@ test('the code it gives is correct TypeScript, for every chart of every example'
   const files = new Map<string, string>();
   for (const { file } of FILES) for (const { question, way, how, arranged } of answers(reading(file))) for (const option of shortlist(arranged.facts, question.says).options) {
     if (!option.chart) continue;
-    for (const on of [new Set<string>(), new Set(extras(arranged.facts, option.chart).filter((extra) => extra.how).map((extra) => extra.id))]) {
+    for (const on of [new Set<string>(), new Set(extras(arranged.facts, question.says, option.chart).filter((extra) => extra.how).map((extra) => extra.id))]) {
       const added = { limit: 5, change: '+3', event: { time: String(arranged.rows[0]![question.keys[0]!]), label: "It's here" } };
       files.set(`${import.meta.dirname}/printed-${files.size}.tsx`, codeOf(specOf({ arranged, says: question.says, option, on, added, measure: measured(question, way, how) }), finding(arranged, question.says) ?? ''));
     }

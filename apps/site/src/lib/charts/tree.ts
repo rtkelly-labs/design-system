@@ -65,6 +65,13 @@ const SMALL: Option = { name: 'A small chart for each', chart: 'TimeSeriesChart'
 const ONE_LINE: Option = { name: 'One line picked out', chart: 'TimeSeriesChart', good: 'Tells one story, the rest as background', catch: 'You must choose the one' };
 const HISTOGRAM: Option = { name: 'Histogram', chart: 'LatencyHistogram', good: 'Shows the common and the rare', catch: 'Hides which one is which' };
 const POINTS: Option = { name: 'Points', chart: 'ScatterChart', good: 'Shows each one, and the odd ones out', catch: 'Only a few can be named' };
+/** More bars than this stand too close to read. */
+const ROOM_FOR_BARS = 24;
+const ONE_BAR: Option = { name: 'One stacked bar', chart: 'BarChart', good: 'Shows they make a whole', catch: 'Middle parts are hard to compare', only: (f) => f.names <= 4 };
+const SIDE: Option = { name: 'Bars side by side', chart: 'BarChart', good: 'Compares inside each group', catch: 'Gets crowded fast', only: (f) => f.rows <= ROOM_FOR_BARS };
+const GRID: Option = { name: 'Grid of shaded cells', chart: 'HeatGrid', good: 'Holds many of both, and shows where the high ones are', catch: 'Shades are only roughly comparable' };
+const SQUARES: Option = { name: 'Squares where points pile up', chart: 'ScatterChart', good: 'Shows where most of them are, and the odd ones out', catch: 'Needs a key for how many' };
+const POSITIONS: Option = { name: 'Lines of position', chart: 'RankChart', good: 'Shows who overtook whom', catch: 'Hides by how much', only: (f) => f.moments <= 24 };
 const missing = (name: string, good: string, catchy: string): Option => ({ name, good, catch: catchy });
 const all = (...options: Option[]): Leaf => ({ count: 'rows', branches: [{ upTo: Infinity, options }] });
 const by = (count: Leaf['count'], ...branches: readonly [number, readonly Option[]][]): Leaf => ({ count, branches: branches.map(([upTo, options]) => ({ upTo, options })) });
@@ -82,20 +89,21 @@ export const TREE: Record<Shape, Partial<Record<Says, Leaf>>> = {
   names: {
     ranking: by('names', [20, [{ ...BARS, name: 'Bars, longest first' }, TABLE]], [Infinity, [TOP, TABLE]]),
     deviation: by('names', [20, [{ ...BARS, name: 'Bars either side of zero', catch: 'Take the target away first' }, TABLE]], [Infinity, [TABLE, TOP]]),
-    part: by('names', [6, [{ ...BARS, name: 'Bars of shares' }, missing('One stacked bar', 'Shows they make a whole', 'Middle parts are hard to compare'), missing('Ring', 'Everybody knows it', 'Close shares look the same')]], [Infinity, [{ ...TOP, name: 'Bars for the biggest shares' }, TABLE]]),
+    part: by('names', [6, [{ ...BARS, name: 'Bars of shares' }, ONE_BAR, missing('Ring', 'Everybody knows it', 'Close shares look the same')]], [Infinity, [{ ...TOP, name: 'Bars for the biggest shares' }, TABLE]]),
     distribution: by('rows', [10, [TABLE]], [Infinity, [HISTOGRAM, TABLE]]),
-    correlation: by('rows', [200, [POINTS, TABLE]], [Infinity, [missing('Squares by density', 'Shows where most of them are', 'Hides single ones'), POINTS]]),
+    correlation: by('rows', [200, [POINTS, TABLE]], [Infinity, [SQUARES, POINTS]]),
   },
   grid: {
-    magnitude: by('groups', [4, [missing('Bars side by side', 'Compares inside each group', 'Gets crowded fast'), { ...BARS, name: 'Bars for each group' }, TABLE]], [Infinity, [missing('Grid of shaded cells', 'Holds many of both', 'Shades are only roughly comparable'), TABLE]]),
-    part: by('groups', [6, [missing('Stacked bars', 'Totals and parts together', 'Only the bottom part is easy to compare'), TABLE]], [Infinity, [TABLE]]),
+    magnitude: by('groups', [4, [SIDE, GRID, { ...BARS, name: 'Bars for each group' }, TABLE]], [Infinity, [GRID, TABLE]]),
+    // Five parts cannot all be told apart.
+    part: by('groups', [4, [{ ...BARS, name: 'Stacked bars', good: 'Totals and parts together', catch: 'Only the bottom part is easy to compare', only: (f) => f.rows / f.groups <= ROOM_FOR_BARS }, TABLE]], [Infinity, [GRID, TABLE]]),
   },
   repeats: {
-    distribution: by('names', [12, [missing('Box for each name', 'Middle, spread and odd ones out', 'Has to be learned once'), { ...HISTOGRAM, name: 'A histogram for each' }]], [Infinity, [TABLE]]),
+    distribution: by('names', [12, [{ name: 'Box for each name', chart: 'BoxPlot', good: 'Middle, spread and odd ones out', catch: 'Has to be learned once' }, { ...HISTOGRAM, name: 'A histogram for each' }]], [Infinity, [TABLE]]),
   },
   numbers: {
     distribution: by('rows', [10, [TABLE]], [Infinity, [HISTOGRAM]]),
-    correlation: by('rows', [200, [POINTS]], [Infinity, [missing('Squares by density', 'Shows where most of them are', 'Hides single ones'), POINTS]]),
+    correlation: by('rows', [200, [POINTS]], [Infinity, [SQUARES, POINTS]]),
   },
   time: {
     change: {
@@ -108,7 +116,7 @@ export const TREE: Record<Shape, Partial<Record<Says, Leaf>>> = {
     },
     deviation: all({ ...LINE, name: 'Line with a limit' }, { ...BARS, name: 'Bars either side of zero', catch: 'Shows each value, not the direction', only: (f) => f.groups === 1 && f.moments <= 20 }),
     part: by('groups', [6, [{ ...LINE, name: 'Stacked areas', good: 'The total and its parts', catch: 'Only the bottom part is easy to follow' }, LINE]], [Infinity, [{ ...ONE_LINE }, TABLE]]),
-    ranking: all(missing('Lines of position', 'Shows who overtook whom', 'Hides by how much'), { ...TABLE, name: 'Table with a small line in each row' }),
+    ranking: all(POSITIONS, { ...TABLE, name: 'Table with a small line in each row' }),
   },
   readings: {
     distribution: all({ name: 'Heatmap over time', chart: 'LatencyHeatmap', good: 'Shows two groups that an average hides', catch: 'Needs many readings' }, { ...HISTOGRAM, catch: 'Hides when it happened' }, missing('A dot for each reading', 'Shows every one, and the odd ones out', 'Busy when there are many')),
@@ -123,8 +131,8 @@ export const TREE: Record<Shape, Partial<Record<Says, Leaf>>> = {
 };
 
 /** Something drawn on a chart to help it say more. */
-export interface Extra { id: string; name: string; why: string; /** Where it comes from: worked out of the rows, or given by a person. */ from: 'rows' | 'you'; /** How it is done today, or nothing. */ how?: string; when?: (facts: Facts) => boolean }
-const PICK: Extra = { id: 'pick', name: 'One picked out', why: 'Says which one the chart is about', from: 'you', how: 'accent' };
+export interface Extra { id: string; name: string; why: string; /** Where it comes from: worked out of the rows, or given by a person. */ from: 'rows' | 'you'; /** How it is done today, or nothing. */ how?: string; when?: (facts: Facts, says: Says) => boolean }
+const PICK: Extra = { id: 'pick', name: 'One picked out', why: 'Says which one the chart is about', from: 'you', how: 'accent', when: (f) => f.shape !== 'grid' };
 export const EXTRAS: Record<string, readonly Extra[]> = {
   TimeSeriesChart: [
     { id: 'trend', name: 'Trend line', why: 'Shows the direction under the noise', from: 'rows', how: 'a second series', when: (f) => f.moments >= 12 && f.groups <= 1 },
@@ -132,7 +140,8 @@ export const EXTRAS: Record<string, readonly Extra[]> = {
     { id: 'limit', name: 'Limit', why: 'Says what is too much', from: 'you', how: 'thresholds' },
     { id: 'band', name: 'Usual range', why: 'Says whether a change is unusual', from: 'rows', when: (f) => f.moments >= 12 },
   ],
-  BarChart: [PICK, { id: 'target', name: 'Target line', why: 'Says what was wanted', from: 'you' }],
+  BarChart: [PICK, { id: 'limit', name: 'Target line', why: 'Says what was wanted', from: 'you', how: 'target', when: (f, says) => f.shape !== 'grid' && says !== 'part' && says !== 'deviation' }],
+  RankChart: [{ ...PICK, how: 'emphasis' }],
   ScatterChart: [
     { id: 'pick', name: 'A few named', why: 'Names the ones that matter', from: 'you', how: 'named' },
     { id: 'trend', name: 'Trend line', why: 'Shows whether the two go together', from: 'rows', when: (f) => f.rows >= 12 },
@@ -155,4 +164,4 @@ export function shortlist(facts: Facts, says: Says): Branch {
 }
 
 /** What can be drawn on a chart to say more, for these rows. */
-export const extras = (facts: Facts, chart: string | undefined): readonly Extra[] => (EXTRAS[chart ?? ''] ?? []).filter((extra) => extra.when?.(facts) ?? true);
+export const extras = (facts: Facts, says: Says, chart: string | undefined): readonly Extra[] => (EXTRAS[chart ?? ''] ?? []).filter((extra) => extra.when?.(facts, says) ?? true);

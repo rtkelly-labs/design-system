@@ -2,13 +2,13 @@
 
 import { createElement, useMemo, type ElementType, type ReactNode } from 'react';
 import {
-  BarChart, BulletChart, DataTable, DependencyCircle, Gauge, IncidentTimeline, LatencyHeatmap, LatencyHistogram, ScatterChart, ServiceMap, Sparkline, StatCard, TimeSeriesChart,
+  BarChart, BoxPlot, BulletChart, DataTable, DependencyCircle, Gauge, HeatGrid, IncidentTimeline, LatencyHeatmap, LatencyHistogram, RankChart, ScatterChart, ServiceMap, Sparkline, StatCard, TimeSeriesChart,
 } from '@rtkelly-labs/design-system';
 import { isSpec, isWritten, specOf, type Plan, type Spec } from '@/lib/charts/spec';
 
 /** A spec is untyped here and typed in the code it prints, which `charts.test.ts` compiles. */
 const COMPONENTS: Readonly<Record<string, ElementType>> = {
-  BarChart, BulletChart, DataTable: DataTable as ElementType, DependencyCircle, Gauge, IncidentTimeline, LatencyHeatmap, LatencyHistogram, ScatterChart, ServiceMap, Sparkline, StatCard, TimeSeriesChart,
+  BarChart, BoxPlot, BulletChart, DataTable: DataTable as ElementType, DependencyCircle, Gauge, HeatGrid, IncidentTimeline, LatencyHeatmap, LatencyHistogram, RankChart, ScatterChart, ServiceMap, Sparkline, StatCard, TimeSeriesChart,
 };
 
 /** A table's cell may be a chart of its own, which its column gives as a spec. */

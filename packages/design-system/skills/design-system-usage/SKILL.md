@@ -24,6 +24,29 @@ import '@rtkelly-labs/design-system/styles.css';
 import { Button, DataTable, ThemeProvider } from '@rtkelly-labs/design-system';
 ```
 
+## Which chart
+
+Pick by what the rows hold, then by what the chart should say. The guide
+`Choosing a chart` on the docs site does it with your own rows, and prints the code.
+
+| The rows | Component |
+| --- | --- |
+| One number for each name | `BarChart`, longest first |
+| A number for each pair of names, four or fewer of one | `BarChart` with `series`, and `stacked` when they add up |
+| A number for each pair of names, more of both | `HeatGrid` |
+| Many numbers for each name | `BoxPlot` |
+| Many numbers and no names | `LatencyHistogram` |
+| Two numbers each | `ScatterChart`, with `grouped` from a few hundred |
+| A number for each moment | `TimeSeriesChart`, or `Sparkline` inside a card or a row |
+| Who is ahead at each moment | `RankChart` |
+| Many numbers for each moment | `LatencyHeatmap` |
+| A value and its target | `BulletChart`, or `Gauge` inside a line of text |
+
+- Names with an order of their own, such as `Low` to `High`, take
+  `colorStrategy="ordered"` on `BarChart`.
+- Where a few values are far above the rest, `HeatGrid` takes `scale="quantile"`.
+- Past four series, colours cannot all be told apart. Use `emphasis`, or another chart.
+
 ## Non-negotiables
 
 1. **Never hardcode colours.** Colours are addressed by role via Tailwind
