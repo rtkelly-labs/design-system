@@ -402,7 +402,8 @@ export function ToastProvider(
           onFocus={(event) => {
             props.onFocus?.(event);
             const { currentTarget: stack, relatedTarget: from } = event;
-            if (!stack.contains(from)) cameFrom.current = { stack, from: from as HTMLElement | null };
+            // Nothing when the window comes back to what had focus in it. Where that came from still holds.
+            if (from && !stack.contains(from)) cameFrom.current = { stack, from: from as HTMLElement | null };
           }}
         >
           <ToastList messages={messages} cameFrom={cameFrom} />

@@ -420,6 +420,19 @@ describe('Toast — while it closes', () => {
     await end();
   });
 
+  it('remembers where Tab came from when the window was left and came back', async () => {
+    const { api } = mount();
+    act(() => void api().show({ title: 'One', timeout: 0 }));
+    const page = screen.getByRole('button', { name: 'Page control' });
+    act(() => page.focus());
+    act(() => dismiss().focus());
+    // The browser focuses the same control again, and names nothing it came from.
+    fireEvent.focus(dismiss(), { relatedTarget: null });
+    fireEvent.click(dismiss());
+    expect(document.activeElement).toBe(page);
+    await end();
+  });
+
   it('gives its place to the one that waits at once, not when it has gone', async () => {
     const { api } = mount({ limit: 1 });
     act(() => void api().show({ title: 'First', timeout: 0 }));
