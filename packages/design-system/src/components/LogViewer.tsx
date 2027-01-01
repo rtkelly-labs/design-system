@@ -276,11 +276,21 @@ export function LogViewer(
   };
 
   // ---- Roving focus ----------------------------------------------------
-  const [activeId, setActiveId] = useState<string | null>(null);
+  // The line, and the lines it was among: its place is still known when it has been filtered out, here or by the consumer.
+  const [active, setActive] = useState<{ line: LogEntry; among: readonly LogEntry[] } | null>(null);
+  const foundIndex = active === null ? -1 : rows.findIndex((entry) => entry.id === active.line.id);
+  // Where the active line was, when it has been filtered out: how many lines come before it.
+  const gap = (() => {
+    if (active === null || foundIndex !== -1) return null;
+    const { line, among } = active;
+    // Lines of the same time keep the order they came in.
+    const earlier = new Set(among.slice(0, among.findIndex((entry) => entry.id === line.id)).map((entry) => entry.id));
+    return rows.filter((entry) => (entry.time === line.time ? earlier.has(entry.id) : entry.time < line.time === (order === 'asc'))).length;
+  })();
   const activeIndex = (() => {
-    const found = activeId === null ? -1 : rows.findIndex((entry) => entry.id === activeId);
-    if (found !== -1) return found;
+    if (foundIndex !== -1) return foundIndex;
     if (!rows.length) return -1;
+    if (gap !== null) return Math.min(gap, rows.length - 1);
     return follow ? (order === 'asc' ? rows.length - 1 : 0) : 0;
   })();
   const rowRefs = useRef(new Map<string, HTMLButtonElement>());
@@ -299,7 +309,7 @@ export function LogViewer(
     const target = rows[Math.max(0, Math.min(rows.length - 1, index))];
     if (!target) return;
     pendingFocus.current = target.id;
-    setActiveId(target.id);
+    setActive({ line: target, among: entries });
     if (virtual) virtualizer.scrollToIndex(rows.indexOf(target), { align: 'auto' });
     const node = rowRefs.current.get(target.id);
     if (node) {
@@ -311,7 +321,20 @@ export function LogViewer(
       scrollRef.current?.focus({ preventScroll: true });
     }
   };
-  const activeRendered = activeIndex !== -1 && rendered.includes(activeIndex);
+  // A line that is scrolled out of the window, or filtered out, takes its focus along. The box has it then, and
+  // steers as that line would, without going back to it.
+  const focusInList = useRef(false);
+  const holding = useRef(false);
+  // The one tab stop is the box for as long, or Tab would go to a line rather than leave.
+  const [isHeld, setIsHeld] = useState(false);
+  useLayoutEffect(() => {
+    if (!focusInList.current || document.activeElement !== document.body) return;
+    focusInList.current = false;
+    holding.current = true;
+    scrollRef.current?.focus({ preventScroll: true });
+    holding.current = false;
+  });
+  const isLineStop = !isHeld && activeIndex !== -1 && rendered.includes(activeIndex);
 
   const setOpen = (id: string, open: boolean) => {
     setExpanded((current) => {
@@ -369,17 +392,17 @@ export function LogViewer(
             if (node) rowRefs.current.set(entry.id, node);
             else rowRefs.current.delete(entry.id);
           }}
-          tabIndex={index === activeIndex ? 0 : -1}
+          tabIndex={index === activeIndex && !isHeld ? 0 : -1}
           aria-expanded={open}
           aria-controls={open ? detailId : undefined}
           aria-label={describeLogEntry(entry, messages.timeZone)}
           className={styles.summary()}
           onClick={() => {
-            setActiveId(entry.id);
+            setActive({ line: entry, among: entries });
             setOpen(entry.id, !open);
           }}
           onFocus={() => {
-            setActiveId(entry.id);
+            setActive({ line: entry, among: entries });
             hover(entry);
           }}
           onKeyDown={(event) => onRowKeyDown(event, index, entry)}
@@ -447,17 +470,31 @@ export function LogViewer(
         aria-label={label ?? messages.label}
         // The list is the one tab stop. When the active line has been windowed
         // away, the box itself takes the stop and hands focus back to it.
-        tabIndex={activeRendered ? -1 : 0}
+        tabIndex={isLineStop ? -1 : 0}
         className={styles.scroll()}
         style={scrollBoxStyle(height)}
         onScroll={onScroll}
         onMouseLeave={leave}
+        onBlur={() => {
+          focusInList.current = false;
+          setIsHeld(false);
+        }}
         onFocus={(event) => {
+          focusInList.current = event.target !== event.currentTarget;
+          if (holding.current) {
+            setIsHeld(true);
+            return;
+          }
           if (event.target === event.currentTarget && activeIndex !== -1 && !pendingFocus.current) moveTo(activeIndex);
         }}
         onKeyDown={(event) => {
           // While the box holds the stop, it steers as the active line would.
-          if (event.target === event.currentTarget && activeIndex !== -1) onRowKeyDown(event, activeIndex, rows[activeIndex]);
+          if (event.target !== event.currentTarget || activeIndex === -1) return;
+          // A line that is gone has nothing to open or close, and its neighbour was not asked to.
+          if (gap !== null && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) return;
+          // From a line that is gone, down is the line after it and up the one before.
+          const from = gap === null ? activeIndex : event.key === 'ArrowDown' || event.key === 'PageDown' ? gap - 1 : gap;
+          onRowKeyDown(event, from, rows[activeIndex]);
         }}
       >
         {showHeader ? (

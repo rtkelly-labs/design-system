@@ -1,7 +1,7 @@
 'use client';
 
 import type { RefAttributes } from 'react';
-import type { LinkComponentProps } from '@rtkelly-labs/design-system';
+import type { LinkComponentProps } from '@umbound/design-system';
 import { RouterLink } from '@/components/chrome/RouterLink';
 import { SAMPLES, sampleHref } from '@/content/samples';
 

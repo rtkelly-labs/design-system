@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@rtkelly-labs/design-system';
+import { Button } from '@umbound/design-system';
 
 export default function ButtonVariants() {
   return (

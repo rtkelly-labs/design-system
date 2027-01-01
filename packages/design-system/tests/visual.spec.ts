@@ -125,6 +125,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-overlays-contextmenu--nested-areas', snapshot: 'contextmenu-nested-areas.png' },
   // `fullPage`: the report frame is a page, and the part most likely to drift
   // — the header strip against the body rhythm — is only visible whole.
+  { id: 'components-reports-reportdocument--name-as-title', snapshot: 'reportdocument-name-as-title.png' },
   {
     id: 'components-reports-reportdocument--quality-gate',
     snapshot: 'reportdocument-quality-gate.png',
@@ -454,6 +455,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-layout-splitpane--vertical', snapshot: 'splitpane-vertical.png' },
   { id: 'components-layout-splitpane--stacked', snapshot: 'splitpane-stacked.png' },
   { id: 'components-data-alertlist--mixed', snapshot: 'alertlist-mixed.png' },
+  { id: 'components-data-alertlist--long-name-with-actions', snapshot: 'alertlist-long-name-with-actions.png' },
   { id: 'components-data-alertlist--filtered', snapshot: 'alertlist-filtered.png' },
   { id: 'components-data-incidenttimeline--resolved', snapshot: 'incidenttimeline-resolved.png' },
   { id: 'components-feedback-freshnessindicator--fresh', snapshot: 'freshnessindicator-fresh.png' },
@@ -1091,7 +1093,6 @@ interface NarrowCase {
   phone?: boolean;
   required: string;
   minWidth: number;
-  mayEllipsize?: string;
   wideGrid?: string;
   /** How many columns `wideGrid` has with room and without. Five and two when left out. */
   columns?: readonly [wide: number, narrow: number];
@@ -1104,11 +1105,10 @@ const NARROW_CASES: NarrowCase[] = [
     story: 'components-data-alertlist--mixed',
     root: '[data-slot="alert-list"]',
     width: 360,
-    required: '[data-slot="alert-list-name"]',
-    minWidth: 56,
+    required: '[data-slot="alert-list-name"], [data-slot="alert-list-service"], [data-slot="alert-list-summary"]',
+    minWidth: 20,
     wideGrid: '[data-slot="alert-list-item"] > :first-child',
     columns: [4, 1],
-    mayEllipsize: '[data-slot="alert-list-service"], [data-slot="alert-list-summary"]',
     shorten: '[data-slot="alert-list-name"], [data-slot="alert-list-service"], [data-slot="alert-list-summary"], [data-slot="alert-list-value"]',
   },
   {
@@ -1223,16 +1223,16 @@ test('a German title breaks at a syllable once hyphens are on, and never in code
   const id = 'foundations-type-roles--hyphens';
   await page.goto(`/iframe.html?id=${id}&viewMode=story`);
   await waitForStoryReady(page, id);
-  // The letters on the first line of the word.
-  const firstLine = (region: string) => page.getByRole('region', { name: region }).getByText('Datenschutzgrundverordnung').evaluate(async (el) => {
+  // The letters on the first line of the title, which starts with a word longer than it.
+  const firstLine = (region: string) => page.getByRole('region', { name: region }).getByRole('heading').evaluate(async (el) => {
     await document.fonts.ready;
     const text = el.firstChild as Text;
     const letter = document.createRange();
     const top = (at: number) => { letter.setStart(text, at); letter.setEnd(text, at + 1); return [...letter.getClientRects()].at(-1)!.top; };
     return [...text.data].filter((_, at) => top(at) === top(0)).join('');
   });
-  await expect.poll(() => firstLine('auto')).toBe('Datenschutz');
-  expect(await firstLine('manual')).not.toBe('Datenschutz');
+  await expect.poll(() => firstLine('auto')).toBe('Benachrichtigungseinstel');
+  expect(await firstLine('manual')).toBe('Benachrichtigungseinstellu');
   await expect(page.getByRole('region', { name: 'auto' }).locator('code')).toHaveCSS('hyphens', 'manual');
 });
 
@@ -1274,21 +1274,21 @@ test.describe('Narrow containers', () => {
         await root.evaluate((el) => { el.parentElement!.style.cssText = ''; });
       }
       if (!entry.phone) await root.evaluate((el, width) => { el.style.width = width + 'px'; }, entry.width);
-      await expect.poll(() => root.evaluate(async (el, { required, minWidth, mayEllipsize, width }) => {
+      await expect.poll(() => root.evaluate(async (el, { required, minWidth, width, phone }) => {
         await document.fonts.ready;
         const issues: string[] = [];
         const bounds = el.getBoundingClientRect();
         if (bounds.width > width + 1) issues.push(`container grew to ${bounds.width}px`);
+        // Something may stick out of the page and not show: a table's `sr-only` words did.
+        const page = document.documentElement;
+        if (phone && page.scrollWidth > page.clientWidth) issues.push(`page scrolls sideways to ${page.scrollWidth}px`);
         const labels = el.querySelectorAll<HTMLElement>(required);
         if (!labels.length) issues.push(`missing ${required}`);
-        const optional = mayEllipsize ? el.querySelectorAll<HTMLElement>(mayEllipsize) : [];
-        for (const label of [...labels, ...optional]) {
+        for (const label of labels) {
           const rect = label.getBoundingClientRect();
-          const style = getComputedStyle(label);
-          const ellipsis = !label.matches(required) && style.textOverflow === 'ellipsis' && style.overflowX === 'hidden';
-          if (rect.width < (label.matches(required) ? minWidth : 1) || !rect.height ||
+          if (rect.width < minWidth || !rect.height ||
               rect.left < bounds.left - 1 || rect.right > bounds.right + 1 ||
-              (label.scrollWidth > label.clientWidth + 1 && !ellipsis) || label.scrollHeight > label.clientHeight + 1) {
+              label.scrollWidth > label.clientWidth + 1 || label.scrollHeight > label.clientHeight + 1) {
             issues.push(`${label.textContent} (${label.clientWidth} of ${label.scrollWidth}px)`);
           }
         }
@@ -1504,6 +1504,46 @@ test('TimeRangePicker keeps every preset inside a narrow pane', { tag: '@chromiu
   expect(clipped).toBe(0);
 });
 
+test('Menu gives focus back when it was opened again before it had closed', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Focus checks run in the chromium project');
+  const id = 'components-overlays-menu--actions';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  // The exit is as long as it is for a reader, or there is no time to open it again.
+  await page.addStyleTag({ content: '[data-slot="menu"] { transition: opacity 300ms !important; } [data-slot="menu"][data-ending-style] { opacity: 0; }' });
+  const opener = page.getByRole('button', { name: 'Actions' });
+  await opener.press('ArrowDown');
+  await expect(page.getByRole('menuitem').first()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await opener.press('ArrowDown');
+  await expect(page.getByRole('menuitem').first()).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});
+
+for (const [when, isReopened] of [['', false], [' after it was opened again and an item chosen', true]] as const) test(`Menu does not take focus back from a Tab that leaves the page${when}`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Focus checks run in the chromium project');
+  const id = 'components-overlays-menu--actions';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  await page.addStyleTag({ content: '[data-slot="menu"] { transition: opacity 300ms !important; } [data-slot="menu"][data-ending-style] { opacity: 0; }' });
+  const opener = page.getByRole('button', { name: 'Actions' });
+  await opener.press('ArrowDown');
+  await expect(page.getByRole('menuitem').first()).toBeFocused();
+  await page.keyboard.press('Tab');
+  if (isReopened) {
+    await opener.press('ArrowDown');
+    await expect(page.getByRole('menuitem').first()).toBeFocused();
+    await page.keyboard.press('Enter');
+  }
+  // A browser without a window has nothing past the last stop and goes round to the first. With one, focus is off the page.
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await page.waitForTimeout(200);
+  await expect(opener).not.toBeFocused();
+});
+
 test.describe('Dock', () => {
   const id = 'components-layout-appshell--dock';
 
@@ -1534,6 +1574,33 @@ test.describe('Dock', () => {
     await page.keyboard.press('Escape');
     await expect(page.locator('[data-slot="app-shell-dock"] button')).toBeFocused();
   });
+});
+
+test('LogViewer keeps focus when the line that has it is scrolled away', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Focus checks run in the chromium project');
+  const id = 'components-data-logviewer--large';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const box = page.locator('[data-slot="log-viewer-scroll"]');
+  await box.getByRole('button').last().press('Home');
+  const first = box.locator('[aria-posinset="1"] button').first();
+  await expect(first).toBeFocused();
+  await box.evaluate((element) => { element.scrollTop = element.scrollHeight / 2; });
+  await expect(first).toHaveCount(0);
+  await expect(box).toBeFocused();
+  // It stays where it was scrolled to, and the next key goes on from the line.
+  expect(await box.evaluate((element) => element.scrollTop)).toBeGreaterThan(1000);
+  await page.keyboard.press('ArrowDown');
+  const second = box.locator('[aria-posinset="2"] button').first();
+  await expect(second).toBeFocused();
+  // Away and back again: the line is drawn, and `Tab` still leaves the list rather than going to it.
+  await box.evaluate((element) => { element.scrollTop = element.scrollHeight / 2; });
+  await expect(box).toBeFocused();
+  await box.evaluate((element) => { element.scrollTop = 0; });
+  await expect(second).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(box.locator(':focus')).toHaveCount(0);
+  await expect(box).not.toBeFocused();
 });
 
 /**

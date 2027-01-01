@@ -159,7 +159,7 @@ describe('the lint rule', () => {
 
   it('knows a component of the same name from somewhere else', () => {
     const jsx = '<Toolbar><Input aria-label="Filter" /><Button>Go</Button></Toolbar>';
-    expect(lint(jsx, "import { Button, Input, Toolbar } from '@rtkelly-labs/design-system';")).toEqual(['a-field-on-a-line-has-a-width']);
-    expect(lint(jsx, "import { Button, Input } from '@rtkelly-labs/design-system'; import { Toolbar } from './OpsCommon';")).toEqual([]);
+    expect(lint(jsx, "import { Button, Input, Toolbar } from '@umbound/design-system';")).toEqual(['a-field-on-a-line-has-a-width']);
+    expect(lint(jsx, "import { Button, Input } from '@umbound/design-system'; import { Toolbar } from './OpsCommon';")).toEqual([]);
   });
 });

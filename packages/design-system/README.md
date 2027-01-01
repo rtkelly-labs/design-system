@@ -1,4 +1,4 @@
-# @rtkelly-labs/design-system
+# @umbound/design-system
 
 The design system for **ryankelly.dev** and every project beside it. **Chalk on slate, ink on paper**: two themes, `slate`
 and `sketch`, each drawn on its own terms, with square corners, hard lines and very little emphasis.
@@ -10,7 +10,7 @@ and `sketch`, each drawn on its own terms, with square corners, hard lines and v
 ## Install
 
 ```bash
-pnpm add @rtkelly-labs/design-system tailwindcss @tailwindcss/typography
+pnpm add @umbound/design-system tailwindcss @tailwindcss/typography
 ```
 
 ES modules only, for React and Tailwind v4, on Node 22 or later. Components that need no browser render on the server.
@@ -20,8 +20,8 @@ Before 1.0 a minor version may break: the
 ## Set up
 
 ```tsx
-import '@rtkelly-labs/design-system/styles.css';
-import { Button, Card, PageTitle, ThemeProvider } from '@rtkelly-labs/design-system';
+import '@umbound/design-system/styles.css';
+import { Button, Card, PageTitle, ThemeProvider } from '@umbound/design-system';
 
 export function App() {
   return (
@@ -40,7 +40,7 @@ in your own stylesheet:
 
 ```css
 @import "tailwindcss";
-@import "@rtkelly-labs/design-system/theme.css";
+@import "@umbound/design-system/theme.css";
 ```
 
 With `next build --webpack`, add the package to `experimental.optimizePackageImports`, or unused components stay in the
@@ -78,7 +78,7 @@ An entry with no reason fails, and so does one that no longer excuses anything. 
 ## Use colours by their job
 
 ```tsx
-import { Badge, accentVar } from '@rtkelly-labs/design-system';
+import { Badge, accentVar } from '@umbound/design-system';
 
 <Badge accent="danger">Failed</Badge>
 <p className="bg-surface-raised text-intent-danger" />
@@ -86,8 +86,8 @@ import { Badge, accentVar } from '@rtkelly-labs/design-system';
 ```
 
 A colour is asked for by what it does, never by what it looks like, so it is right on both themes. Outside the browser, use
-the [Design Tokens](https://www.designtokens.org) files under `@rtkelly-labs/design-system/tokens/` and the terminal
-schemes under `@rtkelly-labs/design-system/terminal/`.
+the [Design Tokens](https://www.designtokens.org) files under `@umbound/design-system/tokens/` and the terminal
+schemes under `@umbound/design-system/terminal/`.
 
 ## Documentation sites
 
@@ -109,7 +109,7 @@ library the application has, or from an object written by hand:
 
 ```tsx
 'use client';
-import { LocaleProvider, type MessagesOverride } from '@rtkelly-labs/design-system';
+import { LocaleProvider, type MessagesOverride } from '@umbound/design-system';
 
 const german: MessagesOverride = {
   modal: { close: 'Dialog schließen', dismiss: 'Schließen' },
@@ -164,6 +164,6 @@ The package ships skills in `skills/`: how to use it, and how to judge the resul
 ## Try an unreleased change
 
 Comment `/publish-dev` on a pull request. After a maintainer approves the build, install it with
-`pnpm add @rtkelly-labs/design-system@dev`.
+`pnpm add @umbound/design-system@dev`.
 
 MIT. Some components are adapted from mdxcn, and the icons are Material Symbols: see the `LICENSE-*` files.

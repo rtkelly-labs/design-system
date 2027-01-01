@@ -1,7 +1,7 @@
 /** Which token a colour is, for each job a colour can have: plain data, so the rules can be tested without a browser. */
 
-import { LEVELS, nearestColors, parseColor, toHex } from '@rtkelly-labs/design-system';
-import type { ThemeLevel } from '@rtkelly-labs/design-system';
+import { LEVELS, nearestColors, parseColor, toHex } from '@umbound/design-system';
+import type { ThemeLevel } from '@umbound/design-system';
 
 export interface Match {
   job: string;

@@ -1,4 +1,4 @@
-import { ContrastIcon, Feature, FeatureGrid, LayersIcon, PaletteIcon, PointerIcon, SquareIcon } from '@rtkelly-labs/design-system';
+import { ContrastIcon, Feature, FeatureGrid, LayersIcon, PaletteIcon, PointerIcon, SquareIcon } from '@umbound/design-system';
 
 export function Principles() {
   return (

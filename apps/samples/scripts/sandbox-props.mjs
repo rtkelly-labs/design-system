@@ -13,7 +13,7 @@ import ts from 'typescript';
 import { DRAWN } from '../src/apps/sandbox/drawn.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ENTRY = path.join(ROOT, 'node_modules/@rtkelly-labs/design-system/dist/index.d.ts');
+const ENTRY = path.join(ROOT, 'node_modules/@umbound/design-system/dist/index.d.ts');
 const OUT = path.join(ROOT, 'src/apps/sandbox/props.ts');
 /**
  * What a component is doing at the time, or which element it is: not a way for it to look.
@@ -33,7 +33,7 @@ const program = ts.createProgram([ENTRY], {
 });
 const checker = program.getTypeChecker();
 const source = program.getSourceFile(ENTRY);
-if (!source) throw new Error('The design system is not built. Run `pnpm --filter @rtkelly-labs/design-system build` first.');
+if (!source) throw new Error('The design system is not built. Run `pnpm --filter @umbound/design-system build` first.');
 const exported = new Map(checker.getExportsOfModule(checker.getSymbolAtLocation(source)).map((one) => [one.name, one]));
 
 /** The values a type allows, or `undefined` when it is not a short list of them. */
