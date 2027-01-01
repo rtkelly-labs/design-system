@@ -13,17 +13,18 @@ import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { citeIntent } from '../src/lib/intents.ts';
 import { applyExceptionsFile, lintSource } from '../src/cli/dsLint.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EXCEPTIONS = 'type-exceptions.json';
 
 /** The rules name what they refuse. */
-const RULES = 'src/lib/typeRules.ts';
+const RULES = ['src/lib/typeRules.ts', 'src/lib/formRules.ts'];
 
 const files = globSync('src/{components,lib}/**/*.{ts,tsx}', { cwd: ROOT })
   .map((file) => file.split(path.sep).join('/'))
-  .filter((file) => file !== RULES && !/\.test\.tsx?$/.test(file))
+  .filter((file) => !RULES.includes(file) && !/\.test\.tsx?$/.test(file))
   .sort();
 
 const results = files.map((file) => lintSource(file, readFileSync(path.join(ROOT, file), 'utf8'), ['type'], { rolesOnly: true }));
@@ -34,7 +35,7 @@ const { remaining, excused, problems } = applyExceptionsFile(found, JSON.parse(r
 if (process.argv.includes('--list')) {
   for (const f of excused) console.log(`${f.file}:${f.line}  ${f.match}`);
 }
-for (const f of remaining) console.error(`${f.file}:${f.line}  ${f.match}\n    ${f.fix}`);
+for (const f of remaining) console.error(`${f.file}:${f.line}  ${f.match}\n    ${f.fix}\n    Why: ${citeIntent(f.intent)}`);
 for (const e of inline) console.error(`${e.file}:${e.line}  ds-allow-type: is not used here. List the site in ${EXCEPTIONS}.`);
 for (const problem of problems) console.error(`${EXCEPTIONS}: ${problem}`);
 

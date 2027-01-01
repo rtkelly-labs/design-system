@@ -2,7 +2,13 @@ import { formatNumber } from './format';
 
 /**
  * Which words there is room for on a chart, and where they go. Pure, so it is tested on data nobody picked: each function
- * is given a way to measure text, and keeps labels clear of each other by leaving out the least important first.
+ * is given a way to measure text. No two labels touch and none leaves the chart. What gives way, in this order:
+ *
+ * 1. Steps on the axis: two to five round numbers, in one unit for the whole axis. The axis stays.
+ * 2. Digits: `12.8k` and then `13k`, until two bars that look different would read the same.
+ * 3. The place: a name goes on two lines, upright bars turn sideways, and a name beside a point moves to the nearest
+ *    clear spot with a line to it.
+ * 4. The label, the most important last. A warning's words go before a danger's, and its line stays.
  */
 
 /** The size of a chart's labels, in px: the `note` type role. */

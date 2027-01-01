@@ -72,8 +72,8 @@ env:
   # on the run page for 7, because `evidence-archive.yml` publishes them as
   # release assets that do not expire.
   EVIDENCE_RETENTION: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 14 || 7 }}
-  # Which weekly release a main commit's evidence goes to is its commit time's
-  # ISO week; the manifest records it so the archive and readers agree.
+  # Which daily release a main commit's evidence goes to is its commit time's
+  # UTC date; the manifest records it so the archive and readers agree.
   EVIDENCE_COMMIT_TIME: ${{ github.event.head_commit.timestamp }}
 
 jobs:

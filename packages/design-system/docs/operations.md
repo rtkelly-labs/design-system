@@ -47,7 +47,8 @@ type surface and pictures are data; a threshold on any of them gets raised until
   image. See [ADR 0009](./adr/0009-no-golden-images.md). It runs when the pull request is
   labelled `ready-to-merge`, or on a `/evidence` comment.
 - **Every part is named `evidence-<part>-<sha>`** and listed in a manifest. A pull request's parts expire; `main`'s are
-  published as assets of a weekly `evidence-<ISO week>` prerelease and kept.
+  published as assets of a daily `evidence-<UTC date>` prerelease and kept. Readers also find the
+  `evidence-<ISO week>` ones.
 - **A part whose content did not change is not stored again.** The manifest points at the commit that stored it.
 - **DS-Score is evidence too.** `pnpm score` adds up what the other checks measure, and a pull request's run shows what
   moved. A broken invariant caps it, and the check that owns the invariant is what blocks the merge. How it is worked
