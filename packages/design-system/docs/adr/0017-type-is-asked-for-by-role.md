@@ -52,6 +52,10 @@ it, `heading-3` a dialog, a panel or a large card, and `heading-4` a small card,
 number says how large a heading is drawn, not which tag it has: the outline picks `h2` or `h3`, so
 nobody skips a tag to get a size.
 
+**A heading breaks a word longer than its line**, so a long word in any language, or a name with no spaces,
+stays inside its box. The other roles do not: in a button, a badge or a table it lets columns shrink until short
+words break too. A component with one of those says so itself.
+
 **Strength still belongs to each part.** A part chooses `type-strong` or `type-normal` where it differs
 from its role. The setting says only what "strong" looks like, so this is not the page-wide weight
 switch that [DESIGN.md §6](../../../../DESIGN.md) rejects.

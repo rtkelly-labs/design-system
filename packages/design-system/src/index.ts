@@ -1,4 +1,4 @@
-// @rtkelly-labs/design-system main entrypoint
+// @umbound/design-system main entrypoint
 
 export * from './tokens';
 

@@ -211,9 +211,9 @@ export const heatGrid = {
 export const boxPlot = {
   /** In place of the chart, when there is no number. */
   empty: 'No data to show.',
-  /** Under the chart, when no row is pointed at: how to read a box. `far` is when there are dots, and `past` when some are too far out to draw. */
-  how: (far: boolean, past: boolean) =>
-    `The line is the median${far ? ', the box holds half of them, and a dot is one far out.' : ' and the box holds half of them.'}${past ? ' Any past the edge are counted there.' : ''}`,
+  /** Under the chart, when no row is pointed at: how to read a box. `far` is when there are dots, `past` when some are too far out to draw, and `few` when a row has every number as a dot and no box. */
+  how: (far: boolean, past: boolean, few = false) =>
+    `The line is the median${far && !few ? ', the box holds half of them, and a dot is one far out.' : ' and the box holds half of them.'}${few ? (far ? ' A dot is one far out or, where there is no box, each of them.' : ' Where there is no box, a dot is each of them.') : ''}${past ? ' Any past the edge are counted there.' : ''}`,
   /** The same, when there are too few in every row for a box. */
   howFew: 'A dot is one of them, and the line is the median.',
   /** One row, read out and written under the chart. The numbers are written already. `far` is how many are far out. */

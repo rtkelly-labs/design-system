@@ -18,7 +18,7 @@ import {
   TableRow,
   cn,
   useTheme,
-} from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
 import { SAID_ABOVE } from '../samples/useEmbedded';
 import { COMPONENT_TIERS, TIERS, type TierId } from './manifest';
 

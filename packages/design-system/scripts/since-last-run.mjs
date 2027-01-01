@@ -11,6 +11,9 @@
  * After a quiet month it stops trying, and exits 1 instead, so a red result is
  * never replaced by a skipped green one.
  *
+ * `--same-commit` is for a random run, which looks at something else each time: only a
+ * quiet month stops it.
+ *
  * It only skips on an answer. A dispatch, no earlier run or a failed lookup runs.
  */
 
@@ -22,18 +25,18 @@ const DAY = 24 * 60 * 60 * 1000;
 export const QUIET_DAYS = 30;
 
 /** `{ run, last, why, failing }` for the commit `sha`, committed at `committed`, given the workflow's runs on `main`, newest first. */
-export function decide({ event, sha, committed, runs, now = Date.now() }) {
+export function decide({ event, sha, committed, runs, sameCommit = false, now = Date.now() }) {
   // A dispatch publishes nothing and may be of any branch, so it is not a run to skip on.
   const own = (runs ?? []).filter((run) => ['schedule', 'push'].includes(run.event) && run.head_branch === 'main');
   const last = own.find((run) => run.conclusion === 'success')?.head_sha ?? null;
   if (event !== 'schedule') return { run: true, last, why: `asked for by ${event}` };
   const age = (now - Date.parse(committed ?? '')) / DAY;
-  if (last === sha) return { run: false, last, why: 'no commit since the last passing run' };
+  if (last === sha && !sameCommit) return { run: false, last, why: 'no commit since the last passing run' };
   if (age > QUIET_DAYS) {
     const failing = own.find((run) => run.head_sha === sha && run.conclusion)?.conclusion === 'failure';
     return { run: false, last, failing, why: `no commit for ${Math.floor(age)} days${failing ? ', and this one still fails' : ''}` };
   }
-  return { run: true, last, why: last ? `new commits since ${last.slice(0, 7)}` : 'no earlier passing run' };
+  return { run: true, last, why: last === sha ? 'the same commit, at random again' : last ? `new commits since ${last.slice(0, 7)}` : 'no earlier passing run' };
 }
 
 async function github(path) {
@@ -46,7 +49,7 @@ async function github(path) {
 }
 
 async function main() {
-  const { values } = parseArgs({ options: { workflow: { type: 'string' } } });
+  const { values } = parseArgs({ options: { workflow: { type: 'string' }, 'same-commit': { type: 'boolean' } } });
   if (!values.workflow) throw new Error('--workflow is required');
   const { GITHUB_SHA: sha, GITHUB_EVENT_NAME: event, GITHUB_OUTPUT } = process.env;
   let answer = { run: true, last: null, why: 'could not look up the last run' };
@@ -55,7 +58,7 @@ async function main() {
       github(`/commits/${sha}`),
       github(`/actions/workflows/${values.workflow}/runs?branch=main&per_page=100`),
     ]);
-    answer = decide({ event, sha, committed: commit.commit.committer.date, runs: listed.workflow_runs });
+    answer = decide({ event, sha, committed: commit.commit.committer.date, runs: listed.workflow_runs, sameCommit: values['same-commit'] });
   } catch (error) {
     console.log(`::warning::since-last-run: ${error.message}`);
   }

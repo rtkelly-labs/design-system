@@ -1,4 +1,4 @@
-import type { DependencyGraph } from '@rtkelly-labs/design-system';
+import type { DependencyGraph } from '@umbound/design-system';
 
 /**
  * The files of a real C# source generator, `umbound/Parquet.SourceGenerator` at commit 348590d:

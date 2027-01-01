@@ -123,7 +123,7 @@ export const FORM_RULES: readonly FormRule[] = [
     label: 'Icons from another set',
     intent: 'icon',
     pattern: /\bfrom\s*['"](?:lucide-react|react-icons|react-feather|@heroicons\/|@mui\/icons-material|@tabler\/icons|@phosphor-icons\/|@fortawesome\/|@radix-ui\/react-icons)[^'"]*['"]/g,
-    fix: 'Import the icon from @rtkelly-labs/design-system, or draw one with createIcon or drawIcon.',
+    fix: 'Import the icon from @umbound/design-system, or draw one with createIcon or drawIcon.',
   },
   {
     id: 'emojiHeading',

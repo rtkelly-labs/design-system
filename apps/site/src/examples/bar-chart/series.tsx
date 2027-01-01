@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { BarChart, SegmentedControl, type BarChartDatum } from '@rtkelly-labs/design-system';
+import { BarChart, SegmentedControl, type BarChartDatum } from '@umbound/design-system';
 
 const data: BarChartDatum[] = [
   { label: 'Cart', series: 'Low', value: 14 },

@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect } from 'react';
-import type { AppShellSetting } from '@rtkelly-labs/design-system';
+import type { AppShellSetting } from '@umbound/design-system';
 
 /** Set by `SamplesShell`. */
 export const PageSettingContext = createContext<(setting: AppShellSetting | null) => void>(() => {});

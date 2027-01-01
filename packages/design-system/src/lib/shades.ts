@@ -22,7 +22,7 @@ export type ShadeScale = 'even' | 'quantile';
 /** What a step can be, times a power of ten. */
 const NICE = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 15, 20];
 /** Without what floating point leaves behind: 0.1 * 3 is 0.3. */
-const tidy = (value: number) => Number(value.toPrecision(12));
+const tidy = (value: number) => Number(value.toPrecision(15));
 
 /** The same shades in a drawing. */
 export const SHADE_FILLS = ['fill-accent-primary/10', 'fill-accent-primary/27', 'fill-accent-primary/45', 'fill-accent-primary'] as const;
@@ -39,12 +39,16 @@ export function shadeStarts(values: readonly number[], scale: ShadeScale = 'even
   const [low, high] = domain ?? values.reduce(([least, most], value) => [Math.min(least, value), Math.max(most, value)], [Infinity, -Infinity]);
   if (!Number.isFinite(low) || !Number.isFinite(high)) return [];
   if (high <= low) return [low];
-  const size = 10 ** Math.floor(Math.log10((high - low) / SHADES.length));
+  const power = Math.floor(Math.log10((high - low) / SHADES.length));
+  // Divided for a small step, because 10 ** -2 is not exact and 10 ** 2 is.
+  const times = (amount: number) => (power < 0 ? amount / 10 ** -power : amount * 10 ** power);
   for (const nice of NICE) {
-    const step = tidy(nice * size);
+    const step = times(nice);
     const first = Math.floor(tidy(low / step));
     if (tidy((high - first * step) / step) <= SHADES.length) {
-      return SHADES.map((_, i) => tidy((first + i) * step)).filter((start) => start < high);
+      const starts = [...new Set(SHADES.map((_, i) => times(tidy((first + i) * nice))))].filter((start) => start < high);
+      // Two numbers can be so close that there is nothing between them.
+      return starts.length > 1 ? starts : [low, high];
     }
   }
   return [low];

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { cn } from '@rtkelly-labs/design-system';
+import { cn } from '@umbound/design-system';
 import { PLACES } from '../front/places';
 import { LETTERS, NARROW, swell, WIDE } from './squares';
 import type { Field } from './squares';

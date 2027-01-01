@@ -1,6 +1,6 @@
 'use client';
 
-import { BarChart, type BarChartDatum } from '@rtkelly-labs/design-system';
+import { BarChart, type BarChartDatum } from '@umbound/design-system';
 import { REGION_LATENCY } from '@/data/fixtures';
 
 const SLO_MS = 150;

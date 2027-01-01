@@ -1,4 +1,4 @@
-import { cn } from '@rtkelly-labs/design-system';
+import { cn } from '@umbound/design-system';
 import { CLEAR, Floor, Sun } from '../blog/Horizon';
 import { FrontPage, TopRow } from '../front/Front';
 import { STANDING, Title } from '../front/Title';

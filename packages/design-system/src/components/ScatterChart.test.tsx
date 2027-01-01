@@ -114,6 +114,12 @@ describe('ScatterChart', () => {
       fireEvent.keyDown(chart(), { key: 'Enter' });
       expect(onSelectedChange).not.toHaveBeenCalled();
     });
+    it('goes on from the square of a point that is no longer selected', () => {
+      render(<ScatterChart points={[...points, ...heap, { id: 'far', x: 5000, y: 9 }]} {...axes} grouped defaultSelectedId="h4" />);
+      fireEvent.focus(chart());
+      fireEvent.keyDown(chart(), { key: 'Escape' });
+      expect(active()).toMatch(/^9 points/);
+    });
     it('draws or counts every point, whatever they are', async () => {
       const value = fc.oneof(fc.integer({ min: 0, max: 50 }), fc.double({ min: -1000, max: 1000, noNaN: true }));
       await fc.assert(fc.property(fc.array(fc.record({ x: value, y: value }), { minLength: 1, maxLength: 200 }), (list) => {

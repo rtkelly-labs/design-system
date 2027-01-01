@@ -1,6 +1,6 @@
 'use client';
 
-import { DataTable } from '@rtkelly-labs/design-system';
+import { DataTable } from '@umbound/design-system';
 import { REGIONS, SERVICES, seeded } from '@/data/fixtures';
 
 interface LogLine {
