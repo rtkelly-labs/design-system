@@ -125,6 +125,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-overlays-contextmenu--nested-areas', snapshot: 'contextmenu-nested-areas.png' },
   // `fullPage`: the report frame is a page, and the part most likely to drift
   // — the header strip against the body rhythm — is only visible whole.
+  { id: 'components-reports-reportdocument--name-as-title', snapshot: 'reportdocument-name-as-title.png' },
   {
     id: 'components-reports-reportdocument--quality-gate',
     snapshot: 'reportdocument-quality-gate.png',
@@ -1202,11 +1203,14 @@ test.describe('Narrow containers', () => {
         await root.evaluate((el) => { el.parentElement!.style.cssText = ''; });
       }
       if (!entry.phone) await root.evaluate((el, width) => { el.style.width = width + 'px'; }, entry.width);
-      await expect.poll(() => root.evaluate(async (el, { required, minWidth, mayEllipsize, width }) => {
+      await expect.poll(() => root.evaluate(async (el, { required, minWidth, mayEllipsize, width, phone }) => {
         await document.fonts.ready;
         const issues: string[] = [];
         const bounds = el.getBoundingClientRect();
         if (bounds.width > width + 1) issues.push(`container grew to ${bounds.width}px`);
+        // Something may stick out of the page and not show: a table's `sr-only` words did.
+        const page = document.documentElement;
+        if (phone && page.scrollWidth > page.clientWidth) issues.push(`page scrolls sideways to ${page.scrollWidth}px`);
         const labels = el.querySelectorAll<HTMLElement>(required);
         if (!labels.length) issues.push(`missing ${required}`);
         const optional = mayEllipsize ? el.querySelectorAll<HTMLElement>(mayEllipsize) : [];
