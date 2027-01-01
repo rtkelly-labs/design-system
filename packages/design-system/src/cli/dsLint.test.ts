@@ -1,10 +1,13 @@
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
+import { OVERRIDE_RULES } from '../lib/overrideRules';
+import { TOKEN_RULES } from '../lib/tokenRules';
+import { ROLE_ONLY_RULES, TYPE_RULES } from '../lib/typeRules';
 import { lintSource, main } from './dsLint';
 
 describe('lintSource', () => {
-  it('runs both families by default, and one when asked', () => {
+  it('runs every kind by default, and one when asked', () => {
     const source = '.a { font-size: 10px; } <p className="text-sm bg-red-500" />';
     const all = lintSource('a.tsx', source).findings.map((f) => f.family);
     expect(all).toContain('type');
@@ -145,6 +148,33 @@ describe('main', () => {
     expect(counted(2).code).toBe(0);
     expect(counted(1)).toMatchObject({ code: 1, out: expect.stringContaining('says "count": 1, and there are 2') });
     expect(counted(3).code).toBe(1);
+  });
+
+  it('starts an exceptions file once, and then only shrinks it', () => {
+    const root = tree({ 'a.css': '.a { font-size: 11px }\n.b { font-size: 11px }\n[data-slot=button] { color: red }' });
+    const file = path.join(root, 'exceptions.json');
+    const entries = () => JSON.parse(readFileSync(file, 'utf8')) as { match: string; count: number; reason: string }[];
+    const adopt = () => run('--exceptions-file', file, '--adopt', 'here before the check', root);
+
+    expect(adopt().code).toBe(0);
+    expect(entries()).toMatchObject([
+      { match: 'font-size: 11px', count: 2, reason: 'here before the check' },
+      { match: '[data-slot=button] { color }', count: 1 },
+    ]);
+    expect(adopt()).toMatchObject({ code: 2, out: expect.stringContaining('is there already') });
+
+    // One fixed and one new: the count comes down, the entry with nothing left goes, and the new one still fails.
+    writeFileSync(path.join(root, 'a.css'), '.a { font-size: 11px; font-weight: 650 }');
+    expect(run('--exceptions-file', file, root).code).toBe(1);
+    const pruned = run('--exceptions-file', file, '--prune', root);
+    expect(pruned).toMatchObject({ code: 1, out: expect.stringContaining('font-weight: 650') });
+    expect(entries()).toEqual([{ file: expect.any(String), match: 'font-size: 11px', reason: 'here before the check', count: 1 }]);
+  });
+
+  it('prints every rule it can report', () => {
+    const { code, out } = run('--rules');
+    expect(code).toBe(0);
+    for (const rule of [...TYPE_RULES, ...ROLE_ONLY_RULES, ...TOKEN_RULES, ...OVERRIDE_RULES]) expect(out).toContain(`${rule.id}: ${rule.label}`);
   });
 
   it('refuses the scale without a role only when asked', () => {

@@ -31,12 +31,17 @@ import { Button, DataTable, ThemeProvider } from '@rtkelly-labs/design-system';
    `text-content-primary`, `border-edge-strong`, `text-intent-danger`. Hue
    names (`cyan`, `zinc-500`, hex literals) fail the repo's own lint gate.
 2. **Theme via `ThemeProvider` + `data-theme`.** The system ships Levels
-   (theme rungs); a page declares one Level and components inherit. Do not
-   write CSS custom properties that start with `--ds-` by hand.
+   (theme rungs); a page declares one Level and components inherit.
 3. **One primitive library.** Interaction primitives come from Base UI; the
    only other runtime engines permitted are TanStack headless engines
    (table/virtual/hotkeys). Do not add Radix, shadcn, MUI, or Chakra
    alongside — focus-management collisions are the reason.
+4. **Place a part, never restyle one.** Selecting a `data-slot` to place or size a part is
+   fine. Its colour, edge, type and padding come from a prop, and so does a smaller button.
+   Of the `--ds-*` variables, set only `--ds-role-*`, `--ds-font-*`, `--ds-weight-*`,
+   `--ds-word-*`, `--ds-focus-color` and `--ds-focus-offset`.
+5. **Run `pnpm exec ds-lint src` before you finish.** It finds breaks of 1 and 4, and says what
+   to write instead. Fix the finding. Never add to the exceptions file unless asked to.
 
 ## Icons
 

@@ -20,6 +20,7 @@
  *
  *   ds-lint web                                   every rule over web/
  *   ds-lint --only type web/app.css               one family
+ *   ds-lint --rules                               what each rule finds, and what to write
  *   ds-lint --exceptions web                      also print every exception
  *   ds-lint --no-inline-exceptions \
  *           --exceptions-file ds-exceptions.json web
@@ -34,13 +35,17 @@
  * entry excuses every finding in that file with the same text, or, with a
  * `"count"`, exactly that many: one more fails, and so does one fewer.
  *
+ * A codebase that has findings already starts with `--adopt "<reason>"`, which writes each one to the file with its
+ * count. From then on the file only shrinks: `--prune` takes out what is fixed, and nothing adds to it but a person.
+ *
  * Exits 0 when clean, 1 on a finding, and 2 when it could not do what was asked.
  */
 
-import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { OVERRIDE_RULES, scanOverrideRules } from '../lib/overrideRules.ts';
 import { TOKEN_RULES, scanTokenRules } from '../lib/tokenRules.ts';
 import { ROLE_ONLY_RULES, TYPE_RULES, scanTypeRules, typeExceptions } from '../lib/typeRules.ts';
 import { withoutNonColours } from './colourContext.ts';
@@ -48,7 +53,9 @@ import { withoutNonColours } from './colourContext.ts';
 /** The command was asked for something it cannot do. Exits 2, so CI can tell it from a finding. */
 const usageError = (message: string) => Object.assign(new Error(message), { name: 'UsageError' });
 
-export type RuleFamily = 'type' | 'tokens';
+export type RuleFamily = 'type' | 'tokens' | 'overrides';
+
+const FAMILIES: readonly RuleFamily[] = ['type', 'tokens', 'overrides'];
 
 export interface LintFinding {
   file: string;
@@ -75,7 +82,7 @@ export interface FileException {
 }
 
 const FIXES: Record<string, string> = Object.fromEntries(
-  [...TYPE_RULES, ...ROLE_ONLY_RULES, ...TOKEN_RULES].map((rule) => [rule.id, rule.fix]),
+  [...TYPE_RULES, ...ROLE_ONLY_RULES, ...TOKEN_RULES, ...OVERRIDE_RULES].map((rule) => [rule.id, rule.fix]),
 );
 
 /** Files a rule can be broken in: markup and styles, not data. Not `.md`, where `#525` is an issue and not a colour. */
@@ -84,11 +91,24 @@ const LINTED = /\.(?:[cm]?[jt]sx?|css|html|mdx)$/;
 /** Never a consumer's own source. */
 const SKIPPED_DIRS = new Set(['node_modules', 'dist', 'build', 'out', 'coverage', '.git', '.next', 'temp']);
 
+let slots: ReadonlySet<string> | undefined;
+
+/** The system's own slot names, from the inventory the package ships beside `dist`. */
+function slotNames(): ReadonlySet<string> {
+  slots ??= new Set(
+    readFileSync(path.resolve(import.meta.dirname, '../../api/slots.txt'), 'utf8')
+      .split('\n')
+      .map((line) => line.split('\t')[0])
+      .filter(Boolean),
+  );
+  return slots;
+}
+
 /** Every finding and exception in one file's source. */
 export function lintSource(
   file: string,
   source: string,
-  families: readonly RuleFamily[] = ['type', 'tokens'],
+  families: readonly RuleFamily[] = FAMILIES,
   options: { rolesOnly?: boolean } = {},
 ): { findings: LintFinding[]; exceptions: LintException[] } {
   const findings: LintFinding[] = [];
@@ -100,6 +120,11 @@ export function lintSource(
   if (families.includes('tokens')) {
     for (const f of scanTokenRules(withoutNonColours(file, source))) {
       findings.push({ file, line: f.line, family: 'tokens', ruleId: f.ruleId, match: f.match, fix: FIXES[f.ruleId] });
+    }
+  }
+  if (families.includes('overrides')) {
+    for (const f of scanOverrideRules(file, source, slotNames())) {
+      findings.push({ file, line: f.line, family: 'overrides', ruleId: f.ruleId, match: f.match, fix: FIXES[f.ruleId] });
     }
   }
   const exceptions = families.includes('type')
@@ -143,6 +168,32 @@ export function applyExceptionsFile(
   return { remaining, excused, problems };
 }
 
+/** One entry for each finding of a file with the same text, with how many there are. */
+export function exceptionsFor(findings: readonly LintFinding[], reason: string): FileException[] {
+  const entries = new Map<string, FileException & { count: number }>();
+  for (const { file, match } of findings) {
+    const key = `${file}\n${match.trim()}`;
+    const entry = entries.get(key) ?? { file, match: match.trim(), reason, count: 0 };
+    entry.count++;
+    entries.set(key, entry);
+  }
+  return [...entries.values()];
+}
+
+/** The entries without what is fixed: one that excuses nothing is gone, and a count that is too high comes down. */
+export function pruneExceptions(findings: readonly LintFinding[], entries: readonly FileException[]): FileException[] {
+  return entries.flatMap((entry) => {
+    const left = findings.filter((f) => f.file === entry.file && f.match.trim() === String(entry.match).trim()).length;
+    if (left === 0) return [];
+    return [entry.count !== undefined && left < entry.count ? { ...entry, count: left } : entry];
+  });
+}
+
+/** One entry to a line, so a change to one is one line of a diff. */
+function writeExceptionsFile(file: string, entries: readonly FileException[]): void {
+  writeFileSync(file, entries.length ? `[\n${entries.map((entry) => `  ${JSON.stringify(entry)}`).join(',\n')}\n]\n` : '[]\n');
+}
+
 function readExceptionsFile(file: string): FileException[] {
   if (!existsSync(file)) throw usageError(`--exceptions-file: ${file} does not exist.`);
   let parsed: unknown;
@@ -165,11 +216,10 @@ function collect(target: string): string[] {
 }
 
 function parseFamilies(value: string | undefined): RuleFamily[] {
-  const known: RuleFamily[] = ['type', 'tokens'];
   const asked = (value ?? '').split(',').filter(Boolean);
-  const unknown = asked.filter((name) => !known.includes(name as RuleFamily));
+  const unknown = asked.filter((name) => !FAMILIES.includes(name as RuleFamily));
   if (unknown.length || asked.length === 0) {
-    throw usageError(`--only takes ${known.join(' or ')}, comma-separated; got "${value ?? ''}".`);
+    throw usageError(`--only takes ${FAMILIES.join(' or ')}, comma-separated; got "${value ?? ''}".`);
   }
   return asked as RuleFamily[];
 }
@@ -180,8 +230,24 @@ function parseExceptionsPath(value: string | undefined): string {
 }
 
 const USAGE = [
-  'Usage: ds-lint [--only type|tokens] [--roles-only] [--exceptions] [--no-inline-exceptions] [--exceptions-file <json>] <file-or-dir>...',
-  "Runs the design system's published type and colour rules at budget zero.",
+  'Usage: ds-lint [options] <file-or-dir>...',
+  "Finds type and colour written as a value, and the system's parts and variables changed from outside. Any finding fails.",
+  '',
+  '  --rules                     print every rule, with what to write instead, and stop',
+  `  --only <kind>               check one kind: ${FAMILIES.join(', ')}`,
+  '  --roles-only                also refuse a size, weight or face of the scale without a role',
+  '  --exceptions-file <json>    the findings that are allowed, each with its reason',
+  '  --adopt "<reason>"          start that file with every finding there is now',
+  '  --prune                     take out of that file what is fixed',
+  '  --exceptions                also print every exception',
+  '  --no-inline-exceptions      refuse a ds-allow-type: comment, so that the file is the only way',
+];
+
+const RULES: readonly { family: RuleFamily; title: string; rules: readonly { id: string; label: string; fix: string }[] }[] = [
+  { family: 'type', title: 'type: text is asked for by role', rules: TYPE_RULES },
+  { family: 'type', title: 'type, with --roles-only', rules: ROLE_ONLY_RULES },
+  { family: 'tokens', title: 'tokens: colour is asked for by role', rules: TOKEN_RULES },
+  { family: 'overrides', title: "overrides: the system's parts and variables are its own", rules: OVERRIDE_RULES },
 ];
 
 /** The command. Returns the exit code rather than exiting, so it can be tested. */
@@ -197,11 +263,13 @@ export function main(argv: readonly string[], log = console.log, error = console
 
 function lint(argv: readonly string[], log: typeof console.log, error: typeof console.error): number {
   const targets: string[] = [];
-  let families: RuleFamily[] = ['type', 'tokens'];
+  let families: readonly RuleFamily[] = FAMILIES;
   let rolesOnly = false;
   let showExceptions = false;
   let inlineAllowed = true;
   let exceptionsFile: string | undefined;
+  let adopt: string | undefined;
+  let prune = false;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--only') families = parseFamilies(argv[++i]);
@@ -211,13 +279,30 @@ function lint(argv: readonly string[], log: typeof console.log, error: typeof co
     else if (arg === '--no-inline-exceptions') inlineAllowed = false;
     else if (arg === '--exceptions-file') exceptionsFile = parseExceptionsPath(argv[++i]);
     else if (arg.startsWith('--exceptions-file=')) exceptionsFile = parseExceptionsPath(arg.slice('--exceptions-file='.length));
-    else if (arg === '--help' || arg === '-h') {
+    else if (arg === '--adopt' || arg.startsWith('--adopt=')) {
+      adopt = (arg === '--adopt' ? argv[++i] : arg.slice('--adopt='.length))?.trim();
+      if (!adopt || adopt.startsWith('-')) throw usageError('--adopt needs a reason: why these findings are there.');
+    } else if (arg === '--prune') prune = true;
+    else if (arg === '--rules') {
+      for (const { title, rules } of RULES) {
+        log(title);
+        for (const rule of rules) log(`  ${rule.id}: ${rule.label}\n    ${rule.fix}`);
+        log('');
+      }
+      return 0;
+    } else if (arg === '--help' || arg === '-h') {
       for (const line of USAGE) log(line);
       return 0;
     } else if (arg.startsWith('-')) throw usageError(`${arg} is not an option. See ds-lint --help.`);
     else targets.push(arg);
   }
   if (targets.length === 0) throw usageError('name at least one file or directory.');
+  if ((adopt !== undefined || prune) && exceptionsFile === undefined) {
+    throw usageError(`${prune ? '--prune' : '--adopt'} needs --exceptions-file.`);
+  }
+  if (adopt !== undefined && existsSync(exceptionsFile!)) {
+    throw usageError(`--adopt starts a file, and ${exceptionsFile} is there already. Fix a finding, or add an entry by hand.`);
+  }
   for (const target of targets) if (!existsSync(target)) throw usageError(`${target} does not exist.`);
 
   let findings: LintFinding[] = [];
@@ -225,11 +310,22 @@ function lint(argv: readonly string[], log: typeof console.log, error: typeof co
   for (const target of targets) {
     for (const file of collect(target)) {
       const rel = path.relative(process.cwd(), file).split(path.sep).join('/');
-      // Both families are read whatever --only says, so an entry for the other one is not called stale.
+      // Every kind is read whatever --only says, so an entry for another is not called stale.
       const result = lintSource(rel, readFileSync(file, 'utf8'), undefined, { rolesOnly });
       findings.push(...result.findings);
       if (families.includes('type')) inline.push(...result.exceptions);
     }
+  }
+
+  if (adopt !== undefined) {
+    const entries = exceptionsFor(findings.filter((f) => families.includes(f.family)), adopt);
+    writeExceptionsFile(exceptionsFile!, entries);
+    log(`ds-lint: wrote ${entries.length} exception(s) to ${exceptionsFile}.`);
+  } else if (prune) {
+    const before = readExceptionsFile(exceptionsFile!);
+    const after = pruneExceptions(findings, before);
+    if (JSON.stringify(after) !== JSON.stringify(before)) writeExceptionsFile(exceptionsFile!, after);
+    log(`ds-lint: ${exceptionsFile} has ${after.length} exception(s), and had ${before.length}.`);
   }
 
   let fileProblems: string[] = [];
@@ -269,7 +365,7 @@ function lint(argv: readonly string[], log: typeof console.log, error: typeof co
     error(
       `\n${findings.length} finding(s), ${refused.length} refused inline exception(s), ${fileProblems.length} exceptions-file problem(s). Budget is zero.`,
     );
-    error('Type and colour are both asked for by role: see the README of @rtkelly-labs/design-system.');
+    error('`ds-lint --rules` prints every rule, with what to write instead.');
     return 1;
   }
   log(`ds-lint: clean (${families.join(', ')}), ${inline.length + excused.length} exception(s).`);

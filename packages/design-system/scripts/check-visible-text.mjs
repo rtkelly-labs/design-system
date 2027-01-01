@@ -31,7 +31,7 @@ const EXCUSED = [
   [/^src\/components\/review\/samples\.ts$/, 'Sample data for the review pages.'],
   [/^src\/components\/a11yInitScript\.ts$/, 'The display settings as they are kept in storage. `text` there is the name of a setting.'],
   [/^src\/lib\/backgrounds\//, 'The names of the generated backgrounds, shown where they are chosen from. Names are not translated.'],
-  [/^src\/lib\/(type|token)Rules\.ts$/, 'What `ds-lint` prints for a developer.'],
+  [/^src\/lib\/(type|token|override)Rules\.ts$/, 'What `ds-lint` prints for a developer.'],
 ];
 
 const files = globSync('src/{components,lib,hooks,messages}/**/*.{ts,tsx}', { cwd: ROOT })

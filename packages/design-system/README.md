@@ -56,22 +56,34 @@ says so.
 
 ## Check your own code
 
-```bash
-pnpm exec ds-lint src
-```
-
-`ds-lint` finds type and colour written as a value, such as `text-sm`, `font-size: 13px`, `#fff` or `bg-red-500`, and says
-what to use instead. It does not find `red` or `rgb(255 0 0)`. Run it in CI rather than copying the rules: it fails on any
-finding. `--only tokens` or `--only type` checks one kind. `--roles-only` also refuses `font-mono`,
-`font-bold` and `text-body`, so that every size, weight and font comes from a role.
-
-A line that has to stay is listed in a file, with the reason, and passed with `--exceptions-file`:
+`ds-lint` comes with the package, so there is nothing else to install. Put it in a script and run that in CI:
 
 ```json
-[{ "file": "src/chip.css", "match": "font-size: 11px", "reason": "Matches GitHub's label chips" }]
+{ "scripts": { "lint:design": "ds-lint src" } }
 ```
 
-An entry with no reason fails, and so does one that no longer excuses anything. With `"count": 2` it excuses exactly two.
+It fails on any finding, and says what to write instead. `ds-lint --rules` prints every rule. There are three kinds:
+
+| | Finds |
+|---|---|
+| `type` | text with a written size or weight, such as `text-sm` or `font-size: 13px` |
+| `tokens` | a written colour, such as `#fff` or `bg-red-500`. It does not find `red` or `rgb(255 0 0)` |
+| `overrides` | a part given another look through its `data-slot`, or a `--ds-*` variable that is not yours to set |
+
+You may place or size a part, and set the type variables. [ADR
+0025](https://github.com/rtkelly-labs/design-system/blob/main/packages/design-system/docs/adr/0025-what-a-consumer-may-change.md)
+says where the line is. `--only type` checks one kind. `--roles-only` also refuses `font-mono`, `font-bold` and `text-body`,
+so that every size, weight and font comes from a role.
+
+**To start with code that has findings**, list them once, with the reason, and pass the list from then on:
+
+```bash
+pnpm exec ds-lint --exceptions-file ds-exceptions.json --adopt "Here before the check" src
+pnpm exec ds-lint --exceptions-file ds-exceptions.json src
+```
+
+Each entry names a file, the text found and how many there are. One more fails, and so does an entry that excuses nothing,
+so the list only shrinks. `--prune` takes out what you have fixed.
 
 ## Use colours by their job
 
