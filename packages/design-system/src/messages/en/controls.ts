@@ -414,15 +414,15 @@ export const tablePagination = {
   label: 'Pages',
   /** What the rows are called, in the plural, when the author does not say. */
   rows: 'rows',
-  /** The rows on this page, drawn strong before the total: `26–50`. */
+  /** The rows on this page: `26–50`. It is given to `status`, and drawn strong there. */
   range: (first: number, last: number) => `${number(first)}–${number(last)}`,
-  /** After the range: how many rows there are, as well as that is known, and what they are. */
-  total: (noun: string, count: number | undefined, countIs: 'exact' | 'at-least' | 'about') => {
-    if (count === undefined) return noun;
-    if (countIs === 'at-least') return `of ${number(count)}+ ${noun}`;
-    return countIs === 'about' ? `of about ${number(count)} ${noun}` : `of ${number(count)} ${noun}`;
+  /** Which rows these are, what they are, and how many there are, as well as that is known: `26–50 of 3,204 runs`. */
+  status: (range: string, noun: string, count: number | undefined, countIs: 'exact' | 'at-least' | 'about') => {
+    if (count === undefined) return `${range} ${noun}`;
+    if (countIs === 'at-least') return `${range} of ${number(count)}+ ${noun}`;
+    return countIs === 'about' ? `${range} of about ${number(count)} ${noun}` : `${range} of ${number(count)} ${noun}`;
   },
-  /** In place of the range, when there are no rows. */
+  /** In place of `status`, when there are no rows. */
   none: (noun: string) => `No ${noun}`,
   /** Read out while the next page loads. */
   loadingPage: (page: number) => `Loading page ${page}`,
@@ -457,8 +457,10 @@ export const tabs = {
   unsaved: ', unsaved changes',
   /** The name of a tab with unsaved changes, for one the author names with `aria-label`. */
   unsavedName: (name: string) => `${name}, unsaved changes`,
-  /** The tooltip and the name of a tab's close button, when the author gives none. */
+  /** The tooltip of a tab's close button, when the author gives none. */
   close: 'Close',
+  /** That button's accessible name. `tab` stands for the tab's own name, which is read from the page: put it where it goes, and do not change it. */
+  closeTab: (tab: string) => `Close ${tab}`,
 };
 
 export const timeRange = {
