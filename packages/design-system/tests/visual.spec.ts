@@ -1540,6 +1540,29 @@ test('Menu gives focus back when it was opened again before it had closed', { ta
   await expect(opener).toBeFocused();
 });
 
+test('Popover gives focus back when it was opened again before it had closed', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Focus checks run in the chromium project');
+  const id = 'components-overlays-popover--interactive';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  await page.addStyleTag({ content: '[data-slot="popover"] { transition: opacity 300ms !important; } [data-slot="popover"][data-ending-style] { opacity: 0; }' });
+  const opener = page.getByRole('button', { name: 'What is a Level?' });
+  const close = page.locator('[data-slot="popover-close"]');
+  const at = (await opener.boundingBox())!;
+  await opener.press('Enter');
+  await expect(close).toBeFocused();
+  const opened = () => page.getByRole('dialog').evaluate((popup) => Promise.all(popup.getAnimations().map(({ finished }) => finished)));
+  await opened();
+  await page.keyboard.press('Tab');
+  // By a press: Base UI then gives focus to the popup that it has taken off the page.
+  await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+  await expect(close).toBeFocused();
+  await opened();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});
+
 for (const [when, isReopened] of [['', false], [' after it was opened again and an item chosen', true]] as const) test(`Menu does not take focus back from a Tab that leaves the page${when}`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'chromium', 'Focus checks run in the chromium project');
   const id = 'components-overlays-menu--actions';
