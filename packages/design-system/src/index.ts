@@ -65,6 +65,7 @@ export { TYPE_RULES, TYPE_EXCEPTION_MARKER, scanTypeRules, typeExceptions } from
 export type { TypeRule } from './lib/typeRules';
 export * from './components/Avatar';
 export * from './components/PageTitle';
+export * from './components/PageState';
 export * from './components/PageHeader';
 export * from './components/Tag';
 export * from './components/Pagination';

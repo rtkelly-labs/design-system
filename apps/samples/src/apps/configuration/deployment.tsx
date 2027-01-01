@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Badge, ErrorSummary, Input, Pipeline, Switch, useOptionalToast } from '@rtkelly-labs/design-system';
+import { Badge, ErrorSummary, Input, PageState, Pipeline, Switch, useOptionalToast } from '@rtkelly-labs/design-system';
 import type { ErrorSummaryError, PipelineItem } from '@rtkelly-labs/design-system';
 import { SaveBar, SettingGroup } from '@/apps/settings/parts';
 import { PairField, PresetField, ReadLines, VariableRows } from './fields';
@@ -162,9 +162,12 @@ export default function DeploymentConfiguration() {
           <Badge status accent="secondary">Production</Badge>
         </div>
       </header>
+      <PageState intent="danger" headline="The last deployment did not go live" className="pt-6 lg:pt-8">
+        Virginia failed its health check. The version before it is still serving.
+      </PageState>
       <form noValidate onSubmit={save}>
         {summary.length > 0 ? <div className="pt-10"><ErrorSummary key={attempt} errors={summary} /></div> : null}
-        <SettingGroup title="Last deployment" lede="Stopped at 14:05. The version before it is still live.">
+        <SettingGroup title="Last deployment" lede="Stopped at 14:05, before it took over.">
           {() => <Pipeline density="compact" label="Last deployment" stages={LATEST} />}
         </SettingGroup>
         <SettingGroup title="Build" lede="How the code becomes a site.">

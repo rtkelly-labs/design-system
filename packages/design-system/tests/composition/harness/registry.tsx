@@ -3,7 +3,7 @@
 import { Fragment, type ReactNode } from 'react';
 import {
   Avatar, Badge, Button, Card, Checkbox, DataTable, DeltaValue, EmptyState, FieldAction, Fieldset, FilterBar, FreshnessIndicator, IdChip,
-  Inline, Input, MetadataGrid, NoteBlock, Pagination, Progress, Radio, RadioGroup, ResourceState, SegmentedControl, Select, SettingsIcon,
+  Inline, Input, MetadataGrid, NoteBlock, PageState, Pagination, Progress, Radio, RadioGroup, ResourceState, SegmentedControl, Select, SettingsIcon,
   Sparkline, Spinner, Stack, StatCard, StatusMark, Switch, Tabs, TabsList, TabsTab, Tag, TimeRangePicker, TimeRangeProvider, Toolbar,
 } from '../../../src/index';
 import type { AccentToken, CompositionGap, ControlSize, InlineAlign, InlineJustify } from '../../../src/index';
@@ -137,6 +137,9 @@ const DRAW: Record<PartName, (props: Props) => ReactNode> = {
       </ResourceState>
     );
   },
+  'page-state': ({ get }) => (
+    <PageState headline={said('heading', get)} intent={get('intent') === 'none' ? undefined : (get('intent') as 'danger' | 'success')}>{said('text', get)}</PageState>
+  ),
   prose: ({ get }) => <p className="type-body text-content-secondary">{said('text', get)}</p>,
 };
 

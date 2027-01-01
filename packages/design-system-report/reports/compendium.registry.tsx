@@ -42,6 +42,7 @@ import * as AnchorHeadingStories from '../../design-system/src/stories/AnchorHea
 import * as DividerStories from '../../design-system/src/stories/Divider.stories';
 import * as PageHeaderStories from '../../design-system/src/stories/PageHeader.stories';
 import * as PageTitleStories from '../../design-system/src/stories/PageTitle.stories';
+import * as PageStateStories from '../../design-system/src/stories/PageState.stories';
 import * as SectionContainerStories from '../../design-system/src/stories/SectionContainer.stories';
 import * as InlineStories from '../../design-system/src/stories/Inline.stories';
 import * as StackStories from '../../design-system/src/stories/Stack.stories';
@@ -434,6 +435,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'Divider', group: 'Layout', height: 63, layout: 'stack', states: fromStories(DividerStories, ['BetweenSections']) },
   { component: 'PageHeader', group: 'Layout', height: 100, layout: 'stack', states: fromStories(PageHeaderStories, ['WithChildren']) },
   { component: 'PageTitle', group: 'Layout', height: 50, layout: 'side', states: fromStories(PageTitleStories, ['WithSubtitle']) },
+  { component: 'PageState', group: 'Layout', height: 34, layout: 'side', states: fromStories(PageStateStories, ['Default']) },
   { component: 'SectionContainer', group: 'Layout', height: 38, layout: 'side', states: fromStories(SectionContainerStories, ['Default']) },
   { component: 'NerdIcon', group: 'Icons', height: 88, layout: 'side', states: fromStories(NerdIconStories, ['DeveloperGlyphs']) },
   { component: 'SocialIcon', group: 'Icons', height: 33, layout: 'side', states: fromStories(SocialIconStories, ['ExternalLinks']) },
