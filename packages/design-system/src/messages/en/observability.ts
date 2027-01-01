@@ -242,6 +242,13 @@ export const scatterChart = {
   count: (count: number, one: string, several: string) => `${number(count)} ${plural(count, one, several)}`,
   /** One point, read out and written under the chart. The values are written already. */
   point: (name: string, xLabel: string, x: string, yLabel: string, y: string) => `${name}. ${xLabel}: ${x}. ${yLabel}: ${y}`,
+  /** A square that stands for several points. `count` is written by `count`, and the ends of its sides are written already. */
+  square: (count: string, xLabel: string, x: readonly [from: string, to: string], yLabel: string, y: readonly [from: string, to: string]) =>
+    `${count}. ${xLabel}: ${x[0]} to ${x[1]}. ${yLabel}: ${y[0]} to ${y[1]}`,
+  /** How many points one shade is for, in the key. */
+  range: (from: string, to: string) => `${from} to ${to}`,
+  /** How many the strongest shade is for, in the key. */
+  over: (from: string) => `${from} and over`,
   /** The chart's description. `count` is written by `count`, and `selected` by `point`. */
   summary: (count: string, xLabel: string, yLabel: string, selected: string | undefined) =>
     `${count}. ${xLabel} across, ${yLabel} up.${selected === undefined ? '' : ` Selected: ${selected}`}`,

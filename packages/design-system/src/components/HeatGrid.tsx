@@ -6,6 +6,7 @@ import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
 import { useTextWidth } from '../hooks/useTextWidth';
 import { axisNumbers, breakNames, cutName, exact, type TextWidth, valueNumbers, widest, withMinus } from '../lib/chartText';
 import { cn, recipe } from '../lib/recipe';
+import { ShadeKey } from '../lib/ShadeKey';
 import { SHADES, type ShadeScale, shadeOf, shadeStarts } from '../lib/shades';
 import { heatGrid as heatGridMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
@@ -32,8 +33,6 @@ const heatGrid = recipe({
     cell: 'h-6 overflow-hidden p-0 text-center whitespace-nowrap forced-color-adjust-none',
     footer: 'flex flex-wrap items-center justify-between gap-x-4 gap-y-1',
     readout: 'm-0 min-h-[1.5em] text-content-secondary',
-    key: 'm-0 flex list-none flex-wrap gap-x-3 gap-y-1 p-0 text-content-secondary',
-    swatch: 'mr-1.5 inline-block size-3 align-[-0.125em]',
     empty: 'm-0 border border-dashed border-edge-default px-3 py-6 text-center text-content-muted',
   },
 });
@@ -170,7 +169,6 @@ export function HeatGrid({ ref, label, columns, rows, scale = 'even', valueDomai
   const shown = hover && rows[hover[0]] && hover[1] < columns.length ? hover : focused ? at : undefined;
   const named = messages.highest(describe(rows[top]!, highest[1]));
   const writeStart = formatValue ?? (scale === 'even' ? axisNumbers(starts, locale) : valueNumbers(starts, locale)[0]!);
-  const keyed = starts.map((start) => withMinus(writeStart(start)));
 
   const cellAt = (event: MouseEvent): readonly [number, number] | undefined => {
     const cell = (event.target as Element).closest<HTMLTableCellElement>('[role=gridcell]');
@@ -251,14 +249,7 @@ export function HeatGrid({ ref, label, columns, rows, scale = 'even', valueDomai
       </div>
       <div className={styles.footer()}>
         <p aria-hidden="true" data-part="readout" className={styles.readout()}>{shown ? describe(rows[shown[0]]!, shown[1]) : named}</p>
-        <ul aria-hidden="true" data-part="key" className={styles.key()}>
-          {starts.map((start, i) => (
-            <li key={start}>
-              <span className={styles.swatch({ class: SHADES[shadeOf(start, starts)] })} />
-              {i + 1 < starts.length ? messages.range(keyed[i]!, keyed[i + 1]!) : messages.over(keyed[i]!)}
-            </li>
-          ))}
-        </ul>
+        <ShadeKey starts={starts} written={starts.map((start) => withMinus(writeStart(start)))} range={messages.range} over={messages.over} />
       </div>
     </div>
   );
