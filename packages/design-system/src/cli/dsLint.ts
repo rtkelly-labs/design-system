@@ -47,7 +47,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { FORM_RULES, formExceptions, scanFormRules } from '../lib/formRules.ts';
-import { DESIGN_DOC, citeIntent, type Intent } from '../lib/intents.ts';
+import { DESIGN_DOC, citeIntent, type RuleIntent } from '../lib/intents.ts';
 import { OVERRIDE_RULES, scanOverrideRules } from '../lib/overrideRules.ts';
 import { TOKEN_RULES, scanTokenRules, type Finding } from '../lib/tokenRules.ts';
 import { ROLE_ONLY_RULES, TYPE_RULES, scanTypeRules, typeExceptions } from '../lib/typeRules.ts';
@@ -68,7 +68,7 @@ export interface LintFinding {
   match: string;
   fix: string;
   /** What the rule enforces. */
-  intent: Intent;
+  intent: RuleIntent;
 }
 
 export interface LintException {
@@ -90,17 +90,17 @@ export interface FileException {
 }
 
 /** The rules by kind, in the order `--rules` prints them. */
-const RULES: readonly { title: string; rules: readonly { id: string; label: string; fix: string; intent: Intent }[] }[] = [
+const RULES: readonly { title: string; rules: readonly { id: string; label: string; fix: string; intent: RuleIntent }[] }[] = [
   { title: 'type: text is asked for by role', rules: TYPE_RULES },
   { title: 'type, with --roles-only', rules: ROLE_ONLY_RULES },
   { title: 'tokens: colour is asked for by role', rules: TOKEN_RULES },
   { title: 'form: what the design never has', rules: FORM_RULES },
   { title: "overrides: the system's parts and variables are its own", rules: OVERRIDE_RULES },
 ];
-const RULE = new Map<string, { fix: string; intent: Intent }>(RULES.flatMap(({ rules }) => rules).map((rule) => [rule.id, rule]));
+const RULE = new Map<string, { fix: string; intent: RuleIntent }>(RULES.flatMap(({ rules }) => rules).map((rule) => [rule.id, rule]));
 
 /** What a finding says beside what it found. */
-function pick(ruleId: string): { fix: string; intent: Intent } {
+function pick(ruleId: string): { fix: string; intent: RuleIntent } {
   const { fix, intent } = RULE.get(ruleId)!;
   return { fix, intent };
 }
@@ -118,7 +118,7 @@ function slotNames(): ReadonlySet<string> {
   slots ??= new Set(
     readFileSync(path.resolve(import.meta.dirname, '../../api/slots.txt'), 'utf8')
       .split('\n')
-      .map((line) => line.split('\t')[0])
+      .map((line) => line.split('\t')[0]!)
       .filter(Boolean),
   );
   return slots;
@@ -285,7 +285,7 @@ function lint(argv: readonly string[], log: typeof console.log, error: typeof co
   let adopt: string | undefined;
   let prune = false;
   for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i];
+    const arg = argv[i]!;
     if (arg === '--only') families = parseFamilies(argv[++i]);
     else if (arg.startsWith('--only=')) families = parseFamilies(arg.slice('--only='.length));
     else if (arg === '--roles-only') rolesOnly = true;

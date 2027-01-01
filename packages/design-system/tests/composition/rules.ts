@@ -9,7 +9,7 @@
  * One with the guard `lint` is a rule people follow; the others are proposals. `pnpm rules` prints them.
  */
 
-import type { Intent } from '../../src/lib/intents.ts';
+import type { RuleIntent } from '../../src/lib/intents.ts';
 import { PARTS, valueOf, type PartName, type Scene, type SceneNode } from './vocabulary.ts';
 import { find, placed } from './walk.ts';
 
@@ -29,7 +29,7 @@ export interface Rule {
   says: string;
   guard: Guard;
   /** What it enforces, and so why. */
-  intent: Intent;
+  intent: RuleIntent;
   /** Where it comes from: a rule already written down, which the walk had to find again, or a new one. */
   from: 'ADR 0011' | 'ADR 0012' | 'DESIGN.md §6' | 'DESIGN.md §10' | 'new';
   /** The findings it claims to prevent. */

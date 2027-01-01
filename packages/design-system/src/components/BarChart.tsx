@@ -344,7 +344,7 @@ function BarChartCanvas({
       case 'Enter':
       case ' ':
         event.preventDefault();
-        onBarClick?.(data[index], index);
+        onBarClick?.(data[index]!, index);
         return;
       default:
         return;

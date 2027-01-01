@@ -34,6 +34,9 @@ coverage/
 # CI telemetry reports (scripts/ci-telemetry.mjs)
 telemetry/
 
+# The cache of `pnpm complexity` and `pnpm review:brief`
+.fallow/
+
 # Evidence parts written in CI (scripts/evidence.mjs, docs/operations.md)
 evidence/
 .vercel

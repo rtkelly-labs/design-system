@@ -111,7 +111,8 @@ export async function measureShape(page: Page, fullPage: boolean): Promise<Plate
         const outer = clipFor(up);
         const ucs = getComputedStyle(up);
         let c = outer;
-        if (ucs.overflowX !== 'visible' || ucs.overflowY !== 'visible') {
+        // `display: contents` has no box, so its overflow hides nothing, and its empty rectangle would hide everything.
+        if (ucs.display !== 'contents' && (ucs.overflowX !== 'visible' || ucs.overflowY !== 'visible')) {
           const ur = up.getBoundingClientRect();
           const l = Math.max(ur.left, outer?.left ?? -Infinity);
           const t = Math.max(ur.top, outer?.top ?? -Infinity);

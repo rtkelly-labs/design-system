@@ -273,7 +273,7 @@ export function buildTrace(input: readonly TraceSpanInput[] | TraceModel, option
   for (const span of spans) span.selfTime = selfTime(span, byId);
   // Pre-order, so walking it backwards meets every child before its parent.
   for (let index = spans.length - 1; index >= 0; index--) {
-    const span = spans[index];
+    const span = spans[index]!;
     span.total = span.children.reduce((sum, id) => addUsage(sum, byId.get(id)!.total), span.usage);
   }
   const agentic = spans.some((span) => span.agentKind !== undefined);

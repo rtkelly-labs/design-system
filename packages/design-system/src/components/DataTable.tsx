@@ -339,13 +339,12 @@ export function DataTable<T extends RowData>({
     if (!columns) return [];
 
     return columns.map((col) => {
-      // Check if it's already a TanStack ColumnDef
-      if ('accessorKey' in col || 'accessorFn' in col || 'id' in col) {
-        return col as DataTableColumnDef<T>;
-      }
+      // Only a `Column` has an `accessor`. TanStack asks for none of its own keys: a column of buttons can be a
+      // `header` and a `cell`, and a group is a `header` and its `columns`.
+      if (!('accessor' in col)) return col;
 
       // Convert legacy Column<T> to ColumnDef<T>
-      const legacy = col as Column<T>;
+      const legacy = col;
       return {
         id: typeof legacy.accessor === 'string' ? legacy.accessor : legacy.header,
         header: legacy.header,
@@ -716,7 +715,7 @@ export function DataTable<T extends RowData>({
         ) : virtualization ? (
           <>
             {topGap > 0 && <SpacerRow height={topGap} colSpan={colSpan} />}
-            {virtualItems.map((item) => renderRow(rows[item.index], item.index))}
+            {virtualItems.map((item) => renderRow(rows[item.index]!, item.index))}
             {bottomGap > 0 && <SpacerRow height={bottomGap} colSpan={colSpan} />}
           </>
         ) : (

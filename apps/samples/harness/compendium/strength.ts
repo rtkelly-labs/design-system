@@ -84,7 +84,8 @@ export async function measureStrength(page: Page): Promise<PlateStrength> {
         for (let a = el.parentElement; a && a !== document.documentElement; a = a.parentElement) {
           const acs = getComputedStyle(a);
           const clipX = acs.overflowX !== 'visible', clipY = acs.overflowY !== 'visible';
-          if (!clipX && !clipY) continue;
+          // `display: contents` has no box, so its overflow hides nothing, and its empty rectangle would hide everything.
+          if (acs.display === 'contents' || (!clipX && !clipY)) continue;
           const ar = a.getBoundingClientRect();
           if (clipX) { left = Math.max(left, ar.left); right = Math.min(right, ar.right); }
           if (clipY) { top = Math.max(top, ar.top); bottom = Math.min(bottom, ar.bottom); }

@@ -193,7 +193,8 @@ export async function measureDomInventory(page: Page, fullPage = true): Promise<
     const clipOf = (a: Element): DOMRect | null => {
       if (!clips.has(a)) {
         const cs = getComputedStyle(a);
-        clips.set(a, cs.overflowX !== 'visible' || cs.overflowY !== 'visible' ? a.getBoundingClientRect() : null);
+        // `display: contents` has no box, so its overflow hides nothing, and its empty rectangle would hide everything.
+        clips.set(a, cs.display !== 'contents' && (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') ? a.getBoundingClientRect() : null);
       }
       return clips.get(a)!;
     };

@@ -19,6 +19,8 @@ import {
   type ButtonVariant,
   type Column,
   type DataTableProps,
+  type Intent,
+  type RuleIntent,
   type ThemeLevel,
 } from '@umbound/design-system';
 
@@ -185,6 +187,14 @@ describe('DataTable carries its row type through', () => {
     expectTypeOf<NonNullable<DataTableProps<Host>['keyExtractor']>>().parameter(0).toEqualTypeOf<Host>();
     // @ts-expect-error — columns without data is half a table.
     assertType(<DataTable columns={columns()} />);
+  });
+});
+
+describe('two names that were one', () => {
+  it('calls what a colour says `Intent`, and what a lint rule is for `RuleIntent`', () => {
+    expectTypeOf<Intent>().toEqualTypeOf<'info' | 'success' | 'warning' | 'danger'>();
+    expectTypeOf<'edges'>().toExtend<RuleIntent>();
+    expectTypeOf<Intent>().toExtend<AccentToken>();
   });
 });
 
