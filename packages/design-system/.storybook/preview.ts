@@ -123,6 +123,17 @@ function ThemedDocsContainer(props: React.PropsWithChildren<DocsContainerProps>)
   );
 }
 
+let helped = false;
+
+/** Only takes away what it put there, or a story with an `A11yProvider` would lose its own. */
+function helpReader(on: boolean) {
+  for (const [name, value] of [['text', 'larger'], ['contrast', 'high'], ['targets', 'large']]) {
+    if (on) document.documentElement.setAttribute(`data-a11y-${name}`, value);
+    else if (helped) document.documentElement.removeAttribute(`data-a11y-${name}`);
+  }
+  helped = on;
+}
+
 /**
  * The toolbar is built from `THEME_LEVELS`, so a new rung of the ladder appears
  * here without this file being edited. The old setup pinned `defaultTheme` to
@@ -159,11 +170,25 @@ const preview: Preview = {
         ],
       },
     },
+    // What a reader can ask for in `A11ySettings`, without the panel.
+    reader: {
+      description: 'Reader settings',
+      toolbar: {
+        title: 'Reader',
+        icon: 'accessibility',
+        dynamicTitle: true,
+        items: [
+          { value: 'standard', title: 'Standard' },
+          { value: 'helped', title: 'Larger text, high contrast, large targets' },
+        ],
+      },
+    },
   },
 
   initialGlobals: {
     level: DEFAULT_LEVEL,
     direction: 'ltr',
+    reader: 'standard',
   },
 
   decorators: [
@@ -180,6 +205,7 @@ const preview: Preview = {
         document.documentElement.classList.remove(...THEME_LEVELS);
         document.documentElement.classList.add(level);
         document.documentElement.dir = direction;
+        helpReader(context.globals.reader === 'helped');
       }
 
       return React.createElement(

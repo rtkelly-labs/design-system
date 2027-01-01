@@ -124,12 +124,15 @@ describe('A11yProvider and A11ySettings', () => {
   it('applies a choice at once, keeps it, and goes back to standard', () => {
     render(<A11yProvider><A11ySettings /></A11yProvider>);
     const back = screen.getByRole<HTMLButtonElement>('button', { name: 'Back to standard' });
-    expect(back.disabled).toBe(true);
+    expect(back.getAttribute('aria-disabled')).toBe('true');
     pick('Colours', 'Red-green');
     pick('Motion', 'Reduced');
     expect(applied()).toEqual({ ...NOTHING, colors: 'red-green', motion: 'reduced' });
     expect(JSON.parse(window.localStorage.getItem(A11Y_STORAGE_KEY)!)).toEqual({ colors: 'red-green', motion: 'reduced' });
+    back.focus();
     fireEvent.click(back);
+    expect(document.activeElement).toBe(back);
+    expect(back.disabled).toBe(false);
     expect(applied()).toEqual(NOTHING);
     expect(window.localStorage.getItem(A11Y_STORAGE_KEY)).toBeNull();
   });
@@ -308,7 +311,7 @@ describe('A11yProvider and A11ySettings', () => {
 
   it('renders the default on the server, whatever is stored', () => {
     store({ colors: 'none' });
-    expect(renderToString(<A11yProvider><A11ySettings /></A11yProvider>)).toMatch(/disabled=""[^>]*>[^]*Back to standard/);
+    expect(renderToString(<A11yProvider><A11ySettings /></A11yProvider>)).toMatch(/aria-disabled="true"[^>]*>[^]*Back to standard/);
   });
 
   it('hydrates to what is stored, and leaves what the init script put there', async () => {
@@ -323,7 +326,7 @@ describe('A11yProvider and A11ySettings', () => {
     expect(removed).not.toHaveBeenCalledWith('data-a11y-colors');
     expect(complained).not.toHaveBeenCalled();
     expect(applied().colors).toBe('none');
-    expect(within(host).getByRole<HTMLButtonElement>('button', { name: 'Back to standard' }).disabled).toBe(false);
+    expect(within(host).getByRole<HTMLButtonElement>('button', { name: 'Back to standard' }).getAttribute('aria-disabled')).toBeNull();
     removed.mockRestore();
     complained.mockRestore();
     act(() => app.unmount());

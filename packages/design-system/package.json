@@ -103,7 +103,7 @@
     "deps:list": "node scripts/check-deps.mjs --list",
     "knip": "knip --no-progress",
     "dev": "tsup --watch",
-    "typecheck": "node node_modules/@typescript/native/bin/tsc --noEmit && node node_modules/@typescript/native/bin/tsc -p tests/composition",
+    "typecheck": "node node_modules/@typescript/native/bin/tsc --noEmit && node node_modules/@typescript/native/bin/tsc -p tests/composition && node node_modules/@typescript/native/bin/tsc -p tests/exploration",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
