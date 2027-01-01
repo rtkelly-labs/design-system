@@ -64,7 +64,7 @@ describe('compendium pagination', () => {
     expect(sheets.length).toBe(2);
   });
 
-  it('puts the contents, the tour and the typefaces first, the plates next and the index last', () => {
+  it('puts the contents, the tour, the typefaces and the printing first, the plates next and the index last', () => {
     const { contents, sheets, index, pageOf, total } = paginate(plates);
     expect(Math.min(...pageOf.values())).toBe(FRONT_SHEETS + 1);
     expect(total).toBe(FRONT_SHEETS + sheets.length + index.length);

@@ -265,6 +265,8 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-overlays-commandpalette--empty', snapshot: 'commandpalette-empty.png' },
   { id: 'components-overlays-commandpalette--from-a-button', snapshot: 'commandpalette-from-a-button.png' },
   { id: 'components-actions-forms-fieldset--all-states', snapshot: 'fieldset-all-states.png' },
+  { id: 'components-actions-forms-wizard--part-of-the-way', snapshot: 'wizard-part-of-the-way.png' },
+  { id: 'components-actions-forms-wizard--with-little-room', snapshot: 'wizard-with-little-room.png' },
   // The form layer's proof (issue 50): one account-settings form holding every
   // control, a disabled one, required ones, helper text and field errors, in
   // the state after a failed save — so `ErrorSummary` is asserted with focus
@@ -401,6 +403,13 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-data-barchart--negative-values', snapshot: 'barchart-negative.png' },
   { id: 'components-data-barchart--negative-values-horizontal', snapshot: 'barchart-negative-horizontal.png' },
   { id: 'components-data-barchart--part-way', snapshot: 'barchart-part-way.png' },
+  { id: 'components-data-barchart--side-by-side', snapshot: 'barchart-side-by-side.png' },
+  { id: 'components-data-barchart--stacked', snapshot: 'barchart-stacked.png' },
+  { id: 'components-data-barchart--different-things', snapshot: 'barchart-different-things.png' },
+  { id: 'components-data-barchart--good-or-bad', snapshot: 'barchart-good-or-bad.png' },
+  { id: 'components-data-barchart--one-that-matters', snapshot: 'barchart-one-that-matters.png' },
+  { id: 'components-data-barchart--six-parts', snapshot: 'barchart-six-parts.png' },
+  { id: 'components-data-barchart--with-a-target', snapshot: 'barchart-with-a-target.png' },
   { id: 'components-data-sparkline--primary-trend', snapshot: 'sparkline-primary-trend.png' },
   { id: 'components-data-bulletchart--primary-benchmark', snapshot: 'bulletchart-primary-benchmark.png' },
   { id: 'components-data-charttooltip--primary', snapshot: 'charttooltip-primary.png' },
@@ -450,6 +459,10 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-code-filestrips--findings', snapshot: 'filestrips-findings.png' },
   { id: 'components-code-dependencylayers--broken', snapshot: 'dependencylayers-broken.png' },
   { id: 'components-code-dependencylayers--next-layer-only', snapshot: 'dependencylayers-next-layer-only.png' },
+  { id: 'components-data-heatgrid--default', snapshot: 'heatgrid-default.png' },
+  { id: 'components-data-heatgrid--hours-of-the-week', snapshot: 'heatgrid-hours-of-the-week.png' },
+  { id: 'components-data-heatgrid--long-names', snapshot: 'heatgrid-long-names.png' },
+  { id: 'components-data-heatgrid--with-missing-cells', snapshot: 'heatgrid-with-missing-cells.png' },
   { id: 'components-data-scatterchart--hotspots', snapshot: 'scatterchart-hotspots.png' },
   { id: 'components-data-scatterchart--requests', snapshot: 'scatterchart-requests.png' },
   { id: 'components-layout-splitpane--horizontal', snapshot: 'splitpane-horizontal.png' },
@@ -1017,6 +1030,15 @@ test('PullRequestPage is no wider than a narrow page', { tag: '@chromium-only' }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 });
 
+test('FileChangeTree\'s buttons wrap in a narrow sheet', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Layout checks run in the chromium project');
+  const id = 'docs-figures-drawingsheet--strong';
+  await page.setViewportSize({ width: 305, height: 700 });
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+});
+
 test.describe('Dividers', () => {
   for (const [level, style] of [['slate', 'solid'], ['sketch', 'dashed']] as const) {
     test(`a divider is a hairline, ${style} on ${level}`, { tag: '@chromium-only' }, async ({ page }) => {
@@ -1161,7 +1183,27 @@ test('Card keeps its size and its text keeps its place at any weight or accent',
     }));
     await expect.poll(async () => new Set((await measure()).map(String)).size, variant).toBe(1);
     expect(await measure()).toHaveLength(4);
+    const tops = await page.getByTestId(variant).evaluate((row) => [...row.children].map((card) => card.getBoundingClientRect().top));
+    expect(new Set(tops).size, `${variant}: side by side where there is room`).toBe(1);
   }
+});
+
+// jsdom has no `:focus-visible`, which is how Base UI tells a press from a key.
+test('a toast closed by a press gives focus back to the page, with others still open', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Focus checks run in the chromium project');
+  const id = 'components-feedback-toast--interactive';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const show = page.getByRole('button', { name: 'With action' });
+  await show.click();
+  await show.click();
+  const toasts = page.locator('[data-slot="toast"]');
+  await expect(toasts).toHaveCount(2);
+  await page.keyboard.press('Tab');
+  await expect(toasts.first()).toBeFocused();
+  await toasts.last().locator('[data-slot="toast-close"]').click();
+  await expect(toasts).toHaveCount(1);
+  await expect(show).toBeFocused();
 });
 
 test('NoteBlock keeps an address inside its frame', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
@@ -1502,6 +1544,29 @@ test('Menu gives focus back when it was opened again before it had closed', { ta
   await expect(page.getByRole('menuitem').first()).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});
+
+test('Popover gives focus back when it was opened again before it had closed', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Focus checks run in the chromium project');
+  const id = 'components-overlays-popover--interactive';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  await page.addStyleTag({ content: '[data-slot="popover"] { transition: opacity 300ms !important; } [data-slot="popover"][data-ending-style] { opacity: 0; }' });
+  const opener = page.getByRole('button', { name: 'What is a Level?' });
+  const close = page.locator('[data-slot="popover-close"]');
+  const at = (await opener.boundingBox())!;
+  await opener.press('Enter');
+  await expect(close).toBeFocused();
+  const opened = () => page.getByRole('dialog').evaluate((popup) => Promise.all(popup.getAnimations().map(({ finished }) => finished)));
+  await opened();
+  await page.keyboard.press('Tab');
+  // By a press: Base UI then gives focus to the popup that it has taken off the page.
+  await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+  await expect(close).toBeFocused();
+  await opened();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(opener).toBeFocused();
 });
 

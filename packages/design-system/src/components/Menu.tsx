@@ -1,12 +1,12 @@
 'use client';
 
-import { useCallback, useRef } from 'react';
 import type { HTMLAttributes, ReactElement, ReactNode, RefAttributes } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { CheckIcon } from '../icons';
 import { cn } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
 import { floatingParts, menuSurface } from './floatingSurface';
+import { useFocusReturn } from './focusReturn';
 import type { OverlayAlign, OverlaySide } from './Tooltip';
 
 export interface MenuProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'> {
@@ -74,15 +74,7 @@ export function Menu(
   }: MenuProps & RefAttributes<HTMLDivElement>,
 ) {
   const styles = menuSurface();
-  const opener = useRef<HTMLButtonElement>(null);
-  // Base UI gives focus back, except from a menu that Tab closed and that was opened again before it had gone.
-  // Only focus that goes with the menu is lost: anywhere else, off the page too, is where the reader put it.
-  const giveBack = useCallback((popup: HTMLDivElement | null) => () => {
-    // A frame later, or the Enter that chose an item would go on to press the trigger.
-    if (popup?.contains(document.activeElement)) requestAnimationFrame(() => {
-      if (document.activeElement === document.body) opener.current?.focus({ preventScroll: true });
-    });
-  }, []);
+  const [opener, attach] = useFocusReturn();
 
   const portalTheme = usePortalThemeAttribute();
   return (
@@ -94,7 +86,7 @@ export function Menu(
       <BaseMenu.Trigger ref={opener} render={trigger} />
       <BaseMenu.Portal>
         <BaseMenu.Positioner
-          ref={giveBack}
+          ref={attach}
           {...portalTheme}
           side={side}
           align={align}

@@ -9,6 +9,7 @@ import type { Labels } from '../messages/messages';
 import { recipe } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
 import { floatingSurface, floatingParts } from './floatingSurface';
+import { useFocusReturn } from './focusReturn';
 import type { OverlayAlign, OverlaySide } from './Tooltip';
 
 export interface PopoverProps
@@ -94,6 +95,7 @@ export function Popover(
   }: PopoverProps & RefAttributes<HTMLDivElement>,
 ) {
   const styles = popover();
+  const [opener, attach] = useFocusReturn();
   const parts = floatingParts();
   const messages = useMessages('popover', popoverMessages, labels);
 
@@ -104,9 +106,10 @@ export function Popover(
       defaultOpen={defaultOpen}
       onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}
     >
-      <BasePopover.Trigger render={trigger} />
+      <BasePopover.Trigger ref={opener} render={trigger} />
       <BasePopover.Portal>
         <BasePopover.Positioner
+          ref={attach}
           {...portalTheme}
           side={side}
           align={align}

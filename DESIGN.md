@@ -11,7 +11,7 @@ make something that looks like the rest. It holds decisions, not values: those a
 **This file says what the design intends, and code holds the rules that follow from it.** Each rule names the heading here
 that it enforces, and says so when it fails, so a finding leads back to the reason. `pnpm rules` prints them the other way
 round: each intent with the rules that hold it, then the intents that no rule can hold. Those are the ones to read. A
-project that uses the package runs the rules about colour, type and form with `ds-lint`.
+project that uses the package runs the rules about colour, type, form and restyled parts with `ds-lint`.
 
 So before adding a rule, take the first of these that can be done: make it impossible to break, lint it, or measure it.
 What goes here is the intent, in a heading that says it.
@@ -122,6 +122,11 @@ a colour with success, warning or danger.
 acceptable is somebody's decision, and a diff painted in `intent` has made it for the reader. A move is neither good nor
 bad, so it has no hue.
 
+**The blocks of a chart are coloured by what they say**: different things by hue, steps of one thing by strength, one that
+matters against greys, and good or bad by intent. They can be told apart without the hue, and `src/lib/seriesFills.ts`
+measures it for every reader. A number on a shade can be read, so no shade is between 45% and the full colour
+(`src/lib/shades.ts`).
+
 **The standard colours are chosen for how they read, and a reader can pick others.** Do not tone one down for a reader
 who has a setting ([ADR 0018](./packages/design-system/docs/adr/0018-accessibility-is-the-readers-choice.md)).
 
@@ -199,6 +204,12 @@ row.
 
 **The reader's density moves the whole scale, and their text size is added to every size of text.** So pick the step for the
 page as drawn, never a larger one for a finger, and never write a control's height or a font size as a number.
+
+### A part is placed, not restyled
+
+An app places a part and asks for another look by prop. It does not restyle one, because a value it writes over is one
+the reader's settings no longer reach
+([ADR 0025](./packages/design-system/docs/adr/0025-what-a-consumer-may-change.md)).
 
 ## 7. Type is asked for by role
 
@@ -301,8 +312,13 @@ once.** An application starts in the work: no hero, no welcome, and no sentence 
   that title.
 - **One reading line.** Use two columns only when both fill, or hold different things. Ask the container how many fit, not
   the window.
+- **One question to a screen only when an answer decides the next.** That is `Wizard`. Fields that do not depend on each
+  other are one form.
 - **Tie far things together.** A value at the far end of a wide row needs a rule under the row, or to move closer.
 - **Evidence gets the width.** Tables and diffs span their container. A row of figures is one strip, not a row of boxes.
+- **The words on a chart fit what it is given**, and the least important gives way first: steps of the axis, then digits,
+  then a better place, and only then a label. None touch, and the exact value is always read out. `src/lib/chartText.ts`
+  says how.
 - **Nothing to show is a result.** An empty list says what was looked for and that none was found.
 - **A change is coloured by its declared direction and sized by how much**, so noise stays quiet. Without a direction it is
   only a change (§3). `DeltaValue` does both.
