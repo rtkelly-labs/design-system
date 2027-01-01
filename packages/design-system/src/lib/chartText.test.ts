@@ -37,6 +37,10 @@ describe('chartText', () => {
     const [place] = placeLevels(bold, [{ y: 50, texts: ['Database threshold label'], weight: 1 }], 120, 100);
     expect(bold(place!.text, true)).toBeLessThanOrEqual(120);
   });
+  it('places a level beside one that is not a number', () => {
+    const [placed, lost] = placeLevels(aboutWidth, [{ y: 50, texts: ['Page'], weight: 2 }, { y: NaN, texts: ['Warn'], weight: 1 }], 200, 100);
+    expect([placed?.text, lost]).toEqual(['Page', undefined]);
+  });
   it('breaks a name after a hyphen, a space or a slash, and cuts its middle', () => {
     expect(breakNames(aboutWidth, ['image-resizer', 'web'], 70)).toEqual([['image-', 'resizer'], ['web']]);
     expect(breakNames(aboutWidth, ['notifications'], 60)).toBeUndefined();
