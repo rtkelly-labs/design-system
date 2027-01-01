@@ -3,9 +3,9 @@
  * check-design-system-guardrails.mjs
  *
  * Verifies that a repository or application correctly enforces the estate-wide
- * design system guardrails for @rtkelly-labs/design-system:
+ * design system guardrails for @umbound/design-system:
  *
- * 1. Package Scope: depends on @rtkelly-labs/design-system (not legacy @rtkelly13/*, link: or an unpacked file: directory).
+ * 1. Package Scope: depends on @umbound/design-system (not legacy @rtkelly13/*, link: or an unpacked file: directory).
  * 2. Filesystem Governance: .ls-lint.yml bans .css at the root and under "**".
  * 3. CSS Confinement: every .css file is named by the .ls-lint.yml ignore list, the only allowlist.
  * 4. AST / Code Guardrails: scans TSX/JSX for rounded-*, raw colors, arbitrary values, and unannotated inline styles.
@@ -185,25 +185,25 @@ function checkPackageScope() {
       const deps = { ...content.dependencies, ...content.devDependencies, ...content.peerDependencies };
       const rel = path.relative(targetDir, pkgFile);
 
-      if (content.name === '@rtkelly-labs/design-system' || content.name === '@rtkelly-labs/design-system-workspace') {
+      if (content.name === '@umbound/design-system' || content.name === '@umbound/design-system-workspace') {
         hasValidDsDep = true;
         results.checks.packageScope.details.push(`${rel}: Design system source package.`);
         continue;
       }
 
-      if (deps['@rtkelly-labs/design-system']) {
-        const spec = deps['@rtkelly-labs/design-system'];
+      if (deps['@umbound/design-system']) {
+        const spec = deps['@umbound/design-system'];
         // A packed archive installs like a published version; a directory or link does not.
         const isPackedArchive = /^file:.+\.(?:tgz|tar\.gz)$/.test(spec);
         if ((spec.startsWith('file:') && !isPackedArchive) || spec.startsWith('link:')) {
           results.violations.push({
             type: 'PACKAGE_SCOPE',
             file: rel,
-            message: `Brittle local link detected for @rtkelly-labs/design-system: "${spec}". Use a published version (e.g. ^0.20.0) or a packed file:*.tgz.`,
+            message: `Brittle local link detected for @umbound/design-system: "${spec}". Use a published version (e.g. ^0.20.0) or a packed file:*.tgz.`,
           });
         } else {
           hasValidDsDep = true;
-          results.checks.packageScope.details.push(`${rel}: Uses @rtkelly-labs/design-system (${spec})`);
+          results.checks.packageScope.details.push(`${rel}: Uses @umbound/design-system (${spec})`);
         }
       }
 
@@ -211,7 +211,7 @@ function checkPackageScope() {
         results.violations.push({
           type: 'PACKAGE_SCOPE',
           file: rel,
-          message: `Legacy package scope detected: "@rtkelly13/design-system". Migrate to "@rtkelly-labs/design-system".`,
+          message: `Legacy package scope detected: "@rtkelly13/design-system". Migrate to "@umbound/design-system".`,
         });
       }
     } catch {
@@ -223,7 +223,7 @@ function checkPackageScope() {
     results.violations.push({
       type: 'PACKAGE_SCOPE',
       file: 'package.json',
-      message: 'Missing required dependency: "@rtkelly-labs/design-system". Consuming projects must depend on @rtkelly-labs/design-system.',
+      message: 'Missing required dependency: "@umbound/design-system". Consuming projects must depend on @umbound/design-system.',
     });
     results.checks.packageScope.status = 'FAIL';
   } else if (results.violations.some((v) => v.type === 'PACKAGE_SCOPE')) {
@@ -322,7 +322,7 @@ function checkCssConfinement() {
       results.violations.push({
         type: 'CSS_CONFINEMENT',
         file,
-        message: 'Ad-hoc CSS file detected. Styling must be achieved via @rtkelly-labs/design-system components and Tailwind role tokens. If native CSS is required, place in src/styles/escape-hatches/ and register in .ls-lint.yml ignore.',
+        message: 'Ad-hoc CSS file detected. Styling must be achieved via @umbound/design-system components and Tailwind role tokens. If native CSS is required, place in src/styles/escape-hatches/ and register in .ls-lint.yml ignore.',
       });
     }
     results.checks.cssConfinement.status = 'FAIL';

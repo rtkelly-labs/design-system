@@ -1,4 +1,4 @@
-import '@rtkelly-labs/design-system/styles.css';
+import '@umbound/design-system/styles.css';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { SamplesShell } from '@/samples/SamplesShell';
@@ -7,7 +7,7 @@ import { initScript } from './initScript';
 
 export const metadata: Metadata = {
   title: { default: 'Design system samples', template: '%s · Design system samples' },
-  description: 'Whole product pages built on @rtkelly-labs/design-system, and a harness for blind side-by-side trials of their variants.',
+  description: 'Whole product pages built on @umbound/design-system, and a harness for blind side-by-side trials of their variants.',
 };
 
 export const viewport: Viewport = {
