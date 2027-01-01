@@ -173,6 +173,17 @@ describe('main', () => {
     expect(entries()).toEqual([{ file: expect.any(String), match: 'font-size: 11px', reason: 'here before the check', count: 1 }]);
   });
 
+  it('says nothing of an entry for a file it was not asked to read', () => {
+    const root = tree({ 'a.css': '.a { font-size: 11px }', 'b.css': '.b { font-size: 12px }' });
+    const file = path.join(root, 'exceptions.json');
+    run('--exceptions-file', file, '--adopt', 'here before the check', root);
+    const before = readFileSync(file, 'utf8');
+    expect(run('--exceptions-file', file, '--prune', path.join(root, 'a.css')).code).toBe(0);
+    expect(readFileSync(file, 'utf8')).toBe(before);
+    rmSync(path.join(root, 'b.css'));
+    expect(run('--exceptions-file', file, root)).toMatchObject({ code: 1, out: expect.stringContaining('excuses nothing any more') });
+  });
+
   it('prints every rule it can report', () => {
     const { code, out } = run('--rules');
     expect(code).toBe(0);

@@ -74,12 +74,10 @@ function splitOutside(text: string, separator: RegExp): string[] {
 
 /** Whether what a selector selects is a part of the system, and not something in or round one. */
 function selectsPart(selector: string, slots: ReadonlySet<string>): boolean {
-  return splitOutside(withoutConditions(selector), /,/).some((one) => {
-    const subject = splitOutside(one, /[\s>+~]/).filter(Boolean).at(-1) ?? '';
-    return [...subject.matchAll(/\[data-slot(\^?)=\s*['"]?([\w-]+)['"]?\s*\]/g)].some(([, prefix, name]) =>
-      prefix ? [...slots].some((slot) => slot.startsWith(name)) : slots.has(name),
-    );
-  });
+  const subject = splitOutside(withoutConditions(selector), /[\s>+~]/).filter(Boolean).at(-1) ?? '';
+  return [...subject.matchAll(/\[data-slot(\^?)=\s*['"]?([\w-]+)['"]?\s*\]/g)].some(([, prefix, name]) =>
+    prefix ? [...slots].some((slot) => slot.startsWith(name)) : slots.has(name),
+  );
 }
 
 const tidy = (text: string) => text.replace(/\s+/g, ' ').trim();
@@ -101,12 +99,19 @@ function scanStylesheet(source: string, slots: ReadonlySet<string>): { ruleId: O
       return;
     }
     if (!LOOK_PROPERTY.test(property)) return;
-    // `&` is the selector outside it. Without one, a nested rule selects something inside.
-    const selector = open.reduce((outer, own) => {
-      if (own.startsWith('@')) return outer;
-      return own.includes('&') ? own.replaceAll('&', outer) : `${outer} ${own}`;
-    }, '');
-    if (selectsPart(selector, slots)) found.push({ ruleId: 'restyledPart', at, match: `${tidy(selector)} { ${property} }` });
+    // `&` is the selector outside it. Without one, a nested rule selects something inside. Each is a list.
+    const selectors = open
+      .filter((own) => !own.startsWith('@'))
+      .reduce<string[]>(
+        (outer, own) =>
+          outer.flatMap((around) =>
+            splitOutside(own, /,/).map((one) => (one.includes('&') ? one.replaceAll('&', around) : `${around} ${one}`)),
+          ),
+        [''],
+      );
+    if (selectors.some((selector) => selectsPart(selector, slots))) {
+      found.push({ ruleId: 'restyledPart', at, match: `${selectors.map(tidy).join(', ')} { ${property} }` });
+    }
   };
 
   for (let i = 0; i < css.length; i++) {
@@ -143,7 +148,9 @@ function scanMarkup(source: string, slots: ReadonlySet<string>): { ruleId: Overr
     const utility = variants.pop()!.replace(/^!/, '');
     if (!LOOK_UTILITY.test(utility)) continue;
     const reaches = variants.some(
-      (variant) => variant.startsWith('[') && variant.includes('&') && selectsPart(variant.slice(1, -1).replaceAll('_', ' '), slots),
+      (variant) =>
+        variant.startsWith('[') && variant.includes('&') &&
+        splitOutside(variant.slice(1, -1).replaceAll('_', ' '), /,/).some((selector) => selectsPart(selector, slots)),
     );
     if (reaches) found.push({ ruleId: 'restyledPart', at: match.index, match: match[0] });
   }

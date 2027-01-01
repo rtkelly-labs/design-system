@@ -136,11 +136,13 @@ export function lintSource(
 
 /**
  * Split findings into those an exceptions file excuses and those it does not,
- * and name every entry that is malformed or excuses nothing.
+ * and name every entry that is malformed or excuses nothing. An entry for a file
+ * that `unread` names was not looked at, so nothing is said of it.
  */
 export function applyExceptionsFile(
   findings: readonly LintFinding[],
   entries: readonly FileException[],
+  unread: (file: string) => boolean = () => false,
 ): { remaining: LintFinding[]; excused: LintFinding[]; problems: string[] } {
   const problems: string[] = [];
   const used = new Map<number, number>();
@@ -161,7 +163,7 @@ export function applyExceptionsFile(
     } else if (typeof entry.reason !== 'string' || !entry.reason.trim()) {
       problems.push(`${where} needs a reason.`);
     } else if (!used.has(index)) {
-      problems.push(`${where} excuses nothing any more: delete it.`);
+      if (!unread(entry.file)) problems.push(`${where} excuses nothing any more: delete it.`);
     } else if (entry.count !== undefined && entry.count !== used.get(index)) {
       problems.push(`${where} says "count": ${entry.count}, and there are ${used.get(index)}.`);
     }
@@ -181,9 +183,14 @@ export function exceptionsFor(findings: readonly LintFinding[], reason: string):
   return [...entries.values()];
 }
 
-/** The entries without what is fixed: one that excuses nothing is gone, and a count that is too high comes down. */
-export function pruneExceptions(findings: readonly LintFinding[], entries: readonly FileException[]): FileException[] {
+/** The entries without what is fixed: one that excuses nothing is gone, and a count that is too high comes down. One for a file that was not read is kept. */
+export function pruneExceptions(
+  findings: readonly LintFinding[],
+  entries: readonly FileException[],
+  unread: (file: string) => boolean = () => false,
+): FileException[] {
   return entries.flatMap((entry) => {
+    if (unread(entry.file)) return [entry];
     const left = findings.filter((f) => f.file === entry.file && f.match.trim() === String(entry.match).trim()).length;
     if (left === 0) return [];
     return [entry.count !== undefined && left < entry.count ? { ...entry, count: left } : entry];
@@ -305,9 +312,13 @@ function lint(argv: readonly string[], log: typeof console.log, error: typeof co
 
   let findings: LintFinding[] = [];
   const inline: LintException[] = [];
+  const read = new Set<string>();
+  // A file that is gone is not unread: its entries excuse nothing.
+  const unread = (file: string) => typeof file === 'string' && !read.has(file) && existsSync(file);
   for (const target of targets) {
     for (const file of collect(target)) {
       const rel = path.relative(process.cwd(), file).split(path.sep).join('/');
+      read.add(rel);
       // Every kind is read whatever --only says, so an entry for another is not called stale.
       const result = lintSource(rel, readFileSync(file, 'utf8'), undefined, { rolesOnly });
       findings.push(...result.findings);
@@ -327,7 +338,7 @@ function lint(argv: readonly string[], log: typeof console.log, error: typeof co
     log(`ds-lint: added ${entries.length} exception(s) to ${exceptionsFile}.`);
   } else if (prune) {
     const before = readExceptionsFile(exceptionsFile!);
-    const after = pruneExceptions(findings, before);
+    const after = pruneExceptions(findings, before, unread);
     if (JSON.stringify(after) !== JSON.stringify(before)) writeExceptionsFile(exceptionsFile!, after);
     log(`ds-lint: ${exceptionsFile} has ${after.length} exception(s), and had ${before.length}.`);
   }
@@ -335,7 +346,7 @@ function lint(argv: readonly string[], log: typeof console.log, error: typeof co
   let fileProblems: string[] = [];
   let excused: LintFinding[] = [];
   if (exceptionsFile !== undefined) {
-    const applied = applyExceptionsFile(findings, readExceptionsFile(exceptionsFile));
+    const applied = applyExceptionsFile(findings, readExceptionsFile(exceptionsFile), unread);
     findings = applied.remaining;
     excused = applied.excused;
     fileProblems = applied.problems.map((p) => `${exceptionsFile}: ${p}`);

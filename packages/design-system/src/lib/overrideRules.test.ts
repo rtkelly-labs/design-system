@@ -37,10 +37,13 @@ describe('restyledPart', () => {
     ]);
     expect(css('[data-slot^="card"] { box-shadow: none }')).toHaveLength(1);
     expect(tsx('<div className="lg:[&>[data-slot=card-title]]:hover:text-accent-primary" />')).toHaveLength(1);
+    expect(tsx('<div className="[&>[data-slot=card],&>.mine]:bg-surface-raised" />')).toHaveLength(1);
   });
 
   it('follows nesting, and a rule inside a media query', () => {
     expect(css('.bar { [data-slot=badge] { &:hover { background: red } } }')).toEqual(['.bar [data-slot=badge]:hover { background }']);
+    expect(css('[data-slot=card], .wrapper { .mine { color: red } }')).toEqual([]);
+    expect(css('.a, .b { > [data-slot=card], .c { color: red } }')).toHaveLength(1);
     expect(css('@media print { [data-slot=card] { border: 0 } }')).toHaveLength(1);
   });
 
