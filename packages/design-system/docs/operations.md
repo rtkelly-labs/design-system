@@ -9,6 +9,8 @@ is that way, and names the hazards no check catches.
 | where CI's minutes go | `pnpm ci:history` |
 | how the package measures up, and what would raise it | `pnpm score --run` |
 | why the last release train did or did not leave | `pnpm release:train --dry-run` |
+| which packages are published, and at what version | `pnpm version:check` |
+| what a release would stage | `pnpm release:stage --dry-run` |
 | whether the live site matches this build | `pnpm check:deployed` |
 
 ## Checks before a merge
@@ -62,11 +64,26 @@ CI stages a version and a maintainer makes it public with 2FA (`npm stage approv
 push to this repository can publish alone. Publishing uses npm's trusted publishing and there is no token. The trust
 relationship allows staging only, so a workflow edited to run `npm publish` is refused.
 
-- **Stable**: bump `package.json` in the pull request, and the merge stages it. The tag is made by a run of that
-  version's own commit, after the approval.
+- **Every published package is one release** ([ADR 0022](./adr/0022-what-the-package-ships.md)): one version, one build,
+  one packed check, and one workflow run that stages them all, a package after the ones it depends on. The workflow holds
+  the permissions and a script decides the rest, so it can be tested and run by hand.
+- **Stable**: `pnpm version:set <x.y.z>` in the pull request, and the merge stages every package. Each is approved
+  separately. The tag is made once all of them are public, at the commit they were staged from.
+- **A run says of each package what happened to it**: staged, already waiting, already public, or failed. A package that
+  fails fails the run and stops only the packages that depend on it. The next run stages what is missing.
 - **The release notes are made from the pull requests**, by `pnpm changelog`, when the tag is made. Nobody keeps a file: it
   was a second account of each change, and nearly every pull request conflicted on it.
-- **Prerelease**: comment `/publish-dev` on a pull request. It needs the same approval.
+- **Prerelease**: comment `/publish-dev` on a pull request. It stages every package at one dev version, each asking for
+  the others at exactly that version, and needs the same approval.
+
+What no check will tell you:
+
+- A release half approved is half public: the approved package is installable beside the last version of the others.
+  Approve in the order the run lists them, and all of them.
+- When packages of one version were staged from different commits, because one was rejected and staged again, no tag is
+  made. The run says so, and the tag is yours to make.
+- A new package's first version is staged by a maintainer, by hand. npm's trust in the workflow is set on a package's own
+  page, and there is none until then. Until it is set, every run fails on that package.
 
 ## Deployment
 

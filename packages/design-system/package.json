@@ -122,7 +122,7 @@
     "prepublishOnly": "pnpm tokens:build && pnpm build",
     "walkthrough": "playwright test --config=playwright.walkthrough.config.ts",
     "walkthrough:show": "playwright show-report walkthrough-report",
-    "check:pack": "node scripts/check-pack.mjs",
+    "check:pack": "node ../packaging/src/check-pack.mjs",
     "check:import-graph": "node scripts/check-import-graph.mjs",
     "check:import-graph:list": "node scripts/check-import-graph.mjs --list",
     "evidence:bytes": "node scripts/evidence-bytes.mjs",
@@ -150,7 +150,8 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/umbound/design-system.git"
+    "url": "https://github.com/umbound/design-system.git",
+    "directory": "packages/design-system"
   },
   "keywords": [
     "design-system",
@@ -159,8 +160,6 @@
     "storybook",
     "visual-regression",
     "playwright",
-    "slides",
-    "deck",
     "experiments",
     "theme-ladder",
     "design-tokens",
@@ -179,7 +178,6 @@
     "@fontsource/barlow": "^6.0.2",
     "@fontsource/jetbrains-mono": "^6.0.2",
     "@microcharts/react": "^0.19.1",
-    "@tanstack/react-hotkeys": "^1.1.0",
     "@tanstack/react-table": "^9.3.8",
     "@tanstack/react-virtual": "^3.15.6",
     "@visx/axis": "^4.0.0",
@@ -195,6 +193,7 @@
     "@antithesishq/bombadil": "0.9.0",
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
+    "@umbound/design-system-packaging": "workspace:*",
     "@storybook/addon-docs": "^11.1.2",
     "@storybook/react-vite": "^11.1.2",
     "@stryker-mutator/core": "^10.3.0",
@@ -221,8 +220,6 @@
     "knip": "^6.59.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "rolldown": "^1.6.0",
-    "rolldown-plugin-dts": "^0.31.3",
     "storybook": "^11.1.2",
     "tailwindcss": "^4.3.5",
     "tsup": "^9.0.0",

@@ -3,7 +3,7 @@ name: design-system-usage
 description: >
   Build pages and components against @umbound/design-system (React + Tailwind 4
   system). Activate when importing from @umbound/design-system,
-  theming with its Level ladder, or using DataTable, SlideDeck, ThemeProvider.
+  theming with its Level ladder, or using DataTable, ThemeProvider.
   Covers the token rules, the single-primitive-library rule, and the component
   surfaces an agent cannot discover from code alone.
 metadata:
@@ -35,7 +35,7 @@ import { Button, DataTable, ThemeProvider } from '@umbound/design-system';
    write CSS custom properties that start with `--ds-` by hand.
 3. **One primitive library.** Interaction primitives come from Base UI; the
    only other runtime engines permitted are TanStack headless engines
-   (table/virtual/hotkeys). Do not add Radix, shadcn, MUI, or Chakra
+   (table/virtual). Do not add Radix, shadcn, MUI, or Chakra
    alongside — focus-management collisions are the reason.
 
 ## Icons
@@ -94,12 +94,25 @@ to a step; it holds no state, and the steps with an `answer` are the way back.
 `CommandPalette` runs commands and is not a form field, and it
 binds no key: open it from your own `⌘K` handler and from a button.
 
-## SlideDeck keyboard
+## Packages beside this one
 
-Deck bindings live in the exported `SLIDE_DECK_HOTKEYS` table (←/→/Space page,
-F fullscreen, N notes when any slide has them). A focused control keeps the
-keys it uses: Space presses a button, arrows move a slider. `chrome={false}`
-disables the bindings entirely — a page owning its keyboard should pass it.
+Some components are packages of their own, each for one use, at the same version as this one. Each has a line for your
+stylesheet, after this package's, or its components are drawn bare:
+
+```css
+@import "@umbound/design-system/styles.css";
+@import "@umbound/design-system-slides/styles.css";
+```
+
+- `@umbound/design-system-slides`: presentations. `Slide`, `SlideDeck`, and the deck's keys in
+  `SLIDE_DECK_HOTKEYS` (←/→/Space page, F fullscreen, N notes when any slide has them). A focused control keeps the
+  keys it uses. `chrome={false}` takes the bindings away, for a page that owns its keyboard.
+- `@umbound/design-system-site-kit`: a personal or marketing website and its blog. `Hero`, `FeatureGrid`,
+  `PricingGrid`, `CTASection`, `BlogPost`, `TrackCard`, `ColophonCard`, and `StatusPage` with `NotFoundPage` and
+  `ServerErrorPage`. The frame of the site (`SiteHeader`, `SiteNav`, `MobileNav`, `SiteFooter`) is in this package.
+- `@umbound/design-system-report`: a `.tsx` file to one HTML report, and `ReviewReportPage`, the page a comparison
+  tool's report is. `ReportDocument`, `ReportSection`, `ReportDetails` and the review parts it is drawn from
+  (`VerdictBand`, `ProvenanceStrip`, `DiffView` and the rest) are in this package.
 
 ## Common mistakes
 

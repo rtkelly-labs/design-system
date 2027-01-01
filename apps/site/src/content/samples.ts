@@ -33,8 +33,8 @@ export const SAMPLES: readonly SampleDef[] = [
     slug: 'landing-page',
     title: 'SaaS landing page',
     lede: 'A product marketing page: hero, feature grid, a deploy log, three price plans and a closing call to action.',
-    components: ['SaasLandingPage', 'Hero', 'FeatureGrid', 'PricingGrid'],
-    story: storybookUrl('/story/saas-landingpage--dark-mode'),
+    components: ['Hero', 'FeatureGrid', 'PricingGrid'],
+    story: storybookUrl('/story/samples_pages-publish--landing-page'),
   },
   {
     slug: 'admin-dashboard',
@@ -47,8 +47,7 @@ export const SAMPLES: readonly SampleDef[] = [
     slug: 'observability',
     title: 'Observability console',
     lede: 'An ops console for a checkout service mid-incident: shared time range, latency and throughput charts, a latency heatmap, alerts, an incident timeline, filtered logs that open a replayable trace, and a service map.',
-    components: ['ObservabilityConsole', 'TimeSeriesChart', 'LatencyHeatmap', 'LogViewer', 'TraceViewer', 'ServiceMap', 'AlertList', 'IncidentTimeline'],
-    story: storybookUrl('/story/saas-observabilityconsole--checkout-incident'),
+    components: ['TimeSeriesChart', 'LatencyHeatmap', 'LogViewer', 'TraceViewer', 'ServiceMap', 'AlertList', 'IncidentTimeline'],
   },
   {
     slug: 'content-studio',
@@ -95,14 +94,14 @@ export const SAMPLES: readonly SampleDef[] = [
     title: 'Review report',
     lede: 'The report a comparison tool such as Diffra emits: verdict, provenance, measured drift with direction, records by identity and every changed file as a line diff.',
     components: ['ReviewReportPage', 'VerdictBand', 'ProvenanceStrip', 'DeltaValue', 'KeyedDiff', 'ChangeIndex', 'DiffView'],
-    story: storybookUrl('/story/saas-reviewreport--default'),
+    story: storybookUrl('/story/samples_pages-publish--review-report'),
   },
   {
     slug: 'pull-request',
     title: 'Pull request review',
     lede: 'A pull request under review: checks as outcome marks, reviewers, a conversation led by a comparison verdict, and diffs with comments pinned to their lines.',
-    components: ['PullRequestPage', 'StatusMark', 'VerdictBand', 'ChangeIndex', 'DiffView'],
-    story: storybookUrl('/story/saas-pullrequest--default'),
+    components: ['StatusMark', 'VerdictBand', 'ChangeIndex', 'DiffView'],
+    story: storybookUrl('/story/samples_pages-work--pull-request'),
   },
 ];
 

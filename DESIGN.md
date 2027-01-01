@@ -1,6 +1,6 @@
 # DESIGN.md — the manifesto, and the decisions under it
 
-**@umbound/design-system** · the visual language for everything rtkelly labs makes: engineering tools, documentation,
+**@umbound/design-system** · the visual language for everything umbound makes: engineering tools, documentation,
 writing, terminals, and what agents generate.
 
 This file is the portable form of the brand, written for a person or an agent arriving with no context and asked to

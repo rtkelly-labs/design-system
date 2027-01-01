@@ -1,0 +1,11 @@
+[
+  {"file": "src/ColophonCard.test.tsx", "match": "bg-black", "count": 1, "reason": "Asserts that the card does not draw it."},
+  {"file": "src/ColophonCard.test.tsx", "match": "text-white", "count": 1, "reason": "Asserts that the card does not draw it."},
+  {"file": "src/ColophonCard.test.tsx", "match": "border-white", "count": 1, "reason": "Asserts that the card does not draw it."},
+  {"file": "src/ColophonCard.tsx", "match": "text-9xl", "count": 1, "reason": "A decorative giant figure, larger than any role."},
+  {"file": "src/StatusPage.tsx", "match": "text-6xl", "count": 1, "reason": "A decorative giant figure, larger than any role."},
+  {"file": "src/StatusPage.tsx", "match": "text-8xl", "count": 1, "reason": "A decorative giant figure, larger than any role."},
+  {"file": "src/TrackCard.test.tsx", "match": "bg-black", "count": 1, "reason": "Asserts that the card does not draw it."},
+  {"file": "src/TrackCard.test.tsx", "match": "text-white", "count": 1, "reason": "Asserts that the card does not draw it."},
+  {"file": "src/TrackCard.test.tsx", "match": "border-white", "count": 1, "reason": "Asserts that the card does not draw it."}
+]

@@ -439,8 +439,9 @@ jobs:
           retention-days: ${{ env.EVIDENCE_RETENTION }}
           overwrite: true
 
-  # The half of the old `test` job that needs `dist/`: the build, the three
-  # gates that read it, and the second package, which builds against it.
+  # The half of the old `test` job that needs `dist/`: the build of every
+  # published package, the gates that read it, and the packages that are built
+  # on the first.
   #
   # Split out because `test` ran all of it after the unit suite, one step after
   # another — typecheck 12s, Vitest 72s, then build 10s, the import graph and
@@ -452,7 +453,8 @@ jobs:
     name: build
     runs-on: ubuntu-latest
     # Always runs: `main` keeps the byte and API evidence. Only the report
-    # generator's own checks are skipped when the queue passed this commit.
+    # generator's and the packaging's own checks are skipped when the queue
+    # passed this commit.
     needs: [queue]
     if: ${{ !cancelled() }}
     defaults:
@@ -463,7 +465,7 @@ jobs:
         # this once per job keeps each step reading exactly as it did when the
         # package was the repository.
         working-directory: packages/design-system
-    # ~85s: a tsup build, the gates that read it, and the report generator.
+    # ~85s: the builds, the gates that read them, and the report generator.
     timeout-minutes: 10
 
     steps:
@@ -473,7 +475,11 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
 
-      - name: Build Package
+      # Every published package, each after the ones it depends on, by the one
+      # build they share (`packages/packaging`). The root script asks which
+      # they are, so a new one is built here without an edit.
+      - name: Build Packages
+        working-directory: ${{ github.workspace }}
         run: pnpm build
 
       # The question a consumer's build asks: import `Button`, what arrives?
@@ -494,11 +500,14 @@ jobs:
       - name: Type Tests
         run: pnpm test:types
 
-      # Everything else in this repository links to the package's folder, where
+      # Everything else in this repository links to a package's folder, where
       # a file missing from `files` or `exports` is still there to be read. This
-      # packs it, compares the tarball with what package.json promises, and
-      # installs and imports it in an empty project.
-      - name: Packed Package
+      # packs each published package, compares the tarball with what its
+      # package.json promises, installs it in an empty project, imports it and
+      # runs its commands. One script for all of them; from the root it runs in
+      # each.
+      - name: Packed Packages
+        working-directory: ${{ github.workspace }}
         run: pnpm check:pack
 
       # `check:docs` (in `gates`) compares figures in prose; this compares the
@@ -597,9 +606,9 @@ jobs:
           retention-days: 1
           overwrite: true
 
-      # The second package. It builds against the first one's `dist/`, so it
-      # runs after `Build Package` and inside its own directory — the job's
-      # default is the design system's.
+      # The second package. `Build Packages` built it against the first one's
+      # `dist/`; this runs inside its own directory, because the job's default
+      # is the design system's.
       #
       # `verify:report-cli` is the one that matters: it packs both packages,
       # installs them into a throwaway project and drives the CLI as a consumer
@@ -611,8 +620,41 @@ jobs:
         run: |
           pnpm typecheck
           pnpm test
-          pnpm build
+          pnpm lint
+          pnpm check:deps
           pnpm verify:report-cli
+
+      # The packages of components built beside the design system. Each is built on its `dist/`, so they are here and
+      # not in `unit`, and each is held to what a consumer of it is: its types, its tests, the lint the site and the
+      # samples keep, and its dependencies. One `run:` block each, as above.
+      - name: Slides
+        if: needs.queue.outputs.passed != 'true'
+        working-directory: packages/design-system-slides
+        run: |
+          pnpm typecheck
+          pnpm test
+          pnpm lint
+          pnpm check:deps
+
+      - name: Site Kit
+        if: needs.queue.outputs.passed != 'true'
+        working-directory: packages/design-system-site-kit
+        run: |
+          pnpm typecheck
+          pnpm test
+          pnpm lint
+          pnpm check:deps
+
+      # What builds, packs and stages every published package is code with
+      # tests of its own: the preset on a small fixture, the rules a manifest
+      # must keep, and each outcome of a staging run. One `run:` block, so that
+      # `check:governance` does not read `test` as the design system's.
+      - name: Packaging
+        if: needs.queue.outputs.passed != 'true'
+        working-directory: packages/packaging
+        run: |
+          pnpm test
+          pnpm check:deps
 
   visual:
     name: visual
@@ -1230,8 +1272,8 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
 
-      - name: Build Package
-        run: pnpm --filter @umbound/design-system build
+      - name: Build Packages
+        run: pnpm build
 
       # Generate docs data, run unit + MiniSearch oracle/PBT tests, lint
       # (react-hooks, jsx-a11y, typescript-eslint at zero), the package's own

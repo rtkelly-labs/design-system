@@ -5,14 +5,20 @@ import type { RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import { accentVar } from '../lib/theme';
 import type { AccentToken } from '../lib/theme';
+import { useMessages } from './LocaleProvider';
+import { avatar as avatarMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 import type React from 'react';
 
 export interface AvatarProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Image URL. The initials show until it loads, and stay if it cannot. */
   src?: string;
-  /** What the image shows. Defaults to `Avatar`; pass the person or thing it stands for. */
+  /**
+   * What the image shows: pass the person or thing it stands for. The image is `Avatar` without it. With no
+   * `fallback`, it is also what a screen reader is told while there is no image.
+   */
   alt?: string;
-  /** Initials drawn when there is no image. Defaults to `RK`. */
+  /** Initials drawn when there is no image. Without them the square is empty. */
   fallback?: string;
   /** `sm` is 32px square, `md` 44px and `lg` 56px. */
   size?: 'sm' | 'md' | 'lg';
@@ -27,6 +33,8 @@ export interface AvatarProps extends React.HTMLAttributes<HTMLDivElement> {
    * cyan, it was asking for the primary accent. Use the role.
    */
   accent?: AccentToken;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'avatar'>;
 }
 
 /**
@@ -42,15 +50,17 @@ export interface AvatarProps extends React.HTMLAttributes<HTMLDivElement> {
 export function Avatar({
   ref,
   src,
-  alt = 'Avatar',
-  fallback = 'RK',
+  alt,
+  fallback,
   size = 'md',
   accent = 'primary',
+  labels,
   /** Merged into the root's classes. */
   className = '',
   style,
   ...props
 }: AvatarProps & RefAttributes<HTMLDivElement>) {
+  const messages = useMessages('avatar', avatarMessages, labels);
   const getSizePx = () => {
     switch (size) {
       case 'sm': return '32px';
@@ -104,22 +114,27 @@ export function Avatar({
       {src && (
         <BaseAvatar.Image
           src={src}
-          alt={alt}
+          alt={alt ?? messages.alt}
           data-slot="avatar-image"
           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
         />
       )}
-      <BaseAvatar.Fallback
-        data-slot="avatar-fallback"
-        style={{
+      {fallback ? (
+        <BaseAvatar.Fallback
+          data-slot="avatar-fallback"
+          style={{
             fontFamily: 'var(--ds-font-display)',
             fontWeight: 800,
             fontSize: size === 'sm' ? 'var(--ds-type-caption)' : size === 'lg' ? '1.2rem' : '0.95rem',
             color: accentColor,
-        }}
-      >
-        {fallback}
-      </BaseAvatar.Fallback>
+          }}
+        >
+          {fallback}
+        </BaseAvatar.Fallback>
+      ) : alt ? (
+        // Nobody is named by default: with no initials the square is empty, and says what it stands for.
+        <BaseAvatar.Fallback data-slot="avatar-fallback" className="sr-only">{alt}</BaseAvatar.Fallback>
+      ) : null}
     </BaseAvatar.Root>
   );
 }

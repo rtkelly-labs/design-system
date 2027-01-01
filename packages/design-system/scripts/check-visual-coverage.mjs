@@ -63,8 +63,6 @@ const EXCLUDED = {
     'A bench for comparing chart variations (issue 418), several screens tall. It redraws whenever any chart does, so a pixel diff would churn on every chart change and localise nothing; each chart is asserted by its own baseline, and `pnpm walkthrough` captures the lab for review on both levels.',
   'showcase-chartlab--palette':
     'A bench for comparing chart variations (issue 418), several screens tall. It redraws whenever any chart does, so a pixel diff would churn on every chart change and localise nothing; each chart is asserted by its own baseline, and `pnpm walkthrough` captures the lab for review on both levels.',
-  'showcase-designsandbox--default-sandbox':
-    'The kitchen sink — every component, several screens tall. Too broad to localise a failure, and it changes whenever anything does.',
   'components-icons-nerdicon--developer-glyphs':
     'Glyph catalogue asserting font rendering across symbols; asserted in walkthrough suite.',
   'components-icons-nerdicon--in-ui':
@@ -89,8 +87,7 @@ const EXCLUDED = {
    * a gate that asserts the thing it renders: `check:contrast` (roles, hues,
    * grounds, the counts), `ansi:check` (terminal slots), `check:fonts` (type
    * stacks), and the baselines of the components they are composed from. A pixel
-   * diff would add no signal and would churn on every token change, which is the
-   * argument `showcase-designsandbox--default-sandbox` is excluded on.
+   * diff would add no signal and would churn on every token change.
    */
   'manifesto--page':
     'DESIGN.md §1 with five of the tour’s specimens. `parse.test.ts` holds the text and the specimens together; the rest is asserted where it ships.',

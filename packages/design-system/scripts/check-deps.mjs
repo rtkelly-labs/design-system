@@ -154,6 +154,8 @@ for (const [name, entry] of Object.entries(MANIFEST)) {
     );
   }
   for (const range of Object.values(record.ranges)) {
+    // A package of this repository, at the version it has here. Packing writes the version in.
+    if (range.startsWith('workspace:')) continue;
     // An alias (`npm:typescript@^7.1.2`) is judged by the range it ends in.
     if (!/^[\^~>=]|^\d/.test(range.replace(/^npm:(?:@[^/]+\/)?[^@]+@/, ''))) {
       problems.push(`${name}: version range "${range}" is not a specified range.`);

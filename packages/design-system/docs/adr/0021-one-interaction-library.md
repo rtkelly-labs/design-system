@@ -16,3 +16,6 @@ status: accepted
    look.
 5. **Libraries that only compute are not covered by this**: table state, virtual lists, chart geometry
    ([0005](./0005-chart-rendering-engines.md)).
+6. **This package binds no keys with a library.** A package built beside it for one use may carry a library that
+   listens for keys and nothing else, when that use is driven from the keyboard: the slides package binds a deck's keys
+   with one. It still takes its focus and its popups from here.

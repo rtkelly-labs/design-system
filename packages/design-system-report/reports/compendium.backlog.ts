@@ -22,8 +22,5 @@ export const BACKLOG: Readonly<Record<string, { kind: BacklogKind; reason: strin
   Popover: { kind: 'overlay-inert', reason: 'Has open/defaultOpen, but Popover.Portal renders nothing statically; the trigger shows aria-expanded=false.' },
   Tooltip: { kind: 'overlay-inert', reason: 'Has open/defaultOpen, but Tooltip.Portal renders nothing statically; only the trigger is emitted.' },
   DocsLayout: { kind: 'taller-than-sheet', reason: 'Full docs page frame (sidebar, header, article, TOC); about 320mm per rung.' },
-  ExperimentsView: { kind: 'taller-than-sheet', reason: 'The experiments catalogue; about 250mm per rung, just over a sheet. A smaller catalogue story would fit.' },
   FileChangeTree: { kind: 'taller-than-sheet', reason: 'Three-column change tree wraps to about 330mm per rung at report width.' },
-  LoremIpsumPost: { kind: 'taller-than-sheet', reason: 'A whole blog post; about 600mm per rung.' },
-  SaasLandingPage: { kind: 'taller-than-sheet', reason: 'A whole landing page; about 530mm per rung.' },
 };

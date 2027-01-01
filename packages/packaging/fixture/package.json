@@ -1,0 +1,8 @@
+{
+  "name": "fixture",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "fixture": "./dist/cli.js"
+  }
+}

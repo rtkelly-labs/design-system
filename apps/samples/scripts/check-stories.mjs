@@ -1,6 +1,9 @@
 /**
  * Every sample has its story, and every story draws: `pnpm check:stories`, after `pnpm build-storybook`.
  *
+ * The stories in `src/stories/components/` are of no sample: they show the components of the packages built beside the
+ * design system. They are opened on both levels with the rest.
+ *
  * It opens each one on both levels in the built Storybook and fails on one that throws, or that asks for a file that is
  * not there. It then draws each at every density, on a phone and on a desk, and fails on one that grows sideways, or on
  * an app of the desktop whose controls do not follow, or whose title is the window's again. It has a workflow of its own (`samples-storybook.yml`), outside the required check.
@@ -17,11 +20,13 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../stor
 const PORT = 8139;
 
 const { entries } = JSON.parse(readFileSync(path.join(ROOT, 'index.json'), 'utf8'));
+/** A story of a package's component, not of a sample. */
+const ofComponent = (id) => entries[id].importPath.startsWith('./src/stories/components/');
 const wanted = new Map(SAMPLES.map((sample) => [storyId(sample), sample]));
 const problems = [
   ...[...wanted].filter(([id]) => !entries[id]).map(([id, { slug }]) => `${slug} has no story: add one with the id ${id} to src/stories/`),
   ...[...wanted].filter(([id, { short, title }]) => entries[id] && entries[id].name !== (short ?? title)).map(([id, { short, title }]) => `${id} is named "${entries[id].name}", and the menu says "${short ?? title}"`),
-  ...Object.keys(entries).filter((id) => !wanted.has(id)).map((id) => `${id} is the story of no sample in src/samples/registry.ts`),
+  ...Object.keys(entries).filter((id) => !wanted.has(id) && !ofComponent(id)).map((id) => `${id} is the story of no sample in src/samples/registry.ts`),
 ];
 
 const server = await serveStatic(ROOT, PORT);

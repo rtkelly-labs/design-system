@@ -9,6 +9,8 @@ How to use it is in the [README](./README.md). How a page should look is in [`DE
   A report inherits the themes, the measured colours and the layout, and is less to write.
 - **The dependency goes one way.** This package depends on the design system. Nothing there may import from here, stories
   and tests included.
+- **It is built, packed and released as the design system is**, at the same version
+  ([ADR 0022](../design-system/docs/adr/0022-what-the-package-ships.md)).
 - **The design system is a peer, found from the report's own folder**, so an author renders with the version they
   installed.
 - **Render first, then compile exactly the classes that are in the result.** The stylesheet is complete and minimal, with no
@@ -23,7 +25,10 @@ How to use it is in the [README](./README.md). How a page should look is in [`DE
 
 - Copy `src/templates/template.tsx` to start a report. `sample.tsx` is the full example and also the regression test, so a
   new report component is added to it.
-- Build the design system first. Then `pnpm report <file.tsx>` renders from source.
+- Build the packages first, with `pnpm build` at the root. Then `pnpm report <file.tsx>` renders from source.
+- `ReviewReportPage` is this package's one component, and `src/templates/review.tsx` imports it by the package's name,
+  as a consumer's report does. That reads `dist/`, so build again after changing it. Its test is the one `.test.tsx`,
+  and runs in jsdom with the design system's set-up file.
 - Give one command every file and theme you need. Compiling is the slow part, and it happens once.
 - Use `--no-typecheck` while editing a report in this repository. `pnpm typecheck` covers it.
 - `pnpm manifesto` prints `DESIGN.md` §1, and `pnpm compendium` prints every component. Both take `--pdf`. Set

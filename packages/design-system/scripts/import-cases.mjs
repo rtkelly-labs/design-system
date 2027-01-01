@@ -30,7 +30,6 @@ export const HEAVY = [
   '@microcharts/react',
   '@tanstack/react-table',
   '@tanstack/react-virtual',
-  '@tanstack/react-hotkeys',
 ];
 
 /** Consumer import sets, each with the packages it must not reach. */

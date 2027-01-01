@@ -23,17 +23,13 @@ const NAMES = new Set([
 
 /** Words that stay, by file, with the reason. */
 const ALLOWED: Record<string, readonly [words: readonly string[], why: string]> = {
-  'saas/ObservabilityConsole.tsx': [['OBSERVE'], 'the wordmark'],
   // Beside lines #561 changes, so these go once it lands.
-  'ColophonCard.tsx': [['DISTRIBUTED', 'ENGINEER', 'STAFF', 'SYSTEMS', 'TOOLING'], 'waits for #561'],
   'NoteBlock.tsx': [['IMPORTANT', 'NOTE', 'PRO', 'TIP', 'WARNING'], 'waits for #561'],
   'TickerTape.tsx': [['LATEST_DISPATCHES', 'TERMINAL'], 'waits for #561'],
-  'experiments/DesignSandbox.tsx': [['MET', 'PASSED'], 'waits for #561'],
 };
 
 const ALLOWED_CALLS: Record<string, string> = {
   'MetadataGrid.tsx': 'stamp: a tag',
-  'blog/author.ts': 'stamp: initials',
 };
 
 const ROOT = path.join(import.meta.dirname, 'components');

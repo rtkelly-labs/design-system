@@ -107,7 +107,7 @@ const MIN_STORIES = 3;
  * never rise. Lower it in the same commit that documents a component. This gate
  * is finished when the number is 0 and this constant is deleted.
  */
-const CEILING = 8;
+const CEILING = 4;
 
 const EXCLUDED = {
   'Showcase/ChartLab': {
@@ -116,14 +116,6 @@ const EXCLUDED = {
   },
   'Showcase/DataView': { propsTable: 'A prototype made of several parts. Its controls are the weight of each.' },
   'Showcase/SmallCharts': { propsTable: 'Prototypes of six parts, none exported. Each gets a props table when it moves into `src/components`.' },
-  'Showcase/DesignSandbox': {
-    samples:
-      'The kitchen sink — one page rendering every component at once, several screens tall. Its variants are the four theme levels, and those are the toolbar, not stories.',
-  },
-  'Blog/LoremIpsumPost': {
-    samples:
-      'A fixed specimen page, not a component with options: it exists so the prose scale can be read at length and so the blog surface has one honest full-page baseline. Variants of a specimen are just more specimen.',
-  },
   'Foundations/Theme Ladder': {
     propsTable:
       'Documents the ladder itself rather than a component, so there is no props table to generate. Its description carries the explanation instead.',
@@ -199,10 +191,6 @@ const UNSTORIED = {
     'Documented and asserted on `Components/Layout/AppShell` as a subcomponent. A page outside a shell leaves a corner for a control that is not there, so a page of its own would show it in a context no consumer builds.',
   ShellPageTitle: 'Part of the `Components/Layout/AppShell` composition. See `ShellPage`.',
   ShellPanel: 'Part of the `Components/Layout/AppShell` composition: it draws nothing where it is rendered. See `ShellPage`.',
-  Feature:
-    'The cell of `Components/Marketing/FeatureGrid`, documented and asserted there as a subcomponent. A feature outside its grid is a `Card` panel with an icon, which `Components/Content/Card` already shows; the grid is where its accent and spacing mean anything.',
-  PricingTier:
-    'The cell of `Components/Marketing/PricingGrid`, documented and asserted there as a subcomponent. A tier on its own page loses the thing it is built for — its action lining up with its neighbours’ however long each feature list is.',
   TabsList: 'Part of the `Components/Navigation/Tabs` compound.',
   TabsTab: 'Part of the `Components/Navigation/Tabs` compound.',
   TabsPanel: 'Part of the `Components/Navigation/Tabs` compound.',

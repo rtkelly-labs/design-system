@@ -28,6 +28,9 @@ export * from './lib/shape';
 
 // Hooks
 export * from './hooks/useCopyToClipboard';
+// A value the caller may own or leave to the component: what every `value` / `defaultValue` / `onChange` here is built
+// on, and what a component built beside this package needs to behave the same way.
+export { useControllableState } from './hooks/useControllableState';
 export { useFileDrop } from './hooks/useFileDrop';
 export type { UseFileDropOptions } from './hooks/useFileDrop';
 export type { FileRules, RefusedFile } from './lib/files';
@@ -93,10 +96,11 @@ export * from './components/a11yInitScript';
 export * from './components/A11yProvider';
 // Language (ADR 0024): the locale the components format for, and the words they say by themselves. `en` is the whole
 // English catalogue, which a translation has the shape of.
-export { LocaleProvider, useLocale } from './components/LocaleProvider';
+export { LocaleProvider, useLocale, useMessages } from './components/LocaleProvider';
 export type { LocaleProviderProps } from './components/LocaleProvider';
 export { en } from './messages/en';
-export type { Labels, Messages, MessagesOverride } from './messages/messages';
+export { withLabels } from './messages/messages';
+export type { Labels, Messages, MessagesOf, MessagesOverride } from './messages/messages';
 export { A11yMenu, A11ySettings, DisplayPanel } from './components/A11ySettings';
 export type { A11yMenuProps, A11ySettingsProps, DisplayPanelProps } from './components/A11ySettings';
 export { DisplaySettings } from './components/DisplaySettings';
@@ -161,9 +165,6 @@ export * from './components/Spinner';
 export * from './components/Skeleton';
 export * from './components/Progress';
 export * from './components/EmptyState';
-// The page-level states (#251) — 404, 500, maintenance, offline, unauthorized
-// — as `EmptyState` in a page frame, not a component family of their own.
-export * from './components/StatusPage';
 
 // The floating set (#166): anchored to a trigger, positioned by the same
 // engine, dismissed by the same stack as the dialogs above. `Tooltip` labels,
@@ -198,14 +199,6 @@ export * from './components/SiteHeader';
 export * from './components/SiteNav';
 export * from './components/MobileNav';
 export * from './components/SiteFooter';
-
-// Marketing sections (issue 248): the parts a landing page is composed from.
-// Layouts that hold no copy — `SaasLandingPage` below is one composition of
-// them, and the `SaaS/LandingPage` stories build two more.
-export * from './components/marketing/Hero';
-export * from './components/marketing/FeatureGrid';
-export * from './components/marketing/PricingGrid';
-export * from './components/marketing/CTASection';
 
 // Transient notifications. Not an overlay: a toast shares neither the
 // positioning nor the dismissal model of Tooltip/Popover/Menu — it is a queue,
@@ -281,20 +274,7 @@ export * from './components/ResourceState';
 export * from './lib/ids';
 export * from './components/IdChip';
 
-// Slides & Presentation Deck Engine
-export * from './components/slides/Slide';
-export * from './components/slides/SlideDeck';
-
-// Blog & Editorial Post Foundations
-export * from './components/blog/BlogPost';
-export * from './components/blog/LoremIpsumPost';
 export * from './components/MetadataGrid';
-export * from './components/TrackCard';
-export * from './components/ColophonCard';
-
-// Experiments Page & Design System Sandbox
-export * from './components/experiments/ExperimentsView';
-export * from './components/experiments/DesignSandbox';
 
 // Generated backgrounds. A page imports the one it shows; `BACKGROUNDS` is all
 // of them, for a gallery.
@@ -351,10 +331,6 @@ export { truchetMirrorBackground } from './lib/backgrounds/generators/truchet-mi
 export { truchetSingleBackground } from './lib/backgrounds/generators/truchet-single';
 export { voidFieldBackground } from './lib/backgrounds/generators/void-field';
 export { weaveBackground } from './lib/backgrounds/generators/weave';
-
-// SaaS Landing Pages
-export * from './components/saas/SaasLandingPage';
-export * from './components/saas/ObservabilityConsole';
 
 // Documentation Portal Chrome & MDX Rendering
 export * from './components/docs';

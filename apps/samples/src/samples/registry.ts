@@ -170,7 +170,7 @@ export const SAMPLES: readonly SampleDef[] = [
     group: 'publish',
     title: 'Landing page',
     lede: 'A SaaS product\'s marketing page: hero, feature grid, a deploy log, three price plans and a closing call to action.',
-    source: 'package',
+    source: 'local',
   },
   {
     slug: 'landing-verdict',
@@ -273,7 +273,7 @@ export const SAMPLES: readonly SampleDef[] = [
     group: 'operate',
     title: 'Observability',
     lede: 'An ops console for a checkout service mid-incident: charts, a latency heatmap, alerts, logs, traces and a service map.',
-    source: 'package',
+    source: 'local',
   },
   {
     slug: 'review-report',
@@ -336,6 +336,20 @@ export const SAMPLES: readonly SampleDef[] = [
     group: 'system',
     title: 'Sandbox',
     lede: 'Combinations of the components drawn from a number: toolbars, forms, tables and whole pages, with what to hold and the code of each.',
+    source: 'local',
+  },
+  {
+    slug: 'experiments',
+    group: 'system',
+    title: 'Experiments',
+    lede: 'An index of experiments: a card for each, with its status and how many parts it holds.',
+    source: 'local',
+  },
+  {
+    slug: 'design-sandbox',
+    group: 'system',
+    title: 'Design sandbox',
+    lede: 'One page of many components at once, with a switch for the level: a table, a pricing page, a shop, slides and a post.',
     source: 'local',
   },
   {

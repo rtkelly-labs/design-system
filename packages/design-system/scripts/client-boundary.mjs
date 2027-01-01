@@ -66,16 +66,14 @@ export const CLIENT_PACKAGES = [
   '@visx/tooltip',
   '@tanstack/react-table',
   '@tanstack/react-virtual',
-  '@tanstack/react-hotkeys',
 ];
 
 const HOOK = /^use[A-Z]/;
 
 /**
  * Hooks React's server build does export, and which a server component may
- * call. `useId` is the one that matters: `Hero`, `CTASection` and the field
- * frame use it to pair a heading or label with its target, and nothing else
- * about them needs the client.
+ * call. `useId` is the one that matters: the field frame uses it to pair a
+ * label with its target, and nothing else about it needs the client.
  *
  * `useMemo` and `useCallback` are exported too, and deliberately not listed:
  * `const onX = useCallback(...)` is a function bound to a call rather than to

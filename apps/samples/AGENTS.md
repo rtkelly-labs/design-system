@@ -17,16 +17,18 @@ pnpm compendium                    # print every sample; `node harness/cli.ts` l
 
 ## Rules that are not discoverable
 
-1. **The package is a workspace link, read from its `dist/`.** Build it again after changing it. A link hides a gap in the
+1. **Every package is a workspace link, read from its `dist/`.** Build it again after changing it. A link hides a gap in the
    package's `files` or `exports`, and the package's `pnpm check:pack` is what finds one.
-2. **The site shows five of these apps from this source**: `calendar`, `editor`, `inbox`, `kanban` and `settings`, through
-   `exports` in `package.json`. In those folders, and in what they import, write relative imports: `@/` is a different
-   folder in the site. A link to another app stays `/kanban/`, and the site turns it into its own address.
+2. **The site shows some of these apps from this source**: the ones in `exports` in `package.json`. In those files, and
+   in what they import, write relative imports: `@/` is a different folder in the site. A link to another app stays
+   `/kanban/`, and the site turns it into its own address.
 3. **Samples are deterministic.** Fake data comes from `src/data/fixtures.ts`. No `Math.random`, `Date.now` or
    `toLocaleString` in a render: in a blind trial, a difference that is not the design spoils the answer.
 4. **A sample is registered three times**: its facts in `src/samples/registry.ts`, its renderer in `src/samples/index.tsx`
    and its story in `src/stories/`. `pnpm check:stories` says what is missing.
    Its `group` is what someone goes there to do. Past about six in a group, make a section rather than a longer list.
+   `src/stories/components/` holds the stories of the packages built beside the design system, which its own Storybook
+   cannot import. They are of no sample, and are opened on both levels with the rest.
 5. **Colour by role, with no exceptions** but the colours an open proposal is comparing, in
    `src/proposals/candidates.ts`.
 6. **`?level=`, `?weight=` and `?embed=1` must keep working.** The harness sets a pane through them, because panes are on

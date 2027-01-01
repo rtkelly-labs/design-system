@@ -5,7 +5,6 @@ import { Avatar } from './Avatar';
 import { Badge } from './Badge';
 import { Button } from './Button';
 import { Card } from './Card';
-import { ColophonCard } from './ColophonCard';
 import { DataTable } from './DataTable';
 import { ErrorSummary } from './ErrorSummary';
 import { NoteBlock } from './NoteBlock';
@@ -13,8 +12,6 @@ import { Pagination } from './Pagination';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './Table';
 import { TelemetryGauge } from './TelemetryGauge';
 import { TLDR } from './TLDR';
-import { TrackCard } from './TrackCard';
-import { CTASection } from './marketing/CTASection';
 import { StatusMark } from './review/StatusMark';
 import { VerdictBand } from './review/VerdictBand';
 
@@ -71,18 +68,11 @@ function BarePage() {
       <NoteBlock type="warning">w</NoteBlock>
       <NoteBlock type="important">i</NoteBlock>
       <TLDR>short</TLDR>
-      <Avatar fallback="RK" />
+      <Avatar fallback="JD" />
       <ErrorSummary errors={[{ id: 'f', message: 'Enter a value' }]} />
       <Pagination totalPages={3} currentPage={2} onPageChange={() => {}} />
       <TelemetryGauge state="cruise" value={50} />
-      <ColophonCard authorName="RK" />
-      <TrackCard
-        trackNumber="01"
-        title="Track"
-        items={[{ id: '1', number: '01', title: 'Now', duration: '5 min', status: 'current' as const }]}
-      />
       <VerdictBand outcome="fail" title="Two budgets exceeded." />
-      <CTASection title="Start today" />
     </main>
   );
 }

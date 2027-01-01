@@ -1,33 +1,5 @@
 {
-  "blog-blogpost--custom-author-card": {
-    "heavyPanels": 1,
-    "maxDepth": 0
-  },
-  "blog-blogpost--full-metadata": {
-    "heavyPanels": 1,
-    "maxDepth": 0
-  },
-  "blog-blogpost--guest-author": {
-    "heavyPanels": 1,
-    "maxDepth": 0
-  },
-  "blog-blogpost--with-avatar": {
-    "heavyPanels": 1,
-    "maxDepth": 1
-  },
-  "blog-colophoncard--default": {
-    "heavyPanels": 0,
-    "maxDepth": 1
-  },
-  "blog-loremipsumpost--foundational-blog-post": {
-    "heavyPanels": 1,
-    "maxDepth": 0
-  },
   "blog-metadatagrid--default": {
-    "heavyPanels": 0,
-    "maxDepth": 1
-  },
-  "blog-trackcard--default": {
     "heavyPanels": 0,
     "maxDepth": 1
   },
@@ -239,10 +211,6 @@
     "heavyPanels": 0,
     "maxDepth": 0
   },
-  "components-feedback-notfoundpage--in-site-chrome": {
-    "heavyPanels": 0,
-    "maxDepth": 1
-  },
   "components-feedback-progress--accents": {
     "heavyPanels": 0,
     "maxDepth": 1
@@ -250,10 +218,6 @@
   "components-feedback-resourcestate--stale": {
     "heavyPanels": 1,
     "maxDepth": 0
-  },
-  "components-feedback-servererrorpage--standalone": {
-    "heavyPanels": 0,
-    "maxDepth": 1
   },
   "components-feedback-severitybadge--log-levels": {
     "heavyPanels": 0,
@@ -266,18 +230,6 @@
   "components-feedback-spinner--sizes": {
     "heavyPanels": 0,
     "maxDepth": 0
-  },
-  "components-feedback-statuspage--maintenance": {
-    "heavyPanels": 0,
-    "maxDepth": 1
-  },
-  "components-feedback-statuspage--offline": {
-    "heavyPanels": 0,
-    "maxDepth": 1
-  },
-  "components-feedback-statuspage--unauthorized": {
-    "heavyPanels": 0,
-    "maxDepth": 1
   },
   "components-feedback-toast--all-intents": {
     "heavyPanels": 4,
@@ -354,22 +306,6 @@
   "components-layout-sectioncontainer--default": {
     "heavyPanels": 0,
     "maxDepth": 0
-  },
-  "components-marketing-ctasection--default": {
-    "heavyPanels": 1,
-    "maxDepth": 1
-  },
-  "components-marketing-featuregrid--default": {
-    "heavyPanels": 0,
-    "maxDepth": 0
-  },
-  "components-marketing-hero--default": {
-    "heavyPanels": 1,
-    "maxDepth": 0
-  },
-  "components-marketing-pricinggrid--default": {
-    "heavyPanels": 0,
-    "maxDepth": 1
   },
   "components-navigation-mobilenav--open": {
     "heavyPanels": 0,
@@ -811,14 +747,6 @@
     "heavyPanels": 0,
     "maxDepth": 0
   },
-  "presentation-slide--with-subtitle": {
-    "heavyPanels": 0,
-    "maxDepth": 0
-  },
-  "presentation-slidedeck--default-deck": {
-    "heavyPanels": 1,
-    "maxDepth": 1
-  },
   "saas-account-flows--account-settings": {
     "heavyPanels": 0,
     "maxDepth": 0
@@ -863,34 +791,6 @@
     "heavyPanels": 0,
     "maxDepth": 1
   },
-  "saas-landingpage--dark-mode": {
-    "heavyPanels": 2,
-    "maxDepth": 1
-  },
-  "saas-landingpage--product-launch": {
-    "heavyPanels": 2,
-    "maxDepth": 1
-  },
-  "saas-landingpage--project-site": {
-    "heavyPanels": 2,
-    "maxDepth": 1
-  },
-  "saas-landingpage--sketch-mode": {
-    "heavyPanels": 2,
-    "maxDepth": 1
-  },
-  "saas-observabilityconsole--checkout-incident": {
-    "heavyPanels": 0,
-    "maxDepth": 1
-  },
-  "saas-pullrequest--default": {
-    "heavyPanels": 0,
-    "maxDepth": 1
-  },
-  "saas-pullrequest--sketch-theme": {
-    "heavyPanels": 0,
-    "maxDepth": 1
-  },
   "saas-recordlist--content": {
     "heavyPanels": 0,
     "maxDepth": 1
@@ -898,17 +798,5 @@
   "saas-recordlist--shape": {
     "heavyPanels": 0,
     "maxDepth": 0
-  },
-  "saas-reviewreport--default": {
-    "heavyPanels": 0,
-    "maxDepth": 1
-  },
-  "saas-reviewreport--sketch-theme": {
-    "heavyPanels": 0,
-    "maxDepth": 1
-  },
-  "showcase-experimentsview--default": {
-    "heavyPanels": 1,
-    "maxDepth": 1
   }
 }

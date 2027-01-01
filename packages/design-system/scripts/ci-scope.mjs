@@ -21,6 +21,8 @@ import { pathToFileURL } from 'node:url';
 import { REPO_ROOT } from './repo-root.mjs';
 
 const PKG = 'packages/design-system/';
+/** What writes the `dist/` the site and the samples are built on. */
+const BUILD = /^packages\/packaging\/src\/(?!.*\.test\.mjs$)/;
 
 /** Paths that change how every suite runs. */
 const EVERY = [/^\.github\/workflows\/ci\.yml$/, /^\.github\/actions\//, /^packages\/design-system\/scripts\/ci-scope\.mjs$/];
@@ -42,8 +44,8 @@ export const RULES = {
   ],
   // The previews are the site's catalogue and nothing else. The site shows five of
   // the samples' pages from their own source (ADR 0023), so their source is its too.
-  site: [/^apps\/site\//, /^apps\/samples\/src\//, new RegExp(`^${PKG}src/(.*\\.preview|lib/preview)\\.ts$`)],
-  samples: [/^apps\/samples\//, /^\.github\/workflows\/samples\.yml$/],
+  site: [/^apps\/site\//, /^apps\/samples\/src\//, new RegExp(`^${PKG}src/(.*\\.preview|lib/preview)\\.ts$`), BUILD],
+  samples: [/^apps\/samples\//, /^\.github\/workflows\/samples\.yml$/, BUILD],
 };
 
 /** `{ browser, site, samples }`, true where the suite waits for the queue. */

@@ -70,7 +70,7 @@ function pinPackage(source: string, repo: string): PackageSource {
   }
 }
 
-/** Installs what a checkout's samples need, and builds the package they are on. */
+/** Installs what a checkout's samples need, and builds the packages they are on. */
 function installPackage(checkout: string, app: string, source: PackageSource) {
   const legacy = path.join(app, 'scripts', 'design-system.mjs');
   if (existsSync(legacy)) {
@@ -93,10 +93,10 @@ function installPackage(checkout: string, app: string, source: PackageSource) {
   }
   // Read package names from the checked-out manifests so comparisons against pre-rename commits still match.
   const samples = readPackageName(app);
-  const pkg = readPackageName(path.join(checkout, PACKAGE_DIR));
   // Another commit's package may ask for versions this lockfile does not have.
   run('pnpm', ['install', source.kind === 'git' ? '--no-frozen-lockfile' : '--frozen-lockfile', '--filter', `${samples}...`], checkout);
-  run('pnpm', ['--filter', pkg, 'build'], checkout);
+  // Every package the samples depend on, in order, and not the samples.
+  run('pnpm', ['--filter', `${samples}^...`, 'build'], checkout);
 }
 
 export function prepare(spec: VariantSpec, repo: string): PreparedVariant {

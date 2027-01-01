@@ -37,8 +37,6 @@ const DOCGEN = path.join(ROOT, 'storybook-static/services/core/docgen');
 
 /** Documented components that take no props. Each needs a reason. */
 const EXCLUDED = {
-  DesignSandbox: 'Takes no props — it reads the theme context and renders a fixed surface.',
-  LoremIpsumPost: 'A fixture used by story files; takes no props by design.',
 };
 
 /**

@@ -69,6 +69,7 @@ ignore:
   - "*/*/.temp"
   - "dist"
   - "*/*/dist"
+  - packages/packaging/fixture/dist
   - "build"
   - "*/*/build"
   - ".next"
@@ -89,6 +90,7 @@ ignore:
   - packages/design-system/src/styles.css
   - packages/design-system/src/prose.css
   - apps/site/src/app/globals.css
+  - apps/samples/src/app/globals.css
   # Whitelisted fixture styles (for test application):
   - apps/guardrails-fixture/src/styles/app.src.css
   - apps/guardrails-fixture/src/styles/escape-hatches/canvas-3d.css

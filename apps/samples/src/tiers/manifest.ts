@@ -1,5 +1,5 @@
 /**
- * The tiers, and which tier each of the package's components sits on.
+ * The tiers, and which tier each component of the design system, and of the packages beside it, sits on.
  *
  * Atomic Design's five tiers, with tokens added underneath because here they
  * are a real layer (a Level is nothing but token values). The test for a tier
@@ -12,10 +12,13 @@
  * - a template knows where organisms go, and no content;
  * - a page is a template with real content in it.
  *
- * Every name is checked against the package's exports by the type below, so a
+ * Every name is checked against the packages' exports by the type below, so a
  * component that is renamed or removed fails `pnpm typecheck` here.
  */
-type Exported = keyof typeof import('@umbound/design-system');
+type Exported =
+  | keyof typeof import('@umbound/design-system')
+  | keyof typeof import('@umbound/design-system-report')
+  | keyof typeof import('@umbound/design-system-site-kit');
 
 export const TIERS = [
   {
@@ -76,5 +79,5 @@ export const COMPONENT_TIERS = {
     'ReportSection',
   ],
   templates: ['AppShell', 'ReportDocument', 'StatusPage', 'SectionContainer'],
-  pages: ['ReviewReportPage', 'PullRequestPage', 'SaasLandingPage', 'ObservabilityConsole', 'NotFoundPage', 'ServerErrorPage'],
+  pages: ['ReviewReportPage', 'NotFoundPage', 'ServerErrorPage'],
 } as const satisfies Record<Exclude<TierId, 'tokens'>, readonly Exported[]>;

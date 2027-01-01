@@ -19,7 +19,7 @@
  *    so cannot see the problem, but a Next App Router server component can:
  *    importing the blog's twelve names from a star barrel shipped every client
  *    module in the package to the browser under Turbopack.
- *    `scripts/expand-star-exports.mjs` writes the names at build time; this
+ *    The shared build (`packages/packaging`) writes the names at build time; this
  *    fails if one survives.
  *
  * 3. **No side-effect-only import in the output**: `import "./Card.js"` or
@@ -111,7 +111,7 @@ if (starred.length) {
   problems.push(
     `${starred.join(', ')} still re-export with \`export *\`. A server component importing that ` +
       'barrel ships every client module behind it to the browser; the build should have named ' +
-      'them (scripts/expand-star-exports.mjs).',
+      'them (packages/packaging/src/expand-star-exports.mjs).',
   );
 }
 if (listing) {

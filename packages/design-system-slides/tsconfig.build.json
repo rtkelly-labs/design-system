@@ -1,0 +1,10 @@
+{
+  // What the shared build (`packages/packaging`) emits declarations from: the published entry point and what it reaches,
+  // so a test with a type error does not fail the build.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "emitDeclarationOnly": true
+  },
+  "include": ["src/index.ts"]
+}

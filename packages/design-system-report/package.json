@@ -1,17 +1,17 @@
 {
   "name": "@umbound/design-system-report",
-  "version": "0.1.1",
-  "description": "Render a TSX file to one self-contained HTML report, styled by @umbound/design-system",
+  "version": "0.0.1",
+  "description": "Render a TSX file to one self-contained HTML report, styled by @umbound/design-system, and the page a review report is",
   "type": "module",
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "style": "./dist/styles.css",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
-    }
+      "browser": "./dist/ReviewReportPage.js",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css"
   },
   "bin": {
     "ds-report": "./dist/cli.js"
@@ -21,17 +21,22 @@
     "README.md",
     "LICENSE"
   ],
+  "sideEffects": [
+    "**/*.css"
+  ],
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "lint": "ds-lint --roles-only src/ReviewReportPage.tsx",
     "report": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/report.mjs",
     "manifesto": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/report.mjs reports/manifesto.tsx --strict --pdf --no-typecheck --title \"Design Manifesto\"",
     "compendium": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/report.mjs reports/compendium.tsx --strict --pdf --no-typecheck --title Compendium",
     "compendium:diff": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/compendium-diff.mjs",
     "verify:report-cli": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify-report-cli.mjs",
+    "check:pack": "node ../packaging/src/check-pack.mjs",
     "check:deps": "knip --no-progress --include dependencies,unlisted,unresolved"
   },
   "publishConfig": {
@@ -75,18 +80,19 @@
   },
   "devDependencies": {
     "@umbound/design-system": "workspace:*",
+    "@umbound/design-system-packaging": "workspace:*",
     "@tailwindcss/typography": "^0.5.20",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "esbuild": "^0.28.2",
+    "jsdom": "^31.3.0",
     "knip": "^6.59.0",
     "pdfjs-dist": "^6.5.438",
     "playwright": "^1.66.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "rolldown": "^1.6.0",
-    "rolldown-plugin-dts": "^0.31.3",
     "tailwindcss": "^4.3.5",
     "tsup": "^9.0.0",
     "typescript": "^7.1.2",

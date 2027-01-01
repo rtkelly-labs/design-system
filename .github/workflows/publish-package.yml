@@ -1,13 +1,14 @@
-name: Publish Design System to npm
+name: Publish packages to npm
 
-# STAGES via npm Trusted Publishing (OIDC) — no NPM_TOKEN secret. npm trusts
-# this exact workflow file (configured on the package's npmjs.com settings
-# page), and npm >= 11.15 exchanges the Actions OIDC token for a credential
-# that can run `npm stage publish` and attaches provenance automatically.
+# STAGES every published package, at the one version they share, via npm
+# Trusted Publishing (OIDC) — no NPM_TOKEN secret. npm trusts this exact
+# workflow file (configured on each package's npmjs.com settings page), and
+# npm >= 11.15 exchanges the Actions OIDC token for a credential that can run
+# `npm stage publish` and attaches provenance automatically.
 #
 # Nothing this workflow does makes a version public. `npm stage publish` puts
 # the version in the registry's staging area, where nobody can install it,
-# until a maintainer approves it with 2FA:
+# until a maintainer approves it with 2FA, once for each package:
 #
 #   npm stage approve <stage-id>          # or the Staged Packages tab on npmjs.com
 #   npm stage reject <stage-id>           # discard it
@@ -17,27 +18,38 @@ name: Publish Design System to npm
 # person, a PR comment, an agent — only ever proposes a release. The trust
 # relationship on npmjs.com should allow stage publish only (`npm trust github
 # --allow-stage-publish`, without `--allow-publish`), so an edit that puts
-# `npm publish` back in this file is refused by the registry.
+# `npm publish` back in is refused by the registry.
+#
+# Which packages, in what order, and what happens to each is not written here:
+# `packages/packaging/src/publish.mjs` decides it, has the tests, and runs on a
+# laptop with `pnpm release:stage --dry-run`. This file holds the permissions.
+# A published package is every folder in `packages/` that is not private.
 #
 # Two modes:
-#   - Stable: push to main / v* tag (or a plain workflow_dispatch) stages
-#     package.json's version under the `latest` dist-tag. A version that is
-#     already public, or already staged and waiting, is skipped. The v<version>
-#     tag is created once the version is public, by the first run after the
-#     approval: that run reads the commit npm recorded for the version
-#     (`gitHead`) and a separate job tags it. Rerun the workflow after
-#     approving to tag at once. Only main and v* refs can run the
-#     write-permitted tagging job.
+#   - Stable: push to main / v* tag (or a plain workflow_dispatch) stages the
+#     shared version under the `latest` dist-tag, a package after the ones it
+#     depends on. A package already public, or already staged and waiting, is
+#     left alone and said to be so; the others are staged. A package that fails
+#     fails the run, after the rest have had their turn, and the next run
+#     stages what is missing. The v<version> tag is created once EVERY package
+#     is public at the version, by the first run after the last approval: that
+#     run reads the commit npm recorded for each (`gitHead`) and a separate job
+#     tags it. Rerun the workflow after approving to tag at once. Only main and
+#     v* refs can run the write-permitted tagging job.
 #   - Dev: workflow_dispatch with dev=true (usually via the `/publish-dev` PR
-#     comment — see publish-dev-command.yml) stages
-#     `<version>-dev.<pr>.<short-sha>` under the `dev` dist-tag. Once approved,
-#     consumers can trial the branch: `pnpm add @umbound/design-system@dev`.
-#     Trusted publishing is scoped to this workflow FILE, not a branch, so
-#     dispatching it on a PR branch still authenticates. With a PR number, a
-#     separate job comments the stage id on that PR.
+#     comment — see publish-dev-command.yml) stages every package as
+#     `<version>-dev.<pr>.<short-sha>` under the `dev` dist-tag, each asking
+#     for the others at exactly that version. Trusted publishing is scoped to
+#     this workflow FILE, not a branch, so dispatching it on a PR branch still
+#     authenticates. With a PR number, a separate job comments the stage ids
+#     on that PR.
 #
 # The dist-tag is fixed when a version is staged. To change it, reject the
 # staged version and stage again.
+#
+# A package npm has never seen has no settings page to trust this file from.
+# Its first version is staged by a maintainer, by hand, and the trust is set
+# up then; until it is, this workflow fails on that package and says so.
 
 on:
   push:
@@ -48,7 +60,7 @@ on:
   workflow_dispatch:
     inputs:
       dev:
-        description: 'Stage a dev prerelease (<version>-dev.<pr>.<sha>) under the `dev` dist-tag'
+        description: 'Stage a dev prerelease (<version>-dev.<pr>.<sha>) of every package under the `dev` dist-tag'
         type: boolean
         default: false
       pr-number:
@@ -56,12 +68,17 @@ on:
         type: string
         default: ''
 
+# One run at a time for a version: two that interleave would each stage half
+# of the packages and each report the other half as already waiting. A stable
+# run waits for the one before it; a dev build waits only for its own pull
+# request's. Nothing is cancelled part-way through staging.
+concurrency:
+  group: publish-${{ inputs.dev == true && format('dev-{0}', inputs.pr-number || github.ref) || 'stable' }}
+  cancel-in-progress: false
+
 jobs:
   build-and-stage:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: packages/design-system
     # See AGENTS.md rule 9 — no job runs to the six-hour default.
     timeout-minutes: 20
     permissions:
@@ -69,14 +86,15 @@ jobs:
       id-token: write # OIDC for npm trusted publishing + provenance
 
     outputs:
-      version: ${{ steps.stage.outputs.version }}
-      # Set only when this run's `npm stage publish` succeeded.
+      version: ${{ steps.plan.outputs.version || steps.stage.outputs.version }}
+      # The packages this run's `npm stage publish` succeeded for, as JSON:
+      # [{ "name", "version", "stageId" }]. Empty when it staged none.
       staged: ${{ steps.stage.outputs.staged }}
-      stage-id: ${{ steps.stage.outputs.stage-id }}
-      # Set only when the version is public and v<version> does not exist yet.
-      needs-tag: ${{ steps.stage.outputs.needs-tag }}
-      # The commit npm recorded for the public version.
-      sha: ${{ steps.stage.outputs.sha }}
+      any-staged: ${{ steps.stage.outputs.any-staged }}
+      # Set only when every package is public and v<version> does not exist yet.
+      needs-tag: ${{ steps.plan.outputs.needs-tag == 'true' || steps.stage.outputs.needs-tag == 'true' }}
+      # The commit npm recorded for the public version, the same for each package.
+      sha: ${{ steps.plan.outputs.sha || steps.stage.outputs.sha }}
 
     steps:
       - name: Checkout Repository
@@ -88,157 +106,97 @@ jobs:
           node-version: 22
           registry-url: 'https://registry.npmjs.org'
 
-      # `npm stage` needs npm >= 11.15; Node 22 bundles an older npm.
-      # Most merges do not change the version, and a version that is already
-      # public is not staged again, so there is nothing to install or build for.
-      # No answer from the registry counts as "not public": everything runs. A
-      # dev run always stages.
+      # Most merges do not change the version, and when every package is public
+      # at it there is nothing to install or build for: this asks the registry
+      # with what the checkout already has. No answer from the registry counts
+      # as "not public", and everything runs. A dev run always stages.
       - name: Already Public
-        id: public
+        id: plan
         if: inputs.dev != true
-        shell: bash
-        run: |
-          VERSION=$(node -p "require('./package.json').version")
-          if [ "$(npm view "@umbound/design-system@${VERSION}" version 2> /dev/null)" = "${VERSION}" ]; then
-            echo "public=true" >> "$GITHUB_OUTPUT"
-          fi
+        run: node packages/packaging/src/publish.mjs plan
 
+      # `npm stage` needs npm >= 11.15; Node 22 bundles an older npm.
       - name: Update npm
-        if: steps.public.outputs.public != 'true'
+        if: steps.plan.outputs.all-public != 'true'
         run: npm install -g npm@latest
 
       - name: Setup pnpm
-        if: steps.public.outputs.public != 'true'
+        if: steps.plan.outputs.all-public != 'true'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Install Dependencies
-        if: steps.public.outputs.public != 'true'
+        if: steps.plan.outputs.all-public != 'true'
         run: pnpm install --frozen-lockfile
 
-      - name: Set dev prerelease version
-        if: inputs.dev == true
-        shell: bash
-        run: |
-          SHORT_SHA=$(git rev-parse --short HEAD)
-          BASE_VERSION=$(node -p "require('./package.json').version.split('-')[0]")
-          PR_SEGMENT="${{ inputs.pr-number }}"
-          DEV_VERSION="${BASE_VERSION}-dev.${PR_SEGMENT:-0}.${SHORT_SHA}"
-          npm version "${DEV_VERSION}" --no-git-tag-version
-          echo "Staging as ${DEV_VERSION}"
-
+      # Every published package, by the one build they share.
       - name: Run Build
-        if: steps.public.outputs.public != 'true'
+        if: steps.plan.outputs.all-public != 'true'
         run: pnpm build
 
-      - name: Stage Package on npm
+      # The script packs each package with pnpm and hands npm the tarball: see
+      # its header for why. Inputs reach it as arguments read from the
+      # environment, never as text in this command.
+      - name: Stage Packages on npm
         id: stage
+        if: steps.plan.outputs.all-public != 'true'
         shell: bash
         env:
-          PUBLIC: ${{ steps.public.outputs.public }}
+          DEV: ${{ inputs.dev == true }}
+          PR_NUMBER: ${{ inputs.pr-number }}
         run: |
-          VERSION=$(node -p "require('./package.json').version")
-          TAG="${{ inputs.dev == true && 'dev' || 'latest' }}"
-          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-
-          if [ "${PUBLIC}" = "true" ] || npm view "@umbound/design-system@${VERSION}" version > /dev/null 2>&1; then
-            echo "Version ${VERSION} is already public on npm. Nothing to stage."
-            echo "state=public" >> "$GITHUB_OUTPUT"
-            # An approved release is tagged by the first run that finds it public.
-            if [ "${TAG}" = "latest" ] && [ -z "$(git ls-remote --tags origin "refs/tags/v${VERSION}")" ]; then
-              echo "sha=$(npm view "@umbound/design-system@${VERSION}" gitHead)" >> "$GITHUB_OUTPUT"
-              echo "needs-tag=true" >> "$GITHUB_OUTPUT"
-            fi
-            exit 0
+          if [ "${DEV}" = "true" ]; then
+            node packages/packaging/src/publish.mjs stage --dev --pr "${PR_NUMBER:-0}"
+          else
+            node packages/packaging/src/publish.mjs stage
           fi
-
-          echo "Staging version ${VERSION} on npm (dist-tag: ${TAG})..."
-          set +e
-          npm stage publish --tag "${TAG}" 2>&1 | tee stage.log
-          STATUS=${PIPESTATUS[0]}
-          set -e
-          if [ "${STATUS}" -ne 0 ]; then
-            # Staged versions share the version index with public ones, and the
-            # OIDC credential cannot list them, so a version already waiting for
-            # approval is only visible as this refusal.
-            if grep -qiE 'E409|EPUBLISHCONFLICT|already (staged|exists|been staged|been published)|cannot (stage|publish) over' stage.log; then
-              echo "::notice::Version ${VERSION} is already staged and waiting for approval."
-              echo "state=waiting" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            exit "${STATUS}"
-          fi
-
-          STAGE_ID=$(sed -nE 's/.*\(staged with id ([^)]+)\).*/\1/p' stage.log | tail -n 1)
-          echo "state=staged" >> "$GITHUB_OUTPUT"
-          echo "staged=true" >> "$GITHUB_OUTPUT"
-          echo "stage-id=${STAGE_ID}" >> "$GITHUB_OUTPUT"
-
-      - name: Job summary
-        shell: bash
-        env:
-          VERSION: ${{ steps.stage.outputs.version }}
-          STATE: ${{ steps.stage.outputs.state }}
-          STAGE_ID: ${{ steps.stage.outputs.stage-id }}
-        run: |
-          {
-            case "${STATE}" in
-              staged)
-                echo "Staged **@umbound/design-system@${VERSION}**. It is not public until a maintainer approves it with 2FA:"
-                echo '```'
-                echo "npm stage approve ${STAGE_ID:-<stage-id>}"
-                echo '```'
-                echo "Or approve it in the Staged Packages tab on npmjs.com. \`npm stage list @umbound/design-system\` shows what is waiting."
-                ;;
-              waiting)
-                echo "**@umbound/design-system@${VERSION}** is already staged and waiting for approval. \`npm stage list @umbound/design-system\` shows its id."
-                ;;
-              *)
-                echo "**@umbound/design-system@${VERSION}** is already public."
-                echo '```'
-                echo "pnpm add @umbound/design-system@${VERSION}"
-                echo '```'
-                ;;
-            esac
-          } >> "$GITHUB_STEP_SUMMARY"
 
   # Tells the PR that asked for a dev build what to approve. No checkout,
   # install or branch-controlled build runs with this token.
   report-stage:
     needs: build-and-stage
-    if: inputs.dev == true && inputs.pr-number != '' && needs.build-and-stage.outputs.staged == 'true'
+    # Also after a run that failed on one package: what it did stage still needs approving.
+    if: ${{ !cancelled() && inputs.dev == true && inputs.pr-number != '' && needs.build-and-stage.outputs.any-staged == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       pull-requests: write
     steps:
-      - name: Comment the stage id on the PR
+      - name: Comment the stage ids on the PR
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
-          STAGE_VERSION: ${{ needs.build-and-stage.outputs.version }}
-          STAGE_ID: ${{ needs.build-and-stage.outputs.stage-id }}
+          STAGED: ${{ needs.build-and-stage.outputs.staged }}
           PR_NUMBER: ${{ inputs.pr-number }}
         with:
           script: |
-            const version = process.env.STAGE_VERSION;
-            const id = process.env.STAGE_ID;
             const pr = Number(process.env.PR_NUMBER);
             if (!Number.isInteger(pr) || pr <= 0) {
               throw new Error(`Expected a PR number, got ${process.env.PR_NUMBER}`);
             }
+            // Written by the build job from a branch's code, so it is read as data and checked.
+            const staged = JSON.parse(process.env.STAGED);
+            const safe = /^[^\s`]+$/;
+            for (const one of staged) {
+              for (const value of [one.name, one.version, one.stageId || 'none']) {
+                if (!safe.test(value)) throw new Error(`Unexpected value in the staged list: ${JSON.stringify(value)}`);
+              }
+            }
+            const version = staged[0].version;
             const body = [
-              `### Staged \`@umbound/design-system@${version}\``,
+              `### Staged \`${version}\` of ${staged.length === 1 ? 'one package' : `${staged.length} packages`}`,
               '',
-              'Nobody can install it until a maintainer approves it with 2FA:',
+              'Nobody can install them until a maintainer approves each with 2FA, in this order:',
               '',
               '```bash',
-              `npm stage approve ${id || '<stage-id>'}    # or the Staged Packages tab on npmjs.com`,
-              `npm stage reject ${id || '<stage-id>'}     # discard it`,
+              ...staged.map((one) => `npm stage approve ${one.stageId || '<stage-id>'}    # ${one.name}`),
               '```',
+              '',
+              '`npm stage reject <stage-id>` discards one, and the Staged Packages tab on npmjs.com does both.',
+              'A package missing from this list was already staged or public, or failed: the workflow run says which.',
               '',
               'Once approved:',
               '',
               '```bash',
-              `pnpm add @umbound/design-system@${version}`,
+              `pnpm add ${staged.map((one) => `${one.name}@${one.version}`).join(' ')}`,
               '```',
             ].join('\n');
             await github.rest.issues.createComment({ ...context.repo, issue_number: pr, body });

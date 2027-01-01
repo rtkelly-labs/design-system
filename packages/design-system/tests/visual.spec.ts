@@ -70,8 +70,6 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-content-card--default', snapshot: 'card-default.png' },
   // DESIGN.md §6: a quiet page with one strong card and one primary action.
   { id: 'components-content-card--emphasis-budget', snapshot: 'card-emphasis-budget.png' },
-  { id: 'presentation-slidedeck--default-deck', snapshot: 'slidedeck-default.png' },
-  { id: 'blog-loremipsumpost--foundational-blog-post', snapshot: 'blog-post-foundational.png', fullPage: true },
 
   { id: 'components-content-badge--emphasis', snapshot: 'badge-emphasis.png' },
   { id: 'foundations-swatch--group', snapshot: 'swatch-group.png' },
@@ -158,12 +156,6 @@ const CASES: readonly VisualCase[] = [
   // A group open on load: the `Menu` its links open in, anchored to the nav.
   { id: 'components-navigation-sitenav--with-children', snapshot: 'sitenav-with-children.png' },
   { id: 'components-navigation-sitefooter--columns', snapshot: 'sitefooter-columns.png' },
-  // The marketing sections (issue 248), one row per section, each a layout
-  // holding only the fixture copy its story passes it.
-  { id: 'components-marketing-hero--default', snapshot: 'hero-default.png' },
-  { id: 'components-marketing-featuregrid--default', snapshot: 'featuregrid-default.png', fullPage: true },
-  { id: 'components-marketing-pricinggrid--default', snapshot: 'pricinggrid-default.png', fullPage: true },
-  { id: 'components-marketing-ctasection--default', snapshot: 'ctasection-default.png' },
   { id: 'components-layout-sectioncontainer--default', snapshot: 'sectioncontainer-default.png' },
 
   { id: 'docs-layout-breadcrumbs--default', snapshot: 'breadcrumbs-default.png' },
@@ -184,24 +176,11 @@ const CASES: readonly VisualCase[] = [
   { id: 'docs-layout-docssidebar--dense', snapshot: 'docssidebar-dense.png' },
   { id: 'docs-layout-docssidebar--long-names', snapshot: 'docssidebar-long-names.png' },
 
-  { id: 'blog-blogpost--full-metadata', snapshot: 'blogpost-full-metadata.png', fullPage: true },
-  // The author card as data and as a slot (issue 250): a guest's derived
-  // initials, link and bio; an `Avatar` in the initials' place; and the
-  // `authorCard` slot replacing the card. The default card is the row above.
-  { id: 'blog-blogpost--long-everything', snapshot: 'blogpost-long-everything.png', fullPage: true },
-  { id: 'blog-blogpost--guest-author', snapshot: 'blogpost-guest-author.png', fullPage: true },
-  { id: 'blog-blogpost--with-avatar', snapshot: 'blogpost-with-avatar.png', fullPage: true },
-  { id: 'blog-blogpost--custom-author-card', snapshot: 'blogpost-custom-author-card.png', fullPage: true },
-  { id: 'presentation-slide--with-subtitle', snapshot: 'slide-with-subtitle.png' },
-  { id: 'showcase-experimentsview--default', snapshot: 'experimentsview-default.png', fullPage: true },
-
   // Terminal telemetry and editorial foundations
   { id: 'foundations-gauge--default', snapshot: 'gauge-default.png' },
   { id: 'foundations-telemetrygauge--default', snapshot: 'telemetrygauge-default.png' },
   { id: 'foundations-tickertape--default', snapshot: 'tickertape-default.png' },
   { id: 'blog-metadatagrid--default', snapshot: 'metadatagrid-default.png' },
-  { id: 'blog-trackcard--default', snapshot: 'trackcard-default.png' },
-  { id: 'blog-colophoncard--default', snapshot: 'colophoncard-default.png' },
 
   // The remaining components, so that every component in the index has a
   // representative here and `check:visual-coverage` can demand that as the rule
@@ -373,11 +352,6 @@ const CASES: readonly VisualCase[] = [
   // shipped, now a story fixture, and an unrelated CMS. Neither pins a Level,
   // so the a11y suite axes both on both, at both widths.
   { id: 'saas-admindashboard--finance-console', snapshot: 'admin-finance-console.png', fullPage: true },
-  // The developer-tooling pages: a comparison tool's report and a pull request under review.
-  { id: 'saas-reviewreport--default', snapshot: 'review-report-default.png', fullPage: true },
-  { id: 'saas-reviewreport--sketch-theme', snapshot: 'review-report-sketch.png', fullPage: true },
-  { id: 'saas-pullrequest--default', snapshot: 'pull-request-default.png', fullPage: true },
-  { id: 'saas-pullrequest--sketch-theme', snapshot: 'pull-request-sketch.png', fullPage: true },
   // The parts for inspecting code, on one selection.
   { id: 'saas-code-inspector--circular-use', snapshot: 'code-inspector-circular-use.png', fullPage: true },
   { id: 'saas-code-inspector--circle', snapshot: 'code-inspector-circle.png', fullPage: true },
@@ -388,13 +362,6 @@ const CASES: readonly VisualCase[] = [
   // structure, spacing or tokens do — never its copy — and the suite below proves that.
   { id: 'saas-recordlist--content', snapshot: 'recordlist-content.png', fullPage: true },
   { id: 'saas-recordlist--shape', snapshot: 'recordlist-shape.png', fullPage: true },
-  { id: 'saas-landingpage--dark-mode', snapshot: 'saas-landing-midnight.png', fullPage: true },
-  { id: 'saas-landingpage--sketch-mode', snapshot: 'saas-landing-sketch.png', fullPage: true },
-  // Two more landing pages from the same sections as `SaasLandingPage` (issue
-  // 248): a different order and a different set, one with pricing and one
-  // without. Neither pins a Level, so the a11y suite axes both on both.
-  { id: 'saas-landingpage--product-launch', snapshot: 'saas-landing-product-launch.png', fullPage: true },
-  { id: 'saas-landingpage--project-site', snapshot: 'saas-landing-project-site.png', fullPage: true },
 
   // Chart Primitives
   { id: 'components-data-barchart--vertical', snapshot: 'barchart-vertical.png' },
@@ -462,7 +429,6 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-data-incidenttimeline--resolved', snapshot: 'incidenttimeline-resolved.png' },
   { id: 'components-feedback-freshnessindicator--fresh', snapshot: 'freshnessindicator-fresh.png' },
   { id: 'components-data-idchip--in-table', snapshot: 'idchip-in-table.png' },
-  { id: 'saas-observabilityconsole--checkout-incident', snapshot: 'observabilityconsole-checkout-incident.png', fullPage: true },
   { id: 'components-icons-icons--all', snapshot: 'icons-all.png' },
   { id: 'components-icons-socialicon--brand-marks', snapshot: 'socialicon-brand-marks.png' },
 
@@ -482,17 +448,6 @@ const CASES: readonly VisualCase[] = [
   // The stale state: a warning above data kept from an earlier load — the one
   // that draws both halves of the component at once.
   { id: 'components-feedback-resourcestate--stale', snapshot: 'resourcestate-stale.png' },
-  // The page-level states (issue 251), all five: the two presets and the
-  // three recipes, each on the frame it is normally served in. The 404 and
-  // the 401 inside the site chrome (`fullPage`, header to footer); the 500,
-  // maintenance and offline standalone, as the whole document. The a11y suite
-  // reads these ids, so each page's single `<h1>` and its landmark are axed
-  // on both Levels.
-  { id: 'components-feedback-notfoundpage--in-site-chrome', snapshot: 'notfoundpage-in-site-chrome.png', fullPage: true },
-  { id: 'components-feedback-servererrorpage--standalone', snapshot: 'servererrorpage-standalone.png' },
-  { id: 'components-feedback-statuspage--maintenance', snapshot: 'statuspage-maintenance.png' },
-  { id: 'components-feedback-statuspage--offline', snapshot: 'statuspage-offline.png' },
-  { id: 'components-feedback-statuspage--unauthorized', snapshot: 'statuspage-unauthorized.png', fullPage: true },
   // mdxcn-derived documentation visuals. Each renderer gets a representative
   // capture on both levels. Compositions prove that related visuals share one frame.
   { id: 'docs-figures-figureframe--editorial-figure', snapshot: 'figureframe-editorial.png' },
@@ -712,7 +667,6 @@ const MOBILE_CASES: readonly VisualCase[] = [
   // toggle at the head of the topbar, the stat row in one column.
   { id: 'saas-admindashboard--finance-console', snapshot: 'admin-finance-console-mobile.png', fullPage: true },
   { id: 'saas-admindashboard--content-studio', snapshot: 'admin-content-studio-mobile.png', fullPage: true },
-  { id: 'saas-landingpage--dark-mode', snapshot: 'saas-landing-mobile.png', fullPage: true },
   // Its title bar holds more than a phone is wide, so the bar scrolls and has to take focus.
   { id: 'saas-recordlist--shape', snapshot: 'recordlist-shape-mobile.png', fullPage: true },
   { id: 'components-layout-pageheader--default', snapshot: 'pageheader-mobile.png' },
@@ -813,18 +767,6 @@ const MOBILE_CASES: readonly VisualCase[] = [
     snapshot: 'account-flows-account-settings-mobile.png',
     fullPage: true,
   },
-  // The marketing sections' breakpoint (issue 248): every grid drops to one
-  // column below `md` and the hero's actions wrap. Both composed pages, since
-  // the point of the issue is that two different pages survive this width.
-  { id: 'saas-landingpage--product-launch', snapshot: 'saas-landing-product-launch-mobile.png', fullPage: true },
-  { id: 'saas-landingpage--project-site', snapshot: 'saas-landing-project-site-mobile.png', fullPage: true },
-  // The page-level states (issue 251) at a phone's width: the code steps down
-  // a size, the actions wrap under the prose, and inside the chrome the header
-  // has become the `MENU` trigger. One in the chrome, one standalone, and the
-  // recipe with two actions.
-  { id: 'components-feedback-notfoundpage--in-site-chrome', snapshot: 'notfoundpage-in-site-chrome-mobile.png', fullPage: true },
-  { id: 'components-feedback-servererrorpage--standalone', snapshot: 'servererrorpage-standalone-mobile.png' },
-  { id: 'components-feedback-statuspage--unauthorized', snapshot: 'statuspage-unauthorized-mobile.png', fullPage: true },
   // The figures that overflow into a horizontal scroll at this width and at no
   // other. Listing them here is also what puts them in the pull-request a11y
   // scan at this width (`scannedIn` in a11y.spec.ts): left out, their missing
@@ -927,15 +869,6 @@ test.describe('Design System Visual Regression - Interaction states', () => {
   }
 });
 
-test('SlideDeck is no wider than a narrow page', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'chromium', 'Layout checks run in the chromium project');
-  const id = 'presentation-slidedeck--with-speaker-notes';
-  await page.setViewportSize({ width: 305, height: 700 });
-  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
-  await waitForStoryReady(page, id);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
-});
-
 test.describe('Design System Visual Regression - Components', () => {
   for (const { id, snapshot, fullPage, scrollUnderHeader } of CASES) {
     test(`${id}`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
@@ -1007,15 +940,6 @@ test('FreshnessIndicator stays on its line when it goes stale', { tag: '@chromiu
   const heights = await page.getByTestId('row').evaluateAll((rows) => rows.map((row) => Math.round(row.getBoundingClientRect().height)));
   expect(heights).toHaveLength(2);
   expect(heights[1]).toBe(heights[0]);
-});
-
-test('PullRequestPage is no wider than a narrow page', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'chromium', 'Layout checks run in the chromium project');
-  const id = 'saas-pullrequest--sketch-theme';
-  await page.setViewportSize({ width: 305, height: 700 });
-  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
-  await waitForStoryReady(page, id);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 });
 
 test.describe('Dividers', () => {
@@ -1123,14 +1047,6 @@ const NARROW_CASES: NarrowCase[] = [
     minWidth: 100,
   },
   {
-    story: 'saas-reviewreport--default',
-    root: '[data-slot="review-report-page"]',
-    width: 390,
-    phone: true,
-    required: 'header h1',
-    minWidth: 240,
-  },
-  {
     // The bars, not the icons beside the names: at a phone's width they had none left (#591).
     story: 'components-data-traceviewer--agent-run',
     root: '[data-slot="trace-viewer"]',
@@ -1229,16 +1145,6 @@ for (const [story, title] of [
     }
   });
 }
-
-test('ExperimentsView is no wider than a narrow page', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'chromium', 'Layout checks run in the chromium project');
-  await page.setViewportSize({ width: 305, height: 700 });
-  for (const id of ['showcase-experimentsview--custom-catalogue', 'showcase-experimentsview--default']) {
-    await page.goto(`/iframe.html?id=${id}&viewMode=story`);
-    await waitForStoryReady(page, id);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
-  }
-});
 
 test.describe('Narrow containers', () => {
   for (const entry of NARROW_CASES) {

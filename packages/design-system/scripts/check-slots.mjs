@@ -34,7 +34,7 @@ const files = [];
 /**
  * What the package exports, read from `src/index.ts` and the barrels it star-exports: a set of files
  * whose every export is public, and a set of names exported by name from other files. Internal
- * frames (`FieldFrame`, `SectionGrid`) are in neither, and are not the contract's business.
+ * frames (`FieldFrame`) are in neither, and are not the contract's business.
  */
 function publicSurface() {
   const srcRoot = path.resolve(root, '..');
@@ -101,7 +101,7 @@ export function scan(file) {
     .map(({ name, fn }) => {
       const body = fn.getText(sf);
       // Every slot literal the component names: `data-slot="x"` on an element, or `slot="x"` handed to
-      // a shared frame (`SectionGrid`) that spreads it into `data-slot`, or the `'data-slot': 'x'` of a
+      // a shared frame that spreads it into `data-slot`, or the `'data-slot': 'x'` of a
       // props object spread onto an element.
       const slots = [...body.matchAll(/\bdata-slot['"]?\s*[:=]\s*["']([^"']+)["']|\bslot="([^"]+)"/g)].map((m) => m[1] ?? m[2]);
       return { name, file: path.relative(path.resolve(root, '..', '..'), file), slots, dynamic: /data-slot=\{/.test(body) };

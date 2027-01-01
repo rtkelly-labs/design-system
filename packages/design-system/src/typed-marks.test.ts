@@ -20,9 +20,7 @@ const ALLOWED: Record<string, readonly string[]> = {
   // The mark is the subject: ASCII art, a terminal glyph, a brand's logo, a key.
   'Card.stories.tsx': ['[///]'],
   'NerdIcon.stories.tsx': ['x'],
-  'SlideDeck.stories.tsx': ['Use [LEFT] / [RIGHT] Arrow Keys or Spacebar to Navigate'],
   'SocialIcon.stories.tsx': ['X'],
-  'StatusPage.stories.tsx': ['[ ~ ]'],
 };
 
 /** Attributes and properties that hold code, an address or a key, not words. */

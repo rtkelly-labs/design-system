@@ -108,7 +108,7 @@ const DRAW: Record<PartName, (props: Props) => ReactNode> = {
   'status-mark': ({ get }) => <StatusMark vocabulary="outcome" status={get('state') as 'pass' | 'fail' | 'warn'} />,
   'delta-value': ({ get }) => <DeltaValue before={1118} after={get('size') === 'small' ? 1131 : 1994} unit="ms" direction="lower-is-better" />,
   freshness: ({ get }) => <FreshnessIndicator now={NOW} updatedAt={NOW - (get('state') === 'fresh' ? 12_000 : 420_000)} />,
-  avatar: ({ get }) => <Avatar fallback="RK" size={get('size') as 'sm' | 'md' | 'lg'} />,
+  avatar: ({ get }) => <Avatar fallback="JD" size={get('size') as 'sm' | 'md' | 'lg'} />,
   spinner: () => <Spinner still />,
   text: ({ get }) => <span className="type-body text-content-secondary">{said('text', get)}</span>,
   heading: ({ get }) => <h2 className="type-heading-3">{said('heading', get)}</h2>,

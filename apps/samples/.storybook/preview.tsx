@@ -1,4 +1,4 @@
-import '@umbound/design-system/styles.css';
+import '../src/app/globals.css';
 import { A11yProvider, DEFAULT_LEVEL, LEVELS, THEME_ATTRIBUTE, THEME_LEVELS, ThemeProvider, ToastProvider, useTheme } from '@umbound/design-system';
 import type { ThemeLevel } from '@umbound/design-system';
 import type { Preview } from '@storybook/nextjs-vite';

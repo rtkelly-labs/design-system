@@ -4,7 +4,7 @@ A Next.js website built only from `@umbound/design-system`: live demos, componen
 examples. It is private, and it is served under `/site/` of the Storybook deployment
 ([`docs/operations.md`](../../packages/design-system/docs/operations.md)). It is also the repository's one real
 server-rendering consumer, so a change that breaks one fails here. Whole product pages belong in
-[`apps/samples`](../samples/AGENTS.md), and the five shown under `/examples/` are imported from there.
+[`apps/samples`](../samples/AGENTS.md), and those of them shown under `/examples/` are imported from there.
 
 From the workspace root, `pnpm site` builds the package and starts the site, and `pnpm site:build` exports it. The scripts
 in this folder expect the package to be built already.

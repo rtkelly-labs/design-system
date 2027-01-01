@@ -13,12 +13,22 @@ import { Avatar } from './Avatar';
  */
 describe('Avatar', () => {
   it('shows the fallback when there is no src', () => {
-    render(<Avatar fallback="RK" />);
-    expect(screen.getByText('RK')).toBeDefined();
+    render(<Avatar fallback="JD" />);
+    expect(screen.getByText('JD')).toBeDefined();
   });
 
   it('shows the fallback until the image has loaded, not a broken image', () => {
-    render(<Avatar src="https://example.invalid/missing.png" fallback="RK" />);
-    expect(screen.getByText('RK')).toBeDefined();
+    render(<Avatar src="https://example.invalid/missing.png" fallback="JD" />);
+    expect(screen.getByText('JD')).toBeDefined();
+  });
+
+  it('names nobody: with no initials and no image, the square is empty', () => {
+    const { container } = render(<Avatar />);
+    expect(container.querySelector('[data-slot="avatar"]')?.textContent).toBe('');
+  });
+
+  it('says what it stands for when it has no initials to show', () => {
+    render(<Avatar alt="Build bot" />);
+    expect(screen.getByText('Build bot').className).toContain('sr-only');
   });
 });

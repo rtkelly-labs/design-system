@@ -14,4 +14,6 @@ export const Colours: SampleStory = { name: 'Colour finder', args: { slug: 'colo
 export const Code: SampleStory = { name: 'Code colours', args: { slug: 'code' } };
 export const Backgrounds: SampleStory = { name: 'Backgrounds', args: { slug: 'backgrounds' } };
 export const Sandbox: SampleStory = { name: 'Sandbox', args: { slug: 'sandbox' } };
+export const Experiments: SampleStory = { name: 'Experiments', args: { slug: 'experiments' } };
+export const DesignSandbox: SampleStory = { name: 'Design sandbox', args: { slug: 'design-sandbox' } };
 export const AtomicLadder: SampleStory = { name: 'Atomic ladder', args: { slug: 'atomic-ladder' } };
