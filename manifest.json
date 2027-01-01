@@ -1,0 +1,15 @@
+{
+  "pr": "887",
+  "head": "cca2029509aa95176b72932baa57bf392c76e063",
+  "base": "2b331e48583e178edb97fe13ad2b1eca281bdb97",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 472,
+  "baseStatus": "rendered",
+  "changed": [
+    "bulletchart-primary-benchmark"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
