@@ -7,6 +7,7 @@ import { useTextWidth } from '../hooks/useTextWidth';
 import { axisNumbers, breakNames, cutName, exact, type TextWidth, valueNumbers, widest, withMinus } from '../lib/chartText';
 import { cn, recipe } from '../lib/recipe';
 import { SHADES, type ShadeScale, shadeOf, shadeStarts } from '../lib/shades';
+import { inlineKey } from '../lib/direction';
 import { heatGrid as heatGridMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
 import { useLocale, useMessages } from './LocaleProvider';
@@ -29,13 +30,13 @@ const heatGrid = recipe({
     frame: 'relative min-w-0 overflow-x-auto',
     grid: 'table-fixed border-separate border-spacing-px cursor-default focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
     column: 'overflow-visible p-0 pb-1 text-center align-bottom type-normal text-content-secondary',
-    row: 'h-6 p-0 whitespace-nowrap text-left type-normal text-content-secondary',
+    row: 'h-6 p-0 whitespace-nowrap text-start type-normal text-content-secondary',
     // The fill is what the cell says, so it stays where the reader's system replaces colours.
     cell: 'h-6 overflow-hidden p-0 text-center whitespace-nowrap forced-color-adjust-none',
     footer: 'flex flex-wrap items-center justify-between gap-x-4 gap-y-1',
     readout: 'm-0 min-h-[1.5em] text-content-secondary',
     key: 'm-0 flex list-none flex-wrap gap-x-3 gap-y-1 p-0 text-content-secondary',
-    swatch: 'mr-1.5 inline-block size-3 align-[-0.125em]',
+    swatch: 'me-1.5 inline-block size-3 align-[-0.125em]',
     empty: 'm-0 border border-dashed border-edge-default px-3 py-6 text-center text-content-muted',
   },
 });
@@ -182,7 +183,7 @@ export function HeatGrid({ ref, label, columns, rows, scale = 'even', valueDomai
     return cell ? [(cell.parentElement as HTMLTableRowElement).rowIndex - 1, cell.cellIndex - 1] : undefined;
   };
   const select = ([row, column]: readonly [number, number]) => onCellSelect?.({ row: rows[row]!.name, column: columns[column]!, value: rows[row]!.values[column] ?? null });
-  const onKeyDown = (event: KeyboardEvent) => {
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     const [row, column] = at;
     const go = (toRow: number, toColumn: number) => {
       setHover(undefined);
@@ -191,7 +192,7 @@ export function HeatGrid({ ref, label, columns, rows, scale = 'even', valueDomai
       // The grid scrolls where it is wider than its room.
       document.getElementById(`${id}-${next[0]}-${next[1]}`)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     };
-    switch (event.key) {
+    switch (inlineKey(event)) {
       case 'ArrowRight': go(row, column + 1); break;
       case 'ArrowLeft': go(row, column - 1); break;
       case 'ArrowDown': go(row + 1, column); break;
