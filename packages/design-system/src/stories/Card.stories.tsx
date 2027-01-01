@@ -98,7 +98,7 @@ export const SameContentBothForms: Story = {
  */
 export const SameSizeAtAnyWeight: Story = {
   render: () => (
-    <div style={{ display: 'grid', gap: '1rem', justifyItems: 'start' }}>
+    <div style={{ display: 'grid', gap: '1rem' }}>
       {(['panel', 'card'] as const).map((variant) => (
         <div key={variant} data-testid={variant} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(260px, 100%), 260px))', gap: '1rem', alignItems: 'start' }}>
           {([{}, { weight: 'strong' }, { accent: 'danger' }, { weight: 'strong', accent: 'danger' }] as const).map((look, index) => (
