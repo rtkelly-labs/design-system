@@ -49,14 +49,17 @@ const rounded = (value: number, digits: number, locale?: string) => {
   const near = Number(value.toFixed(digits));
   return withMinus(formatNumber(near === 0 ? 0 : near, locale, { maximumFractionDigits: digits }));
 };
-/** In its own unit, three digits at most: 123k and 1.23k. */
+/** In its own unit, three digits at most: 123k and 1.23k, and 1M for what would round to 1,000k. */
 const short = (value: number, locale?: string) => {
-  const [size, letter] = UNITS.find(([least]) => Math.abs(value) >= least) ?? [1, ''];
+  const [size, letter] = UNITS.find(([least]) => Math.abs(value) >= least * 0.9995) ?? [1, ''];
   const near = value / size;
   return `${rounded(near, Math.abs(near) >= 100 || size === 1 ? 0 : Math.abs(near) >= 10 ? 1 : 2, locale)}${letter}`;
 };
-/** One value of every length there is on an axis, for the room the longest takes. */
-export const valuesAlong = (ends: readonly number[]) => ends.flatMap((end) => [end, ...Array.from({ length: 12 }, (_, i) => end / 10 ** i).flatMap((part) => [part * 0.98765, part * 0.4321])]);
+/** One value of every length there is on an axis, for the room the longest takes. What is just under 10, 100 and so on rounds to one digit more. */
+export const valuesAlong = (ends: readonly number[]) => ends.filter((end) => end !== 0).flatMap((end) => {
+  const power = Math.sign(end) * 10 ** Math.floor(Math.log10(Math.abs(end)));
+  return [end, ...Array.from({ length: 12 }, (_, i) => 10 ** i).flatMap((by) => [(end / by) * 0.98765, (end / by) * 0.4321, (power / by) * 0.9999999])];
+});
 
 /**
  * Ways to write a chart's values, the most exact first. Each has one unit and one number of decimals for all of them:
@@ -69,8 +72,9 @@ export function valueNumbers(values: readonly number[], locale?: string, ends = 
   const most = Math.max(0, ...values.map(Math.abs));
   const unit = most < 1e4 ? undefined : UNITS.find(([size]) => most >= size);
   if (!unit) {
-    if (!ends || most === 0) return [write];
-    const fewest = Math.min(20, Math.max(0, Math.ceil(-Math.log10(0.05 * most))));
+    const fewest = Math.max(0, Math.ceil(-Math.log10(0.05 * most)));
+    // No more than 20 can be written everywhere.
+    if (!ends || fewest > 20) return [write];
     return [write, ...[2, 1, 0].filter((digits) => digits > fewest).concat(fewest).map((digits): Write => (value) => rounded(value, digits, locale))];
   }
   const [size, letter] = unit;

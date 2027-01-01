@@ -1,7 +1,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { scaleLinear } from '@visx/scale';
-import { aboutWidth, axisNumbers, breakNames, clearOfLines, clearTicks, cutName, exact, fitTicks, LINE, placeLevels, placeNames, placeNotes, type TextWidth, thinTicks, valueNumbers } from './chartText';
+import { aboutWidth, axisNumbers, breakNames, clearOfLines, clearTicks, cutName, exact, fitTicks, LINE, placeLevels, placeNames, placeNotes, type TextWidth, thinTicks, valueNumbers, valuesAlong, widest } from './chartText';
 
 const size = fc.integer({ min: 120, max: 900 });
 /** Anything from thousandths to billions. */
@@ -48,6 +48,24 @@ describe('chartText', () => {
       for (const way of valueNumbers([0, most], undefined, true)) expect(way(low)).not.toBe(way(low + apart * most));
     }), { numRuns: 1000 });
   });
+  it('writes no value between the ends of an axis longer than those it measures the axis by', async () => {
+    const end = fc.tuple(fc.integer({ min: 100, max: 999 }), fc.integer({ min: -4, max: 9 })).map(([digits, power]) => digits * 10 ** power);
+    const share = fc.oneof(fc.double({ min: 0, max: 1, noNaN: true }), fc.integer({ min: 0, max: 99 }).map((part) => part / 100));
+    await fc.assert(fc.property(end, fc.boolean(), share, fc.boolean(), (most, below, of, under) => {
+      const ends = below ? [-most / 2, most] : [0, most];
+      const part = most * of;
+      // Just under a power of ten is where a value rounds to one digit more.
+      const value = under && part > 0 ? 10 ** Math.floor(Math.log10(part)) * 0.999999 : part;
+      const way = valueNumbers(ends, undefined, true).at(-1)!;
+      expect(aboutWidth(way(value))).toBeLessThanOrEqual(widest(aboutWidth, valuesAlong(ends).map(way)));
+    }), { numRuns: 5000, examples: [[1_000_000, false, 1, true], [2_000_000, false, 0.5, true]] });
+  });
+
+  it('writes what would be 1,000k as 1M, and a tiny value as it is', () => {
+    expect([999_400, 999_999].map(valueNumbers([0, 2_000_000], undefined, true).at(-1)!)).toEqual(['999k', '1M']);
+    expect(valueNumbers([0, 1e-21], undefined, true).at(-1)!(1e-21)).not.toBe('0');
+  });
+
   it('places a level as if one outside the plot were not there', async () => {
     const at = (y: fc.Arbitrary<number>) => fc.record({ y, texts: fc.tuple(word), weight: fc.integer({ min: 0, max: 2 }) });
     const outside = at(fc.oneof(fc.integer({ min: -40, max: -1 }), fc.integer({ min: 61, max: 100 })));

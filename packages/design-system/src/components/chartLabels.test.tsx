@@ -94,6 +94,13 @@ describe('the labels of a chart', { timeout: 20_000 }, () => {
     }), { numRuns: 100 });
   });
 
+  it('are clear of each other on a given axis when every value rounds to one digit more', () => {
+    for (let wide = 200; wide <= 420; wide += 1) {
+      const data = ['A', 'B', 'C', 'D'].map((label) => ({ label, value: 999_999 }));
+      expect(look(wide, <BarChart responsive data={data} valueDomain={[0, 1_000_000]} height={260} />, () => null).wrong).toEqual([]);
+    }
+  });
+
   it('are clear of each other, and inside, whatever margin a bar chart is given', async () => {
     const side = fc.integer({ min: 0, max: 60 });
     const bars = fc.tuple(values(24), fc.array(name, { minLength: 24, maxLength: 24 })).map(([given, names]) => given.map((value, i) => ({ label: `${names[i]} ${i}`, value })));
