@@ -63,7 +63,7 @@ export function KeyedDiff(
   const captionId = React.useId();
   return (
     // A wide table scrolls sideways; the region takes focus so the keyboard can scroll it too.
-    <div ref={ref} data-slot="keyed-diff" role="region" tabIndex={0} aria-labelledby={captionId} {...rest} dir="ltr" className={cn('overflow-x-auto border-t-2 border-edge-strong', className)}>
+    <div ref={ref} data-slot="keyed-diff" role="region" tabIndex={0} aria-labelledby={captionId} {...rest} dir="ltr" className={cn('relative overflow-x-auto border-t-2 border-edge-strong', className)}>
       <table className="w-full border-collapse type-data [&_tbody_tr:last-child>*]:border-b-0">
         <caption dir="auto" id={captionId} className="px-3 py-2.5 text-left type-label text-content-muted">{caption}</caption>
         <thead>

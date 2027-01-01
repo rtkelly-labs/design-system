@@ -2,7 +2,7 @@
 
 import '@fontsource/big-shoulders-display/latin-900.css';
 import { useSyncExternalStore } from 'react';
-import { cn } from '@rtkelly-labs/design-system';
+import { cn } from '@umbound/design-system';
 import { planStatement, statementSize } from './statement';
 
 /** What the front pages say unless they are told otherwise. */

@@ -1,7 +1,7 @@
 'use client';
 
-import { Badge, Button, ButtonGroup, Input, ThemeProvider } from '@rtkelly-labs/design-system';
-import type { ThemeLevel } from '@rtkelly-labs/design-system';
+import { Badge, Button, ButtonGroup, Input, ThemeProvider } from '@umbound/design-system';
+import type { ThemeLevel } from '@umbound/design-system';
 
 function Specimen({ level }: { level: ThemeLevel }) {
   return (

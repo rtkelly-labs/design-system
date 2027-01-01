@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
-import { A11yProvider, ThemeProvider, ToastProvider, isThemeLevel } from '@rtkelly-labs/design-system';
+import { A11yProvider, ThemeProvider, ToastProvider, isThemeLevel } from '@umbound/design-system';
 import { PAGE_DENSITY } from './pageDensity';
 
 const never = () => () => {};

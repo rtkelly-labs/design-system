@@ -346,6 +346,11 @@ jobs:
       - name: Words from the catalogue
         run: pnpm check:visible-text
 
+      # The form rules `ds-lint` publishes, over the package, the reports and both
+      # apps. Here because this job runs on every pull request.
+      - name: Form rules
+        run: pnpm check:form
+
       # Slot coverage and the committed fixture diff — the two gates ADR 0001
       # says a fan-out map requires, because a wrong map emits confidently: a
       # terminal renders an unfilled slot as the foreground rather than erroring.
@@ -1231,7 +1236,7 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Build Package
-        run: pnpm --filter @rtkelly-labs/design-system build
+        run: pnpm --filter @umbound/design-system build
 
       # Generate docs data, run unit + MiniSearch oracle/PBT tests, lint
       # (react-hooks, jsx-a11y, typescript-eslint at zero), the package's own

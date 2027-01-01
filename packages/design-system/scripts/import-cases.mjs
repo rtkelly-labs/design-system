@@ -7,7 +7,7 @@
  * never a gate). They read one list so the shape and the weight are always
  * measured on the same entry points.
  *
- * Each case is `import { … } from '@rtkelly-labs/design-system'`, bundled by
+ * Each case is `import { … } from '@umbound/design-system'`, bundled by
  * esbuild through the package's own name, so its `exports` map and its
  * `sideEffects` field decide what is reachable, exactly as they do in a
  * consumer's `node_modules`. `react` and `react-dom` are external, and every
@@ -96,7 +96,7 @@ export const CONSUMER_BUILD = {
  */
 export async function bundleCase(packageDir, { imports }) {
   const contents =
-    `import { ${imports.join(', ')} } from '@rtkelly-labs/design-system';\n` +
+    `import { ${imports.join(', ')} } from '@umbound/design-system';\n` +
     `globalThis.__keep(${imports.join(', ')});\n`;
   const result = await esbuild.build({
     ...CONSUMER_BUILD,
@@ -106,7 +106,7 @@ export async function bundleCase(packageDir, { imports }) {
   const packages = new Map();
   for (const [input, { bytesInOutput }] of Object.entries(contributed)) {
     if (bytesInOutput <= 0) continue;
-    const name = packageOf(input) ?? '@rtkelly-labs/design-system';
+    const name = packageOf(input) ?? '@umbound/design-system';
     packages.set(name, (packages.get(name) ?? 0) + bytesInOutput);
   }
   return { output: Buffer.from(result.outputFiles[0].contents), packages };

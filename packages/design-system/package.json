@@ -1,6 +1,6 @@
 {
-  "name": "@rtkelly-labs/design-system",
-  "version": "0.20.0",
+  "name": "@umbound/design-system",
+  "version": "0.0.1",
   "description": "Design system for Ryan Kelly websites: a two-level theme ladder, role-addressed tokens, and Base UI-backed components",
   "type": "module",
   "types": "./dist/index.d.ts",
@@ -138,6 +138,9 @@
     "check:type:list": "node scripts/check-type.mjs --list",
     "check:tokens": "node scripts/check-tokens.mjs",
     "check:tokens:list": "node scripts/check-tokens.mjs --list",
+    "check:form": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-form.mjs",
+    "check:form:list": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-form.mjs --list",
+    "rules": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/rules.mjs",
     "ansi:build": "node scripts/build-ansi.mjs",
     "ansi:check": "node scripts/build-ansi.mjs --check",
     "test:explore": "node scripts/explore.mjs",

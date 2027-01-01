@@ -56,8 +56,8 @@ function Specimen({ face }: { face: Face }) {
       <div className={`whitespace-nowrap text-[1.375rem] leading-[1.3] ${face.font}`}>
         <p className="m-0">abcdefghijklm</p>
         <p className="m-0">nopqrstuvwxyz</p>
-        <p className="m-0">ABCDEFGHIJKLM</p>
-        <p className="m-0">NOPQRSTUVWXYZ</p>
+        <p className="m-0">ABCDEFGHIJKLM</p>{/* ds-allow-form: a specimen of the letters */}
+        <p className="m-0">NOPQRSTUVWXYZ</p>{/* ds-allow-form: a specimen of the letters */}
         <p className="m-0">0123456789</p>
         <p className="m-0">{'{}[]()<>/\\|$&@#%*=+'}</p>
       </div>

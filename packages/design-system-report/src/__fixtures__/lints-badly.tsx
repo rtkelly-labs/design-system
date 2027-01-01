@@ -1,4 +1,4 @@
-import { Card, ReportDocument } from '@rtkelly-labs/design-system';
+import { Card, ReportDocument } from '@umbound/design-system';
 
 export default function Report() {
   return (

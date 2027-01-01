@@ -1,6 +1,6 @@
 'use client';
 
-import { SearchIcon } from '@rtkelly-labs/design-system';
+import { SearchIcon } from '@umbound/design-system';
 import { useSearch } from './Search';
 
 /** Opens the search dialog; the same dialog ⌘K and `/` open from anywhere. */
