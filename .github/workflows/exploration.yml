@@ -1,0 +1,226 @@
+name: Nightly Exploration
+
+# Random use of every component, each night on `main`, for what no written test
+# asks. What it finds is in the run's summary, in the `exploration-report`
+# artifact, and in an issue for each new finding that was met more than once.
+#
+# It holds nothing up. Finding something is what it is for, so it is red only
+# when it could not explore, and `release-train-checks.mjs` gives no job whose
+# name contains `exploration` a say in a release. Keep that word in the names.
+
+on:
+  schedule:
+    # Off the hour, and after the accessibility scan at 00:30.
+    - cron: '10 1 * * *'
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: 'Seconds to explore each story in each view'
+        type: string
+        default: '20'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: exploration-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  changed:
+    name: exploration changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      run: ${{ steps.since.outputs.run }}
+    steps:
+      - name: Checkout Scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: packages/design-system/scripts
+          persist-credentials: false
+
+      - name: Since the Last Run
+        id: since
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node packages/design-system/scripts/since-last-run.mjs --workflow exploration.yml --same-commit
+
+  explore:
+    name: exploration of components
+    needs: [changed]
+    if: needs.changed.outputs.run == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/design-system
+    # About 1,250 walks of 20 s over six runners, two at a time, is 35 minutes after the build,
+    # then two more for each finding.
+    timeout-minutes: 60
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Build Storybook
+        run: pnpm build-storybook
+
+      - name: Explore Every Component
+        env:
+          SECONDS_EACH: ${{ inputs.seconds || '20' }}
+          SHARD: ${{ matrix.shard }}
+          # Every shard agrees on it, and the next night has the next story of each component.
+          TURN: ${{ github.run_number }}
+        run: pnpm test:explore --every --as ltr,rtl,phone,narrow,german,sketch,reader --seconds "$SECONDS_EACH" --turn "$TURN" --shard "$SHARD/6" --report-only
+
+      - name: Upload Findings
+        if: success() || failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: exploration-${{ matrix.shard }}
+          path: temp/exploration/
+          retention-days: 30
+
+  layouts:
+    name: exploration of layouts
+    needs: [changed]
+    if: needs.changed.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    # The one pinned image every job that renders names (`check:governance`).
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
+      options: --ipc=host --init
+    defaults:
+      run:
+        shell: bash
+        working-directory: packages/design-system
+    timeout-minutes: 30
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # See storybook-walkthrough.yml: the container is root over another user's checkout.
+      - name: Trust the Workspace
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      # A defect that is not in `known.json` is a finding. Ending before its report is written is a failure.
+      - name: Known Defects, and Anything New
+        run: |
+          code=0
+          pnpm test:compose --check > layouts.log 2>&1 || code=$?
+          cat layouts.log
+          { echo "## Layouts ($([ "$code" = 0 ] && echo 'nothing new' || echo 'to follow up'))"; echo '```text'; tail -n 60 layouts.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          [ "$code" = 0 ] || grep -Eq '^[0-9]+ findings in ' layouts.log
+
+      - name: Upload Findings
+        if: success() || failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: exploration-layouts
+          path: |
+            packages/design-system/layouts.log
+            temp/composition/*.json
+            temp/composition/*.html
+          retention-days: 30
+
+  models:
+    name: exploration of models
+    needs: [changed]
+    if: needs.changed.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: packages/design-system
+    timeout-minutes: 30
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      # A failed test is a finding, and prints the shrunk sequence and its seed. A file that did not load is a failure.
+      - name: Property Campaign
+        env:
+          FC_NUM_RUNS: '1000'
+        run: |
+          code=0
+          pnpm exec vitest run model.test --reporter=verbose > models.log 2>&1 || code=$?
+          cat models.log
+          { echo "## Models ($([ "$code" = 0 ] && echo 'nothing new' || echo 'to follow up'))"; echo '```text'; if [ "$code" = 0 ]; then tail -n 6 models.log; else grep -A 60 'Failed Tests' models.log || tail -n 60 models.log; fi; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          [ "$code" = 0 ] || { grep -q 'Failed Tests' models.log && ! grep -q 'Failed Suites' models.log; }
+
+      - name: Upload Log
+        if: success() || failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: exploration-models
+          path: packages/design-system/models.log
+          retention-days: 30
+
+  report:
+    name: exploration report
+    needs: [changed, explore]
+    # A shard that could not run one story still has the rest to report.
+    if: ${{ !cancelled() && needs.changed.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    defaults:
+      run:
+        working-directory: packages/design-system
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Download Findings
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: exploration-[1-6]
+          path: temp/shards
+
+      - name: One Report
+        # A summary holds 1 MiB, and the whole report is in the artifact.
+        run: |
+          pnpm test:explore --merge ../../temp/shards
+          head -c 900000 ../../temp/exploration/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Report
+        if: success() || failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: exploration-report
+          path: temp/exploration/
+          retention-days: 90
+
+      - name: An Issue for Each New Finding
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/exploration-issues.mjs ../../temp/exploration/findings.json --write

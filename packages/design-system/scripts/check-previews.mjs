@@ -37,6 +37,7 @@ const EXEMPT = {
   'src/components/experiments/DesignSandbox.tsx': 'A bench for trying themes, not a component.',
   'src/components/experiments/ExperimentsView.tsx': 'A bench for trying ideas, not a component.',
   'src/components/fieldFrame.tsx': 'Internal to the form controls.',
+  'src/components/ResetButton.tsx': 'Internal to A11ySettings and DisplaySettings.',
   'src/components/marketing/SectionGrid.tsx': 'Internal to the marketing sections.',
 };
 

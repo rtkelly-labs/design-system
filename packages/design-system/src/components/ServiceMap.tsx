@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent, type RefAttributes } from 'react';
+import { flushSync } from 'react-dom';
+import { useCallback, useId, useMemo, useRef, useState, type HTMLAttributes, type KeyboardEvent, type RefAttributes } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { useRovingFocus } from '../hooks/useRovingFocus';
 import { cn, recipe } from '../lib/recipe';
@@ -258,6 +259,13 @@ export function ServiceMap(
     return fits;
   }, [layout, edgeByKey, messages]);
 
+  const detailsRef = useRef<HTMLElement>(null);
+  /** From the details to a neighbour's. The button that was pressed is about to go, and focus would go with it. */
+  const walk = (id: string) => {
+    flushSync(() => setSelectedId(id));
+    detailsRef.current?.focus();
+  };
+
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const summaryId = `${uid}-summary`;
   const styles = serviceMap();
@@ -287,7 +295,7 @@ export function ServiceMap(
 
   const edgeLink = (edge: ServiceEdge, neighbour: string, arrow: string) => (
     <li key={`${edge.from}-${edge.to}`}>
-      <button type="button" data-slot="service-map-details-link" className={styles.link()} onClick={() => setSelectedId(neighbour)}>
+      <button type="button" data-slot="service-map-details-link" className={styles.link()} onClick={() => walk(neighbour)}>
         <span className="truncate">{arrow} {neighbour}</span>
         <span dir="auto" className={cn('shrink-0 tabular-nums', edge.errors > 0 ? 'text-intent-danger' : 'text-content-secondary')}>{edgeLabel(edge, messages)}</span>
       </button>
@@ -440,7 +448,7 @@ export function ServiceMap(
           </g>
         </svg>
         {selected ? (
-          <section data-slot="service-map-details" aria-label={messages.details(selected.id)} className={styles.details()}>
+          <section ref={detailsRef} tabIndex={-1} data-slot="service-map-details" aria-label={messages.details(selected.id)} className={styles.details()}>
             <div className={styles.heading()}>
               <span className="truncate">{selected.id}</span>
               <span className="shrink-0 type-note text-content-muted"><bdi>{messages.kind(selected.kind ?? 'service')}</bdi></span>
@@ -465,7 +473,7 @@ export function ServiceMap(
               <span className={styles.groupTitle()}><bdi>{messages.outbound}</bdi></span>
               {outboundOf(selected.id).length ? <ul className="flex flex-col gap-1">{outboundOf(selected.id).map((edge) => edgeLink(edge, edge.to, '→'))}</ul> : <span dir="auto" className="text-content-muted">{messages.noOutbound}</span>}
             </div>
-            <button type="button" className={styles.clear()} onClick={() => setSelectedId(null)}><bdi>{messages.clear}</bdi></button>
+            <button type="button" className={styles.clear()} onClick={() => { moveTo(selected.id); setSelectedId(null); }}><bdi>{messages.clear}</bdi></button>
           </section>
         ) : null}
       </div>
