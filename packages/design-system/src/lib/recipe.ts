@@ -1,4 +1,5 @@
 import { extendTailwindMerge } from 'tailwind-merge';
+import { createTV } from 'tailwind-variants/lite';
 import { CONTROL_SIZES } from '../theme/media';
 import { TYPE_ROLES } from '../theme/type';
 
@@ -22,15 +23,16 @@ import { TYPE_ROLES } from '../theme/type';
  * A recipe resolves conflicts before the class string reaches the DOM, so the
  * caller's value genuinely wins. That is a correctness fix, not an ergonomic one.
  *
- * ## Two halves, and only one is a dependency
+ * ## Two libraries, one job each
  *
- * Knowing which utilities conflict is `tailwind-merge`: a table of all of
- * Tailwind, which has to follow each release. Choosing the classes is the
- * builder below, which is small and rarely changes. The libraries that do both
- * cost more, on the path of every component (`scripts/dependency-manifest.mjs`).
+ * Knowing which utilities conflict is `tailwind-merge`. Choosing the classes,
+ * from slots and variants, is `tailwind-variants`. It is imported from `/lite`,
+ * which has no merger of its own and takes ours: the entry that accepts a merge
+ * config, `/config`, ships the conflict table twice and is about double the
+ * size, on the path of every component.
  *
- * The merger is not part of this package's vocabulary or its public types:
- * nothing else names it, so replacing it is an edit to this file.
+ * Neither is part of this package's vocabulary or its public types: nothing
+ * else names them, so replacing either is an edit to this file.
  */
 
 /**
@@ -95,48 +97,7 @@ const mergeConfig = {
   },
 } as const;
 
-/** Anything accepted as a class: strings, falsy values, arrays, or nested ones. */
-export type ClassInput = string | number | null | undefined | false | ClassInput[];
-
-const merge = extendTailwindMerge<'type-role' | 'type-strength'>(mergeConfig) as (...inputs: ClassInput[]) => string;
-
-type Axes = Record<string, Record<string, unknown>>;
-type SlotClasses<S extends string> = { [K in S]?: ClassInput };
-
-/** A variant's values as a caller writes them: `true` for the key `'true'`, `1` for `'1'`. */
-type Value<K> = K extends 'true' | 'false' ? boolean : K extends `${infer N extends number}` ? N | K : K;
-type Choices<V extends Axes> = { [A in keyof V]?: Value<keyof V[A]> };
-/** What a recipe is called with: a choice per variant, and the caller's class, which wins. Either name will do. */
-type Props<V extends Axes> = Choices<V> & { class?: ClassInput; className?: ClassInput };
-
-/** Everything but the classes a recipe starts from. `C` is what one variant value holds. */
-interface Options<V extends Axes, All extends Axes, C> {
-  variants?: { [A in keyof V]: { [K in keyof V[A]]: C } };
-  /** Classes for a combination. An array matches any of its values. */
-  compoundVariants?: ({ [A in keyof All]?: Value<keyof All[A]> | Value<keyof All[A]>[] } & { class: C })[];
-  defaultVariants?: Choices<All>;
-}
-
-export type ClassRecipe<V extends Axes> = (props?: Props<V>) => string;
-export interface SlotRecipe<S extends string, V extends Axes> {
-  /** A slot takes the same props, for one element whose choices differ from the rest. */
-  (props?: Props<V>): { [K in S]: (props?: Props<V>) => string };
-  layers: Layer[];
-}
-
-type Choice = Record<string, unknown>;
-type OwnProps = Choice & { class?: ClassInput; className?: ClassInput };
-type ClassesOf = (props?: OwnProps) => string;
-
-/** One recipe's options as the builder reads them. The types above are what a caller is held to. */
-interface Layer {
-  extend?: { layers: Layer[] };
-  base?: ClassInput;
-  slots?: Record<string, ClassInput>;
-  variants?: Record<string, Record<string, ClassInput | Record<string, ClassInput>>>;
-  compoundVariants?: Choice[];
-  defaultVariants?: Choice;
-}
+const merge = extendTailwindMerge<'type-role' | 'type-strength'>(mergeConfig);
 
 /**
  * Build a component's styles.
@@ -157,60 +118,13 @@ interface Layer {
  * written, the compound variants, then the caller's.
  *
  * Deliberately not re-exported from the package entrypoint: it is how the
- * components are written, not something a consumer calls.
+ * components are written, and its type comes from the library, so exporting it
+ * would put that library into the published `.d.ts`.
  */
-export function recipe<V extends Axes = {}>(options: { base: ClassInput } & Options<V, NoInfer<V>, ClassInput>): ClassRecipe<V>;
-export function recipe<S extends string, V extends Axes = {}, ES extends string = never, EV extends Axes = {}>(
-  options: { extend?: SlotRecipe<ES, EV>; slots: Record<S, ClassInput> } & Options<V, NoInfer<V & EV>, SlotClasses<NoInfer<S | ES>>>,
-): SlotRecipe<S | ES, V & EV>;
-export function recipe(options: Layer): unknown {
-  const layers = [...(options.extend?.layers ?? []), options];
-  const slots = [...new Set(layers.flatMap((layer) => Object.keys(layer.slots ?? {})))];
-  const variants = layers.flatMap((layer) => Object.entries(layer.variants ?? {}));
-  const compounds = layers.flatMap((layer) => layer.compoundVariants ?? []);
-  const axes = [...new Set(variants.map(([axis]) => axis))];
-  const defaults: Choice = Object.assign({}, ...layers.map((layer) => layer.defaultVariants));
+export const recipe = createTV({ twMerge: merge });
 
-  const choose = (props: Choice = {}, otherwise = defaults): Choice =>
-    Object.fromEntries(axes.map((axis) => [axis, String(props[axis] ?? otherwise[axis] ?? false)]));
-
-  /** The classes of one element, before the caller's. `slot` is empty in a recipe of one element. */
-  function merged(slot: string, choice: Choice) {
-    const own = (classes: unknown) => (slot ? (classes as Choice | undefined)?.[slot] : classes) as ClassInput;
-    const matches = ([axis, wanted]: [string, unknown]) => axis === 'class' || [wanted].flat().some((value) => String(value) === choice[axis]);
-    return merge(
-      layers.map((layer) => (slot ? layer.slots?.[slot] : layer.base)),
-      variants.map(([axis, values]) => own(values[choice[axis] as string])),
-      compounds.map((compound) => Object.entries(compound).every(matches) && own(compound.class)),
-    );
-  }
-
-  // Merging is the slow part and a render repeats it, so each combination is merged once.
-  const known = new Map<string, Record<string, ClassesOf>>();
-  /** Every element's class function, for one set of choices. */
-  function elements(choice: Choice) {
-    const key = Object.values(choice).join();
-    const found = known.get(key);
-    if (found) return found;
-    const made = Object.fromEntries((slots.length ? slots : ['']).map((slot) => {
-      let classes: string | undefined;
-      const classesOf: ClassesOf = (props) => {
-        // The one element whose choices differ from the rest.
-        if (props && axes.some((axis) => props[axis] !== undefined)) return elements(choose(props, choice))[slot]({ class: [props.class, props.className] });
-        classes ??= merged(slot, choice);
-        return props?.class || props?.className ? merge(classes, props.class, props.className) : classes;
-      };
-      return [slot, classesOf];
-    }));
-    // Only values that no variant has could fill this, from a caller without types.
-    if (known.size >= 1000) known.clear();
-    known.set(key, made);
-    return made;
-  }
-
-  if (!slots.length) return (props?: OwnProps) => elements(choose(props))['']({ class: props?.class, className: props?.className });
-  return Object.assign((props?: OwnProps) => elements(choose(props)), { layers });
-}
+/** Anything accepted as a class: strings, falsy values, arrays, or nested ones. */
+export type ClassInput = string | number | null | undefined | false | ClassInput[];
 
 /**
  * Join class names, resolving Tailwind conflicts so the last value wins.
@@ -221,5 +135,6 @@ export function recipe(options: Layer): unknown {
  * control class composed with `cn` resolves the way it does inside a recipe.
  */
 export function cn(...inputs: ClassInput[]): string {
-  return merge(...inputs);
+  // The merger skips a number, which its types do not say.
+  return merge(...(inputs as Parameters<typeof merge>));
 }
