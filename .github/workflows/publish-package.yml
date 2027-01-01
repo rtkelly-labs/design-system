@@ -87,6 +87,8 @@ jobs:
         with:
           node-version: 22
           registry-url: 'https://registry.npmjs.org'
+          # What is published is built from the lockfile and nothing an earlier run left behind.
+          package-manager-cache: false
 
       # `npm stage` needs npm >= 11.15; Node 22 bundles an older npm.
       # Most merges do not change the version, and a version that is already
@@ -118,10 +120,11 @@ jobs:
       - name: Set dev prerelease version
         if: inputs.dev == true
         shell: bash
+        env:
+          PR_SEGMENT: ${{ inputs.pr-number }}
         run: |
           SHORT_SHA=$(git rev-parse --short HEAD)
           BASE_VERSION=$(node -p "require('./package.json').version.split('-')[0]")
-          PR_SEGMENT="${{ inputs.pr-number }}"
           DEV_VERSION="${BASE_VERSION}-dev.${PR_SEGMENT:-0}.${SHORT_SHA}"
           npm version "${DEV_VERSION}" --no-git-tag-version
           echo "Staging as ${DEV_VERSION}"
