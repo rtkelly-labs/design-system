@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import * as React from 'react';
 import { cn } from '../../lib/recipe';
 import { reviewReportPage as reviewReportPageMessages } from '../../messages/en/review';
-import { withLabels, type Labels, type MessagesOf } from '../../messages/messages';
+import { withLabels, type Labels, type MessagesOf, type MessagesOverride } from '../../messages/messages';
 import { ReportDocument, ReportSection, type ReportMetaItem } from '../ReportDocument';
 import { ChangeIndex } from './ChangeIndex';
 import { DeltaValue, type MetricDirection } from './DeltaValue';
@@ -83,9 +83,16 @@ export interface ReviewReportPageProps extends Omit<React.HTMLAttributes<HTMLEle
   report: ReviewReportData;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). */
   labels?: Labels<'reviewReportPage'>;
+  /** The words of the components it draws, by their names in the catalogue: `{ diffView: { empty: '…' } }`. A page drawn on the server reads no provider. */
+  partLabels?: Pick<MessagesOverride, 'changeIndex' | 'deltaValue' | 'diffView' | 'keyedDiff' | 'provenanceStrip' | 'vocabulary'>;
+  /** The locale the measurements are written for. English when left out. */
+  locale?: string;
   /** Additional classes for the document. */
   className?: string;
 }
+
+/** What each measured value is written with: the words and the locale. */
+type ValueStyle = { labels?: Labels<'deltaValue'>; locale?: string };
 
 const DIRECTION_MARK: Record<MetricDirection, string> = { 'lower-is-better': '↓', 'higher-is-better': '↑' };
 
@@ -103,7 +110,7 @@ function ColumnHead({ column, messages }: { column: ReviewColumn; messages: Mess
   );
 }
 
-function valueCell(column: ReviewColumn, value: ReviewValue | undefined, key: React.Key) {
+function valueCell(column: ReviewColumn, value: ReviewValue | undefined, key: React.Key, style: ValueStyle) {
   return (
     <DeltaValue
       key={key}
@@ -111,11 +118,12 @@ function valueCell(column: ReviewColumn, value: ReviewValue | undefined, key: Re
       after={value?.after}
       direction={value?.direction ?? column.direction}
       unit={value?.unit ?? column.unit}
+      {...style}
     />
   );
 }
 
-function MeasurementTable({ table, messages }: { table: ReviewMeasurementTable; messages: MessagesOf<'reviewReportPage'> }) {
+function MeasurementTable({ table, messages, style }: { table: ReviewMeasurementTable; messages: MessagesOf<'reviewReportPage'>; style: ValueStyle }) {
   const captionId = React.useId();
   return (
     // A wide table scrolls sideways; the region takes focus so the keyboard can scroll it too.
@@ -135,7 +143,7 @@ function MeasurementTable({ table, messages }: { table: ReviewMeasurementTable; 
             <tr key={row.identity}>
               <th scope="row" className="border-b border-edge-subtle px-3 py-2 text-left type-code text-content-primary">{row.identity}</th>
               {table.columns.map((column, c) => (
-                <td key={column.label} className="border-b border-edge-subtle px-3 py-2 text-right">{valueCell(column, row.values[c], c)}</td>
+                <td key={column.label} className="border-b border-edge-subtle px-3 py-2 text-right">{valueCell(column, row.values[c], c, style)}</td>
               ))}
             </tr>
           ))}
@@ -155,9 +163,10 @@ function MeasurementTable({ table, messages }: { table: ReviewMeasurementTable; 
  * the verdict and status marks use `intent`.
  */
 export function ReviewReportPage(
-  { ref, report, className, labels, ...rest }: ReviewReportPageProps & React.RefAttributes<HTMLElement>,
+  { ref, report, className, labels, partLabels, locale, ...rest }: ReviewReportPageProps & React.RefAttributes<HTMLElement>,
 ) {
   const messages = withLabels(reviewReportPageMessages, labels);
+  const style: ValueStyle = { labels: partLabels?.deltaValue, locale };
   const measured = (report.measurements?.length ?? 0) > 0;
   const sized = report.files.map((group) => ({
     title: group.title,
@@ -177,10 +186,10 @@ export function ReviewReportPage(
       {...rest}
       className={cn('max-w-6xl', className)}
     >
-      <VerdictBand outcome={report.outcome} title={report.verdict}>
+      <VerdictBand outcome={report.outcome} title={report.verdict} label={partLabels?.vocabulary?.outcome?.(report.outcome)}>
         {report.verdictContext}
       </VerdictBand>
-      <ProvenanceStrip items={report.provenance} />
+      <ProvenanceStrip items={report.provenance} labels={partLabels?.provenanceStrip} />
 
       {report.figures && report.figures.length > 0 ? (
         <dl data-slot="review-report-figures" className="m-0 grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] border-y border-edge-subtle">
@@ -204,7 +213,7 @@ export function ReviewReportPage(
             </p>
           ) : null}
           {report.measurements?.map((table) => (
-            <MeasurementTable key={table.caption} table={table} messages={messages} />
+            <MeasurementTable key={table.caption} table={table} messages={messages} style={style} />
           ))}
           {report.caveats?.map((caveat) => (
             <div key={caveat.title} data-slot="review-report-caveat" className="flex flex-col gap-1.5 border-l-4 border-accent-quiet bg-surface-sunken px-4 py-3">
@@ -218,23 +227,24 @@ export function ReviewReportPage(
       {report.records ? (
         <ReportSection title={messages.records}>
           <KeyedDiff
+            labels={partLabels?.keyedDiff}
             caption={report.records.caption}
             identityLabel={report.records.identityLabel}
             columns={report.records.columns.map((column) => (column.direction ? `${column.label} ${DIRECTION_MARK[column.direction]}` : column.label))}
             rows={report.records.rows.map((row) => ({
               identity: row.identity,
               change: row.change,
-              cells: report.records!.columns.map((column, c) => valueCell(column, row.values[c], c)),
+              cells: report.records!.columns.map((column, c) => valueCell(column, row.values[c], c, style)),
             }))}
           />
         </ReportSection>
       ) : null}
 
       <ReportSection title={messages.changedFiles}>
-        <ChangeIndex label={messages.changedFiles} groups={sized.map((group) => ({ title: group.title, files: group.files.map(({ path, added, removed }) => ({ path, added, removed })) }))} />
+        <ChangeIndex label={messages.changedFiles} labels={partLabels?.changeIndex} groups={sized.map((group) => ({ title: group.title, files: group.files.map(({ path, added, removed }) => ({ path, added, removed })) }))} />
         <div className="flex flex-col gap-4">
           {all.map((file) => (
-            <DiffView key={file.path} path={file.path} hunks={file.hunks} max={max} defaultOpen={file === largest} />
+            <DiffView key={file.path} path={file.path} hunks={file.hunks} max={max} defaultOpen={file === largest} labels={partLabels?.diffView} />
           ))}
         </div>
       </ReportSection>

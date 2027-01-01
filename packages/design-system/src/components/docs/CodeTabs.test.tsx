@@ -199,4 +199,10 @@ describe('CodeTabs', () => {
     rerender(block({ tab: (position) => `Reiter ${position}` }));
     expect(selectedTab(screen.getByRole('tablist'))?.textContent).toBe('Reiter 2');
   });
+
+  it('restores the choice a group saved for a tab without a label', () => {
+    localStorage.setItem('ds-code-tabs:unlabelled', 'Tab 2');
+    render(<CodeTabs group="unlabelled" labels={{ tab: (position) => `Reiter ${position}` }}><CodeTab label="">one</CodeTab><CodeTab label="">two</CodeTab></CodeTabs>);
+    expect(selectedTab(screen.getByRole('tablist'))?.textContent).toBe('Reiter 2');
+  });
 });

@@ -1,5 +1,7 @@
 import type * as React from 'react';
 import { cn } from '../../lib/recipe';
+import { changeCount as changeCountMessages } from '../../messages/en/review';
+import { withLabels, type Labels } from '../../messages/messages';
 
 export interface ChangeCountProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, 'children'> {
   /** Lines or records added. */
@@ -13,6 +15,8 @@ export interface ChangeCountProps extends Omit<React.HTMLAttributes<HTMLSpanElem
    * "1 line added, 50 lines removed".
    */
   noun?: readonly [one: string, other: string];
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'changeCount'>;
   /** Additional classes for the count. */
   className?: string;
 }
@@ -24,16 +28,15 @@ export interface ChangeCountProps extends Omit<React.HTMLAttributes<HTMLSpanElem
  * good. Screen readers hear the words rather than the signs.
  */
 export function ChangeCount(
-  { ref, added, removed, moved, noun, className, ...rest }: ChangeCountProps & React.RefAttributes<HTMLSpanElement>,
+  { ref, added, removed, moved, noun, className, labels, ...rest }: ChangeCountProps & React.RefAttributes<HTMLSpanElement>,
 ) {
-  const say = (count: number, verb: string) => (noun ? `${count} ${count === 1 ? noun[0] : noun[1]} ${verb}` : `${count} ${verb}`);
-  const spoken = [say(added, 'added'), say(removed, 'removed'), ...(moved != null ? [say(moved, 'moved')] : [])].join(', ');
+  const messages = withLabels(changeCountMessages, labels);
   return (
     <span ref={ref} data-slot="change-count" {...rest} className={cn('inline-flex gap-2 whitespace-nowrap type-data', className)}>
       <span aria-hidden="true" className="text-delta-added">+{added}</span>
       <span aria-hidden="true" className="text-delta-removed">−{removed}</span>
       {moved != null ? <span aria-hidden="true" className="text-delta-moved">→{moved}</span> : null}
-      <span className="sr-only">{spoken}</span>
+      <span className="sr-only">{messages.spoken(added, removed, moved, noun)}</span>
     </span>
   );
 }

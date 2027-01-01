@@ -155,8 +155,8 @@ export function CodeTabs(
   const tabs = flattenFragments(children)
     .filter(isValidElement<CodeTabProps>)
     .map((child, index) => ({
-      // Not the words on the tab, which a change of language would replace, and the selection with them.
-      id: child.props.label || `tab-${index + 1}`,
+      // In English whatever the tab says: a change of language must not lose the selection, nor one a group has saved.
+      id: child.props.label || codeTabsMessages.tab(index + 1),
       label: child.props.label || messages.tab(index + 1),
       language: child.props.language,
       tokens: child.props.tokens,

@@ -2,6 +2,7 @@ import type { HTMLAttributes, RefAttributes } from 'react';
 import type { CodeSymbol } from '../../lib/code';
 import { recipe } from '../../lib/recipe';
 import { SymbolDetails } from '../../lib/SymbolDetails';
+import type { Labels } from '../../messages/messages';
 
 const symbolCard = recipe({
   slots: {
@@ -13,6 +14,8 @@ const symbolCard = recipe({
 export interface SymbolCardProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   /** The class, function or type to describe. Only its name and kind are needed. */
   symbol: CodeSymbol;
+  /** Words to use instead of its own in the details, for this one alone (ADR 0024). */
+  labels?: Labels<'symbolDetails'>;
 }
 
 /**
@@ -28,12 +31,12 @@ export interface SymbolCardProps extends Omit<HTMLAttributes<HTMLElement>, 'chil
  * <SymbolCard symbol={{ name: 'total', kind: 'function', path: 'src/cart.ts', line: 12, uses: { count: 9, files: 3 } }} />
  * ```
  */
-export function SymbolCard({ ref, symbol, className, ...props }: SymbolCardProps & RefAttributes<HTMLElement>) {
+export function SymbolCard({ ref, symbol, className, labels, ...props }: SymbolCardProps & RefAttributes<HTMLElement>) {
   const styles = symbolCard();
   return (
     <section ref={ref} data-slot="symbol-card" aria-label={symbol.name} {...props} className={styles.root({ className })}>
       <p className={styles.name()}>{symbol.name}</p>
-      <SymbolDetails symbol={symbol} />
+      <SymbolDetails symbol={symbol} labels={labels} />
     </section>
   );
 }

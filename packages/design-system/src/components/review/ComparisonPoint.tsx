@@ -28,7 +28,7 @@ interface ComparisonPointOwnProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   /** For `none`: why nothing could be compared. */
   reason?: string;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). */
-  labels?: Labels<'comparisonPoint'>;
+  labels?: Labels<'comparisonPoint'> & Labels<'commitGraph'>;
   /** Additional classes for the root. */
   className?: string;
 }
@@ -67,8 +67,8 @@ export function ComparisonPoint(
   // Two rows cannot share an id, and one commit is one dot, so its only row says both things.
   const itself = kind !== 'none' && base?.id === commit.id;
   const compared = kind !== 'none' && base && !itself ? { base, why: messages.comparedWith(kind) } : undefined;
-  // The row for the commits passed over is named by its count, so that is its id.
-  const skipped = compared && kind === 'ancestor' && distance > 0 ? messages.skipped(distance) : undefined;
+  // The row for the commits passed over is named by its count, so that is its id. With no words it is still a row.
+  const skipped = compared && kind === 'ancestor' && distance > 0 ? messages.skipped(distance) || '…' : undefined;
   const related = kind !== 'target' && kind !== 'given';
 
   const parents = compared && related ? [skipped ?? compared.base.id] : [];
@@ -84,6 +84,7 @@ export function ComparisonPoint(
       ref={ref}
       label={label ?? messages.label}
       commits={commits}
+      labels={labels}
       // A branch is drawn beside the line it was compared with; a commit on that line is drawn in it.
       trunk={compared && (kind === 'target' || kind === 'merge-base') ? compared.base.id : undefined}
       {...rest}

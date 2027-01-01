@@ -65,7 +65,7 @@ export function DependencyLink(
     <div data-slot="dependency-link-way" className={styles.way()}>
       <p className={styles.title()}>{messages.link(user, used, verb)}</p>
       {places.length
-        ? <ReferenceList references={places} labels={{ total: messages.places, noun: messages.place }} wrap={wrap} />
+        ? <ReferenceList references={places} labels={{ ...messages, total: messages.places, noun: messages.place }} wrap={wrap} />
         : <p className={styles.none()}>{messages.notFound}</p>}
     </div>
   );

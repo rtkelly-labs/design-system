@@ -2,6 +2,7 @@ import type { ButtonHTMLAttributes, RefAttributes } from 'react';
 import type { CodeSymbol } from '../../lib/code';
 import { recipe } from '../../lib/recipe';
 import { SymbolDetails } from '../../lib/SymbolDetails';
+import type { Labels } from '../../messages/messages';
 import { Popover, type PopoverProps } from '../Popover';
 
 const symbolPopover = recipe({
@@ -13,6 +14,8 @@ export interface SymbolPopoverProps
     Pick<PopoverProps, 'side' | 'align' | 'open' | 'defaultOpen' | 'onOpenChange'> {
   /** The class, function or type the name stands for. The name shown is `children`, or the symbol's own. */
   symbol: CodeSymbol;
+  /** Words to use instead of its own in the details, for this one alone (ADR 0024). */
+  labels?: Labels<'symbolDetails'>;
 }
 
 /**
@@ -33,7 +36,7 @@ export interface SymbolPopoverProps
  * ```
  */
 export function SymbolPopover(
-  { ref, symbol, side, align, open, defaultOpen, onOpenChange, children, className, ...props }: SymbolPopoverProps & RefAttributes<HTMLButtonElement>,
+  { ref, symbol, side, align, open, defaultOpen, onOpenChange, children, className, labels, ...props }: SymbolPopoverProps & RefAttributes<HTMLButtonElement>,
 ) {
   return (
     <Popover
@@ -49,7 +52,7 @@ export function SymbolPopover(
         </button>
       )}
     >
-      <SymbolDetails symbol={symbol} />
+      <SymbolDetails symbol={symbol} labels={labels} />
     </Popover>
   );
 }
