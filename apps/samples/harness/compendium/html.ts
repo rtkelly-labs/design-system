@@ -468,7 +468,7 @@ export function renderCompendiumHtml(doc: CompendiumDocInput): string {
     {
       edition: 'detail',
       title: doc.title,
-      lede: 'Full-resolution detail edition of whole product pages built on <code>@rtkelly-labs/design-system</code>, across every reachable application path, theme level and viewport width, with DOM visual-weight facts under each plate.',
+      lede: 'Full-resolution detail edition of whole product pages built on <code>@umbound/design-system</code>, across every reachable application path, theme level and viewport width, with DOM visual-weight facts under each plate.',
       variants: doc.variants,
       levels: doc.levels,
       widths: doc.widths,
@@ -510,7 +510,7 @@ export function renderSummaryCompendiumHtml(doc: SummaryCompendiumDocInput): str
     {
       edition: 'summary',
       title: doc.title,
-      lede: 'Compact overview of each sample’s default path built on <code>@rtkelly-labs/design-system</code>, designed for fast visual review alongside <code>summary.json</code> DOM visual-weight facts.',
+      lede: 'Compact overview of each sample’s default path built on <code>@umbound/design-system</code>, designed for fast visual review alongside <code>summary.json</code> DOM visual-weight facts.',
       variants: doc.variants,
       levels: doc.levels,
       widths: summaryWidths.length > 0 ? summaryWidths : doc.widths,

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect } from 'storybook/test';
 import { ReportDocument, ReportDetails, ReportSection } from '../components/ReportDocument';
 import { Badge } from '../components/Badge';
 import { Card } from '../components/Card';
@@ -10,7 +11,7 @@ import { StatCard } from '../components/StatCard';
 /**
  * The frame a generated report is built in.
  *
- * `@rtkelly-labs/design-system-report` renders reports into this, but the dependency runs one
+ * `@umbound/design-system-report` renders reports into this, but the dependency runs one
  * way only: that package depends on this one, so nothing here may import it.
  * The split of responsibility follows — **this package asserts how the report
  * frame looks**, through the story below and its visual baseline, and the
@@ -116,5 +117,23 @@ export const Minimal: Story = {
         <p className="text-content-secondary">No broken links found across 214 documents.</p>
       </Card>
     ),
+  },
+};
+
+/** A report about a package is named after it. On a phone the name breaks after a dot, and not inside a word. */
+export const NameAsTitle: Story = {
+  args: {
+    title: 'Parquet.SourceGenerator.Diagnostics review',
+    subtitle: 'What the change does to the generated code.',
+    children: <ReportSection title="Summary">Nothing changed.</ReportSection>,
+  },
+  render: (args) => (
+    <div className="max-w-96">
+      <ReportDocument {...args} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const title = canvas.getByRole('heading', { level: 1, name: 'Parquet.SourceGenerator.Diagnostics review' });
+    await expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth);
   },
 };

@@ -2,13 +2,13 @@
 
 import type { ReactNode } from 'react';
 import { FinanceConsole, ContentStudio } from '@/generated/admin';
-import CalendarApp from '@rtkelly-labs/design-system-samples/calendar';
-import EditorWorkbench from '@rtkelly-labs/design-system-samples/editor';
-import { SampleHost } from '@rtkelly-labs/design-system-samples/host';
-import InboxApp from '@rtkelly-labs/design-system-samples/inbox';
-import KanbanBoard from '@rtkelly-labs/design-system-samples/kanban';
-import RepositorySettings from '@rtkelly-labs/design-system-samples/settings';
-import { DEFAULT_PULL_REQUEST, DEFAULT_REVIEW_REPORT, LinkProvider, ObservabilityConsole, PullRequestPage, ReviewReportPage, SaasLandingPage } from '@rtkelly-labs/design-system';
+import CalendarApp from '@umbound/design-system-samples/calendar';
+import EditorWorkbench from '@umbound/design-system-samples/editor';
+import { SampleHost } from '@umbound/design-system-samples/host';
+import InboxApp from '@umbound/design-system-samples/inbox';
+import KanbanBoard from '@umbound/design-system-samples/kanban';
+import RepositorySettings from '@umbound/design-system-samples/settings';
+import { DEFAULT_PULL_REQUEST, DEFAULT_REVIEW_REPORT, LinkProvider, ObservabilityConsole, PullRequestPage, ReviewReportPage, SaasLandingPage } from '@umbound/design-system';
 import { SampleLink } from './SampleLink';
 
 /**

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useSyncExternalStore } from 'react';
-import { LEVELS, SegmentedControl, useTheme } from '@rtkelly-labs/design-system';
+import { LEVELS, SegmentedControl, useTheme } from '@umbound/design-system';
 import { useEmbedded } from '@/samples/useEmbedded';
 import { CardFrame } from './CardFrame';
 import { CARDS } from './cards';

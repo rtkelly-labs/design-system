@@ -1,6 +1,13 @@
 /*
- * The icons Material does not have, in its hand. DESIGN.md §6 says how one is drawn, and
- * icons.test.tsx measures it.
+ * The icons Material does not have, in its hand. Look for it there first, under another name.
+ *
+ * 1. Write only the centre lines, on a 24px grid. The weight, the ends and the colour are given.
+ * 2. Whole numbers from 3 to 21. Straight lines at 0, 45 or 90 degrees. A curve is a whole circle,
+ *    and only where the thing is round.
+ * 3. Draw the object, not a scene: about as many lines as its neighbours, no two closer than 2px.
+ *
+ * `iconProblems` measures 1 and 2, and icons.test.tsx holds every icon here to it. Whether it looks
+ * like the thing it cannot tell: look at it at 16px among the others, in the `Drawn here` story.
  */
 import { drawIcon } from './createIcon';
 

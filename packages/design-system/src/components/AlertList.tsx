@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefAttributes } from 'react';
+import { Fragment, useMemo, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefAttributes } from 'react';
 import { CheckIcon } from '../icons';
 import { useControllableState } from '../hooks/useControllableState';
 import { useRoom } from '../hooks/useRoom';
@@ -80,6 +80,11 @@ export function formatAlertDuration(
  */
 const trendAccent = ({ severity, state }: Alert) => severityAccent(state === 'firing' || state === 'pending' ? severity : state);
 
+/** A rule's name may break between its words, `HighErrorRate` or `disk_almost_full`, before it breaks inside one. */
+const withBreaks = (name: string) => name.split(/(?<=[a-z\d])(?=[A-Z])|(?<=[._/:])(?=\S)/).map((word, index) => (
+  <Fragment key={index}>{index > 0 ? <wbr /> : null}{word}</Fragment>
+));
+
 /** A non-zero count is coloured only for the states that want attention. */
 const COUNT_TEXT: Partial<Record<AlertState, string>> = { firing: 'text-intent-danger', pending: 'text-intent-warning' };
 
@@ -105,9 +110,10 @@ const alertList = recipe({
     badge: 'mb-1 self-start',
     body: 'flex min-w-0 flex-col gap-0.5',
     title: 'flex min-w-0 flex-wrap items-baseline gap-x-2',
-    name: 'truncate type-strong',
-    service: 'truncate type-note text-content-muted',
-    summary: 'truncate type-note text-content-secondary',
+    // All three wrap: which alert it is and what is wrong are what the row is for.
+    name: 'min-w-0 type-strong wrap-anywhere',
+    service: 'min-w-0 type-note text-content-muted wrap-anywhere',
+    summary: 'type-note text-content-secondary wrap-anywhere',
     value: 'type-note tabular-nums text-content-secondary wrap-anywhere',
     trend: 'hidden',
     duration: 'type-note tabular-nums text-content-muted',
@@ -117,8 +123,6 @@ const alertList = recipe({
   },
   variants: {
     wide: {
-      // A narrow panel on a desktop. A phone keeps the name on one line.
-      false: { name: 'sm:whitespace-normal sm:wrap-anywhere' },
       true: {
         main: 'sm:basis-132 sm:grid-cols-[minmax(0,1fr)_auto_auto_11rem]',
         value: 'sm:wrap-normal sm:text-end',
@@ -248,7 +252,7 @@ export function AlertList(
       <span className={styles.body()}>
         <SeverityBadge severity={alert.severity} state={alert.state} className={styles.badge()} />
         <span className={styles.title()}>
-          <span data-slot="alert-list-name" className={styles.name()}>{alert.name}</span>
+          <span data-slot="alert-list-name" className={styles.name()}>{withBreaks(alert.name)}</span>
           {alert.service ? <span data-slot="alert-list-service" className={styles.service()}>{alert.service}</span> : null}
         </span>
         {alert.summary ? <span data-slot="alert-list-summary" className={styles.summary()}>{alert.summary}</span> : null}

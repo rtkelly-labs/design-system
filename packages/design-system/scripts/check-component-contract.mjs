@@ -70,7 +70,7 @@ const BUDGET = {
   untested: 0,
   inlineStyle: 26,
   classCalc: 1,
-  slotReach: 3,
+  slotReach: 2,
 };
 
 /** Takes content and not composition: whole pages, demos and one internal part. */

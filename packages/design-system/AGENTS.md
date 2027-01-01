@@ -1,13 +1,14 @@
 # AGENTS.md
 
-`@rtkelly-labs/design-system`: the design system for ryankelly.dev and every project beside it, published to npm.
+`@umbound/design-system`: the design system for ryankelly.dev and every project beside it, published to npm.
 Package manager is **pnpm**, Node 22 or later.
 
 ## The documents
 
 | Question | |
 |---|---|
-| How should it look? | [`DESIGN.md`](../../DESIGN.md), the only place a design rule is written |
+| How should it look, and why? | [`DESIGN.md`](../../DESIGN.md) |
+| Which design rules does code hold? | `pnpm rules` prints them |
 | Why is it built this way? | [`docs/adr/`](./docs/adr/) |
 | What does a word mean here? | [`CONTEXT.md`](./CONTEXT.md) |
 | What is each kind of check for? | [`docs/testing.md`](./docs/testing.md) |

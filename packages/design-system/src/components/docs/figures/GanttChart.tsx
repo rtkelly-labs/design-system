@@ -142,7 +142,7 @@ export function GanttChart({ ref, items, range, columns = 48, className, labels,
         })}
       </ul>
       <div aria-hidden="true" className="col-span-full grid grid-cols-subgrid"><span />
-        <div className="@container flex h-[2.5em] border-t border-dashed border-edge-subtle">{Array.from({ length: cells }, (_, index) => <span className="relative min-w-0 flex-1" key={index}>{tickLabels.has(index) ? <span className={cn('absolute top-1 whitespace-nowrap type-note text-content-secondary', atTheEnd(index, cells) ? 'right-0' : 'left-0', tickLabels.get(index)!.from)}>{tickLabels.get(index)!.label}</span> : null}</span>)}</div>
+        <div className="@container flex h-[2.5em] border-t border-dashed border-edge-subtle">{Array.from({ length: cells }, (_, index) => <span className="relative min-w-0 flex-1" key={index}>{tickLabels.has(index) ? <span dir="auto" className={cn('absolute top-1 whitespace-nowrap type-note text-content-secondary', atTheEnd(index, cells) ? 'right-0' : 'left-0', tickLabels.get(index)!.from)}>{tickLabels.get(index)!.label}</span> : null}</span>)}</div>
       </div>
     </div>
   </section>;

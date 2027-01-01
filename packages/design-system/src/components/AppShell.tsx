@@ -1163,6 +1163,12 @@ function MoreBelow({ scroller, messages }: { scroller: HTMLElement | null; messa
  * tiles, and an entry's `live` gives its tile a figure or a few words. `highlight`
  * says what the one coloured tile means.
  *
+ * ## What it costs
+ *
+ * Navigation is one press further away than in a sidebar, and what needs acting on is
+ * not seen until the index is open. An application that must interrupt uses `Toast`.
+ * A short list comes first: past about six entries, group them or make a section.
+ *
  * @example
  * ```tsx
  * <AppShell label="Rig menu" activeId="jobs" groups={groups}>

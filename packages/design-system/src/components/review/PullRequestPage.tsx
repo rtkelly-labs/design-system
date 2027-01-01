@@ -301,7 +301,7 @@ export function PullRequestPage(
               <StatusMark vocabulary="outcome" status={check.status} label={check.label ?? outcomeWord?.(check.status)} className="w-fit" />
               <div className="flex min-w-0 flex-col gap-0.5">
                 <span className="type-code type-strong [overflow-wrap:anywhere]">{check.name}</span>
-                {check.summary ? <span className="type-data text-content-secondary">{check.summary}</span> : null}
+                {check.summary ? <span className="[overflow-wrap:anywhere] type-data text-content-secondary">{check.summary}</span> : null}
               </div>
               {check.duration ? <span className="col-start-2 type-note tabular-nums text-content-muted sm:col-start-auto">{check.duration}</span> : null}
             </li>
@@ -320,7 +320,7 @@ export function PullRequestPage(
               <StatusMark vocabulary="outcome" status={check.status} label={check.label ?? outcomeWord?.(check.status)} className="w-fit" />
               <div className="flex min-w-0 flex-col gap-0.5">
                 <span className="type-code type-strong [overflow-wrap:anywhere]">{check.name}</span>
-                {check.summary ? <span className="type-data text-content-secondary">{check.summary}</span> : null}
+                {check.summary ? <span className="[overflow-wrap:anywhere] type-data text-content-secondary">{check.summary}</span> : null}
               </div>
               {check.duration ? <span className="col-start-2 type-note tabular-nums text-content-muted sm:col-start-auto">{check.duration}</span> : null}
             </li>

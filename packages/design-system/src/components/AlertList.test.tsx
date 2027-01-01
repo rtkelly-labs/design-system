@@ -51,11 +51,12 @@ describe('AlertList', () => {
       expect(screen.getByRole('list').className).not.toContain('@container');
       const rule = screen.getByText(name);
       const row = screen.getByText('firing for 12m').parentElement!;
+      // The name is whole, and can break between its words.
+      expect(rule.textContent).toBe(name);
+      expect(rule.innerHTML.split('<wbr>')).toEqual(['Checkout', 'Inventory', 'Sync', 'Over', 'Ten', 'Minutes']);
       if (width === 360) {
-        expect(rule.classList.contains('sm:wrap-anywhere')).toBe(true);
         expect(row.className).not.toContain('sm:grid-cols-');
       } else {
-        expect(rule.classList.contains('sm:wrap-anywhere')).toBe(false);
         expect(row.className).toContain('sm:grid-cols-[minmax(0,1fr)_auto_auto_11rem]');
       }
     } finally {

@@ -60,11 +60,12 @@ export function PageHeader({
           its centre line (ADR 0012) and wrap under it on a phone. The icon and
           the title are one cluster that never wraps apart, 16px apart as before. */}
       <Toolbar className="mb-4" controlSize={controlSize} actions={actions}>
+        {/* eslint-disable-next-line design-system/composition -- the title wraps inside itself, and its icon stays beside it */}
         <Inline gap="lg" wrap={false}>
           {Icon && <Icon className={cn('h-10 w-10', accentText)} />}
           <h1
             data-shape="title"
-            className={cn('min-w-0 wrap-break-word type-heading-1 text-content-primary', shapeClass('title'))}
+            className={cn('min-w-0 type-heading-1 text-content-primary', shapeClass('title'))}
           >
             {title}
           </h1>

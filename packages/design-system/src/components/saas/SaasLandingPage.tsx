@@ -85,7 +85,7 @@ const FEATURES = [
     title: 'Rule engine',
     accent: 'tertiary',
     icon: <BoltIcon size="xl" />,
-    desc: 'Custom automated regex & payee matching rules to categorize statement imports effortlessly.',
+    desc: 'Regex and payee rules that put each imported statement line in a category.',
   },
   {
     title: 'Drive backups',
