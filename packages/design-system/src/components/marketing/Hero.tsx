@@ -1,5 +1,5 @@
-import { forwardRef, useId } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import { useId } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { recipe } from '../../lib/recipe';
 import { PageTitle } from '../PageTitle';
 import type { SectionAlign } from './SectionGrid';
@@ -25,9 +25,7 @@ export interface HeroProps
    * sample. Give it its own width; the hero does not constrain it.
    */
   children?: ReactNode;
-  /** Draw the headline in `[ ]`. Off by default, as `PageTitle` is. */
-  bracketed?: boolean;
-  /** Draw the title in its double-ruled box. `true` by default; `false` when the hero's media leads. */
+  /** Draw the title in a double-ruled box and not over a line, where the headline is the page's one heavy object. */
   framed?: boolean;
   /** Where the headline and actions sit — `center` (the default) or `start`. */
   align?: SectionAlign;
@@ -63,16 +61,15 @@ const hero = recipe({
  * @example
  * ```tsx
  * <Hero
- *   eyebrow={<Badge accent="primary">NEW</Badge>}
+ *   eyebrow={<Badge accent="primary">New</Badge>}
  *   title="Ship the thing"
  *   subtitle="One line on why."
  *   actions={<Button href="/start" variant="tertiary" size="lg">Start</Button>}
  * />
  * ```
  */
-export const Hero = forwardRef<HTMLElement, HeroProps>(function Hero(
-  { title, subtitle, eyebrow, actions, children, bracketed = false, framed = true, align = 'center', className, ...props },
-  ref,
+export function Hero(
+  { ref, title, subtitle, eyebrow, actions, children, framed = false, align = 'center', className, ...props }: HeroProps & RefAttributes<HTMLElement>,
 ) {
   const styles = hero({ align });
   const titleId = useId();
@@ -90,7 +87,7 @@ export const Hero = forwardRef<HTMLElement, HeroProps>(function Hero(
           {eyebrow}
         </span>
       ) : null}
-      <PageTitle id={titleId} subtitle={subtitle} bracketed={bracketed} framed={framed}>
+      <PageTitle id={titleId} subtitle={subtitle} framed={framed}>
         {title}
       </PageTitle>
       {actions ? (
@@ -105,4 +102,4 @@ export const Hero = forwardRef<HTMLElement, HeroProps>(function Hero(
       ) : null}
     </section>
   );
-});
+}

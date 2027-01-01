@@ -12,12 +12,33 @@ describe('ObservabilityConsole', () => {
     expect(screen.getByRole('region', { name: 'Latency' })).toBeTruthy();
   });
 
-  it('navigates between views from the sidebar', () => {
+  it('navigates between views from the menu, and the time range stays', () => {
     render(<ObservabilityConsole />);
-    fireEvent.click(screen.getAllByRole('button', { name: /Service map/ })[0]!);
+    const choose = (name: RegExp) => {
+      fireEvent.click(document.querySelector('[data-slot="app-shell-corner"]')!);
+      fireEvent.click(screen.getByRole('link', { name }));
+    };
+    choose(/^Service map/);
     expect(screen.getByRole('heading', { level: 1, name: 'Service map' })).toBeTruthy();
-    fireEvent.click(screen.getAllByRole('button', { name: /Alerts/ })[0]!);
+    expect(screen.getByRole('button', { name: '1h' })).toBeTruthy();
+    choose(/^Alerts/);
     expect(screen.getByText('INC-482 · Checkout payments failing')).toBeTruthy();
+  });
+
+  it('opens a view at its top when something outside chose it', () => {
+    const { rerender } = render(<ObservabilityConsole view="overview" />);
+    const page = document.querySelector<HTMLElement>('[data-slot="shell-page"]')!;
+    page.scrollTop = 200;
+    rerender(<ObservabilityConsole view="logs" />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Logs' })).toBeTruthy();
+    expect(page.scrollTop).toBe(0);
+  });
+
+  it('opens the view its address names, as a link opened in another tab does', () => {
+    window.location.hash = '#traces';
+    render(<ObservabilityConsole />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Traces' })).toBeTruthy();
+    window.location.hash = '';
   });
 
   it('filters logs with the filter bar', () => {

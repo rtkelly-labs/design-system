@@ -10,7 +10,7 @@
 # Two reasons, and both are structural rather than preference.
 #
 # 1. **`vercel.json` deliberately does not build feature branches.** Its
-#    `ignoreCommand` exits 1 (build) only for `main`, `production`, `preview`, `slot/N`, or a
+#    `ignoreCommand` exits 1 (build) only for `production`, `preview`, `slot/N`, or a
 #    commit message tagged `[deploy]`/`[preview]`/`[storybook]`; everything else
 #    exits 0 (skip). A Vercel check made required would therefore never turn
 #    green on an ordinary branch, and every pull request would block forever.
@@ -69,7 +69,7 @@ jobs:
 
     steps:
       - name: Checkout the production pointer
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: production
 

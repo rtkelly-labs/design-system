@@ -1,9 +1,11 @@
 'use client';
 
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
-import { X } from 'lucide-react';
+import { CloseIcon } from '../icons';
+import { useMessages } from './LocaleProvider';
+import { drawer as drawerMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 import { cn } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
 import { dialogSurface } from './dialogSurface';
@@ -28,12 +30,13 @@ export type DrawerPlacement = 'left' | 'right';
 export interface DrawerProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'className'> {
   /** Whether the drawer is open. Controlled, as `Modal` is. */
-  isOpen: boolean;
+  open: boolean;
   /**
-   * Called on every dismissal — Escape, the backdrop, the close control, and
-   * the default footer button. The caller owns the state; this only reports.
+   * Called with `false` on every dismissal: Escape, the backdrop, the close
+   * control, and the default footer button. The caller owns the state; this
+   * only reports, so a state setter fits as it is.
    */
-  onClose: () => void;
+  onOpenChange: (open: boolean) => void;
   /**
    * The drawer's accessible name, rendered in the header. Required for the
    * same reason `Modal`'s is: an off-canvas surface a screen reader announces
@@ -61,6 +64,8 @@ export interface DrawerProps
    * genuinely wins over the default `max-w-sm`.
    */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'drawer'>;
 }
 
 /**
@@ -116,35 +121,35 @@ export interface DrawerProps
  * const [open, setOpen] = useState(false);
  *
  * <Button onClick={() => setOpen(true)}>Menu</Button>
- * <Drawer isOpen={open} onClose={() => setOpen(false)} placement="left" title="Navigation">
+ * <Drawer open={open} onOpenChange={setOpen} placement="left" title="Navigation">
  *   <nav>…</nav>
  * </Drawer>
  * ```
  */
-export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
+export function Drawer(
   {
-    isOpen,
-    onClose,
+    ref,
+    open,
+    onOpenChange,
     title,
     children,
     placement = 'right',
     footer,
     closeOnBackdropClick = true,
+    labels,
     className,
     ...props
-  },
-  ref,
+  }: DrawerProps & RefAttributes<HTMLDivElement>,
 ) {
   const slots = dialogSurface({ placement });
   const [popup, attachPopup] = usePopupRef(ref);
 
   const portalTheme = usePortalThemeAttribute();
+  const messages = useMessages('drawer', drawerMessages, labels);
   return (
     <Dialog.Root
-      open={isOpen}
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
+      open={open}
+      onOpenChange={(next) => onOpenChange(next)}
       // Base UI's own name for "a click outside does not dismiss this",
       // inverted because the published API asks the question the other way
       // round — the same inversion `Modal` makes, and for the same reason: the
@@ -162,6 +167,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
             // `.current` at focus time is the same intent without the race.
             initialFocus={() => popup.current}
             data-slot="drawer"
+            data-framed=""
             // The placement is on the element as well as in the classes.
             // Classes are a rendering detail that a caller's `className` may
             // legitimately override; this is what the drawer *is*, and it is
@@ -187,9 +193,9 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
               <Dialog.Close
                 data-slot="drawer-close"
                 className={slots.close()}
-                aria-label="Close drawer"
+                aria-label={messages.close}
               >
-                <X className="size-5" aria-hidden="true" />
+                <CloseIcon size="md" />
               </Dialog.Close>
             </div>
 
@@ -199,8 +205,8 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
 
             <div data-slot="drawer-footer" data-control-size="sm" className={slots.footer()}>
               {footer || (
-                <Button onClick={onClose}>
-                  Close
+                <Button onClick={() => onOpenChange(false)}>
+                  {messages.dismiss}
                 </Button>
               )}
             </div>
@@ -209,4 +215,4 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
       </Dialog.Portal>
     </Dialog.Root>
   );
-});
+}

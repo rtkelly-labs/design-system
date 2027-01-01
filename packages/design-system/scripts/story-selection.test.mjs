@@ -45,7 +45,7 @@ describe('graphFromSource', () => {
       "import type { Props } from '../components/Types';",
       "import { type Props as NamedProps } from '../components/Types';",
       "export { type Props } from '../components/Types';",
-      "import tokens from '@rtkelly-labs/design-system/tokens/midnight.tokens.json';",
+      "import tokens from '@rtkelly-labs/design-system/tokens/slate.tokens.json';",
       "const Lazy = () => import('../components/Lazy');",
     ].join('\n'),
     [P('src/components/Card.tsx')]: "export { cn } from '../lib/cn.js';",
@@ -55,17 +55,17 @@ describe('graphFromSource', () => {
     [P('src/styles.css')]: '@import "./theme.css";\n@font-face { src: url("./fonts/Mono.woff2") format("woff2"); }',
     [P('src/fonts/Mono.woff2')]: '',
     [P('src/theme.css')]: '',
-    [P('tokens/palette.midnight.tokens.json')]: '{}',
+    [P('tokens/palette.slate.tokens.json')]: '{}',
   };
   const graph = graphFromSource(Object.keys(src), (f) => src[f], {
-    exports: { './tokens/midnight.tokens.json': './tokens/palette.midnight.tokens.json' },
+    exports: { './tokens/slate.tokens.json': './tokens/palette.slate.tokens.json' },
   });
   const story = [...graph.get(P('src/stories/Specimen.stories.tsx'))];
 
   it('follows relative, dynamic and self-package imports', () => {
     expect(story).toContain(P('src/components/Card.tsx'));
     expect(story).toContain(P('src/components/Lazy.tsx'));
-    expect(story).toContain(P('tokens/palette.midnight.tokens.json'));
+    expect(story).toContain(P('tokens/palette.slate.tokens.json'));
   });
 
   it('skips type-only imports, which nothing renders', () => {
@@ -225,7 +225,7 @@ describe('classifyChange and selectStories', () => {
   });
 
   it('selects nothing for prose, tooling, other workflows, or a component no story renders', () => {
-    const sel = pick(P('docs/ci.md'), P('scripts/release-train.mjs'), '.github/workflows/release-train.yml', P('src/components/Orphan.tsx'));
+    const sel = pick(P('docs/operations.md'), P('scripts/release-train.mjs'), '.github/workflows/release-train.yml', P('src/components/Orphan.tsx'));
     expect(sel).toMatchObject({ all: false, ids: [] });
     expect(sel.decisions.every((d) => d.kind === 'none')).toBe(true);
   });
@@ -279,7 +279,7 @@ describe('detect', () => {
     suites: [
       {
         specs: [
-          { title: 'card--default — midnight', tests: [{ projectName: 'chromium', status: 'unexpected' }] },
+          { title: 'card--default — slate', tests: [{ projectName: 'chromium', status: 'unexpected' }] },
           { title: 'button--default — sketch', tests: [{ projectName: 'chromium', status: 'unexpected' }] },
           { title: 'the focus-guard exclusion still reports', tests: [{ projectName: 'chromium', status: 'unexpected' }] },
           { title: 'tag--row', tests: [{ projectName: 'mobile', status: 'flaky' }] },

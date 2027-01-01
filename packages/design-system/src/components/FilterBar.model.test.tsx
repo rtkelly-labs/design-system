@@ -1,5 +1,5 @@
 import { fireEvent, render } from '@testing-library/react';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
@@ -231,8 +231,8 @@ const filter: fc.Arbitrary<Filter> = fc.oneof(
 );
 const text = fc.oneof(
   { weight: 5, arbitrary: filter.map(formatFilter) },
-  { weight: 2, arbitrary: fc.constantFrom('', '   ', '=x', 'a b=c', 'k=', 'k!=""', '"quoted"', 'timeout') },
-  { weight: 2, arbitrary: fc.string({ maxLength: 8, unit: fc.constantFrom('k', 'v', ' ', '=', '!', '~', '"') }) },
+  { weight: 2, arbitrary: fc.constantFrom('', '   ', '=x', 'a b=c', 'k=', 'k!=""', '"quoted"', 'timeout', 'k>5', 'k>=5', 'k>', '>5', 'a -> b') },
+  { weight: 2, arbitrary: fc.string({ maxLength: 8, unit: fc.constantFrom('k', 'v', '5', ' ', '=', '!', '~', '<', '>', '"') }) },
 );
 
 const commands: fc.Arbitrary<fc.Command<Model, Real>>[] = [
@@ -300,8 +300,8 @@ describe.each(['uncontrolled', 'controlled', 'frozen'] as const)('FilterBar mode
   it.each([
     ['uniform', uniform],
     ['swarm', swarm],
-  ] as const)('agrees with the model under %s command mixes', (_, sequence) => {
-    fc.assert(
+  ] as const)('agrees with the model under %s command mixes', async (_, sequence) => {
+    await fc.assert(
       fc.property(initialFilters, sequence, (initial, cmds) => {
         const { model, real, unmount } = setup(mode, initial);
         try {
@@ -325,16 +325,21 @@ describe('filter grammar', () => {
   });
   const anyValue = fc.oneof(
     fc.string({ maxLength: 12 }),
-    fc.string({ maxLength: 12, unit: fc.constantFrom('a', ' ', '"', '\\', '=', '~', '!', '\t', '\n') }),
+    fc.string({ maxLength: 12, unit: fc.constantFrom('a', '5', ' ', '"', '\\', '=', '~', '!', '<', '>', '\t', '\n') }),
     fc.string({ maxLength: 8, unit: 'binary' }),
   );
+  // A comparison takes a number after a name, since `<` and `>` are common in plain text.
+  const compares = ['>', '>=', '<', '<='] as const;
+  const fieldKey = parserKey.map((k) => `a${k}z`);
+  const number = fc.oneof(fc.integer(), fc.double({ noNaN: true, noDefaultInfinity: true })).map(String);
   const anyFilter: fc.Arbitrary<Filter> = fc.oneof(
-    fc.record({ key: parserKey, operator: fc.constantFrom(...FILTER_OPERATORS), value: anyValue }),
+    fc.record({ key: parserKey, operator: fc.constantFrom(...FILTER_OPERATORS.filter((o) => !compares.some((c) => c === o))), value: anyValue }),
+    fc.record({ key: fieldKey, operator: fc.constantFrom(...compares), value: number }),
     fc.record({ key: fc.constant(FREE_TEXT_KEY), operator: fc.constant('~' as const), value: anyValue }),
   );
 
-  it('parses what it formats', () => {
-    fc.assert(
+  it('parses what it formats', async () => {
+    await fc.assert(
       fc.property(anyFilter, (f) => {
         expect(parseFilter(formatFilter(f))).toEqual(f);
       }),

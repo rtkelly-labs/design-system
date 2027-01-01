@@ -15,7 +15,7 @@ describe('PullRequestPage', () => {
     const checks = screen.getByRole('region', { name: 'Checks' });
     expect(within(checks).getAllByRole('listitem')).toHaveLength(6);
     expect(within(checks).getByText('pending')).toBeTruthy();
-    expect(within(checks).getByText('no verdict')).toBeTruthy();
+    expect(within(checks).getByText('No verdict')).toBeTruthy();
   });
 
   it('opens the files that carry review comments and counts them', () => {
@@ -29,7 +29,7 @@ describe('PullRequestPage', () => {
   it('leads with whether it can merge, then why, then the tallies worst first', () => {
     render(<PullRequestPage pullRequest={DEFAULT_PULL_REQUEST} />);
     const status = screen.getByRole('region', { name: 'Merge status' });
-    expect(within(within(status).getByRole('list', { name: 'Checks' })).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['!1warn', '?1needs review', '~1pending', '○1no verdict', '✓2pass']);
+    expect(within(within(status).getByRole('list', { name: 'Checks' })).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['1warn', '?1needs review', '~1pending', '○1no verdict', '2pass']);
     expect(within(screen.getByRole('region', { name: 'Checks' })).getByText(/2 passing/).closest('details')!.open).toBe(false);
   });
 
@@ -47,5 +47,20 @@ describe('PullRequestPage', () => {
     expect(screen.getByText('Closed without merging.')).toBeTruthy();
     rerender(<PullRequestPage pullRequest={{ ...DEFAULT_PULL_REQUEST, state: 'draft', reviewers: [] }} />);
     expect(screen.getByText(/Still a draft, so it cannot merge yet/)).toBeTruthy();
+  });
+
+  it('gives the components it draws their words, under a word the check brings', () => {
+    render(
+      <PullRequestPage
+        pullRequest={DEFAULT_PULL_REQUEST}
+        labels={{ lines: () => 'insgesamt' }}
+        partLabels={{ changeIndex: { lines: () => 'im Verzeichnis' }, diffView: { lines: () => 'in der Datei' }, vocabulary: { outcome: (status) => `Urteil ${status}` } }}
+      />,
+    );
+    for (const words of ['insgesamt', 'im Verzeichnis', 'in der Datei']) expect(screen.getAllByText(words).length, words).toBeGreaterThan(0);
+    expect(screen.queryByText(/lines? added/)).toBeNull();
+    const checks = within(screen.getByRole('region', { name: 'Checks' }));
+    expect(checks.getByText('Urteil none')).toBeTruthy();
+    expect(checks.getByText('pending')).toBeTruthy();
   });
 });

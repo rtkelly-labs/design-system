@@ -78,7 +78,7 @@ describe('MobileNav', () => {
   });
 
   describe("inside a SiteHeader's mobileNav slot", () => {
-    // A controllable `matchMedia`: jsdom ships none. `set` flips the width
+    // A controllable `matchMedia`: there is none by default. `set` flips the width
     // and fires the listeners, as a resize or rotation past the query does.
     function mockWidth(wide: boolean) {
       const listeners = new Set<() => void>();
@@ -220,7 +220,7 @@ describe('MobileNav', () => {
   // `Drawer` carries the scoped Level across (#281); this holds `MobileNav`
   // to inheriting it rather than rendering a portal of its own that does not.
   it('opens with the scoped Level, not the document one', async () => {
-    document.documentElement.setAttribute('data-theme', 'midnight');
+    document.documentElement.setAttribute('data-theme', 'slate');
     render(
       <ThemeProvider scoped defaultLevel="sketch">
         <MobileNav label="Primary" defaultOpen>

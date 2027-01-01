@@ -41,4 +41,31 @@ describe('ReviewReportPage', () => {
     expect(screen.getByRole('heading', { name: 'Caveats' })).toBeTruthy();
     expect(screen.getByText('Counts are per assembly.')).toBeTruthy();
   });
+
+  it('gives the components it draws their words, and the measurements a locale', () => {
+    const column = { label: 'Bytes' };
+    const report = {
+      ...DEFAULT_REVIEW_REPORT,
+      outcome: 'none' as const,
+      measurements: [{ caption: 'Size', identityLabel: 'File', columns: [column], rows: [{ identity: 'a', values: [{ after: 1234567 }] }] }],
+      records: { caption: 'Records', identityLabel: 'Id', columns: [column], rows: [{ identity: 'r', change: 'added' as const, values: [{ after: 1 }] }] },
+    };
+    render(
+      <ReviewReportPage
+        report={report}
+        locale="de"
+        partLabels={{
+          changeIndex: { lines: () => 'im Verzeichnis' },
+          deltaValue: { new: 'Neu' },
+          diffView: { lines: () => 'in der Datei' },
+          keyedDiff: { added: 'Hinzugefügt' },
+          provenanceStrip: { label: 'Herkunft' },
+          vocabulary: { outcome: () => 'Kein Urteil' },
+        }}
+      />,
+    );
+    for (const words of ['im Verzeichnis', 'Neu', 'in der Datei', 'Hinzugefügt', 'Kein Urteil']) expect(screen.getAllByText(words).length, words).toBeGreaterThan(0);
+    expect(screen.getByText('1.234.567')).toBeTruthy();
+    expect(screen.getByLabelText('Herkunft')).toBeTruthy();
+  });
 });

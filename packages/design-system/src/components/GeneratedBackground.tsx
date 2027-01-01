@@ -1,4 +1,4 @@
-import { type CSSProperties, forwardRef, type HTMLAttributes } from 'react';
+import type { CSSProperties, HTMLAttributes, RefAttributes } from 'react';
 
 import { FLUID, type FluidOptions } from '../lib/backgrounds/fluid';
 import { backdropCeiling } from '../lib/backgrounds/legibility';
@@ -30,6 +30,11 @@ export interface GeneratedBackgroundProps extends Omit<HTMLAttributes<HTMLDivEle
    * for light, set by how strong its marks are and how much of the frame they cover.
    */
   brightness?: number;
+  /**
+   * Where in its loop it is drawn, from 0 to 1, which are the same picture (default 0). With `animated` it is where the
+   * loop starts. A video sets it from the frame number: `animated` runs on a clock, and draws a different picture each time a frame is captured.
+   */
+  moment?: number;
   /** Play the loop. Without it the background is a still that needs no script. */
   animated?: boolean;
   /**
@@ -60,14 +65,16 @@ const inkVar = (ink: BackgroundInk): string => (ink === 'ink' ? textVar('primary
  * It fills the nearest positioned ancestor. Content that shares that ancestor
  * needs `relative` to be above it.
  */
-export const GeneratedBackground = forwardRef<HTMLDivElement, GeneratedBackgroundProps>(function GeneratedBackground(
+export function GeneratedBackground(
   {
+    ref,
     background,
     accent = 'primary',
     accentTo = accent,
     ground = 'base',
     use = 'backdrop',
     brightness = 1,
+    moment = 0,
     animated = false,
     fluid = false,
     paused = false,
@@ -76,8 +83,7 @@ export const GeneratedBackground = forwardRef<HTMLDivElement, GeneratedBackgroun
     className,
     style,
     ...props
-  },
-  ref,
+  }: GeneratedBackgroundProps & RefAttributes<HTMLDivElement>,
 ) {
   const options = sceneOptions(background, scene);
   const ceiling = use === 'art' ? 1 : backdropCeiling(ground, accent === 'ink' || accentTo === 'ink');
@@ -109,7 +115,7 @@ export const GeneratedBackground = forwardRef<HTMLDivElement, GeneratedBackgroun
         viewBox={`0 0 ${options.width} ${options.height}`}
         preserveAspectRatio="xMidYMid slice"
         className="absolute inset-0 size-full group-data-live/background:invisible"
-        dangerouslySetInnerHTML={{ __html: stillMarks(background, options, roles) }}
+        dangerouslySetInnerHTML={{ __html: stillMarks(background, options, roles, moment) }}
       />
       {animated || fluid ? (
         <GeneratedBackgroundMotion
@@ -119,6 +125,7 @@ export const GeneratedBackground = forwardRef<HTMLDivElement, GeneratedBackgroun
             ceiling,
             duration: (loopSeconds * 1000) / background.pace,
             loops: animated,
+            moment,
             fluid: fluid ? { ...FLUID, ...(fluid === true ? {} : fluid) } : null,
           }}
           paused={paused}
@@ -126,4 +133,4 @@ export const GeneratedBackground = forwardRef<HTMLDivElement, GeneratedBackgroun
       ) : null}
     </div>
   );
-});
+}

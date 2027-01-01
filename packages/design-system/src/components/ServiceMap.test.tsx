@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { ServiceGraph } from '../lib/serviceGraph';
@@ -37,7 +37,8 @@ describe('ServiceMap', () => {
     expect(canvas.getAttribute('preserveAspectRatio')).toBe('xMidYMid meet');
     expect(within(canvas).getAllByRole('button')).toHaveLength(4);
     expect(screen.getByText('4 services, 3 connections. 1 service over the 5% error threshold: payments.')).toBeTruthy();
-    expect(node('postgres').getAttribute('aria-label')).toBe('postgres, database, 1 request, 0 errors, 0% error rate, average 120ms, p95 120ms, called by 1 service, calls 0 services');
+    expect(node('postgres').getAttribute('aria-label')).toBe('postgres, db, 1 req, 0% err, avg 120ms, p95 120ms, database, 0 errors in 1 request, called by 1 service, calls 0 services');
+    expect(node('payments').getAttribute('aria-label')).toMatch(/^payments, svc, 1 req, 100% err, .*, over the error threshold, service, 1 error in 1 request, /);
     expect(node('payments').getAttribute('data-over-threshold')).toBe('true');
     expect(node('payments').querySelector('[data-part="danger-badge"]')).toBeTruthy();
     expect(node('web').querySelector('[data-part="danger-badge"]')).toBeNull();
@@ -50,6 +51,13 @@ describe('ServiceMap', () => {
     const weight = (to: string) => container.querySelector(`[data-slot="service-map-edge"][data-to="${to}"] path:last-child`)?.getAttribute('stroke-width');
     expect(weight('db')).toBe('4.5');
     expect(weight('users')).toBe('3.5');
+  });
+
+  it('dashes nothing: a link back up the graph loops underneath (ADR 0019)', () => {
+    const { container } = render(<ServiceMap {...stories.Wide.args} />);
+    act(() => node('catalog').focus());
+    expect(container.querySelector('[data-part="focus-ring"]')).toBeTruthy();
+    expect(container.querySelector('[stroke-dasharray]')).toBeNull();
   });
 
   it('labels edges with calls and error rate', () => {

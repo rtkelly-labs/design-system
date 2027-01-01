@@ -1,6 +1,9 @@
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '../../../lib/recipe';
-import { childItems, defineAsciiItem } from './FigureFrame';
+import { childItems, defineFigureItem } from './FigureFrame';
+import { termGrid as termGridMessages } from '../../../messages/en/figures';
+import { withLabels } from '../../../messages/messages';
+import type { Labels } from '../../../messages/messages';
 
 export interface TermItem {
   /** The word being defined. */
@@ -12,7 +15,7 @@ export interface TermItem {
 }
 
 /** MDX-only glossary entry, for example `<Term term="Chroma" scale="0 = grey">How colourful.</Term>`. */
-export const Term = defineAsciiItem<TermItem>('Term');
+export const Term = defineFigureItem<TermItem>('Term');
 
 export interface TermGridProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Accessible name for the glossary. */
@@ -21,28 +24,30 @@ export interface TermGridProps extends React.HTMLAttributes<HTMLDivElement> {
   terms?: readonly TermItem[];
   /** `<Term>` items. */
   children?: React.ReactNode;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'termGrid'>;
   /** Additional classes for the grid. */
   className?: string;
 }
 
 /** A glossary of the words a page depends on, each with a plain-language scale. */
-export const TermGrid = React.forwardRef<HTMLDivElement, TermGridProps>(function TermGrid(
-  { label = 'Terms', terms: termsProp, children, className, ...rest },
-  ref,
+export function TermGrid(
+  { ref, label, terms: termsProp, children, className, labels, ...rest }: TermGridProps & React.RefAttributes<HTMLDivElement>,
 ) {
+  const messages = withLabels(termGridMessages, labels);
   const terms = termsProp ?? childItems(children, Term);
   return (
-    <div data-slot="term-grid" ref={ref} role="group" aria-label={label} {...rest} className={cn(className)}>
-      <dl className="m-0 grid sm:grid-cols-2">
+    <div data-slot="term-grid" ref={ref} role="group" aria-label={label ?? messages.label} {...rest} className={cn('@container min-w-0 max-w-full [contain-intrinsic-inline-size:36rem]', className)}>
+      <dl className="m-0 grid @xl:grid-cols-2">
         {terms.map((t, i) => (
-          <div key={`${t.term}-${i}`} className="flex flex-col gap-1 border-b border-edge-subtle p-4 sm:odd:border-r">
-            <dt className="font-display text-sm font-bold text-content-primary">{t.term}</dt>
-            {t.children && <dd className="m-0 text-sm text-content-secondary [&_p]:m-0">{t.children}</dd>}
-            {t.scale && <dd className="m-0 font-sans text-xs text-content-muted">{t.scale}</dd>}
+          <div key={`${t.term}-${i}`} className="flex flex-col gap-1 border-b border-edge-subtle p-4 @xl:odd:border-r">
+            <dt className="type-heading-4 text-content-primary">{t.term}</dt>
+            {t.children && <dd className="m-0 type-data text-content-secondary [&_p]:m-0">{t.children}</dd>}
+            {t.scale && <dd className="m-0 type-note text-content-muted">{t.scale}</dd>}
           </div>
         ))}
       </dl>
-      <span className="sr-only">{terms.length === 0 ? 'No terms.' : `${terms.length} term${terms.length === 1 ? '' : 's'}.`}</span>
+      <span className="sr-only">{terms.length === 0 ? messages.empty : messages.summary(terms.length)}</span>
     </div>
   );
-});
+}

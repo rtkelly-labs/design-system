@@ -5,23 +5,8 @@ export * from './tokens';
 // The theme ladder — the single source for level names, level colours, and the
 // contrast arithmetic that gates them.
 export * from './theme/levels';
-export {
-  MEDIA,
-  CSS_MEDIUM,
-  MEDIA_DEFINITIONS,
-  CONTROL_SIZES,
-  CONTROL_SIZE_ATTRIBUTE,
-  isMedium,
-} from './theme/media';
-export type {
-  Medium,
-  MediumDefinition,
-  TypeStep,
-  TypeStepName,
-  Motion,
-  ControlSize,
-  ControlStep,
-} from './theme/media';
+export { CONTROL_SIZES, CONTROL_SIZE_ATTRIBUTE, READER_DENSITIES } from './theme/media';
+export type { ControlSize, ReaderDensity } from './theme/media';
 export { TYPE_ROLES, TYPE_ROLE_FIELDS, TYPE_SETS, TYPE_SET_ATTRIBUTE } from './theme/type';
 export type { TypeFace, TypeRole, TypeRoleDefinition, TypeSet, TypeSize, TypeStrength } from './theme/type';
 export * from './theme/contrast';
@@ -31,9 +16,8 @@ export type { AnsiSlot, AnsiScheme, AnsiChrome } from './theme/ansi';
 // Semantic theming — prefer these over the raw palette in `tokens`.
 export * from './lib/theme';
 export * from './theme/recommended';
-// Only `cn` is public. `recipe`'s type comes from the library that implements
-// it, so exporting it would put that library back into the published .d.ts and
-// make replacing it a breaking change. Components import it directly.
+// Only `cn` is public. `recipe` is how the components are written, not something
+// a consumer calls. Components import it directly.
 export { cn } from './lib/recipe';
 export type { ClassInput } from './lib/recipe';
 export * from './lib/slug';
@@ -44,6 +28,9 @@ export * from './lib/shape';
 
 // Hooks
 export * from './hooks/useCopyToClipboard';
+export { useFileDrop } from './hooks/useFileDrop';
+export type { UseFileDropOptions } from './hooks/useFileDrop';
+export type { FileRules, RefusedFile } from './lib/files';
 export * from './hooks/useActiveHeading';
 export * from './hooks/useTraceClock';
 export * from './hooks/useTraceReplay';
@@ -52,6 +39,7 @@ export * from './hooks/usePolledResource';
 // Primitives & Callouts
 export * from './components/Button';
 export * from './components/InlineAction';
+export * from './components/Link';
 export * from './components/ButtonGroup';
 export * from './components/buttonHues';
 export * from './components/Card';
@@ -72,11 +60,20 @@ export * from './components/review';
 // lints at budget zero with exactly these.
 export { TOKEN_RULES, scanRules, scanTokenRules } from './lib/tokenRules';
 export type { Finding, TokenRule } from './lib/tokenRules';
+// The type and form rules, for the same reason. `ds-lint` runs all three over a consumer's files.
+export { TYPE_RULES, TYPE_EXCEPTION_MARKER, scanTypeRules, typeExceptions } from './lib/typeRules';
+export type { TypeRule } from './lib/typeRules';
+export { FORM_RULES, FORM_EXCEPTION_MARKER, scanFormRules, formExceptions } from './lib/formRules';
+export type { FormRule } from './lib/formRules';
+// What a rule enforces, for a tool that prints its findings.
+export { INTENTS, citeIntent } from './lib/intents';
+export type { Intent } from './lib/intents';
 export * from './components/Avatar';
 export * from './components/PageTitle';
 export * from './components/PageHeader';
 export * from './components/Tag';
 export * from './components/Pagination';
+export * from './components/TablePagination';
 // The tablist. There is exactly one in this tree: `CodeTabs` renders through
 // it rather than hand-rolling a second keyboard model — see #240, and #163 for
 // why it is first-party rather than a wrapper over Base UI.
@@ -86,17 +83,28 @@ export * from './components/SectionContainer';
 export * from './components/Inline';
 export * from './components/Stack';
 export * from './components/Toolbar';
+export * from './components/FieldAction';
 export * from './components/Divider';
-export * from './components/AsciiDivider';
 export * from './components/ThemeProvider';
 // Server-safe: a root layout calls `getThemeInitScript`, and that layout is a
 // server component under the Next App Router. See the module's header.
 export * from './components/themeInitScript';
-export * from './components/BracketText';
+export * from './components/a11yInitScript';
+export * from './components/A11yProvider';
+// Language (ADR 0024): the locale the components format for, and the words they say by themselves. `en` is the whole
+// English catalogue, which a translation has the shape of.
+export { LocaleProvider, useLocale } from './components/LocaleProvider';
+export type { LocaleProviderProps } from './components/LocaleProvider';
+export { en } from './messages/en';
+export type { Labels, Messages, MessagesOverride } from './messages/messages';
+export { A11yMenu, A11ySettings, DisplayPanel } from './components/A11ySettings';
+export type { A11yMenuProps, A11ySettingsProps, DisplayPanelProps } from './components/A11ySettings';
+export { DisplaySettings } from './components/DisplaySettings';
+export type { DisplaySettingsProps } from './components/DisplaySettings';
 export * from './components/NoteBlock';
 export * from './components/TLDR';
 // Named rather than `export *`: `Input.tsx` also exports the field recipe
-// `Select` draws its trigger with, and a recipe's type is `tailwind-variants`'.
+// `Select` draws its trigger with, and a recipe's slots and variants are not API.
 export { Input, TextArea } from './components/Input';
 export type { InputProps, TextAreaProps, LineFieldProps } from './components/Input';
 // The props every field control shares. `InputProps`, `CheckboxProps` and the rest
@@ -107,14 +115,23 @@ export type { BooleanFieldProps, FieldProps } from './components/fieldFrame';
 // platform picker when that is the better phone experience.
 export * from './components/SegmentedControl';
 export * from './components/Select';
+// `Select` with a text field in it, for a list too long to read.
+export * from './components/Combobox';
+// A day, typed or picked. Days are `YYYY-MM-DD` text, never a `Date`.
+export * from './components/DatePicker';
+export * from './components/DateRangePicker';
+export * from './components/Slider';
 // The booleans, added together: one capability in two presentations,
 // composing the same Field as the text controls above.
 export * from './components/Checkbox';
+export * from './components/ColorField';
 export * from './components/Switch';
 // The groups (#239): `Fieldset` and `Legend` are the set's label, description
 // and error on the same Field contract, and `RadioGroup` / `Radio` are the
 // choose-one control built on that frame rather than beside it.
 export * from './components/Fieldset';
+export * from './components/FileDrop';
+export * from './components/StagedFiles';
 export * from './components/RadioGroup';
 // The form-level half of validation (issue 50): the field errors above,
 // gathered at the top of the form as links that move focus to each field.
@@ -126,13 +143,14 @@ export * from './components/DataTable';
 export * from './components/Modal';
 export * from './components/AlertDialog';
 export * from './components/Drawer';
+// Everything the reader can do, found by typing: a `Modal` round one list (#158).
+export * from './components/CommandPalette';
 
 // The application layout (#247): sidebar, topbar and main as five composable
 // pieces, with the sidebar off-canvas in a `Drawer` below desktop width.
-export * from './components/AppShell';
 // The shell with no permanent chrome: one floating icon, and a bar only on a
-// page that has something to keep on screen (ADR 0014).
-export * from './components/IndexShell';
+// page that has something to keep on screen (DESIGN.md §10).
+export * from './components/AppShell';
 
 // System feedback — the three states an application has besides "loaded".
 // One vocabulary on purpose: the same motion tokens, the same reduced-motion
@@ -148,10 +166,16 @@ export * from './components/StatusPage';
 
 // The floating set (#166): anchored to a trigger, positioned by the same
 // engine, dismissed by the same stack as the dialogs above. `Tooltip` labels,
-// `Popover` shows content, `Menu` offers actions.
+// `Popover` shows content, `Menu` offers actions, and
+// `ContextMenu` offers them where the pointer is.
 export * from './components/Tooltip';
 export * from './components/Popover';
 export * from './components/Menu';
+export * from './components/ContextMenu';
+
+// Content opened a section at a time, and things inside things.
+export * from './components/Accordion';
+export * from './components/TreeView';
 
 // Site chrome (issue 246): the banner, the navigation in its two widths, and
 // the footer — layouts and landmarks that hold no items of their own. The
@@ -187,12 +211,14 @@ export * from './components/marketing/CTASection';
 // a live region and a lifetime (#243).
 export * from './components/Toast';
 
+// Every interface icon, and the way to draw one Material does not have (DESIGN.md §6).
+export * from './icons';
 export * from './components/NerdIcon';
 export * from './components/SocialIcon';
 export * from './components/Glyph';
 
 // Terminal & Monospace Telemetry Primitives
-export * from './components/AsciiGauge';
+export * from './components/Gauge';
 export * from './components/TelemetryGauge';
 export * from './components/TickerTape';
 
@@ -221,16 +247,34 @@ export * from './lib/severity';
 export * from './components/SeverityBadge';
 export * from './components/TimeSeriesChart';
 export * from './lib/latency';
+export * from './lib/between';
 export * from './components/LatencyHistogram';
 export * from './components/LatencyHeatmap';
 export * from './lib/logs';
 export * from './components/LogViewer';
+export * from './components/Terminal';
 export * from './lib/filters';
 export * from './components/FilterBar';
+export * from './lib/commitGraph';
 export * from './lib/serviceGraph';
 export * from './components/ServiceMap';
+export * from './lib/dependencyGraph';
+export * from './components/DependencyCircle';
+export * from './lib/code';
+export * from './components/code/CodeView';
+export * from './components/code/ReferenceList';
+export * from './components/code/DependencyLink';
+export * from './components/code/SymbolCard';
+export * from './components/code/SymbolPopover';
+export * from './components/code/DependencyNeighbours';
+export * from './components/code/FileStrips';
+export * from './components/code/DependencyLayers';
+export * from './components/ScatterChart';
+export * from './components/SplitPane';
 export * from './components/AlertList';
 export * from './components/IncidentTimeline';
+export * from './lib/pipeline';
+export * from './components/Pipeline';
 export * from './components/FreshnessIndicator';
 export * from './components/ResourceState';
 export * from './lib/ids';

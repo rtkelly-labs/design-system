@@ -1,152 +1,64 @@
-# AGENTS.md — @rtkelly-labs/design-system-samples
+# AGENTS.md: the samples
 
-Whole product pages built on `@rtkelly-labs/design-system`, and a harness for judging variants of
-them blind, side by side, and for printing them as the samples compendium. Next.js App Router
-(static export) in this folder; the harness is plain Node (`node` runs its TypeScript directly).
-Package manager is **pnpm**, Node **>= 22.18**.
-
-This app lives in the design-system monorepo at `apps/samples` (until December 2026 it was the
-`design-system-samples` repository; its history is imported). It is **its own pnpm root, outside the
-monorepo's workspace**: the root `pnpm install` does not install it, and it has its own
-`pnpm-lock.yaml`. Why, and what that costs, is
-[ADR 0013](../../packages/design-system/docs/adr/0013-samples-live-in-the-monorepo.md). Repository
-conventions (squash merges, pinned actions, job ceilings, `/temp/`, `TODO.md`) are the monorepo's:
-[`packages/design-system/AGENTS.md`](../../packages/design-system/AGENTS.md).
-
-The package's component rules bind the package, not the samples. A sample is a consumer, and it
-uses the standard library for a solved problem rather than hand-rolling one: `cmdk` for the
-editor's command palette, `@dnd-kit/*` for kanban, `date-fns` and `react-day-picker` for the
-calendar (the owner's decision, December 2026, #525–#527). So rule 4's ban on a second interaction
-library (`cmdk` is one) does not apply here. The cost is known: the palette's list keeps its own
-keyboard model inside the package's Base UI `Modal`.
-
-## Commands
-
-Run these in `apps/samples`. From the repository root, `pnpm samples:install`, `pnpm samples` and
-`pnpm samples:compendium` run `ds`, `dev` and `compendium` here.
+Whole product pages built on `@rtkelly-labs/design-system`, a harness that shows two variants of one side by side without
+saying which is which, and a compendium that prints them all. Why they are set up this way is
+[ADR 0023](../../packages/design-system/docs/adr/0023-samples-are-a-workspace-package.md). The repository's conventions are in
+[`packages/design-system/AGENTS.md`](../../packages/design-system/AGENTS.md); its rules for components do not bind a sample.
 
 ```bash
-pnpm ds                      # pack packages/design-system from this checkout, install it (config.designSystem: local)
-pnpm ds npm:0.21.0           # ... or a published version, git:<ref> (as pushed), or path:<another monorepo checkout>
-pnpm dev                     # http://localhost:8131
-pnpm build                   # static export to out/
-pnpm start                   # serve out/ at http://localhost:8132
-pnpm judge experiments/<id>.json   # blind session at http://localhost:8130
-pnpm report experiments/<id>.json  # win rates, position bias, ranking
-pnpm compendium                    # A4 summary + detail compendia + summary.json (compendium/; --edition summary|detail|both)
-pnpm test                          # harness unit tests (node --test)
-pnpm cards                         # every design-choice card as PNGs in temp/cards/ (needs pnpm start running)
-pnpm check:parity            # the latest release built from git packs to the registry's tarball, byte for byte
-pnpm lint && pnpm typecheck && pnpm check:tokens
+pnpm samples                       # from the repository root: build the package, then start the samples
+pnpm dev                           # start them on the package as last built
+pnpm judge experiments/<id>.json   # a blind session
+pnpm report experiments/<id>.json  # what it found
+pnpm build && pnpm sandbox:sweep   # look for combinations of components that do not fit
+pnpm storybook                     # the samples as stories; the package's Storybook shows them too
+pnpm compendium                    # print every sample; `node harness/cli.ts` lists its options
 ```
-
-Run `pnpm ds` once in a new worktree (Orca's setup does), again after changing the package, and again
-to move to another design-system source. Every source is installed as a packed tarball
-(`temp/design-system.tgz`), exactly as npm consumers get the package. `local` includes uncommitted
-edits to `packages/design-system`.
-
-CI is `.github/workflows/samples.yml` (these checks, then the compendium as evidence) and
-`samples-parity.yml` (`pnpm check:parity`, weekly).
 
 ## Rules that are not discoverable
 
-1. **The package arrives as a tarball, never a link.** `scripts/design-system.mjs` packs the source
-   with `npm pack` (or downloads the registry's own tarball for `npm:`) and `package.json` depends on
-   the tarball it writes (a `file:` dependency). Do not change the dependency to `link:`, `workspace:`
-   or a path, and do not add this folder back to the root `pnpm-workspace.yaml`: that skips the
-   `files` allow-list and brings a second React. `pnpm check:parity` (and `samples-parity.yml`)
-   holds the git path to the npm path: same files, same bytes.
-2. **The lockfile's design-system entry moves.** Its integrity changes with every package change, so
-   `pnpm ds` (and CI) install without `--frozen-lockfile`. Commit `pnpm-lock.yaml` when the samples'
-   own dependencies change; a diff that only moves the design-system entry is noise, so leave it out
-   of unrelated commits. The root lockfile never mentions the samples.
-3. **Samples are deterministic.** Fake data comes from `src/data/fixtures.ts` (fixed seed, fixed
-   epoch, dates formatted by hand in UTC). No `Math.random`, `Date.now` or `toLocaleString` anywhere a
-   render can reach: each is a hydration mismatch, and in a blind trial a difference between panes
-   that is not the design. Randomness belongs to the harness (`harness/schedule.ts`).
-4. **A sample is registered in two places, one file each.** Metadata in `src/samples/registry.ts`,
-   the renderer in `src/samples/index.tsx`, keyed by the same slug. `local` samples live under
-   `src/apps/<slug>/`; `package` samples render a composition the package exports and are changed in
-   `packages/design-system`, not here. Every sample has a `group`, which is how the index sorts it: `pages`
-   (whole product pages), `tiers` (`src/tiers/`), `cards` (`src/cards/`) or `proposals`
-   (`src/proposals/`, empty unless an A/B comparison is open).
-5. **Colour by role, budget zero.** `pnpm check:tokens` runs the package's own `scanTokenRules` over
-   `src/`. No hex, no hue classes, no `dark:` for a level. An open proposal may hold the colours
-   under comparison in `src/proposals/candidates.ts`, applied as custom properties on an element
-   that also carries `data-theme`, never as classes; the file goes when the proposal does.
-6. **The harness pins the level, weight and embed mode through the URL.** `?level=<level>`,
-   `?weight=<strong|quiet>` and `?embed=1` are read by the head script in `src/app/initScript.ts`
-   before first paint. The site around a sample is the package's `IndexShell` (`src/samples/SamplesShell.tsx`), and
-   `embed` takes all of it away: the document, not the shell, must scroll there, or full-page captures are cut short. Keep all three working: each pane is a different origin and cannot share
-   `localStorage`.
-7. **Verdicts and compendium output stay local.** `results/*.jsonl` and `compendium/` are gitignored:
-   the repository is public and verdicts carry free-text reasons, while compendium plates/PDFs are
-   generated build artifacts (CI keeps them as the `evidence-samples-compendium-<sha>` artifact).
-   Commit only the generator (`harness/compendium/`), its tests and docs.
-8. **Ports 8130–8139 are this app's** (rig `managed-projects.json`): 8130 judge, 8131 dev, 8132
-   start, 8133–8138 ref variants, 8139 the harness tests. The rest of the monorepo is on 8100–8104. Do not start anything on
-   a framework default.
-9. **Build caches live outside the checkout**, in `~/.cache/design-system-samples` (or
-   `DS_SAMPLES_CACHE`): a blobless clone of the monorepo for `git:` sources, one worktree and tarball
-   per commit, and one monorepo worktree per variant build. A worktree nested in this checkout would
-   resolve this checkout's `node_modules` and config. Delete the folder to reclaim the space;
-   everything in it is rebuilt.
-10. **Playwright is pinned to the root's version.** CI renders the compendium in the monorepo's
-    pinned Playwright image, which carries one Chromium, and `check:governance` fails if
-    `pnpm-lock.yaml` here pins another `playwright`. Bump it with the root's, never alone.
-11. **Styling is Tailwind only.** Utilities on the markup: design-system roles where there is a role
-    (`bg-surface-raised`, `text-content-muted`, `border-edge-strong`), arbitrary values where there
-    is not. There is no `.css` file here: `src/app/layout.tsx`
-    imports the package's `styles.css` directly, and the root `.ls-lint.yml` bans the rest. The harness's own pages
-    are outside the Next build, so `harness/tailwind.ts` compiles them with the `compile` API of
-    `tailwindcss` from the classes they ship: the judge's `/judge.css` is built in memory when
-    `pnpm judge` starts, and the compendium inlines its compiled output into each HTML file so the
-    PDF stays self-contained. Neither is written into the checkout. Values computed at runtime (a
-    pane's scale, a plate's height, the alignment overlay `capture.ts` draws into pages under test,
-    which have no Tailwind) stay inline `style`. `harness/no-css.test.ts` (in `pnpm test`) fails on
-    any stylesheet file, `<style>` element, script-built stylesheet or CSS rule in a string.
-    Its allowlist holds two entries, each with its reason: the compendium's `@page` box, which no
-    utility expresses, and the `<style>` that carries its compiled output.
+1. **The package is a workspace link, read from its `dist/`.** Build it again after changing it. A link hides a gap in the
+   package's `files` or `exports`, and the package's `pnpm check:pack` is what finds one.
+2. **The site shows five of these apps from this source**: `calendar`, `editor`, `inbox`, `kanban` and `settings`, through
+   `exports` in `package.json`. In those folders, and in what they import, write relative imports: `@/` is a different
+   folder in the site. A link to another app stays `/kanban/`, and the site turns it into its own address.
+3. **Samples are deterministic.** Fake data comes from `src/data/fixtures.ts`. No `Math.random`, `Date.now` or
+   `toLocaleString` in a render: in a blind trial, a difference that is not the design spoils the answer.
+4. **A sample is registered three times**: its facts in `src/samples/registry.ts`, its renderer in `src/samples/index.tsx`
+   and its story in `src/stories/`. `pnpm check:stories` says what is missing.
+   Its `group` is what someone goes there to do. Past about six in a group, make a section rather than a longer list.
+5. **Colour by role, with no exceptions** but the colours an open proposal is comparing, in
+   `src/proposals/candidates.ts`.
+6. **`?level=`, `?weight=` and `?embed=1` must keep working.** The harness sets a pane through them, because panes are on
+   different origins and share no storage.
+7. **Verdicts and printed output stay local.** Verdicts hold free-text reasons, and the repository is public.
+8. **Ports 8130 to 8139 are this app's.** Start nothing on a framework's default port.
+9. **Build caches live outside the checkout**, in `~/.cache/design-system-samples`. Inside it, a build would find this
+   checkout's `node_modules`. It is safe to delete.
+10. **`playwright` here and `@playwright/test` in the package are one version**, so bump the two together.
+11. **Styling is Tailwind only**, in the harness too. `harness/no-css.test.ts` names the exceptions.
+12. **Posts use the package's MDX map unchanged**, because what a post looks like here is what a consumer gets. A misspelt
+    prop in `.mdx` is not a type error, so look at the page.
 
-12. **Posts are MDX, rendered with the package's own map.** `src/mdx-components.tsx` hands `mdxComponents` over whole: do
-    not wrap or replace an entry there, because what a post looks like here is what a consumer gets. Fix it in the
-    package. `mdx/rehype-post.mjs` does the application's part at build time: heading ids and the exported `toc`, code
-    colours (Shiki, into role properties that `BlogPost` sets) and ` ```ts title="…" `. A prop misspelt in an `.mdx` file
-    is not a type error, so look at the page.
+**A window of the desktop is an iframe, and the two talk by messages alone**, so an app can be a page of any site.
+`src/samples/bridge.ts` is the whole of it. It imports nothing, so it can be copied, and each side drops a message from
+any other page or origin.
 
-## Tiers, cards and proposals
+**On a phone the desktop draws the one bar there is.** An app with a bar or a menu of its own says what is in it with
+`useBar`, and leaves its own out under `data-barred`. What only repeats the bar's title goes the same way.
 
-- **Tiers** (`src/tiers/`). `manifest.ts` defines the six tiers (tokens, atoms, molecules, organisms,
-  templates, pages) by what each is allowed to know, and puts each of the package's components on
-  one. The names are type-checked against the installed package, so a rename fails `pnpm typecheck`.
-  `/atomic-ladder/` follows one API-key row up all six.
-- **Cards** (`src/cards/`). One design choice per frame, drawn from the installed package at a fixed
-  size (`formats.ts`: 16:9, 4:5, 1:1). `?format=<format>` pins the frame as `?level=` pins the Level.
-  `pnpm cards [base-url]` captures every card on every Level in every format to `temp/cards/` at
-  twice the frame size, from a served build (`pnpm build && pnpm start`). A card states its numbers
-  from the package (`LEVELS`, `contrastRatio`), so it changes when the package does.
-- **Proposals** (`src/proposals/`). Short-lived: a proposal exists only while an A/B comparison of
-  it is open (see Experiments), drawn beside that experiment. Once decided it is deleted, alternatives
-  and all, and the commit message records the question, the choices, the answer and the evidence.
-  A sample never keeps a decided alternative, and never draws something a decision ruled out.
+**`src/apps/desktop/screen.ts` alone says how the desktop is laid out**, for a phone, a tablet or a desktop. Ask it rather
+than a breakpoint: a phone on its side is as wide as a tablet.
 
-## Experiments
+**A row that goes on past the edge of a phone uses `src/apps/scroll-cue.tsx`**: a pager where one pane fits at 390px, arrows
+on the edge where several items do. The header there is the rule. Do not make a third shape.
 
-A manifest in `experiments/` names the question, the samples, levels and widths shown, optional
-criteria, `repeats` per pair, a `controls` fraction (trials showing one variant on both sides) and two
-to six variants. A variant is either:
+**A front page's title is set by `src/apps/front/Title.tsx`**, as large as its box allows. Try a layout with one short word,
+one long word, three words and an accent. The drawing of `peaks` is chosen by the marks in `src/apps/peaks/appeal.ts`.
+Change a mark only after looking at pictures from many seeds: a high mark on a poor picture is a fault in the mark.
 
-- `ref` (+ optional `designSystem`: `local`, `npm:<version>` or `git:<ref>`): a commit of the
-  monorepo, checked out once into the cache, its `apps/samples` built against that design-system
-  (`local`, the default, is the package at the same commit) and served statically on a port shuffled
-  per session. A commit from before the samples moved here has no `apps/samples` and is refused; or
-- `url`: a server you already run, usually `pnpm dev` in a worktree; live, but its port is fixed, so
-  it is less blind. A verdict records the build the pane was served from (`build`) and the checkout's
-  commit and dirty state at verdict time (`tree`), since hot reload serves edits made after start.
-  If the server restarted since the trial loaded, the verdict is refused and the trial reloads.
-
-The manifest is read strictly: unknown keys and wrong types fail with the file, JSON path, expected
-and found. `harness/experiment.ts` is the schema.
+**A proposal lives only while its comparison is open.** Once decided, delete it and every alternative, and put the
+question, the choices, the answer and the evidence in the commit message.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

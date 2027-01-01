@@ -1,21 +1,16 @@
 'use client';
 
-import { forwardRef, useMemo } from 'react';
-import type { AnchorHTMLAttributes, HTMLAttributes, MouseEvent, ReactNode, Ref } from 'react';
+import { useMemo } from 'react';
+import type { AnchorHTMLAttributes, HTMLAttributes, MouseEvent, ReactNode, Ref, RefAttributes } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDownIcon } from '../icons';
 import { cn, recipe } from '../lib/recipe';
 import { SiteLink } from './LinkProvider';
 import { Menu } from './Menu';
 import { floatingParts } from './floatingSurface';
-import { SiteNavContext, useSiteNavContext } from './siteNavContext';
+import { SiteNavContext, useSiteNavContext, type SiteNavOrientation } from './siteNavContext';
 
-/**
- * Which way a `SiteNav` lays its items out: a row, for a header, or a column,
- * for a drawer, a footer or a sidebar. A plain string union, so no library's
- * type reaches the published `.d.ts`.
- */
-export type SiteNavOrientation = 'horizontal' | 'vertical';
+export type { SiteNavOrientation } from './siteNavContext';
 
 export interface SiteNavProps
   extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'className' | 'aria-label'> {
@@ -46,26 +41,26 @@ export interface SiteNavProps
 // are touch targets.
 const siteNav = recipe({
   slots: {
-    root: 'font-sans',
+    root: '',
     list: 'm-0 flex list-none p-0',
-    link: 'border-transparent font-bold text-content-secondary no-underline '
+    link: 'border-transparent type-label text-control-sm text-content-secondary no-underline '
       + 'hover:text-accent-primary aria-[current=page]:border-accent-primary '
       + 'aria-[current=page]:text-accent-primary',
     trigger: 'inline-flex cursor-pointer items-center gap-1 border-transparent bg-transparent '
-      + 'font-sans font-bold text-content-secondary hover:text-accent-primary '
+      + 'type-label text-control-sm text-content-secondary hover:text-accent-primary '
       + 'data-[popup-open]:text-accent-primary',
   },
   variants: {
     orientation: {
       horizontal: {
         list: 'flex-wrap items-center gap-x-6 gap-y-2',
-        link: 'inline-block border-b-2 py-1 text-sm tracking-wide',
-        trigger: 'border-b-2 py-1 text-sm tracking-wide',
+        link: 'inline-block border-b-2 py-1 large-targets:min-h-11 large-targets:min-w-11 large-targets:content-center',
+        trigger: 'border-b-2 py-1',
       },
       vertical: {
         list: 'flex-col gap-1',
-        link: 'block min-h-11 border-l-4 px-3 py-3 text-sm aria-[current=page]:bg-surface-base',
-        trigger: 'min-h-11 w-full border-l-4 px-3 py-3 text-left text-sm',
+        link: 'block min-h-11 border-l-4 px-3 py-3 aria-[current=page]:bg-surface-base',
+        trigger: 'min-h-11 w-full border-l-4 px-3 py-3 text-left',
       },
     },
   },
@@ -95,9 +90,8 @@ const siteNav = recipe({
  * </SiteNav>
  * ```
  */
-export const SiteNav = forwardRef<HTMLElement, SiteNavProps>(function SiteNav(
-  { label, children, orientation = 'horizontal', className, ...props },
-  ref,
+export function SiteNav(
+  { ref, label, children, orientation = 'horizontal', className, ...props }: SiteNavProps & RefAttributes<HTMLElement>,
 ) {
   const parent = useSiteNavContext();
   const styles = siteNav({ orientation });
@@ -121,7 +115,7 @@ export const SiteNav = forwardRef<HTMLElement, SiteNavProps>(function SiteNav(
       </ul>
     </nav>
   );
-});
+}
 
 /** A link item — `href` and a label. */
 export interface SiteNavLinkItemProps
@@ -175,8 +169,7 @@ export type SiteNavItemProps = SiteNavLinkItemProps | SiteNavGroupItemProps;
  * Forwards its ref to the element it renders: the anchor for a link, the
  * trigger button for a group.
  */
-export const SiteNavItem = forwardRef<HTMLAnchorElement | HTMLButtonElement, SiteNavItemProps>(
-  function SiteNavItem(props, ref) {
+export function SiteNavItem({ ref, ...props }: SiteNavItemProps & RefAttributes<HTMLAnchorElement | HTMLButtonElement>) {
     const context = useSiteNavContext();
     const styles = siteNav({ orientation: context.orientation });
 
@@ -194,7 +187,7 @@ export const SiteNavItem = forwardRef<HTMLAnchorElement | HTMLButtonElement, Sit
                 className={styles.trigger({ class: className })}
               >
                 {label}
-                <ChevronDown size={14} strokeWidth={3} aria-hidden="true" />
+                <ChevronDownIcon size="sm" />
               </button>
             }
           >
@@ -244,8 +237,7 @@ export const SiteNavItem = forwardRef<HTMLAnchorElement | HTMLButtonElement, Sit
         </SiteLink>
       </li>
     );
-  },
-);
+}
 
 // A link inside a group's menu: Base UI's menu link item, which keeps the
 // arrow keys and typeahead of the menu, rendered through `SiteLink` so it goes
@@ -255,9 +247,8 @@ type MenuLinkProps = Omit<SiteNavLinkItemProps, 'onClick'> & {
   onClick: (event: MouseEvent<HTMLAnchorElement>) => void;
 };
 
-const MenuLink = forwardRef<HTMLAnchorElement, MenuLinkProps>(function MenuLink(
-  { href, current, className, children, ...rest },
-  ref,
+function MenuLink(
+  { ref, href, current, className, children, ...rest }: MenuLinkProps & RefAttributes<HTMLAnchorElement>,
 ) {
   const parts = floatingParts();
   return (
@@ -267,7 +258,7 @@ const MenuLink = forwardRef<HTMLAnchorElement, MenuLinkProps>(function MenuLink(
       data-slot="site-nav-menu-link"
       className={cn(
         parts.item(),
-        'no-underline aria-[current=page]:font-bold aria-[current=page]:underline',
+        'no-underline aria-[current=page]:type-strong aria-[current=page]:underline',
         className,
       )}
       render={(renderProps) => <SiteLink {...renderProps} href={href} current={current} />}
@@ -276,4 +267,4 @@ const MenuLink = forwardRef<HTMLAnchorElement, MenuLinkProps>(function MenuLink(
       {children}
     </BaseMenu.LinkItem>
   );
-});
+}

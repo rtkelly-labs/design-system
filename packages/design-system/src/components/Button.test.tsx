@@ -1,7 +1,8 @@
-import { createRef } from 'react';
+import { createRef, forwardRef } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { Button } from './Button';
+import { LinkProvider, type LinkComponentProps } from './LinkProvider';
 
 /**
  * The element, not the styling, is what this component decides.
@@ -22,6 +23,20 @@ describe('Button', () => {
     const link = screen.getByRole('link', { name: 'See pricing' });
     expect(link.tagName).toBe('A');
     expect(link.getAttribute('href')).toBe('/pricing');
+  });
+
+  it("goes through the site's router inside the site, and past it outside", () => {
+    const ref = createRef<HTMLButtonElement | HTMLAnchorElement>();
+    const Router = forwardRef<HTMLAnchorElement, LinkComponentProps>(function Router({ href, ...props }, to) {
+      return <a ref={to} {...props} href={`/site${href}`}>{props.children}</a>;
+    });
+    render(<LinkProvider component={Router}><Button ref={ref} href="/pricing" variant="primary">In</Button><Button href="https://example.com">Out</Button></LinkProvider>);
+    const link = screen.getByRole('link', { name: 'In' });
+    expect(link.getAttribute('href')).toBe('/site/pricing');
+    expect(link.getAttribute('data-slot')).toBe('button');
+    expect(ref.current).toBe(link);
+    expect(screen.getByRole('link', { name: 'Out' }).outerHTML).toMatch(/href="https:\/\/example.com"/);
+    expect(screen.getByRole('link', { name: 'Out' }).getAttribute('target')).toBeNull();
   });
 
   /**
@@ -50,11 +65,6 @@ describe('Button', () => {
   it('does not add a rel to a same-tab link', () => {
     render(<Button href="/docs">Docs</Button>);
     expect(screen.getByRole('link').getAttribute('rel')).toBeNull();
-  });
-
-  it('brackets its label without changing the accessible name', () => {
-    render(<Button bracketed>Submit</Button>);
-    expect(screen.getByRole('button', { name: 'Submit' })).toBeDefined();
   });
 
   it('forwards its ref to the anchor when it renders one', () => {
@@ -168,7 +178,7 @@ describe('Button — pending', () => {
 
   it('keeps its accessible name, with the spinner hidden from assistive technology', () => {
     render(
-      <Button pending bracketed>
+      <Button pending>
         Save
       </Button>,
     );
@@ -224,13 +234,13 @@ describe('Button — pending', () => {
 });
 
 /**
- * Phase 1 decisions D1-D4. The classes are the contract here: the looks were
+ * The classes are the contract here: the looks were
  * chosen on a board as exact utility sets, and jsdom cannot measure pixels.
  */
 describe('Button variants and sizes', () => {
   const classesOf = () => screen.getByRole('button').className;
 
-  it('defaults to quiet: neutral outline, transparent fill, no shadow at rest (D1-A)', () => {
+  it('defaults to quiet: neutral outline, transparent fill, no shadow at rest', () => {
     render(<Button>Cancel</Button>);
     const cls = classesOf();
     expect(cls).toContain('border-edge-default');
@@ -242,7 +252,7 @@ describe('Button variants and sizes', () => {
     expect(cls.split(/\s+/)).not.toContain('shadow-hard-md');
   });
 
-  it('draws secondary as an edge-strong outline, with a hard shadow only when strong (D2-B)', () => {
+  it('draws secondary as an edge-strong outline, with a hard shadow only when strong', () => {
     render(<Button variant="secondary">Save draft</Button>);
     const tokens = classesOf().split(/\s+/);
     expect(tokens).toContain('border-edge-strong');
@@ -252,7 +262,7 @@ describe('Button variants and sizes', () => {
     expect(tokens).not.toContain('bg-accent-secondary');
   });
 
-  it('draws danger as an outline that fills on hover and focus (D3-B)', () => {
+  it('draws danger as an outline that fills on hover and focus', () => {
     render(<Button variant="danger">Delete</Button>);
     const cls = classesOf();
     expect(cls).toContain('border-intent-danger');
@@ -263,7 +273,7 @@ describe('Button variants and sizes', () => {
     expect(cls).toContain('focus-visible:text-content-inverse');
   });
 
-  it('sizes on the control scale: xs 28px, icon 32px, icon-touch 40px (D4, ADR 0011)', () => {
+  it('sizes on the control scale: xs 28px, icon 32px, icon-touch 40px (ADR 0011)', () => {
     // The pixel values live in `media.ts`; the class names are the contract.
     const { rerender } = render(<Button size="xs">GO</Button>);
     expect(classesOf()).toContain('h-control-xs');
@@ -304,7 +314,7 @@ describe('Button variants and sizes', () => {
 });
 
 /**
- * ADR 0010: quiet is the default everywhere, the primary action included. The
+ * DESIGN.md §6: quiet is the default everywhere, the primary action included. The
  * page's one primary action opts in with `weight="strong"`, which is written as
  * `data-weight` so the `strong:` shadow applies to the button itself.
  */

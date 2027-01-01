@@ -1,3 +1,5 @@
+import * as fc from 'fast-check';
+import GithubSlugger, { slug } from 'github-slugger';
 import { createElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import { childrenToText, Slugger, slugify } from './slug';
@@ -7,8 +9,10 @@ describe('slugify', () => {
     expect(slugify('Getting Started')).toBe('getting-started');
   });
 
-  it('trims surrounding whitespace before slugging', () => {
-    expect(slugify('  Spaced Out  ')).toBe('spaced-out');
+  it('keeps a hyphen for each space at the ends', () => {
+    // As github-slugger does, so the text beside an image, " Acme", lands on
+    // the id rehype-slug gave it.
+    expect(slugify('  Spaced Out  ')).toBe('--spaced-out--');
   });
 
   it('strips punctuation rather than replacing it', () => {
@@ -25,8 +29,8 @@ describe('slugify', () => {
   });
 
   it('collapses no characters: repeated spaces become repeated hyphens', () => {
-    // Faithful to github-slugger, which maps each whitespace char to one
-    // hyphen rather than collapsing runs.
+    // Faithful to github-slugger, which maps each space to one hyphen rather
+    // than collapsing runs.
     expect(slugify('a  b')).toBe('a--b');
   });
 
@@ -44,8 +48,8 @@ describe('slugify', () => {
     expect(slugify('')).toBe('');
   });
 
-  it('maps tabs and newlines to hyphens like any other whitespace', () => {
-    expect(slugify('a\tb\nc')).toBe('a-b-c');
+  it('strips tabs and newlines, as github-slugger does', () => {
+    expect(slugify('a\tb\nc')).toBe('abc');
   });
 });
 
@@ -100,6 +104,33 @@ describe('Slugger', () => {
   it('does not leak counts between separate instances', () => {
     expect(new Slugger().slug('Overview')).toBe('overview');
     expect(new Slugger().slug('Overview')).toBe('overview');
+  });
+});
+
+// Against the library itself, which is the promise. Characters come from below U+0870, whose letters
+// its table has in full, and from a few beyond: letters Unicode gained since are not in it.
+describe('github-slugger', () => {
+  const character = fc.oneof(
+    fc.constantFrom('a', 'B', ' ', '-', '1'),
+    fc.integer({ min: 0, max: 0x86f }).map((code) => String.fromCodePoint(code)),
+    fc.constantFrom('日', 'Ⅷ', 'ⓐ', '①', '—', '→', '🚀', '⚠', '\ufe0f', '\u2003', '‿', '\ud83d'),
+  );
+  const heading = fc.constantFrom('Example', 'Example 1', 'Example 1 1', 'Example 2', '__proto__', '?');
+
+  it('makes the same slug of any heading', async () => {
+    await fc.assert(fc.property(fc.string({ unit: character }), (text) => {
+      expect(slugify(text)).toBe(slug(text));
+    }), { numRuns: 1000 });
+  });
+
+  it('gives a document the same anchors, after a reset too', async () => {
+    await fc.assert(fc.property(fc.array(heading), fc.array(heading), (before, headings) => {
+      const ours = new Slugger();
+      for (const text of before) ours.slug(text);
+      ours.reset();
+      const theirs = new GithubSlugger();
+      expect(headings.map((text) => ours.slug(text))).toEqual(headings.map((text) => theirs.slug(text)));
+    }), { numRuns: 300 });
   });
 });
 

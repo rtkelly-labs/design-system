@@ -1,8 +1,9 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import type { ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import { AlertList } from '../components/AlertList';
+import { DependencyCircle } from '../components/DependencyCircle';
 import { RunTree } from '../components/RunTree';
 import { ServiceMap } from '../components/ServiceMap';
 import { TraceWaterfall } from '../components/TraceWaterfall';
@@ -12,7 +13,7 @@ import { TraceWaterfall } from '../components/TraceWaterfall';
  *
  * These four lists had four copies of the same code, and each had lost focus or taken it in a way
  * the others did not. So the promises are stated once, about any list whose items come and go, and
- * random sequences of keys, selections, clicks elsewhere, folds and removals are run against all four:
+ * random sequences of keys, selections, clicks elsewhere, folds and removals are run against all of them:
  *
  * - One item is in the tab order, for as long as there is an item.
  * - A key moves focus from item to item, never out of the list.
@@ -43,6 +44,12 @@ const LISTS: Record<string, { items: string; draw: (ids: readonly Id[], folded: 
     items: '[data-slot="alert-list-select"]',
     draw: (ids) => (
       <AlertList now={10} onSelectedChange={() => {}} alerts={ids.map((id) => ({ id, name: id, state: 'firing', severity: 'critical', since: 0 }))} />
+    ),
+  },
+  DependencyCircle: {
+    items: '[data-slot="dependency-circle-item"]',
+    draw: (ids) => (
+      <DependencyCircle graph={{ nodes: ids.map((id) => ({ id })), edges: ids.flatMap((from) => (PARENT[from] ? [{ from, to: PARENT[from] }] : [])) }} />
     ),
   },
   RunTree: {
@@ -144,8 +151,8 @@ describe('roving focus', () => {
   });
 
   describe.each([['uniform', uniform], ['swarm', swarm]] as const)('under a %s mix', (_, sequence) => {
-    it.each(Object.keys(LISTS))('%s keeps one tab stop, and moves focus only when asked', (name) => {
-      fc.assert(
+    it.each(Object.keys(LISTS))('%s keeps one tab stop, and moves focus only when asked', async (name) => {
+      await fc.assert(
         fc.property(sequence, (drawn) => {
           try {
             run(LISTS[name]!, drawn);

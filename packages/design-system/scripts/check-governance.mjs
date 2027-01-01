@@ -1,37 +1,19 @@
 /**
  * Do the repository's own rules still hold?
  *
- * Every other gate in this repo audits the design system. This one audits the
- * gates, because the rules that govern them are written in prose and prose does
- * not fail CI. Three of them had quietly stopped being true:
+ * Every other gate in this repo audits the design system. This one audits the gates, because the rules that govern them
+ * are written in prose and prose does not fail CI: that every action is pinned, every gate is run by a workflow, every
+ * command a document names exists, and a `rule N` citation resolves.
  *
- *   - **Rule 14 (pinned action SHAs) was violated at 24 of 25 sites.** A `MUST`
- *     in `AGENTS.md` since the day it was written, honoured in exactly one
- *     workflow. Nothing in the repo had ever looked.
- *   - **The gate roster drifted in three places at once.** `docs/ci.md`'s table
- *     omitted `check:tokens`, `ansi:check` and the API-surface check (since
- *     retired to evidence); `docs/workflow.md`
- *     rule 6 — the list introduced with "all of these run on every PR" — omitted
- *     four of thirteen. `#144` had just corrected the same class of error one
- *     layer down, in a figure rather than a list.
- *   - **`rule N` citations pointed at the wrong rules.** Nine sites cite
- *     "AGENTS.md rule 9" meaning the timeout ceiling. Rule 9 of `AGENTS.md` was
- *     *Publishing*; the ceiling was rule 9 of `docs/workflow.md`. The two lists
- *     had diverged to eleven rules and nine, and every citation silently
- *     re-pointed as they did.
- *
- * `check:docs` gates the figures in prose against the source. This is the same
- * question asked of the rules: a rule that names a gate, a number or another
- * rule is an assertion about the repository, and this is where it is checked.
+ * It does not compare a written list of the gates with the ones that run. There is no such list: `--list` prints it.
  *
  * ## What this does not do
  *
  * It checks that a rule's *references* resolve — that the action is pinned, the
- * gate is wired, the script exists, the cited rule number is the rule the other
- * file numbers the same way. It cannot check that a rule's prose still describes
+ * gate is wired, the script exists, the cited rule number is a rule. It cannot check that a rule's prose still describes
  * what the workflow does; that needs the sentence understood rather than
  * matched. So `--list` prints what is covered, and the boundary is inspectable
- * rather than assumed — the same contract `check:docs` keeps.
+ * rather than assumed.
  *
  * Every exemption below carries a reason and is itself checked: an entry that
  * stops being needed is reported, so these cannot become a place to silence the
@@ -51,8 +33,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /*
  * Workflows belong to the repository, not to this package: one `.github/`
- * drives every package under `packages/`. The rosters this cross-checks —
- * AGENTS.md, docs/ci.md, docs/workflow.md, package.json — are this package's,
+ * drives every package under `packages/`. AGENTS.md and package.json are this package's,
  * so the two roots are both needed and are deliberately not the same constant.
  */
 const GITHUB_ROOT = REPO_ROOT;
@@ -106,7 +87,7 @@ const SHA = /^[0-9a-f]{40}$/;
  * owner/repo -> expected 40-character commit SHA.
  */
 const PINNED_ACTIONS = new Map([
-  ['amannn/action-semantic-pull-request', '0723387faaf9b38adef4775cd42cfd5155ed6017'],
+  ['amannn/action-semantic-pull-request', 'b0fd9c20aede61f407aa35cbbc880859a51ceac5'],
 ]);
 
 /** owner/repo -> the one SHA this repo pins it to. Split-brain is a finding. */
@@ -202,10 +183,15 @@ function jobsOf(file) {
 const ALL_JOBS = WORKFLOWS.flatMap(jobsOf);
 
 for (const job of ALL_JOBS) {
-  // A job that calls a reusable workflow in this repo cannot carry a ceiling:
-  // GitHub rejects `timeout-minutes` beside `uses:`. Its ceilings are the
-  // called workflow's jobs, which this same loop holds to the rule.
-  const calls = job.body.find(({ text }) => /^\s{4}uses:\s*\.\/\.github\/workflows\/\S+\.ya?ml\s*$/.test(text));
+  // A job that calls a reusable workflow cannot carry a ceiling: GitHub rejects
+  // `timeout-minutes` beside `uses:`. For a workflow in this repo the ceilings
+  // are the called jobs', which this same loop holds to the rule. For one in
+  // another umbound repo they are out of this loop's reach, so the call
+  // has to be pinned to a SHA: read the ceilings there when the pin is added or
+  // bumped. Any other owner's reusable workflow still fails.
+  const calls = job.body.find(({ text }) =>
+    /^\s{4}uses:\s*\.\/\.github\/workflows\/\S+\.ya?ml\s*$/.test(text) ||
+    /^\s{4}uses:\s*umbound\/[\w.-]+\/\.github\/workflows\/\S+\.ya?ml@[0-9a-f]{40}\s*(?:#.*)?$/.test(text));
   const hasCeiling = Boolean(calls) || job.body.some(({ text }) => /^\s{4}timeout-minutes:\s*\d+/.test(text));
   if (!hasCeiling) {
     problems.push(
@@ -241,15 +227,11 @@ for (const job of ALL_JOBS) {
 }
 
 /* ------------------------------------------------------------------ *
- * Rule 6 — the gate roster, in the four places that state it.
+ * Every gate is run by a workflow.
  *
- * `ci.yml` is the only one of the four that executes. The other three are
- * copies, and all three had drifted: two rows of `docs/ci.md`'s table and
- * four entries of `docs/workflow.md` rule 6. A gate that exists and is
- * wired nowhere is the more dangerous direction — `tokens:design:check`
- * shipped a staleness check for the DTCG export and ran in no workflow at
- * all, so the export could go stale in a published package with every
- * check green.
+ * A gate that exists and is wired nowhere reads as coverage: the staleness check
+ * for the DTCG export once ran in no workflow at all, so the export could go
+ * stale in a published package with every check green.
  * ------------------------------------------------------------------ */
 
 const pkg = JSON.parse(read('package.json'));
@@ -324,7 +306,7 @@ for (const name of scripts.filter(isGate)) {
   }
   problems.push(
     `\`pnpm ${name}\` is a gate that no workflow runs. Add it to the \`gates\` ` +
-      `job of ci.yml — per docs/ci.md, new gates go there or in \`unit\`, never ` +
+      `job of ci.yml, or to \`unit\`, never ` +
       `\`visual\` — or add it to UNGATED in this script with the reason it is ` +
       `not enforced. A gate nothing runs reads as coverage and is not.`,
   );
@@ -380,81 +362,11 @@ for (const name of scripts.filter((n) => /:(list|report)$/.test(n))) {
   }
 }
 
-/** The roster as `docs/ci.md`'s table states it, row by row. */
-const ciTable = new Map();
-for (const line of lines('docs/ci.md')) {
-  const row = /^\|\s*`([a-z-]+)`\s*\|\s*(.+?)\s*\|[^|]*\|[^|]*\|\s*$/.exec(line);
-  if (!row) continue;
-  if (!ciJobs.has(row[1])) continue;
-  ciTable.set(row[1], [...row[2].matchAll(/`([\w:-]+)`/g)].map((m) => m[1]));
-}
-
-for (const [job, ran] of ciJobs) {
-  const stated = ciTable.get(job);
-  if (!stated) {
-    problems.push(
-      `docs/ci.md's job table has no row for \`${job}\`, which ci.yml defines. ` +
-        `The table is the roster a reader trusts; a missing row hides a whole job.`,
-    );
-    continue;
-  }
-  const missing = ran.filter((s) => !stated.includes(s) && !(s in INFRA_GUARDS));
-  const phantom = stated.filter((s) => !ran.includes(s) && scripts.includes(s));
-  if (missing.length) {
-    problems.push(
-      `docs/ci.md's \`${job}\` row omits ${missing.map((s) => `\`${s}\``).join(', ')} — ` +
-        `run by that job in ci.yml. This is the drift #144 fixed one layer down: ` +
-        `a list that stops matching what runs.`,
-    );
-  }
-  if (phantom.length) {
-    problems.push(
-      `docs/ci.md's \`${job}\` row claims ${phantom.map((s) => `\`${s}\``).join(', ')}, ` +
-        `which that job does not run.`,
-    );
-  }
-  note('roster', !missing.length && !phantom.length, `docs/ci.md \`${job}\` row — ${stated.length} stated, ${ran.length} run`);
-}
-
-/** Rule 6 of `docs/workflow.md` — "all of these run on every PR". */
-const rule6 = (() => {
-  const src = lines('docs/workflow.md');
-  const start = src.findIndex((line) => /^6\.\s+\*\*Required Checks\*\*/.test(line));
-  if (start === -1) return null;
-  const collected = [];
-  for (let i = start; i < src.length; i++) {
-    if (i > start && /^7\.\s/.test(src[i])) break;
-    for (const [, name] of src[i].matchAll(/`pnpm ([\w:-]+)`/g)) collected.push(name);
-  }
-  return collected;
-})();
-
-if (rule6 === null) {
-  problems.push(`docs/workflow.md has no rule 6 "Required Checks" — the roster this gate reads.`);
-} else {
-  const missing = [...runsInCi].filter((s) => !rule6.includes(s) && !(s in INFRA_GUARDS));
-  if (missing.length) {
-    problems.push(
-      `docs/workflow.md rule 6 lists what "all runs on every PR" and omits ` +
-        `${missing.map((s) => `\`${s}\``).join(', ')}. ci.yml runs them.`,
-    );
-  }
-  const phantom = rule6.filter((s) => !runsInCi.has(s));
-  if (phantom.length) {
-    problems.push(
-      `docs/workflow.md rule 6 claims ${phantom.map((s) => `\`${s}\``).join(', ')} ` +
-        `run on every PR. ci.yml does not run them.`,
-    );
-  }
-  note('roster', !missing.length && !phantom.length, `docs/workflow.md rule 6 — ${rule6.length} stated, ${runsInCi.size} run`);
-}
-
 /* ------------------------------------------------------------------ *
  * A named script exists.
  *
- * `check:licenses` was cited in a ci.yml comment as a gate "in flight" and
- * in docs/reference-material.md as one that "has nothing to see". It has
- * never existed. A gate named in prose reads as a gate that runs.
+ * A gate named in prose reads as a gate that runs, and one that was only ever
+ * planned has been named that way before.
  * ------------------------------------------------------------------ */
 
 /** pnpm's own verbs, which are not this package's scripts. */
@@ -465,24 +377,9 @@ const PNPM_BUILTINS = new Set([
 ]);
 
 /**
- * Commands this repo has *designed* and not built, which prose may therefore
- * name. Each entry says where the design lives, because that is the difference
- * between a plan and a phantom: `check:separation` is specified in
- * `docs/theme-taxonomy.md`'s gate table with an issue number against it, while
- * `check:licenses` was named in two places as a gate that runs and had never
- * existed anywhere.
- *
- * An entry that becomes a real script is reported, so this cannot quietly
- * become the list of gates that were never built.
- */
-const PLANNED = {
-  'check:separation': 'OKLab ΔE separation gate — #76, specified in docs/theme-taxonomy.md § 5 and docs/palette-provenance.md',
-  evidence: 'Piece 1 of the evidence pipeline — designed, not built, in docs/evidence-pipeline.md',
-};
-/**
  * The workspace root's scripts. `build:deploy` assembles the Vercel output
  * across the package and `apps/site`, so it lives at the root, and this
- * package's docs (hosting.md) name it. A root script is as real as a package one.
+ * package's docs name it. A root script is as real as a package one.
  */
 const ROOT_SCRIPTS = Object.keys(JSON.parse(readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8')).scripts ?? {});
 const isScript = (name) => scripts.includes(name) || ROOT_SCRIPTS.includes(name);
@@ -491,7 +388,7 @@ const isScript = (name) => scripts.includes(name) || ROOT_SCRIPTS.includes(name)
 const NAMESPACES = new Set(scripts.map((s) => s.split(':')[0]));
 
 function proseFiles() {
-  const found = ['AGENTS.md', 'README.md', 'DESIGN.md', 'CONTEXT.md', 'CHANGELOG.md'];
+  const found = ['AGENTS.md', 'README.md', '../../DESIGN.md', 'CONTEXT.md'];
   const walk = (dir) => {
     for (const entry of readdirSync(at(dir))) {
       const rel = path.join(dir, entry);
@@ -501,6 +398,8 @@ function proseFiles() {
   };
   walk('docs');
   return [...found, ...WORKFLOWS].filter((file) => {
+    // Always read, so a move that leaves this path behind fails here and is not skipped.
+    if (file === '../../DESIGN.md') return true;
     try { statSync(at(file)); return true; } catch { return false; }
   });
 }
@@ -512,7 +411,6 @@ for (const file of PROSE) {
     const at = `${file}:${i + 1}`;
     for (const [, name] of line.matchAll(/`pnpm ([\w:-]+)[^`]*`/g)) {
       if (PNPM_BUILTINS.has(name) || isScript(name)) continue;
-      if (name in PLANNED) { note('names', true, `${at} — ${name} (planned: ${PLANNED[name]})`); continue; }
       problems.push(
         `${at}: names \`pnpm ${name}\`, which is not a script in package.json. ` +
           `Either add the script or stop naming it — prose that names a gate ` +
@@ -522,23 +420,12 @@ for (const file of PROSE) {
     for (const [, name] of line.matchAll(/`([a-z][\w-]*:[\w:-]+)`/g)) {
       if (!NAMESPACES.has(name.split(':')[0])) continue;
       if (isScript(name)) continue;
-      if (name in PLANNED) { note('names', true, `${at} — ${name} (planned: ${PLANNED[name]})`); continue; }
       problems.push(
         `${at}: names \`${name}\`, which looks like one of this package's ` +
           `scripts (namespace \`${name.split(':')[0]}\`) and does not exist.`,
       );
     }
   });
-}
-
-for (const [name, why] of Object.entries(PLANNED)) {
-  if (scripts.includes(name)) {
-    problems.push(
-      `PLANNED says \`${name}\` is designed and not built (${why}), and ` +
-        `package.json now defines it. Remove the entry — a built gate does not ` +
-        `need permission to be mentioned.`,
-    );
-  }
 }
 
 /* ------------------------------------------------------------------ *
@@ -622,13 +509,10 @@ for (const file of SCRIPT_FILES) {
 }
 
 /* ------------------------------------------------------------------ *
- * `rule N` resolves to the same rule in both files.
+ * `rule N` resolves to a rule.
  *
- * AGENTS.md carries the statements, docs/workflow.md the reasoning — its
- * own words. That only holds while they number the same rules the same
- * way, and they had drifted to eleven and nine, silently re-pointing every
- * citation. Nine sites cite "AGENTS.md rule 9" for the timeout ceiling;
- * rule 9 of AGENTS.md was Publishing.
+ * AGENTS.md numbers them, and workflows and comments cite the number. Two rules
+ * with one number, or a citation of none, points a reader at the wrong thing.
  * ------------------------------------------------------------------ */
 
 /** Numbered rules in the conventions section, as `number -> **title**`. */
@@ -640,58 +524,28 @@ function rulesOf(file, heading) {
   for (let i = start + 1; i < src.length; i++) {
     if (/^##\s/.test(src[i])) break;
     const match = /^(\d+)\.\s+\*\*(.+?)\*\*/.exec(src[i]);
-    if (match) rules.set(Number(match[1]), match[2].trim());
+    if (!match) continue;
+    const number = Number(match[1]);
+    if (rules.has(number)) problems.push(`${file} has two rules numbered ${number}.`);
+    rules.set(number, match[2].trim());
   }
   return rules;
 }
 
-const AGENT_RULES = rulesOf('AGENTS.md', /^##\s.*Repository Conventions/);
-const WORKFLOW_RULES = rulesOf('docs/workflow.md', /^##\s.*Repository Conventions/);
-const normalise = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-
+const AGENT_RULES = rulesOf('AGENTS.md', /^##\s.*Repository conventions/i);
 if (AGENT_RULES.size === 0) problems.push('AGENTS.md declares no numbered conventions — this gate reads that list.');
-if (WORKFLOW_RULES.size === 0) problems.push('docs/workflow.md declares no numbered conventions — this gate reads that list.');
 
-for (const [number, title] of AGENT_RULES) {
-  const counterpart = WORKFLOW_RULES.get(number);
-  if (!counterpart) {
-    problems.push(
-      `AGENTS.md rule ${number} (**${title}**) has no rule ${number} in ` +
-        `docs/workflow.md. AGENTS.md says the reasoning lives there, so every ` +
-        `rule needs an entry under the same number — otherwise a \`rule N\` ` +
-        `citation resolves differently depending on which file you open.`,
-    );
-    continue;
-  }
-  const [a, b] = [normalise(title), normalise(counterpart)];
-  if (!a.startsWith(b) && !b.startsWith(a)) {
-    problems.push(
-      `Rule ${number} is **${title}** in AGENTS.md and **${counterpart}** in ` +
-        `docs/workflow.md. The numbering has diverged, which re-points every ` +
-        `\`rule ${number}\` citation in the repo.`,
-    );
-  }
-  note('rules', true, `rule ${number} — ${title}`);
-}
+for (const [number, title] of AGENT_RULES) note('rules', true, `rule ${number} — ${title}`);
 
-for (const number of WORKFLOW_RULES.keys()) {
-  if (!AGENT_RULES.has(number)) {
-    problems.push(
-      `docs/workflow.md rule ${number} (**${WORKFLOW_RULES.get(number)}**) has no ` +
-        `statement in AGENTS.md. Reasoning without a rule is a rule nobody reads.`,
-    );
-  }
-}
-
-const highest = Math.max(0, ...AGENT_RULES.keys(), ...WORKFLOW_RULES.keys());
+const highest = Math.max(0, ...AGENT_RULES.keys());
 for (const file of PROSE) {
   lines(file).forEach((line, i) => {
     for (const [, number] of line.matchAll(/\brule (\d+)\b/gi)) {
       const cited = Number(number);
       const at = `${file}:${i + 1}`;
       // A rule number cited inside the rule lists themselves is the rule, not a
-      // citation of one; and `docs/theme-taxonomy.md` cites an ADR's rule 4,
-      // which is a different numbering entirely and says so on the line.
+      // citation of one; and an ADR's own rule 4 is a different numbering
+      // entirely, and says so on the line.
       if (/ADR|adr\//.test(line)) continue;
       if (cited > highest || !AGENT_RULES.has(cited)) {
         problems.push(
@@ -723,31 +577,25 @@ for (const file of PROSE) {
 
 const RENDER_IMAGE = /^mcr\.microsoft\.com\/playwright:v(\d+\.\d+\.\d+)-noble@sha256:([0-9a-f]{64})$/;
 const RENDERS = /^\s*(?:-\s+)?run:.*(?:pnpm\s+(?:test:visual|test:a11y|walkthrough|manifesto|compendium)\b|playwright\s+test)/;
-const lockedPlaywright = /^ {2}'@playwright\/test@(\d+\.\d+\.\d+)':/m.exec(
-  readFileSync(path.join(GITHUB_ROOT, 'pnpm-lock.yaml'), 'utf8'),
-)?.[1];
+const ROOT_LOCK = readFileSync(path.join(GITHUB_ROOT, 'pnpm-lock.yaml'), 'utf8');
+const lockedPlaywright = /^ {2}'@playwright\/test@(\d+\.\d+\.\d+)':/m.exec(ROOT_LOCK)?.[1];
 /*
- * The samples (apps/samples) are their own pnpm root with their own lockfile
- * (ADR 0013), and `samples.yml` renders their compendium in the same image. Their
- * `playwright` looks for the Chromium of its own version, and the image carries
- * one: so the samples' lockfile must pin the root lockfile's version too.
+ * The samples (apps/samples) drive `playwright` itself, not `@playwright/test`, and
+ * `samples.yml` renders their compendium in the same image. `playwright` looks for
+ * the Chromium of its own version, and the image carries one: so every `playwright`
+ * the lockfile holds must be the version the image is built for.
  */
-const SAMPLES_LOCK = path.join(GITHUB_ROOT, 'apps/samples/pnpm-lock.yaml');
-const samplesPlaywright = (() => {
-  try {
-    return /^ {2}playwright@(\d+\.\d+\.\d+):/m.exec(readFileSync(SAMPLES_LOCK, 'utf8'))?.[1];
-  } catch {
-    return undefined;
-  }
-})();
-if (samplesPlaywright && samplesPlaywright !== lockedPlaywright) {
+const strayPlaywright = [...ROOT_LOCK.matchAll(/^ {2}playwright@(\d+\.\d+\.\d+):/gm)]
+  .map((match) => match[1])
+  .filter((version) => version !== lockedPlaywright);
+if (strayPlaywright.length) {
   problems.push(
-    `apps/samples/pnpm-lock.yaml pins playwright ${samplesPlaywright}, and the root lockfile ` +
-      `@playwright/test ${lockedPlaywright}. samples.yml renders in the image built for the root's ` +
-      `version, whose one Chromium is the only one there — bump both together.`,
+    `pnpm-lock.yaml has playwright ${[...new Set(strayPlaywright)].join(', ')} beside @playwright/test ${lockedPlaywright}. ` +
+      `The rendering jobs run in the image built for the second, whose one Chromium is the only one there — ` +
+      `bump \`playwright\` in apps/samples and \`@playwright/test\` together.`,
   );
 }
-note('render', !samplesPlaywright || samplesPlaywright === lockedPlaywright, `apps/samples playwright ${samplesPlaywright ?? '(no lockfile)'} = root ${lockedPlaywright}`);
+note('render', !strayPlaywright.length, `every playwright in the lockfile = @playwright/test ${lockedPlaywright}`);
 const images = new Map();
 
 for (const job of ALL_JOBS) {
@@ -759,15 +607,16 @@ for (const job of ALL_JOBS) {
         `pinned Playwright image, which carries Chromium; a second install is a second Chromium.`,
     );
   }
-  if (!texts.some((text) => RENDERS.test(text))) continue;
-
   const c = texts.findIndex((text) => /^ {4}container:\s*$/.test(text));
   const image = c < 0 ? null : /^ {6}image:\s*(\S+)\s*$/.exec(texts[c + 1] ?? '')?.[1];
   const options = c < 0 ? '' : /^ {6}options:\s*(.+)$/.exec(texts[c + 2] ?? '')?.[1] ?? '';
   const parsed = image && RENDER_IMAGE.exec(image);
+  const renders = texts.some((text) => RENDERS.test(text));
+  // `RENDERS` cannot know every command, so naming a Playwright image counts as well.
+  if (!renders && !texts.some((text) => /^[^#]*mcr\.microsoft\.com\/playwright/.test(text))) continue;
   if (!parsed) {
     problems.push(
-      `${at}: job \`${job.id}\` renders but does not run in the pinned image. Declare ` +
+      `${at}: job \`${job.id}\` renders or names a Playwright image, but does not run in the pinned one. Declare ` +
         `\`container: image: mcr.microsoft.com/playwright:v<version>-noble@sha256:<digest>\` — ` +
         `rule 5: a baseline is only comparable with one written in the same environment.`,
     );
@@ -781,6 +630,10 @@ for (const job of ALL_JOBS) {
         `the same version — bump both together.`,
     );
   }
+  images.set(image, [...(images.get(image) ?? []), `${job.file} ${job.id}`]);
+  note('render', true, `${at} — ${job.id}: v${parsed[1]} @ ${parsed[2].slice(0, 12)}`);
+  // What follows is what a job that renders needs.
+  if (!renders) continue;
   if (!texts.some((text) => /^\s*run:\s*git config --global --add safe\.directory "\$GITHUB_WORKSPACE"\s*$/.test(text))) {
     problems.push(
       `${at}: job \`${job.id}\` runs in a container without marking the workspace a safe ` +
@@ -794,16 +647,14 @@ for (const job of ALL_JOBS) {
   if (!texts.some((text) => /^ {8}shell:\s*bash\s*$/.test(text))) {
     problems.push(`${at}: job \`${job.id}\` needs \`defaults.run.shell: bash\` — container jobs default to sh, but the render scripts use Bash.`);
   }
-  images.set(image, [...(images.get(image) ?? []), `${job.file} ${job.id}`]);
   for (const text of texts) {
-    if (/key=(?:visual-verdict|walkthrough-report)-/.test(text) && !text.includes(parsed[2])) {
+    if (/key=(?:visual-verdict|walkthrough-report)-|\s--image\s/.test(text) && !text.includes(parsed[2])) {
       problems.push(
-        `${at}: job \`${job.id}\` builds a cache key from render-inputs.mjs without the image ` +
-          `digest. The hash covers tracked files; the image is the one input none records.`,
+        `${at}: job \`${job.id}\` names a verdict, a report or stored renders without the digest of the ` +
+          `image it runs in. Tracked files are hashed; the image is the one input none records.`,
       );
     }
   }
-  note('render', true, `${at} — ${job.id}: v${parsed[1]} @ ${parsed[2].slice(0, 12)}`);
 }
 if (images.size > 1) {
   problems.push(
@@ -819,7 +670,7 @@ if (images.size > 1) {
  * A gate that can be skipped is a gate that can be skipped by accident, and
  * the roster above only checks that a command is *written* in a job. So the
  * exception is pinned here instead: only `visual` reads the verdict, only a
- * pull request looks it up (so `main` always runs in full), and the key is the
+ * pull request looks it up (so the merge queue always runs in full), and the key is the
  * input hash plus the runner image — the one input no tracked file records.
  * ------------------------------------------------------------------ */
 
@@ -845,7 +696,7 @@ for (const job of jobsOf('.github/workflows/ci.yml')) {
   if (readsVerdict && !lookup) {
     problems.push(
       'ci.yml `visual`: the `Previous Verdict` lookup must be `if: github.event_name == ' +
-        "'pull_request'`. A push to `main` has to run in full — it is what checks the key.",
+        "'pull_request'`. The merge queue has to run in full — it is what checks the key.",
     );
   }
   if (readsVerdict && !key) {
@@ -857,6 +708,61 @@ for (const job of jobsOf('.github/workflows/ci.yml')) {
     );
   }
   note('verdict', !readsVerdict || (lookup && key), `ci.yml visual — ${readsVerdict ? 'reuses a verdict; PR-only lookup, keyed on inputs and image' : 'no verdict reuse'}`);
+}
+
+/*
+ * The other way a suite is not run: on a push to `main`, when the merge queue
+ * already passed that commit. Held to its shape for the same reason. Only a push
+ * may ask, only a `merge_group` run of this exact sha may answer, only the jobs
+ * below may skip on the answer, and `ci` accepts a skip from no other job.
+ */
+{
+  // `package` skips one step on it, the report generator, and never the job.
+  const REUSERS = ['unit', 'package', 'site', 'samples', 'visual', 'score', 'evidence', 'verify'];
+  const jobs = jobsOf('.github/workflows/ci.yml').map((job) => ({
+    id: job.id,
+    body: job.body.map(({ text }) => text).join('\n'),
+  }));
+  const queue = jobs.find((job) => job.id === 'queue');
+  const readers = jobs.filter((job) => /needs\.queue\.outputs\./.test(job.body));
+  if (readers.length) {
+    const wrong = [];
+    if (!queue || !/^ {4}if: github\.event_name == 'push'$/m.test(queue.body)) wrong.push('`queue` must be `if: github.event_name == \'push\'`');
+    if (!queue || !/runs\?event=merge_group&head_sha=\$\{GITHUB_SHA\}/.test(queue.body)) wrong.push('`queue` must look up a `merge_group` run of `${GITHUB_SHA}`');
+    if (!queue || !/if \[ "\$\{ci\}" != "success" \]/.test(queue.body)) wrong.push('`queue` must require that run\'s `ci` job to be `success`');
+    for (const { id } of readers) if (!REUSERS.includes(id)) wrong.push(`\`${id}\` may not read the queue's verdict: \`main\` still needs what it makes`);
+    const verify = jobs.find((job) => job.id === 'verify');
+    if (!verify || !/"\$\{QUEUE_PASSED\}" = "true" \] \\\n\s+&& \[\[ "\$\{job\}" =~ \^\(UNIT\|SITE\|SAMPLES\)\$ \]\]/.test(verify.body)) {
+      wrong.push('`verify` must accept `skipped` only from UNIT, SITE and SAMPLES, and only when the queue passed');
+    }
+    for (const problem of wrong) problems.push(`ci.yml: ${problem}. See docs/operations.md.`);
+    note('verdict', !wrong.length, 'ci.yml queue — a push to main reuses only a merge-queue pass of the same commit');
+  }
+}
+
+/*
+ * The third way: on a pull request, a suite `scope` leaves to the merge queue.
+ * Only a pull request may leave one out, the queue must run what it left, and
+ * `ci` accepts a skip from no job but the two `scope` can skip.
+ */
+{
+  const jobs = jobsOf('.github/workflows/ci.yml').map((job) => ({
+    id: job.id,
+    body: job.body.map(({ text }) => text).join('\n'),
+  }));
+  const scope = jobs.find((job) => job.id === 'scope');
+  const readers = jobs.filter((job) => /needs\.scope\.outputs\./.test(job.body));
+  if (readers.length) {
+    const wrong = [];
+    if (!scope || !/^ {4}if: github\.event_name == 'pull_request'$/m.test(scope.body)) wrong.push("`scope` must be `if: github.event_name == 'pull_request'`, or the queue could skip what a pull request left to it");
+    for (const { id } of readers) if (!['visual', 'site', 'samples', 'verify'].includes(id)) wrong.push(`\`${id}\` may not be left to the queue: it is what fails on pull requests`);
+    const verify = jobs.find((job) => job.id === 'verify');
+    if (!verify || !/"\$\{GITHUB_EVENT_NAME\}" = "pull_request" \] \\\n\s+&& \{ \[ "\$\{job\}=\$\{DEFER_SITE\}" = "SITE=true" \] \|\| \[ "\$\{job\}=\$\{DEFER_SAMPLES\}" = "SAMPLES=true" \]; \}/.test(verify.body)) {
+      wrong.push('`verify` must accept a skip `scope` asked for only on a pull request, and only from SITE and SAMPLES');
+    }
+    for (const problem of wrong) problems.push(`ci.yml: ${problem}. See docs/operations.md.`);
+    note('verdict', !wrong.length, 'ci.yml scope — only a pull request leaves a suite out, and the merge queue runs it');
+  }
 }
 
 /*
@@ -906,17 +812,29 @@ for (const job of jobsOf('.github/workflows/ci.yml')) {
         'nothing about the others — record it in a job that `needs: [visual]`.',
     );
   }
+  const imageOf = (body) => /^ {4}container:\n {6}image:\s*(\S+)\s*$/m.exec(body)?.[1];
   for (const job of recorders) {
+    // A cache is matched on its compression as well as its key, and the image
+    // and the runner compress differently. A verdict saved outside the image it
+    // is looked up in is never found, and nothing reports it: every run is green
+    // and every run does the work again.
+    const sameImage = Boolean(visual) && imageOf(job.body) === imageOf(visual.body);
+    if (!sameImage) {
+      problems.push(
+        `ci.yml \`${job.id}\` saves the visual verdict in ${imageOf(job.body) ?? 'no container'}, and ` +
+          `\`visual\` looks it up in ${imageOf(visual?.body ?? '') ?? 'no container'}. The two compress caches ` +
+          'differently, so the lookup never finds it. Run both in the same image.',
+      );
+    }
     const needs = /^\s{4}needs:\s*\[?[^\n]*\bvisual\b/m.test(job.body);
     const gated = /^\s{4}if:[^\n]*needs\.visual\.result == 'success'/m.test(job.body);
-    // A smoke run scans a fraction of the narrow viewport. The key means "the
-    // full matrix passed", so only `main` and the `ready-to-merge` regression
-    // may write it.
-    const fullOnly = /^\s{4}if:[^\n]*\(github\.event_name != 'pull_request' \|\| inputs\.full\)/m.test(job.body);
+    // A pull request leaves most of the browser suites to the merge queue. The key means "the full matrix passed", so no
+    // pull-request run may write it.
+    const fullOnly = /^\s{4}if:[^\n|]* && github\.event_name != 'pull_request'$/m.test(job.body);
     if (!fullOnly) {
       problems.push(
         `ci.yml \`${job.id}\` saves the visual verdict on smoke runs. Gate it on ` +
-          "`(github.event_name != 'pull_request' || inputs.full)`, or a full run reuses a scan it never had.",
+          "`&& github.event_name != 'pull_request'`, or a later run reuses a scan nothing made.",
       );
     }
     if (!needs || !gated) {
@@ -943,7 +861,7 @@ for (const job of jobsOf('.github/workflows/ci.yml')) {
             .filter(Boolean).join('; ')}). A job output holds one leg's key; legs on different runner images disagree.`,
       );
     }
-    note('verdict', fullOnly && needs && gated && collects && compares && saveGated && published, `ci.yml ${job.id} — records the verdict on full runs only, after every visual shard, when all legs agree`);
+    note('verdict', sameImage && fullOnly && needs && gated && collects && compares && saveGated && published, `ci.yml ${job.id} — records the verdict off pull requests only, after every visual shard, when all legs agree`);
   }
   if (visual && /steps\.verdict\./.test(visual.body) && !recorders.length) {
     problems.push(
@@ -973,7 +891,7 @@ if (problems.length) {
 
 console.log(
   `Governance OK — ${pinnedTo.size} actions pinned across ${WORKFLOWS.length} workflow files, ` +
-    `${ALL_JOBS.length} jobs with ceilings, ${runsInCi.size} gates wired and stated in both rosters, ` +
+    `${ALL_JOBS.length} jobs with ceilings, ${runsInCi.size} gates wired, ` +
     `${SCRIPT_FILES.length} scripts reachable, ` +
-    `${AGENT_RULES.size} rules numbered alike in AGENTS.md and docs/workflow.md.`,
+    `${AGENT_RULES.size} numbered rules.`,
 );

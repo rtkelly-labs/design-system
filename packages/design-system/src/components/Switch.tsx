@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef } from 'react';
+import type { RefAttributes } from 'react';
 import { Switch as BaseSwitch } from '@base-ui/react/switch';
 import { cn } from '../lib/recipe';
 import { booleanControl } from './booleanControl';
@@ -29,12 +29,15 @@ export interface SwitchProps extends BooleanFieldProps {}
  * <Switch name="telemetry" label="Send anonymous telemetry" defaultChecked />
  * ```
  */
-export const Switch = forwardRef<HTMLSpanElement, SwitchProps>(function Switch(
+export function Switch(
   {
+    ref,
     label,
     error,
     helperText,
+    /** Semantic accent for the focus border and the filled control. */
     accent = 'primary',
+    /** Merged onto the control itself, not the label-and-error group. */
     className = '',
     style,
     checked,
@@ -47,8 +50,7 @@ export const Switch = forwardRef<HTMLSpanElement, SwitchProps>(function Switch(
     required,
     id,
     ...props
-  },
-  ref,
+  }: SwitchProps & RefAttributes<HTMLSpanElement>,
 ) {
   const styles = booleanControl({ shape: 'track' });
 
@@ -79,4 +81,4 @@ export const Switch = forwardRef<HTMLSpanElement, SwitchProps>(function Switch(
       </BaseSwitch.Root>
     </FieldFrame>
   );
-});
+}

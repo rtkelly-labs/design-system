@@ -90,7 +90,6 @@ describe('hue separation', () => {
   // Luma cannot do this job. Solving a set of hues to the same contrast against
   // one ground equalises their luma by construction — the measured spread across
   // these ten is 1.000-1.009, so a luma test rates the whole palette identical.
-  // See `docs/palette-provenance.md`.
   it('keeps every pair perceptually distinct', () => {
     for (const level of THEME_LEVELS) {
       const pal = LEVELS[level].palette;
@@ -111,7 +110,7 @@ describe('hue separation', () => {
 describe('Role -> Hue agreement', () => {
   // This is the arithmetic ADR 0001 rejects its third option for lacking. The
   // repo shipped without it for one commit and immediately grew the fault:
-  // midnight's accent.tertiary was #ec4899 while palette.pink was #f955a4 —
+  // slate's accent.tertiary was #ec4899 while palette.pink was #f955a4 —
   // both clearing their own floors, 0.036 apart in OKLab, so invisible to a
   // screenshot as well as to both gates.
   it('has every Role holding the value of the Hue it declares', () => {
@@ -135,8 +134,9 @@ describe('Role -> Hue agreement', () => {
 
   it('proves a `neutral` Role really is neutral rather than skipping it', () => {
     const neutrals = auditHueAgreement(LEVELS).filter((r) => r.declared === 'neutral');
-    // Both levels declare exactly one: accent.quiet.
-    expect(neutrals).toHaveLength(THEME_LEVELS.length);
+    expect(neutrals.map((r) => r.role).sort()).toEqual(
+      THEME_LEVELS.flatMap(() => ['accent.quiet', 'delta.moved', 'syntax.comment', 'syntax.punctuation']).sort(),
+    );
     for (const r of neutrals) {
       expect(r.expected).toBeNull();
       expect(r.passes, `${r.level} ${r.role}: ${r.detail}`).toBe(true);
@@ -144,21 +144,27 @@ describe('Role -> Hue agreement', () => {
     expect(MAXIMUM_NEUTRAL_CHROMA).toBeLessThan(0.05);
   });
 
+  it.each(THEME_LEVELS)('draws a moved change in text.secondary on %s, not in an accent', (level) => {
+    const { accent, delta, text } = LEVELS[level];
+    expect(delta.moved).toBe(text.secondary);
+    expect(Object.values(accent)).not.toContain(delta.moved);
+  });
+
   it('catches a Role that drifts from its Hue', () => {
     // The regression test for the shipped fault. Reintroduce it against a copy
     // and assert the audit names it, so nobody can quietly widen the check.
     const drifted = {
       ...LEVELS,
-      midnight: {
-        ...LEVELS.midnight,
-        accent: { ...LEVELS.midnight.accent, tertiary: '#ec4899' },
+      slate: {
+        ...LEVELS.slate,
+        accent: { ...LEVELS.slate.accent, tertiary: '#ec4899' },
       },
     };
     const failures = auditHueAgreement(drifted).filter((r) => !r.passes);
     expect(failures).toHaveLength(1);
     expect(failures[0]?.role).toBe('accent.tertiary');
     expect(failures[0]?.value).toBe('#ec4899');
-    expect(failures[0]?.expected).toBe(LEVELS.midnight.palette.magenta);
+    expect(failures[0]?.expected).toBe(LEVELS.slate.palette.magenta);
   });
 });
 
@@ -172,7 +178,7 @@ describe('aliases match across Levels', () => {
     expect(def.intentHue.info).toBe(def.accentHue.primary);
     expect(def.delta.added).toBe(def.intent.success);
     expect(def.delta.removed).toBe(def.intent.danger);
-    // ADR 0010: danger is filled in its own intent on every Level.
+    // DESIGN.md §6: danger is filled in its own intent on every Level.
     expect(def.statusGround.danger).toBe(def.intent.danger);
   });
 

@@ -5,26 +5,42 @@ import {
   DEFAULT_PULL_REQUEST,
   DEFAULT_REVIEW_REPORT,
   GeneratedBackground,
-  ObservabilityConsole,
   PullRequestPage,
   ReviewReportPage,
   SaasLandingPage,
   terrainMeshBackground,
 } from '@rtkelly-labs/design-system';
+import DocsHomePage from '@/apps/docs-home/page';
+import ThreeSidesPage from '@/apps/three-sides/page';
+import SpiralPage from '@/apps/spiral/page';
+import RidgelinePage from '@/apps/ridgeline/page';
+import PeaksPage from '@/apps/peaks/page';
+import EclipsePage from '@/apps/eclipse/page';
+import HorizonPage from '@/apps/horizon/page';
+import StillWaterPage from '@/apps/still-water/page';
+import MoonrisePage from '@/apps/moonrise/page';
+import LinesPage from '@/apps/lines/page';
 import KanbanBoard from '@/apps/kanban/board';
+import Console from '@/apps/observability/app';
 import InboxApp from '@/apps/inbox/app';
 import RepositorySettings from '@/apps/settings/repository-settings';
 import DeploymentConfiguration from '@/apps/configuration/deployment';
 import CalendarApp from '@/apps/calendar/app';
 import BlogFrontPage from '@/apps/blog/front-page';
 import BlogPostPage, { BlogNotePage } from '@/apps/blog/post';
+import VerdictLandingPage from '@/apps/landing-verdict/page';
 import EditorWorkbench from '@/apps/editor/workbench';
+import CodeExamples from '@/apps/code/app';
 import BackgroundsApp from '@/apps/backgrounds/app';
+import Display from '@/apps/display/page';
+import Colours from '@/apps/colours/app';
+import Desktop from '@/apps/desktop/app';
+import Sandbox from '@/apps/sandbox/app';
 import AtomicLadder from '@/tiers/AtomicLadder';
 import { CardStage } from '@/cards/CardStage';
 
 /** The sample pages, keyed by the slug in `./registry.ts`. */
-const SAMPLE_PAGES: Record<string, () => ReactNode> = {
+const SAMPLE_PAGES: Record<string, (props: { title?: string }) => ReactNode> = {
   kanban: () => <KanbanBoard />,
   inbox: () => (
     // Full height: the inbox's panes fill the viewport and scroll on their own. On a viewport too
@@ -41,6 +57,9 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
     </main>
   ),
   editor: () => <EditorWorkbench />,
+  desktop: () => <Desktop />,
+  display: () => <Display />,
+  colours: () => <Colours />,
   'landing-page': () => (
     <main id="main-content" className="relative isolate bg-surface-base text-content-primary">
       <div className="absolute inset-x-0 top-0 h-[44rem] mask-b-from-60%">
@@ -51,7 +70,18 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
       </div>
     </main>
   ),
-  observability: () => <ObservabilityConsole />,
+  'landing-verdict': () => <VerdictLandingPage />,
+  'docs-home': (props) => <DocsHomePage {...props} />,
+  'three-sides': (props) => <ThreeSidesPage {...props} />,
+  spiral: (props) => <SpiralPage {...props} />,
+  ridgeline: (props) => <RidgelinePage {...props} />,
+  peaks: (props) => <PeaksPage {...props} />,
+  eclipse: (props) => <EclipsePage {...props} />,
+  horizon: (props) => <HorizonPage {...props} />,
+  'still-water': (props) => <StillWaterPage {...props} />,
+  moonrise: (props) => <MoonrisePage {...props} />,
+  lines: (props) => <LinesPage {...props} />,
+  observability: () => <Console />,
   'review-report': () => (
     <main id="main-content" className="bg-surface-base text-content-primary">
       <ReviewReportPage report={DEFAULT_REVIEW_REPORT} />
@@ -61,11 +91,13 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
   blog: () => <BlogFrontPage />,
   'blog-post': () => <BlogPostPage />,
   'blog-note': () => <BlogNotePage />,
+  code: () => <CodeExamples />,
   backgrounds: () => (
     <main id="main-content">
       <BackgroundsApp />
     </main>
   ),
+  sandbox: () => <Sandbox />,
   'atomic-ladder': () => <AtomicLadder />,
   'card-palette': () => <CardStage card="palette" />,
   'card-type': () => <CardStage card="type" />,
@@ -74,8 +106,9 @@ const SAMPLE_PAGES: Record<string, () => ReactNode> = {
   'card-status': () => <CardStage card="status" />,
 };
 
-export function SamplePage({ slug }: { slug: string }) {
+/** `title` is what a front page says, in place of its own. */
+export function SamplePage({ slug, title }: { slug: string; title?: string }) {
   const render = SAMPLE_PAGES[slug];
   if (!render) throw new Error(`No sample page registered for "${slug}" in src/samples/index.tsx`);
-  return render();
+  return render({ title });
 }

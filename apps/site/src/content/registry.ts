@@ -1,7 +1,9 @@
-import type { DocsNavNode, TocEntry } from '@rtkelly-labs/design-system';
-import { CATEGORIES, POST_SECTIONS, catalogueEntry } from '@/lib/docs-data';
+import type { AppShellGroup, AppShellPage, TocEntry } from '@rtkelly-labs/design-system';
+import { CATEGORIES, POST_SECTIONS, catalogueEntry, storybookHref } from '@/lib/docs-data';
+import { CATALOGUE_HREF, REPO_URL, STORYBOOK_URL } from '@/lib/links';
 import type { SearchEntry } from '@/lib/search';
 import { ARTICLES } from './articles';
+import { catalogueSections } from './catalogue';
 import { barChart } from './components/bar-chart';
 import { button } from './components/button';
 import { dataTable } from './components/data-table';
@@ -12,14 +14,14 @@ import { SAMPLES, sampleHref } from './samples';
 import type { ArticleDef, ComponentPageDef, Section } from './types';
 
 /**
- * Every page on the site, and everything derived from the list: the sidebar,
+ * Every page on the site, and everything derived from the list: the index,
  * the pager order, the contents rail for each path, and the search index.
  * One list, so a page cannot be in the navigation and missing from search.
  */
 
 export const COMPONENT_PAGES: readonly ComponentPageDef[] = [button, input, modal, dataTable, barChart];
 
-export const componentHref = (page: ComponentPageDef) => `/docs/components/${page.slug}`;
+export const componentHref = (page: ComponentPageDef) => `${CATALOGUE_HREF}/${page.slug}`;
 
 export const propsSectionId = (name: string) => `props-${name.toLowerCase()}`;
 
@@ -53,54 +55,89 @@ export function componentSections(page: ComponentPageDef): Section[] {
   ];
 }
 
-/**
- * The sidebar. Components are filed by the category their Storybook title
- * declares, in the order `.storybook/sidebar.ts` gives the categories — so the
- * site and Storybook use one vocabulary and a recategorised story moves here
- * without an edit. Groups with no page yet are left out rather than stubbed.
- */
-export function buildNav(): DocsNavNode[] {
-  const byCategory = new Map<string, DocsNavNode[]>();
-  for (const page of COMPONENT_PAGES) {
-    const entry = catalogueEntry(page.name);
-    const key = entry.category ?? entry.group;
-    byCategory.set(key, [...(byCategory.get(key) ?? []), { label: page.name, href: componentHref(page) }]);
-  }
-  const order = CATEGORIES.Components ?? [];
-  const categories = [...byCategory.keys()].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+const plain = (markup: string) => markup.replace(/`/g, '');
 
-  const posts = (group: string): DocsNavNode[] =>
-    POSTS.filter((p) => p.group === group).map((p) => ({ label: p.title, href: p.href }));
-  // Order: Getting started, Foundations, Guides, Components. A group with no page is left out.
-  const articleGroups: DocsNavNode[] = [
-    { label: 'Getting started', items: ARTICLES.map((a) => ({ label: a.title, href: a.href })) },
-    { label: 'Foundations', items: posts('Foundations') },
-    { label: 'Guides', items: posts('Guides') },
-  ].filter((g) => g.items.length > 0);
+/** A page as the index lists it. Its headings are words it is found by. */
+const indexed = (href: string, label: string, lede: string, sections: readonly Section[], keywords = ''): AppShellPage => ({
+  id: href,
+  label,
+  href,
+  description: plain(lede),
+  keywords: [keywords, ...sections.map((s) => s.title)].join(' '),
+});
+
+const indexedArticles = (group: string): AppShellPage[] =>
+  ARTICLE_PAGES()
+    .filter((a) => a.group === group && a.href !== CATALOGUE_HREF)
+    .map((a) => indexed(a.href, a.title, a.lede, a.sections, a.keywords));
+
+/**
+ * The index: every place in the docs, and the way out of them. Components are
+ * filed by the category their Storybook title declares, in the order
+ * `.storybook/sidebar.ts` gives the categories, so the site and Storybook use
+ * one vocabulary and a recategorised story moves here without an edit. All of
+ * them are listed; one with no page here goes to its Storybook docs. A group
+ * with nothing in it is left out.
+ */
+export function buildIndex(): AppShellGroup[] {
+  const catalogue = ARTICLES.find((a) => a.href === CATALOGUE_HREF);
+  if (!catalogue) throw new Error(`No article at ${CATALOGUE_HREF}`);
+  const parts = catalogueSections().map((section) => ({
+    // Everything here is a component, so that group's name says nothing.
+    label: section.title.replace(/^Components \/ /, ''),
+    items: section.entries.map((entry): AppShellPage => {
+      const page = COMPONENT_PAGES.find((p) => p.name === entry.name);
+      return page
+        ? indexed(componentHref(page), page.name, page.lede, componentSections(page), page.keywords)
+        : { id: entry.storyId, label: entry.name, href: storybookHref(entry), description: entry.summary ?? '' };
+    }),
+  }));
 
   return [
-    ...articleGroups,
+    { label: 'Getting started', items: indexedArticles('Getting started') },
     {
       label: 'Components',
-      items: categories.map((category) => ({
-        label: category,
-        items: [...(byCategory.get(category) ?? [])].sort((a, b) => a.label.localeCompare(b.label)),
-      })),
+      items: [
+        {
+          id: catalogue.href,
+          label: catalogue.title,
+          href: catalogue.href,
+          note: parts.reduce((n, part) => n + part.items.length, 0),
+          keywords: catalogue.keywords,
+          groups: parts,
+        },
+      ],
     },
-  ];
+    { label: 'Foundations', items: indexedArticles('Foundations') },
+    { label: 'Guides', items: indexedArticles('Guides') },
+    {
+      label: 'Elsewhere',
+      items: [
+        { id: '/', label: 'Home', href: '/' },
+        {
+          id: '/examples',
+          label: 'Examples',
+          href: '/examples',
+          note: SAMPLES.length,
+          items: SAMPLES.map((s) => ({ id: sampleHref(s), label: s.title, href: sampleHref(s), description: plain(s.lede), keywords: s.components.join(' ') })),
+        },
+        { id: 'storybook', label: 'Storybook', href: STORYBOOK_URL },
+        { id: 'github', label: 'GitHub', href: REPO_URL, keywords: 'source repository code' },
+      ],
+    },
+  ].filter((group) => group.items.length > 0);
 }
 
-/** Every page href in sidebar order: the reading order the pager follows. */
+/** Every page that is written, in the order they are read: articles, posts, then components by category. */
 export function readingOrder(): { label: string; href: string }[] {
-  const out: { label: string; href: string }[] = [];
-  const walk = (nodes: readonly DocsNavNode[]) => {
-    for (const node of nodes) {
-      if (node.href) out.push({ label: node.label, href: node.href });
-      if (node.items) walk(node.items);
-    }
-  };
-  walk(buildNav());
-  return out;
+  const order = CATEGORIES.Components ?? [];
+  const at = (page: ComponentPageDef) => order.indexOf(catalogueEntry(page.name).category ?? '');
+  return [
+    ...ARTICLE_PAGES().map((a) => ({ label: a.title, href: a.href })),
+    ...[...COMPONENT_PAGES]
+      .sort((a, b) => at(a) - at(b) || a.name.localeCompare(b.name))
+      .map((page) => ({ label: page.name, href: componentHref(page) })),
+  ];
 }
 
 export function pagerFor(href: string) {
@@ -119,8 +156,6 @@ export function tocByPath(): Record<string, TocEntry[]> {
   for (const page of COMPONENT_PAGES) out[componentHref(page)] = toToc(componentSections(page));
   return out;
 }
-
-const plain = (markup: string) => markup.replace(/`/g, '');
 
 export function searchIndex(): SearchEntry[] {
   const entries: SearchEntry[] = [];

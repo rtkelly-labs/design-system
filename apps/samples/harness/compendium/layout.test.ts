@@ -102,12 +102,12 @@ test('computeGridGeometry stays strictly within A4 printable bounds and preserve
   }
 });
 
-test('paginatePlates pairs sketch and midnight on one sheet in single-variant mode', () => {
+test('paginatePlates pairs sketch and slate on one sheet in single-variant mode', () => {
   const plates: PlateRecord[] = [
     samplePlate({ widthId: 'desktop', level: 'sketch' }),
-    samplePlate({ widthId: 'desktop', level: 'midnight' }),
+    samplePlate({ widthId: 'desktop', level: 'slate' }),
     samplePlate({ widthId: 'phone', level: 'sketch' }),
-    samplePlate({ widthId: 'phone', level: 'midnight' }),
+    samplePlate({ widthId: 'phone', level: 'slate' }),
   ];
 
   const sheets = paginatePlates(plates, 1, 2);
@@ -130,12 +130,12 @@ test('paginatePlates puts variants side by side in comparison mode', () => {
   const plates: PlateRecord[] = [
     samplePlate({ widthId: 'desktop', level: 'sketch', variantId: 'v1' }),
     samplePlate({ widthId: 'desktop', level: 'sketch', variantId: 'v2' }),
-    samplePlate({ widthId: 'desktop', level: 'midnight', variantId: 'v1' }),
-    samplePlate({ widthId: 'desktop', level: 'midnight', variantId: 'v2' }),
+    samplePlate({ widthId: 'desktop', level: 'slate', variantId: 'v1' }),
+    samplePlate({ widthId: 'desktop', level: 'slate', variantId: 'v2' }),
     samplePlate({ widthId: 'phone', level: 'sketch', variantId: 'v1' }),
     samplePlate({ widthId: 'phone', level: 'sketch', variantId: 'v2' }),
-    samplePlate({ widthId: 'phone', level: 'midnight', variantId: 'v1' }),
-    samplePlate({ widthId: 'phone', level: 'midnight', variantId: 'v2' }),
+    samplePlate({ widthId: 'phone', level: 'slate', variantId: 'v1' }),
+    samplePlate({ widthId: 'phone', level: 'slate', variantId: 'v2' }),
   ];
 
   const sheets = paginatePlates(plates, 2, 2);
@@ -144,16 +144,16 @@ test('paginatePlates puts variants side by side in comparison mode', () => {
   assert.equal(sheets[0]!.geometry.columns, 2);
   assert.equal(sheets[0]!.geometry.rows, 2);
   assert.equal(sheets[1]!.levelScope, 'sketch');
-  assert.equal(sheets[2]!.levelScope, 'midnight');
+  assert.equal(sheets[2]!.levelScope, 'slate');
 });
 
 test('renderCompendiumHtml includes required plate metadata and no-op weight notice', async () => {
-  const plates = [samplePlate({ level: 'sketch' }), samplePlate({ level: 'midnight' })];
+  const plates = [samplePlate({ level: 'sketch' }), samplePlate({ level: 'slate' })];
   const sheets = paginatePlates(plates, 1, 2);
   const html = await inlineStyles(renderCompendiumHtml({
     title: 'Samples Compendium',
     variants: [SAMPLE_VARIANT],
-    levels: ['sketch', 'midnight'],
+    levels: ['sketch', 'slate'],
     widths: ['desktop'],
     weights: ['default'],
     sheets,
@@ -175,9 +175,9 @@ test('paginateSummaryPlates keeps one A4 page per sample within printable bounds
   // Single weight with desktop + phone: both rows fit on 1 page per sample.
   const singleWeightPlates: PlateRecord[] = [
     samplePlate({ sample: 'kanban', pathId: 'default', widthId: 'desktop', level: 'sketch' }),
-    samplePlate({ sample: 'kanban', pathId: 'default', widthId: 'desktop', level: 'midnight' }),
+    samplePlate({ sample: 'kanban', pathId: 'default', widthId: 'desktop', level: 'slate' }),
     samplePlate({ sample: 'kanban', pathId: 'default', widthId: 'phone', level: 'sketch' }),
-    samplePlate({ sample: 'kanban', pathId: 'default', widthId: 'phone', level: 'midnight' }),
+    samplePlate({ sample: 'kanban', pathId: 'default', widthId: 'phone', level: 'slate' }),
     // Non-default path must be excluded from summary.
     samplePlate({ sample: 'kanban', pathId: 'drawer-open', widthId: 'desktop', level: 'sketch' }),
   ];
@@ -194,9 +194,9 @@ test('paginateSummaryPlates keeps one A4 page per sample within printable bounds
   // Two weights (strong + quiet): desktop rows only, still 1 page per sample.
   const dualWeightPlates: PlateRecord[] = [
     samplePlate({ weight: 'strong', weightNoOp: false, widthId: 'desktop', level: 'sketch' }),
-    samplePlate({ weight: 'strong', weightNoOp: false, widthId: 'desktop', level: 'midnight' }),
+    samplePlate({ weight: 'strong', weightNoOp: false, widthId: 'desktop', level: 'slate' }),
     samplePlate({ weight: 'quiet', weightNoOp: false, widthId: 'desktop', level: 'sketch' }),
-    samplePlate({ weight: 'quiet', weightNoOp: false, widthId: 'desktop', level: 'midnight' }),
+    samplePlate({ weight: 'quiet', weightNoOp: false, widthId: 'desktop', level: 'slate' }),
     samplePlate({ weight: 'strong', weightNoOp: false, widthId: 'phone', level: 'sketch' }),
     samplePlate({ weight: 'quiet', weightNoOp: false, widthId: 'phone', level: 'sketch' }),
   ];
@@ -215,8 +215,8 @@ test('paginateSummaryPlates puts variants side by side at desktop width in compa
   const plates: PlateRecord[] = [
     samplePlate({ variantId: 'v1', widthId: 'desktop', level: 'sketch' }),
     samplePlate({ variantId: 'v2', widthId: 'desktop', level: 'sketch' }),
-    samplePlate({ variantId: 'v1', widthId: 'desktop', level: 'midnight' }),
-    samplePlate({ variantId: 'v2', widthId: 'desktop', level: 'midnight' }),
+    samplePlate({ variantId: 'v1', widthId: 'desktop', level: 'slate' }),
+    samplePlate({ variantId: 'v2', widthId: 'desktop', level: 'slate' }),
     samplePlate({ variantId: 'v1', widthId: 'phone', level: 'sketch' }),
     samplePlate({ variantId: 'v2', widthId: 'phone', level: 'sketch' }),
   ];
@@ -230,7 +230,7 @@ test('paginateSummaryPlates puts variants side by side at desktop width in compa
     sheets[0]!.rows[0]!.plates.map((p) => p.variantId),
     ['v1', 'v2'],
   );
-  assert.equal(sheets[0]!.rows[1]!.level, 'midnight');
+  assert.equal(sheets[0]!.rows[1]!.level, 'slate');
   assert.ok(sheets[0]!.totalWidthMm <= CONTENT_WIDTH_MM + 1e-6);
   assert.ok(sheets[0]!.totalHeightMm <= CONTENT_HEIGHT_MM + 1e-6);
 
@@ -242,7 +242,7 @@ test('paginateSummaryPlates puts variants side by side at desktop width in compa
 test('buildSummaryJson and renderSummaryCompendiumHtml emit expected agent JSON shape and HTML', () => {
   const plates: PlateRecord[] = [
     samplePlate({ level: 'sketch', summaryImagePath: 'plates-summary/kanban-sketch.jpg' }),
-    samplePlate({ level: 'midnight', summaryImagePath: 'plates-summary/kanban-midnight.jpg' }),
+    samplePlate({ level: 'slate', summaryImagePath: 'plates-summary/kanban-slate.jpg' }),
   ];
   const sheets = paginateSummaryPlates(plates, 1, 2);
   const json = buildSummaryJson(sheets, [SAMPLE_VARIANT]);
@@ -271,7 +271,7 @@ test('buildSummaryJson and renderSummaryCompendiumHtml emit expected agent JSON 
   const html = renderSummaryCompendiumHtml({
     title: 'Samples Compendium — Summary',
     variants: [SAMPLE_VARIANT],
-    levels: ['sketch', 'midnight'],
+    levels: ['sketch', 'slate'],
     widths: ['desktop'],
     weights: ['default'],
     sheets,
@@ -283,34 +283,31 @@ test('buildSummaryJson and renderSummaryCompendiumHtml emit expected agent JSON 
   assert.match(html, /align: 1\/3 rows &gt;1px \(max Δh 4px · Δy 2px\)/);
 });
 
-test('CLI arg parsing accepts local, git, npm and path variants with optional labels and --edition', () => {
+test('CLI arg parsing accepts local and git variants with optional labels and --edition', () => {
   assert.deepEqual(parseVariantArg('main=git:origin/main', 0), {
     id: 'v1-main',
     label: 'main',
     designSystem: 'git:origin/main',
   });
-  assert.deepEqual(parseVariantArg('npm:0.21.0', 1), {
-    id: 'v2-npm_0.21.0',
-    label: 'npm:0.21.0',
-    designSystem: 'npm:0.21.0',
-  });
-  assert.deepEqual(parseVariantArg('local=path:../design-system', 2), {
-    id: 'v3-local',
-    label: 'local',
-    designSystem: 'path:../design-system',
+  assert.deepEqual(parseVariantArg('git:v0.21.0', 1), {
+    id: 'v2-git_v0.21.0',
+    label: 'git:v0.21.0',
+    designSystem: 'git:v0.21.0',
   });
   assert.deepEqual(parseVariantArg('head=local', 3), {
     id: 'v4-head',
     label: 'head',
     designSystem: 'local',
   });
-  assert.throws(() => parseVariantArg('invalid-source', 0), /expected local, git:<ref>/);
+  for (const refused of ['invalid-source', 'npm:0.21.0', 'path:../design-system']) {
+    assert.throws(() => parseVariantArg(refused, 0), /expected local, git:<ref>/);
+  }
 
   const defaults = parseCompendiumArgs([], '/repo');
   assert.equal(defaults.edition, 'both');
 
   const opts = parseCompendiumArgs(
-    ['--edition', 'summary', '--variant', 'git:origin/main', '--variant', 'npm:0.21.0', '--widths', 'phone', '--weights', 'strong,quiet'],
+    ['--edition', 'summary', '--variant', 'git:origin/main', '--variant', 'git:v0.21.0', '--widths', 'phone', '--weights', 'strong,quiet'],
     '/repo',
   );
   assert.equal(opts.edition, 'summary');

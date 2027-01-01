@@ -15,7 +15,7 @@ export default function ExamplesIndex() {
     <SiteChrome>
       <div className="mx-auto max-w-6xl px-4 pt-10 pb-16 md:px-6">
         <PageIntro
-          eyebrow="EXAMPLES"
+          eyebrow="Examples"
           title="Whole pages, from the box"
           lede="Each example is a composition the package exports, rendered full-page with its own sample data. Switch the level from the bar at the top of any of them."
         />
@@ -30,7 +30,7 @@ export default function ExamplesIndex() {
                 <span className="text-content-secondary">{sample.lede}</span>
                 <span className="font-mono text-xs text-content-muted">{sample.components.join(' · ')}</span>
               </Link>
-              <div className="flex justify-between border-t-2 border-edge-strong px-5 py-2 font-mono text-xs font-bold uppercase tracking-wider">
+              <div className="flex justify-between border-t-2 border-edge-strong px-5 py-2 font-sans text-xs font-bold">
                 <Link href={sampleHref(sample)} className="text-accent-primary no-underline hover:underline">
                   Open →<span className="sr-only"> {sample.title}</span>
                 </Link>

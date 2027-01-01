@@ -35,10 +35,31 @@ describe('Input', () => {
     expect(screen.queryByText('32 characters')).toBeNull();
   });
 
+  it('draws one red outline when a field in error is focused, not a blue ring round a red border', () => {
+    render(<><Input label="Key" error="Too short" /><Input label="Name" /></>);
+    const classes = (name: string) => screen.getByLabelText(name).className.split(/\s+/);
+    expect(classes('Key')).toContain('[--ds-focus-color:var(--ds-intent-danger)]');
+    expect(classes('Key')).toContain('[--ds-focus-offset:0px]');
+    expect(classes('Name').join(' ')).not.toContain('--ds-focus');
+  });
+
   it('marks the border with the danger intent while in error', () => {
     const { container } = render(<Input label="Key" error="Too short" />);
 
     expect(container.querySelector('input')?.className).toContain('border-intent-danger');
+  });
+
+  // One recipe draws all four, so the accent's focus border has to be gone from each.
+  it.each([
+    ['Input', <Input key="i" label="Key" error="Too short" />],
+    ['TextArea', <TextArea key="t" label="Key" error="Too short" />],
+    ['Select', <Select key="s" label="Key" error="Too short" options={[]} />],
+    ['native Select', <Select key="n" native label="Key" error="Too short" options={[]} />],
+  ])('%s keeps the danger border while focused', (_, field) => {
+    const { container } = render(field);
+    const classes = container.querySelector('[data-slot="field-control"], [data-slot="select-trigger"]')?.className.split(' ');
+
+    expect(classes?.filter((name) => name.startsWith('focus:border'))).toEqual(['focus:border-intent-danger']);
   });
 
   it('forwards arbitrary input attributes', () => {

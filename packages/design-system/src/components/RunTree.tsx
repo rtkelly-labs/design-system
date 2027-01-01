@@ -1,45 +1,49 @@
 'use client';
 
-import { ChevronDown, ChevronRight } from 'lucide-react';
-import { forwardRef, useMemo, type HTMLAttributes, type KeyboardEvent } from 'react';
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon, FailedIcon, HandIcon } from '../icons';
+import { useMemo, type HTMLAttributes, type KeyboardEvent, type RefAttributes } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { nearestShown, useRovingFocus } from '../hooks/useRovingFocus';
 import { recipe } from '../lib/recipe';
 import { buildRunTree, visibleRunNodes, type RunNode, type RunNodeStatus } from '../lib/runTree';
 import { buildTrace, formatTraceCost, formatTraceDuration, formatTraceTokens, type BuildTraceOptions, type TraceModel, type TraceSpanInput } from '../lib/trace';
+import { runTree as runTreeMessages } from '../messages/en/traces';
+import type { Labels, MessagesOf } from '../messages/messages';
+import { useLocale, useMessages } from './LocaleProvider';
 import { Spinner } from './Spinner';
 
-const STATUS_WORD: Record<RunNodeStatus, string> = { running: 'running', waiting: 'needs you', done: 'done', failed: 'failed' };
+/** Which message is the word for a status. */
+const STATUS_WORD = { running: 'statusRunning', waiting: 'statusWaiting', done: 'statusDone', failed: 'statusFailed' } as const satisfies Record<RunNodeStatus, keyof MessagesOf<'runTree'>>;
 
 const runTree = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col border-2 border-edge-default strong:border-edge-strong bg-surface-raised text-content-primary',
-    header: 'flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b-2 border-edge-strong px-3 py-2 text-sm',
-    // A stat value, so mono at stat scale (DESIGN.md §7).
-    total: 'font-sans text-lg font-bold leading-none tabular-nums',
+    root: 'flex min-w-0 flex-col border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base text-content-primary',
+    header: 'flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b strong:border-b-2 border-edge-subtle strong:border-edge-strong bg-surface-raised px-3 py-2 type-data',
+    // The run's one large figure. It shares a line with the counts, so a heading's size and not a stat's.
+    total: 'type-heading-3 tabular-nums leading-none',
     count: 'text-content-muted',
     running: 'inline-flex items-center gap-1.5 text-intent-info',
     // The one emphasised count is the one that needs a person (DESIGN.md §9).
-    waiting: 'font-semibold text-intent-warning',
+    waiting: 'type-strong text-intent-warning',
     tree: 'flex flex-col py-1',
-    row: 'grid cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 border-l-2 border-transparent px-3 py-1.5 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
+    row: 'grid cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 border-l-4 border-transparent py-1.5 pr-3 pl-2.5 hover:bg-surface-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
     who: 'flex min-w-0 items-center gap-1.5',
     guide: 'h-8 w-3 flex-none border-l-2 border-edge-subtle',
-    toggle: 'w-3.5 flex-none text-content-muted',
+    toggle: 'w-4 flex-none text-content-muted',
     label: 'flex min-w-0 flex-col',
-    name: 'font-semibold',
-    model: 'font-mono text-xs text-content-muted',
-    task: 'truncate text-sm text-content-secondary',
-    state: 'inline-flex items-center gap-1 border border-current px-1.5 text-xs font-semibold whitespace-nowrap',
+    name: 'type-data type-strong',
+    model: 'type-code text-content-muted',
+    task: 'truncate type-data text-content-secondary',
+    state: 'inline-flex items-center gap-1 border border-current px-1.5 type-label whitespace-nowrap',
     money: 'flex min-w-[4.5rem] flex-col items-end',
-    cost: 'font-sans text-sm font-bold tabular-nums',
-    time: 'text-xs tabular-nums text-content-muted',
-    folded: 'text-xs text-content-muted',
-    errors: 'text-xs font-semibold text-intent-danger',
-    empty: 'px-3 py-4 text-sm text-content-muted',
+    cost: 'type-data type-strong',
+    time: 'relative type-note tabular-nums text-content-muted',
+    folded: 'type-note text-content-muted',
+    errors: 'type-note type-strong text-intent-danger',
+    empty: 'px-3 py-4 type-data text-content-muted',
   },
   variants: {
-    selected: { true: { row: 'border-accent-primary bg-surface-sunken' } },
+    selected: { true: { row: 'border-accent-primary bg-surface-raised' } },
     status: {
       running: { state: 'text-intent-info' },
       waiting: { state: 'text-intent-warning' },
@@ -48,20 +52,6 @@ const runTree = recipe({
     },
   },
 });
-
-/** What a screen reader hears for one agent: the row, said in words. */
-export function describeRunNode(node: RunNode, currency?: string): string {
-  return [
-    node.name,
-    ...(node.model ? [node.model] : []),
-    STATUS_WORD[node.status],
-    node.task,
-    ...(node.cost !== undefined ? [`${formatTraceCost(node.cost, currency)}${node.partial ? ' so far' : ''}`] : []),
-    formatTraceDuration(node.duration),
-    ...(node.toolCalls ? [`${node.toolCalls} tool ${node.toolCalls === 1 ? 'call' : 'calls'}`] : []),
-    ...(node.errors ? [`${node.errors} failed below`] : []),
-  ].join(', ');
-}
 
 export interface RunTreeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSelect'> {
   /** The run's spans, or a model built with `buildTrace`. Only agent spans become rows. */
@@ -86,8 +76,10 @@ export interface RunTreeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSe
   defaultCollapsed?: readonly string[];
   /** Called with the new folded set when a branch is folded or unfolded. */
   onCollapsedChange?: (ids: string[]) => void;
-  /** Accessible name for the tree. Default `Agents`. */
+  /** Accessible name for the tree. Default: the `label` message, `Agents`. */
   label?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'runTree'>;
 }
 
 /**
@@ -106,8 +98,9 @@ export interface RunTreeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSe
  * or Space selects), per the one-interaction-library rule. The header carries
  * the region's one live mark; the rows hold theirs still (`DESIGN.md` §8).
  */
-export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree(
+export function RunTree(
   {
+    ref,
     spans,
     now,
     price,
@@ -119,11 +112,11 @@ export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree
     collapsed: collapsedProp,
     defaultCollapsed = [],
     onCollapsedChange,
-    label = 'Agents',
+    label,
+    labels,
     className,
     ...props
-  },
-  ref,
+  }: RunTreeProps & RefAttributes<HTMLDivElement>,
 ) {
   const tree = useMemo(() => buildRunTree(buildTrace(spans, { now, price, costAttribute })), [spans, now, price, costAttribute]);
   const [selectedId, setSelectedId] = useControllableState<string | null>(selectedProp, defaultSelectedId, onSelectedChange);
@@ -131,6 +124,8 @@ export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree
   const collapsed = useMemo(() => new Set(collapsedList), [collapsedList]);
   const rows = useMemo(() => visibleRunNodes(tree, collapsed), [tree, collapsed]);
   const styles = runTree();
+  const messages = useMessages('runTree', runTreeMessages, labels);
+  const locale = useLocale();
 
   // A row hidden by a fold, controlled or not, hands the tab stop to its nearest visible ancestor.
   const { tabStop, moveTo, itemProps } = useRovingFocus<HTMLDivElement>((activeId) =>
@@ -175,22 +170,22 @@ export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree
   return (
     <div ref={ref} data-slot="run-tree" {...props} className={styles.root({ className })}>
       <div data-slot="run-tree-header" className={styles.header()}>
-        {summary.cost !== undefined ? <span data-slot="run-tree-total" className={styles.total()}>{formatTraceCost(summary.cost, currency)}</span> : null}
+        {summary.cost !== undefined ? <span data-slot="run-tree-total" className={styles.total()}>{formatTraceCost(summary.cost, currency, locale)}</span> : null}
         <span data-slot="run-tree-count" className={styles.count()}>
-          {summary.agents} {summary.agents === 1 ? 'agent' : 'agents'}
+          {messages.agents(summary.agents)}
         </span>
         {summary.running ? (
           <span data-slot="run-tree-running" className={styles.running()}>
             <Spinner size="sm" accent="current" label="" aria-hidden="true" />
-            {summary.running} running
+            {messages.running(summary.running)}
           </span>
         ) : null}
-        {summary.waiting ? <span data-slot="run-tree-waiting" className={styles.waiting()}>! {summary.waiting} needs you</span> : null}
+        {summary.waiting ? <span data-slot="run-tree-waiting" className={styles.waiting()}><HandIcon /> {messages.waiting(summary.waiting)}</span> : null}
       </div>
       {rows.length ? (
         <div
           role="tree"
-          aria-label={label}
+          aria-label={label ?? messages.label}
           data-slot="run-tree-items"
           className={styles.tree()}
         >
@@ -207,7 +202,6 @@ export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree
                 aria-level={node.depth + 1}
                 aria-expanded={hasChildren ? open : undefined}
                 aria-selected={selected}
-                aria-label={describeRunNode(node, currency)}
                 data-slot="run-tree-node"
                 data-run-id={node.id}
                 data-status={node.status}
@@ -223,30 +217,32 @@ export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree
                     <span key={index} aria-hidden="true" data-slot="run-tree-guide" className={styles.guide()} />
                   ))}
                   <span aria-hidden="true" data-slot="run-tree-toggle" className={styles.toggle()}>
-                    {hasChildren ? open ? <ChevronDown size={14} /> : <ChevronRight size={14} /> : null}
+                    {hasChildren ? open ? <ChevronDownIcon size="sm" /> : <ChevronRightIcon size="sm" /> : null}
                   </span>
                   <span data-slot="run-tree-label" className={styles.label()}>
                     <span>
                       <span data-slot="run-tree-name" className={styles.name()}>{node.name}</span> {node.model ? <span data-slot="run-tree-model" className={styles.model()}>{node.model}</span> : null}
-                    </span>
+                    </span>{' '}
                     <span data-slot="run-tree-task" className={styles.task()}>
                       {node.task}
-                      {node.toolCalls ? ` · ${node.toolCalls} tool ${node.toolCalls === 1 ? 'call' : 'calls'}` : ''}
-                      {!open && node.descendants ? <span data-slot="run-tree-folded" className={styles.folded()}> · +{node.descendants} {node.descendants === 1 ? 'agent' : 'agents'}</span> : null}
-                      {node.errors ? <span data-slot="run-tree-errors" className={styles.errors()}> · {node.errors} failed below</span> : null}
+                      {node.toolCalls ? ` · ${messages.toolCalls(node.toolCalls)}` : ''}
+                      {!open && node.descendants ? <span data-slot="run-tree-folded" className={styles.folded()}> · {messages.folded(node.descendants)}</span> : null}
+                      {node.errors ? <span data-slot="run-tree-errors" className={styles.errors()}> · {messages.failedBelow(node.errors)}</span> : null}
                     </span>
                   </span>
-                </span>
-                <span aria-hidden="true" data-slot="run-tree-state" className={styles.state({ status: node.status })}>
+                </span>{' '}
+                <span data-slot="run-tree-state" className={styles.state({ status: node.status })}>
                   {/* Separate elements, so the flex gap separates mark and word. */}
-                  {node.status === 'running' ? <Spinner size="sm" accent="current" still label="" /> : <span>{node.status === 'waiting' ? '!' : node.status === 'done' ? '✓' : '✕'}</span>}
-                  <span>{STATUS_WORD[node.status]}</span>
-                </span>
-                <span aria-hidden="true" data-slot="run-tree-cost" className={styles.money()}>
-                  {node.cost !== undefined ? <span data-slot="run-tree-amount" className={styles.cost()}>{formatTraceCost(node.cost, currency)}</span> : null}
+                  {node.status === 'running' ? <Spinner size="sm" accent="current" still label="" aria-hidden="true" /> : <span>{node.status === 'waiting' ? <HandIcon /> : node.status === 'done' ? <CheckIcon /> : <FailedIcon />}</span>}
+                  <span>{messages[STATUS_WORD[node.status]]}</span>
+                </span>{' '}
+                <span data-slot="run-tree-cost" className={styles.money()}>
+                  {node.cost !== undefined ? <span data-slot="run-tree-amount" className={styles.cost()}>{formatTraceCost(node.cost, currency, locale)}</span> : null}{' '}
                   <span data-slot="run-tree-time" className={styles.time()}>
                     {formatTraceDuration(node.duration)}
-                    {node.tokens ? ` · ${formatTraceTokens(node.tokens)} tokens` : ''}
+                    {node.tokens ? ` · ${messages.tokens(formatTraceTokens(node.tokens))}` : ''}
+                    {/* The row takes its name from its text, because the width decides how much of the task is in it. */}
+                    {node.cost !== undefined && node.partial ? <span className="sr-only">{messages.costSoFar}</span> : null}
                   </span>
                 </span>
               </div>
@@ -254,10 +250,8 @@ export const RunTree = forwardRef<HTMLDivElement, RunTreeProps>(function RunTree
           })}
         </div>
       ) : (
-        <p data-slot="run-tree-empty" className={styles.empty()}>No agents in this run.</p>
+        <p data-slot="run-tree-empty" className={styles.empty()}>{messages.empty}</p>
       )}
     </div>
   );
-});
-
-RunTree.displayName = 'RunTree';
+}

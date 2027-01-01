@@ -1,5 +1,5 @@
 import { Bullet as MicroBullet } from '@microcharts/react/bullet';
-import { forwardRef, type HTMLAttributes } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import { type AccentToken, accentVar } from '../lib/theme';
 
@@ -24,6 +24,9 @@ export interface BulletChartProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   label?: 'none' | 'value' | 'both';
 }
 
+/** Which numbers to print, not words to read: a key that `@microcharts/react` takes. */
+const NO_NUMBERS = 'none';
+
 /**
  * High-density KPI benchmark comparison indicator.
  *
@@ -31,8 +34,9 @@ export interface BulletChartProps extends Omit<HTMLAttributes<HTMLDivElement>, '
  * comparison. Sits cleanly inside StatCards, table cells, or dashboard summaries
  * with zero client JS runtime requirements and theme ladder token awareness.
  */
-export const BulletChart = forwardRef<HTMLDivElement, BulletChartProps>(function BulletChart(
+export function BulletChart(
   {
+    ref,
     value,
     target,
     bands,
@@ -41,11 +45,10 @@ export const BulletChart = forwardRef<HTMLDivElement, BulletChartProps>(function
     height = 20,
     title,
     summary,
-    label = 'none',
+    label = NO_NUMBERS,
     className,
     ...props
-  },
-  ref,
+  }: BulletChartProps & RefAttributes<HTMLDivElement>,
 ) {
   const barColor = accentVar(accent);
 
@@ -70,6 +73,4 @@ export const BulletChart = forwardRef<HTMLDivElement, BulletChartProps>(function
       />
     </div>
   );
-});
-
-BulletChart.displayName = 'BulletChart';
+}

@@ -4,9 +4,10 @@
  * `src/slots/fixtures.tsx`. A new component is held to the contract by having a story.
  */
 
-import { isValidElement } from 'react';
-import type { ComponentType, ReactNode } from 'react';
+import { isValidElement, useEffect } from 'react';
+import type { ComponentProps, ComponentType, ReactNode } from 'react';
 import * as ds from '../index';
+import { A11yProvider } from '../components/A11yProvider';
 import { ThemeProvider } from '../components/ThemeProvider';
 import { TimeRangeProvider } from '../components/TimeRange';
 import { analyse } from '../slots/exports';
@@ -21,14 +22,25 @@ export interface Subject {
   candidates: Props[];
 }
 
+/** An area with the right button pressed on it, since that is all that opens a `ContextMenu`. */
+function Pressed(props: ComponentProps<'p'>) {
+  useEffect(() => {
+    document.querySelector('[data-pressed]')?.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+  }, []);
+  return <p {...props} data-pressed="" />;
+}
+
 /**
  * For a component every story draws through a `render` function, where the props cannot be read
  * back, and for one `analyse()` files as a part of another though it stands alone.
  */
 const PROPS: Record<string, Props> = {
   ActivityGrid: { data: [{ date: '2026-01-05', count: 2 }] },
+  ComparisonPoint: { kind: 'merge-base', commit: { id: 'b' }, base: { id: 'a' } },
+  CommitGraph: { commits: [{ id: 'b', parents: ['a'], subject: 'Second' }, { id: 'a', subject: 'First' }] },
   GanttChart: { items: [{ label: 'Build', start: '2026-01-05', end: '2026-01-09' }] },
   TextArea: { label: 'Notes' },
+  ContextMenu: { label: 'Row', trigger: <Pressed />, children: 'x' },
   MobileNav: { label: 'Site', children: 'x', defaultOpen: true },
   ResourceState: { state: { data: 'ready' }, children: String },
 };
@@ -37,7 +49,9 @@ const PROPS: Record<string, Props> = {
 export function Frame({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider>
-      <TimeRangeProvider now={0}>{children}</TimeRangeProvider>
+      <A11yProvider persist={false}>
+        <TimeRangeProvider now={0}>{children}</TimeRangeProvider>
+      </A11yProvider>
     </ThemeProvider>
   );
 }

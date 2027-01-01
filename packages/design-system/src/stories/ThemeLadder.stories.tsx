@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import React from 'react';
 import { ThemeProvider } from '../components/ThemeProvider';
 import { Button } from '../components/Button';
@@ -44,21 +44,21 @@ function LevelPanel({ level }: { level: ThemeLevel }) {
       className="bg-surface-base text-content-primary border-2 border-edge-strong p-6 flex flex-col gap-4"
     >
       <div className="flex flex-col gap-1">
-        <span className="font-mono text-xs uppercase tracking-[0.18em] text-content-muted">
+        <span className="text-xs text-content-muted">
           {definition.polarity}
         </span>
-        <span className="font-display text-2xl font-bold">[ {definition.label} ]</span>
+        <span className="font-display text-2xl font-bold">{definition.label}</span>
         <span className="text-sm text-content-secondary">{definition.description}</span>
       </div>
 
       <div className="flex gap-2 flex-wrap">
         <Badge>v1.1.0</Badge>
-        <Button size="sm" bracketed>
+        <Button size="sm">
           Action
         </Button>
       </div>
 
-      <Card title="Raised surface" description="Elevation, border and shadow all follow the level." />
+      <Card variant="card" title="Raised surface" description="Elevation, border and shadow all follow the level." />
 
       {/* The mark itself changes with polarity — terminal rule on the dark
           levels, hand-ruled pencil dash on the light ones. */}
@@ -123,7 +123,7 @@ export const ContrastMatrix: Story = {
           return (
             <div key={level} className="mb-6">
               <h3 className="font-display text-lg font-bold mb-2">
-                [ {LEVELS[level].label} ] tightest 8 of{' '}
+                {LEVELS[level].label}: tightest 8 of{' '}
                 {results.filter((r) => r.level === level).length}
               </h3>
               <table className="w-full border-collapse border-2 border-edge-strong">
@@ -145,4 +145,27 @@ export const ContrastMatrix: Story = {
       </div>
     );
   },
+};
+
+/** A panel inside a panel. Each takes its own level, and nothing leaks in from the one around it. */
+export const Nested: Story = {
+  render: () => (
+    <>
+      {THEME_LEVELS.reduceRight<React.ReactNode>((inside, level) => (
+        <ThemeProvider
+          scoped
+          defaultLevel={level}
+          persist={false}
+          followSystem={false}
+          className="grid gap-4 border-2 border-edge-strong bg-surface-base p-6 text-content-primary"
+        >
+          <span className="flex items-center gap-3 type-strong">
+            {LEVELS[level].label}
+            <Badge accent="primary">primary</Badge>
+          </span>
+          {inside}
+        </ThemeProvider>
+      ), null)}
+    </>
+  ),
 };

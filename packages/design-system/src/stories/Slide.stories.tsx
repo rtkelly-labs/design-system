@@ -1,7 +1,6 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Slide } from '../components/slides/Slide';
-import { BracketText } from '../components/BracketText';
 
 const meta: Meta<typeof Slide> = {
   title: 'Presentation/Slide',
@@ -16,11 +15,13 @@ type Story = StoryObj<typeof Slide>;
 /** A single slide. `SlideDeck` composes these with navigation around them. */
 export const Default: Story = {
   args: {
-    title: 'One stack, three modes',
-    children: <p>Dark, dim and sketch resolve from the same semantic layer.</p>,
+    title: 'One stack, two levels',
+    children: <p>Slate and Sketch resolve from the same semantic layer.</p>,
+    footer: 'Design systems meetup, 12 March',
   },
 };
 
+/** A line under the title, in the accent. */
 export const WithSubtitle: Story = {
   args: {
     title: 'Composition',
@@ -28,7 +29,7 @@ export const WithSubtitle: Story = {
     children: (
       <p>
         The system publishes primitives; the site documents what it builds on top —{' '}
-        <BracketText accent="primary">ryankelly.dev (site)</BracketText>.
+        <strong>ryankelly.dev (site)</strong>.
       </p>
     ),
   },

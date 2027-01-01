@@ -5,19 +5,19 @@
  * rendering and the design system's semantic token classes.
  */
 
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '../../../lib/recipe';
 import type { FigurePalette, Glyphs } from './FigureFrame';
+import { activityGrid as activityGridMessages } from '../../../messages/en/figures';
+import { withLabels } from '../../../messages/messages';
+import type { Labels, MessagesOf } from '../../../messages/messages';
 
 const DAY_MS = 86_400_000;
 const MAX_DAYS = 3660;
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
 const DEFAULT_GLYPHS = ['·', '░', '▒', '▓', '█'];
 
 function glyphsOf(glyphs?: Glyphs): readonly string[] {
   if (Array.isArray(glyphs)) return glyphs.length ? glyphs : DEFAULT_GLYPHS;
-  if (glyphs === 'ascii') return ['.', '-', '=', '#', '@'];
-  if (glyphs === 'hash') return ['.', ':', '+', '#', '█'];
   if (glyphs === 'bar') return ['▁', '▂', '▃', '▅', '█'];
   return DEFAULT_GLYPHS;
 }
@@ -49,6 +49,8 @@ export interface ActivityGridProps extends React.HTMLAttributes<HTMLElement> {
   glyphs?: Glyphs;
   /** Accent palette used for intensity levels. */
   palette?: FigurePalette;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'activityGrid'>;
   /** Additional classes for the renderer root. */
   className?: string;
 }
@@ -99,30 +101,32 @@ function makeWeeks(data: ActivityDay[], weekStartsOn: 0 | 1): Cell[][] {
   return weeks;
 }
 
-function Legend({ glyphs, palette }: { glyphs: readonly string[]; palette?: FigurePalette }) {
-  return <p className="flex items-center gap-2 text-content-muted"><span>Less</span><span aria-hidden="true" className="flex select-none">{glyphs.map((glyph, index) => <span className={cn('w-[1ch] text-center', colorClass(Math.round(index / Math.max(glyphs.length - 1, 1) * 4), palette))} key={`${glyph}-${index}`}>{glyph}</span>)}</span><span>More</span></p>;
+function Legend({ glyphs, palette, messages }: { glyphs: readonly string[]; palette?: FigurePalette; messages: MessagesOf<'activityGrid'> }) {
+  return <p className="flex items-center gap-2 text-content-muted"><span>{messages.less}</span><span aria-hidden="true" className="flex select-none">{glyphs.map((glyph, index) => <span className={cn('w-[1ch] text-center', colorClass(Math.round(index / Math.max(glyphs.length - 1, 1) * 4), palette))} key={`${glyph}-${index}`}>{glyph}</span>)}</span><span>{messages.more}</span></p>;
 }
 
 /** Renders dated counts as a bounded, UTC-stable contribution grid. */
-export const ActivityGrid = React.forwardRef<HTMLElement, ActivityGridProps>(function ActivityGrid({ data, weekStartsOn = 0, max, legend = true, glyphs, palette, className, ...rest }, ref) {
+export function ActivityGrid({ ref, data, weekStartsOn = 0, max, legend = true, glyphs, palette, className, labels, ...rest }: ActivityGridProps & React.RefAttributes<HTMLElement>) {
+  const messages = withLabels(activityGridMessages, labels);
   const valid = dailyCounts(data);
   const weeks = makeWeeks(valid, weekStartsOn);
   const total = valid.reduce((sum, item) => sum + item.count, 0);
-  const summary = `${total.toLocaleString('en-US')} contributions across ${valid.length} dates`;
+  const summary = messages.summary(total, valid.length);
   const glyphSet = glyphsOf(glyphs);
   const peak = max == null ? valid.reduce((largest, item) => Math.max(largest, item.count), 0) : Math.max(0, max);
-  const weekdayLabels = weekStartsOn === 1 ? ['Mon', '', 'Wed', '', 'Fri', '', ''] : ['', 'Tue', '', 'Thu', '', 'Sat', ''];
+  // Every other row is named. A number is a day of the week, from 0 for Sunday.
+  const weekdayLabels = weekStartsOn === 1 ? [1, null, 3, null, 5, null, null] : [null, 2, null, 4, null, 6, null];
 
-  if (!valid.length || !weeks.length) return <section data-slot="activity-grid" ref={ref} aria-label="Activity grid" {...rest} className={cn('font-sans text-sm text-content-primary', className)}><p className="text-content-muted">{valid.length ? 'Date range is too large to display.' : 'No activity dates to display.'}</p><p className="sr-only">{summary}</p></section>;
+  if (!valid.length || !weeks.length) return <section data-slot="activity-grid" ref={ref} aria-label={messages.label} {...rest} className={cn('type-data text-content-primary', className)}><p className="text-content-muted">{valid.length ? messages.tooLarge : messages.empty}</p><p className="sr-only">{summary}</p></section>;
 
-  return <section data-slot="activity-grid" ref={ref} aria-label="Activity grid" {...rest} className={cn('flex w-fit max-w-full min-w-0 flex-col gap-3 font-sans text-sm text-content-primary', className)}>
-    <p className="sr-only">{summary}, from {valid.reduce((a, b) => a.date < b.date ? a : b).date} to {valid.reduce((a, b) => a.date > b.date ? a : b).date}.</p>
+  return <section data-slot="activity-grid" ref={ref} aria-label={messages.label} {...rest} className={cn('flex w-fit max-w-full min-w-0 flex-col gap-3 type-data text-content-primary', className)}>
+    <p className="sr-only">{messages.summaryWithRange(total, valid.length, valid.reduce((a, b) => a.date < b.date ? a : b).date, valid.reduce((a, b) => a.date > b.date ? a : b).date)}</p>
     <div className="overflow-x-auto" role="img" aria-label={summary}>
       <div className="min-w-max">
-        <div className="flex pl-8" aria-hidden="true">{weeks.map((week, i) => { const firstOfMonth = week.find((cell) => cell.inRange && cell.date.slice(-2) === '01'); return <span className="w-[2ch] shrink-0 text-content-muted" key={i}>{firstOfMonth ? MONTHS[Number(firstOfMonth.date.slice(5, 7)) - 1] : ''}</span>; })}</div>
-        <div className="flex gap-1"><div className="flex w-7 shrink-0 flex-col" aria-hidden="true">{weekdayLabels.map((label, i) => <span className="h-[1.05rem] text-xs leading-[1.05rem] text-content-muted" key={i}>{label}</span>)}</div><div className="flex gap-1">{weeks.map((week) => <div className="flex flex-col" key={week[0].date}>{week.map((cell) => { const level = cell.inRange ? intensity(cell.count, peak) : 0; return <span aria-hidden="true" title={cell.inRange ? `${cell.date}: ${cell.count} contributions` : undefined} className={cn('flex h-[1.2em] w-[2ch] items-center justify-center leading-none', cell.inRange ? colorClass(level, palette) : 'text-transparent')} key={cell.date}>{cell.inRange ? renderGlyph(level, glyphSet) : (glyphSet[0] ?? '·')}</span>; })}</div>)}</div></div>
+        <div className="flex" aria-hidden="true"><span className="mr-1 w-[2em] shrink-0" />{weeks.map((week, i) => { const firstOfMonth = week.find((cell) => cell.inRange && cell.date.slice(-2) === '01'); return <span className="w-[2ch] shrink-0 text-content-muted" key={i}>{firstOfMonth ? messages.month(Number(firstOfMonth.date.slice(5, 7)) - 1) : ''}</span>; })}</div>
+        <div className="flex gap-1"><div className="flex w-[2em] shrink-0 flex-col" aria-hidden="true">{weekdayLabels.map((day, i) => <span className="flex h-[1.2em] items-center text-content-muted" key={i}><span className="type-note leading-none">{day == null ? '' : messages.weekday(day)}</span></span>)}</div><div className="flex gap-1">{weeks.map((week) => <div className="flex flex-col" key={week[0].date}>{week.map((cell) => { const level = cell.inRange ? intensity(cell.count, peak) : 0; return <span aria-hidden="true" title={cell.inRange ? messages.day(cell.date, cell.count) : undefined} className={cn('flex h-[1.2em] w-[2ch] items-center justify-center leading-none', cell.inRange ? colorClass(level, palette) : 'text-transparent')} key={cell.date}>{cell.inRange ? renderGlyph(level, glyphSet) : (glyphSet[0] ?? '·')}</span>; })}</div>)}</div></div>
       </div>
     </div>
-    {legend ? <div className="flex justify-end"><Legend glyphs={glyphSet} palette={palette} /></div> : null}
+    {legend ? <div className="flex justify-end"><Legend glyphs={glyphSet} palette={palette} messages={messages} /></div> : null}
   </section>;
-});
+}

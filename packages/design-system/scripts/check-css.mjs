@@ -21,9 +21,10 @@
  *      there is no TSX to move the styling into.
  *
  * A ratchet, like check-tokens: BUDGET is the count today and CI fails if it
- * rises. Lower a line as a file is migrated; delete it at zero.
+ * rises or drops below budget. Lower a line in the same commit as a file is
+ * migrated; delete it at zero.
  *
- *   node scripts/check-css.mjs           fail if any file exceeds budget
+ *   node scripts/check-css.mjs           fail if any file diverges from budget
  *   node scripts/check-css.mjs --list    show the offending selectors
  */
 
@@ -58,7 +59,7 @@ const THIRD_PARTY = [
 
 /** Counts as of the commit that introduced this rule. */
 const BUDGET = {
-  // Migrated: its four component classes are utilities in Badge, AsciiDivider
+  // Migrated: its four component classes are utilities in Badge, Divider
   // and ExperimentsView. What is left is document-level and stays.
   'src/styles.css': 0,
   // Down from 455: the bare-tag prose rules and the ~70 declarations of
@@ -73,7 +74,12 @@ const BUDGET = {
   // on `sketch`, permanently, on every touch device). A ratchet that forbids an
   // accessibility fix is a worse rule than the debt it guards. It comes back
   // down when the docs chrome moves to TSX, which is what the budget is for.
-  'src/prose.css': 330,
+  //
+  // 330 -> 316: `DocsLayout` opens its sidebar in `Drawer`, so its own scrim
+  // and off-canvas rules are gone.
+  //
+  // 316 -> 309: tightened to the current measured declaration count.
+  'src/prose.css': 246,
 };
 
 /** Strip comments and string literals so braces inside them do not confuse the scan. */
@@ -153,6 +159,7 @@ function isExempt(selector) {
 }
 
 let failed = false;
+const under = [];
 const list = process.argv.includes('--list');
 
 console.log('CSS surface — styling belongs in TSX\n');
@@ -170,6 +177,7 @@ for (const relative of FILES) {
   const budget = BUDGET[relative] ?? 0;
   const over = count > budget;
   if (over) failed = true;
+  if (count < budget) under.push({ relative, count, budget });
 
   total += count;
   budgetTotal += budget;
@@ -194,6 +202,10 @@ if (failed) {
   process.exit(1);
 }
 
-if (total < budgetTotal) {
-  console.log(`  ${budgetTotal - total} below budget — lower BUDGET in scripts/check-css.mjs.`);
+if (under.length > 0) {
+  console.error('\nCSS surface is below budget — lower BUDGET in scripts/check-css.mjs in the commit that earned it:\n');
+  for (const { relative, count, budget } of under) {
+    console.error(`  - ${relative}: ${count} of ${budget} (lower to ${count})`);
+  }
+  process.exit(1);
 }

@@ -33,22 +33,33 @@ export interface SamplePathGroup {
   paths: readonly SamplePath[];
 }
 
-/**
- * Click a navigation item inside an `AppShell` sidebar on both desktop (visible
- * `<aside>`) and phone widths (where the sidebar lives in a Drawer toggled by
- * `[data-slot="app-sidebar-toggle"]`).
- */
-async function navigateAppSidebar(page: Page, itemLabel: string): Promise<void> {
-  const toggle = page.locator('[data-slot="app-sidebar-toggle"]');
-  if (await toggle.isVisible()) {
-    await toggle.click();
-    const drawer = page.getByRole('dialog');
-    await drawer.waitFor({ state: 'visible' });
-    await drawer.getByRole('button', { name: itemLabel }).click();
-    await drawer.waitFor({ state: 'hidden' });
-    return;
+/** Open an `AppShell`'s menu with its shortcut, which is the same with a dock or a corner, and choose a page. */
+async function navigateShell(page: Page, itemLabel: string): Promise<void> {
+  await page.keyboard.press('ControlOrMeta+K');
+  await page.locator('[data-slot="app-shell-nav"]').getByRole('link', { name: itemLabel }).click();
+}
+
+/** Open the same front page with another title. */
+async function tryTitle(page: Page, title: string): Promise<void> {
+  const url = new URL(page.url());
+  url.searchParams.set('title', title);
+  await page.goto(url.href);
+}
+
+/** The desktop's windows are iframes, which the page's own load does not wait for when they are added after it. */
+async function framesReady(page: Page): Promise<void> {
+  for (const name of ['Console', 'Inbox', 'Editor']) {
+    await page.frameLocator(`iframe[title="${name}"]`).locator('main').first().waitFor({ state: 'attached' });
   }
-  await page.locator('[data-slot="app-sidebar"]').getByRole('button', { name: itemLabel }).click();
+}
+
+/** Opens the menu that stands in for the dock on a phone. False on a larger screen, and in a variant from before it did. */
+async function openPhoneMenu(page: Page): Promise<boolean> {
+  const menu = page.getByRole('button', { name: 'Desktop menu' });
+  if (!(await menu.isVisible())) return false;
+  await menu.click();
+  await page.getByRole('region', { name: 'Open', exact: true }).waitFor({ state: 'visible' });
+  return true;
 }
 
 /**
@@ -147,16 +158,6 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
           const toolbar = page.getByRole('toolbar', { name: 'Bulk actions' });
           await toolbar.waitFor({ state: 'visible' });
           await toolbar.getByRole('button', { name: 'Status' }).click();
-          await page.getByRole('menu').waitFor({ state: 'visible' });
-        },
-      },
-      {
-        id: 'density-menu',
-        label: 'Density options menu',
-        description: 'Row density radio menu open in the toolbar.',
-        kind: 'overlay',
-        drive: async (page) => {
-          await page.getByRole('button', { name: 'Density' }).click();
           await page.getByRole('menu').waitFor({ state: 'visible' });
         },
       },
@@ -322,52 +323,152 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     paths: [
       {
         id: 'default',
-        label: 'Code editor & problems',
-        description: 'Workbench with paginate.ts, find overlay, diagnostics squiggles and Problems panel.',
+        label: 'A problem on its line',
+        description: 'paginate.ts open beside the file tree, with a type error underlined and said at the end of its line, and the problems panel under it.',
         kind: 'default',
       },
       {
-        id: 'terminal',
-        label: 'Terminal panel',
-        description: 'Bottom panel switched to Terminal with session output and ANSI strip.',
+        id: 'ready',
+        label: 'Ready to commit',
+        description: 'The problem fixed from the panel, the tests run again in the terminal, and the changes with their commit message.',
         kind: 'view',
         drive: async (page) => {
+          await page.getByRole('tabpanel', { name: /Problems/ }).getByRole('button', { name: 'Change to length' }).click();
+          await page.getByRole('button', { name: 'Run tests' }).click();
+          await page.getByRole('tabpanel', { name: 'Terminal' }).getByText('3 passed').waitFor({ state: 'visible' });
+          await page.getByRole('navigation', { name: 'Editor' }).getByRole('button', { name: /^Changes/ }).click();
+          await page.getByRole('button', { name: 'Commit', exact: true }).waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'changes',
+        label: 'What changed',
+        description: 'The same file with the lines it lost put back in their places.',
+        kind: 'detail',
+        drive: async (page) => {
+          await page.getByRole('button', { name: /^Show changes/ }).click();
+          await page.getByRole('region', { name: /^What changed in/ }).waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'test-results',
+        label: 'Test results',
+        description: 'The test file, with each result marked beside its test, and the terminal.',
+        kind: 'error',
+        drive: async (page) => {
+          await page.getByRole('tab', { name: /paginate\.test\.ts/ }).click();
           await page.getByRole('tab', { name: 'Terminal' }).click();
           await page.getByRole('tabpanel', { name: 'Terminal' }).waitFor({ state: 'visible' });
         },
       },
       {
-        id: 'command-palette',
-        label: 'Command palette',
-        description: 'Command palette dialog open over the workbench.',
+        id: 'search',
+        label: 'Search',
+        description: 'The project searched from the bar, with matches marked in the open file.',
         kind: 'overlay',
         drive: async (page) => {
-          await page.getByRole('button', { name: /Search commands/ }).click();
-          await page.getByRole('dialog').waitFor({ state: 'visible' });
+          await page.getByRole('combobox', { name: 'Search the project' }).fill('cursor');
+          await page.getByRole('listbox', { name: 'Found in the project' }).waitFor({ state: 'visible' });
         },
       },
+    ],
+  },
+  {
+    slug: 'desktop',
+    paths: [
       {
-        id: 'diff-view',
-        label: 'Unified diff & summary',
-        description: 'Unified diff tab opened via Command Palette with ChangeSummary footer.',
-        kind: 'detail',
+        id: 'default',
+        label: 'Three windows',
+        description: 'The console, the inbox and the editor open over each other, with the editor in front.',
+        kind: 'default',
+        drive: framesReady,
+      },
+      {
+        id: 'raised',
+        label: 'Another in front',
+        description: 'The inbox brought to the front from the dock, or on a phone from its menu.',
+        kind: 'view',
         drive: async (page) => {
-          await page.getByRole('button', { name: /Search commands/ }).click();
-          const dialog = page.getByRole('dialog');
-          await dialog.waitFor({ state: 'visible' });
-          await dialog.getByText('Open Changes').click();
-          await page.getByRole('region', { name: 'Unified diff of paginate.ts' }).waitFor({ state: 'visible' });
+          await framesReady(page);
+          const windows = (await openPhoneMenu(page))
+            ? page.getByRole('region', { name: 'Open', exact: true })
+            : page.getByRole('navigation', { name: 'Dock' }).or(page.getByRole('navigation', { name: 'Open windows' }));
+          await windows.getByRole('button', { name: /^Inbox/ }).click();
         },
       },
       {
         id: 'empty',
-        label: 'No editors open',
-        description: 'Empty editor state after closing all open file tabs.',
+        label: 'No windows',
+        description: 'Every window minimised, leaving the apps.',
         kind: 'empty',
         drive: async (page) => {
-          await page.getByRole('button', { name: 'Close paginate.ts' }).click();
-          await page.getByRole('button', { name: 'Close math.ts' }).click();
-          await page.getByText('[ no editors open — Ctrl K ]').waitFor({ state: 'visible' });
+          await page.keyboard.press('Alt+d');
+          await page.getByRole('region', { name: 'Editor' }).waitFor({ state: 'hidden' });
+        },
+      },
+      {
+        id: 'overview',
+        label: 'Every window at once',
+        description: 'The open windows made small and set side by side, each with its name, or on a phone the menu.',
+        kind: 'view',
+        drive: async (page) => {
+          await framesReady(page);
+          if (await openPhoneMenu(page)) return;
+          await page.getByRole('button', { name: 'Show all windows' }).click();
+          await page.getByRole('list', { name: 'All windows' }).waitFor({ state: 'visible' });
+        },
+      },
+      {
+        id: 'notifications',
+        label: 'Notifications',
+        description: 'What the apps have said, with the theme and the weight under it.',
+        kind: 'overlay',
+        drive: async (page) => {
+          await framesReady(page);
+          await page.getByRole('button', { name: /^Notifications/ }).click();
+          await page.getByRole('dialog', { name: 'Notifications' }).waitFor({ state: 'visible' });
+        },
+      },
+    ],
+  },
+  {
+    slug: 'display',
+    paths: [
+      {
+        id: 'default',
+        label: 'Nothing changed',
+        description: 'Every setting at its standard, beside a sample for the ones that change how things read.',
+        kind: 'default',
+      },
+      {
+        id: 'changed',
+        label: 'Larger text and high contrast',
+        description: 'Two settings chosen, so each group can go back to standard by itself.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('radio', { name: 'Larger' }).click();
+          await page.getByRole('radio', { name: 'High' }).click();
+        },
+      },
+    ],
+  },
+  {
+    slug: 'colours',
+    paths: [
+      {
+        id: 'default',
+        label: 'A token of the system',
+        description: 'A colour that is a token already, with the nearest one for each job and how it reads on each ground.',
+        kind: 'default',
+      },
+      {
+        id: 'unreadable',
+        label: 'Not a colour yet',
+        description: 'Half a colour typed: the field says so, and the answers stay with the last one.',
+        kind: 'error',
+        drive: async (page) => {
+          await page.getByRole('textbox', { name: 'Colour', exact: true }).fill('#1f');
+          await page.getByText('Enter hex or rgb()').waitFor({ state: 'visible' });
         },
       },
     ],
@@ -395,6 +496,237 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
+    slug: 'landing-verdict',
+    paths: [
+      {
+        id: 'default',
+        label: 'The verdict',
+        description: 'The first screen is the new download, with what was added filled in, and the number crosses into it.',
+        kind: 'default',
+      },
+      {
+        id: 'what-grew',
+        label: 'What grew',
+        description: 'The number explained, file by file.',
+        kind: 'view',
+        drive: async (page) => {
+          const title = page.getByRole('heading', { name: /^One new file/ });
+          await title.waitFor({ state: 'visible' });
+          await title.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+        },
+      },
+    ],
+  },
+  {
+    slug: 'docs-home',
+    paths: [
+      {
+        id: 'default',
+        label: 'Three places',
+        description: 'Three links in a grid of squares, which grow towards the nearest link and wear its accent.',
+        kind: 'default',
+      },
+      {
+        id: 'pointed',
+        label: 'A place pointed at',
+        description: 'The squares round Components have spread, and the rest have shrunk.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('navigation', { name: 'Places' }).getByRole('link', { name: 'Components' }).focus();
+        },
+      },
+      {
+        id: 'components',
+        label: 'Finding a component',
+        description: 'The component index narrowed to what was typed.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('searchbox', { name: 'Find a component' }).fill('nav');
+          await scrollToHeading(page, 'Components');
+        },
+      },
+    ],
+  },
+  {
+    slug: 'three-sides',
+    paths: [
+      {
+        id: 'default',
+        label: 'The cube',
+        description: 'One cube, cropped by the page. Each face is a link, and carries a component from the package.',
+        kind: 'default',
+      },
+      {
+        id: 'face',
+        label: 'A face pointed at',
+        description: 'The panel on the left face has lifted.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('navigation', { name: 'Places' }).getByRole('link', { name: 'Components' }).focus();
+        },
+      },
+      {
+        id: 'components',
+        label: 'Components',
+        description: 'Six controls that work where they stand.',
+        kind: 'view',
+        drive: async (page) => scrollToHeading(page, 'Components'),
+      },
+    ],
+  },
+  {
+    slug: 'spiral',
+    paths: [
+      {
+        id: 'default',
+        label: 'The spiral',
+        description: 'Three arms, one for each accent, that run off the page.',
+        kind: 'default',
+      },
+      {
+        id: 'ways',
+        label: 'The ways in',
+        description: 'Three links under the picture, each in the colour of one arm.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('navigation', { name: 'Ways in' }).evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+        },
+      },
+    ],
+  },
+  {
+    slug: 'ridgeline',
+    paths: [
+      {
+        id: 'default',
+        label: 'The landscape',
+        description: 'The title cut out of the sky, standing behind the nearest hills.',
+        kind: 'default',
+      },
+      {
+        id: 'focus',
+        label: 'The button in focus',
+        description: 'The focus ring on an accent at full strength.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('main').getByRole('link', { name: 'Get started' }).focus();
+          // The ring eases in with the rest of the button.
+          await page.waitForTimeout(300);
+        },
+      },
+    ],
+  },
+  {
+    slug: 'peaks',
+    paths: [
+      {
+        id: 'default',
+        label: 'The landscape',
+        description: 'A sun behind mountains that keep clear of the title.',
+        kind: 'default',
+      },
+      {
+        id: 'another',
+        label: 'Another seed',
+        description: 'The next number draws another range, another sun and another light.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('button', { name: 'Draw another' }).click();
+        },
+      },
+    ],
+  },
+  {
+    slug: 'eclipse',
+    paths: [
+      {
+        id: 'default',
+        label: 'The eclipse',
+        description: 'A disc with its light broad on one side and a sliver on the other.',
+        kind: 'default',
+      },
+      {
+        id: 'long-title',
+        label: 'A longer title',
+        description: 'The same picture with three words in it.',
+        kind: 'view',
+        drive: async (page) => tryTitle(page, 'Parquet Source Generator'),
+      },
+    ],
+  },
+  {
+    slug: 'horizon',
+    paths: [
+      {
+        id: 'default',
+        label: 'The ring',
+        description: 'The title inside the ring, on the horizon.',
+        kind: 'default',
+      },
+      {
+        id: 'long-title',
+        label: 'A longer title',
+        description: 'The same picture with three words in it.',
+        kind: 'view',
+        drive: async (page) => tryTitle(page, 'Parquet Source Generator'),
+      },
+    ],
+  },
+  {
+    slug: 'still-water',
+    paths: [
+      {
+        id: 'default',
+        label: 'The reflection',
+        description: 'The title at the edge of the water, and again under it.',
+        kind: 'default',
+      },
+      {
+        id: 'long-title',
+        label: 'A longer title',
+        description: 'The same picture with three words in it.',
+        kind: 'view',
+        drive: async (page) => tryTitle(page, 'Parquet Source Generator'),
+      },
+    ],
+  },
+  {
+    slug: 'moonrise',
+    paths: [
+      {
+        id: 'default',
+        label: 'The ring',
+        description: 'A ring behind the title, whose letters keep clear of it.',
+        kind: 'default',
+      },
+      {
+        id: 'long-title',
+        label: 'A longer title',
+        description: 'The same picture with three words in it.',
+        kind: 'view',
+        drive: async (page) => tryTitle(page, 'Parquet Source Generator'),
+      },
+    ],
+  },
+  {
+    slug: 'lines',
+    paths: [
+      {
+        id: 'default',
+        label: 'The sunset',
+        description: 'A sun, its sky and its water, all in level lines that stop short of the words.',
+        kind: 'default',
+      },
+      {
+        id: 'long-title',
+        label: 'A longer title',
+        description: 'The same picture with three words in it.',
+        kind: 'view',
+        drive: async (page) => tryTitle(page, 'Parquet Source Generator'),
+      },
+    ],
+  },
+  {
     slug: 'observability',
     paths: [
       {
@@ -409,7 +741,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         description: 'Logs view with active service=payments FilterBar and LogViewer.',
         kind: 'view',
         drive: async (page) => {
-          await navigateAppSidebar(page, 'Logs');
+          await navigateShell(page, 'Logs');
           await page.getByRole('region', { name: 'Checkout log lines' }).or(page.getByLabel('Filter logs')).first().waitFor({ state: 'visible' });
         },
       },
@@ -419,7 +751,7 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         description: 'Traces view with failing traces list and TraceViewer waterfall.',
         kind: 'detail',
         drive: async (page) => {
-          await navigateAppSidebar(page, 'Traces');
+          await navigateShell(page, 'Traces');
           await page.getByRole('heading', { name: 'Failing traces' }).waitFor({ state: 'visible' });
         },
       },
@@ -429,8 +761,8 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
         description: 'Alerts view with firing and recent incident alerts.',
         kind: 'error',
         drive: async (page) => {
-          await navigateAppSidebar(page, 'Alerts');
-          await page.locator('[data-slot="app-main"]').waitFor({ state: 'visible' });
+          await navigateShell(page, 'Alerts');
+          await page.getByRole('main', { name: 'Alerts' }).waitFor({ state: 'visible' });
         },
       },
     ],
@@ -522,6 +854,30 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
+    slug: 'code',
+    paths: [
+      { id: 'default', label: 'Every language', description: 'Fourteen short files under one set of code colours, with the key above them.', kind: 'default', fullPage: true },
+      {
+        id: 'data',
+        label: 'Data and settings',
+        description: 'JSON, YAML, SQL and a shell script: strings and numbers with little else.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('heading', { name: 'Data and settings' }).evaluate((node) => node.scrollIntoView());
+        },
+      },
+      {
+        id: 'markup',
+        label: 'Markup, style and changes',
+        description: 'HTML, CSS and a diff, where green is a string and an added line.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('heading', { name: 'Markup, style and changes' }).evaluate((node) => node.scrollIntoView());
+        },
+      },
+    ],
+  },
+  {
     slug: 'backgrounds',
     paths: [
       {
@@ -540,6 +896,37 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
           await page.getByRole('button', { name: 'Iso Terrain' }).click();
           await page.getByRole('radio', { name: 'Full strength' }).click();
           await page.getByRole('heading', { name: 'Iso Terrain' }).waitFor({ state: 'visible' });
+        },
+      },
+    ],
+  },
+  {
+    slug: 'sandbox',
+    paths: [
+      {
+        id: 'default',
+        label: 'Pages',
+        description: 'The first pages the sandbox draws, by the rules.',
+        kind: 'default',
+      },
+      {
+        id: 'one',
+        label: 'One drawing',
+        description: 'One drawing in a window of its own, with what was drawn beside it and its code below.',
+        kind: 'detail',
+        drive: async (page) => {
+          await page.getByRole('button', { name: 'Open drawing 2', exact: true }).click();
+          await page.frameLocator('iframe[title="Drawing 2"]').locator('html[data-found]').waitFor({ state: 'attached' });
+        },
+      },
+      {
+        id: 'component',
+        label: 'One component',
+        description: 'Every value of two of a component\'s props, against each other.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('radio', { name: 'One component' }).click();
+          await page.getByRole('table').waitFor({ state: 'visible' });
         },
       },
     ],

@@ -1,16 +1,20 @@
 'use client';
 
-import { forwardRef, useId } from 'react';
-import type { HTMLAttributes, KeyboardEvent, Ref } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { useCallback, useId } from 'react';
+import type { HTMLAttributes, KeyboardEvent, Ref, RefAttributes } from 'react';
+import { CheckIcon, ChevronDownIcon } from '../icons';
 import { Field as BaseField } from '@base-ui/react/field';
 import { Select as BaseSelect } from '@base-ui/react/select';
-import { recipe } from '../lib/recipe';
 import { FieldFrame, accentStyle } from './fieldFrame';
 import { fieldControl } from './Input';
+import { GLYPH, TYPE, optionList } from './optionList';
 import { usePortalThemeAttribute } from './portalTheme';
+import { usePortalType } from './portalType';
 import type { FieldProps } from './fieldFrame';
 import type { LineFieldProps } from './Input';
+import { useMessages } from './LocaleProvider';
+import { select as selectMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 export interface SelectOption {
   /** What the option says, in the list and in the closed control once chosen. */
@@ -30,6 +34,8 @@ export interface SelectProps
     LineFieldProps {
   /** The choices, in the order the list shows them and the arrow keys visit them. */
   options: SelectOption[];
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'select'>;
   /** The chosen option's `value`. Supplying it makes the field controlled; pair it with `onValueChange`. */
   value?: string;
   /**
@@ -70,35 +76,11 @@ export interface SelectProps
   native?: boolean;
 }
 
-// The open list. The closed trigger is `fieldControl`, so it matches the text
-// controls; everything that only exists once the list is open is here. The
-// highlighted row is an accent fill with inverse text and the chosen row
-// carries an accent mark: selection devices in the sense
-// `auditSelectionDevices` means, never a surface swap, and pairs
-// `check:contrast` measures under `select.*`. (Comments inside the object
-// literal would ship: esbuild keeps them there.)
-const list = recipe({
-  slots: {
-    trigger:
-      'flex items-center justify-between gap-3 text-left data-[disabled]:cursor-not-allowed '
-      + 'data-[disabled]:border-edge-subtle data-[disabled]:bg-surface-sunken data-[disabled]:text-content-muted',
-    value: 'truncate data-[placeholder]:text-content-muted',
-    icon: 'flex shrink-0 text-content-secondary',
-    // No compositor layer at high pixel density — `floatingSurface.ts` has why.
-    positioner: 'z-top will-change-auto!',
-    popup:
-      'min-w-[var(--anchor-width)] border-2 border-edge-strong bg-surface-raised font-sans text-sm '
-      + 'text-content-primary shadow-hard-md',
-    list: 'max-h-[min(var(--available-height),20rem)] overflow-y-auto py-1',
-    item:
-      'group flex cursor-pointer items-center gap-2 px-3 py-2 select-none '
-      + 'data-[highlighted]:bg-[var(--field-accent)] data-[highlighted]:text-content-inverse '
-      + 'data-[selected]:font-bold '
-      + 'data-[disabled]:cursor-not-allowed data-[disabled]:text-content-muted',
-    mark: 'w-3 shrink-0 text-[var(--field-accent)] group-data-[highlighted]:text-content-inverse',
-    empty: 'px-3 py-2 text-content-muted',
-  },
-});
+// The closed control is as wide as its longest option, as a native `<select>` is, so that choosing one
+// does not move what is beside it. Up to 20rem: one very long option does not widen every row it is in.
+// Every label is in `::after`, one to a line, because the longest is not always the widest. It is hidden
+// and has no height, so no screen reader or text query finds a label twice.
+const RESERVE = 'after:invisible after:block after:h-0 after:max-w-80 after:overflow-hidden after:whitespace-pre after:content-[attr(data-labels)]';
 
 // Base UI's listbox lets the arrows, Home and End land on a disabled row (it
 // passes `disabledIndices: []` on purpose, after the APG), and a row that can
@@ -136,15 +118,6 @@ function skipDisabledRows(event: KeyboardEvent<HTMLElement>) {
   target?.focus();
 }
 
-/** The chevron at each step of the control scale. Spelled out for Tailwind. */
-const GLYPH = {
-  inherit: 'size-control-glyph',
-  xs: 'size-control-xs-glyph',
-  sm: 'size-control-sm-glyph',
-  md: 'size-control-md-glyph',
-  lg: 'size-control-lg-glyph',
-} as const;
-
 /**
  * One of a fixed set, chosen from a list this system paints.
  *
@@ -153,7 +126,7 @@ const GLYPH = {
  * than the platform's, so it is drawn from the Level's roles like every other
  * surface: `surface.raised` behind the rows, an accent fill on the highlighted
  * one, an accent mark beside the chosen one. On a native `<select>` that list
- * belonged to the operating system, and `midnight` and `sketch` reached it only
+ * belonged to the operating system, and `slate` and `sketch` reached it only
  * as far as `color-scheme` allowed.
  *
  * The keyboard is a listbox's: Enter, Space or the arrows open it; the arrows,
@@ -178,8 +151,9 @@ const GLYPH = {
  * />
  * ```
  */
-export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
+export function Select(
   {
+    ref,
     label,
     error,
     helperText,
@@ -201,13 +175,30 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
     required,
     native = false,
     size,
+    /** Where the label sits: over the control, or on its line. */
     labelPlacement = 'above',
+    labels,
     ...props
-  },
-  ref,
+  }: SelectProps & RefAttributes<HTMLElement>,
 ) {
+  const messages = useMessages('select', selectMessages, labels);
   const labelId = useId();
   const portalTheme = usePortalThemeAttribute();
+  const { trigger: triggerRef, root, sync } = usePortalType();
+  const setTrigger = useCallback(
+    (node: HTMLButtonElement | null) => {
+      triggerRef.current = node;
+      if (ref && typeof ref !== 'function') ref.current = node;
+      // A callback ref may return a cleanup (React 19), which is then run in place of a call with `null`.
+      const cleanup: unknown = typeof ref === 'function' ? ref(node) : undefined;
+      if (typeof cleanup !== 'function') return undefined;
+      return () => {
+        triggerRef.current = null;
+        cleanup();
+      };
+    },
+    [triggerRef, ref],
+  );
   // Unset, the nearest container's step (ADR 0012), `md` outside any.
   const step = size ?? 'inherit';
   const control = fieldControl({ invalid: Boolean(error), interactive: !disabled, size: step });
@@ -256,7 +247,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
     );
   }
 
-  const styles = list();
+  const styles = optionList();
   // The listbox is named by the same label as the trigger, or by the trigger's
   // own `aria-label` when there is no visible one — a list that opens with no
   // name is announced as "listbox" and nothing else.
@@ -284,6 +275,9 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
         // `''` is "nothing chosen" on the native element, so it is here too.
         value={value === undefined ? undefined : value === '' ? null : value}
         defaultValue={value === undefined ? (initial ?? null) : undefined}
+        onOpenChange={(next) => {
+          if (next) sync();
+        }}
         // The new value only. Base UI's second argument is its own event
         // details type, and forwarding it would publish that type.
         onValueChange={(next) => {
@@ -291,16 +285,21 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
         }}
       >
         <BaseSelect.Trigger
-          ref={ref as Ref<HTMLButtonElement>}
+          ref={setTrigger}
           id={id}
           data-slot="select-trigger"
           style={accentStyle(accent, style)}
           className={control.control({ class: [styles.trigger(), className] })}
           {...props}
         >
-          <BaseSelect.Value data-slot="select-value" placeholder={placeholder} className={styles.value()} />
+          <BaseSelect.Value
+            data-slot="select-value"
+            data-labels={[...options.map((option) => option.label), placeholder ?? ''].join('\n')}
+            placeholder={placeholder}
+            className={styles.value({ class: RESERVE })}
+          />
           <BaseSelect.Icon data-slot="select-icon" className={styles.icon()}>
-            <ChevronDown strokeWidth={2.5} className={GLYPH[step]} />
+            <ChevronDownIcon className={GLYPH[step]} />
           </BaseSelect.Icon>
         </BaseSelect.Trigger>
         <BaseSelect.Portal>
@@ -308,6 +307,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
               list up so the chosen row sits on the trigger, which moves with
               the value and hides the field it belongs to. */}
           <BaseSelect.Positioner
+            ref={root}
             {...portalTheme}
             alignItemWithTrigger={false}
             sideOffset={4}
@@ -318,7 +318,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
             <BaseSelect.Popup
               data-slot="select-popup"
               style={accentStyle(accent)}
-              className={styles.popup()}
+              className={styles.popup({ class: TYPE[step] })}
               onKeyDownCapture={skipDisabledRows}
             >
               <BaseSelect.List data-slot="select-list" className={styles.list()} {...listName}>
@@ -332,7 +332,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
                     className={styles.item()}
                   >
                     <span aria-hidden="true" className={styles.mark()}>
-                      <BaseSelect.ItemIndicator>&gt;</BaseSelect.ItemIndicator>
+                      <BaseSelect.ItemIndicator><CheckIcon /></BaseSelect.ItemIndicator>
                     </span>
                     <BaseSelect.ItemText data-slot="select-item-text">{opt.label}</BaseSelect.ItemText>
                   </BaseSelect.Item>
@@ -340,7 +340,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
               </BaseSelect.List>
               {options.length === 0 && (
                 <div data-slot="select-empty" className={styles.empty()}>
-                  No options
+                  {messages.empty}
                 </div>
               )}
             </BaseSelect.Popup>
@@ -349,4 +349,4 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select(
       </BaseSelect.Root>
     </FieldFrame>
   );
-});
+}

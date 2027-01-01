@@ -7,8 +7,8 @@
  *
  * The components are found, not listed (`subjects.tsx`), so a new one is covered when it is
  * exported. `scripts/check-component-contract.mjs` asks some of the same questions of the source.
- * It stays, because it answers for React 18, where a component that only spreads its props drops
- * the ref; this suite runs on React 19, where the ref is one of the props.
+ * Its question about refs is from when the package allowed React 18, where a component that only
+ * spreads its props drops the ref. From React 19 the ref is one of the props, which is what this asks.
  */
 
 import { cleanup, render } from '@testing-library/react';
@@ -38,8 +38,6 @@ type Rule =
 
 /** Whole pages and demos, which take content and not composition, and a few older components. */
 const CLOSED: Rule[] = ['ref', 'props', 'className', 'style'];
-/** Takes a class, and drops a ref and any prop it does not name. */
-const CLASS_ONLY: Rule[] = ['ref', 'props', 'style'];
 
 /**
  * What does not hold yet. The list only shrinks: fixing a component fails its test until its entry
@@ -50,29 +48,9 @@ const KNOWN_GAPS: Record<string, Rule[]> = {
   DesignSandbox: CLOSED,
   ExperimentsView: CLOSED,
   LoremIpsumPost: CLOSED,
-  NoteBlock: CLOSED,
   SaasLandingPage: CLOSED,
   Slide: CLOSED,
   SlideDeck: CLOSED,
-  TLDR: CLOSED,
-
-  Breadcrumbs: CLASS_ONLY,
-  CodeTabs: CLASS_ONLY,
-  DataTable: CLASS_ONLY,
-  DocPager: CLASS_ONLY,
-  DocsHeader: CLASS_ONLY,
-  DocsLayout: CLASS_ONLY,
-  DocsSidebar: CLASS_ONLY,
-  PageHeader: CLASS_ONLY,
-  SectionContainer: CLASS_ONLY,
-  StatCard: CLASS_ONLY,
-  TableOfContents: CLASS_ONLY,
-
-  Tag: ['props', 'style'],
-  // Its `card` form puts the caller's style on the box inside the root.
-  Card: ['one root'],
-  // The class goes to the frame, and the ref and props to the `<pre>` in it.
-  CodeBlock: ['one root'],
 };
 
 /** The first set of props that puts a component's elements in the document. */

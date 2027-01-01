@@ -1,11 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { ThemeMenu } from '@/components/chrome/ThemeMenu';
+import { A11yMenu } from '@rtkelly-labs/design-system';
 
 /**
  * The one strip of site on a sample page: a way back, the same composition in
- * Storybook, and the level picker. Everything under it is the sample alone.
+ * Storybook, and the reader's settings, the theme with them. Everything under it is the sample alone.
  */
 export function SampleBar({ title, story }: { title: string; story?: string }) {
   return (
@@ -17,7 +17,7 @@ export function SampleBar({ title, story }: { title: string; story?: string }) {
         <Link href="/examples" className="text-accent-primary no-underline hover:underline">
           ← Examples
         </Link>
-        <span className="truncate text-content-muted">[ {title} ]</span>
+        <span className="truncate text-content-muted">{title}</span>
       </div>
       <div className="flex items-center gap-3">
         {story ? (
@@ -25,7 +25,7 @@ export function SampleBar({ title, story }: { title: string; story?: string }) {
             Storybook ↗
           </a>
         ) : null}
-        <ThemeMenu />
+        <A11yMenu />
       </div>
     </nav>
   );

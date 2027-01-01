@@ -27,7 +27,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CATEGORIES, GROUPS, storySortOrder } from '../.storybook/sidebar.ts';
+import { CATEGORIES, GROUPS } from '../.storybook/sidebar.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -58,15 +58,10 @@ const NO_DOCS_PAGE = {
 /**
  * The status vocabulary, closed — Storybook's own feature-lifecycle words.
  *
- * The maturity differences inside this package are known, measured and written
- * down in `docs/surface-readiness.md`: `Docs/*` at ~90% with "nothing
- * structural" blocking it, the SaaS mockups at ~20-25% and described there as
- * "screenshots of one specific product". A consumer browsing the sidebar saw one
- * flat list in which `Docs/Content/Prose` and `SaaS/LandingPage` looked equally
- * load-bearing.
- *
- * The gap was never that the maturity was unknown. It was that it was known and
- * not surfaced where the choice gets made.
+ * The tag is the only record of how far to trust a component, shown where the
+ * choice gets made. `stable`: the API has survived a real consumer. `preview`:
+ * fully gated, but nothing depends on it yet; retag it when something does.
+ * `experimental`: it may change or go. `deprecated`: do not start using it.
  */
 const STATUSES = ['stable', 'experimental', 'preview', 'deprecated'];
 
@@ -103,7 +98,7 @@ for (const title of titles) {
   const statuses = STATUSES.filter((status) => tags.has(status));
   if (statuses.length === 0) {
     problems.push(
-      `${title} — no status tag. Add exactly one of: ${STATUSES.join(', ')}, matching docs/surface-readiness.md.`,
+      `${title} — no status tag. Add exactly one of: ${STATUSES.join(', ')}. What each means is in scripts/check-story-conventions.mjs.`,
     );
   } else if (statuses.length > 1) {
     problems.push(`${title} — ${statuses.length} status tags (${statuses.join(', ')}); exactly one.`);
@@ -116,23 +111,6 @@ for (const title of titles) {
   }
   if (withDocs.has(title) && NO_DOCS_PAGE[title]) {
     problems.push(`${title} — listed in NO_DOCS_PAGE but has a docs page. Remove the entry.`);
-  }
-}
-
-/**
- * `preview.ts` has to spell the sort order as a literal — Storybook reads
- * `storySort` statically and rejects a call — so it is a second copy of the
- * vocabulary, and a second copy drifts. Evaluate the literal and compare.
- */
-{
-  const preview = readFileSync(path.join(ROOT, '.storybook/preview.ts'), 'utf8');
-  const literal = preview.match(/storySort:\s*\{[^]*?order:\s*(\[[^]*?\n\s*\]),/)?.[1];
-  const declared = literal ? JSON.stringify(new Function(`return ${literal}`)()) : null;
-  const expected = JSON.stringify(storySortOrder());
-  if (declared !== expected) {
-    problems.push(
-      `.storybook/preview.ts — storySort.order ${declared ? `is ${declared}` : 'was not found'}; sidebar.ts says ${expected}.`,
-    );
   }
 }
 

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { cn } from '../lib/recipe';
@@ -19,8 +19,42 @@ describe('type roles', () => {
     for (const [name, role] of roles) for (const set of TYPE_SETS) expect(role.size[set][1], `${name} in ${set}`).toBeGreaterThanOrEqual(1.15);
   });
 
-  it('gives capitals to the statement and the stamp only', () => {
-    expect(roles.filter(([, role]) => role.capitals).map(([name]) => name)).toEqual(['title', 'stamp']);
+  it('gives capitals to a title, a status, and a group label on a page you work in', () => {
+    expect(Object.fromEntries(roles.filter(([, role]) => role.capitals).map(([name, role]) => [name, role.capitals]))).toEqual({
+      'heading-1': ['page', 'dense'],
+      status: ['page', 'dense'],
+      group: ['dense'],
+    });
+  });
+});
+
+describe('heading levels', () => {
+  const levels = (['heading-1', 'heading-2', 'heading-3', 'heading-4'] as const).map((name) => TYPE_ROLES[name]);
+
+  it('step down in size, in every set', () => {
+    for (const set of TYPE_SETS) {
+      const sizes = levels.map((level) => level.size[set][0]);
+      expect(sizes, set).toEqual([...new Set(sizes)].sort((a, b) => b - a));
+    }
+  });
+
+  it('are never smaller than the text under them', () => {
+    for (const set of TYPE_SETS) expect(levels[3]?.size[set][0], set).toBeGreaterThanOrEqual(TYPE_ROLES.body.size[set][0]);
+  });
+
+  it('replace each other when merged', () => {
+    expect(cn('type-heading-3', 'type-heading-2')).toBe('type-heading-2');
+  });
+});
+
+describe('a role written in the source', () => {
+  it('is one that exists, because Tailwind says nothing about one that does not', () => {
+    const root = path.join(process.cwd(), 'src');
+    const known = new Set([...Object.keys(TYPE_ROLES), 'normal', 'strong']);
+    const unknown = readdirSync(root, { recursive: true, encoding: 'utf8' })
+      .filter((file) => /^(components|stories)\b.*\.tsx?$/.test(file) && !/\.(test|preview)\./.test(file))
+      .flatMap((file) => [...readFileSync(path.join(root, file), 'utf8').matchAll(/(?<=['"`\s:])(?<!data-slot=")type-([a-z]+(?:-\d)?)(?=['"`\s])/g)].filter(([, name]) => !known.has(name ?? '')).map(([utility]) => `${file}: ${utility}`));
+    expect(unknown).toEqual([]);
   });
 });
 

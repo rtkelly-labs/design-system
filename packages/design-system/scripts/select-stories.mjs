@@ -2,7 +2,7 @@
 /**
  * Per-story selection, in shadow mode. See `story-selection.mjs` for the model.
  *
- *   node scripts/select-stories.mjs shadow     in CI, after both suites: what the
+ *   node scripts/select-stories.mjs shadow     after both suites: what the
  *                                              change reaches, and whether any
  *                                              failure fell outside it
  *   pnpm stories:replay [--prs 100]            the same selection over merged PRs
@@ -10,7 +10,7 @@
  * **Nothing here skips anything.** `shadow` writes its answer to the job
  * summary and `telemetry/story-selection.json` and exits 0 whatever it finds;
  * both suites still run every story. The criteria for letting it decide are
- * in `docs/ci.md`, and they are counted from the `misses` this writes.
+ * in `docs/operations.md`, and they are counted from the `misses` this writes.
  *
  * It needs `storybook-static/index.json`, for the story ids and the files they
  * import. Without a build, `shadow` reports that and stops.
@@ -109,7 +109,8 @@ function parentOfHead() {
   try {
     return git('rev-parse', '--verify', '-q', 'HEAD^1').trim();
   } catch {
-    git('fetch', '-q', '--deepen=1', 'origin');
+    // The only network call here. Past the limit it throws, and `shadow` reports that and stops.
+    execFileSync('git', ['fetch', '-q', '--deepen=1', 'origin'], { cwd: REPO_ROOT, stdio: ['ignore', 'pipe', 'pipe'], timeout: 30_000 });
     return git('rev-parse', '--verify', 'HEAD^1').trim();
   }
 }

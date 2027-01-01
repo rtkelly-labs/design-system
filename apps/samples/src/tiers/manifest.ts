@@ -61,8 +61,8 @@ export type TierId = (typeof TIERS)[number]['id'];
 export const COMPONENT_TIERS = {
   atoms: [
     'Button', 'InlineAction', 'Badge', 'Tag', 'Avatar', 'Input', 'TextArea', 'Select', 'Checkbox', 'Switch', 'Radio',
-    'Spinner', 'Skeleton', 'Progress', 'Divider', 'AsciiDivider', 'NerdIcon', 'Glyph', 'Swatch', 'StatusMark',
-    'DeltaValue', 'ChangeCount', 'BracketText', 'SiteLink', 'Tooltip', 'Legend',
+    'Spinner', 'Skeleton', 'Progress', 'Divider', 'NerdIcon', 'Glyph', 'Swatch', 'StatusMark',
+    'DeltaValue', 'ChangeCount', 'Link', 'SiteLink', 'Tooltip', 'Legend',
     'GeneratedBackground',
   ],
   molecules: [
@@ -71,10 +71,10 @@ export const COMPONENT_TIERS = {
     'PageHeader', 'SiteNavItem', 'SegmentedControl', 'Feature', 'PricingTier', 'Table',
   ],
   organisms: [
-    'DataTable', 'Modal', 'AlertDialog', 'Drawer', 'AppSidebar', 'AppTopbar', 'SiteHeader', 'SiteNav', 'MobileNav',
+    'DataTable', 'Modal', 'AlertDialog', 'Drawer', 'SiteHeader', 'SiteNav', 'MobileNav',
     'SiteFooter', 'Hero', 'FeatureGrid', 'PricingGrid', 'CTASection', 'DiffView', 'KeyedDiff', 'ChangeIndex',
     'ReportSection',
   ],
-  templates: ['AppShell', 'IndexShell', 'ReportDocument', 'StatusPage', 'SectionContainer'],
+  templates: ['AppShell', 'ReportDocument', 'StatusPage', 'SectionContainer'],
   pages: ['ReviewReportPage', 'PullRequestPage', 'SaasLandingPage', 'ObservabilityConsole', 'NotFoundPage', 'ServerErrorPage'],
 } as const satisfies Record<Exclude<TierId, 'tokens'>, readonly Exported[]>;

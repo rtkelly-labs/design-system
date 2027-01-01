@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { userEvent, within } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 import { FilterBar } from '../components/FilterBar';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/Table';
 import { matchFilters } from '../lib/filters';
@@ -14,7 +14,7 @@ const meta: Meta<typeof FilterBar> = {
     docs: {
       description: {
         component:
-          'A query bar for log, span and event lists. Each condition is a chip — `key op value` with `=`, `!=`, `~` (contains) or `!~` — and one input adds more: type `service=checkout` and press Enter, or plain text to search every field. Backspace in the empty input removes the last chip, Escape clears the input, and pressing a chip puts it back for editing. Suggestions are a native `<datalist>`. `parseFilter`, `formatFilter` and `matchFilters` from `lib/filters` are the same grammar as data.',
+          'A query bar for log, span and event lists. Each condition is a chip — `key op value` with `=`, `!=`, `~` (contains), `!~`, or a comparison with a number such as `duration>5` — and one input adds more: type `service=checkout` and press Enter, or plain text to search every field. Several `=` on one field match any of them; everything else narrows. Backspace in the empty input removes the last chip, Escape clears the input, and pressing a chip puts it back for editing. Suggestions are a native `<datalist>`. `parseFilter`, `formatFilter` and `matchFilters` from `lib/filters` are the same grammar as data.',
       },
     },
   },
@@ -32,6 +32,18 @@ const threeFilters: Filter[] = [
 export const Default: Story = {
   args: { defaultFilters: threeFilters, summary: '42 of 1,204 spans' },
   parameters: { docs: { description: { story: 'An equality, a negation and a substring match, ANDed. The summary sits at the right; `Clear all` appears once any filter exists.' } } },
+};
+
+/** A chip that is being edited takes the accent fill, and its text goes back in the input. */
+export const EditingAChip: Story = {
+  args: { defaultFilters: threeFilters, summary: '42 of 1,204 spans' },
+  play: async ({ canvas, userEvent }) => {
+    const chip = canvas.getByRole('button', { name: 'Edit filter status != 200' });
+    await userEvent.click(chip);
+    await expect(chip).toHaveAttribute('aria-pressed', 'true');
+    await expect(canvas.getByLabelText('Filter')).toHaveValue('status!=200');
+  },
+  parameters: { docs: { description: { story: 'The story presses the `status` chip on load. Enter puts the changed condition back in the same place.' } } },
 };
 
 /** Fields with known values become suggestions while typing. */
@@ -108,7 +120,7 @@ function FilteredSpans() {
 /** Controlled, filtering a seeded span table with `matchFilters`. */
 export const Interactive: Story = {
   render: () => <FilteredSpans />,
-  parameters: { docs: { description: { story: 'Add `status!=200` or the free text `timeout` and the table narrows; remove a chip and it widens again. The count in the summary is computed from the same `matchFilters` call.' } } },
+  parameters: { docs: { description: { story: 'Add `duration>400` or the free text `timeout` and the table narrows; add two `service=` values and it shows either; remove a chip and it widens again. The count in the summary is computed from the same `matchFilters` call.' } } },
 };
 
 /** An expression with no field name stays in the input, with a message. */

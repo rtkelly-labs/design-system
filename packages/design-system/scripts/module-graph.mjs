@@ -6,9 +6,9 @@
  * only a story or a test imports is never emitted — and a file under `src/`
  * that imports a devDependency cannot reach the package by merely existing.
  *
- * Shared by `tsup.config.ts` (what to emit) and `client-boundary.mjs` (which
- * of those modules need `'use client'`), so the two cannot disagree about
- * what ships.
+ * Shared by `tsup.config.ts` (what to emit), `build-types.mjs` (where the
+ * types start) and `client-boundary.mjs` (which of those modules need
+ * `'use client'`), so they cannot disagree about what ships.
  */
 
 import path from 'node:path';
@@ -24,12 +24,14 @@ export const ENTRY = path.join(SRC, 'index.ts');
  * file has to be in `dist/` for a consumer's bundler to find it there.
  */
 export const WORKERS = [path.join(SRC, 'lib/backgrounds/stage.worker.ts')];
+/** Commands in `package.json`'s `bin`. The index does not reach them. */
+export const COMMANDS = [path.join(SRC, 'cli/dsLint.ts')];
 export const SOURCE = /\.(?:ts|tsx)$/;
 
 /** Absolute paths of the shipped source modules, sorted. */
 export function reachableModules() {
   const { metafile } = buildSync({
-    entryPoints: [ENTRY, ...WORKERS],
+    entryPoints: [ENTRY, ...WORKERS, ...COMMANDS],
     absWorkingDir: ROOT,
     bundle: true,
     write: false,

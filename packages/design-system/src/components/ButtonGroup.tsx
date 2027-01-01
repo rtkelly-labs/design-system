@@ -1,7 +1,7 @@
 'use client';
 
-import { createContext, forwardRef, useCallback, useMemo, useRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import { createContext, useCallback, useMemo, useRef } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 import { controlSizeAttribute } from '../lib/composition';
 import type { ControlSize } from '../theme/media';
@@ -20,7 +20,7 @@ export interface ButtonGroupContextValue {
 export const buttonGroupContext = createContext<ButtonGroupContextValue | null>(null);
 
 /**
- * The one use of `process.env.NODE_ENV` in the package, written as the bare
+ * `process.env.NODE_ENV`, here and in `Button`, is written as the bare
  * expression so a consumer's bundler replaces it and strips the check from a
  * production build. Declared here, module-scoped, because the declaration build
  * reads no `@types/node`.
@@ -48,7 +48,7 @@ export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
  * A row of Buttons that answer to each other: a dialog's footer, a form's
  * action bar, a danger zone.
  *
- * It renders `role="group"` and is where D3's rule lives: **a danger Button
+ * It renders `role="group"` and is where one rule lives: **a danger Button
  * never sits beside a Button of the same hue.** Colour alone must not tell a
  * destructive action from its neighbour (WCAG 1.4.1). No accent shares a hue
  * with `intent.danger` on either Level today, so the rule is a guard against a
@@ -71,13 +71,12 @@ export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
  * ```tsx
  * <ButtonGroup aria-label="Danger zone">
  *   <Button variant="quiet">Cancel</Button>
- *   <Button variant="danger" bracketed>Delete account</Button>
+ *   <Button variant="danger">Delete account</Button>
  * </ButtonGroup>
  * ```
  */
-export const ButtonGroup = forwardRef<HTMLDivElement, ButtonGroupProps>(function ButtonGroup(
-  { children, className, controlSize, ...rest },
-  ref,
+export function ButtonGroup(
+  { ref, children, className, controlSize, ...rest }: ButtonGroupProps & RefAttributes<HTMLDivElement>,
 ) {
   const roles = useRef(new Map<string, ButtonColourRole>());
   const warned = useRef(new Set<string>());
@@ -128,4 +127,4 @@ export const ButtonGroup = forwardRef<HTMLDivElement, ButtonGroupProps>(function
       </div>
     </buttonGroupContext.Provider>
   );
-});
+}

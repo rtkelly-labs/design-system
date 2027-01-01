@@ -27,7 +27,6 @@ describe('useCopyToClipboard', () => {
   });
 
   afterEach(() => {
-    vi.useRealTimers();
     vi.restoreAllMocks();
     stubClipboard(null);
   });
@@ -145,6 +144,32 @@ describe('useCopyToClipboard', () => {
     expect(document.querySelectorAll('textarea')).toHaveLength(0);
   });
 
+  it.each([
+    ['works', () => true],
+    ['fails', () => { throw new Error('boom'); }],
+  ])('selects the text, and gives focus back, when the fallback %s', async (_, answer) => {
+    stubClipboard(null);
+    let selected: string | undefined;
+    Object.defineProperty(document, 'execCommand', {
+      value: () => {
+        const field = document.activeElement as HTMLTextAreaElement;
+        selected = field.value?.slice(field.selectionStart, field.selectionEnd);
+        return answer();
+      },
+      configurable: true,
+    });
+    const button = document.body.appendChild(document.createElement('button'));
+    button.focus();
+
+    const { result } = renderHook(() => useCopyToClipboard());
+    await act(async () => { await result.current.copy('the text'); });
+
+    expect(selected).toBe('the text');
+    expect(document.activeElement).toBe(button);
+    expect(document.querySelector('textarea')).toBeNull();
+    button.remove();
+  });
+
   it('reports failure when both paths fail', async () => {
     stubClipboard(null);
     Object.defineProperty(document, 'execCommand', {
@@ -248,6 +273,24 @@ describe('useCopyToClipboard', () => {
         vi.advanceTimersByTime(200);
       });
     }).not.toThrow();
+  });
+
+  it('starts no timer when the clipboard answers after unmount', async () => {
+    let answer = () => {};
+    stubClipboard(() => new Promise<void>((resolve) => { answer = resolve; }));
+
+    const { result, unmount } = renderHook(() => useCopyToClipboard(100));
+    let pending: Promise<boolean> | undefined;
+    act(() => {
+      pending = result.current.copy('hello');
+    });
+    unmount();
+    // Counted from here: React may have scheduled work of its own.
+    const before = vi.getTimerCount();
+    answer();
+
+    await expect(pending).resolves.toBe(true);
+    expect(vi.getTimerCount()).toBe(before);
   });
 
   it('keeps a stable copy callback across renders', async () => {

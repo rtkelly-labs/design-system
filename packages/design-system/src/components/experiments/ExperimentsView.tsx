@@ -1,7 +1,7 @@
 'use client';
 
 import type React from 'react';
-import { Beaker, Boxes, Palette, Type, Sparkles, Projector, Terminal } from 'lucide-react';
+import { BoxIcon, FlaskIcon, PaletteIcon, PresentationIcon, SparklesIcon, TerminalIcon, TypeIcon } from '../../icons';
 import { PageTitle } from '../PageTitle';
 import { Badge } from '../Badge';
 import type { AccentToken } from '../../lib/theme';
@@ -9,7 +9,7 @@ import type { AccentToken } from '../../lib/theme';
 export interface ExperimentItem {
   /** Stable identifier, handed back by `onSelectExperiment`. */
   id: string;
-  /** Card heading, uppercased by the type scale. */
+  /** Card heading. */
   name: string;
   /** One line under the heading saying what the experiment explores. */
   description: string;
@@ -36,7 +36,7 @@ export const DEFAULT_EXPERIMENTS: ExperimentItem[] = [
     id: 'component-library',
     name: 'Component Library',
     description: 'Every core primitive component rendered across the full theme ladder, side by side',
-    icon: <Boxes size={36} color="var(--ds-accent-primary)" />,
+    icon: <BoxIcon size="2xl" color="var(--ds-accent-primary)" />,
     status: 'active',
     componentCount: 8,
   },
@@ -44,15 +44,15 @@ export const DEFAULT_EXPERIMENTS: ExperimentItem[] = [
     id: 'design-sandbox',
     name: 'Design System Sandbox',
     description: 'Interactive component variations, theme toggles, and live presentation playground',
-    icon: <Palette size={36} color="var(--ds-accent-tertiary)" />,
+    icon: <PaletteIcon size="2xl" color="var(--ds-accent-tertiary)" />,
     status: 'active',
     componentCount: 12,
   },
   {
     id: 'typography-proposals',
     name: 'Editorial Typography Proposals',
-    description: 'Font roles (Barlow + IBM Plex Mono + VT323)',
-    icon: <Type size={36} color="var(--ds-accent-secondary)" />,
+    description: 'Font roles (Barlow + JetBrains Mono)',
+    icon: <TypeIcon size="2xl" color="var(--ds-accent-secondary)" />,
     status: 'active',
     componentCount: 4,
   },
@@ -60,7 +60,7 @@ export const DEFAULT_EXPERIMENTS: ExperimentItem[] = [
     id: 'presentation-decks',
     name: 'Brutalist Slide Decks',
     description: 'Keyboard-navigated presentation deck engine with fullscreen support',
-    icon: <Projector size={36} color="var(--ds-intent-success)" />,
+    icon: <PresentationIcon size="2xl" color="var(--ds-intent-success)" />,
     status: 'active',
     componentCount: 6,
   },
@@ -68,7 +68,7 @@ export const DEFAULT_EXPERIMENTS: ExperimentItem[] = [
     id: 'graphics-generators',
     name: 'Graphics Generators',
     description: 'Seed-driven SVG background and hero graphics generators for talks',
-    icon: <Sparkles size={36} color="var(--ds-accent-primary)" />,
+    icon: <SparklesIcon size="2xl" color="var(--ds-accent-primary)" />,
     status: 'active',
     componentCount: 5,
   },
@@ -97,6 +97,12 @@ const STATUS_ACCENT: Record<ExperimentItem['status'], AccentToken> = {
   archived: 'quiet',
 };
 
+const STATUS_LABEL: Record<ExperimentItem['status'], string> = {
+  active: 'Active',
+  experimental: 'Experimental',
+  archived: 'Archived',
+};
+
 export interface ExperimentsViewProps {
   /**
    * The catalogue to render, in display order. Defaults to
@@ -105,9 +111,9 @@ export interface ExperimentsViewProps {
    */
   experiments?: readonly ExperimentItem[];
   /**
-   * Called with the experiment's `id` when a card is chosen. Omit it and the
-   * grid is a read-only display: the cards lose their pointer cursor and do
-   * nothing when clicked.
+   * Called with the experiment's `id` when a card is chosen. With it, each name
+   * is a button that the whole card presses. Omit it and the grid is a
+   * read-only display.
    */
   onSelectExperiment?: (id: string) => void;
 }
@@ -132,63 +138,38 @@ export const ExperimentsView: React.FC<ExperimentsViewProps> = ({
   onSelectExperiment,
 }) => {
   return (
-    <div data-slot="experiments-view"
-      style={{
-        maxWidth: '1000px',
-        margin: '0 auto',
-        padding: '2rem 1.5rem',
-        color: 'var(--ds-text-primary)',
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
-        <Beaker size={40} color="var(--ds-accent-primary)" />
+    <div data-slot="experiments-view" className="mx-auto max-w-250 px-6 py-8 text-content-primary">
+      <div className="mb-6 flex items-center gap-4 [&>:last-child]:min-w-0">
+        <FlaskIcon size="2xl" color="var(--ds-accent-primary)" />
         <PageTitle subtitle="Interactive prototypes, design systems, and creative explorations">
           Experiments & labs
         </PageTitle>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', marginTop: '2rem' }}>
+      <div className="mt-8 flex flex-col gap-6">
         {experiments.map((exp) => (
           <div
             key={exp.id}
-            onClick={() => onSelectExperiment && onSelectExperiment(exp.id)}
-            className="bg-surface-raised text-content-primary border-2 border-edge-default strong:border-edge-strong strong:shadow-hard-md p-6 transition-[transform,box-shadow] duration-150 ease-out hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--ds-accent-primary)] motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0"
-            style={{
-              display: 'flex',
-              gap: '1.5rem',
-              alignItems: 'center',
-              cursor: onSelectExperiment ? 'pointer' : 'default',
-            }}
+            className="relative isolate flex items-center gap-6 bg-surface-raised text-content-primary border strong:border-2 border-edge-default strong:border-edge-strong strong:shadow-hard-md p-6 transition-[transform,box-shadow] duration-150 ease-out hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--ds-accent-primary)] motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0"
           >
             <div>{exp.icon}</div>
-            <div style={{ flex: 1 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '0.4rem' }}>
-                <h3
-                  style={{
-                    fontFamily: 'var(--ds-font-display)',
-                    fontSize: '1.4rem',
-                    fontWeight: 800,
-                    margin: 0,
-                    color: 'var(--ds-text-primary)',
-                  }}
-                >
-                  {exp.name}
+            <div className="min-w-0 flex-1">
+              <div className="mb-1.5 flex flex-wrap items-center gap-x-4 gap-y-1">
+                <h3 className="m-0 min-w-0 wrap-break-word text-content-primary type-heading-3">
+                  {onSelectExperiment ? (
+                    // Its hit area is the card, over the text too. The name is the control, so that is all a screen reader says.
+                    <button type="button" className="cursor-pointer text-left after:absolute after:inset-0 after:z-1" onClick={() => onSelectExperiment(exp.id)}>
+                      {exp.name}
+                    </button>
+                  ) : exp.name}
                 </h3>
-                <Badge accent={STATUS_ACCENT[exp.status]}>{exp.status.toUpperCase()}</Badge>
+                <Badge status accent={STATUS_ACCENT[exp.status]}>{STATUS_LABEL[exp.status]}</Badge>
               </div>
-              <p
-                style={{
-                  fontFamily: 'var(--ds-font-mono)',
-                  fontSize: '0.875rem',
-                  color: 'var(--ds-text-primary)',
-                  opacity: 0.8,
-                  margin: 0,
-                }}
-              >
+              <p className="m-0 text-content-primary opacity-80 type-body high-contrast:opacity-100">
                 {exp.description}
               </p>
-              <div style={{ marginTop: '0.75rem', fontSize: 'var(--ds-type-caption)', fontFamily: 'var(--ds-font-mono)', color: 'var(--ds-accent-secondary)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <Terminal size={14} />
+              <div className="mt-3 flex items-center gap-1.5 text-accent-secondary type-note">
+                <TerminalIcon size="sm" />
                 <span>{exp.componentCount} primitives contained</span>
               </div>
             </div>

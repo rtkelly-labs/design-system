@@ -352,7 +352,11 @@ export function formatLatencyRange(from: number, to: number, format: (ms: number
   return unitA && unitA === unitB ? `${a.slice(0, -unitA.length)}–${b}` : `${a}–${b}`;
 }
 
-/** `1 request`, `342 requests`. */
-export function formatRequests(count: number): string {
-  return `${formatCount(count)} ${count === 1 ? 'request' : 'requests'}`;
+/**
+ * `1 request`, `342 requests`. `say` writes it in another language: it is given the count as written (`1.2k`), and the
+ * count itself for the plural.
+ */
+export function formatRequests(count: number, say?: (written: string, count: number) => string): string {
+  const written = formatCount(count);
+  return say ? say(written, count) : `${written} ${count === 1 ? 'request' : 'requests'}`;
 }

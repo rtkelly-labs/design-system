@@ -5,15 +5,16 @@
  * its value instead of its role, and a class that names nothing. Those stay
  * errors, and `pnpm lint` stays a gate that means something.
  *
- * Everything else — `react-hooks`, `jsx-a11y`, `no-explicit-any` — reports as a
- * **warning**, because 25 of them exist today and a rule set that cannot pass on
+ * Everything else — `react-hooks`, `jsx-a11y`, effects that need not be effects,
+ * `no-explicit-any` — reports as a
+ * **warning**, because they exist today and a rule set that cannot pass on
  * the day it lands does not land. PR #58 is the proof: it added these as errors
  * together with the fixes they demand, failed its own `lint` job on a run of
  * `no-explicit-any` it had not reached, and never merged.
  *
- * So this counts the warnings and fails if the number rises. Same shape as
- * `check:css`, `check:deps` and `check:fonts`; the same shape `check:tokens` used
- * until it reached zero and lost its budget line.
+ * So this counts the warnings and fails if the number rises or drops below
+ * budget. Same shape as `check:css`, `check:deps` and `check:fonts`; the same
+ * shape `check:tokens` used until it reached zero and lost its budget line.
  *
  * ## Per rule, not one total
  *
@@ -43,50 +44,27 @@
  *   node scripts/check-lint-budget.mjs --list    print the census with locations
  */
 
-import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { fingerprint, prepareCache, ruleInputs } from './eslint-cache.mjs';
-import { REPO_ROOT } from './repo-root.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+import { eslintReport } from './eslint-report.mjs';
+import { PACKAGE_ROOT as ROOT } from './repo-root.mjs';
 
 /**
  * Counts on the day this landed. Lower a line as the violations go; delete it at
  * zero. A rule absent from here is budgeted at zero and fails on first sight.
  */
 const BUDGET = {
-  '@typescript-eslint/no-explicit-any': 8,
-  'react-hooks/rules-of-hooks': 4,
-  'react-hooks/set-state-in-effect': 2,
-  'jsx-a11y/no-static-element-interactions': 2,
-  'jsx-a11y/click-events-have-key-events': 2,
+  '@typescript-eslint/no-explicit-any': 3,
   'react-hooks/incompatible-library': 1,
-  'jsx-a11y/anchor-ambiguous-text': 1,
+  // Counted when the rules landed, not judged one by one. Some follow a value
+  // only the consumer or the browser changes, which is what an effect is for.
+  'react-you-might-not-need-an-effect/no-event-handler': 6,
+  'react-you-might-not-need-an-effect/no-external-store-subscription': 1,
+  'react-you-might-not-need-an-effect/no-derived-state': 1,
+  'react-you-might-not-need-an-effect/no-pass-data-to-parent': 1,
 };
 
-// `eslint` exits 1 when it reports an error. That is a result to read here,
-// not a crash, so the report is taken from the exception's stdout.
-function eslint() {
-  const args = ['eslint', 'src', '--format', 'json'];
-  const cacheDir = process.env.ESLINT_CACHE_DIR ? path.resolve(ROOT, process.env.ESLINT_CACHE_DIR) : null;
-  if (cacheDir) {
-    const inputs = ruleInputs(ROOT, path.join(REPO_ROOT, 'pnpm-lock.yaml'));
-    const kept = prepareCache(cacheDir, fingerprint(inputs, REPO_ROOT));
-    console.log(`ESLint cache ${kept ? 'reused' : 'cleared — rule inputs changed or none recorded'} (${inputs.length} inputs fingerprinted).`);
-    args.push('--cache', '--cache-strategy', 'content', '--cache-location', `${cacheDir}/`);
-  }
-  const opts = { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 };
-  try {
-    return execFileSync('npx', args, opts);
-  } catch (error) {
-    if (error.status === 1 && error.stdout) return error.stdout;
-    throw error;
-  }
-}
-const raw = eslint();
-
-const files = JSON.parse(raw);
+const files = await eslintReport();
 const counts = {};
 const where = {};
 const errors = [];
@@ -127,7 +105,6 @@ for (const [rule, n] of Object.entries(counts)) {
 const slack = Object.entries(BUDGET).filter(([rule, b]) => (counts[rule] ?? 0) < b);
 
 const total = Object.values(counts).reduce((a, b) => a + b, 0);
-console.log(`Lint budget OK — ${total} warnings across ${Object.keys(counts).length} rules.`);
 
 if (problems.length) {
   console.error(`\nLint budget exceeded — ${problems.length} rule(s):\n`);
@@ -136,6 +113,15 @@ if (problems.length) {
   process.exit(1);
 }
 
-for (const [rule, b] of slack) {
-  console.log(`  ${rule}: ${counts[rule] ?? 0} of ${b} — lower the budget.`);
+if (slack.length) {
+  console.error(`\nLint budget has slack — ${slack.length} rule(s) below budget:\n`);
+  for (const [rule, b] of slack) {
+    const actual = counts[rule] ?? 0;
+    const action = actual === 0 ? 'delete the line' : `lower to ${actual}`;
+    console.error(`  - ${rule}: ${actual} of ${b} (${action})`);
+  }
+  console.error('\nLower BUDGET in scripts/check-lint-budget.mjs in the commit that earned it.');
+  process.exit(1);
 }
+
+console.log(`Lint budget OK — ${total} warnings across ${Object.keys(counts).length} rules.`);

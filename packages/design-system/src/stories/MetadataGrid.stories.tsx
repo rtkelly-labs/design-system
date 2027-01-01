@@ -10,12 +10,13 @@ const meta: Meta<typeof MetadataGrid> = {
 export default meta;
 type Story = StoryObj<typeof MetadataGrid>;
 
+/** A post in a series: its date, reading time, place in the series and tags. */
 export const Default: Story = {
   args: {
-    published: 'SEPTEMBER 16, 2026',
-    readTime: '14 MIN READ',
+    published: '16 September 2026',
+    readTime: '14 min read',
     series: {
-      name: 'DISTRIBUTED SYSTEMS // MINI-KAFKA',
+      name: 'Distributed systems: a small log',
       part: 2,
       totalParts: 4,
       href: '#',
@@ -24,21 +25,33 @@ export const Default: Story = {
   },
 };
 
+/** A post in no series. The column stays, and says so. */
 export const Standalone: Story = {
   args: {
-    published: 'AUGUST 11, 2026',
-    readTime: '6 MIN READ',
+    published: '11 August 2026',
+    readTime: '6 min read',
     tags: ['css', 'design-systems'],
   },
 };
 
+/** `items` replaces the post’s columns with any label and value, linked or not. */
 export const CustomColumns: Story = {
   args: {
     items: [
-      { label: 'Classification', value: 'INTERNAL // SPEC' },
-      { label: 'Target', value: 'PRODUCTION CLUSTER' },
-      { label: 'Operator', value: 'SYSTEMS ARCHITECTURE' },
-      { label: 'Status', value: 'ACTIVE RUNTIME', href: '#' },
+      { label: 'Classification', value: 'Internal specification' },
+      { label: 'Target', value: 'Production cluster' },
+      { label: 'Operator', value: 'Systems architecture' },
+      { label: 'Status', value: 'Active', href: '#' },
     ],
   },
+};
+
+/** In a flex row, where nothing gives it a width: it takes the 28rem its four columns need. */
+export const InAFlexRow: Story = {
+  args: CustomColumns.args,
+  render: (args) => (
+    <div className="flex flex-wrap gap-4">
+      <MetadataGrid {...args} />
+    </div>
+  ),
 };

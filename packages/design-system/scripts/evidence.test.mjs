@@ -24,12 +24,16 @@ import {
   planPart,
   publishPlan,
   releaseTag,
+  releaseTagsFor,
   repoFromRemote,
   resolve,
   tarMember,
+  completeRun,
+  mergeRuns,
   storesEverything,
   publishedRun,
   tierOf,
+  weeklyReleaseTag,
   walkthroughIndex,
   walkthroughStories,
   writePartSafely,
@@ -39,7 +43,7 @@ import { REPO_ROOT } from './repo-root.mjs';
 const SHA = 'a'.repeat(40);
 const BASE = 'b'.repeat(40);
 const OLDER = 'c'.repeat(40);
-const WEEK = 'evidence-2026-W49';
+const RELEASE = 'evidence-2027-01-02';
 
 // Scratch directories live under the repository's gitignored `temp/`, never the OS temp dir.
 const scratch = [];
@@ -98,18 +102,41 @@ describe('content hashing', () => {
 });
 
 describe('durable locations', () => {
-  it('rolls releases weekly by ISO week', () => {
-    expect(releaseTag(new Date('2026-12-07T10:00:00Z'))).toBe('evidence-2026-W50');
-    expect(releaseTag(new Date('2026-12-06T23:59:00Z'))).toBe('evidence-2026-W49');
+  it('starts a release each UTC day', () => {
+    expect(releaseTag(new Date('2027-01-02T00:00:00Z'))).toBe('evidence-2027-01-02');
+    expect(releaseTag(new Date('2027-01-02T23:59:59Z'))).toBe('evidence-2027-01-02');
+    // A commit's time carries its author's offset; the day is still UTC's.
+    expect(releaseTag(new Date('2027-01-03T00:30:00+01:00'))).toBe('evidence-2027-01-02');
+  });
+
+  it('looks for a commit in its day, then its week from before that, then beside them', () => {
+    expect(releaseTagsFor([new Date('2026-12-30T12:00:00Z')])).toEqual([
+      'evidence-2026-12-30',
+      'evidence-2026-W53',
+      'evidence-2026-12-31',
+      'evidence-2026-12-29',
+      'evidence-2027-W01',
+      'evidence-2026-W52',
+    ]);
+    // Committed and authored either side of midnight: both days first, nothing twice.
+    const tags = releaseTagsFor([new Date('2027-01-03T00:05:00Z'), new Date('2027-01-02T23:55:00Z')]);
+    expect(tags.slice(0, 2)).toEqual(['evidence-2027-01-03', 'evidence-2027-01-02']);
+    expect(new Set(tags).size).toBe(tags.length);
+    expect(releaseTagsFor([])).toEqual([]);
+  });
+
+  it('names the weekly releases by ISO week', () => {
+    expect(weeklyReleaseTag(new Date('2026-12-07T10:00:00Z'))).toBe('evidence-2026-W50');
+    expect(weeklyReleaseTag(new Date('2026-12-06T23:59:00Z'))).toBe('evidence-2026-W49');
     // ISO weeks belong to the year their Thursday is in.
-    expect(releaseTag(new Date('2027-01-01T00:00:00Z'))).toBe('evidence-2026-W53');
-    expect(releaseTag(new Date('2025-12-29T00:00:00Z'))).toBe('evidence-2026-W01');
+    expect(weeklyReleaseTag(new Date('2027-01-01T00:00:00Z'))).toBe('evidence-2026-W53');
+    expect(weeklyReleaseTag(new Date('2025-12-29T00:00:00Z'))).toBe('evidence-2026-W01');
   });
 
   it('publishes JSON parts plainly and packs the rest by group, shards together', () => {
-    expect(durableLocation('bytes', SHA, WEEK)).toEqual({ release: WEEK, asset: `${SHA}-bytes.json`, member: null });
-    expect(durableLocation('api', SHA, WEEK)).toEqual({ release: WEEK, asset: `${SHA}-api.tar.gz`, member: 'api/' });
-    expect(durableLocation('snapshots-2', SHA, WEEK)).toEqual({ release: WEEK, asset: `${SHA}-snapshots.tar.gz`, member: 'snapshots-2/' });
+    expect(durableLocation('bytes', SHA, RELEASE)).toEqual({ release: RELEASE, asset: `${SHA}-bytes.json`, member: null });
+    expect(durableLocation('api', SHA, RELEASE)).toEqual({ release: RELEASE, asset: `${SHA}-api.tar.gz`, member: 'api/' });
+    expect(durableLocation('snapshots-2', SHA, RELEASE)).toEqual({ release: RELEASE, asset: `${SHA}-snapshots.tar.gz`, member: 'snapshots-2/' });
     expect(assetGroup('telemetry-unit')).toBe('telemetry');
     expect(assetGroup('telemetry-visual-3')).toBe('telemetry');
     expect(assetGroup('playwright-report-1')).toBe('playwright-report');
@@ -121,6 +148,7 @@ describe('durable locations', () => {
     expect(tierOf('push')).toBe('durable');
     expect(publishedRun({ GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/heads/main' })).toBe(true);
     expect(publishedRun({ GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/tags/v1.0.0' })).toBe(false);
+    expect(publishedRun({ GITHUB_EVENT_NAME: 'schedule', GITHUB_REF: 'refs/heads/main' })).toBe(true);
     expect(publishedRun({ GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF: 'refs/heads/main' })).toBe(false);
     expect(storesEverything({ GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/tags/v1.0.0' })).toBe(true);
     expect(storesEverything({ GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF: 'refs/heads/main' })).toBe(true);
@@ -131,7 +159,7 @@ describe('durable locations', () => {
 describe('planPart — the dedupe rule', () => {
   const stored = {
     sha: BASE,
-    manifest: { parts: { bytes: { status: 'stored', contentHash: 'sha256:x', ...durableLocation('bytes', BASE, WEEK) } } },
+    manifest: { parts: { bytes: { status: 'stored', contentHash: 'sha256:x', ...durableLocation('bytes', BASE, RELEASE) } } },
   };
 
   it('stores everything on a tag or dispatch', () => {
@@ -145,7 +173,7 @@ describe('planPart — the dedupe rule', () => {
       store: false,
       contentHash: 'sha256:x',
       sameAs: BASE,
-      release: WEEK,
+      release: RELEASE,
       asset: `${BASE}-bytes.json`,
       member: null,
     });
@@ -182,9 +210,9 @@ describe('planPart — the dedupe rule', () => {
 
 describe('complementTarget', () => {
   it('completes a partial walkthrough from wherever the base set durably lives', () => {
-    const stored = { sha: BASE, manifest: { parts: { walkthrough: { status: 'stored', ...durableLocation('walkthrough', BASE, WEEK) } } } };
-    expect(complementTarget('walkthrough', stored)).toEqual({ sha: BASE, release: WEEK, asset: `${BASE}-walkthrough.tar.gz`, member: 'walkthrough/' });
-    const reused = { sha: BASE, manifest: { parts: { walkthrough: { status: 'same-as', sameAs: OLDER, ...durableLocation('walkthrough', OLDER, WEEK) } } } };
+    const stored = { sha: BASE, manifest: { parts: { walkthrough: { status: 'stored', ...durableLocation('walkthrough', BASE, RELEASE) } } } };
+    expect(complementTarget('walkthrough', stored)).toEqual({ sha: BASE, release: RELEASE, asset: `${BASE}-walkthrough.tar.gz`, member: 'walkthrough/' });
+    const reused = { sha: BASE, manifest: { parts: { walkthrough: { status: 'same-as', sameAs: OLDER, ...durableLocation('walkthrough', OLDER, RELEASE) } } } };
     expect(complementTarget('walkthrough', reused)).toMatchObject({ sha: OLDER, asset: `${OLDER}-walkthrough.tar.gz` });
     expect(complementTarget('walkthrough', { sha: BASE, manifest: { parts: {} } })).toBeNull();
   });
@@ -195,16 +223,16 @@ describe('buildManifest', () => {
   const fragments = [
     { part: 'bytes', status: 'stored', contentHash: 'sha256:1', store: true },
     { part: 'snapshots-1', status: 'stored', contentHash: 'sha256:3', store: true },
-    { part: 'api', status: 'same-as', contentHash: 'sha256:2', sameAs: BASE, ...durableLocation('api', BASE, WEEK) },
+    { part: 'api', status: 'same-as', contentHash: 'sha256:2', sameAs: BASE, ...durableLocation('api', BASE, RELEASE) },
   ];
-  const manifest = buildManifest({ source: 'ci', mode: 'full', storage: 'durable', release: WEEK, meta, fragments });
+  const manifest = buildManifest({ source: 'ci', mode: 'full', storage: 'durable', release: RELEASE, meta, fragments });
 
   it('carries schema, run metadata, tier and release', () => {
-    expect(manifest).toMatchObject({ schema: SCHEMA, kind: 'evidence-manifest', source: 'ci', mode: 'full', storage: 'durable', release: WEEK, meta, retentionDays: 7 });
+    expect(manifest).toMatchObject({ schema: SCHEMA, kind: 'evidence-manifest', source: 'ci', mode: 'full', storage: 'durable', release: RELEASE, meta, retentionDays: 7 });
   });
 
   it("gives a stored part its artifact and its release asset, and a same-as part its target's", () => {
-    expect(manifest.parts.bytes).toMatchObject({ status: 'stored', artifact: `evidence-bytes-${SHA}`, release: WEEK, asset: `${SHA}-bytes.json`, member: null });
+    expect(manifest.parts.bytes).toMatchObject({ status: 'stored', artifact: `evidence-bytes-${SHA}`, release: RELEASE, asset: `${SHA}-bytes.json`, member: null });
     expect(manifest.parts['snapshots-1']).toMatchObject({ asset: `${SHA}-snapshots.tar.gz`, member: 'snapshots-1/' });
     expect(manifest.parts.api).toMatchObject({ status: 'same-as', sameAs: BASE, asset: `${BASE}-api.tar.gz`, member: 'api/' });
   });
@@ -226,7 +254,7 @@ describe('buildManifest', () => {
       source: 'ci',
       mode: 'smoke',
       storage: 'durable',
-      release: WEEK,
+      release: RELEASE,
       meta,
       uploaded: new Set([`evidence-telemetry-unit-${SHA}`]),
       fragments: [{ part: 'bytes', status: 'stored', contentHash: 'sha256:1' }],
@@ -235,6 +263,27 @@ describe('buildManifest', () => {
     expect(checked.parts.bytes.status).toBe('missing');
     expect(checked.parts.bytes.asset).toBeUndefined();
     expect(checked.parts['playwright-report-1'].status).toBe('absent');
+  });
+
+  it('files the queue run\'s telemetry under the main commit it tested, and nothing else of its', () => {
+    const uploads = ['telemetry-unit', 'telemetry-visual-1', 'bytes', 'api'].map((part) => `evidence-${part}-${SHA}`);
+    const merged = buildManifest({
+      source: 'ci',
+      mode: 'full',
+      storage: 'durable',
+      release: RELEASE,
+      meta,
+      uploaded: new Set([`evidence-bytes-${SHA}`, `evidence-telemetry-visual-1-${SHA}`]),
+      tested: { runId: '42', uploaded: new Set(uploads) },
+      fragments: [{ part: 'bytes', status: 'stored', contentHash: 'sha256:1' }],
+    });
+    expect(merged.parts['telemetry-unit']).toMatchObject({ status: 'stored', runId: '42', asset: `${SHA}-telemetry.tar.gz`, member: 'telemetry-unit/' });
+    // This run's own upload wins over the queue's.
+    expect(merged.parts['telemetry-visual-1'].runId).toBeUndefined();
+    expect(merged.parts.bytes.runId).toBeUndefined();
+    // A part this run should have produced itself stays absent: it is not hidden by the queue's.
+    expect(merged.parts.api.status).toBe('absent');
+    expect(merged.parts['telemetry-visual-2'].status).toBe('absent');
   });
 
   it("points at the other workflows' evidence for the same commit, not at itself", () => {
@@ -249,11 +298,11 @@ describe('publishPlan', () => {
       source: 'ci',
       mode: 'full',
       storage: 'durable',
-      release: WEEK,
+      release: RELEASE,
       meta: { sha: SHA },
       fragments: [
         { part: 'bytes', status: 'stored', contentHash: 'h' },
-        { part: 'import-graph', status: 'same-as', contentHash: 'h', sameAs: BASE, ...durableLocation('import-graph', BASE, WEEK) },
+        { part: 'import-graph', status: 'same-as', contentHash: 'h', sameAs: BASE, ...durableLocation('import-graph', BASE, RELEASE) },
         { part: 'api', status: 'stored', contentHash: 'h' },
         { part: 'snapshots-1', status: 'stored', contentHash: 'h' },
         { part: 'snapshots-2', status: 'stored', contentHash: 'h' },
@@ -272,7 +321,7 @@ describe('publishPlan', () => {
     expect(plan.count).toBe(5);
   });
 
-  it('keeps the worst-case commit far enough under the limit for the busiest week on record', () => {
+  it('keeps the worst-case commit far enough under the limit for the busiest day on record', () => {
     // Every part stored, every shard failed: the most assets one commit can add.
     const all = (source) =>
       publishPlan(
@@ -280,20 +329,20 @@ describe('publishPlan', () => {
           source,
           mode: 'full',
           storage: 'durable',
-          release: WEEK,
+          release: RELEASE,
           meta: { sha: SHA },
           fragments: Object.keys(KNOWN_PARTS[source]).map((part) => ({ part, status: 'stored', contentHash: 'h' })),
         }),
       ).count;
-    const perCommit = all('ci') + all('reports') + all('walkthrough');
-    expect(perCommit).toBe(12);
-    // 70 main commits in ISO week 2026-W37, the most in any week so far.
-    expect(70 * perCommit).toBeLessThan(RELEASE_ASSET_LIMIT);
+    const perPush = all('ci') + all('reports');
+    expect(perPush).toBe(10);
+    // 90 pushes to main on 2026-12-30, the most in any day so far, and the nightly walkthrough.
+    expect(90 * perPush + all('walkthrough')).toBeLessThan(RELEASE_ASSET_LIMIT);
   });
 });
 
 describe('resolve', () => {
-  const at = (sha, part) => ({ status: 'stored', ...durableLocation(part, sha, WEEK) });
+  const at = (sha, part) => ({ status: 'stored', ...durableLocation(part, sha, RELEASE) });
   const manifests = {
     [SHA]: { parts: { bytes: { status: 'same-as', sameAs: BASE } } },
     [BASE]: { parts: { bytes: { status: 'same-as', sameAs: OLDER } } },
@@ -302,7 +351,7 @@ describe('resolve', () => {
   const load = async (sha) => manifests[sha] ?? null;
 
   it('follows same-as to the release asset of the commit that stored the part', async () => {
-    await expect(resolve('bytes', SHA, load)).resolves.toMatchObject({ sha: OLDER, release: WEEK, asset: `${OLDER}-bytes.json`, member: null });
+    await expect(resolve('bytes', SHA, load)).resolves.toMatchObject({ sha: OLDER, release: RELEASE, asset: `${OLDER}-bytes.json`, member: null });
   });
 
   it('returns null for a part nobody stored, and refuses a cycle', async () => {
@@ -496,12 +545,40 @@ describe('partsLost — a publish retry never replaces more with less', () => {
   });
 });
 
+describe('stored renders as a "before"', () => {
+  const report = (status, extra = {}) => ({
+    stats: { duration: 12.5 },
+    suites: [{ title: 'visual.spec.ts', specs: [{ title: 'card', tests: [{ projectName: 'chromium', status, results: [{ duration: 3 }] }] }] }],
+    ...extra,
+  });
+  const complete = { image: 'abc', suites: [{ title: 'visual.spec.ts', suites: [], specs: [{ title: 'card', tests: [{ projectName: 'chromium', status: 'expected' }] }] }] };
+
+  it('marks a set complete with its cases and image, and nothing that differs between runs', () => {
+    expect(completeRun(report('expected'), 'abc')).toEqual(complete);
+    expect(completeRun(report('flaky'), 'abc')).toEqual(complete);
+  });
+
+  it('does not mark a set with a failed case, a failed run or no cases', () => {
+    expect(completeRun(report('unexpected'), 'abc')).toBeNull();
+    expect(completeRun(report('expected', { errors: [{ message: 'no server' }] }), 'abc')).toBeNull();
+    expect(completeRun({ suites: [] }, 'abc')).toBeNull();
+    expect(completeRun(null, 'abc')).toBeNull();
+  });
+
+  it('uses the shards together, and only when every one is complete and from this image', () => {
+    expect(mergeRuns([complete, complete], 'abc').suites).toHaveLength(2);
+    expect(mergeRuns([complete, null], 'abc')).toBeNull();
+    expect(mergeRuns([complete, complete], 'other')).toBeNull();
+    expect(mergeRuns([], 'abc')).toBeNull();
+  });
+});
+
 describe('repoFromRemote', () => {
   it('reads owner/name from ssh, scp-like and https remotes', () => {
-    expect(repoFromRemote('git@github.com:rtkelly-labs/design-system.git\n')).toBe('rtkelly-labs/design-system');
-    expect(repoFromRemote('ssh://git@github.com/rtkelly-labs/design-system.git')).toBe('rtkelly-labs/design-system');
-    expect(repoFromRemote('https://github.com/rtkelly-labs/design-system')).toBe('rtkelly-labs/design-system');
-    expect(repoFromRemote('https://github.com/rtkelly-labs/design-system.git/')).toBe('rtkelly-labs/design-system');
+    expect(repoFromRemote('git@github.com:umbound/design-system.git\n')).toBe('umbound/design-system');
+    expect(repoFromRemote('ssh://git@github.com/umbound/design-system.git')).toBe('umbound/design-system');
+    expect(repoFromRemote('https://github.com/umbound/design-system')).toBe('umbound/design-system');
+    expect(repoFromRemote('https://github.com/umbound/design-system.git/')).toBe('umbound/design-system');
   });
   it('is null for anything that is not a GitHub remote', () => {
     expect(repoFromRemote('https://gitlab.com/a/b.git')).toBeNull();

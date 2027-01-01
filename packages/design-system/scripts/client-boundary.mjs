@@ -27,7 +27,7 @@
  *     expression, or an `onX` bound to a function declared in the module —
  *     because functions do not cross the server/client boundary;
  *   - takes a value from a package that renders with hooks and ships no
- *     directive of its own (`CLIENT_PACKAGES`). Base UI and lucide mark their
+ *     directive of its own (`CLIENT_PACKAGES`). Base UI marks its
  *     own modules, so rendering them does not make a module client.
  *
  * Everything else stays a server module. Over-marking is safe but gives away
@@ -39,7 +39,7 @@
  * value from a client module receives a client reference, and calling it on
  * the server throws. `serverImportsOfClientValues` finds those.
  *
- *   node scripts/client-boundary.mjs          print the census
+ *   pnpm client-boundary          print the census
  */
 
 import { readFileSync } from 'node:fs';

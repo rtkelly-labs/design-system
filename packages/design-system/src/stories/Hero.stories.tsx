@@ -4,6 +4,8 @@ import { Button } from '../components/Button';
 import { CodeBlock } from '../components/docs/CodeBlock';
 import { Hero } from '../components/marketing/Hero';
 import { installSnippet } from './marketing/fixtures';
+import { PACKAGE } from './packageInfo';
+import { highlight } from './highlight';
 
 const meta: Meta<typeof Hero> = {
   title: 'Components/Marketing/Hero',
@@ -27,15 +29,15 @@ type Story = StoryObj<typeof Hero>;
  */
 export const Default: Story = {
   args: {
-    eyebrow: <Badge accent="tertiary">NOW IN BETA</Badge>,
+    eyebrow: <Badge accent="tertiary">Now in beta</Badge>,
     title: 'Themes you can audit',
     subtitle: 'A contrast-checked palette, two levels and every export, from one source file.',
     actions: (
       <>
-        <Button href="/signup" variant="tertiary" bracketed size="lg">
+        <Button href="/signup" variant="tertiary" size="lg">
           Start free
         </Button>
-        <Button href="/features" variant="inverse" bracketed size="lg">
+        <Button href="/features" variant="inverse" size="lg">
           Tour
         </Button>
       </>
@@ -44,24 +46,23 @@ export const Default: Story = {
 };
 
 /**
- * Start-aligned, unbracketed, with media: a project site's hero, where the
+ * Start-aligned, with media: a project site's hero, where the
  * install command is the thing to show. The media slot takes any node and
  * sets no width of its own.
  */
 export const WithMedia: Story = {
   args: {
     align: 'start',
-    bracketed: false,
-    eyebrow: <Badge accent="success">v0.9 · MIT</Badge>,
-    title: 'A brutalist design system',
+    eyebrow: <Badge accent="quiet">v{PACKAGE.version} · MIT</Badge>,
+    title: 'A design system',
     subtitle: 'Tokens, components and the gates that hold them.',
     actions: (
-      <Button href="/docs" variant="primary" bracketed>
+      <Button href="/docs" variant="primary">
         Read the docs
       </Button>
     ),
     children: (
-      <CodeBlock language="bash" title="Install">
+      <CodeBlock language="bash" title="Install" tokens={highlight(installSnippet, 'bash')}>
         {installSnippet}
       </CodeBlock>
     ),

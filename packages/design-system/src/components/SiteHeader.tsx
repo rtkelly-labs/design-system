@@ -1,16 +1,14 @@
 'use client';
 
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 import { SiteLink } from './LinkProvider';
-import { SiteHeaderCollapseContext } from './siteNavContext';
+import { SiteHeaderCollapseContext, type SiteHeaderCollapse } from './siteNavContext';
+import { useMessages } from './LocaleProvider';
+import { siteHeader as siteHeaderMessages } from '../messages/en/shell';
+import type { Labels } from '../messages/messages';
 
-/**
- * The breakpoint at which a `SiteHeader` swaps its `mobileNav` for its `nav`.
- * Tailwind's own names, and only the three a header plausibly collapses at.
- */
-export type SiteHeaderCollapse = 'sm' | 'md' | 'lg';
+export type { SiteHeaderCollapse } from './siteNavContext';
 
 export interface SiteHeaderProps
   extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'className'> {
@@ -49,12 +47,14 @@ export interface SiteHeaderProps
    * only when the page already renders one of its own.
    */
   skipTo?: string | false;
-  /** The skip link's text. `Skip to content` by default. */
+  /** The skip link's text. The `skip` message by default: `Skip to content`. */
   skipLabel?: string;
   /** Stick the bar to the top of the viewport as the page scrolls. Off by default. */
   sticky?: boolean;
   /** Merged into the `<header>`'s classes. */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'siteHeader'>;
 }
 
 // The class strings are written out in full, per breakpoint, because
@@ -62,13 +62,13 @@ export interface SiteHeaderProps
 // `${at}:flex` would generate no CSS at all.
 const siteHeader = recipe({
   slots: {
-    root: 'relative border-b-4 border-edge-strong bg-surface-raised font-sans text-content-primary print:hidden',
+    root: 'relative border-b-2 border-edge-strong bg-surface-raised font-sans text-content-primary print:hidden',
     skip: 'sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-top '
       + 'focus:border-2 focus:border-edge-strong focus:bg-surface-base focus:px-4 focus:py-2 '
-      + 'focus:font-bold focus:text-content-primary',
+      + 'focus:type-strong focus:text-content-primary',
     bar: 'mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 md:px-6',
-    brand: 'mr-auto inline-flex items-center gap-2 font-display text-lg font-bold uppercase '
-      + 'tracking-wider text-content-primary no-underline hover:text-accent-primary',
+    brand: 'mr-auto inline-flex items-center gap-2 type-heading-3 large-targets:min-h-11 large-targets:min-w-11 '
+      + 'text-content-primary no-underline hover:text-accent-primary',
     nav: 'hidden',
     mobile: '',
     actions: 'flex items-center gap-2',
@@ -128,8 +128,9 @@ const siteHeader = recipe({
  * <main id="main-content">…</main>
  * ```
  */
-export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function SiteHeader(
+export function SiteHeader(
   {
+    ref,
     brand,
     brandHref = '/',
     nav,
@@ -137,13 +138,14 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
     actions,
     collapseAt = 'md',
     skipTo = 'main-content',
-    skipLabel = 'Skip to content',
+    skipLabel,
     sticky = false,
     className,
+    labels,
     ...props
-  },
-  ref,
+  }: SiteHeaderProps & RefAttributes<HTMLElement>,
 ) {
+  const messages = useMessages('siteHeader', siteHeaderMessages, labels);
   const styles = siteHeader({ collapseAt, sticky });
   const skipId = skipTo === false ? null : skipTo.replace(/^#/, '');
 
@@ -151,7 +153,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
     <header ref={ref} data-slot="site-header" {...props} className={styles.root({ class: className })}>
       {skipId ? (
         <a href={`#${skipId}`} data-slot="site-header-skip" className={styles.skip()}>
-          {skipLabel}
+          {skipLabel ?? messages.skip}
         </a>
       ) : null}
       <div data-slot="site-header-bar" className={styles.bar()}>
@@ -178,4 +180,4 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
       </div>
     </header>
   );
-});
+}

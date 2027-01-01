@@ -1,5 +1,5 @@
-import { forwardRef, useId } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import { useId } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { recipe } from '../../lib/recipe';
 
 /** How many columns a marketing grid settles into at desktop widths. */
@@ -33,8 +33,8 @@ const sectionGrid = recipe({
   slots: {
     root: 'my-12',
     header: 'mb-12',
-    heading: 'font-display text-[2rem] font-black text-content-primary',
-    description: 'mt-4 max-w-2xl font-sans text-sm leading-relaxed text-content-secondary',
+    heading: 'type-heading-2 text-content-primary',
+    description: 'mt-4 max-w-2xl text-balance type-body text-content-secondary',
     grid: 'grid grid-cols-1 items-stretch gap-8',
   },
   variants: {
@@ -56,9 +56,8 @@ const sectionGrid = recipe({
  * over a responsive grid. Internal — the two public sections differ only in
  * what they put in the cells, so they are one implementation with two names.
  */
-export const SectionGrid = forwardRef<HTMLElement, SectionGridProps>(function SectionGrid(
-  { title, description, columns = 3, align = 'center', children, className, slot, ...props },
-  ref,
+export function SectionGrid(
+  { ref, title, description, columns = 3, align = 'center', children, className, slot, ...props }: SectionGridProps & RefAttributes<HTMLElement>,
 ) {
   const styles = sectionGrid({ align, columns });
   const headingId = useId();
@@ -87,4 +86,4 @@ export const SectionGrid = forwardRef<HTMLElement, SectionGridProps>(function Se
       </div>
     </section>
   );
-});
+}

@@ -14,14 +14,13 @@ import { StatCard } from '../StatCard';
 import { DataTable } from '../DataTable';
 import { Modal } from '../Modal';
 import { Tag } from '../Tag';
-import { PageHeader } from '../PageHeader';
 import { SectionContainer } from '../SectionContainer';
 import { SlideDeck } from '../slides/SlideDeck';
 import { Slide } from '../slides/Slide';
 import { LoremIpsumPost } from '../blog/LoremIpsumPost';
 import { useTheme } from '../ThemeProvider';
 import { LEVELS } from '../../theme/levels';
-import { Activity, ShieldCheck, Cpu, DollarSign, Layers, Search, ShoppingBag } from 'lucide-react';
+import { ActivityIcon, CpuIcon, DollarIcon, LayersIcon, SearchIcon, ShieldCheckIcon } from '../../icons';
 
 interface UserRecord {
   id: string;
@@ -31,6 +30,16 @@ interface UserRecord {
   usage: string;
 }
 
+const STATUS_LABEL: Record<UserRecord['status'], string> = {
+  active: 'Active',
+  pending: 'Pending',
+  disabled: 'Disabled',
+};
+
+/**
+ * A bench that puts many components on one page, with a switch between levels. It needs a
+ * `ThemeProvider` around it.
+ */
 export const DesignSandbox: React.FC = () => {
   /*
    * The strict hook, deliberately. Unlike `DocsHeader`, this component does
@@ -76,7 +85,7 @@ export const DesignSandbox: React.FC = () => {
               aria-pressed={level === t}
               title={LEVELS[t].description}
               className={cn(
-                'font-mono font-bold text-xs px-3 py-1.5 border-2 border-edge-strong transition-all',
+                'type-code type-strong px-3 py-1.5 border-2 border-edge-strong transition-all',
                 level === t
                   ? 'bg-accent-primary text-content-inverse'
                   : 'bg-transparent text-content-primary hover:bg-surface-raised'
@@ -90,19 +99,19 @@ export const DesignSandbox: React.FC = () => {
 
       {/* Navigation Sub-Tabs */}
       <div className="flex gap-2 mb-8 border-b-2 border-edge-strong pb-4 overflow-x-auto">
-        <Button onClick={() => setActiveTab('components')} variant={activeTab === 'components' ? 'tertiary' : 'default'} size="sm">
+        <Button onClick={() => setActiveTab('components')} variant={activeTab === 'components' ? 'tertiary' : 'primary'} size="sm">
           Components & themes
         </Button>
-        <Button onClick={() => setActiveTab('saas')} variant={activeTab === 'saas' ? 'tertiary' : 'default'} size="sm">
+        <Button onClick={() => setActiveTab('saas')} variant={activeTab === 'saas' ? 'tertiary' : 'primary'} size="sm">
           SaaS dashboard
         </Button>
-        <Button onClick={() => setActiveTab('ecommerce')} variant={activeTab === 'ecommerce' ? 'tertiary' : 'default'} size="sm">
+        <Button onClick={() => setActiveTab('ecommerce')} variant={activeTab === 'ecommerce' ? 'tertiary' : 'primary'} size="sm">
           E-commerce showcase
         </Button>
-        <Button onClick={() => setActiveTab('slides')} variant={activeTab === 'slides' ? 'tertiary' : 'default'} size="sm">
+        <Button onClick={() => setActiveTab('slides')} variant={activeTab === 'slides' ? 'tertiary' : 'primary'} size="sm">
           Presentation deck
         </Button>
-        <Button onClick={() => setActiveTab('post')} variant={activeTab === 'post' ? 'tertiary' : 'default'} size="sm">
+        <Button onClick={() => setActiveTab('post')} variant={activeTab === 'post' ? 'tertiary' : 'primary'} size="sm">
           Editorial blog
         </Button>
       </div>
@@ -116,7 +125,7 @@ export const DesignSandbox: React.FC = () => {
             {levels.map((t, i) => (
               <React.Fragment key={t}>
                 {i > 0 && (i === levels.length - 1 ? ', and ' : ', ')}
-                <strong>{LEVELS[t].label.toUpperCase()}</strong> ({LEVELS[t].description.replace(/\.$/, '')})
+                <strong>{LEVELS[t].label}</strong> ({LEVELS[t].description.replace(/\.$/, '')})
               </React.Fragment>
             ))}
             . Every level declares its own surfaces, inks and accents; components address roles, never levels.
@@ -124,14 +133,14 @@ export const DesignSandbox: React.FC = () => {
 
           {/* Card & Button Primitives */}
           <Card>
-            <h3 className="font-display text-xl font-bold text-accent-primary mb-4">
+            <h3 className="type-heading-3 text-accent-primary mb-4">
               Badges & button variants
             </h3>
             <div className="flex gap-3 flex-wrap mb-6">
-              <Badge accent="primary">CYAN BADGE</Badge>
-              <Badge accent="tertiary">PINK BADGE</Badge>
-              <Badge accent="secondary">YELLOW BADGE</Badge>
-              <Badge accent="success">NEON GREEN</Badge>
+              <Badge accent="primary">Primary badge</Badge>
+              <Badge accent="tertiary">Tertiary badge</Badge>
+              <Badge accent="secondary">Secondary badge</Badge>
+              <Badge accent="success">Success badge</Badge>
             </div>
             <div className="flex gap-3 flex-wrap">
               <Button variant="primary">Primary cyan</Button>
@@ -143,7 +152,7 @@ export const DesignSandbox: React.FC = () => {
 
           {/* Form Primitives */}
           <div className="bg-surface-raised border-2 border-edge-strong p-6">
-            <h3 className="font-display text-xl font-bold text-accent-secondary mb-4">
+            <h3 className="type-heading-3 text-accent-secondary mb-4">
               Form & input primitives
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
@@ -173,7 +182,7 @@ export const DesignSandbox: React.FC = () => {
       {activeTab === 'saas' && (
         <div className="flex flex-col gap-6">
           <div className="flex justify-between items-center flex-wrap gap-4">
-            <h2 className="font-display text-2xl font-bold text-accent-primary">
+            <h2 className="type-heading-2 text-accent-primary">
               Cloud operations command center
             </h2>
             <div className="w-full sm:w-72">
@@ -187,32 +196,32 @@ export const DesignSandbox: React.FC = () => {
 
           {/* KPI Stat Cards Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <StatCard title="System health" value="99.98%" change="+0.04%" changeType="positive" icon={Activity} accent="primary" subtitle="42 Nodes Healthy" />
-            <StatCard title="Compute latency" value="14.2 ms" change="-3.1 ms" changeType="positive" icon={Cpu} accent="tertiary" subtitle="Sub-20ms SLA MET" />
-            <StatCard title="Security audit" value="100%" change="PASSED" changeType="positive" icon={ShieldCheck} accent="success" subtitle="0 Critical Alerts" />
-            <StatCard title="Est. cloud cost" value="$2,410" change="+$120" changeType="negative" icon={DollarSign} accent="secondary" subtitle="Monthly Budget" />
+            <StatCard title="System health" value="99.98%" change="+0.04%" changeType="positive" icon={ActivityIcon} accent="primary" subtitle="42 Nodes Healthy" />
+            <StatCard title="Compute latency" value="14.2 ms" change="-3.1 ms" changeType="positive" icon={CpuIcon} accent="tertiary" subtitle="Sub-20ms SLA MET" />
+            <StatCard title="Security audit" value="100%" change="PASSED" changeType="positive" icon={ShieldCheckIcon} accent="success" subtitle="0 Critical Alerts" />
+            <StatCard title="Est. cloud cost" value="$2,410" change="+$120" changeType="negative" icon={DollarIcon} accent="secondary" subtitle="Monthly Budget" />
           </div>
 
           {/* Data Table */}
           <div className="mt-4">
-            <h3 className="font-display text-lg font-bold text-content-primary mb-3">
+            <h3 className="type-heading-3 text-content-primary mb-3">
               Authorized workspace operators
             </h3>
             <DataTable<UserRecord>
               keyExtractor={(r) => r.id}
               columns={[
-                { header: 'USER ID', accessor: 'id' },
-                { header: 'OPERATOR NAME', accessor: 'name' },
-                { header: 'ROLE ASSIGNMENT', accessor: 'role' },
+                { header: 'User ID', accessor: 'id' },
+                { header: 'Operator name', accessor: 'name' },
+                { header: 'Role assignment', accessor: 'role' },
                 {
-                  header: 'STATUS',
+                  header: 'Status',
                   accessor: (r) => (
-                    <Badge accent={r.status === 'active' ? 'success' : r.status === 'pending' ? 'secondary' : 'tertiary'}>
-                      {r.status.toUpperCase()}
+                    <Badge status accent={r.status === 'active' ? 'success' : r.status === 'pending' ? 'secondary' : 'tertiary'}>
+                      {STATUS_LABEL[r.status]}
                     </Badge>
                   ),
                 },
-                { header: 'RESOURCE USAGE', accessor: 'usage' },
+                { header: 'Resource usage', accessor: 'usage' },
               ]}
               data={filteredUsers}
             />
@@ -223,31 +232,33 @@ export const DesignSandbox: React.FC = () => {
       {/* Tab 3: E-Commerce & Product Showcase */}
       {activeTab === 'ecommerce' && (
         <div className="flex flex-col gap-6">
-          <PageHeader title="Brutalist hardware gear" subtitle="High-performance developer gear & edge modules" accent="tertiary" icon={ShoppingBag} />
+          <h2 className="type-heading-2 text-accent-tertiary">
+            Brutalist hardware gear
+          </h2>
 
           <div className="flex gap-2 flex-wrap mb-4">
-            <Tag text="ALL GEAR" accent="tertiary" />
-            <Tag text="EDGE NODES" accent="primary" />
-            <Tag text="TERMINAL HARDWARE" accent="secondary" />
-            <Tag text="SECURITY KEYS" accent="success" />
+            <Tag text="All gear" />
+            <Tag text="Edge nodes" />
+            <Tag text="Terminal hardware" />
+            <Tag text="Security keys" />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card title="Neon terminal display" description="Ultra-wide 4K brutalist developer monitor with anti-glare matte coating." filename="hardware_display.spec">
+            <Card variant="card" title="Neon terminal display" description="Ultra-wide 4K brutalist developer monitor with anti-glare matte coating." filename="hardware_display.spec">
               <div className="mt-4 flex justify-between items-center">
-                <span className="font-display text-2xl font-bold text-accent-primary">$899.00</span>
+                <span className="type-heading-2 text-accent-primary">$899.00</span>
                 <Button variant="primary" size="sm">Add to cart</Button>
               </div>
             </Card>
-            <Card title="Cyberdeck mechanical" description="Hotswappable mechanical keyboard with custom laser-engraved keycaps." filename="keyboard_v2.spec">
+            <Card variant="card" title="Cyberdeck mechanical" description="Hotswappable mechanical keyboard with custom laser-engraved keycaps." filename="keyboard_v2.spec">
               <div className="mt-4 flex justify-between items-center">
-                <span className="font-display text-2xl font-bold text-accent-tertiary">$349.00</span>
+                <span className="type-heading-2 text-accent-tertiary">$349.00</span>
                 <Button variant="tertiary" size="sm">Add to cart</Button>
               </div>
             </Card>
-            <Card title="HSM hardware token" description="FIPS 140-3 Level 4 physical cryptographic key with hardware destruction." filename="hsm_security.spec">
+            <Card variant="card" title="HSM hardware token" description="FIPS 140-3 Level 4 physical cryptographic key with hardware destruction." filename="hsm_security.spec">
               <div className="mt-4 flex justify-between items-center">
-                <span className="font-display text-2xl font-bold text-accent-secondary">$199.00</span>
+                <span className="type-heading-2 text-accent-secondary">$199.00</span>
                 <Button variant="secondary" size="sm">Add to cart</Button>
               </div>
             </Card>
@@ -260,12 +271,12 @@ export const DesignSandbox: React.FC = () => {
         <div className="border-4 border-edge-strong p-6 bg-surface-base">
           <SlideDeck>
             <Slide title="Building singular design surfaces">
-              <p className="text-xl text-content-secondary font-mono mb-4">Dual-Mode Token Remappings across Dark, Dim, and Sketch.</p>
-              <Badge accent="primary">REUSABLE ENGINE</Badge>
+              <p className="type-code text-content-secondary mb-4">Dual-Mode Token Remappings across Dark, Dim, and Sketch.</p>
+              <Badge accent="primary">Reusable engine</Badge>
             </Slide>
             <Slide title="Zero token drift principle">
-              <p className="text-xl text-content-secondary font-mono mb-4">Every downstream app imports @rtkelly-labs/design-system/tailwind-preset.</p>
-              <Badge accent="tertiary">SINGLE SOURCE OF TRUTH</Badge>
+              <p className="type-code text-content-secondary mb-4">Every downstream app imports @rtkelly-labs/design-system/tailwind-preset.</p>
+              <Badge accent="tertiary">Single source of truth</Badge>
             </Slide>
           </SlideDeck>
         </div>
@@ -279,9 +290,9 @@ export const DesignSandbox: React.FC = () => {
       )}
 
       {/* Modal Dialog */}
-      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Confirm system override">
+      <Modal open={isModalOpen} onOpenChange={setIsModalOpen} title="Confirm system override">
         <p className="mb-4">Are you sure you want to execute system configuration override on node <strong>cluster-us-east-1</strong>?</p>
-        <p className="text-xs font-mono text-content-muted">This action will trigger a rolling reload of active workload containers.</p>
+        <p className="type-code text-content-muted">This action will trigger a rolling reload of active workload containers.</p>
       </Modal>
     </div>
   );

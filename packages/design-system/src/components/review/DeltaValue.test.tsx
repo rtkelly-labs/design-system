@@ -29,6 +29,19 @@ describe('DeltaValue', () => {
     expect(noise.innerHTML).not.toMatch(/text-intent-/);
   });
 
+  it('is bold at `major` with or without a direction, and below it only against one', () => {
+    const bold = (ui: React.ReactElement) => {
+      const root = render(ui).container.firstElementChild!;
+      return [root.getAttribute('data-significance'), root.querySelector('[data-slot="delta-value-change"]')!.classList.contains('type-strong')];
+    };
+    expect(bold(<DeltaValue before={20} after={25} />)).toEqual(['major', true]);
+    expect(bold(<DeltaValue before={20} after={25} direction="higher-is-better" />)).toEqual(['major', true]);
+    expect(bold(<DeltaValue before={100} after={105} />)).toEqual(['notable', false]);
+    expect(bold(<DeltaValue before={100} after={105} direction="higher-is-better" />)).toEqual(['notable', false]);
+    expect(bold(<DeltaValue before={100} after={105} direction="lower-is-better" />)).toEqual(['notable', true]);
+    expect(bold(<DeltaValue before={100} after={101} direction="lower-is-better" />)).toEqual(['noise', false]);
+  });
+
   it('bands relative change into noise, notable and major', () => {
     expect(deltaSignificance(0.01)).toBe('noise');
     expect(deltaSignificance(-0.05)).toBe('notable');
@@ -47,8 +60,8 @@ describe('DeltaValue', () => {
 
   it('says unchanged, new and gone in words', () => {
     expect(text(<DeltaValue before={88} after={88} />)).toBe('88=unchanged');
-    expect(text(<DeltaValue after={8} />)).toBe('new8');
-    expect(text(<DeltaValue before={5} />)).toBe('5gone');
+    expect(text(<DeltaValue after={8} />)).toBe('New8');
+    expect(text(<DeltaValue before={5} />)).toBe('5Gone');
     expect(text(<DeltaValue />)).toBe('—not measured');
   });
 
@@ -59,5 +72,14 @@ describe('DeltaValue', () => {
 
   it('prints the unit on both sides', () => {
     expect(text(<DeltaValue before={31} after={33} unit="kB" />)).toBe('31 kB→to33 kB+2');
+  });
+
+  it.each([
+    ['en', '(+12.5%)'],
+    ['de', '(+12,5\u00a0%)'],
+    ['tr', '(+%12,5)'],
+  ])('puts the percent sign where %s does', (locale, text) => {
+    const { container } = render(<DeltaValue before={200} after={225} relative locale={locale} />);
+    expect(container.textContent).toContain(text);
   });
 });

@@ -50,13 +50,13 @@ export const CSS_MEDIUM: Medium = 'web';
  * `video`, `viewBox` units on `graphic`. A number here means "in this Medium's
  * unit", which is why the field is a number and not a string.
  */
-export interface TypeStep {
+interface TypeStep {
   readonly size: number;
   readonly lineHeight: number;
 }
 
 /** The type scale's steps, smallest first. Named, not indexed, so a step can be removed. */
-export type TypeStepName = 'caption' | 'body' | 'lead' | 'title' | 'display' | 'hero';
+type TypeStepName = 'caption' | 'body' | 'lead' | 'title' | 'display' | 'hero';
 
 /**
  * The control-height steps, smallest first (ADR 0011): `xs` 28px, `sm` 32px,
@@ -77,8 +77,31 @@ export type ControlSize = (typeof CONTROL_SIZES)[number];
  */
 export const CONTROL_SIZE_ATTRIBUTE = 'data-control-size';
 
+/** How close together a reader can have a page. `standard` is as it was drawn. */
+export const READER_DENSITIES = ['compact', 'standard', 'roomy'] as const;
+
+export type ReaderDensity = (typeof READER_DENSITIES)[number];
+
+/**
+ * What a reader's text size adds to every size of text, in rem. The same for
+ * all of them, so the smallest gains the most and a title still fits a phone.
+ * A control has room for it at every density.
+ */
+export const READER_TEXT_BOOST = { standard: 0, large: 0.125, larger: 0.25 } as const;
+
+export type ReaderText = keyof typeof READER_TEXT_BOOST;
+
+/**
+ * The step whose space a control has at a density (ADR 0018): the one below its
+ * own, its own, or the one above. The ends of the scale stay where they are.
+ */
+export function stepAtDensity(size: ControlSize, density: ReaderDensity): ControlSize {
+  const at = CONTROL_SIZES.indexOf(size) + READER_DENSITIES.indexOf(density) - 1;
+  return CONTROL_SIZES[Math.min(Math.max(at, 0), CONTROL_SIZES.length - 1)]!;
+}
+
 /** One step of the control scale. Every field is in the Medium's own unit. */
-export interface ControlStep {
+interface ControlStep {
   /** The border box, edge included. */
   readonly height: number;
   /** Padding at the start and end of the control's content. */
@@ -98,7 +121,7 @@ export interface ControlStep {
 }
 
 /** Motion. `graphic` has no time base, so its durations are zero rather than absent. */
-export interface Motion {
+interface Motion {
   /** Milliseconds on `web` (wall clock); frames on `video` (frame clock). */
   readonly instant: number;
   readonly quick: number;
@@ -255,8 +278,7 @@ export const MEDIA_DEFINITIONS: Readonly<Record<Medium, MediumDefinition>> = {
     radius: { none: 0, soft: 0 },
     // Frames, not milliseconds. At 30fps `quick` is 5 frames. Durations must be
     // whole frames or a render lands mid-transition and the still is a smear —
-    // which is the failure `remotion-evaluation.md` measured for the web's
-    // wall-clock transitions.
+    // which is what the web's wall-clock transitions do in a video.
     motion: { instant: 0, quick: 5, considered: 12, easing: 'easeInOutCubic' },
     layer: { base: 0, raised: 10, overlay: 100, top: 1000 },
     focusRing: { width: 4, offset: 4 },
@@ -357,7 +379,7 @@ export const MEDIA_DEFINITIONS: Readonly<Record<Medium, MediumDefinition>> = {
  * there the motion is the message.
  *
  * `blink` is `Skeleton` and the live `FreshnessIndicator` dot: lit for two
- * `considered`, dimmed for two, as a block cursor blinks. Two held states and
+ * `considered`, dimmed for two. Two held states and
  * a jump, never a fade. Under reduced motion it is removed at the call site,
  * because a placeholder's geometry already says what is coming (§8: motion
  * that carries no information is removed outright).

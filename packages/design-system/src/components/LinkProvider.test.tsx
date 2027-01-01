@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { AnchorHTMLAttributes } from 'react';
+import type { AnchorHTMLAttributes, RefAttributes } from 'react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { LinkProvider, SiteLink, isExternalHref, useIsCurrentHref } from './LinkProvider';
@@ -7,15 +6,13 @@ import { DocsLink, DocsLinkProvider } from './docs/DocsLinkProvider';
 
 // A stand-in for a router's `Link`: marks what it rendered so a test can tell
 // the injected component from a plain anchor.
-const RouterLink = forwardRef<HTMLAnchorElement, AnchorHTMLAttributes<HTMLAnchorElement>>(
-  function RouterLink({ children, ...props }, ref) {
-    return (
-      <a ref={ref} data-router="" {...props}>
-        {children}
-      </a>
-    );
-  },
-);
+function RouterLink({ ref, children, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & RefAttributes<HTMLAnchorElement>) {
+  return (
+    <a ref={ref} data-router="" {...props}>
+      {children}
+    </a>
+  );
+}
 
 describe('LinkProvider', () => {
   it('renders a plain anchor when nothing is injected', () => {

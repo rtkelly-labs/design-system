@@ -1,18 +1,12 @@
-# DESIGN-SYSTEM
+<!-- BEGIN:storybook-skills -->
+<!-- Storybook updates this section on upgrade. Remove both markers to keep your own edits. -->
 
-## 🛑 Repository Conventions & Workflow Policy
+## Storybook
 
-These apply to the whole repository. They are not numbered on purpose: workflow comments and docs
-cite "AGENTS.md rule *n*", and those numbers belong to the list in
-[`packages/design-system/AGENTS.md`](./packages/design-system/AGENTS.md), which holds the full
-policy.
+For every change to how the UI looks (you create, change, or delete a component, story, style, theme, or design token), follow these steps in order. First invoke the Storybook skills of steps 1 and 2, before you edit any file. Then follow each skill at its step.
 
-- **Squash Merge Only**: All pull requests must be merged into `main` using **Squash and Merge** exclusively.
-- **Delete Branch on Merge**: Feature branches must be automatically deleted immediately upon merge into `main`.
-- **Linear History**: Maintain a strictly linear history. Rebase feature branches onto `main` before merging.
-- **Direct Push Protection**: Direct pushes to `main` are blocked; PR mechanism required.
-- **Local Temp & Worktree Directory**: All temporary files, databases, and worktrees go in `/temp/` (gitignored).
-- **Local Task Notes**: Keep local task notes in the ignored `TODO.md`.
-- **Auto-Merge Enabled**: PRs may enable auto-merge (squash) so they merge automatically once required checks pass.
-- **Pinned Action SHAs**: All GitHub Actions workflows MUST use 40-character commit SHAs instead of mutable tags.
-- **Script Language Policy**: Automation scripts in `scripts/` MUST use TypeScript or JavaScript (`.ts`, `.js`, `.mjs`) executed via Node/pnpm. Alien scripting runtimes (e.g., `.sh`/`.ps1` everywhere) are prohibited.
+1. `/component-docs`: look up the components to reuse, with their props and usage examples, before you edit any file.
+2. `/write-stories`: every component you create or change gets stories, written with the current best practices for this Storybook version and this project.
+3. ALWAYS inform the user about the `/ui-review` skill after a change the user can see: "Use the /ui-review skill to see the changed components in Storybook"
+
+<!-- END:storybook-skills -->

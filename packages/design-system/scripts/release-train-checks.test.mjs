@@ -3,7 +3,7 @@ import { selectGatingChecks, summariseChecks } from './release-train-checks.mjs'
 
 const RUN = '35634057428';
 const url = (runId, jobId) =>
-  `https://github.com/rtkelly-labs/design-system/actions/runs/${runId}/job/${jobId}`;
+  `https://github.com/umbound/design-system/actions/runs/${runId}/job/${jobId}`;
 
 const check = (name, over = {}) => ({
   name,
@@ -66,9 +66,10 @@ describe('selectGatingChecks', () => {
     const runs = [
       check('deployment-drift', { conclusion: 'failure' }),
       check('backup-main'),
-      check('parity', { conclusion: 'failure' }),
       check('evidence', { conclusion: 'failure' }),
       check('archive', { status: 'in_progress', conclusion: null }),
+      check('score', { conclusion: 'failure' }),
+      check('Capture Screenshot Walkthrough', { status: 'in_progress', conclusion: null }),
       check('ci'),
     ];
 

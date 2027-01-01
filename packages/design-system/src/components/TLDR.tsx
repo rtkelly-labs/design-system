@@ -1,50 +1,44 @@
-import type React from 'react';
-import { Zap } from 'lucide-react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
+import { BoltIcon } from '../icons';
+import { cn } from '../lib/recipe';
+import { tldr as tldrMessages } from '../messages/en/controls';
+import { withLabels } from '../messages/messages';
+import type { Labels } from '../messages/messages';
 
-export interface TLDRProps {
-  children: React.ReactNode;
+export interface TLDRProps extends HTMLAttributes<HTMLDivElement> {
+  /** The summary: a sentence, or a few short paragraphs. */
+  children: ReactNode;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'tldr'>;
 }
 
-export const TLDR: React.FC<TLDRProps> = ({ children }) => {
+/** A short summary at the head of an article. `className`, `style`, `ref` and `div` attributes go to its frame. */
+export function TLDR(
+  { ref, children, className, style, labels, ...props }: TLDRProps & RefAttributes<HTMLDivElement>,
+) {
+  const messages = withLabels(tldrMessages, labels);
   return (
     <div
+      ref={ref}
+      {...props}
       data-slot="tldr"
-      // The offset shadow is the strong drawing, behind `strong:` (ADR 0010).
-      className="strong:shadow-hard-accent-secondary"
+      // The offset shadow is the strong drawing, behind `strong:` (DESIGN.md §6).
+      className={cn('my-8 border bg-surface-base p-6 strong:border-2 strong:shadow-hard-accent-secondary', className)}
       style={{
-        margin: '2rem 0',
-        padding: '1.5rem',
-        border: '2px solid var(--ds-accent-secondary)',
-        backgroundColor: 'var(--ds-surface-base)',
+        borderColor: 'var(--ds-accent-secondary)',
+        ...style,
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
-        <Zap size={20} color="var(--ds-accent-secondary)" />
-        <span
-          style={{
-            fontFamily: 'var(--ds-font-display)',
-            fontWeight: 800,
-            fontSize: '1rem',
-            textTransform: 'uppercase',
-            color: 'var(--ds-accent-secondary)',
-          }}
-        >
-          TL;DR
-        </span>
+        <BoltIcon size="md" color="var(--ds-accent-secondary)" />
+        <span className="type-heading-4 text-accent-secondary">{messages.title}</span>
       </div>
       {/* In an article its paragraphs have margins, which the box's padding is instead of. */}
       <div
-        className="[&>:first-child]:mt-0 [&>:last-child]:mb-0"
-        style={{
-          fontFamily: 'var(--ds-font-body)',
-          fontSize: '1rem',
-          fontWeight: 500,
-          color: 'var(--ds-text-primary)',
-          lineHeight: 1.6,
-        }}
+        className="type-body text-content-primary [&>:first-child]:mt-0 [&>:last-child]:mb-0"
       >
         {children}
       </div>
     </div>
   );
-};
+}

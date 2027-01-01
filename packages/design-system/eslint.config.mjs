@@ -1,13 +1,18 @@
 import tseslint from 'typescript-eslint';
 import tailwindcss from 'eslint-plugin-tailwindcss';
+import storybook from 'eslint-plugin-storybook';
 import reactHooks from 'eslint-plugin-react-hooks';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
+import noEffect from 'eslint-plugin-react-you-might-not-need-an-effect';
 
 import { authoredClasses } from './scripts/authored-classes.mjs';
+import { composition } from './scripts/eslint-composition-rule.mjs';
+import { onceAPage } from './scripts/eslint-once-rule.mjs';
+import { stableSubscribe } from './scripts/eslint-subscribe-rule.mjs';
 import { noColourLiterals } from './scripts/eslint-token-rule.mjs';
 
 /**
- * Lint config. Two rules, answering the two ways a class can be wrong: a colour
+ * Lint config. Two rules lead it, answering the two ways a class can be wrong: a colour
  * named by its value instead of its role, and a class that names nothing at all.
  * `src/lint.test.ts` pins both, and pins this configuration — most of what can
  * break here is a setting, not rule logic.
@@ -48,7 +53,13 @@ import { noColourLiterals } from './scripts/eslint-token-rule.mjs';
  * template literal would generate no CSS at all.
  */
 
+// One object: flat config refuses the same plugin name given twice as different objects.
+const designSystem = { rules: { 'no-colour-literals': noColourLiterals, 'stable-subscribe': stableSubscribe, composition, 'once-a-page': onceAPage } };
+
 export default tseslint.config(
+  // First, so that the rules below win: it switches `rules-of-hooks` off in
+  // stories, and this repo budgets those instead.
+  storybook.configs['flat/recommended'],
   {
     // Build output, reports and coverage are not source.
     ignores: [
@@ -68,7 +79,7 @@ export default tseslint.config(
       parser: tseslint.parser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
-    plugins: { 'design-system': { rules: { 'no-colour-literals': noColourLiterals } } },
+    plugins: { 'design-system': designSystem },
     rules: { 'design-system/no-colour-literals': 'error' },
   },
   {
@@ -102,7 +113,7 @@ export default tseslint.config(
       tailwindcss: {
         // Singular `src/style.css` is the plugin's default and does not exist here.
         cssConfigPath: 'src/styles.css',
-        // `recipe` is this repo's name for `tv`. Without it the plugin never looks
+        // `recipe` is this repo's own builder. Without it the plugin never looks
         // inside a recipe — which is where most class strings live.
         functions: ['classnames', 'clsx', 'cn', 'cva', 'tv', 'recipe', 'twMerge'],
       },
@@ -138,6 +149,49 @@ export default tseslint.config(
     },
   },
 
+  {
+    // React compares `subscribe` by identity; a new one each render subscribes
+    // again each render. At zero, so an error. The apps' configs use it too.
+    name: 'design-system/stable-subscribe',
+    files: ['src/**/*.{ts,tsx}'],
+    languageOptions: {
+      parser: tseslint.parser,
+      parserOptions: { ecmaFeatures: { jsx: true } },
+    },
+    plugins: { 'design-system': designSystem },
+    rules: { 'design-system/stable-subscribe': 'error' },
+  },
+
+  {
+    // Parts go together the way they were measured to hold (docs/testing.md), and what a page has
+    // one of is written once (DESIGN.md §6). At zero, so errors. The apps' configs use it too.
+    name: 'design-system/composition',
+    files: ['src/components/**/*.tsx', 'src/stories/**/*.tsx'],
+    languageOptions: {
+      parser: tseslint.parser,
+      parserOptions: { ecmaFeatures: { jsx: true } },
+    },
+    plugins: { 'design-system': designSystem },
+    rules: { 'design-system/composition': ['error', { local: true }], 'design-system/once-a-page': ['error', { local: true }] },
+  },
+
+  {
+    // `fc.assert` returns a promise from fast-check 5. Left alone, the test passes before the
+    // property fails, and the failure names no test. By shape, since the lint reads no types.
+    name: 'design-system/awaited-properties',
+    files: ['src/**/*.test.{ts,tsx}'],
+    languageOptions: {
+      parser: tseslint.parser,
+      parserOptions: { ecmaFeatures: { jsx: true } },
+    },
+    rules: {
+      'no-restricted-syntax': ['error', {
+        selector: 'ExpressionStatement > CallExpression[callee.object.name="fc"][callee.property.name=/^(assert|check)$/]',
+        message: 'Await it: fast-check reports a failed property through the promise it returns.',
+      }],
+    },
+  },
+
   /**
    * The general-purpose ruleset, as **warnings**.
    *
@@ -163,8 +217,14 @@ export default tseslint.config(
       parser: tseslint.parser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
-    plugins: { 'react-hooks': reactHooks, 'jsx-a11y': jsxA11y, '@typescript-eslint': tseslint.plugin },
+    plugins: {
+      'react-hooks': reactHooks,
+      'jsx-a11y': jsxA11y,
+      'react-you-might-not-need-an-effect': noEffect,
+      '@typescript-eslint': tseslint.plugin,
+    },
     rules: {
+      ...noEffect.configs.recommended.rules,
       ...Object.fromEntries(
         Object.entries(reactHooks.configs.recommended.rules ?? {}).map(([rule]) => [rule, 'warn']),
       ),

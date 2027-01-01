@@ -1,14 +1,22 @@
 import {
-  getCoreRowModel,
-  getExpandedRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useReactTable,
+  columnOrderingFeature,
+  columnPinningFeature,
+  columnVisibilityFeature,
+  createExpandedRowModel,
+  createPaginatedRowModel,
+  createSortedRowModel,
+  rowExpandingFeature,
+  rowPaginationFeature,
+  rowSortingFeature,
+  sortFns,
+  tableFeatures,
+  useTable,
 } from '@tanstack/react-table';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { A11yProvider, useA11y } from './A11yProvider';
 import { DataTable } from './DataTable';
 
 interface TestItem {
@@ -22,6 +30,18 @@ const testData: TestItem[] = [
   { id: '2', name: 'Alpha', count: 10 },
   { id: '3', name: 'Beta', count: 99 },
 ];
+
+const PINNING = tableFeatures({ columnPinningFeature });
+const ORDERING = tableFeatures({ columnOrderingFeature });
+const VISIBILITY = tableFeatures({ columnVisibilityFeature });
+const NAME_COUNT = [
+  { accessorKey: 'name', header: 'Name' },
+  { accessorKey: 'count', header: 'Count' },
+];
+const SORTING = tableFeatures({ rowSortingFeature, sortedRowModel: createSortedRowModel(), sortFns });
+const PAGING = tableFeatures({ rowPaginationFeature, paginatedRowModel: createPaginatedRowModel() });
+const EXPANDING = tableFeatures({ rowExpandingFeature, expandedRowModel: createExpandedRowModel() });
+const NO_FEATURES = tableFeatures({});
 
 describe('DataTable', () => {
   it('renders simple column definitions and data rows', () => {
@@ -92,7 +112,8 @@ describe('DataTable', () => {
 
   it('accepts an externally controlled TanStack table instance', () => {
     function ControlledTableWrapper() {
-      const table = useReactTable({
+      const table = useTable({
+        features: SORTING,
         data: testData,
         columns: [
           {
@@ -104,8 +125,6 @@ describe('DataTable', () => {
             header: 'Cores',
           },
         ],
-        getCoreRowModel: getCoreRowModel(),
-        getSortedRowModel: getSortedRowModel(),
       });
 
       return <DataTable table={table} />;
@@ -116,6 +135,44 @@ describe('DataTable', () => {
     expect(screen.getByText('Cluster Node')).toBeDefined();
     expect(screen.getByText('Zeta')).toBeDefined();
     expect(screen.getByText('42')).toBeDefined();
+  });
+
+  it.each([
+    ['pinned', () => useTable({ features: PINNING, data: testData.slice(0, 1), columns: NAME_COUNT, initialState: { columnPinning: { start: ['count'], end: [] } } }), ['Count', 'Name'], ['42', 'Zeta']],
+    ['moved', () => useTable({ features: ORDERING, data: testData.slice(0, 1), columns: NAME_COUNT, initialState: { columnOrder: ['count', 'name'] } }), ['Count', 'Name'], ['42', 'Zeta']],
+    ['hidden', () => useTable({ features: VISIBILITY, data: testData.slice(0, 1), columns: NAME_COUNT, initialState: { columnVisibility: { name: false } } }), ['Count'], ['42']],
+  ])('keeps each cell under its header when a column is %s', (_, useOwnTable, headers, cells) => {
+    function OwnTable() {
+      return <DataTable table={useOwnTable()} />;
+    }
+    render(<OwnTable />);
+    expect(screen.getAllByRole('columnheader').map((th) => th.textContent)).toEqual(headers);
+    expect(screen.getAllByRole('cell').map((cell) => cell.textContent)).toEqual(cells);
+  });
+
+  it('draws a table that was given no features: plain headers, and every row', () => {
+    function Plain() {
+      const table = useTable({
+        features: NO_FEATURES,
+        data: testData,
+        columns: [
+          { accessorKey: 'name', header: 'Name' },
+          { accessorKey: 'count', header: 'Count' },
+        ],
+      });
+      return <DataTable table={table} />;
+    }
+    const { container } = render(<Plain />);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(Array.from(container.querySelectorAll('tbody tr'), (row) => row.textContent)).toEqual(['Zeta42', 'Alpha10', 'Beta99']);
+    expect(screen.getByRole('table').hasAttribute('aria-rowcount')).toBe(false);
+  });
+
+  it('sorts a short table by its words and numbers, not by character code', () => {
+    const names = ['web-10', 'Web-1', 'api-2', 'web-9'].map((name, i) => ({ id: String(i), name, count: i }));
+    const { container } = render(<DataTable columns={[{ header: 'Name', accessor: 'name' }]} data={names} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Name' }));
+    expect(Array.from(container.querySelectorAll('tbody tr'), (row) => row.textContent)).toEqual(['api-2', 'Web-1', 'web-9', 'web-10']);
   });
 
   it('addresses semantic roles and emits no forbidden colour literals', () => {
@@ -147,7 +204,9 @@ describe('DataTable', () => {
   // here because the non-virtualized cases assert DOM that is not affected.
   function stubViewport(height: number) {
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(height);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(height);
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(800);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800);
   }
 
   afterEach(() => {
@@ -202,7 +261,7 @@ describe('DataTable', () => {
     expect(screen.getByText('row-5')).toBeDefined();
   });
 
-  it('honours pageSize and reaches every page through Pagination (issue 276)', () => {
+  it('honours pageSize and reaches every page through TablePagination (issue 276)', () => {
     const thirty: TestItem[] = Array.from({ length: 30 }, (_, i) => ({
       id: `id-${i}`,
       name: `row-${i}`,
@@ -222,6 +281,7 @@ describe('DataTable', () => {
     expect(bodyRows()).toHaveLength(25);
     expect(screen.getByText('row-24')).toBeDefined();
     expect(screen.queryByText('row-25')).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe('1–25 of 30 rows');
 
     fireEvent.click(screen.getByRole('button', { name: 'Page 2' }));
     expect(bodyRows()).toHaveLength(5);
@@ -233,7 +293,28 @@ describe('DataTable', () => {
     expect(bodyRows()[0]?.getAttribute('aria-rowindex')).toBe('27');
   });
 
-  it('follows a pageSize that changes after mount, starting again at page one', () => {
+  it('turns to a page that exists when pageSize and the rows change together', () => {
+    const rows = (count: number): TestItem[] => Array.from({ length: count }, (_, i) => ({ id: `id-${i}`, name: `row-${i}`, count: i }));
+    const props = { columns: [{ header: 'Name', accessor: 'name' as const }], keyExtractor: (row: TestItem) => row.id };
+    const { rerender } = render(<DataTable {...props} data={rows(30)} pageSize={5} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Page 5' }));
+
+    rerender(<DataTable {...props} data={rows(15)} pageSize={10} />);
+    expect(screen.getByText('row-10')).toBeDefined();
+  });
+
+  it('starts at page one when paging is turned off and on again', () => {
+    const data: TestItem[] = Array.from({ length: 30 }, (_, i) => ({ id: `id-${i}`, name: `row-${i}`, count: i }));
+    const props = { columns: [{ header: 'Name', accessor: 'name' as const }], data, keyExtractor: (row: TestItem) => row.id };
+    const { rerender } = render(<DataTable {...props} pageSize={5} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Page 5' }));
+
+    rerender(<DataTable {...props} />);
+    rerender(<DataTable {...props} pageSize={5} />);
+    expect(screen.getByText('row-0')).toBeDefined();
+  });
+
+  it('follows a pageSize that changes after mount, keeping the first row on screen', () => {
     const thirty: TestItem[] = Array.from({ length: 30 }, (_, i) => ({
       id: `id-${i}`,
       name: `row-${i}`,
@@ -254,7 +335,14 @@ describe('DataTable', () => {
     // initialState is read once; the prop must win on every render.
     rerender(<DataTable {...props} pageSize={20} />);
     expect(bodyRows()).toHaveLength(20);
-    expect(screen.getByText('row-0')).toBeDefined();
+    expect(screen.getByText('row-10')).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Page 1' }).getAttribute('aria-current')).toBe('page');
+
+    // Smaller again, from the last page: the page that holds the row it began with.
+    fireEvent.click(screen.getByRole('button', { name: 'Page 2' }));
+    rerender(<DataTable {...props} pageSize={5} />);
+    expect(screen.getByText('row-20')).toBeDefined();
+    expect(bodyRows()).toHaveLength(5);
   });
 
   it('renders no pager when everything fits on one page', () => {
@@ -343,15 +431,14 @@ describe('DataTable semantics', () => {
 
   it('gives aria-sort to the primary key only under a multi-column sort', () => {
     function MultiSorted() {
-      const table = useReactTable({
+      const table = useTable({
+        features: SORTING,
         data: testData,
         columns: [
           { accessorKey: 'name', header: 'Name' },
           { accessorKey: 'count', header: 'Count' },
         ],
         state: { sorting: [{ id: 'count', desc: false }, { id: 'name', desc: true }] },
-        getCoreRowModel: getCoreRowModel(),
-        getSortedRowModel: getSortedRowModel(),
       });
       return <DataTable table={table} />;
     }
@@ -457,6 +544,28 @@ describe('DataTable semantics', () => {
       expect(field.value).toBe('draft');
     });
 
+    it('keeps it when the columns are written inline, and draws what the new ones say', () => {
+      const ui = (unit: string) => (
+        <DataTable
+          columns={[
+            { header: 'Name', accessor: (row: TestItem) => <input aria-label={row.name} /> },
+            { header: 'Count', accessor: (row: TestItem) => <span>{`${row.count} ${unit}`}</span> },
+          ]}
+          data={testData}
+          keyExtractor={(row) => row.id}
+        />
+      );
+      const { rerender } = render(ui('ms'));
+      const field = screen.getByLabelText<HTMLInputElement>('Alpha');
+      const { count } = testData.find((row) => row.name === 'Alpha')!;
+      field.value = 'draft';
+      expect(screen.getByText(`${count} ms`)).toBeTruthy();
+      rerender(ui('s'));
+      expect(screen.getByLabelText('Alpha')).toBe(field);
+      expect(field.value).toBe('draft');
+      expect(screen.getByText(`${count} s`)).toBeTruthy();
+    });
+
     it('sorts that cell by sortValue', () => {
       table((row) => <Status value={row.name} />, (row) => row.name);
       fireEvent.click(screen.getByRole('button', { name: 'Name' }));
@@ -481,6 +590,18 @@ describe('DataTable semantics', () => {
     render(<DataTable columns={columns} data={testData} caption="Cluster nodes" />);
     expect(screen.getByRole('table', { name: 'Cluster nodes' })).toBeDefined();
     expect(screen.getByRole('region', { name: 'Cluster nodes' })).toBeDefined();
+  });
+
+  it('names its scroll region after the columns without one, and is one tab stop', () => {
+    const { container } = render(<DataTable columns={[{ header: 'Name', accessor: 'name' }, { header: 'Count', accessor: 'count' }]} data={testData} enableSorting={false} />);
+    expect(screen.getByRole('region', { name: 'Table of Name, Count' }).tabIndex).toBe(0);
+    expect(container.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
+  });
+
+  it('is one tab stop when virtualized, though it has two boxes', () => {
+    const { container } = render(<DataTable columns={[{ header: 'Name', accessor: 'name' }]} data={testData} caption="Cluster nodes" enableSorting={false} virtualize />);
+    expect(screen.getAllByRole('region', { name: 'Cluster nodes' })).toHaveLength(1);
+    expect(container.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
   });
 
   it('keeps an index-built key with its row through a sort', () => {
@@ -517,9 +638,15 @@ describe('DataTable virtualized row count', () => {
     count: i,
   }));
 
-  function renderVirtualized() {
+  function stubLayout() {
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(480);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(480);
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(800);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800);
+  }
+
+  function renderVirtualized() {
+    stubLayout();
     return render(
       <DataTable
         columns={[{ header: 'Name', accessor: 'name' }]}
@@ -550,6 +677,44 @@ describe('DataTable virtualized row count', () => {
     expect(indices).toEqual(indices.map((_, i) => i + 2));
   });
 
+  it('plans rows at the height the reader has them drawn', () => {
+    stubLayout();
+    function Targets() {
+      const { set } = useA11y();
+      return (
+        <>
+          <button type="button" onClick={() => set('density', 'roomy')}>Roomy</button>
+          <button type="button" onClick={() => set('density', 'compact')}>Compact</button>
+          <button type="button" onClick={() => set('targets', 'large')}>Large targets</button>
+        </>
+      );
+    }
+    const { container } = render(
+      <A11yProvider persist={false}>
+        <Targets />
+        <DataTable
+          columns={[{ header: 'Name', accessor: 'name' }]}
+          data={bigData}
+          keyExtractor={(row) => row.id}
+          density="compact"
+          virtualize
+        />
+      </A11yProvider>,
+    );
+    // At the top the only spacer stands for every row below the window.
+    const plannedHeight = () => {
+      const spacer = container.querySelector<HTMLElement>('tbody tr:last-child td');
+      return (parseFloat(spacer?.style.height ?? '') || 0) / (bigData.length - dataRows().length);
+    };
+    expect(plannedHeight()).toBe(32);
+    fireEvent.click(screen.getByRole('button', { name: 'Roomy' }));
+    expect(plannedHeight()).toBe(40);
+    fireEvent.click(screen.getByRole('button', { name: 'Compact' }));
+    expect(plannedHeight()).toBe(28);
+    fireEvent.click(screen.getByRole('button', { name: 'Large targets' }));
+    expect(plannedHeight()).toBe(44);
+  });
+
   it('keeps the count and the numbering true after a sort', () => {
     renderVirtualized();
     const button = screen.getByRole('button', { name: 'Name' });
@@ -566,12 +731,11 @@ describe('DataTable virtualized row count', () => {
   it('counts a paginated window from its page offset', () => {
     const manyData = bigData.slice(0, 25);
     function Paged() {
-      const table = useReactTable({
+      const table = useTable({
+        features: PAGING,
         data: manyData,
         columns: [{ accessorKey: 'name', header: 'Name' }],
         state: { pagination: { pageIndex: 1, pageSize: 10 } },
-        getCoreRowModel: getCoreRowModel(),
-        getPaginationRowModel: getPaginationRowModel(),
       });
       return <DataTable table={table} />;
     }
@@ -685,13 +849,12 @@ describe('DataTable selection', () => {
     const onReport = vi.fn();
     function Tree() {
       const [keys, setKeys] = useState<ReadonlySet<string>>(new Set());
-      const table = useReactTable<Node>({
+      const table = useTable({
+        features: EXPANDING,
         data: tree,
         columns: [{ accessorKey: 'name', header: 'Name', meta: { rowHeader: true } }],
         getSubRows: (row) => row.children,
         state: { expanded: true },
-        getCoreRowModel: getCoreRowModel(),
-        getExpandedRowModel: getExpandedRowModel(),
       });
       return (
         <DataTable<Node>
@@ -796,7 +959,9 @@ describe('DataTable selection', () => {
 
   it('selects every row, not the window, in a virtualized table', () => {
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(480);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(480);
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(800);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800);
     const many: TestItem[] = Array.from({ length: 500 }, (_, i) => ({
       id: `id-${i}`,
       name: `row-${i}`,
@@ -811,7 +976,7 @@ describe('DataTable selection', () => {
   });
 });
 
-/** ADR 0010: a table header is never strong — no brackets, no upper case. */
+/** DESIGN.md §6: a table header is never strong — no brackets, no upper case. */
 describe('DataTable headers are never strong', () => {
   it('draws a sortable header without brackets or upper case', () => {
     render(<DataTable columns={[{ header: 'Name', accessor: 'name' }]} data={[{ name: 'a' }]} />);

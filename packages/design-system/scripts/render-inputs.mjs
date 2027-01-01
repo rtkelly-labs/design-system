@@ -28,10 +28,10 @@
  *
  * ## Why inputs, not the build output
  *
- * Hashing `storybook-static/` would be the exact answer, and it does not
- * exist: two builds of one tree differ in 79 of 313 files, because
- * `react-docgen-typescript` emits a component's props in a different order
- * each run and every chunk hash downstream moves with it.
+ * Hashing `storybook-static/` would be the exact answer, and it did not exist
+ * when this was written: two builds of one tree differed in 79 of 313 files,
+ * because the props extractor of the time emitted a component's props in a
+ * different order each run and every chunk hash downstream moved with it.
  *
  * ## Default-deny
  *
@@ -58,6 +58,7 @@ const CI = '.github/workflows/ci.yml';
 const SCRIPT = /^packages\/design-system\/scripts\/[^/]+\.m?js$/;
 const SOURCE = new RegExp(`^${PKG}(src|\\.storybook)/`);
 const UNIT_TEST = new RegExp(`^${PKG}src/(.*\\.test\\.tsx?|test-setup\\.ts)$`);
+const PREVIEW = new RegExp(`^${PKG}src/(.*\\.preview|lib/preview)\\.ts$`);
 
 /* ------------------------------------------------------------------ *
  * The path rules, shared with story selection
@@ -76,15 +77,17 @@ export const GLOBAL_PATHS = [
 
 /** Files that reach no gated story, each with the reason. */
 export const INERT_PATHS = [
+  [new RegExp(`^${PKG}(type-tests/|vitest\\.types\\.config\\.mts$)`), 'type-level tests; the compiler reads them, no story imports them'],
   [new RegExp(`^${PKG}docs/`), 'prose'],
+  [PREVIEW, "a component's preview; the site's catalogue is drawn from it, and no story imports it"],
   [UNIT_TEST, 'a unit test or its set-up; Vitest runs it, no story imports it'],
   [new RegExp(`^${PKG}[^/]+\\.md$`), 'prose'],
   [new RegExp(`^${PKG}scripts/`), 'tooling; the index gates run in full whatever is selected'],
   [new RegExp(`^${PKG}(api|skills|terminal)/`), 'published artefacts no story imports'],
-  [new RegExp(`^${PKG}(vitest\\.config\\.mts|eslint\\.config\\.mjs|knip\\.json|licenses\\.baseline\\.json|tsup\\.config\\.ts|LICENSE)$`), 'unit, lint or package-build configuration'],
+  [new RegExp(`^${PKG}(vitest\\.config\\.mts|eslint\\.config\\.mjs|knip\\.json|licenses\\.baseline\\.json|tsup\\.config\\.ts|tsconfig\\.build\\.json|LICENSE)$`), 'unit, lint or package-build configuration'],
   [new RegExp(`^${PKG}playwright\\.walkthrough\\.config\\.ts$`), 'the walkthrough, which is not a gate'],
   [/^packages\/design-system-report\//, 'the second package, which depends on this one'],
-  [/^(README\.md|LICENSE|vercel\.json|reference\/|docs\/)/, 'repository metadata and prose'],
+  [/^(README\.md|DESIGN\.md|LICENSE|vercel\.json|reference\/|docs\/)/, 'repository metadata and prose'],
   // Release train, drift, walkthrough, snapshot commands: none runs the gated
   // suites, so none can change their verdict. `ci.yml` is judged by its text.
   [/^\.github\//, 'a workflow that does not run the gated suites'],
@@ -213,7 +216,7 @@ export function verdictEntry(file, blob, { read, reachable, roots = [] }) {
   }
   if (SCRIPT.test(file)) return reachable.has(file) ? blob : null;
   if (GLOBAL_PATHS.some(([re]) => re.test(file))) return blob;
-  if (SOURCE.test(file) && !UNIT_TEST.test(file)) return blob;
+  if (SOURCE.test(file) && !UNIT_TEST.test(file) && !PREVIEW.test(file)) return blob;
   if (INERT_PATHS.some(([re]) => re.test(file))) return null;
   return blob;
 }

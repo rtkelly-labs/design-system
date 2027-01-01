@@ -41,7 +41,7 @@ export default defineConfig({
   //
   // If this ever does produce a diff that a re-run does not reproduce, the fix
   // is this line back to 1, and the finding belongs in the determinism contract
-  // in `docs/visual-regression.md` — a real non-determinism found here is worth
+  // in `docs/testing.md` — a real non-determinism found here is worth
   // more than the 24 seconds.
   workers: process.env.CI ? 4 : undefined,
   // Which slice of the suite this runner takes, as `current/total` — set per
@@ -99,7 +99,7 @@ export default defineConfig({
       //
       // ## Why no other number works either
       //
-      // The interesting part. To catch a real regression — `midnight`'s
+      // The interesting part. To catch a real regression — `slate`'s
       // accent.tertiary moving #ec4899 -> #f955a4, a brand accent shifting
       // across every component that draws it — the threshold must be below
       // **0.0023**. To absorb a 10% anti-aliasing shift on a high-contrast edge

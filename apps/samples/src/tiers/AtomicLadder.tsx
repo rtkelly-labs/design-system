@@ -16,8 +16,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  cn,
   useTheme,
 } from '@rtkelly-labs/design-system';
+import { SAID_ABOVE } from '../samples/useEmbedded';
 import { COMPONENT_TIERS, TIERS, type TierId } from './manifest';
 
 const KEYS = [
@@ -44,7 +46,7 @@ function Tier({ id, children }: { id: TierId; children: ReactNode }) {
   return (
     <section aria-labelledby={`tier-${id}`} className="grid gap-4 border-t-2 border-edge-default strong:border-edge-strong pt-6 lg:grid-cols-[16rem_1fr] lg:gap-8">
       <div>
-        <p className="m-0 font-mono text-xs font-bold uppercase tracking-widest text-content-muted">Tier {index}</p>
+        <p className="m-0 font-mono text-xs font-bold text-content-muted">Tier {index}</p>
         <h2 id={`tier-${id}`} className="m-0 font-display text-2xl font-extrabold">
           {tier.title}
         </h2>
@@ -89,7 +91,7 @@ function KeyList({ keys }: { keys: readonly Key[] }) {
       </div>
       {keys.length === 0 ? (
         <div className="p-4">
-          <EmptyState title="No keys yet" headingLevel={3} description="Create a key to call the API from a script or a build." />
+          <EmptyState className="border-0" title="No keys yet" headingLevel={3} description="Create a key to call the API from a script or a build." />
         </div>
       ) : (
         <Table label="API keys" density="compact" appearance="quiet">
@@ -141,13 +143,13 @@ function SettingsTemplate() {
         <Skeleton shape="heading" />
         <Skeleton shape="text" />
         <div className="border-2 border-dashed border-edge-default p-4">
-          <span className="font-mono text-xs font-bold uppercase tracking-widest text-content-muted">Organism slot</span>
+          <span className="font-mono text-xs font-bold text-content-muted">Organism slot</span>
           <div className="mt-3">
             <Skeleton shape="block" />
           </div>
         </div>
         <div className="border-2 border-dashed border-edge-default p-4">
-          <span className="font-mono text-xs font-bold uppercase tracking-widest text-content-muted">Organism slot</span>
+          <span className="font-mono text-xs font-bold text-content-muted">Organism slot</span>
           <div className="mt-3">
             <Skeleton shape="block" />
           </div>
@@ -157,16 +159,15 @@ function SettingsTemplate() {
   );
 }
 
+const never = () => () => {};
+const isStrong = () => document.documentElement.getAttribute('data-weight') === 'strong';
+
 export default function AtomicLadder() {
   const { level } = useTheme();
   // The page weight, here to flip: it starts from `?weight=` (written on the document
   // element before paint) and is declared on <main>, so every tier follows the nearest
   // declaration — the package's atoms and this page's own frames alike.
-  const fromUrl = useSyncExternalStore(
-    () => () => {},
-    () => document.documentElement.getAttribute('data-weight') === 'strong',
-    () => false,
-  );
+  const fromUrl = useSyncExternalStore(never, isStrong, () => false);
   const [picked, setStrong] = useState<boolean | null>(null);
   const strong = picked ?? fromUrl;
   return (
@@ -177,8 +178,8 @@ export default function AtomicLadder() {
       data-weight={picked === null ? undefined : picked ? 'strong' : 'quiet'}
       className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pt-8 pb-16 md:px-6">
       <header>
-        <h1 className="m-0 font-display text-4xl font-extrabold uppercase">Atomic ladder</h1>
-        <p className="mt-3 max-w-3xl text-content-secondary">
+        <h1 className={cn('m-0 mb-3 font-display text-4xl font-extrabold uppercase', SAID_ABOVE)}>Atomic ladder</h1>
+        <p className="m-0 max-w-3xl text-content-secondary">
           One small thing, a row in a list of API keys, followed from the colours it reads to the page it ends up on. Each
           tier is built only from the tier below, and is defined by what it is allowed to know.
         </p>
@@ -238,7 +239,7 @@ export default function AtomicLadder() {
       </Tier>
 
       <Tier id="organisms">
-        <div className="grid gap-4 xl:grid-cols-[5fr_3fr]">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[5fr_3fr]">
           <KeyList keys={KEYS} />
           <KeyList keys={[]} />
         </div>
@@ -284,7 +285,7 @@ export default function AtomicLadder() {
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
           {(Object.keys(COMPONENT_TIERS) as (keyof typeof COMPONENT_TIERS)[]).map((tier) => (
             <div key={tier}>
-              <h3 className="m-0 mb-2 font-mono text-xs font-bold uppercase tracking-widest">
+              <h3 className="m-0 mb-2 font-mono text-xs font-bold">
                 {tier} · {COMPONENT_TIERS[tier].length}
               </h3>
               <ul className="m-0 list-none p-0 font-mono text-xs leading-relaxed text-content-secondary">

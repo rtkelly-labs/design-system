@@ -34,6 +34,24 @@ describe('ColophonCard', () => {
     expect(sourceLink?.getAttribute('target')).toBe('_blank');
   });
 
+  it('holds still under reduced motion', () => {
+    const { container } = render(
+      <ColophonCard links={[{ label: 'SITE', href: 'https://test.dev', icon: 'globe' }]} />,
+    );
+
+    const moving = [...container.querySelectorAll('[class*="animate-"], [class*="translate-"]')];
+    expect(moving).toHaveLength(2);
+    const [cursor, link] = moving.map((el) => el.getAttribute('class')!.split(/\s+/));
+    expect(cursor).toContain('motion-reduce:animate-none');
+    expect(link).toEqual(
+      expect.arrayContaining([
+        'motion-reduce:duration-0',
+        'motion-reduce:hover:translate-x-0',
+        'motion-reduce:hover:translate-y-0',
+      ]),
+    );
+  });
+
   it('emits no palette-pinned class', () => {
     const FORBIDDEN =
       /brutalist-|--color-white|--border-color|zinc-|-red-\d|bg-black|text-white|border-white/;

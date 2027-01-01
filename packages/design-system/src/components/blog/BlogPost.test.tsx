@@ -67,7 +67,8 @@ describe('BlogPost author card', () => {
     const { container } = renderPost();
     const footer = card(container);
     expect(footer.textContent).toContain('RK');
-    expect(footer.textContent).toContain('Written by Ryan Kelly');
+    // One below the title, so the outline skips no level.
+    expect(screen.getByRole('heading', { level: 2, name: 'Written by Ryan Kelly' })).toBeTruthy();
     expect(footer.textContent).toContain('ryankelly.dev • Systems Architecture & Brutalist UI');
     expect(footer.querySelector('a')).toBeNull();
   });
@@ -133,5 +134,14 @@ describe('BlogPost author card', () => {
   it('drops the footer when authorCard is null', () => {
     const { container } = renderPost({ authorCard: null });
     expect(container.querySelector('footer')).toBeNull();
+  });
+
+  it.each([
+    ['ends with the name', (name: string) => `Geschrieben von ${name}`, 'Geschrieben von Ada Lovelace'],
+    ['leaves the name out', () => 'À propos de l’auteur', 'À propos de l’auteur'],
+    ['has the name twice', (name: string) => `${name}, about ${name}.`, 'Ada Lovelace, about Ada Lovelace.'],
+  ])('writes an author heading that %s', (_, writtenBy, heading) => {
+    const { container } = renderPost({ author: { name: 'Ada Lovelace' }, labels: { writtenBy } });
+    expect(card(container).querySelector('h2')!.textContent).toBe(heading);
   });
 });

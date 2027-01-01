@@ -1,6 +1,5 @@
 'use client';
 
-
 import {
   createContext,
   useContext,
@@ -8,9 +7,14 @@ import {
   type TableHTMLAttributes,
   type TdHTMLAttributes,
   type ThHTMLAttributes,
+  type RefAttributes,
 } from 'react';
 import { cn, recipe } from '../lib/recipe';
+import type { Density } from '../lib/theme';
 import { shapeClass } from '../lib/shape';
+import { useMessages } from './LocaleProvider';
+import { table as tableMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 /*
  * In shape mode every cell is a placeholder bar and the table lays out with fixed columns, so a
@@ -23,7 +27,7 @@ const SHAPE_CELL = shapeClass('cell');
 export type TableAppearance = 'grid' | 'quiet' | 'index';
 
 /** Cell spacing for roomy reading or dense reference data. */
-export type TableDensity = 'comfortable' | 'compact';
+export type TableDensity = Density;
 
 interface TablePresentation {
   appearance: TableAppearance;
@@ -47,28 +51,28 @@ const CONTROL_SIZE: Record<TableDensity, 'sm' | 'md'> = { comfortable: 'md', com
 const tableStyles = recipe({
   slots: {
     container: 'relative w-full overflow-x-auto border bg-surface-base',
-    table: 'w-full caption-bottom text-left font-sans tabular-nums text-sm border-collapse shape:table-fixed',
+    table: 'w-full caption-bottom text-left type-data border-collapse shape:table-fixed',
     header: 'bg-surface-raised border-b',
-    // ADR 0010: a table header is never strong — not upper-case, not bracketed, not in an accent,
+    // DESIGN.md §6: a table header is never strong — not upper-case, not bracketed, not in an accent,
     // at any weight or appearance. Bold on every header was bold on every table. Body face, per
     // DESIGN.md §7's type budget.
-    head: `h-control px-4 py-1.5 text-left align-middle font-sans text-xs font-semibold text-content-secondary border-r last:border-r-0 ${SHAPE_CELL}`,
-    rowHead: `h-control px-4 py-1.5 text-left align-middle text-sm font-bold text-content-primary border-r last:border-r-0 ${SHAPE_CELL}`,
+    head: `h-control px-4 py-1.5 text-left align-middle type-label text-content-secondary border-r last:border-r-0 ${SHAPE_CELL}`,
+    rowHead: `h-control px-4 py-1.5 text-left align-middle type-data type-strong text-content-primary border-r last:border-r-0 ${SHAPE_CELL}`,
     body: 'divide-y [&_tr:last-child]:border-0',
     // A selected row (`data-state="selected"`) is marked by a 4px accent edge on its leading cell, per
-    // docs/theming.md's selection rule: an accent fill or edge, never one surface against another —
+    // DESIGN.md §5: an accent fill or edge, never one surface against another —
     // `surface.raised` on `surface.base` is under 1.1:1. An edge rather than a fill, because many rows
     // are selected at once and a column of accent fills would be the loudest thing on the page.
     row: 'border-b transition-colors hover:bg-surface-raised data-[state=selected]:[&>:first-child]:shadow-[inset_4px_0_0_0_var(--ds-accent-primary)]',
-    cell: `h-control px-4 py-1.5 align-middle text-sm text-content-primary border-r last:border-r-0 ${SHAPE_CELL}`,
-    footer: 'bg-surface-raised border-t font-sans tabular-nums text-xs font-bold text-content-primary',
-    caption: 'mt-3 text-xs font-sans tabular-nums text-content-muted text-center',
+    cell: `h-control px-4 py-1.5 align-middle type-data text-content-primary border-r last:border-r-0 ${SHAPE_CELL}`,
+    footer: 'bg-surface-raised border-t type-data type-strong text-content-primary',
+    caption: 'mt-3 type-note text-content-muted text-center',
   },
   variants: {
     appearance: {
       /*
        * The framed grid is a 1px `border.default` grid unless a strong molecule holds it, which
-       * draws it 2px in `border.strong`: quiet is the default (ADR 0010), as every quiet frame is
+       * draws it 2px in `border.strong`: quiet is the default (DESIGN.md §6), as every quiet frame is
        * 1px. Written on `grid` rather than the base slots, which carry 1px widths only, so `quiet`
        * and `index` keep their own subtle rules and a strong molecule does not reach them.
        */
@@ -122,20 +126,26 @@ const tableStyles = recipe({
 });
 
 export function Table({
+  ref,
   className,
   containerClassName,
-  label = 'Table',
+  label,
+  labels,
   appearance = 'grid',
   density = 'comfortable',
   ...props
-}: TableHTMLAttributes<HTMLTableElement> & {
+}: TableHTMLAttributes<HTMLTableElement> & RefAttributes<HTMLTableElement> & {
   containerClassName?: string;
   /**
    * Names the scrollable region a keyboard user lands on before the table
-   * itself. Defaults to `Table`, which is honest but uninformative — pass the
-   * table's subject where it is known.
+   * itself. Defaults to the `label` message, `Table`, which is honest but uninformative — pass the
+   * table's subject where it is known. `null` is for a table inside a region
+   * that scrolls it and has a name already: the container is then not a second
+   * tab stop, so it must not scroll itself.
    */
-  label?: string;
+  label?: string | null;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'table'>;
   /**
    * `grid` keeps the framed default, `quiet` removes the full cell grid, and
    * `index` adds a keyline to row headers for catalog-style scanning.
@@ -149,6 +159,7 @@ export function Table({
    */
   density?: TableDensity;
 }) {
+  const messages = useMessages('table', tableMessages, labels);
   const presentation = { appearance, density };
   const styles = tableStyles(presentation);
   /*
@@ -174,48 +185,49 @@ export function Table({
     <TablePresentationContext.Provider value={presentation}>
       <div
         data-slot="table-container"
-        tabIndex={0}
-        role="region"
-        aria-label={label}
+        {...(label === null ? {} : { tabIndex: 0, role: 'region', 'aria-label': label ?? messages.label })}
         data-control-size={CONTROL_SIZE[density]}
         className={styles.container({ class: containerClassName })}
       >
-        <table data-slot="table" className={styles.table({ class: className })} {...props} />
+        <table ref={ref} data-slot="table" className={styles.table({ class: className })} {...props} />
       </div>
     </TablePresentationContext.Provider>
   );
 }
 
 export function TableHeader({
+  ref,
   className,
   ...props
-}: HTMLAttributes<HTMLTableSectionElement>) {
+}: HTMLAttributes<HTMLTableSectionElement> & RefAttributes<HTMLTableSectionElement>) {
   const styles = tableStyles(useTablePresentation());
-  return <thead data-slot="table-header" className={styles.header({ class: className })} {...props} />;
+  return <thead ref={ref} data-slot="table-header" className={styles.header({ class: className })} {...props} />;
 }
 
 export function TableBody({
+  ref,
   className,
   ...props
-}: HTMLAttributes<HTMLTableSectionElement>) {
+}: HTMLAttributes<HTMLTableSectionElement> & RefAttributes<HTMLTableSectionElement>) {
   const styles = tableStyles(useTablePresentation());
-  return <tbody data-slot="table-body" className={styles.body({ class: className })} {...props} />;
+  return <tbody ref={ref} data-slot="table-body" className={styles.body({ class: className })} {...props} />;
 }
 
 export function TableFooter({
+  ref,
   className,
   ...props
-}: HTMLAttributes<HTMLTableSectionElement>) {
+}: HTMLAttributes<HTMLTableSectionElement> & RefAttributes<HTMLTableSectionElement>) {
   const styles = tableStyles(useTablePresentation());
-  return <tfoot data-slot="table-footer" className={styles.footer({ class: className })} {...props} />;
+  return <tfoot ref={ref} data-slot="table-footer" className={styles.footer({ class: className })} {...props} />;
 }
 
-export function TableRow({
-  className,
-  ...props
-}: HTMLAttributes<HTMLTableRowElement>) {
+/** A row. It takes a ref, so it can be the `trigger` of a `ContextMenu`. */
+export function TableRow(
+  { ref, className, ...props }: HTMLAttributes<HTMLTableRowElement> & RefAttributes<HTMLTableRowElement>,
+) {
   const styles = tableStyles(useTablePresentation());
-  return <tr data-slot="table-row" className={styles.row({ class: className })} {...props} />;
+  return <tr ref={ref} data-slot="table-row" className={styles.row({ class: className })} {...props} />;
 }
 
 /**
@@ -224,27 +236,30 @@ export function TableRow({
  * also gives it the body cell's geometry rather than the column header's.
  */
 export function TableHead({
+  ref,
   className,
   scope = 'col',
   ...props
-}: ThHTMLAttributes<HTMLTableCellElement>) {
+}: ThHTMLAttributes<HTMLTableCellElement> & RefAttributes<HTMLTableCellElement>) {
   const styles = tableStyles(useTablePresentation());
   const slot = scope === 'row' || scope === 'rowgroup' ? styles.rowHead : styles.head;
-  return <th data-slot="table-head" data-shape="cell" scope={scope} className={slot({ class: className })} {...props} />;
+  return <th ref={ref} data-slot="table-head" data-shape="cell" scope={scope} className={slot({ class: className })} {...props} />;
 }
 
 export function TableCell({
+  ref,
   className,
   ...props
-}: TdHTMLAttributes<HTMLTableCellElement>) {
+}: TdHTMLAttributes<HTMLTableCellElement> & RefAttributes<HTMLTableCellElement>) {
   const styles = tableStyles(useTablePresentation());
-  return <td data-slot="table-cell" data-shape="cell" className={styles.cell({ class: className })} {...props} />;
+  return <td ref={ref} data-slot="table-cell" data-shape="cell" className={styles.cell({ class: className })} {...props} />;
 }
 
 export function TableCaption({
+  ref,
   className,
   ...props
-}: HTMLAttributes<HTMLTableCaptionElement>) {
+}: HTMLAttributes<HTMLTableCaptionElement> & RefAttributes<HTMLTableCaptionElement>) {
   const styles = tableStyles(useTablePresentation());
-  return <caption data-slot="table-caption" className={styles.caption({ class: className })} {...props} />;
+  return <caption ref={ref} data-slot="table-caption" className={styles.caption({ class: className })} {...props} />;
 }

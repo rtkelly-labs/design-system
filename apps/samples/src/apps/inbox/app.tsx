@@ -9,6 +9,7 @@ import {
   useSyncExternalStore,
   type KeyboardEvent,
 } from 'react';
+import { flushSync } from 'react-dom';
 import {
   Badge,
   Button,
@@ -16,14 +17,17 @@ import {
   Checkbox,
   Drawer,
   EmptyState,
+  FileDrop,
+  InlineAction,
   Input,
   Menu,
   MenuItem,
-  MenuRadioGroup,
-  MenuRadioItem,
   MenuSeparator,
+  MoreIcon,
+  RefreshIcon,
   Select,
   Skeleton,
+  StagedFiles,
   Table,
   TableBody,
   TableCell,
@@ -34,9 +38,14 @@ import {
   TabsList,
   TabsPanel,
   TabsTab,
+  cn,
   useToast,
 } from '@rtkelly-labs/design-system';
-import type { AccentToken, TableDensity } from '@rtkelly-labs/design-system';
+import type { AccentToken, StagedFile } from '@rtkelly-labs/design-system';
+import { shown, useTakesFiles } from '../../samples/useDesktop';
+import { SAID_ABOVE } from '../../samples/useEmbedded';
+import { reveal, useLinkedItem } from '../../samples/useLinkedItem';
+import { TASKS } from '../kanban/data';
 import {
   ISSUES,
   ME,
@@ -58,11 +67,11 @@ import {
  */
 
 const STATUS_ACCENT: Record<Status, AccentToken> = {
-  BACKLOG: 'quiet',
-  TODO: 'secondary',
-  IN_PROGRESS: 'warning',
-  REVIEW: 'info',
-  DONE: 'success',
+  Backlog: 'quiet',
+  'To do': 'secondary',
+  'In progress': 'warning',
+  Review: 'info',
+  Done: 'success',
 };
 
 const PRIORITY_CLASS: Record<Priority, string> = {
@@ -100,7 +109,6 @@ export default function InboxApp() {
   const [view, setView] = useState<View>('all');
   const [statusFilter, setStatusFilter] = useState('any');
   const [priorityFilter, setPriorityFilter] = useState('any');
-  const [density, setDensity] = useState<TableDensity>('comfortable');
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [cursor, setCursor] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -134,7 +142,25 @@ export default function InboxApp() {
   }, [issues, query, view, statusFilter, priorityFilter]);
 
   const filtered = query.trim() !== '' || statusFilter !== 'any' || priorityFilter !== 'any' || view !== 'all';
+  /** Opened on purpose, and not passed by on the way down the list. */
+  const openIssue = ({ id, title }: Issue) => {
+    setOpenId(id);
+    shown(id, title);
+  };
   const open = openId ? (issues.find((i) => i.id === openId) ?? null) : null;
+  const [attached, setAttached] = useState<Readonly<Record<string, readonly StagedFile[]>>>({});
+  const attach = (files: readonly File[]) => {
+    if (!open || files.length === 0) return;
+    flushSync(() => setAttached((all) => {
+      const had = all[open.id] ?? [];
+      const next = Math.max(0, ...had.map((one) => Number(one.id))) + 1;
+      return { ...all, [open.id]: [...had, ...files.map((file, i): StagedFile => ({ id: String(next + i), name: file.name, bytes: file.size, state: 'ready' }))] };
+    }));
+    const list = document.getElementById(ATTACHED);
+    if (list) reveal(list);
+    toast.show({ title: `${files.length} ${files.length === 1 ? 'file' : 'files'} attached`, description: open.id, intent: 'success' });
+  };
+  useTakesFiles(open?.id ?? null, attach);
   const selectedRows = rows.filter((r) => selected.has(r.id));
   const allSelected = rows.length > 0 && selectedRows.length === rows.length;
   const someSelected = selectedRows.length > 0 && !allSelected;
@@ -257,7 +283,7 @@ export default function InboxApp() {
       case 'o':
         if (!cur) return;
         e.preventDefault();
-        setOpenId(cur.id);
+        openIssue(cur);
         break;
       case 'e':
         e.preventDefault();
@@ -278,11 +304,31 @@ export default function InboxApp() {
     setPriorityFilter('any');
   };
 
+  useLinkedItem((id) => {
+    const issue = issues.find((one) => one.id === id);
+    if (!issue) return;
+    // Whatever it was filtered to may not have it.
+    flushSync(() => {
+      clearFilters();
+      setCursor(id);
+      openIssue(issue);
+    });
+    const row = document.getElementById(`inbox-row-${id}`);
+    if (row) reveal(row);
+  });
+
   const detail = open ? (
-    <IssueDetail issue={open} onArchive={() => archive([open.id])} onPatch={(c) => patch([open.id], c)} />
+    <IssueDetail
+      issue={open}
+      onArchive={() => archive([open.id])}
+      onPatch={(c) => patch([open.id], c)}
+      attached={attached[open.id] ?? []}
+      onAttach={attach}
+      onDetach={(id) => setAttached((all) => ({ ...all, [open.id]: all[open.id]!.filter((one) => one.id !== id) }))}
+    />
   ) : (
     <div className="flex h-full min-h-48 items-center justify-center p-6 text-center font-mono text-xs text-content-muted">
-      [ No issue open ]
+      No issue open
     </div>
   );
 
@@ -292,20 +338,13 @@ export default function InboxApp() {
     // min-h: below about 32rem the header and toolbar would leave the list no height, so the page scrolls.
     <div className="flex h-full min-h-[32rem] flex-col font-mono">
       {/* Title + view tabs */}
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-4 pt-4 md:px-6">
-        <h2 className="m-0 font-display text-2xl font-bold uppercase tracking-wider text-content-primary">
-          [ Inbox ]
-        </h2>
-        <p className="m-0 text-xs text-content-muted">
-          {rows.length} of {issues.length} issues
-        </p>
-      </div>
+      <h2 className={cn('m-0 px-4 pt-4 font-display text-2xl font-bold uppercase tracking-wider text-content-primary md:px-6', SAID_ABOVE)}>Inbox</h2>
 
       <Tabs value={view} onValueChange={(v) => setView(v as View)} variant="underline" accent="primary">
         <TabsList label="Issue views" className="px-4 md:px-6">
-          <TabsTab value="all">All [{counts.all}]</TabsTab>
-          <TabsTab value="mine">Mine [{counts.mine}]</TabsTab>
-          <TabsTab value="unread">Unread [{counts.unread}]</TabsTab>
+          <TabsTab value="all">All {counts.all}</TabsTab>
+          <TabsTab value="mine">Mine {counts.mine}</TabsTab>
+          <TabsTab value="unread">Unread {counts.unread}</TabsTab>
         </TabsList>
         {/* Panels are required by the tab model; the list below is shared by all three. */}
         <TabsPanel value="all" className="hidden">{null}</TabsPanel>
@@ -322,7 +361,7 @@ export default function InboxApp() {
           className="flex min-h-14 flex-wrap items-center gap-3 border-b border-edge-default bg-surface-raised px-4 py-2 md:px-6"
         >
           <span className="text-sm font-bold text-accent-primary">
-            [ {selectedRows.length} selected ]
+            {selectedRows.length} selected
           </span>
           <ButtonGroup aria-label="Apply to selection">
           <Menu trigger={<Button>Status</Button>}>
@@ -348,39 +387,35 @@ export default function InboxApp() {
           </ButtonGroup>
         </div>
       ) : (
-        <div className="grid min-h-14 grid-cols-2 items-center gap-3 border-b border-edge-default px-4 py-2 sm:grid-cols-[minmax(0,1fr)_12rem_12rem_auto_auto] md:px-6">
-          <div className="col-span-2 sm:col-span-1">
-            <Input
-              id="inbox-search"
-              aria-label="Filter issues"
-              placeholder="filter issues  (press / to focus)"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
+        <div className="@container border-b border-edge-default px-4 py-2 md:px-6">
+          <div className="grid min-h-14 grid-cols-2 items-center gap-3 @3xl:grid-cols-[minmax(0,1fr)_12rem_12rem_auto]">
+            <div className="col-span-2 flex gap-3 *:first:min-w-0 *:first:flex-1 @3xl:col-span-1">
+              <Input
+                id="inbox-search"
+                aria-label="Filter issues"
+                placeholder="filter issues  (press / to focus)"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              <Button square aria-label="Reload" onClick={reload}><RefreshIcon size="sm" /></Button>
+            </div>
+            <Select
+              aria-label="Status"
+              value={statusFilter}
+              onValueChange={setStatusFilter}
+              options={[{ value: 'any', label: 'Status: any' }, ...STATUSES.map((s) => ({ value: s, label: s }))]}
             />
+            <Select
+              aria-label="Priority"
+              value={priorityFilter}
+              onValueChange={setPriorityFilter}
+              options={[{ value: 'any', label: 'Priority: any' }, ...PRIORITIES.map((p) => ({ value: p, label: p }))]}
+            />
+            {/* On a phone only while there is something to reset, since it takes a row to itself. */}
+            <Button onClick={clearFilters} disabled={!filtered} className="col-span-2 disabled:hidden @3xl:col-span-1 @3xl:disabled:inline-flex">
+              Reset
+            </Button>
           </div>
-          <Select
-            aria-label="Status"
-            value={statusFilter}
-            onValueChange={setStatusFilter}
-            options={[{ value: 'any', label: 'Status: any' }, ...STATUSES.map((s) => ({ value: s, label: s }))]}
-          />
-          <Select
-            aria-label="Priority"
-            value={priorityFilter}
-            onValueChange={setPriorityFilter}
-            options={[{ value: 'any', label: 'Priority: any' }, ...PRIORITIES.map((p) => ({ value: p, label: p }))]}
-          />
-          <Menu trigger={<Button>Density</Button>} align="end">
-            <MenuRadioGroup label="Row density" value={density} onValueChange={(v) => setDensity(v as TableDensity)}>
-              <MenuRadioItem value="compact" closeOnClick>Compact</MenuRadioItem>
-              <MenuRadioItem value="comfortable" closeOnClick>Comfortable</MenuRadioItem>
-            </MenuRadioGroup>
-            <MenuSeparator />
-            <MenuItem onClick={reload}>Reload (skeleton)</MenuItem>
-          </Menu>
-          <Button onClick={clearFilters} disabled={!filtered}>
-            Reset
-          </Button>
         </div>
       )}
 
@@ -395,7 +430,7 @@ export default function InboxApp() {
         {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- see SHIM above */}
         <div role="group" aria-label="Issue list" onKeyDown={onListKeyDown} className="flex min-h-0 min-w-0 flex-col">
           {loading ? (
-            <ListSkeleton density={density} />
+            <ListSkeleton />
           ) : rows.length === 0 ? (
             <div>
               <EmptyState
@@ -412,7 +447,6 @@ export default function InboxApp() {
             <Table
               label="Issues. Use J and K to move, X to select, Enter to open, E to archive."
               appearance="quiet"
-              density={density}
               containerClassName="min-h-0 flex-1 overflow-y-auto"
               className="table-fixed md:table-auto"
               aria-rowcount={rows.length + 1}
@@ -427,13 +461,13 @@ export default function InboxApp() {
                       onCheckedChange={(on) => setSelected(on ? new Set(rows.map((r) => r.id)) : new Set())}
                     />
                   </TableHead>
-                  <TableHead className="w-10 px-1">PRI</TableHead>
+                  <TableHead className="w-10 px-1">Pri</TableHead>
                   <TableHead className="hidden w-24 md:table-cell">ID</TableHead>
-                  <TableHead>TITLE</TableHead>
-                  <TableHead className="hidden w-32 md:table-cell">STATUS</TableHead>
-                  <TableHead className="hidden w-12 text-center md:table-cell">WHO</TableHead>
-                  <TableHead className="hidden w-12 text-right lg:table-cell">CMT</TableHead>
-                  <TableHead className="hidden w-28 text-right md:table-cell">UPDATED</TableHead>
+                  <TableHead>Title</TableHead>
+                  <TableHead className="hidden w-32 md:table-cell">Status</TableHead>
+                  <TableHead className="hidden w-12 text-center md:table-cell">Who</TableHead>
+                  <TableHead className="hidden w-12 text-right lg:table-cell">Notes</TableHead>
+                  <TableHead className="hidden w-28 text-right md:table-cell">Updated</TableHead>
                   <TableHead className="w-12 pr-4 md:hidden">
                     <span className="sr-only">Actions</span>
                   </TableHead>
@@ -453,7 +487,7 @@ export default function InboxApp() {
                       data-cursor={isCur ? 'true' : undefined}
                       onClick={() => {
                         setCursor(r.id);
-                        setOpenId(r.id);
+                        openIssue(r);
                       }}
                       // One mark per state. `Table` draws selection as a 4px accent edge; the cursor
                       // is an inset outline. The open row is the cursor's row wherever the reading
@@ -484,7 +518,7 @@ export default function InboxApp() {
                           <div className="min-w-0 flex-1">
                             <span className="line-clamp-2 md:block md:truncate">{r.title}</span>
                             <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-normal text-content-muted md:hidden">
-                              <Badge accent={STATUS_ACCENT[r.status]} className="border">
+                              <Badge status accent={STATUS_ACCENT[r.status]} className="whitespace-nowrap border">
                                 {r.status}
                               </Badge>
                               <span className="whitespace-nowrap">{r.id}</span>
@@ -495,7 +529,7 @@ export default function InboxApp() {
                             <Badge
                               key={l}
                               accent="quiet"
-                              className="hidden shrink-0 border px-1.5 py-0 text-[0.65rem] 2xl:inline-flex"
+                              className="hidden shrink-0 border px-1.5 py-0 text-[calc(0.65rem+var(--ds-text-boost))] 2xl:inline-flex"
                             >
                               {l}
                             </Badge>
@@ -504,7 +538,7 @@ export default function InboxApp() {
                       </TableCell>
                       <TableCell className="hidden md:table-cell">
                         {/* 1px, as quiet frames are; `Badge` still draws 2px at the quiet weight. */}
-                        <Badge accent={STATUS_ACCENT[r.status]} className="border">
+                        <Badge status accent={STATUS_ACCENT[r.status]} className="whitespace-nowrap border">
                           {r.status}
                         </Badge>
                       </TableCell>
@@ -533,7 +567,7 @@ export default function InboxApp() {
                             </MenuItem>
                           ))}
                           <MenuSeparator />
-                          <MenuItem intent="danger" onClick={() => archive([r.id])}>ARCHIVE</MenuItem>
+                          <MenuItem intent="danger" onClick={() => archive([r.id])}>Archive</MenuItem>
                         </Menu>
                       </TableCell>
                     </TableRow>
@@ -543,9 +577,10 @@ export default function InboxApp() {
             </Table>
           )}
           {/* Keys, as a status line under the list; not on a phone, which has no keyboard. */}
-          <p className="m-0 hidden border-t border-edge-default px-4 py-1 text-xs text-content-muted md:block md:px-6">
-            [ J/K MOVE ] [ X SELECT ] [ SHIFT+J/K RANGE ] [ ENTER OPEN ] [ E ARCHIVE ] [ / FILTER ] [ ESC CLEAR ]
-          </p>
+          <div className="hidden justify-between gap-6 border-t border-edge-default px-4 py-1 text-xs text-content-muted md:flex md:px-6">
+            <p className="m-0 truncate">J/K move · X select · Shift+J/K range · Enter open · E archive · / filter · Esc clear</p>
+            {filtered && <p className="m-0 shrink-0">{rows.length} of {issues.length} issues</p>}
+          </div>
         </div>
 
         {/* Split pane on wide screens; a Drawer below it. */}
@@ -558,7 +593,7 @@ export default function InboxApp() {
             {detail}
           </aside>
         ) : (
-          <Drawer isOpen={open !== null} onClose={() => setOpenId(null)} title={open ? open.id : 'Issue'}>
+          <Drawer open={open !== null} onOpenChange={(next) => { if (!next) setOpenId(null); }} title={open ? open.id : 'Issue'}>
             {detail}
           </Drawer>
         )}
@@ -567,35 +602,45 @@ export default function InboxApp() {
   );
 }
 
-function ListSkeleton({ density }: { density: TableDensity }) {
-  const h = density === 'compact' ? 'h-5' : 'h-6';
+function ListSkeleton() {
   return (
     <div role="status" aria-label="Loading issues" className="flex flex-col gap-0">
       {Array.from({ length: 12 }, (_, i) => (
         <div
           key={i}
-          className={`flex items-center gap-3 border-b border-edge-subtle px-3 ${density === 'compact' ? 'py-2' : 'py-3'}`}
+          className="flex items-center gap-3 border-b border-edge-subtle px-3 py-3"
         >
           <Skeleton className="h-4 w-4 shrink-0" />
-          <Skeleton className={`${h} w-8 shrink-0`} />
-          <Skeleton className={`${h} hidden w-16 shrink-0 md:block`} />
-          <Skeleton className={`${h} flex-1`} />
-          <Skeleton className={`${h} w-24 shrink-0`} />
+          <Skeleton className="h-6 w-8 shrink-0" />
+          <Skeleton className="h-6 hidden w-16 shrink-0 md:block" />
+          <Skeleton className="h-6 flex-1" />
+          <Skeleton className="h-6 w-24 shrink-0" />
         </div>
       ))}
     </div>
   );
 }
 
+/** The id of what is attached to the open issue. */
+const ATTACHED = 'inbox-attached';
+
 function IssueDetail({
   issue,
   onArchive,
   onPatch,
+  attached,
+  onAttach,
+  onDetach,
 }: {
+  attached: readonly StagedFile[];
+  onAttach: (files: readonly File[]) => void;
+  onDetach: (id: string) => void;
   issue: Issue;
   onArchive: () => void;
   onPatch: (c: Partial<Pick<Issue, 'status' | 'priority'>>) => void;
 }) {
+  const field = useRef<HTMLInputElement>(null);
+  const card = TASKS.find((task) => task.issue === issue.id);
   return (
     <div className="flex flex-col gap-3 p-4">
       <div className="flex items-start justify-between gap-3">
@@ -605,7 +650,7 @@ function IssueDetail({
             {issue.title}
           </h3>
         </div>
-        <Menu trigger={<Button size="icon" aria-label={`Actions for ${issue.id}`}>...</Button>} align="end">
+        <Menu trigger={<Button size="icon" aria-label={`Actions for ${issue.id}`}><MoreIcon /></Button>} align="end">
           {STATUSES.map((s) => (
             <MenuItem key={s} onClick={() => onPatch({ status: s })}>
               Set {s}
@@ -616,7 +661,7 @@ function IssueDetail({
         </Menu>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Badge accent={STATUS_ACCENT[issue.status]}>{issue.status}</Badge>
+        <Badge status accent={STATUS_ACCENT[issue.status]}>{issue.status}</Badge>
         <Badge accent="quiet">{issue.priority}</Badge>
         {issue.labels.map((l) => (
           <Badge key={l} accent="quiet">{l}</Badge>
@@ -626,7 +671,7 @@ function IssueDetail({
       <Tabs defaultValue="details" variant="underline" accent="primary">
         <TabsList label="Issue sections">
           <TabsTab value="details">Details</TabsTab>
-          <TabsTab value="activity">Activity [{issue.comments}]</TabsTab>
+          <TabsTab value="activity">Activity {issue.comments}</TabsTab>
         </TabsList>
         <TabsPanel value="details">
           <dl className="mt-3 grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1 text-sm">
@@ -636,8 +681,22 @@ function IssueDetail({
             <dd className="tabular-nums">{stamp(issue.updatedMs)} UTC</dd>
             <dt className="text-content-muted">Comments</dt>
             <dd className="tabular-nums">{issue.comments}</dd>
+            {card && (
+              <>
+                <dt className="text-content-muted">Board</dt>
+                <dd><InlineAction href={`/kanban/?item=${card.id}`}>{card.id}</InlineAction></dd>
+              </>
+            )}
           </dl>
           <p className="mt-3 font-sans text-sm leading-relaxed text-content-secondary">{issue.body}</p>
+          <div className="mt-4 grid gap-3">
+            <FileDrop ref={field} label="Attachments" multiple onFiles={onAttach} />
+            <StagedFiles id={ATTACHED} label={`Attached to ${issue.id}`} files={attached} onRemove={(id) => {
+              // The list goes with its last file, and the button that was pressed with it.
+              if (attached.length === 1) field.current?.focus();
+              onDetach(id);
+            }} />
+          </div>
         </TabsPanel>
         <TabsPanel value="activity">
           <p className="mt-3 text-sm text-content-muted">

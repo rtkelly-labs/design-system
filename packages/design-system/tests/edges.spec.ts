@@ -9,7 +9,7 @@ import { waitForStoryRendered } from './story-ready';
  * Edge hierarchy: is a surface drawn with a few heavy objects and lighter edges around them, or
  * with a strong box on everything?
  *
- * Every asserted story is measured on `midnight` with `measureEdges` (see `edges.ts` for what
+ * Every asserted story is measured on `slate` with `measureEdges` (see `edges.ts` for what
  * counts). Two numbers gate, as a ratchet against `edges.baseline.json`:
  *
  *   - **heavy panels** — 2px, 3:1 boxes of card size or larger, or anything with a hard offset
@@ -17,11 +17,11 @@ import { waitForStoryRendered } from './story-ready';
  *   - **depth** — boxes inside boxes. Each level is a frame the eye has to resolve.
  *
  * A story may not rise above its recorded numbers. A story with no record is held to the
- * absolute limits below, which come from the benchmark in `docs/edge-hierarchy.md`: GOV.UK
+ * absolute limits below, which come from a benchmark (`pnpm edges:benchmark`): GOV.UK
  * Frontend, Primer and Carbon, measured with this same function.
  *
  *   pnpm edges:census                  clear temp/edges/, then write each story's census there, gating nothing
- *   node scripts/edges-baseline.mjs    fold that census into edges.baseline.json
+ *   pnpm edges:baseline                fold that census into edges.baseline.json
  */
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -59,8 +59,8 @@ test.describe('Edge hierarchy', () => {
 
   for (const id of assertedStoryIds()) {
     test(id, { tag: '@chromium-only' }, async ({ page }) => {
-      const pinned = /--(dark|sketch|midnight)-mode$|--all-levels$|--sketch-theme$/.test(id);
-      await page.goto(`/iframe.html?id=${id}&viewMode=story${pinned ? '' : '&globals=level:midnight'}`);
+      const pinned = /--(dark|sketch|slate)-mode$|--all-levels$|--sketch-theme$/.test(id);
+      await page.goto(`/iframe.html?id=${id}&viewMode=story${pinned ? '' : '&globals=level:slate'}`);
       await waitForStoryRendered(page, id);
       await page.evaluate(() => document.fonts.ready);
       // A default-open overlay mounts at opacity 0 and fades in, and measureEdges skips

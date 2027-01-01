@@ -1,5 +1,6 @@
+import { Fragment } from 'react';
 import type React from 'react';
-import { Calendar, Clock, User, Tag as TagIcon } from 'lucide-react';
+import { CalendarIcon, ClockIcon, PersonIcon, TagIcon } from '../../icons';
 import { PageTitle } from '../PageTitle';
 import { Card } from '../Card';
 import { Badge } from '../Badge';
@@ -7,8 +8,16 @@ import { Divider } from '../Divider';
 import { SiteLink } from '../LinkProvider';
 import { deriveInitials, resolveAuthor } from './author';
 import type { BlogAuthor } from './author';
+import { blogPost as blogPostMessages } from '../../messages/en/shell';
+import { withLabels } from '../../messages/messages';
+import type { Labels } from '../../messages/messages';
 
 export type { BlogAuthor } from './author';
+
+const FACT = 'flex items-center gap-1.5';
+
+/** Stands for the author's name while the sentence around it is written. No name has it. */
+const NAME_HERE = '\u0000';
 
 export interface BlogPostProps {
   /** The post's title, set as a `PageTitle`. */
@@ -42,6 +51,8 @@ export interface BlogPostProps {
   tags?: string[];
   /** The article body. Wrap Markdown output in `Prose`; this applies no typography. */
   children: React.ReactNode;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'blogPost'>;
 }
 
 /**
@@ -86,58 +97,37 @@ export const BlogPost: React.FC<BlogPostProps> = ({
   readingTime,
   tags,
   children,
+  labels,
 }) => {
-  const author = resolveAuthor(authorProp);
+  const messages = withLabels(blogPostMessages, labels);
+  // The same object while the words are the package's own, so the default author is one author.
+  const author = resolveAuthor(
+    authorProp,
+    labels ? { name: messages.authorName, description: messages.authorDescription } : undefined,
+  );
+  // One sentence, cut where the name goes, so the name can be a link wherever the sentence puts it.
+  const aroundName = messages.writtenBy(NAME_HERE).split(NAME_HERE);
+  const name = author.url ? (
+    <SiteLink href={author.url} className="text-inherit underline decoration-2 underline-offset-4">
+      {author.name}
+    </SiteLink>
+  ) : (
+    author.name
+  );
   const initials = author.initials ?? deriveInitials(author.name);
   return (
-    <article data-slot="blog-post"
-      style={{
-        maxWidth: '840px',
-        margin: '0 auto',
-        padding: '2rem 1.5rem',
-        color: 'var(--ds-text-primary)',
-      }}
-    >
-      {/* Blog Post Header */}
-      <header style={{ marginBottom: '2.5rem' }}>
+    <article data-slot="blog-post" className="mx-auto max-w-[840px] px-6 py-8 text-content-primary">
+      <header className="mb-10">
         <PageTitle subtitle={subtitle}>
           {title}
         </PageTitle>
 
-        {/* Metadata Bar */}
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '1.5rem',
-            padding: '1rem 0',
-            borderTop: '2px solid var(--ds-border-strong)',
-            borderBottom: '2px solid var(--ds-border-strong)',
-            fontFamily: 'var(--ds-font-body)',
-            fontSize: '0.85rem',
-            color: 'var(--ds-accent-primary)',
-            alignItems: 'center',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <User size={15} />
-            <span>{author.name}</span>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <Calendar size={15} />
-            <span>{date}</span>
-          </div>
-
-          {readingTime && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-              <Clock size={15} />
-              <span>{readingTime}</span>
-            </div>
-          )}
-
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-y-2 border-edge-strong py-4 type-note text-accent-primary">
+          <span className={FACT}><PersonIcon size="sm" /><span>{author.name}</span></span>
+          <span className={FACT}><CalendarIcon size="sm" /><span>{date}</span></span>
+          {readingTime && <span className={FACT}><ClockIcon size="sm" /><span>{readingTime}</span></span>}
           {tags && tags.length > 0 && (
-            <div style={{ display: 'flex', gap: '0.5rem', marginLeft: 'auto' }}>
+            <div className="ml-auto flex flex-wrap gap-2">
               {tags.map((t) => (
                 <Badge key={t} accent="primary">
                   #{t}
@@ -148,57 +138,26 @@ export const BlogPost: React.FC<BlogPostProps> = ({
         </div>
       </header>
 
-      {/* Main Narrative Body */}
-      <div
-        style={{
-          fontFamily: 'var(--ds-font-body)',
-          fontSize: '1.125rem',
-          lineHeight: 1.8,
-        }}
-      >
-        {children}
-      </div>
+      {/* The size `Prose` has, so text outside one matches the text in it. */}
+      <div className="type-body">{children}</div>
 
       <Divider />
 
-      {/* Author Bio Footer */}
       {authorCard !== null && authorCard !== false && (
-        <footer style={{ marginTop: '3rem' }}>
+        <footer className="mt-12">
           {authorCard === undefined ? (
-            <Card style={{ borderColor: 'var(--ds-accent-primary)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '0.5rem' }}>
+            <Card className="border-accent-primary!">
+              <div className="flex items-center gap-4">
                 {author.avatar ?? (
-                  <div
-                    style={{
-                      width: '40px',
-                      height: '40px',
-                      backgroundColor: 'var(--ds-accent-primary)',
-                      color: 'var(--ds-text-inverse)',
-                      fontWeight: 900,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontFamily: 'var(--ds-font-display)',
-                    }}
-                  >
+                  <div className="flex size-10 shrink-0 items-center justify-center bg-accent-primary type-heading-4 text-content-inverse">
                     {initials}
                   </div>
                 )}
-                <div>
-                  <h4 style={{ fontFamily: 'var(--ds-font-display)', margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>
-                    Written by {author.url ? (
-                      <SiteLink href={author.url} className="text-inherit underline decoration-2 underline-offset-4">
-                        {author.name}
-                      </SiteLink>
-                    ) : (
-                      author.name
-                    )}
-                  </h4>
-                  {author.description ? (
-                    <span style={{ fontFamily: 'var(--ds-font-body)', fontSize: 'var(--ds-type-caption)', color: 'var(--ds-accent-secondary)' }}>
-                      {author.description}
-                    </span>
-                  ) : null}
+                <div className="min-w-0">
+                  <h2 className="m-0 type-heading-4">
+                    {aroundName.map((words, at) => <Fragment key={at}>{at > 0 && name}{words}</Fragment>)}
+                  </h2>
+                  {author.description ? <p className="m-0 type-note text-accent-secondary">{author.description}</p> : null}
                 </div>
               </div>
             </Card>

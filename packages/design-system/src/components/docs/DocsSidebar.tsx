@@ -1,9 +1,14 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { useCallback, useContext, useMemo, useState } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
+import { ChevronRightIcon } from '../../icons';
 import { DocsLink } from './DocsLinkProvider';
 import { cn } from '../../lib/recipe';
+import { SidebarSectionsContext, type SectionOverrides } from './sidebarSections';
+import { useMessages } from '../LocaleProvider';
+import { docsSidebar as docsSidebarMessages } from '../../messages/en/shell';
+import type { Labels, MessagesOf } from '../../messages/messages';
 
 export interface DocsNavNode {
   label: string;
@@ -14,7 +19,8 @@ export interface DocsNavNode {
   defaultCollapsed?: boolean;
 }
 
-export interface DocsSidebarProps {
+export interface DocsSidebarProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
+  /** The tree of pages. A node with `items` is a section. */
   nav: readonly DocsNavNode[];
   /** Current page path, matched against `href` to mark the active item. */
   currentPath?: string;
@@ -22,7 +28,8 @@ export interface DocsSidebarProps {
   label?: string | null;
   /** Called after any nav link is clicked — close the mobile drawer here. */
   onNavigate?: () => void;
-  className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'docsSidebar'>;
 }
 
 /** Does this subtree contain `path`? Drives auto-expansion of the active branch. */
@@ -40,21 +47,27 @@ function containsPath(node: DocsNavNode, path: string | undefined): boolean {
  * group path, so navigating into a collapsed section still reveals it.
  */
 export function DocsSidebar({
+  ref,
   nav,
   currentPath,
-  label = 'Docs',
+  label,
   onNavigate,
-  className = '',
-}: DocsSidebarProps) {
-  const [overrides, setOverrides] = useState<Record<string, boolean>>({});
+  className,
+  labels,
+  ...props
+}: DocsSidebarProps & RefAttributes<HTMLElement>) {
+  const messages = useMessages('docsSidebar', docsSidebarMessages, labels);
+  const heading = label === undefined ? messages.label : label;
+  const own = useState<SectionOverrides>({});
+  const [overrides, setOverrides] = useContext(SidebarSectionsContext) ?? own;
 
   const toggle = useCallback((key: string, next: boolean) => {
     setOverrides((prev) => ({ ...prev, [key]: next }));
-  }, []);
+  }, [setOverrides]);
 
   return (
-    <nav data-slot="docs-sidebar" className={cn('not-prose print:hidden', className)} aria-label="Documentation">
-      {label && <p className="docs-sidebar-label">{label}</p>}
+    <nav data-slot="docs-sidebar" ref={ref} className={cn('not-prose print:hidden', className)} aria-label={messages.nav} {...props}>
+      {heading && <p className="docs-sidebar-label type-group">{heading}</p>}
       <NodeList
         nodes={nav}
         currentPath={currentPath}
@@ -63,6 +76,7 @@ export function DocsSidebar({
         overrides={overrides}
         onToggle={toggle}
         onNavigate={onNavigate}
+        messages={messages}
       />
     </nav>
   );
@@ -76,6 +90,7 @@ interface NodeListProps {
   overrides: Record<string, boolean>;
   onToggle: (key: string, next: boolean) => void;
   onNavigate: (() => void) | undefined;
+  messages: MessagesOf<'docsSidebar'>;
 }
 
 function NodeList({ nodes, depth, path, ...rest }: NodeListProps) {
@@ -106,6 +121,7 @@ function NodeItem({
   overrides,
   onToggle,
   onNavigate,
+  messages,
 }: NodeItemProps) {
   const hasChildren = (node.items?.length ?? 0) > 0;
   const isActive = Boolean(node.href && node.href === currentPath);
@@ -126,7 +142,7 @@ function NodeItem({
         {node.href ? (
           <DocsLink
             href={node.href}
-            className="docs-sidebar-link"
+            className={cn('docs-sidebar-link wrap-anywhere type-note large-targets:min-h-11 large-targets:content-center', isActive && 'type-strong')}
             data-active={isActive ? 'true' : undefined}
             onClick={onNavigate}
             {...(isActive ? { 'aria-current': 'page' as const } : {})}
@@ -134,7 +150,7 @@ function NodeItem({
             {node.label}
           </DocsLink>
         ) : (
-          <span className="docs-sidebar-link docs-sidebar-link-static">{node.label}</span>
+          <span className="docs-sidebar-link docs-sidebar-link-static wrap-anywhere type-note">{node.label}</span>
         )}
       </li>
     );
@@ -145,25 +161,25 @@ function NodeItem({
       <div className="docs-sidebar-group">
         <button
           type="button"
-          className="docs-sidebar-toggle"
+          // Drawn at 1.1rem; `after` is the hit area, 1.6rem, past the 24px WCAG 2.5.8 asks for.
+          className="docs-sidebar-toggle relative after:absolute after:-inset-1"
           onClick={() => onToggle(path, !expanded)}
           aria-expanded={expanded}
-          aria-label={`${expanded ? 'Collapse' : 'Expand'} ${node.label}`}
+          aria-label={expanded ? messages.collapse(node.label) : messages.expand(node.label)}
         >
-          <ChevronRight
-            size={14}
-            aria-hidden="true"
-            style={{
-              transform: expanded ? 'rotate(90deg)' : 'none',
-              transition: 'transform 0.15s ease',
-            }}
-          />
+          <ChevronRightIcon size="sm"
+ 
+ 
+ style={{
+ transform: expanded ? 'rotate(90deg)' : 'none',
+ transition: 'transform 0.15s ease',
+ }} />
         </button>
 
         {node.href ? (
           <DocsLink
             href={node.href}
-            className="docs-sidebar-link docs-sidebar-group-label"
+            className="docs-sidebar-link docs-sidebar-group-label wrap-anywhere type-note type-strong large-targets:min-h-11 large-targets:content-center"
             data-active={isActive ? 'true' : undefined}
             onClick={onNavigate}
             {...(isActive ? { 'aria-current': 'page' as const } : {})}
@@ -173,7 +189,7 @@ function NodeItem({
         ) : (
           <button
             type="button"
-            className="docs-sidebar-link docs-sidebar-group-label"
+            className="docs-sidebar-link docs-sidebar-group-label wrap-anywhere type-note type-strong"
             onClick={() => onToggle(path, !expanded)}
             aria-expanded={expanded}
           >
@@ -191,6 +207,7 @@ function NodeItem({
           overrides={overrides}
           onToggle={onToggle}
           onNavigate={onNavigate}
+          messages={messages}
         />
       )}
     </li>

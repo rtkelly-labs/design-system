@@ -16,17 +16,18 @@ describe('RunTree', () => {
     expect(items[1].getAttribute('aria-expanded')).toBeNull();
   });
 
-  it('names each agent\'s model, status, task, cost and time for a screen reader', () => {
+  it('names each agent by what its row shows, in order', () => {
     render(run);
-    const label = screen.getAllByRole('treeitem')[1].getAttribute('aria-label')!;
-    expect(label).toMatch(/^replayer, sonnet-5\.5, done, Replay 38 commits, \$0\.\d\d, 13\.8s, 3 tool calls$/);
+    const [root, replayer] = screen.getAllByRole('treeitem');
+    expect(screen.getByRole('treeitem', { name: /^replayer sonnet-5\.5 Replay 38 commits · 3 tool calls done \$0\.\d\d 13\.8s · 36k tokens$/ })).toBe(replayer);
+    expect(screen.getByRole('treeitem', { name: /^stack-keeper .*· 1 failed below needs you \$0\.\d\d 30\.2s · 121k tokens, cost so far$/ })).toBe(root);
   });
 
   it('emphasises the one count that needs a person, and totals the cost', () => {
     const { container } = render(run);
     const header = container.querySelector('[data-slot="run-tree-header"]')!;
     expect(header.textContent).toContain('4 agents');
-    expect(header.textContent).toContain('! 1 needs you');
+    expect(header.textContent).toContain('1 needs you');
     expect(header.textContent).toMatch(/\$0\.\d\d/);
     expect(screen.getAllByRole('treeitem')[0].getAttribute('data-status')).toBe('waiting');
   });
@@ -34,11 +35,10 @@ describe('RunTree', () => {
   it('folds a branch with the keyboard, says how many agents it hides, and keeps its totals', () => {
     render(run);
     const root = screen.getAllByRole('treeitem')[0];
-    const before = root.getAttribute('aria-label');
     fireEvent.keyDown(root, { key: 'ArrowLeft' });
     expect(screen.getAllByRole('treeitem')).toHaveLength(1);
     expect(root.textContent).toContain('+3 agents');
-    expect(root.getAttribute('aria-label')).toBe(before);
+    expect(screen.getByRole('treeitem', { name: /^stack-keeper .*· \+3 agents ?· 1 failed below needs you \$0\.\d\d 30\.2s · 121k tokens, cost so far$/ })).toBe(root);
     fireEvent.keyDown(root, { key: 'ArrowRight' });
     expect(screen.getAllByRole('treeitem')).toHaveLength(4);
   });

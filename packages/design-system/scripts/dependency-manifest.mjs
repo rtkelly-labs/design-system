@@ -19,29 +19,21 @@ export const MANIFEST = {
     kind: 'runtime',
     why: 'Self-hosted Barlow, for text and headings. `styles.css` imports it, so it resolves from the consumer\u2019s install \u2014 see the banner in that file for why these are not fetched from Google. No variable build exists, so each weight is imported individually.',
   },
-  '@fontsource/ibm-plex-mono': {
+  '@fontsource/jetbrains-mono': {
     kind: 'runtime',
-    why: 'Self-hosted IBM Plex Mono, the mono face. No variable build exists, so four static weights are imported individually.',
+    why: 'Self-hosted JetBrains Mono, the mono face. Four static weights, the same four as Barlow, so a weight means one thing in both faces.',
   },
-  '@fontsource/vt323': {
+  'tailwind-merge': {
     kind: 'runtime',
-    why: 'Self-hosted VT323, the pixel face. Single weight.',
-  },
-  'lucide-react': {
-    kind: 'runtime',
-    why: 'Icon set rendered by DocsHeader, AppShell, IndexShell and the sandbox. Runtime rather than peer so a consumer gets working icons without opting in — at the cost of a possible duplicate copy for consumers already using lucide. Worth revisiting if that bites.',
-  },
-  'tailwind-variants': {
-    kind: 'runtime',
-    why: 'Builds the style recipes in src/lib/recipe.ts. Confined to that one file and deliberately absent from the published .d.ts, so it can be replaced without a breaking change.',
+    why: 'Knows which Tailwind utilities conflict, so that a caller\u2019s class wins. Confined to src/lib/recipe.ts, which has its own slot and variant builder, and deliberately absent from the published .d.ts, so it can be replaced without a breaking change. The builder is ours because the libraries that have one cost more, on the path of every component: with tailwind-variants the file is 14.1 KB on version 3 and 28.7 KB on 4, and it is 10.5 KB with this.',
   },
   '@tanstack/react-hotkeys': {
     kind: 'runtime',
-    why: 'Keyboard bindings for SlideDeck and the DocsLayout drawer (#205). Same exemption as react-table and react-virtual: a binding engine with no DOM of its own, no focus model and no ARIA — it listens, matches and fires; the components keep every keystroke\u2019s consequence. The binding tables it feeds are also the single source the docs cheatsheet renders from.',
+    why: 'Keyboard bindings for SlideDeck (#205). Same exemption as react-table and react-virtual: a binding engine with no DOM of its own, no focus model and no ARIA — it listens, matches and fires; the components keep every keystroke\u2019s consequence. The binding tables it feeds are also the single source the docs cheatsheet renders from.',
   },
   '@tanstack/react-table': {
     kind: 'runtime',
-    why: 'Headless data table state engine for DataTable (sorting, filtering, pagination, selection). Not a counter-example to the one-primitive-library rule: it has no DOM, no focus model and no ARIA, which is why DataTable writes its own semantics — and why neither primitive library replaces it.',
+    why: 'Headless data table state engine for DataTable (sorting and pagination; a caller with a table of its own can bring more). Not a counter-example to the one-primitive-library rule: it has no DOM, no focus model and no ARIA, which is why DataTable writes its own semantics — and why neither primitive library replaces it.',
   },
   '@tanstack/react-virtual': {
     kind: 'runtime',
@@ -49,7 +41,7 @@ export const MANIFEST = {
   },
   '@base-ui/react': {
     kind: 'runtime',
-    why: 'The primitive layer — the one permitted focus-management implementation, per rule 4 in AGENTS.md. Chosen over Radix on maintenance rather than API; the measured comparison is docs/radix-vs-base-ui.md and the staged adoption is issue #105. Runtime rather than peer because a consumer should get working components without opting in, matching lucide-react. Brings 9 packages, all MIT (verified at 1.8.0, not just the 1.7.0 the evaluation measured).',
+    why: 'The primitive layer — the one permitted focus-management implementation, and why it is this one: docs/adr/0021-one-interaction-library.md. Runtime rather than peer because a consumer should get working components without opting in. Brings 9 packages, all MIT (verified at 1.8.0, not just the 1.7.0 the evaluation measured).',
   },
   '@visx/axis': {
     kind: 'runtime',
@@ -105,9 +97,8 @@ export const MANIFEST = {
     why: 'styles.css does `@import "tailwindcss"`, and theme.css is a v4 `@theme` contract, so a consumer must be building with Tailwind v4. Declared so that requirement is stated rather than assumed. Also dev, for Storybook.',
   },
 
-  '@playwright/test': { kind: 'dev', why: 'Visual regression suite and the screenshot walkthrough.' },
+  '@playwright/test': { kind: 'dev', why: 'Visual regression suite and the screenshot walkthrough. Moves alone, with the render image that every rendering job pins, because a new browser redraws everything.' },
   '@storybook/addon-docs': { kind: 'dev', why: 'MDX docs pages in Storybook.' },
-  '@storybook/react': { kind: 'dev', why: 'Story types (Meta, StoryObj).' },
   '@storybook/react-vite': { kind: 'dev', why: 'Storybook framework adapter for the Vite builder.' },
   '@tanstack/intent': {
     kind: 'dev',
@@ -129,9 +120,17 @@ export const MANIFEST = {
     kind: 'dev',
     why: 'The Rules of Hooks, reported as warnings and held by `check:lint-budget` rather than as errors \u2014 4 violations exist today and PR #58 proved that landing this set as errors alongside its own fixes does not merge. Registered as a plugin object because the recommended set is still eslintrc-shaped and flat config rejects its `plugins` array.',
   },
+  'eslint-plugin-react-you-might-not-need-an-effect': {
+    kind: 'dev',
+    why: 'Effects that only copy state, answer an event or tell a parent, which `react-hooks` does not report. Warnings held by `check:lint-budget` here, and errors in the apps, which are at zero.',
+  },
   'eslint-plugin-jsx-a11y': {
     kind: 'dev',
     why: 'Static accessibility rules \u2014 interactive handlers on non-interactive elements, ambiguous anchor text. Complements #52\u2019s runtime axe gate rather than replacing it: this reads source, that renders the component.',
+  },
+  'eslint-plugin-storybook': {
+    kind: 'dev',
+    why: 'Storybook\u2019s own rules for story files, added by its upgrade: a default export, no import from the renderer package, awaited interactions. Versioned with `storybook`.',
   },
   '@axe-core/playwright': {
     kind: 'dev',
@@ -146,8 +145,17 @@ export const MANIFEST = {
     why: 'Detects unused and unlisted dependencies, files and exports. The usage half of this check; the reason half is this script.',
   },
   storybook: { kind: 'dev', why: 'The docs and review surface, and what both visual suites screenshot.' },
-  tsup: { kind: 'dev', why: 'Bundles ESM, CJS and types. Read the TypeScript 7 note in AGENTS.md before changing it.' },
-  typescript: { kind: 'dev', why: 'Type checking and declaration output. Pinned — see AGENTS.md.' },
+  tsup: { kind: 'dev', why: 'Writes the JavaScript in `dist/`, one file per source module. The declarations are `scripts/build-types.mjs`.' },
+  rolldown: { kind: 'dev', why: 'Runs `rolldown-plugin-dts`. The version Vite already brings.' },
+  'rolldown-plugin-dts': {
+    kind: 'dev',
+    why: 'Bundles the declarations TypeScript 7 emits into `dist/index.d.ts`. `tsup` has a step for this, but it needs the API that ended with 6.',
+  },
+  typescript: { kind: 'dev', why: 'The compiler API that typescript-eslint and the scripts read. Held on 6: `import ts from \'typescript\'` gives only the version on 7, whose API is new and under other names. It moves when typescript-eslint and react-docgen-typescript (`apps/site`) do; our own scripts can then import the old API from `@typescript/typescript6`.' },
+  '@typescript/native': {
+    kind: 'dev',
+    why: 'TypeScript 7 (`npm:typescript@7`), for `pnpm typecheck` and the declarations in `dist/`. Goes away when `typescript` itself moves to 7.',
+  },
   vite: { kind: 'dev', why: 'Underlies the Storybook builder.' },
   vitest: {
     kind: 'dev',
@@ -161,6 +169,10 @@ export const MANIFEST = {
   '@stryker-mutator/vitest-runner': {
     kind: 'dev',
     why: 'Lets Stryker run each mutant through the existing Vitest suite, with per-test coverage, rather than a second test runner.',
+  },
+  'github-slugger': {
+    kind: 'dev',
+    why: 'What `slugify` and `Slugger` promise to match, so their tests compare with it. Only `slug.test.ts` imports it: the package keeps its own copy of the rules.',
   },
   'fast-check': {
     kind: 'dev',

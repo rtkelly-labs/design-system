@@ -6,12 +6,12 @@
  */
 
 import type { ReactNode } from 'react';
-import * as React from 'react';
+import type * as React from 'react';
 import {
   childItems,
-  defineAsciiItem,
-  AsciiFrameBody,
-  AsciiFrameRule,
+  defineFigureItem,
+  FigureBody,
+  FigureRule,
   hasHost,
   itemText,
   listItems,
@@ -20,6 +20,9 @@ import {
   type FigurePalette,
 } from './FigureFrame';
 import { cn } from '../../../lib/recipe';
+import { changeSummary as changeSummaryMessages } from '../../../messages/en/figures';
+import { withLabels } from '../../../messages/messages';
+import type { Labels, MessagesOf } from '../../../messages/messages';
 import { deltaSignificance, deltaTrend, trendTone, type DeltaSignificance, type MetricDirection } from '../../review/DeltaValue';
 
 export type DiffSign = 'add' | 'remove' | 'keep';
@@ -61,12 +64,14 @@ export interface ChangeSummaryProps extends React.HTMLAttributes<HTMLDivElement>
    * `delta` roles, so a summary reads the same in a `multi` figure as in a `mono` one.
    */
   palette?: FigurePalette;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'changeSummary'>;
   /** Additional classes for this summary. */
   className?: string;
 }
 
 /** MDX-only diff item, for example `<Line sign="add" value="31 kb">app</Line>`. */
-export const Line = defineAsciiItem<DiffLineProps>('Line');
+export const Line = defineFigureItem<DiffLineProps>('Line');
 
 function signOf(value: string): DiffSign | undefined {
   if (/^\+/.test(value.trim())) return 'add';
@@ -121,32 +126,60 @@ function judge(row: DiffRow & { label: string }, direction: MetricDirection | un
   return { row, sign, trend: deltaTrend(change, row.direction ?? direction), size: change === 0 ? 'noise' : deltaSignificance(row.relative, bands) };
 }
 
-function Row({ judged, scale, total = false }: { judged: Judged; scale: number; total?: boolean }) {
+interface Look {
+  /** The mark and the value. */
+  tone: string;
+  /** The bar, and the rule beside a major move. */
+  fill: string;
+  edge?: string;
+  mark: string;
+  /** What the row is, in words: which message says it. */
+  verdict: 'added' | 'removed' | 'unchanged' | 'withinNoise' | 'worse' | 'better';
+}
+
+/** Undirected change keeps the `delta` roles: it is an addition or a removal, not better or worse. */
+const UNDIRECTED: Record<DiffSign, Look> = {
+  add: { tone: 'text-delta-added', fill: 'fill-delta-added', mark: '+', verdict: 'added' },
+  remove: { tone: 'text-delta-removed', fill: 'fill-delta-removed', mark: '-', verdict: 'removed' },
+  keep: { tone: 'text-content-primary', fill: '', mark: ' ', verdict: 'unchanged' },
+};
+
+function lookOf({ sign, trend, size }: Judged): Look {
+  if (trend == null) return UNDIRECTED[sign];
+  const against = trend === 'against';
+  const quiet = size === 'noise';
+  return {
+    tone: trendTone(trend, size),
+    fill: quiet ? 'fill-content-muted' : against ? 'fill-intent-danger' : 'fill-intent-success',
+    edge: against ? 'border-intent-danger' : 'border-intent-success',
+    mark: sign === 'add' ? '▲' : '▼',
+    verdict: quiet ? 'withinNoise' : against ? 'worse' : 'better',
+  };
+}
+
+function Row({ judged, scale, total = false, messages }: { judged: Judged; scale: number; total?: boolean; messages: MessagesOf<'changeSummary'> }) {
   const { row, sign, trend, size } = judged;
   const directed = trend != null;
-  // Undirected change keeps the `delta` roles: it is an addition or a removal, not better or worse.
-  const tone = directed ? trendTone(trend, size) : sign === 'add' ? 'text-delta-added' : sign === 'remove' ? 'text-delta-removed' : 'text-content-primary';
-  const mark = sign === 'keep' ? ' ' : directed ? (sign === 'add' ? '▲' : '▼') : sign === 'add' ? '+' : '-';
+  const { tone, fill, edge, mark, verdict } = lookOf(judged);
   const heavy = directed && size === 'major';
   const bar = !total && row.relative != null && sign !== 'keep' ? Math.max(0.04, Math.min(1, Math.abs(row.relative) / scale)) : 0;
-  const verdict = directed ? (size === 'noise' ? 'within noise' : trend === 'against' ? 'worse' : 'better') : sign;
   return (
     <li
-      className={cn(GRID, 'gap-y-1', heavy && '-ml-2 border-l-4 pl-1', heavy && (trend === 'against' ? 'border-intent-danger' : 'border-intent-success'))}
+      className={cn(GRID, 'gap-y-1', heavy && '-ml-2 border-l-4 pl-1', heavy && edge)}
       data-trend={trend}
       data-significance={directed ? size : undefined}
-      aria-label={`${total ? 'total' : verdict}: ${lineText(row)}${row.relative != null ? ` (${percent(row.relative)})` : ''}`}
+      aria-label={messages.row(total ? messages.total : messages[verdict], lineText(row), row.relative != null ? percent(row.relative) : undefined)}
     >
-      <span aria-hidden="true" className={cn('select-none text-center text-xs', sign === 'keep' ? 'text-content-muted' : tone)}>{mark}</span>
-      <span className={cn(directed ? 'text-content-primary' : tone, heavy && 'font-bold', directed && size === 'noise' && 'text-content-secondary')}>{row.label}</span>
+      <span aria-hidden="true" className={cn('select-none text-center type-note', sign === 'keep' ? 'text-content-muted' : tone)}>{mark}</span>
+      <span className={cn(directed ? 'text-content-primary' : tone, heavy && 'type-strong', directed && size === 'noise' && 'text-content-secondary')}>{row.label}</span>
       <span className="flex items-baseline justify-end gap-2 whitespace-nowrap tabular-nums">
-        <span className={cn(tone, heavy && 'text-lg font-bold')}>{row.value}</span>
-        {row.relative != null ? <span className={cn('text-xs', directed && size !== 'noise' ? tone : 'text-content-muted')}>{percent(row.relative)}</span> : null}
+        <span className={cn(tone, heavy && 'type-heading-3')}>{row.value}</span>
+        {row.relative != null ? <span className={cn('type-note', directed && size !== 'noise' ? tone : 'text-content-muted')}>{percent(row.relative)}</span> : null}
       </span>
       {bar > 0 ? (
         <svg aria-hidden="true" viewBox="0 0 100 1" preserveAspectRatio="none" className="col-start-2 col-end-4 block h-1.5 w-full fill-surface-sunken">
           <rect width="100" height="1" />
-          <rect width={bar * 100} height="1" className={directed ? (size === 'noise' ? 'fill-content-muted' : trend === 'against' ? 'fill-intent-danger' : 'fill-intent-success') : sign === 'add' ? 'fill-delta-added' : 'fill-delta-removed'} />
+          <rect width={bar * 100} height="1" className={fill} />
         </svg>
       ) : null}
     </li>
@@ -161,7 +194,8 @@ function Row({ judged, scale, total = false }: { judged: Judged; scale: number; 
  * stays quiet, a major one is bold with a rule beside it, and a bar under each row shows its
  * relative size against the largest move in the summary.
  */
-export const ChangeSummary = React.forwardRef<HTMLDivElement, ChangeSummaryProps>(function ChangeSummary({ label = 'Change summary', rows: rowsProp, footer: footerProp, direction, significance, children, palette: _palette, className, ...rest }, ref) {
+export function ChangeSummary({ ref, label, rows: rowsProp, footer: footerProp, direction, significance, children, palette: _palette, className, labels, ...rest }: ChangeSummaryProps & React.RefAttributes<HTMLDivElement>) {
+  const messages = withLabels(changeSummaryMessages, labels);
   const listed = diffFromList(children);
   const tagged = childItems(children, Line).map((entry) => ({ ...entry, label: entry.label ?? textOf(entry.children) }));
   const lines = listed.length > 0 ? listed : tagged;
@@ -171,29 +205,35 @@ export const ChangeSummary = React.forwardRef<HTMLDivElement, ChangeSummaryProps
   const scale = Math.max(1e-9, ...rows.map((r) => Math.abs(r.row.relative ?? 0)));
   const directed = rows.filter((r) => r.trend != null);
   const tally = [
-    { word: 'worse', count: directed.filter((r) => r.size !== 'noise' && r.trend === 'against').length, tone: 'text-intent-danger' },
-    { word: 'better', count: directed.filter((r) => r.size !== 'noise' && r.trend === 'with').length, tone: 'text-intent-success' },
-    { word: 'within noise', count: directed.filter((r) => r.size === 'noise').length, tone: 'text-content-secondary' },
+    { key: 'worse' as const, word: messages.worse, count: directed.filter((r) => r.size !== 'noise' && r.trend === 'against').length, tone: 'text-intent-danger' },
+    { key: 'better' as const, word: messages.better, count: directed.filter((r) => r.size !== 'noise' && r.trend === 'with').length, tone: 'text-intent-success' },
+    { key: 'noise' as const, word: messages.withinNoise, count: directed.filter((r) => r.size === 'noise').length, tone: 'text-content-secondary' },
   ].filter((t) => t.count > 0);
 
   return (
-      <AsciiFrameBody data-slot="change-summary" ref={ref} {...rest} className={cn('flex flex-col gap-3', className)}>
+      <FigureBody data-slot="change-summary" ref={ref} {...rest} className={cn('flex flex-col gap-3', className)}>
         {tally.length > 0 ? (
-          <p data-slot="change-summary-tally" className="m-0 flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold uppercase tracking-wider">
-            {tally.map((t) => (
-              <span key={t.word} className={t.tone}>
-                <span className="text-base tabular-nums">{t.count}</span> {t.word}
-              </span>
-            ))}
+          <p data-slot="change-summary-tally" className="m-0 flex flex-wrap gap-x-4 gap-y-1 type-label">
+            {tally.map((t) => {
+              const words = messages.tally(t.count, t.word, t.key);
+              // The count is drawn strong wherever the words have it.
+              const count = String(t.count);
+              const at = words.indexOf(count);
+              return (
+                <span key={t.key} className={t.tone}>
+                  {at < 0 ? words : <>{words.slice(0, at)}<span className="type-body type-strong tabular-nums">{count}</span>{words.slice(at + count.length)}</>}
+                </span>
+              );
+            })}
           </p>
         ) : null}
-        <ul className="flex flex-col gap-2.5" aria-label={label}>
+        <ul className="flex flex-col gap-2.5" aria-label={label ?? messages.label}>
           {rows.map((judged, index) => (
-            <Row key={`${lineText(judged.row)}-${index}`} judged={judged} scale={scale} />
+            <Row key={`${lineText(judged.row)}-${index}`} judged={judged} scale={scale} messages={messages} />
           ))}
         </ul>
-        {footer ? <><AsciiFrameRule /><ul className="flex flex-col"><Row judged={footer} scale={scale} total /></ul></> : null}
-        <span className="sr-only">{rows.length === 0 && !footer ? 'Empty diff.' : `${rows.length} changed row${rows.length === 1 ? '' : 's'}${footer ? `, total ${lineText(footer.row)}` : ''}.`}</span>
-      </AsciiFrameBody>
+        {footer ? <><FigureRule /><ul className="flex flex-col"><Row judged={footer} scale={scale} total messages={messages} /></ul></> : null}
+        <span className="sr-only">{rows.length === 0 && !footer ? messages.empty : messages.summary(rows.length, footer ? lineText(footer.row) : undefined)}</span>
+      </FigureBody>
   );
-});
+}

@@ -1,43 +1,49 @@
 'use client';
 
 import { Collapsible } from '@base-ui/react/collapsible';
-import { ChevronDown, ChevronRight } from 'lucide-react';
-import { Children, cloneElement, forwardRef, isValidElement, useId, useMemo, useRef, useState, type HTMLAttributes, type ReactElement, type ReactNode } from 'react';
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon, FailedIcon, MinusIcon } from '../icons';
+import { Children, cloneElement, isValidElement, useId, useMemo, useRef, useState, type HTMLAttributes, type ReactElement, type ReactNode, type RefAttributes } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { recipe } from '../lib/recipe';
 import { formatTraceDuration, type TraceSpan } from '../lib/trace';
+import { toolCall as toolCallMessages } from '../messages/en/traces';
+import type { Labels, MessagesOf } from '../messages/messages';
 import { InlineAction } from './InlineAction';
+import { useMessages } from './LocaleProvider';
 import { Spinner } from './Spinner';
 
 /** Where a tool call stands. `cancelled` is a call stopped before it answered. */
 export type ToolCallStatus = 'running' | 'ok' | 'error' | 'cancelled';
 
-const STATUS_WORD: Record<ToolCallStatus, string> = {
-  running: 'running',
-  ok: 'done',
-  error: 'failed',
-  cancelled: 'cancelled',
-};
+type Words = MessagesOf<'toolCall'>;
+
+/** Which message is the word for a status. */
+const STATUS_WORD = {
+  running: 'statusRunning',
+  ok: 'statusOk',
+  error: 'statusError',
+  cancelled: 'statusCancelled',
+} as const satisfies Record<ToolCallStatus, keyof Words>;
 
 const toolCall = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col border-2 border-edge-subtle bg-surface-base text-content-primary',
+    root: 'flex min-w-0 flex-col border border-edge-subtle bg-surface-base text-content-primary',
     trigger:
-      'grid w-full min-w-0 cursor-pointer grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] items-center gap-2 px-2 py-1.5 text-left text-sm hover:bg-surface-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
+      'grid w-full min-w-0 cursor-pointer grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] items-center gap-2 px-2 py-1.5 text-left type-data hover:bg-surface-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
     chevron: 'text-content-muted',
     // A tool name is an identifier, so it is mono (DESIGN.md §7, §9).
-    name: 'font-mono text-sm font-medium whitespace-nowrap',
+    name: 'type-code type-strong whitespace-nowrap',
     summary: 'truncate text-content-secondary',
-    state: 'inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap',
-    time: 'min-w-[4ch] text-right text-xs tabular-nums text-content-muted',
-    panel: 'flex flex-col gap-2 px-2 pb-2',
-    wells: 'grid min-w-0 gap-2 md:grid-cols-2',
-    well: 'flex min-w-0 flex-col border border-edge-subtle bg-surface-sunken',
-    wellHead: 'flex items-center justify-between gap-2 border-b border-edge-subtle px-2 py-1 text-xs font-semibold text-content-muted',
-    pre: 'm-0 overflow-x-auto px-2 py-1.5 font-mono text-xs leading-relaxed whitespace-pre text-content-secondary',
-    more: 'px-2 pb-1.5 text-xs',
-    error: 'flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-intent-danger',
+    state: 'inline-flex items-center gap-1 type-label whitespace-nowrap',
+    time: 'min-w-[4ch] text-right type-note tabular-nums text-content-muted',
+    panel: '@container flex flex-col gap-2 px-2 pb-2',
+    wells: 'grid min-w-0 gap-2 @xl:grid-cols-2',
+    well: 'flex min-w-0 flex-col bg-surface-sunken',
+    wellHead: 'flex items-center justify-between gap-2 border-b border-edge-subtle px-2 py-1 type-label text-content-muted',
+    pre: 'm-0 overflow-x-auto px-2 py-1.5 type-code whitespace-pre text-content-secondary',
+    more: 'px-2 pb-1.5 type-note',
+    error: 'flex flex-wrap items-baseline gap-x-3 gap-y-1 type-data text-intent-danger',
   },
   variants: {
     status: {
@@ -77,7 +83,7 @@ export function formatToolPayload(value: unknown): string {
  * for all of it. A React element (an `error` given as markup) is shown as
  * itself, not stringified, and copy takes its text.
  */
-function Payload({ title, value, maxLines, tone }: { title: string; value: unknown; maxLines: number; tone?: 'danger' }) {
+function Payload({ title, value, maxLines, tone, messages }: { title: string; value: unknown; maxLines: number; tone?: 'danger'; messages: Words }) {
   const element = isValidElement(value) ? value : null;
   const rendered = useRef<HTMLPreElement>(null);
   const text = useMemo(() => (element ? '' : formatToolPayload(value)), [element, value]);
@@ -91,7 +97,7 @@ function Payload({ title, value, maxLines, tone }: { title: string; value: unkno
       <header data-slot="tool-call-payload-head" className={styles.wellHead()}>
         <span data-slot="tool-call-payload-title">{title}</span>
         <InlineAction tone="quiet" onClick={() => void copy(element ? (rendered.current?.textContent ?? '') : text)}>
-          {copied ? 'copied' : 'copy'}
+          {copied ? messages.copied : messages.copy}
         </InlineAction>
       </header>
       <pre ref={rendered} data-slot="tool-call-payload-body" className={styles.pre({ class: tone === 'danger' ? 'text-intent-danger' : undefined })}>
@@ -101,12 +107,24 @@ function Payload({ title, value, maxLines, tone }: { title: string; value: unkno
       {capped ? (
         <span data-slot="tool-call-payload-more" className={styles.more()}>
           <InlineAction tone="quiet" onClick={() => setAll(true)}>
-            show all ({lines.length} lines)
+            {messages.showAll(lines.length)}
           </InlineAction>
         </span>
       ) : null}
     </section>
   );
+}
+
+function StatusMark({ status, still }: { status: ToolCallStatus; still: boolean }) {
+  if (status === 'running') {
+    return (
+      <span aria-hidden="true" className="inline-flex">
+        <Spinner size="sm" accent="current" still={still} label="" />
+      </span>
+    );
+  }
+  const Mark = status === 'ok' ? CheckIcon : status === 'error' ? FailedIcon : MinusIcon;
+  return <span aria-hidden="true"><Mark /></span>;
 }
 
 export interface ToolCallProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'onToggle'> {
@@ -146,6 +164,8 @@ export interface ToolCallProps extends Omit<HTMLAttributes<HTMLDivElement>, 'tit
    * (`DESIGN.md` §8). Default false.
    */
   still?: boolean;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'toolCall'>;
 }
 
 /** The elapsed or total time of a call, or nothing when it cannot be known. */
@@ -169,14 +189,15 @@ export function toolCallDuration({ status, startedAt, endedAt, duration, now }: 
  * props. The elapsed time is hidden from assistive technology: what a screen
  * reader hears is the state, once, in the trigger's name.
  */
-export const ToolCall = forwardRef<HTMLDivElement, ToolCallProps>(function ToolCall(
-  { name, summary, status, startedAt, endedAt, duration, now, args, result, error, onRetry, open, defaultOpen = false, onOpenChange, maxLines = 12, still = false, className, ...props },
-  ref,
+export function ToolCall(
+  { ref, name, summary, status, startedAt, endedAt, duration, now, args, result, error, onRetry, open, defaultOpen = false, onOpenChange, maxLines = 12, still = false, className, labels, ...props }: ToolCallProps & RefAttributes<HTMLDivElement>,
 ) {
   const [isOpen, setOpen] = useControllableState(open, defaultOpen, onOpenChange);
   const styles = toolCall({ status, open: isOpen });
   const elapsed = toolCallDuration({ status, startedAt, endedAt, duration, now });
   const time = elapsed === undefined ? '' : formatTraceDuration(elapsed);
+  const messages = useMessages('toolCall', toolCallMessages, labels);
+  const failure = status === 'error' && error ? error : null;
 
   return (
     <Collapsible.Root
@@ -195,63 +216,61 @@ export const ToolCall = forwardRef<HTMLDivElement, ToolCallProps>(function ToolC
        */}
       <Collapsible.Trigger data-slot="tool-call-trigger" className={styles.trigger()}>
         <span aria-hidden="true" data-slot="tool-call-chevron" className={styles.chevron()}>
-          {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+          {isOpen ? <ChevronDownIcon size="sm" /> : <ChevronRightIcon size="sm" />}
         </span>
         <span data-slot="tool-call-name" className={styles.name()}>{name}</span>
-        <span data-slot="tool-call-summary" className={styles.summary()}>{status === 'error' && error && !isOpen ? error : summary}</span>
+        <span data-slot="tool-call-summary" className={styles.summary()}>{failure && !isOpen ? failure : summary}</span>
         <span data-slot="tool-call-state" className={styles.state()}>
           {/* Its own element, so the flex gap separates mark and word: two bare text nodes merge into one item. */}
-          {status === 'running' ? (
-            <span aria-hidden="true" className="inline-flex">
-              <Spinner size="sm" accent="current" still={still} label="" />
-            </span>
-          ) : (
-            <span aria-hidden="true">{status === 'ok' ? '✓' : status === 'error' ? '✕' : '–'}</span>
-          )}
-          <span>{STATUS_WORD[status]}</span>
+          <StatusMark status={status} still={still} />
+          <span>{messages[STATUS_WORD[status]]}</span>
         </span>
         <span aria-hidden={status === 'running' || !time ? true : undefined} data-slot="tool-call-time" className={styles.time()}>
-          {time && status !== 'running' ? <span className="sr-only">in </span> : null}
+          {time && status !== 'running' ? <span className="sr-only">{messages.timePrefix}</span> : null}
           {time}
         </span>
       </Collapsible.Trigger>
       <Collapsible.Panel data-slot="tool-call-panel" className={styles.panel()}>
-        {args !== undefined || result !== undefined || (status === 'error' && error) ? (
+        {args !== undefined || result !== undefined || failure ? (
           <div data-slot="tool-call-wells" className={styles.wells()}>
-            {args !== undefined ? <Payload title="Arguments" value={args} maxLines={maxLines} /> : null}
-            {status === 'error' && error ? (
-              <Payload title="Error" value={error} maxLines={maxLines} tone="danger" />
+            {args !== undefined ? <Payload title={messages.argumentsTitle} value={args} maxLines={maxLines} messages={messages} /> : null}
+            {failure ? (
+              <Payload title={messages.errorTitle} value={failure} maxLines={maxLines} tone="danger" messages={messages} />
             ) : result !== undefined ? (
-              <Payload title="Result" value={result} maxLines={maxLines} />
+              <Payload title={messages.resultTitle} value={result} maxLines={maxLines} messages={messages} />
             ) : null}
           </div>
         ) : null}
         {status === 'error' && onRetry ? (
           <p data-slot="tool-call-retry" className={styles.error()}>
-            <span>The call failed.</span>
-            <InlineAction onClick={onRetry}>retry</InlineAction>
+            <span>{messages.failed}</span>
+            <InlineAction onClick={onRetry}>{messages.retry}</InlineAction>
           </p>
         ) : null}
       </Collapsible.Panel>
     </Collapsible.Root>
   );
-});
-
-ToolCall.displayName = 'ToolCall';
+}
 
 const toolCallGroup = recipe({
   slots: {
     root: 'flex min-w-0 flex-col gap-1.5',
     trigger:
-      'inline-flex w-fit cursor-pointer items-center gap-2 py-0.5 text-sm font-semibold text-content-primary hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
-    meta: 'font-normal tabular-nums text-content-muted',
-    failed: 'border border-current px-1 text-xs font-semibold text-intent-danger',
+      'inline-flex w-fit cursor-pointer items-center gap-2 py-0.5 type-data type-strong text-content-primary hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
+    meta: 'type-normal tabular-nums text-content-muted',
+    failed: 'border border-current px-1 type-label text-intent-danger',
     list: 'flex flex-col gap-1.5',
   },
 });
 
-/** What a group's header and its one live region say, from the calls in it. */
-export function describeToolCalls(calls: ReadonlyArray<Pick<ToolCallProps, 'status' | 'startedAt' | 'endedAt' | 'duration' | 'now'>>): {
+/**
+ * What a group's header and its one live region say, from the calls in it. `text` leaves the failures out, and is in
+ * English unless `messages` is given.
+ */
+export function describeToolCalls(
+  calls: ReadonlyArray<Pick<ToolCallProps, 'status' | 'startedAt' | 'endedAt' | 'duration' | 'now'>>,
+  messages: Pick<Words, 'groupSummary'> = toolCallMessages,
+): {
   count: number;
   running: number;
   failed: number;
@@ -261,10 +280,7 @@ export function describeToolCalls(calls: ReadonlyArray<Pick<ToolCallProps, 'stat
   const running = calls.filter((call) => call.status === 'running').length;
   const failed = calls.filter((call) => call.status === 'error').length;
   const total = calls.reduce((sum, call) => sum + (toolCallDuration(call) ?? 0), 0);
-  const noun = calls.length === 1 ? 'tool call' : 'tool calls';
-  const text = running
-    ? `${calls.length} ${noun}, ${running} running`
-    : `${calls.length} ${noun} · ${formatTraceDuration(total)}`;
+  const text = messages.groupSummary(calls.length, running, formatTraceDuration(total), 0);
   return { count: calls.length, running, failed, total, text };
 }
 
@@ -277,6 +293,8 @@ export interface ToolCallGroupProps extends HTMLAttributes<HTMLDivElement> {
   defaultOpen?: boolean;
   /** Called with the new open state when the group is folded or unfolded. */
   onOpenChange?: (open: boolean) => void;
+  /** Words to use instead of the group's own, for this one alone (ADR 0024). The calls inside take their own. */
+  labels?: Labels<'toolCall'>;
 }
 
 /**
@@ -288,37 +306,34 @@ export interface ToolCallGroupProps extends HTMLAttributes<HTMLDivElement> {
  * also owns the one polite live region, which speaks when the counts change
  * rather than once per row, so a burst of calls does not flood a screen reader.
  */
-export const ToolCallGroup = forwardRef<HTMLDivElement, ToolCallGroupProps>(function ToolCallGroup(
-  { children, open, defaultOpen = true, onOpenChange, className, ...props },
-  ref,
+export function ToolCallGroup(
+  { ref, children, open, defaultOpen = true, onOpenChange, className, labels, ...props }: ToolCallGroupProps & RefAttributes<HTMLDivElement>,
 ) {
   const [isOpen, setOpen] = useControllableState(open, defaultOpen, onOpenChange);
   const listId = useId();
   const calls = Children.toArray(children).filter((child): child is ReactElement<ToolCallProps> => isValidElement<ToolCallProps>(child));
-  const summary = describeToolCalls(calls.map((call) => call.props));
+  const messages = useMessages('toolCall', toolCallMessages, labels);
+  const summary = describeToolCalls(calls.map((call) => call.props), messages);
   const styles = toolCallGroup();
 
   return (
     <div ref={ref} data-slot="tool-call-group" {...props} className={styles.root({ className })}>
       <button type="button" aria-expanded={isOpen} aria-controls={listId} onClick={() => setOpen(!isOpen)} data-slot="tool-call-group-trigger" className={styles.trigger()}>
-        <span aria-hidden="true">{isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}</span>
+        <span aria-hidden="true">{isOpen ? <ChevronDownIcon size="sm" /> : <ChevronRightIcon size="sm" />}</span>
         {summary.running ? <Spinner size="sm" label="" aria-hidden="true" /> : null}
-        <span>{summary.count} tool {summary.count === 1 ? 'call' : 'calls'}</span>
-        <span data-slot="tool-call-group-meta" className={styles.meta()}>{summary.running ? `${summary.running} running` : formatTraceDuration(summary.total)}</span>
-        {summary.failed ? <span data-slot="tool-call-group-failed" className={styles.failed()}>{summary.failed} failed</span> : null}
+        <span>{messages.groupCalls(summary.count)}</span>
+        <span data-slot="tool-call-group-meta" className={styles.meta()}>{summary.running ? messages.groupRunning(summary.running) : formatTraceDuration(summary.total)}</span>
+        {summary.failed ? <span data-slot="tool-call-group-failed" className={styles.failed()}>{messages.groupFailed(summary.failed)}</span> : null}
       </button>
       <p className="sr-only" role="status">
-        {summary.text}
-        {summary.failed ? `, ${summary.failed} failed` : ''}
+        {messages.groupSummary(summary.count, summary.running, formatTraceDuration(summary.total), summary.failed)}
       </p>
       <div id={listId} hidden={!isOpen} data-slot="tool-call-group-list" className={styles.list()}>
         {calls.map((call) => cloneElement(call, { still: call.props.still ?? true }))}
       </div>
     </div>
   );
-});
-
-ToolCallGroup.displayName = 'ToolCallGroup';
+}
 
 /**
  * A tool span from `buildTrace`, as `ToolCall` props: name, status, timing and

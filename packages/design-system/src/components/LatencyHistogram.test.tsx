@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { A11yProvider } from './A11yProvider';
+import { A11Y_DEFAULT } from './a11yInitScript';
 import { LATENCY_HISTOGRAM_VARIANTS, LatencyHistogram } from './LatencyHistogram';
 
 // 1…100ms, one sample each: p50 50.5, p90 90.1, p99 99.01.
@@ -19,6 +21,12 @@ describe('LatencyHistogram', () => {
     expect(sortedSamples).toHaveLength(0);
   });
 
+  it('keeps its default height when the reader asks for larger text', () => {
+    const storage = { read: () => ({ ...A11Y_DEFAULT, text: 'larger' as const }), write: () => {} };
+    render(<A11yProvider storage={storage}><LatencyHistogram samples={samples} /></A11yProvider>);
+    expect(Number(grid().getAttribute('height'))).toBeCloseTo(189);
+  });
+
   it('summarises count, percentiles and the share over the SLO for a screen reader', () => {
     render(<LatencyHistogram samples={samples} slo={{ value: 80 }} title="Checkout latency" />);
     expect(grid().getAttribute('aria-label')).toBe('Checkout latency');
@@ -32,6 +40,62 @@ describe('LatencyHistogram', () => {
     const over = container.querySelectorAll('[data-over-slo]');
     expect(over.length).toBeGreaterThan(0);
     over.forEach((rect) => expect(rect.getAttribute('class')).toContain('fill-intent-danger'));
+  });
+
+  describe('labels', () => {
+    const rows = (container: HTMLElement) =>
+      [...container.querySelectorAll('[data-part="percentile"], [data-part="slo"]')]
+        .map((group) => {
+          const [line, text] = [group.querySelector('line')!, group.querySelector('text')!];
+          return {
+            name: text.textContent!.split(' ')[0],
+            x: Number(line.getAttribute('x1')),
+            top: Number(text.getAttribute('y')),
+            lineTop: Number(line.getAttribute('y1')),
+            opensLeft: text.getAttribute('text-anchor') === 'end',
+          };
+        })
+        .sort((a, b) => a.top - b.top);
+    const plotTop = (container: HTMLElement) =>
+      Number(/,(\d+)/.exec(container.querySelector('[role="row"]')!.getAttribute('transform')!)![1]);
+
+    it('gives the SLO a row of its own above the bars, and keeps the plot its height', () => {
+      const plain = render(<LatencyHistogram samples={samples} />).container;
+      const { container } = render(<LatencyHistogram samples={samples} slo={{ value: 20 }} />);
+      expect(rows(container).map((row) => row.name)).toContain('SLO');
+      expect(new Set(rows(container).map((row) => row.top)).size).toBe(4);
+      expect(Math.max(...rows(container).map((row) => row.top)) + 15).toBeLessThanOrEqual(plotTop(container));
+      const height = (root: HTMLElement) => Number(root.querySelector('svg')!.getAttribute('height'));
+      expect(height(container) - plotTop(container)).toBe(height(plain) - plotTop(plain));
+    });
+
+    it.each([2, 20, 45, 60, 80, 95, 99.5])('draws no line through another label, with an SLO of %d', (value) => {
+      const { container } = render(<LatencyHistogram samples={samples} slo={{ value }} />);
+      const all = rows(container);
+      for (const label of all) {
+        const [from, to] = label.opensLeft ? [label.x - 66, label.x] : [label.x, label.x + 66];
+        const crossing = all.filter((other) => other !== label && other.lineTop <= label.top && other.x > from && other.x < to);
+        expect(crossing.map((other) => `${other.name} through ${label.name}`)).toEqual([]);
+      }
+    });
+  });
+
+  it('keeps the axis inside a small height, with every label above the bars', () => {
+    const { container } = render(<LatencyHistogram samples={samples} slo={{ value: 20 }} height={90} />);
+    const top = Number(/,(\d+)/.exec(container.querySelector('[role="row"]')!.getAttribute('transform')!)![1]);
+    // The plot is at least 10px, and the axis labels sit 18px under it.
+    expect(top + 10 + 18).toBeLessThanOrEqual(90);
+    const tops = [...container.querySelectorAll('[data-part="percentile"] text, [data-part="slo"] text')].map((text) => Number(text.getAttribute('y')));
+    expect(new Set(tops).size).toBe(4);
+    expect(Math.max(...tops)).toBeLessThan(top);
+  });
+
+  it('keeps a long label inside the left edge of the chart', () => {
+    const label = 'The objective agreed with the payments team, and measured at the edge of the network';
+    const { container } = render(
+      <LatencyHistogram buckets={[{ from: 0, to: 100, count: 100 }]} scale="linear" percentiles={[90]} slo={{ value: 10, label }} />,
+    );
+    expect(container.querySelector('[data-part="slo"] text')?.getAttribute('text-anchor')).toBe('start');
   });
 
   it('shows the empty state', () => {

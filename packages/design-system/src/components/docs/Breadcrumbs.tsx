@@ -1,6 +1,10 @@
-import { Fragment } from 'react';
+import { Fragment, } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { DocsLink } from './DocsLinkProvider';
 import { cn } from '../../lib/recipe';
+import { breadcrumbs as breadcrumbsMessages } from '../../messages/en/shell';
+import { withLabels } from '../../messages/messages';
+import type { Labels } from '../../messages/messages';
 
 export interface Crumb {
   label: string;
@@ -8,11 +12,15 @@ export interface Crumb {
   href?: string;
 }
 
-export interface BreadcrumbsProps {
+export interface BreadcrumbsProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'className'> {
+  /** The trail from the root down. The last one is the current page, and is never a link. */
   items: readonly Crumb[];
   /** Separator glyph between crumbs. */
   separator?: string;
+  /** Added to the `nav`. */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'breadcrumbs'>;
 }
 
 /**
@@ -22,12 +30,15 @@ export interface BreadcrumbsProps {
  * even when it carries an `href` — self-links read as navigation to assistive
  * tech but go nowhere.
  */
-export function Breadcrumbs({ items, separator = '/', className = '' }: BreadcrumbsProps) {
+export function Breadcrumbs(
+  { ref, items, separator = '/', className = '', 'aria-label': ariaLabel, labels, ...props }: BreadcrumbsProps & RefAttributes<HTMLElement>,
+) {
   if (items.length === 0) return null;
+  const messages = withLabels(breadcrumbsMessages, labels);
 
   return (
-    <nav data-slot="breadcrumbs" className={cn('not-prose', className)} aria-label="Breadcrumb">
-      <ol className="docs-breadcrumbs-list">
+    <nav ref={ref} {...props} data-slot="breadcrumbs" className={cn('not-prose', className)} aria-label={ariaLabel ?? messages.label}>
+      <ol className="docs-breadcrumbs-list type-note">
         {items.map((crumb, index) => {
           const isLast = index === items.length - 1;
 
@@ -40,7 +51,7 @@ export function Breadcrumbs({ items, separator = '/', className = '' }: Breadcru
                   </DocsLink>
                 ) : (
                   <span
-                    className="docs-breadcrumbs-current"
+                    className="docs-breadcrumbs-current type-strong"
                     {...(isLast ? { 'aria-current': 'page' as const } : {})}
                   >
                     {crumb.label}

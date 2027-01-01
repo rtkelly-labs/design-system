@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, fn } from 'storybook/test';
 import { Tag } from '../components/Tag';
 
 const meta: Meta<typeof Tag> = {
@@ -11,6 +12,7 @@ const meta: Meta<typeof Tag> = {
 export default meta;
 type Story = StoryObj<typeof Tag>;
 
+/** Only `text`. The `#` is the default prefix, and spaces become hyphens. */
 export const Default: Story = {
   args: { text: 'typescript' },
 };
@@ -20,17 +22,30 @@ export const AsLink: Story = {
   args: { text: 'design-systems', href: '#design-systems' },
 };
 
-export const CustomPrefix: Story = {
-  args: { text: 'v0.1.3', prefix: '@', accent: 'info' },
+/** With `onClick` and no `href` it is a button, which the keyboard can reach and press. */
+export const AsButton: Story = {
+  args: { text: 'design-systems', onClick: fn() },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: '#design-systems' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onClick).toHaveBeenCalledTimes(1);
+  },
 };
 
+/** Another prefix, for a tag that is not a topic. */
+export const CustomPrefix: Story = {
+  args: { text: 'v0.1.3', prefix: '@' },
+};
+
+/** Every tag looks the same, because a tag names a topic and never a status. */
 export const Row: Story = {
   render: () => (
     <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-      <Tag text="react" accent="primary" />
-      <Tag text="storybook" accent="secondary" />
-      <Tag text="tailwind" accent="tertiary" />
-      <Tag text="archived" accent="quiet" />
+      <Tag text="react" />
+      <Tag text="storybook" />
+      <Tag text="tailwind" />
+      <Tag text="archived" />
     </div>
   ),
 };

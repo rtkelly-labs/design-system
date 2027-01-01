@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { ExperimentsView } from './ExperimentsView';
 import type { ExperimentItem } from './ExperimentsView';
 import { accentVar } from '../../lib/theme';
@@ -24,22 +24,38 @@ function badgeColour(label: string) {
   return (screen.getByText(label) as HTMLElement).style.color;
 }
 
+describe('ExperimentsView selection', () => {
+  it('has a button in each card that chooses it, once', () => {
+    const onSelectExperiment = vi.fn();
+    render(<ExperimentsView experiments={CATALOGUE} onSelectExperiment={onSelectExperiment} />);
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual(['Alpha', 'Beta', 'Gamma']);
+    fireEvent.click(screen.getByRole('button', { name: 'Beta' }));
+    expect(onSelectExperiment.mock.calls).toEqual([['b']]);
+  });
+
+  it('has nothing to press without a handler', () => {
+    render(<ExperimentsView experiments={CATALOGUE} />);
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(screen.getByRole('heading', { name: 'Alpha' })).toBeTruthy();
+  });
+});
+
 describe('ExperimentsView status badges', () => {
   it('maps each status to its own role', () => {
     render(<ExperimentsView experiments={CATALOGUE} />);
-    expect(badgeColour('ACTIVE')).toBe(accentVar('success'));
-    expect(badgeColour('EXPERIMENTAL')).toBe(accentVar('info'));
-    expect(badgeColour('ARCHIVED')).toBe(accentVar('quiet'));
+    expect(badgeColour('Active')).toBe(accentVar('success'));
+    expect(badgeColour('Experimental')).toBe(accentVar('info'));
+    expect(badgeColour('Archived')).toBe(accentVar('quiet'));
   });
 
   it('gives the three states three distinct colours', () => {
     render(<ExperimentsView experiments={CATALOGUE} />);
-    const colours = ['ACTIVE', 'EXPERIMENTAL', 'ARCHIVED'].map(badgeColour);
+    const colours = ['Active', 'Experimental', 'Archived'].map(badgeColour);
     expect(new Set(colours).size).toBe(3);
   });
 
   it('no longer renders a live experiment through an emphasis role', () => {
     render(<ExperimentsView experiments={CATALOGUE} />);
-    expect(badgeColour('ACTIVE')).not.toBe(accentVar('primary'));
+    expect(badgeColour('Active')).not.toBe(accentVar('primary'));
   });
 });

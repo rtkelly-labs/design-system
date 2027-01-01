@@ -1,13 +1,18 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import type { ElementType, ReactNode } from 'react';
-import { Menu as MenuIcon, Palette, Search, X } from 'lucide-react';
+import { useEffect, useImperativeHandle, useRef } from 'react';
+import type { ElementType, HTMLAttributes, ReactNode, RefAttributes } from 'react';
+import { AccessibilityIcon, CloseIcon, MenuIcon, PaletteIcon, SearchIcon } from '../../icons';
 import { DocsLink } from './DocsLinkProvider';
+import { DisplayPanel } from '../A11ySettings';
+import { useOptionalA11y } from '../A11yProvider';
 import { useOptionalTheme } from '../ThemeProvider';
 import { LEVELS, isThemeLevel } from '../../theme/levels';
 import { cn } from '../../lib/recipe';
 import { Menu, MenuRadioGroup, MenuRadioItem } from '../Menu';
+import { useMessages } from '../LocaleProvider';
+import { docsHeader as docsHeaderMessages } from '../../messages/en/shell';
+import type { Labels } from '../../messages/messages';
 
 export interface DocsNavItem {
   label: string;
@@ -17,12 +22,12 @@ export interface DocsNavItem {
   external?: boolean;
 }
 
-export interface DocsHeaderProps {
+export interface DocsHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   /** Brand text, rendered in capitals. */
   title: string;
   /** Href the brand links to. Defaults to the site root. */
   titleHref?: string;
-  /** Optional glyph before the brand — a lucide icon or any SVG component. */
+  /** Optional icon before the brand. */
   icon?: ElementType<{ className?: string }>;
   /** Top-level sections, shown inline on desktop only. */
   nav?: readonly DocsNavItem[];
@@ -32,10 +37,12 @@ export interface DocsHeaderProps {
   searchShortcut?: string;
   /** Controls the mobile sidebar toggle. Omit to hide it. */
   onToggleSidebar?: () => void;
+  /** Whether the drawer the toggle controls is open. */
   sidebarOpen?: boolean;
   /** Extra trailing content — version switcher, repo link, and so on. */
   children?: ReactNode;
-  className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'docsHeader'>;
 }
 
 /**
@@ -50,6 +57,7 @@ export interface DocsHeaderProps {
  * correct when the bar wraps on narrow screens or a consumer restyles it.
  */
 export function DocsHeader({
+  ref: forwardedRef,
   title,
   titleHref = '/',
   icon: Icon,
@@ -59,9 +67,13 @@ export function DocsHeader({
   onToggleSidebar,
   sidebarOpen = false,
   children,
-  className = '',
-}: DocsHeaderProps) {
-  const ref = useRef<HTMLElement | null>(null);
+  className,
+  labels,
+  ...props
+}: DocsHeaderProps & RefAttributes<HTMLElement>) {
+  const messages = useMessages('docsHeader', docsHeaderMessages, labels);
+  const ref = useRef<HTMLElement>(null);
+  useImperativeHandle(forwardedRef, () => ref.current!, []);
   /*
    * `useOptionalTheme`, not `useTheme`. A docs header is chrome, and ADR 0004
    * says a consumer may theme with the `data-theme` attribute alone and never
@@ -74,6 +86,8 @@ export function DocsHeader({
    * of the header renders.
    */
   const theme = useOptionalTheme();
+  // The same arrangement: offered where there is a provider to keep the choice.
+  const a11y = useOptionalA11y();
 
   useEffect(() => {
     const el = ref.current;
@@ -101,33 +115,34 @@ export function DocsHeader({
   }, []);
 
   return (
-    <header data-slot="docs-header" ref={ref} className={cn('not-prose docs-header print:hidden', className)}>
+    <header data-slot="docs-header" ref={ref} className={cn('not-prose docs-header print:hidden', className)} {...props}>
       <div className="docs-header-left">
         {onToggleSidebar && (
           <button
             type="button"
             onClick={onToggleSidebar}
             className="docs-header-icon-btn docs-header-sidebar-toggle"
-            aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'}
+            aria-label={sidebarOpen ? messages.closeNavigation : messages.openNavigation}
             aria-expanded={sidebarOpen}
           >
-            {sidebarOpen ? <X size={18} /> : <MenuIcon size={18} />}
+            {sidebarOpen ? <CloseIcon size="md" /> : <MenuIcon size="md" />}
           </button>
         )}
 
-        <DocsLink href={titleHref} className="docs-header-brand">
+        <DocsLink href={titleHref} className="docs-header-brand type-heading-4 large-targets:min-h-11">
           {Icon && <Icon className="docs-header-brand-icon" />}
-          <span>{title.toUpperCase()}</span>
+          <span>{title}</span>
         </DocsLink>
       </div>
 
       {nav.length > 0 && (
-        <nav className="docs-header-nav" aria-label="Main">
+        <nav className="docs-header-nav" aria-label={messages.nav}>
           {nav.map((item) => (
             <DocsLink
               key={item.href}
               href={item.href}
-              className="docs-header-nav-link"
+              // The line under the current page stays by its word, so the press area goes round it.
+              className="docs-header-nav-link type-label large-targets:relative large-targets:min-w-11 large-targets:text-center large-targets:after:absolute large-targets:after:inset-x-0 large-targets:after:top-1/2 large-targets:after:mt-px large-targets:after:h-11 large-targets:after:-translate-y-1/2"
               {...(item.active ? { 'aria-current': 'page' as const } : {})}
             >
               {item.label}
@@ -143,13 +158,13 @@ export function DocsHeader({
           <button
             type="button"
             onClick={onSearch}
-            className="docs-header-search"
-            aria-label="Search documentation"
+            className="docs-header-search type-label"
+            aria-label={searchShortcut ? messages.searchNameShortcut(searchShortcut) : messages.searchName}
           >
-            <Search size={15} aria-hidden="true" />
-            <span className="docs-header-search-label">Search</span>
+            <SearchIcon size="sm" />
+            <span className="docs-header-search-label">{messages.search}</span>{' '}
             {searchShortcut && (
-              <kbd className="docs-header-kbd">{searchShortcut}</kbd>
+              <kbd className="docs-header-kbd type-note">{searchShortcut}</kbd>
             )}
           </button>
         )}
@@ -159,23 +174,24 @@ export function DocsHeader({
           * Cycling made the choice a guess: nothing said what the next press
           * would pick, and reaching the last of N levels took N-1 presses.
           * The menu names every level, marks the current one, and closes on
-          * a choice — the choice is the whole point of opening it.
+          * a choice — the choice is the whole point of opening it. The accessibility
+          * settings hold the theme too, so with them there is no menu.
           */}
-        {theme && (
+        {theme && !a11y && (
           <Menu
             align="end"
             trigger={
               <button
                 type="button"
                 className="docs-header-icon-btn"
-                aria-label={`Theme level (current: ${LEVELS[theme.level].label})`}
+                aria-label={messages.themeLevel(LEVELS[theme.level].label)}
               >
-                <Palette size={18} aria-hidden="true" />
+                <PaletteIcon size="md" />
               </button>
             }
           >
             <MenuRadioGroup
-              label="Level"
+              label={messages.level}
               value={theme.level}
               onValueChange={(next) => {
                 if (isThemeLevel(next)) theme.setLevel(next);
@@ -188,6 +204,16 @@ export function DocsHeader({
               ))}
             </MenuRadioGroup>
           </Menu>
+        )}
+        {a11y && (
+          <DisplayPanel
+            align="end"
+            trigger={
+              <button type="button" className="docs-header-icon-btn" aria-label={messages.display}>
+                <AccessibilityIcon size="md" />
+              </button>
+            }
+          />
         )}
       </div>
     </header>

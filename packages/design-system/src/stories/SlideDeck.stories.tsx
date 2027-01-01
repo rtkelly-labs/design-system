@@ -17,16 +17,17 @@ const meta: Meta<typeof SlideDeck> = {
 export default meta;
 type Story = StoryObj<typeof SlideDeck>;
 
+/** Three slides and the control bar. Arrow keys and Space page through them; F fills the screen. */
 export const DefaultDeck: Story = {
   render: () => (
     <SlideDeck>
-      <Slide title="Welcome to the slide deck" subtitle="Brutalist presentation system for talks and decks">
+      <Slide title="Welcome to the slide deck" subtitle="For talks, reviews and lobby screens">
         <div style={{ textAlign: 'center' }}>
-          <p style={{ fontFamily: 'var(--ds-font-mono)', fontSize: '1.25rem', color: 'var(--ds-accent-secondary)' }}>
-            Use [LEFT] / [RIGHT] Arrow Keys or Spacebar to Navigate
+          <p style={{ fontSize: '1.25rem' }}>
+            Use the arrow keys or the space bar to move between slides
           </p>
           <div style={{ marginTop: '2rem' }}>
-            <Badge accent="success">FULLSCREEN SUPPORT (Press 'F')</Badge>
+            <p>Press F for full screen</p>
           </div>
         </div>
       </Slide>
@@ -91,7 +92,7 @@ export const ControlledChromeless: Story = {
             No control bar, no arrow keys, no fullscreen.
           </p>
           <div style={{ marginTop: '2rem' }}>
-            <Badge accent="primary">THE CALLER OWNS THE INDEX</Badge>
+            <Badge accent="primary">The caller owns the index</Badge>
           </div>
         </div>
       </Slide>
@@ -173,7 +174,7 @@ export const KeyboardCheatsheet: Story = {
       </SlideDeck>
       <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-2 border-edge-strong bg-surface-base p-4 font-mono text-sm">
         {SLIDE_DECK_HOTKEYS.map((binding) => (
-          <React.Fragment key={binding.label}>
+          <React.Fragment key={String(binding.hotkey)}>
             <dt className="text-accent-primary">{formatForDisplay(binding.hotkey)}</dt>
             <dd className="text-content-muted">{binding.description}</dd>
           </React.Fragment>

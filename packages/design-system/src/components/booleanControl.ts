@@ -12,7 +12,7 @@ import { recipe } from '../lib/recipe';
  *
  * A module of its own for the reason `dialogSurface.ts` gives: `src/index.ts`
  * re-exports the component files wholesale, and a `recipe` in the published
- * surface puts `tailwind-variants`' types back into the `.d.ts`.
+ * surface puts its slots and variants into the `.d.ts`.
  *
  * Every state here is a Base UI data attribute — `data-checked`,
  * `data-indeterminate`, `data-disabled`, `data-invalid` — so nothing in the
@@ -20,16 +20,24 @@ import { recipe } from '../lib/recipe';
  * inherited from the enclosing `Field.Root`, which is what makes an error on
  * the field visible on the control without either being told about the other.
  *
+ * Forced colours (Windows High Contrast) replace every background that is not a
+ * system colour, so a mark drawn only as a fill disappears and on looks like off.
+ * `dot` and `track` name system colours for that mode; `box` keeps its `X`.
+ *
  * No focus class. The global `:focus-visible` outline in `styles.css` is the
- * ring, and a component-level override is exactly the #44 regression that rule
+ * ring (an invalid control only sets its colour and offset, so it joins the
+ * red border), and a component-level override is exactly the #44 regression that rule
  * exists to prevent.
  */
 export const booleanControl = recipe({
   slots: {
+    // Large targets: the box keeps its size, and a 44px square around it takes the press.
     control:
-      'flex shrink-0 border strong:border-2 border-[var(--field-edge)] [--field-edge:var(--ds-border-default)] strong:[--field-edge:var(--ds-border-strong)] bg-surface-base transition-colors duration-quick ease-brutalist '
+      'large-targets:relative large-targets:after:absolute large-targets:after:top-1/2 large-targets:after:left-1/2 large-targets:after:size-11 large-targets:after:-translate-1/2 '
+      + 'flex shrink-0 border strong:border-2 border-[var(--field-edge)] [--field-edge:var(--ds-border-default)] strong:[--field-edge:var(--ds-border-strong)] bg-surface-base transition-colors duration-quick ease-brutalist '
       + 'data-[disabled]:cursor-not-allowed data-[disabled]:border-edge-subtle data-[disabled]:bg-surface-sunken '
-      + 'data-[invalid]:border-intent-danger motion-reduce:transition-none',
+      + 'data-[invalid]:border-intent-danger data-[invalid]:[--ds-focus-color:var(--ds-intent-danger)] data-[invalid]:[--ds-focus-offset:0px] '
+      + 'motion-reduce:transition-none',
     mark: 'pointer-events-none',
   },
   variants: {
@@ -51,7 +59,7 @@ export const booleanControl = recipe({
           + 'data-[checked]:data-[disabled]:bg-surface-sunken '
           + 'data-[indeterminate]:data-[disabled]:bg-surface-sunken',
         mark:
-          'font-mono text-sm font-bold leading-none text-content-inverse '
+          'font-mono text-sm type-strong leading-none text-content-inverse '
           + 'data-[disabled]:text-content-muted',
       },
       /**
@@ -67,17 +75,23 @@ export const booleanControl = recipe({
        */
       dot: {
         control: 'size-6 cursor-pointer items-center justify-center',
-        mark: 'size-2.5 bg-[var(--field-accent)] data-[disabled]:bg-content-muted',
+        mark:
+          'size-2.5 bg-[var(--field-accent)] data-[disabled]:bg-content-muted '
+          + 'forced-colors:bg-[CanvasText] forced-colors:data-[disabled]:bg-[GrayText]',
       },
       /** A track the thumb travels along: the switch. */
       track: {
         control:
           'h-6 w-12 cursor-pointer items-center p-0.5 '
-          + 'data-[checked]:bg-[var(--field-accent)]',
+          + 'data-[checked]:bg-[var(--field-accent)] '
+          + 'forced-colors:data-[checked]:bg-[Highlight] '
+          + 'forced-colors:data-[checked]:data-[disabled]:bg-[Canvas]',
         mark:
           'size-4 bg-content-primary transition-transform duration-quick ease-brutalist '
           + 'data-[checked]:translate-x-6 data-[checked]:bg-content-inverse '
-          + 'data-[disabled]:bg-content-muted motion-reduce:transition-none',
+          + 'data-[disabled]:bg-content-muted motion-reduce:transition-none '
+          + 'forced-colors:bg-[CanvasText] forced-colors:data-[checked]:bg-[HighlightText] '
+          + 'forced-colors:data-[disabled]:bg-[GrayText] forced-colors:data-[checked]:data-[disabled]:bg-[GrayText]',
       },
     },
   },

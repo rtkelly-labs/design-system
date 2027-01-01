@@ -1,10 +1,11 @@
-import { forwardRef } from 'react';
 import type {
   AnchorHTMLAttributes,
   ButtonHTMLAttributes,
   DetailedHTMLProps,
   ReactNode,
+  PropsWithoutRef,
   Ref,
+  RefAttributes,
 } from 'react';
 import { recipe } from '../lib/recipe';
 import { SiteLink } from './LinkProvider';
@@ -76,15 +77,16 @@ export type InlineActionProps = InlineActionButtonProps | InlineActionLinkProps;
  * the pointer; `not-disabled` rather than `enabled`, because `:enabled` matches
  * form elements only and the anchor form would lose its hover. The change is
  * instant, not animated: a colour change this small does not need easing, and
- * every animated property is one more thing `docs/deterministic-rendering.md`
- * has to switch off.
+ * every animated property is one more thing a capture has to switch off
+ * (`docs/testing.md`).
  *
  * Focus is the global `:focus-visible` outline, untouched — see
  * `src/focus-ring.test.ts`.
  */
 const inlineAction = recipe({
   base:
-    'cursor-pointer text-left underline underline-offset-2 ' +
+    // Never a large target: an inline one takes its size from its line.
+    'min-h-0 min-w-0 cursor-pointer text-left underline underline-offset-2 ' +
     'disabled:cursor-not-allowed disabled:text-content-muted disabled:no-underline',
   variants: {
     tone: {
@@ -122,45 +124,41 @@ const inlineAction = recipe({
  * <InlineAction tone="quiet" onClick={clear}>clear</InlineAction>
  * ```
  */
-export const InlineAction = forwardRef<HTMLButtonElement | HTMLAnchorElement, InlineActionProps>(
-  function InlineAction(props, ref) {
-    const { children, tone = 'accent', className, ...rest } = props;
-    const classes = inlineAction({ tone, class: className });
+export function InlineAction({ ref, ...props }: PropsWithoutRef<InlineActionProps> & RefAttributes<HTMLButtonElement | HTMLAnchorElement>) {
+  const { children, tone = 'accent', className, ...rest } = props;
+  const classes = inlineAction({ tone, class: className });
 
-    if (typeof props.href === 'string') {
-      const {
-        href,
-        disabled: _disabled,
-        ...anchorProps
-      } = rest as Omit<InlineActionLinkProps, keyof InlineActionOwnProps>;
-      return (
-        <SiteLink
-          ref={ref as Ref<HTMLAnchorElement>}
-          href={href}
-          data-slot="inline-action"
-          {...anchorProps}
-          className={classes}
-        >
-          {children}
-        </SiteLink>
-      );
-    }
-
-    const buttonProps = rest as Omit<InlineActionButtonProps, keyof InlineActionOwnProps>;
+  if (typeof props.href === 'string') {
+    const {
+      href,
+      disabled: _disabled,
+      ...anchorProps
+    } = rest as Omit<InlineActionLinkProps, keyof InlineActionOwnProps>;
     return (
-      <button
-        // A bare `<button>` inside a form is a submit button. This one acts on
-        // its row, so it says so unless the caller asks for a submit.
-        type="button"
+      <SiteLink
+        ref={ref as Ref<HTMLAnchorElement>}
+        href={href}
         data-slot="inline-action"
-        ref={ref as Ref<HTMLButtonElement>}
-        {...buttonProps}
+        {...anchorProps}
         className={classes}
       >
         {children}
-      </button>
+      </SiteLink>
     );
-  },
-);
+  }
 
-InlineAction.displayName = 'InlineAction';
+  const buttonProps = rest as Omit<InlineActionButtonProps, keyof InlineActionOwnProps>;
+  return (
+    <button
+      // A bare `<button>` inside a form is a submit button. This one acts on
+      // its row, so it says so unless the caller asks for a submit.
+      type="button"
+      data-slot="inline-action"
+      ref={ref as Ref<HTMLButtonElement>}
+      {...buttonProps}
+      className={classes}
+    >
+      {children}
+    </button>
+  );
+}

@@ -34,7 +34,7 @@ export default async function Page({ params }: Params) {
           : 'min-h-screen bg-surface-base text-content-primary'
       }
     >
-      <SampleBar title={sample.title} story={sample.story} />
+      <SampleBar title={sample.heading ?? sample.title} story={sample.story} />
       {sample.fullHeight ? (
         <div className="min-h-0 flex-1 print:block">
           <SamplePage slug={sample.slug} />

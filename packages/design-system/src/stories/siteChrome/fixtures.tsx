@@ -6,6 +6,7 @@ import { SiteFooter } from '../../components/SiteFooter';
 import { SiteHeader } from '../../components/SiteHeader';
 import type { SiteHeaderCollapse } from '../../components/SiteHeader';
 import { SiteNav, SiteNavItem } from '../../components/SiteNav';
+import { PACKAGE } from '../packageInfo';
 
 // The four sites issue 246 says the site chrome must build, as data.
 //
@@ -65,7 +66,7 @@ export const blog: SiteFixture = {
     { label: 'About', href: '/about' },
   ],
   headline: 'Posts',
-  body: 'Notes on building a brutalist design system in public, one gate at a time.',
+  body: 'Notes on building a design system in public, one gate at a time.',
   footerColumns: [
     {
       label: 'Elsewhere',
@@ -138,7 +139,7 @@ export const projectSite: SiteFixture = {
     { label: 'Docs', href: '/docs' },
     { label: 'Components', href: '/components' },
     { label: 'Changelog', href: '/changelog' },
-    { label: 'GitHub', href: 'https://github.com/rtkelly-labs/design-system' },
+    { label: 'GitHub', href: 'https://github.com/umbound/design-system' },
   ],
   actions: (
     <Button href="/docs/install" size="sm" variant="inverse" className="hidden sm:inline-flex">
@@ -156,7 +157,7 @@ export const projectSite: SiteFixture = {
       ],
     },
   ],
-  footerMeta: 'MIT licensed · v0.9.0',
+  footerMeta: `MIT licensed · v${PACKAGE.version}`,
 };
 
 /** The fixture's top-level entries as `SiteNavItem`s — the one list both navs get. */
@@ -185,7 +186,7 @@ export function navItems(nav: readonly NavFixture[]) {
 export function footerNav(columns: readonly FooterColumnFixture[]) {
   return columns.map((column) => (
     <div key={column.label} className="min-w-32">
-      <h2 className="mb-2 pl-4 text-xs font-bold uppercase tracking-widest text-content-muted">
+      <h2 className="mb-2 pl-4 text-xs font-bold text-content-muted">
         {column.label}
       </h2>
       <SiteNav label={column.label} orientation="vertical">

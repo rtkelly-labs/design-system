@@ -1,11 +1,14 @@
-import type React from 'react';
-import { AlertCircle, CheckCircle2, Info, AlertTriangle } from 'lucide-react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
+import { CheckCircleIcon, ErrorIcon, InfoIcon, WarningIcon } from '../icons';
 import { semanticTokens } from '../lib/theme';
 import { cn } from '../lib/recipe';
 import { STATUS_FILL } from '../lib/statusFill';
+import { noteBlock as noteBlockMessages } from '../messages/en/controls';
+import { withLabels } from '../messages/messages';
+import type { Labels } from '../messages/messages';
 
 /**
- * The hard shadow in the note's own colour, behind `strong:`: quiet is the default (ADR 0010), so
+ * The hard shadow in the note's own colour, behind `strong:`: quiet is the default (DESIGN.md §6), so
  * a note on a bare page is its frame alone, and a note inside a strong molecule lifts. Literal
  * strings, because Tailwind reads the source text.
  */
@@ -16,46 +19,47 @@ const STRONG_SHADOW = {
   important: 'strong:shadow-hard-accent-secondary',
 } as const;
 
-export interface NoteBlockProps {
+export interface NoteBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
+  /** What kind of aside it is, which picks the icon, the accent and the default title. Defaults to `note`. */
   type?: 'note' | 'tip' | 'warning' | 'important';
+  /** The label beside the icon. Defaults to the type's own word, a message named as the type is. */
   title?: string;
-  children: React.ReactNode;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'noteBlock'>;
+  /** The note itself. */
+  children: ReactNode;
 }
 
-export const NoteBlock: React.FC<NoteBlockProps> = ({
-  type = 'note',
-  title,
-  children
-}) => {
+/** An aside set apart from running text. `className`, `style`, `ref` and `div` attributes go to its frame. */
+export function NoteBlock(
+  { ref, type = 'note', title, children, className, style, labels, ...props }: NoteBlockProps & RefAttributes<HTMLDivElement>,
+) {
+  const messages = withLabels(noteBlockMessages, labels);
   const getStyle = () => {
     switch (type) {
       case 'tip':
         return {
           borderColor: semanticTokens.intent.success,
           color: semanticTokens.intent.success,
-          icon: CheckCircle2,
-          defaultTitle: 'PRO TIP'
+          icon: CheckCircleIcon,
         };
       case 'warning':
         return {
           borderColor: semanticTokens.intent.warning,
           color: semanticTokens.intent.warning,
-          icon: AlertTriangle,
-          defaultTitle: 'WARNING'
+          icon: WarningIcon,
         };
       case 'important':
         return {
           borderColor: semanticTokens.accent.secondary,
           color: semanticTokens.accent.secondary,
-          icon: AlertCircle,
-          defaultTitle: 'IMPORTANT'
+          icon: ErrorIcon,
         };
       default:
         return {
           borderColor: semanticTokens.intent.info,
           color: semanticTokens.intent.info,
-          icon: Info,
-          defaultTitle: 'NOTE'
+          icon: InfoIcon,
         };
     }
   };
@@ -64,34 +68,30 @@ export const NoteBlock: React.FC<NoteBlockProps> = ({
   const Icon = config.icon;
 
   return (
-    <div data-slot="note-block"
-      className={STRONG_SHADOW[type]}
+    <div
+      ref={ref}
+      {...props}
+      data-slot="note-block"
+      className={cn('my-6 border bg-surface-base px-6 py-5 strong:border-2', STRONG_SHADOW[type], className)}
       style={{
-        margin: '1.5rem 0',
-        padding: '1.25rem 1.5rem',
-        border: `2px solid ${config.borderColor}`,
-        backgroundColor: semanticTokens.surface.base,
+        borderColor: config.borderColor,
+        ...style,
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.6rem' }}>
-        <Icon size={18} color={config.color} />
-        {/* ADR 0010: a warning's label is a filled mark, its word on `statusGround.warning`. */}
+        <Icon size="md" color={config.color} />
+        {/* DESIGN.md §6: a warning's label is a filled mark, its word on `statusGround.warning`. */}
         <span
-          className={type === 'warning' ? cn('border-2 px-1', STATUS_FILL.warning) : undefined}
-          style={{
-            fontFamily: semanticTokens.font.display,
-            fontWeight: 800,
-            fontSize: '0.875rem',
-            ...(type === 'warning' ? {} : { color: config.color }),
-          }}
+          className={cn('min-w-0 wrap-anywhere type-heading-4', type === 'warning' && ['border-2 px-1', STATUS_FILL.warning])}
+          style={type === 'warning' ? undefined : { color: config.color }}
         >
-          {title || config.defaultTitle}
+          {title || messages[type]}
         </span>
       </div>
       {/* In an article its paragraphs have margins, which the box's padding is instead of. */}
-      <div className="[&>:first-child]:mt-0 [&>:last-child]:mb-0" style={{ fontFamily: semanticTokens.font.mono, fontSize: '0.875rem', color: semanticTokens.text.primary, lineHeight: 1.6 }}>
+      <div className="wrap-anywhere type-body text-content-primary [&>:first-child]:mt-0 [&>:last-child]:mb-0">
         {children}
       </div>
     </div>
   );
-};
+}

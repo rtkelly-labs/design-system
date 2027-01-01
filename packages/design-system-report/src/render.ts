@@ -81,8 +81,8 @@ export interface ReportOptions {
    * without reading them, so without this a wrong prop is not an error but a
    * report with `[object Object]` in it.
    *
-   * Skipped with a note when neither `@typescript/native-preview` nor
-   * `typescript` resolves from the report's directory.
+   * Skipped with a note when `typescript` does not resolve from the report's
+   * directory.
    */
   typecheck?: boolean;
 }
@@ -201,8 +201,7 @@ export async function renderReports({
     }
     if (checked.checker === 'none') {
       notes.push(
-        'No TypeScript compiler resolved from the report, so it was not typechecked. ' +
-          'Install typescript, or @typescript/native-preview for a faster check.',
+        'No TypeScript compiler resolved from the report, so it was not typechecked. Install typescript.',
       );
     }
   }

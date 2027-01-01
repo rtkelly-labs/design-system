@@ -122,11 +122,16 @@ describe('layoutServiceGraph', () => {
 });
 
 describe('formatting', () => {
+  it('moves a count to the next unit when it rounds up to 1000', () => {
+    expect([999, 9_949, 9_960, 10_400, 10_600, 999_499, 999_500, 1_040_000].map(formatServiceCount)).toEqual(['999', '9.9k', '10k', '10k', '11k', '999k', '1M', '1M']);
+  });
+
   it('shortens counts and rates', () => {
     expect(formatServiceCount(950)).toBe('950');
     expect(formatServiceCount(1234)).toBe('1.2k');
     expect(formatServiceCount(34_000)).toBe('34k');
     expect(formatServiceCount(1_500_000)).toBe('1.5M');
+    expect(formatServiceCount(Number.NaN)).toBe('—');
     expect(formatServiceErrorRate(0, 10)).toBe('0%');
     expect(formatServiceErrorRate(1, 250)).toBe('0.4%');
     expect(formatServiceErrorRate(24, 1200)).toBe('2%');

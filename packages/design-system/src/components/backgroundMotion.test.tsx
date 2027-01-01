@@ -45,7 +45,7 @@ describe('an animated background', () => {
     expect(openShow).not.toHaveBeenCalled();
     await see(true);
     expect(openShow).toHaveBeenCalledTimes(1);
-    expect(openShow.mock.calls[0]![1]).toMatchObject({ name: 'dot-grid', duration: 12_000 });
+    expect(openShow.mock.calls[0]![1]).toMatchObject({ name: 'dot-grid', duration: 12_000, moment: 0 });
     expect(container.firstElementChild).toHaveProperty('dataset.live', '');
   });
 
@@ -69,6 +69,9 @@ describe('an animated background', () => {
   });
 
   it('is told when only its colours change', async () => {
+    // No stylesheet is loaded here, and both roles would resolve to the inherited colour.
+    document.body.style.setProperty('--ds-accent-primary', 'rgb(1, 1, 1)');
+    document.body.style.setProperty('--ds-accent-secondary', 'rgb(2, 2, 2)');
     const { rerender } = render(scene());
     await see(true);
     const before = openShow.mock.calls[0]![1].roles;

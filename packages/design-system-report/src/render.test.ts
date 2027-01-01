@@ -66,7 +66,7 @@ describe('renderReport', () => {
     // Used by the fixture, directly and through ReportDocument.
     expect(html).toContain('.text-\\[0\\.8125rem\\]');
     expect(html).toContain('.text-content-secondary');
-    expect(html).toContain('.font-display');
+    expect(html).toContain('.type-heading-1');
 
     // Real Tailwind utilities that nothing in the fixture renders.
     for (const unused of ['.rotate-45', '.animate-spin', '.text-content-inverse']) {
@@ -77,10 +77,10 @@ describe('renderReport', () => {
   it('puts the requested rung on the root element', async () => {
     const { html } = await render({
       input: FIXTURE,
-      output: out('midnight.html'),
-      theme: 'midnight',
+      output: out('slate.html'),
+      theme: 'slate',
     });
-    expect(html).toContain('<html lang="en" data-theme="midnight" class="midnight">');
+    expect(html).toContain('<html lang="en" data-theme="slate" class="slate">');
     // Every rung's tokens ship regardless, so a nested `ThemeProvider scoped`
     // panel inside a report still resolves.
     expect(html).toContain('[data-theme="sketch"]');
@@ -131,7 +131,7 @@ describe('renderReport', () => {
     const body = html.slice(html.indexOf('</style>'));
     expect(html).toContain('<html lang="en" data-theme="sketch"');
     expect(body).toContain('data-theme="sketch"');
-    expect(body).not.toContain('data-theme="midnight"');
+    expect(body).not.toContain('data-theme="slate"');
   }, 30_000);
 
   /*
@@ -178,7 +178,7 @@ describe('renderReport', () => {
    * the whole ladder cheap enough to do in a regression suite.
    */
   it('emits every rung from a single render', async () => {
-    const themes = ['midnight', 'sketch'] as const;
+    const themes = ['slate', 'sketch'] as const;
     const results = await renderReports({
       typecheck: false,
       inputs: [SAMPLE],
@@ -191,7 +191,7 @@ describe('renderReport', () => {
     // Same document, differing only in the rung it declares.
     const bodies = results.map((r) => r.html.slice(r.html.indexOf('<body>')));
     expect(new Set(bodies).size).toBe(1);
-    expect(results[0]?.html).toContain('data-theme="midnight"');
+    expect(results[0]?.html).toContain('data-theme="slate"');
   }, 60_000);
 });
 

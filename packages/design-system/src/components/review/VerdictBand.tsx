@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '../../lib/recipe';
-import { STATUS_TONE_TEXT, statusAppearance, type AssessmentOutcome } from './vocabulary';
+import { STATUS_TONE_TEXT, statusAppearance, type AssessmentOutcome, drawGlyph } from './vocabulary';
 
 export interface VerdictBandProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
   /** The Assessment's outcome, or `none` when the report carries no Assessment. */
@@ -28,9 +28,8 @@ export interface VerdictBandProps extends Omit<React.HTMLAttributes<HTMLDivEleme
  * policy applied carries no verdict, and says so instead of leaving the reader to infer it from
  * a missing banner.
  */
-export const VerdictBand = React.forwardRef<HTMLDivElement, VerdictBandProps>(function VerdictBand(
-  { outcome, title, children, label, className, ...rest },
-  ref,
+export function VerdictBand(
+  { ref, outcome, title, children, label, className, ...rest }: VerdictBandProps & React.RefAttributes<HTMLDivElement>,
 ) {
   const look = statusAppearance('outcome', outcome);
   return (
@@ -41,29 +40,31 @@ export const VerdictBand = React.forwardRef<HTMLDivElement, VerdictBandProps>(fu
       data-outcome={outcome}
       {...rest}
       className={cn(
-        'grid grid-cols-1 items-center gap-x-4 gap-y-1 border-2 border-edge-default strong:border-edge-strong bg-surface-raised p-4 strong:shadow-hard-md sm:grid-cols-[auto_minmax(0,1fr)]',
+        '@container min-w-0 max-w-full [contain-intrinsic-inline-size:36rem] border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base p-4 strong:shadow-hard-md',
         className,
       )}
     >
-      <span
-        data-slot="verdict-band-outcome"
-        className={cn(
-          'inline-flex w-fit items-center gap-2 whitespace-nowrap border-2 border-current px-3 py-2 font-sans text-sm font-bold uppercase leading-none tracking-widest sm:row-span-2',
-          look.tone === 'hollow' && 'border-dashed',
-          STATUS_TONE_TEXT[look.tone],
-        )}
-      >
-        <span aria-hidden="true">{look.glyph}</span>
-        <span>{label ?? look.word}</span>
-      </span>
-      <p data-slot="verdict-band-title" className="m-0 font-semibold text-content-primary">
-        {title}
-      </p>
-      {children != null ? (
-        <p data-slot="verdict-band-context" className="m-0 text-sm text-content-secondary">
-          {children}
+      <div className="grid grid-cols-1 items-center gap-x-4 gap-y-1 @xl:grid-cols-[auto_minmax(0,1fr)]">
+        <span
+          data-slot="verdict-band-outcome"
+          className={cn(
+            'inline-flex w-fit items-center gap-2 whitespace-nowrap border-2 border-current px-3 py-2 type-status leading-none @xl:row-span-2',
+            look.tone === 'hollow' && 'border-dashed',
+            STATUS_TONE_TEXT[look.tone],
+          )}
+        >
+          {drawGlyph(look.glyph)}
+          <span>{label ?? look.word}</span>
+        </span>
+        <p data-slot="verdict-band-title" className="m-0 type-strong text-content-primary">
+          {title}
         </p>
-      ) : null}
+        {children != null ? (
+          <p data-slot="verdict-band-context" className="m-0 type-data text-content-secondary">
+            {children}
+          </p>
+        ) : null}
+      </div>
     </div>
   );
-});
+}

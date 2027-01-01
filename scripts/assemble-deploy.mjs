@@ -1,13 +1,15 @@
 /**
  * Build everything the Vercel project serves and assemble it into one
- * directory: Storybook at the root, the applied site under `site/`.
+ * directory: Storybook at the root, the applied site under `site/`, and the
+ * samples' Storybook, which the one at the root shows in its sidebar, under
+ * `samples/`.
  *
- *   node scripts/assemble-deploy.mjs              build all three, then assemble
+ *   node scripts/assemble-deploy.mjs              build them all, then assemble
  *   node scripts/assemble-deploy.mjs --no-build   assemble what is already built
  *
  * This is `vercel.json`'s `buildCommand` (as `pnpm build:deploy`), and
  * `deploy-output/` is its `outputDirectory`. See
- * packages/design-system/docs/hosting.md, "The applied site, embedded".
+ * packages/design-system/docs/operations.md.
  *
  * It writes a directory of its own rather than copying the site into
  * `storybook-static/`, because CI and the gates read
@@ -27,19 +29,36 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STORYBOOK = path.join(ROOT, 'packages/design-system/storybook-static');
 const SITE = path.join(ROOT, 'apps/site/out');
+const SAMPLES = path.join(ROOT, 'apps/samples/storybook-static');
 const OUT = path.join(ROOT, 'deploy-output');
 const BASE = 'site';
 
-const run = (...args) => {
+const run = (args, env = {}) => {
   console.log(`\n$ pnpm ${args.join(' ')}`);
-  execFileSync('pnpm', args, { cwd: ROOT, stdio: 'inherit' });
+  execFileSync('pnpm', args, { cwd: ROOT, stdio: 'inherit', env: { ...process.env, ...env } });
+};
+
+/**
+ * The samples are extra: one that will not build is left out, and the rest is
+ * deployed without them. Returns what tells the main Storybook to show them.
+ */
+const buildSamples = () => {
+  rmSync(SAMPLES, { recursive: true, force: true });
+  try {
+    run(['--filter', '@rtkelly-labs/design-system-samples', 'build-storybook']);
+    return { STORYBOOK_REF_SAMPLES_URL: '/samples' };
+  } catch (error) {
+    rmSync(SAMPLES, { recursive: true, force: true });
+    console.warn(`\nassemble-deploy: the samples are left out of this deployment. ${error.message}`);
+    return {};
+  }
 };
 
 if (!process.argv.includes('--no-build')) {
   // The site resolves the package through its exports map, so `dist/` first.
-  run('--filter', '@rtkelly-labs/design-system', 'build');
-  run('--filter', '@rtkelly-labs/design-system', 'build-storybook');
-  run('--filter', '@rtkelly-labs/design-system-site', 'build');
+  run(['--filter', '@rtkelly-labs/design-system', 'build']);
+  run(['--filter', '@rtkelly-labs/design-system', 'build-storybook'], buildSamples());
+  run(['--filter', '@rtkelly-labs/design-system-site', 'build']);
 }
 
 const fail = (message) => {
@@ -49,13 +68,15 @@ const fail = (message) => {
 
 if (!existsSync(path.join(STORYBOOK, 'index.json'))) fail(`no ${path.relative(ROOT, STORYBOOK)}/index.json — Storybook is not built.`);
 if (!existsSync(path.join(SITE, 'index.html'))) fail(`no ${path.relative(ROOT, SITE)}/index.html — the site is not built.`);
-if (existsSync(path.join(STORYBOOK, BASE))) {
-  fail(`Storybook's output already has a \`${BASE}/\` entry, which the site would overwrite.`);
+for (const name of [BASE, 'samples']) {
+  if (existsSync(path.join(STORYBOOK, name))) fail(`Storybook's output already has a \`${name}/\` entry, which would be overwritten.`);
 }
 
 rmSync(OUT, { recursive: true, force: true });
 cpSync(STORYBOOK, OUT, { recursive: true });
 cpSync(SITE, path.join(OUT, BASE), { recursive: true });
+const hasSamples = existsSync(path.join(SAMPLES, 'index.json'));
+if (hasSamples) cpSync(SAMPLES, path.join(OUT, 'samples'), { recursive: true });
 
 const walk = (dir) =>
   readdirSync(dir).flatMap((name) => {
@@ -82,5 +103,6 @@ if (problems.length) fail(`the assembled site would not load:\n  ${problems.join
 
 console.log(
   `\nAssembled ${path.relative(ROOT, OUT)}/: Storybook at /, the site at /${BASE}/ ` +
-    `(${pages.length} pages, ${assets.size} referenced assets, all present).`,
+    `(${pages.length} pages, ${assets.size} referenced assets, all present), ` +
+    (hasSamples ? 'the samples at /samples/.' : 'no samples.'),
 );

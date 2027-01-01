@@ -88,7 +88,7 @@ const datasetById = (id: string): LabDataset => LAB_DATASETS.find((dataset) => d
 
 function Cell({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <figure className="flex min-w-0 flex-col gap-1 border border-edge-subtle bg-surface-raised p-2">
+    <figure className="flex min-w-0 flex-col gap-1 bg-surface-raised p-2">
       <figcaption className="font-mono text-xs text-content-secondary">{label}</figcaption>
       {children}
     </figure>
@@ -101,7 +101,7 @@ function ContactSheet(args: LabArgs) {
       {LAB_DATASETS.map((dataset) => (
         <section key={dataset.id} aria-label={`${dataset.label} dataset`} className="flex flex-col gap-2">
           <header className="flex flex-wrap items-baseline gap-x-3">
-            <h3 className="font-mono text-sm font-bold uppercase">{dataset.label}</h3>
+            <h3 className="text-sm font-bold">{dataset.label}</h3>
             <p className="font-mono text-xs text-content-muted">{dataset.stresses}</p>
           </header>
           <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-4">

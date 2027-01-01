@@ -6,8 +6,11 @@
  * page uses to apply the result to its records.
  */
 
-/** `=` equals, `!=` does not equal, `~` contains, `!~` does not contain. */
-export type FilterOperator = '=' | '!=' | '~' | '!~';
+import { filters as filtersMessages } from '../messages/en/controls';
+import type { MessagesOf } from '../messages/messages';
+
+/** `=` equals, `!=` does not equal, `~` contains, `!~` does not contain. `>`, `>=`, `<` and `<=` compare numbers. */
+export type FilterOperator = '=' | '!=' | '~' | '!~' | '>' | '>=' | '<' | '<=';
 
 /**
  * One condition. Free text — a search across every value — is
@@ -27,7 +30,7 @@ export const FREE_TEXT_KEY = '*';
 export type FilterParseResult = { ok: true; filter: Filter } | { ok: false; error: string };
 
 /** Every operator, longest first so `!=` is never read as `!` then `=`. */
-export const FILTER_OPERATORS: readonly FilterOperator[] = ['!=', '!~', '=', '~'];
+export const FILTER_OPERATORS: readonly FilterOperator[] = ['!=', '!~', '>=', '<=', '=', '~', '>', '<'];
 
 /** A word for each operator, for an accessible name or a hint. */
 export const FILTER_OPERATOR_LABELS: Record<FilterOperator, string> = {
@@ -35,7 +38,14 @@ export const FILTER_OPERATOR_LABELS: Record<FilterOperator, string> = {
   '!=': 'does not equal',
   '~': 'contains',
   '!~': 'does not contain',
+  '>': 'is more than',
+  '>=': 'is at least',
+  '<': 'is less than',
+  '<=': 'is at most',
 };
+
+/** The operators that compare numbers. */
+const COMPARE: ReadonlySet<FilterOperator> = new Set(['>', '>=', '<', '<=']);
 
 const WHOLE_QUOTED = /^"((?:[^"\\]|\\.)*)"$/;
 
@@ -48,6 +58,26 @@ function quote(text: string): string {
   return `"${text.replace(/(["\\])/g, '\\$1')}"`;
 }
 
+const NUMBER = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i;
+const STARTS_AS_NUMBER = /^[+-]?\.?\d/;
+/** Text that ends in what could be a field name, or is `*`. `a-` is not one, so `a->5` stays text; nor is `3`, so `3>2` does. */
+const ENDS_IN_FIELD = /^\*$|(?:^|\s)[\p{L}_][^\s<>"!]*(?<!-)$/u;
+
+/**
+ * Whether the `<` or `>` at `index` compares. They are common in text people
+ * search for (`List<string>`, `a -> b`), so one counts only where a comparison
+ * is the likely meaning: a field before it, and a number after it or nothing yet.
+ */
+function comparisonAt(text: string, index: number): FilterOperator | null {
+  const bare = text[index] as '<' | '>';
+  const operator: FilterOperator = text[index + 1] === '=' ? `${bare}=` : bare;
+  const before = text.slice(0, index).trim();
+  const after = unquote(text.slice(index + operator.length).trim());
+  const compares = before === '' ? STARTS_AS_NUMBER.test(after)
+    : ENDS_IN_FIELD.test(before) && (operator !== bare || after === '' || STARTS_AS_NUMBER.test(after));
+  return compares ? operator : null;
+}
+
 /** The first operator in `text` and where it starts, or null. */
 function findOperator(text: string): { index: number; operator: FilterOperator } | null {
   for (let index = 0; index < text.length; index += 1) {
@@ -58,6 +88,10 @@ function findOperator(text: string): { index: number; operator: FilterOperator }
       return { index, operator: `!${text[index + 1]}` as FilterOperator };
     }
     if (char === '=' || char === '~') return { index, operator: char };
+    if (char === '<' || char === '>') {
+      const operator = comparisonAt(text, index);
+      if (operator) return { index, operator };
+    }
   }
   return null;
 }
@@ -69,10 +103,14 @@ function findOperator(text: string): { index: number; operator: FilterOperator }
  * - `key op value`, whitespace around the operator ignored: `status != 500`.
  * - A value in double quotes keeps its spaces and may hold `"` as `\"`:
  *   `route="/v1/orders"`.
+ * - `<`, `<=`, `>` and `>=` take a plain number: `duration > 5`. Elsewhere `<`
+ *   and `>` are part of the text, as in `List<string>`.
  * - Text with no operator, or text wholly in quotes, is free text.
  * - An operator with nothing before it, or nothing after it, is an error.
+ *
+ * @param messages the words an error is said in, English when left out
  */
-export function tryParseFilter(text: string): FilterParseResult | null {
+export function tryParseFilter(text: string, messages: MessagesOf<'filters'> = filtersMessages): FilterParseResult | null {
   const trimmed = text.trim();
   if (!trimmed) return null;
   if (WHOLE_QUOTED.test(trimmed)) {
@@ -82,11 +120,15 @@ export function tryParseFilter(text: string): FilterParseResult | null {
   if (!found) return { ok: true, filter: { key: FREE_TEXT_KEY, operator: '~', value: trimmed } };
   const key = trimmed.slice(0, found.index).trim();
   const rawValue = trimmed.slice(found.index + found.operator.length).trim();
-  if (!key) return { ok: false, error: `Add a field name before ${found.operator}, as in service${found.operator}checkout.` };
-  if (/[\s!]/.test(key)) return { ok: false, error: `“${key}” is not a field name. Field names have no spaces; put text in quotes to search for it.` };
+  const compares = COMPARE.has(found.operator);
+  if (!key) return { ok: false, error: messages.missingField(found.operator, compares ? `duration${found.operator}5` : `service${found.operator}checkout`) };
+  if (/[\s!]/.test(key)) return { ok: false, error: messages.notField(key) };
   const value = unquote(rawValue);
   if (!rawValue || (!value && !WHOLE_QUOTED.test(rawValue))) {
-    return { ok: false, error: `Add a value after ${key}${found.operator}.` };
+    return { ok: false, error: messages.missingValue(`${key}${found.operator}`) };
+  }
+  if (compares && !NUMBER.test(value)) {
+    return { ok: false, error: messages.notNumber(value, `${key}${found.operator}5`) };
   }
   return { ok: true, filter: { key, operator: found.operator, value } };
 }
@@ -104,7 +146,7 @@ export function parseFilter(text: string): Filter | null {
 
 /** Whether a free-text value must be quoted to survive a round trip. */
 function freeTextNeedsQuotes(value: string): boolean {
-  return value === '' || value !== value.trim() || value.startsWith('"') || /[=~]/.test(value);
+  return value === '' || value !== value.trim() || value.startsWith('"') || /[=~]/.test(value) || findOperator(value) !== null;
 }
 
 function valueNeedsQuotes(value: string): boolean {
@@ -113,14 +155,17 @@ function valueNeedsQuotes(value: string): boolean {
 
 /**
  * The expression a filter was written as — `service=checkout`, or the bare
- * text for free text. `parseFilter(formatFilter(f))` gives `f` back.
+ * text for free text. `parseFilter(formatFilter(f))` gives `f` back, for any
+ * filter `parseFilter` can return.
  */
 export function formatFilter(filter: Filter): string {
   if (filter.key === FREE_TEXT_KEY && filter.operator === '~') {
     return freeTextNeedsQuotes(filter.value) ? quote(filter.value) : filter.value;
   }
   const value = valueNeedsQuotes(filter.value) ? quote(filter.value) : filter.value;
-  return `${filter.key}${filter.operator}${value}`;
+  // `a>` equals 5 is `a> =5`: without the space it reads as `a` is at least 5.
+  const gap = filter.operator === '=' && /[<>]$/.test(filter.key) ? ' ' : '';
+  return `${filter.key}${gap}${filter.operator}${value}`;
 }
 
 /**
@@ -176,6 +221,12 @@ function everyScalar(value: unknown): string[] {
   return scalars(value);
 }
 
+/** Whether any candidate that is a number compares as asked. */
+function someNumber(candidates: string[], value: string, holds: (candidate: number, limit: number) => boolean): boolean {
+  if (!NUMBER.test(value)) return false;
+  return candidates.some((candidate) => NUMBER.test(candidate) && holds(Number(candidate), Number(value)));
+}
+
 function matchOne(candidates: string[], filter: Filter): boolean {
   const needle = filter.value.toLowerCase();
   switch (filter.operator) {
@@ -187,21 +238,41 @@ function matchOne(candidates: string[], filter: Filter): boolean {
       return candidates.some((candidate) => candidate.toLowerCase().includes(needle));
     case '!~':
       return !candidates.some((candidate) => candidate.toLowerCase().includes(needle));
+    case '>':
+      return someNumber(candidates, filter.value, (candidate, limit) => candidate > limit);
+    case '>=':
+      return someNumber(candidates, filter.value, (candidate, limit) => candidate >= limit);
+    case '<':
+      return someNumber(candidates, filter.value, (candidate, limit) => candidate < limit);
+    case '<=':
+      return someNumber(candidates, filter.value, (candidate, limit) => candidate <= limit);
   }
 }
 
 /**
- * Whether a record satisfies every filter (AND; no filters matches all).
+ * Whether a record satisfies the filters (no filters matches all).
  *
+ * - Filters combine with AND, except that several `=` on one field are a choice:
+ *   `status=failed` with `status=cancelled` matches either.
  * - `=` and `!=` compare exactly; `~` and `!~` are case-insensitive substring tests.
+ * - `>`, `>=`, `<` and `<=` compare numbers, and never match a value that is not one.
+ *   They are JavaScript numbers: past about 16 digits, neighbours compare as equal.
  * - Numbers and booleans compare by their string form, so `status=500` works.
- * - An array matches `=`/`~` when any element does; `!=`/`!~` when none does.
- * - A missing field never equals or contains anything, so it passes `!=` and `!~`.
+ * - An array matches when any element does; `!=`/`!~` when none does.
+ * - A missing field has no value to match, so it passes only `!=` and `!~`.
  * - Key `*` searches every string, number and boolean in the record, nested included.
  */
 export function matchFilters(record: Record<string, unknown>, filters: readonly Filter[]): boolean {
-  return filters.every((filter) => {
+  // Each field that has an `=`, and whether any of its `=` has matched.
+  const choices = new Map<string, boolean>();
+  for (const filter of filters) {
     const candidates = filter.key === FREE_TEXT_KEY ? everyScalar(record) : scalars(lookupField(record, filter.key));
-    return matchOne(candidates, filter);
-  });
+    const matches = matchOne(candidates, filter);
+    if (filter.operator === '=' && filter.key !== FREE_TEXT_KEY) {
+      choices.set(filter.key, matches || choices.get(filter.key) === true);
+    } else if (!matches) {
+      return false;
+    }
+  }
+  return [...choices.values()].every(Boolean);
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { CodeTab, CodeTabs } from '@rtkelly-labs/design-system';
 import { Article, Heading } from '@/components/docs/Article';
 import { Code } from '@/components/docs/Code';
@@ -27,7 +28,7 @@ export default function InstallationPage() {
         </CodeTab>
       </CodeTabs>
       <p>
-        Peer requirements: React 18 or 19, and Tailwind v4. The interaction layer is <code>@base-ui/react</code>, installed as
+        Peer requirements: React 19, and Tailwind v4. The interaction layer is <code>@base-ui/react</code>, installed as
         a dependency. Do not add a second focus-management library alongside it.
       </p>
 
@@ -50,7 +51,7 @@ export default function InstallationPage() {
 
       <Heading article={article} id="provider" />
       <p>
-        <code>ThemeProvider</code> owns the level (<code>midnight</code> or <code>sketch</code>). It sets{' '}
+        <code>ThemeProvider</code> owns the level (<code>slate</code> or <code>sketch</code>). It sets{' '}
         <code>data-theme</code> on the document, and every role token resolves from that. Mount it once, near the root, in a
         client component.
       </p>
@@ -61,7 +62,7 @@ export default function InstallationPage() {
 import { ThemeProvider } from '@rtkelly-labs/design-system';
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  return <ThemeProvider defaultLevel="midnight">{children}</ThemeProvider>;
+  return <ThemeProvider defaultLevel="slate">{children}</ThemeProvider>;
 }`}
       />
 
@@ -77,7 +78,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         code={`import { getThemeInitScript } from '@rtkelly-labs/design-system';
 
 export function ThemeInitScript() {
-  return <script dangerouslySetInnerHTML={{ __html: getThemeInitScript({ defaultLevel: 'midnight' }) }} />;
+  return <script dangerouslySetInnerHTML={{ __html: getThemeInitScript({ defaultLevel: 'slate' }) }} />;
 }`}
       />
       <Code
@@ -88,7 +89,7 @@ import { ThemeInitScript } from './theme-init-script';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="midnight" suppressHydrationWarning>
+    <html lang="en" data-theme="slate" suppressHydrationWarning>
       <head>
         <ThemeInitScript />
       </head>
@@ -103,6 +104,32 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <code>suppressHydrationWarning</code> is needed because the script may change <code>data-theme</code> before
         React hydrates. The helper is server-safe, so the server layout writes the script into the static HTML
         before first paint.
+      </p>
+
+      <Heading article={article} id="accessibility" />
+      <p>
+        <code>A11yProvider</code> gives every reader settings for colours, contrast, motion, the size of text, density and the size of targets, and keeps
+        what they choose. Mount it inside <code>ThemeProvider</code>, and add <code>getA11yInitScript()</code> to the script
+        in the head, so a choice is there from the first paint. <code>AppShell</code> and <code>DocsHeader</code> then
+        show the settings by themselves, with the theme first. In a header of your own, place
+        an <code>A11yMenu</code>.
+      </p>
+      <p>
+        Until a reader chooses, controls are roomier on a touch screen. To decide the density of your site yourself, give
+        the same one to <code>{'<A11yProvider density="compact">'}</code> and <code>{"getA11yInitScript({ density: 'compact' })"}</code>.
+        For a page that should start at another, give both <code>{"pageDensity: { '/board': 'compact' }"}</code>; <code>/boards/*</code> is
+        every page under <code>/boards</code>. A touch screen keeps its room, and what a reader chooses always goes first.
+      </p>
+      <Code
+        title="app/providers.tsx"
+        code={`<ThemeProvider defaultLevel="slate">
+  <A11yProvider settingsHref="/display">{children}</A11yProvider>
+</ThemeProvider>`}
+      />
+      <p>
+        <code>settingsHref</code> is optional. It is the address of a page of yours with <code>{'<DisplaySettings />'}</code> on
+        it, such as <Link href="/display">the one here</Link>. The panels then hold the theme, the text and the density, whatever
+        else the reader has changed, and a link to that page. Without it they hold every setting.
       </p>
 
       <Heading article={article} id="nextjs" />
@@ -144,17 +171,17 @@ export default function Page() {
 
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
-import { forwardRef } from 'react';
+import type { RefAttributes } from 'react';
 import { LinkProvider, ThemeProvider, type LinkComponentProps } from '@rtkelly-labs/design-system';
 
-const RouterLink = forwardRef<HTMLAnchorElement, LinkComponentProps>(function RouterLink({ href, ...rest }, ref) {
+function RouterLink({ ref, href, ...rest }: LinkComponentProps & RefAttributes<HTMLAnchorElement>) {
   return <NextLink ref={ref} href={href} {...rest} />;
-});
+}
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   return (
-    <ThemeProvider defaultLevel="midnight">
+    <ThemeProvider defaultLevel="slate">
       <LinkProvider component={RouterLink} isCurrent={(href) => href === pathname}>
         {children}
       </LinkProvider>
@@ -178,9 +205,9 @@ import { Button } from '@rtkelly-labs/design-system';
 export function DeployButton() {
   return (
     <div className="border-2 border-edge-strong bg-surface-raised p-6 shadow-hard-md">
-      <p className="mb-4 font-mono text-sm text-content-secondary">&gt; billing-api 3f9c2e1 is ready</p>
-      <Button variant="primary" bracketed onClick={() => console.log('deploy')}>
-        DEPLOY
+      <p className="mb-4 font-mono text-sm text-content-secondary">billing-api 3f9c2e1 is ready</p>
+      <Button variant="primary" onClick={() => console.log('deploy')}>
+        Deploy
       </Button>
     </div>
   );

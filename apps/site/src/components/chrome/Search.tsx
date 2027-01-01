@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { Input, Modal } from '@rtkelly-labs/design-system';
@@ -26,7 +26,7 @@ const SearchContext = createContext<SearchContextValue>({ open: () => {} });
 
 export const useSearch = () => useContext(SearchContext);
 
-const isTypingTarget = (target: EventTarget | null) =>
+export const isTypingTarget = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
 
@@ -40,12 +40,16 @@ export function SearchProvider({ entries, children }: { entries: readonly Search
     setOpen(true);
   }, []);
 
+  // In the docs the index is the search, and answers these keys itself.
+  const inDocs = /^\/docs(\/|$)/.test(usePathname());
+
   const openRef = useRef(isOpen);
   useEffect(() => {
     openRef.current = isOpen;
   }, [isOpen]);
 
   useEffect(() => {
+    if (inDocs) return;
     const onKey = (event: globalThis.KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
@@ -58,26 +62,26 @@ export function SearchProvider({ entries, children }: { entries: readonly Search
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
+  }, [open, inDocs]);
 
   const value = useMemo(() => ({ open }), [open]);
 
   return (
     <SearchContext.Provider value={value}>
       {children}
-      <SearchDialog key={session} entries={entries} isOpen={isOpen} onClose={() => setOpen(false)} />
+      <SearchDialog key={session} entries={entries} open={isOpen} onOpenChange={setOpen} />
     </SearchContext.Provider>
   );
 }
 
 function SearchDialog({
   entries,
-  isOpen,
-  onClose,
+  open,
+  onOpenChange,
 }: {
   entries: readonly SearchEntry[];
-  isOpen: boolean;
-  onClose: () => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }) {
   const router = useRouter();
   const uid = useId();
@@ -96,45 +100,50 @@ function SearchDialog({
   // search dialog wants the input instead, and the package offers no
   // `initialFocus` override — so focus moves one frame after open.
   useEffect(() => {
-    if (!isOpen) return;
+    if (!open) return;
     const frame = requestAnimationFrame(() => document.getElementById(inputId)?.focus());
     return () => cancelAnimationFrame(frame);
-  }, [isOpen, inputId]);
+  }, [open, inputId]);
 
   const go = (entry: SearchEntry | undefined) => {
     if (!entry) return;
-    onClose();
+    onOpenChange(false);
     router.push(entry.href);
+  };
+
+  const optionId = (entry: SearchEntry) => `${uid}-opt-${entry.id}`;
+  const moveTo = (index: number) => {
+    const entry = results[index];
+    if (!entry) return;
+    setActive(index);
+    document.getElementById(optionId(entry))?.scrollIntoView({ block: 'nearest' });
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      setActive((i) => (results.length ? (i + 1) % results.length : 0));
+      moveTo((active + 1) % results.length);
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
-      setActive((i) => (results.length ? (i - 1 + results.length) % results.length : 0));
+      moveTo((active - 1 + results.length) % results.length);
     } else if (event.key === 'Home') {
       event.preventDefault();
-      setActive(0);
+      moveTo(0);
     } else if (event.key === 'End') {
       event.preventDefault();
-      setActive(Math.max(0, results.length - 1));
+      moveTo(results.length - 1);
     } else if (event.key === 'Enter') {
       event.preventDefault();
       go(results[active]);
     }
   };
 
-  const activeId = results[active] ? `${uid}-opt-${results[active].id}` : undefined;
-  useEffect(() => {
-    if (isOpen && activeId) document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' });
-  }, [isOpen, activeId]);
+  const activeId = results[active] && optionId(results[active]);
 
   return (
     <Modal
-      isOpen={isOpen}
-      onClose={onClose}
+      open={open}
+      onOpenChange={onOpenChange}
       title="Search"
       className="max-w-2xl"
       footer={
@@ -153,6 +162,7 @@ function SearchDialog({
         onChange={(event) => {
           setQuery(event.target.value);
           setActive(0);
+          document.getElementById(listId)?.scrollTo({ top: 0 });
         }}
         onKeyDown={onKeyDown}
         role="combobox"
@@ -165,9 +175,9 @@ function SearchDialog({
       <p className="mt-4 mb-2 font-mono text-xs font-bold text-content-muted" aria-live="polite">
         {query.trim()
           ? results.length
-            ? `[ ${results.length} RESULT${results.length === 1 ? '' : 'S'} ]`
-            : `[ NO MATCHES FOR “${query.trim()}” ]`
-          : '[ PAGES ]'}
+            ? `${results.length} ${results.length === 1 ? 'result' : 'results'}`
+            : `No matches for “${query.trim()}”`
+          : 'Pages'}
       </p>
 
       <ul id={listId} role="listbox" aria-label="Results" className="m-0 max-h-[50vh] list-none overflow-y-auto p-0">
@@ -180,7 +190,7 @@ function SearchDialog({
             // eslint-disable-next-line jsx-a11y/click-events-have-key-events
             <li
               key={entry.id}
-              id={`${uid}-opt-${entry.id}`}
+              id={optionId(entry)}
               role="option"
               aria-selected={selected}
               onMouseMove={() => setActive(index)}
@@ -196,7 +206,7 @@ function SearchDialog({
                 {entry.page ? <span className="text-content-muted">{entry.page} › </span> : null}
                 <span className="font-bold">{entry.title}</span>
               </span>
-              <span className="shrink-0 text-xs uppercase tracking-wide text-content-muted">{entry.trail}</span>
+              <span className="shrink-0 text-xs text-content-muted">{entry.trail}</span>
             </li>
           );
         })}

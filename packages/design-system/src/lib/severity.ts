@@ -10,7 +10,7 @@ import type { AccentToken } from './theme';
 /** Log levels, OpenTelemetry's severity names in lower case. */
 export type LogSeverity = 'trace' | 'debug' | 'info' | 'warn' | 'error' | 'fatal';
 /** Alert lifecycle states. */
-export type AlertState = 'firing' | 'pending' | 'resolved' | 'silenced';
+export type AlertState = 'firing' | 'pending' | 'acknowledged' | 'silenced' | 'resolved';
 /** Alert or incident severity. */
 export type AlertSeverity = 'critical' | 'warning' | 'info';
 /** Every word `SeverityBadge` knows. */
@@ -29,8 +29,9 @@ export const SEVERITY_ACCENTS: Readonly<Record<Severity, AccentToken>> = {
   fatal: 'danger',
   firing: 'danger',
   pending: 'warning',
-  resolved: 'success',
+  acknowledged: 'quiet',
   silenced: 'quiet',
+  resolved: 'success',
   critical: 'danger',
   warning: 'warning',
 };
@@ -40,3 +41,7 @@ export function severityAccent(severity: string): AccentToken {
   return SEVERITY_ACCENTS[severity as Severity] ?? 'quiet';
 }
 
+/** The word shown and spoken for a severity: `warn` is "Warn". */
+export function severityLabel(severity: Severity): string {
+  return severity.charAt(0).toUpperCase() + severity.slice(1);
+}

@@ -1,22 +1,9 @@
-import { forwardRef } from 'react';
-import type { ReactNode } from 'react';
+import type { ReactNode, RefAttributes } from 'react';
 import { Card } from '../../components/Card';
 
 // The frame the three signed-out flows share: one narrow column, a panel, a
 // heading and an optional line under the panel. Composed from `Card` and
-// layout utilities. Two things in here are not a system answer; #252
-// records both as findings, filed as #300, rather than inventing them:
-//
-// - The heading. `PageTitle` is a double-bordered display title and
-//   `PageHeader` a raised band; neither fits the top of a form panel, so the
-//   heading is typography utilities over roles, as `AccountSettingsForm`'s is.
-// - `TEXT_LINK`. A link outside `Prose` has no styling of its own, so the
-//   "forgotten your password?" line spells one out. It matches the link
-//   `ErrorSummary` draws, over the accent rather than the danger role.
-
-/** An inline text link, outside `Prose`. See the note above. */
-export const TEXT_LINK =
-  'font-bold text-accent-primary underline underline-offset-4 hover:no-underline';
+// layout utilities.
 
 export interface AuthFrameProps {
   /** The page's `h1`. */
@@ -35,9 +22,8 @@ export interface AuthFrameProps {
  * heading is then the first thing read, rather than the reader being left on
  * a button that no longer exists.
  */
-export const AuthFrame = forwardRef<HTMLHeadingElement, AuthFrameProps>(function AuthFrame(
-  { title, lede, children, footer },
-  ref,
+export function AuthFrame(
+  { ref, title, lede, children, footer }: AuthFrameProps & RefAttributes<HTMLHeadingElement>,
 ) {
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-6">
@@ -46,7 +32,7 @@ export const AuthFrame = forwardRef<HTMLHeadingElement, AuthFrameProps>(function
           <h1
             ref={ref}
             tabIndex={-1}
-            className="font-display text-2xl font-bold uppercase text-content-primary"
+            className="m-0 type-heading-3 text-content-primary"
           >
             {title}
           </h1>
@@ -57,7 +43,14 @@ export const AuthFrame = forwardRef<HTMLHeadingElement, AuthFrameProps>(function
       {footer && <p className="font-mono text-sm text-content-secondary">{footer}</p>}
     </div>
   );
-});
+}
+
+/**
+ * A ref for the heading of a screen that replaces a form: focus goes there
+ * rather than being dropped with the button that held it. React calls it when
+ * the screen is drawn, so nothing has to watch for the change.
+ */
+export const focusHeading = (heading: HTMLHeadingElement | null) => heading?.focus();
 
 /** A pause standing in for the network, so the pending state is visible. */
 export function respondAfter<T>(ms: number, value: T): Promise<T> {

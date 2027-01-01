@@ -1,18 +1,27 @@
 'use client';
 
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactElement, ReactNode, RefAttributes } from 'react';
+import { ChevronLeftIcon, ChevronRightIcon, MoreIcon } from '../icons';
 import { cn } from '../lib/recipe';
 import { paginationRange } from './paginationRange';
+import { useMessages } from './LocaleProvider';
+import { pagination as paginationMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 export interface PaginationProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
-  /** How many pages there are. The last page's number, not an index. */
-  totalPages: number;
+  /**
+   * How many pages there are. The last page's number, not an index. Leave it out
+   * when nobody has counted, and give `hasNext`: the strip then ends at the
+   * current page.
+   */
+  totalPages?: number;
   /**
    * The page being shown, counted from 1. Marked `aria-current="page"` in the
    * page list; out-of-range values render the nearest real page as current.
    */
   currentPage: number;
+  /** Whether there is a page after this one. Read only when `totalPages` is left out. */
+  hasNext?: boolean;
   /**
    * Callback mode: every control is a `<button type="button">` and pressing one
    * calls this with the page it names. Pressing the current page does not call
@@ -21,54 +30,41 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
   onPageChange?: (page: number) => void;
   /**
    * Navigation mode: every control is an `<a>` to the URL this returns, so
-   * paging survives middle-click and is crawlable. PREV and NEXT carry
+   * paging survives middle-click and is crawlable. The ends carry
    * `rel="prev"` / `rel="next"`. Takes precedence over `onPageChange` when both
    * are given. Deliberately a function rather than a router: the component
    * never imports one.
    */
   getPageHref?: (page: number) => string;
-  /** Merged into the root's classes. For placement — margins, width — not colour. */
+  /**
+   * Makes the gaps and the narrow `7 of 20` pressable. It is given the button
+   * and returns it with something to open, such as a `Popover` with a field for
+   * the page. `TablePagination` does this for you. Not used without `totalPages`.
+   */
+  renderJump?: (trigger: ReactElement) => ReactNode;
+  /** The navigation region's name. Two on one page need two names. The `label` message when left out. */
+  label?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'pagination'>;
+  /** Merged into the root's classes. For placement — margins, width, `text-end` — not colour. */
   className?: string;
 }
 
 /*
- * Every box in the strip is the current step of the control scale — its
- * container's (ADR 0012), `md` (40px) outside any — a fixed border box with its
- * label centred, so the strip is the height of a `Button` beside it, and the
- * pressed current page sits level with the rest.
+ * Every cell is the current step of the control scale (ADR 0012), and carries the strip's marker on
+ * its top edge, with as much below so the number stays centred. The strip sits on the root's rule, so the current page is a thicker piece of that rule.
  */
-const STEP = 'inline-flex items-center justify-center h-control text-control';
-
-const activeBtnClasses =
-  STEP + ' border-2 border-edge-strong text-content-inverse px-control font-bold strong:shadow-hard-md hover:shadow-hard-lg active:translate-x-1 active:translate-y-1 active:shadow-none transition-all';
-const disabledBtnClasses =
-  STEP + ' cursor-not-allowed opacity-50 border-2 border-edge-strong bg-surface-raised text-content-primary px-control font-bold';
-
-/*
- * A page item shares the ends' press language and swaps their fill for the
- * resting surface. The current page is told apart two ways, only one of them
- * colour: it is filled, and it sits pressed in — offset, shadowless — where the
- * others stand proud. `aria-current` says it to a screen reader.
- *
- * The ellipses are `aria-hidden`: a gap is visual shorthand, and the page
- * labels either side of it already say what is missing.
- */
-const pageItemClasses = STEP + ' min-w-control px-2 font-bold border-2 border-edge-strong';
-
-/*
- * PREV, NEXT and the status never wrap their own text. At a phone's width the
- * ends take the `sm` step's inset instead of the `md` one, which lets the three sit
- * on one line at 412px rather than breaking `<< PREV` over two.
- */
-const endClasses = 'whitespace-nowrap px-control-sm md:px-control';
-const pageClasses = cn(activeBtnClasses, pageItemClasses, 'bg-surface-base text-content-primary');
-const currentPageClasses = cn(
-  pageItemClasses,
-  'bg-accent-secondary text-content-inverse translate-x-1 translate-y-1',
-);
+const CELL =
+  'inline-flex h-control min-w-control w-full items-center justify-center border-y-4 border-b-transparent text-control tabular-nums transition-colors motion-reduce:transition-none focus-visible:relative focus-visible:z-10';
+const LIVE = 'cursor-pointer border-t-transparent text-content-secondary hover:border-t-edge-default hover:text-content-primary aria-expanded:border-t-edge-default';
+// The muted role and never a fade, which took the mark below the contrast floor on both levels.
+const OFF = 'cursor-not-allowed border-t-transparent text-content-muted';
+const CURRENT = 'border-t-accent-primary type-strong text-content-primary';
+// As wide as it is on the last page, from `::after`, so that paging does not move the arrows.
+const STATUS = 'flex-col px-control whitespace-nowrap after:invisible after:h-0 after:overflow-hidden after:content-[attr(data-widest)]';
 
 /**
- * Previous / next paging with a numbered page list, in one of two modes.
+ * A strip of page numbers between a previous and a next, in one of two modes.
  *
  * **Callback mode** — pass `onPageChange` and every control is a button. **Navigation
  * mode** — pass `getPageHref` and every control is a link, the same split `Button`
@@ -76,134 +72,88 @@ const currentPageClasses = cn(
  * knows about a router, which is what lets any app use it.
  *
  * The page list is first, last, the current page with one neighbour either side,
- * and at most two ellipses — seven slots once there are more than seven pages,
- * whatever the current page, so the strip never changes width as the reader
- * clicks along it. Below the `md` breakpoint the list gives way to the
- * `7 / 20` status rather than wrapping onto a second line.
+ * and at most two gaps — seven slots once there are more than seven pages, each as
+ * wide as the longest number, so nothing moves as the reader clicks along it. In a
+ * container under 30rem the list gives way to `7 of 20`, whatever the width of the
+ * window.
  *
- * At the ends PREV and NEXT stay in place and in the tab order, announced as
+ * At the ends the previous and next stay in place and in the tab order, announced as
  * unavailable with `aria-disabled` rather than vanishing from it with `disabled`.
+ *
+ * Under a table, use `TablePagination`, which also says which rows these are.
  *
  * ```tsx
  * <Pagination totalPages={20} currentPage={page} onPageChange={setPage} />
  * <Pagination totalPages={20} currentPage={7} getPageHref={(p) => `/blog/page/${p}`} />
  * ```
  */
-export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(function Pagination(
-  { totalPages, currentPage, onPageChange, getPageHref, className = '', ...props },
-  ref,
+export function Pagination(
+  { ref, totalPages, currentPage, hasNext = false, onPageChange, getPageHref, renderJump, label, className, labels, ...props }: PaginationProps & RefAttributes<HTMLDivElement>,
 ) {
-  // Normalised once, and everything below derives from it: the list, the end
-  // controls and the compact status. Clamping only the list left PREV asking
-  // for page 9 of 3 when a filter shrank `totalPages` under the caller.
-  const current = Math.min(Math.max(currentPage, 1), totalPages);
-  const hasPrev = current > 1;
-  const hasNext = current < totalPages;
-  const prevPageNum = current - 1;
-  const nextPageNum = current + 1;
-  const items = paginationRange(totalPages, current);
+  const messages = useMessages('pagination', paginationMessages, labels);
+  // Normalised once, and everything below derives from it. Clamping only the list left the previous
+  // end asking for page 9 of 3 when a filter shrank `totalPages` under the caller.
+  const known = totalPages !== undefined;
+  const current = Math.max(known ? Math.min(currentPage, totalPages) : currentPage, 1);
+  const items = known
+    ? paginationRange(totalPages, current)
+    : current > 5 ? [1, 'ellipsis-start' as const, current - 2, current - 1, current]
+    : Array.from({ length: current }, (_, i) => i + 1);
+  const longest = String(totalPages ?? current + 1).length;
+  const jump = known ? renderJump : undefined;
+  const status = messages.status(current, totalPages);
+  const widest = known ? messages.status(totalPages, totalPages) : undefined;
 
-  const go = (page: number) => {
-    if (onPageChange) onPageChange(page);
-  };
+  /** A way to a page: a link where it has a URL, and a button where it has not. */
+  const way = (page: number, children: ReactNode, rel: 'prev' | 'next' | undefined, props: { 'data-slot': string; 'aria-label': string; className: string; 'aria-current'?: 'page' }) =>
+    getPageHref ? <a href={getPageHref(page)} rel={rel} {...props}>{children}</a>
+      : <button type="button" onClick={page === current ? undefined : () => onPageChange?.(page)} {...props}>{children}</button>;
 
-  /*
-   * An end with nowhere to go. A button in both modes — a link with no
-   * destination is not a link — and `aria-disabled` rather than `disabled`, so
-   * it stays focusable and a screen reader meets it and hears that it is
-   * unavailable instead of finding it missing.
-   */
-  const renderDisabledEnd = (label: string, text: ReactNode): ReactNode => (
-    <button type="button" data-slot="pagination-end" className={cn(disabledBtnClasses, endClasses)} aria-disabled="true" aria-label={label}>
-      {text}
-    </button>
-  );
-
-  const renderEnd = (
-    page: number,
-    rel: 'prev' | 'next',
-    label: string,
-    text: ReactNode,
-    fill: string,
-  ): ReactNode => {
-    if (getPageHref) {
-      return (
-        <a href={getPageHref(page)} rel={rel} aria-label={label} data-slot="pagination-end" className={cn(activeBtnClasses, endClasses, fill)}>
-          {text}
-        </a>
-      );
-    }
-    return (
-      <button type="button" data-slot="pagination-end" onClick={() => go(page)} className={cn(activeBtnClasses, endClasses, fill)} aria-label={label}>
-        {text}
+  const end = (page: number, live: boolean, rel: 'prev' | 'next', name: string, icon: ReactNode) =>
+    live ? (
+      way(page, icon, rel, { 'data-slot': 'pagination-end', 'aria-label': name, className: cn(CELL, LIVE, 'text-content-primary') })
+    ) : (
+      // A button in both modes: a link with no destination is not a link.
+      <button type="button" data-slot="pagination-end" aria-disabled="true" aria-label={name} className={cn(CELL, OFF)}>
+        {icon}
       </button>
     );
-  };
-
-  const renderPage = (page: number): ReactNode => {
-    const isCurrent = page === current;
-    const label = `Page ${page}`;
-    const text = page;
-    const className = isCurrent ? currentPageClasses : pageClasses;
-
-    if (getPageHref) {
-      return (
-        <a
-          href={getPageHref(page)}
-          aria-label={label}
-          aria-current={isCurrent ? 'page' : undefined}
-          className={className}
-          data-slot="pagination-page"
-        >
-          {text}
-        </a>
-      );
-    }
-    return (
-      <button
-        type="button"
-        onClick={isCurrent ? undefined : () => go(page)}
-        aria-label={label}
-        aria-current={isCurrent ? 'page' : undefined}
-        className={className}
-        data-slot="pagination-page"
-      >
-        {text}
-      </button>
-    );
-  };
 
   return (
     <div
       ref={ref}
       data-slot="pagination"
-      className={cn('pt-6 pb-8 space-y-2 md:space-y-5', className)}
+      // A query container has no width of its own, so where its parent asks for one (a flex row, a
+      // shrink-to-fit box) it answers with the list's.
+      className={cn('@container min-w-0 max-w-full border-t border-edge-default [contain-intrinsic-inline-size:30rem]', className)}
       {...props}
     >
-      {/* The compact row is about 375px at the `lg` step on a phone; below `md` its gap is 8px, and
-          when it still runs out NEXT wraps under the row rather than past the container's edge. */}
-      <nav data-slot="pagination-nav" className="flex flex-wrap justify-between items-center gap-x-2 gap-y-2 md:gap-x-4 font-sans tabular-nums" aria-label="Pagination Navigation">
-        {hasPrev
-          ? renderEnd(prevPageNum, 'prev', 'Previous Page', 'Previous', 'bg-accent-primary')
-          : renderDisabledEnd('Previous Page', 'Previous')}
-        <span data-slot="pagination-status" className="inline-flex h-control items-center text-control md:hidden whitespace-nowrap text-content-primary font-bold border-2 border-edge-strong px-control-sm bg-surface-base">
-          {current} / {totalPages}
-        </span>
-        <ul data-slot="pagination-list" className="hidden md:flex items-center gap-3">
-          {items.map((item) =>
-            typeof item === 'number' ? (
-              <li key={item}>{renderPage(item)}</li>
-            ) : (
-              <li key={item} aria-hidden="true" data-slot="pagination-ellipsis" className="inline-flex h-control min-w-control items-center justify-center text-control font-bold text-content-primary">
-                ...
-              </li>
-            ),
-          )}
+      <nav data-slot="pagination-nav" aria-label={label ?? messages.label}>
+        <ul
+          data-slot="pagination-list"
+          className="-mt-px inline-flex max-w-full align-top text-control"
+          style={{ '--cell': `max(var(--ds-control-height), ${longest}ch + 18px)` } as CSSProperties}
+        >
+          <li>{end(current - 1, current > 1, 'prev', messages.previous, <ChevronLeftIcon size="md" />)}</li>
+          <li className="@[30rem]:hidden">
+            {jump
+              ? jump(<button type="button" data-slot="pagination-status" data-widest={widest} className={cn(CELL, LIVE, STATUS)}>{status}</button>)
+              : <span data-slot="pagination-status" data-widest={widest} className={cn(CELL, STATUS, 'border-t-transparent text-content-secondary')}>{status}</span>}
+          </li>
+          {items.map((item) => (
+            <li key={item} aria-hidden={typeof item === 'string' && !jump ? true : undefined} className="hidden w-(--cell) min-w-control @[30rem]:block">
+              {typeof item === 'number' ? (
+                way(item, item, undefined, { 'data-slot': 'pagination-page', 'aria-label': messages.page(item), 'aria-current': item === current ? 'page' : undefined, className: cn(CELL, item === current ? CURRENT : LIVE) })
+              ) : jump ? (
+                jump(<button type="button" data-slot="pagination-ellipsis" aria-label={item === 'ellipsis-start' ? messages.earlier : messages.later} className={cn(CELL, LIVE)}><MoreIcon size="sm" /></button>)
+              ) : (
+                <span data-slot="pagination-ellipsis" className={cn(CELL, 'border-t-transparent text-content-muted')}><MoreIcon size="sm" /></span>
+              )}
+            </li>
+          ))}
+          <li>{end(current + 1, known ? current < totalPages : hasNext, 'next', messages.next, <ChevronRightIcon size="md" />)}</li>
         </ul>
-        {hasNext
-          ? renderEnd(nextPageNum, 'next', 'Next Page', 'Next', 'bg-accent-tertiary')
-          : renderDisabledEnd('Next Page', 'Next')}
       </nav>
     </div>
   );
-});
+}

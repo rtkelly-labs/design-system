@@ -5,9 +5,8 @@ import { recipe } from '../lib/recipe';
  *
  * A module of its own, not a shared export from `Modal.tsx`: `src/index.ts`
  * re-exports that file wholesale, and a `recipe` in the published surface puts
- * `tailwind-variants`' types back into the `.d.ts` — which `lib/recipe.ts`
- * exists to prevent, since it would make swapping the engine a breaking
- * change. Nothing exports this one, so the types stay in.
+ * its slots and variants into the `.d.ts`, where renaming one is a breaking
+ * change. Nothing exports this one, so they stay in.
  *
  * `Modal` and `AlertDialog` are the same surface with different dismissal
  * contracts, so the surface is declared once. Two recipes would drift, and the
@@ -62,14 +61,15 @@ export const dialogSurface = recipe({
       + 'font-sans shadow-hard-lg transition-opacity duration-quick ease-brutalist '
       + 'data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 motion-reduce:transition-none',
     header:
-      'flex items-center justify-between border-b-2 border-edge-strong bg-surface-base px-6 py-4',
+      'flex items-center justify-between border-b-2 border-edge-strong bg-surface-base',
+    // The title holds the header's padding, so the close button beside it meets the header's edges.
     title:
-      'font-display text-xl font-bold text-content-primary',
-    // The header's whole corner, as on `floatingSurface`. `AlertDialog` has none, so the header keeps its own padding.
+      'px-6 py-4 type-heading-3 text-content-primary',
+    // The header's whole corner, as on `floatingSurface`.
     close:
-      '-my-4 -mr-6 flex w-15 shrink-0 cursor-pointer items-center justify-center self-stretch border-0 border-l-2 border-edge-strong bg-transparent '
+      'flex w-15 shrink-0 cursor-pointer items-center justify-center self-stretch border-0 border-l-2 border-edge-strong bg-transparent '
       + 'p-0 text-content-primary [--ds-focus-offset:-2px] hover:bg-content-primary hover:text-surface-base hover:outline-current!',
-    body: 'p-6 font-sans text-sm leading-relaxed text-content-primary',
+    body: 'p-6 type-body text-content-primary',
     // The footer is a row of the composition layer (ADR 0012): its step is
     // declared on it (`sm`), and its gap is that step's, so a caller's buttons
     // and the default Close agree without either being told a size.

@@ -16,23 +16,27 @@ type Story = StoryObj<typeof Modal>;
 /** Open on load, so the story shows the thing being documented. */
 export const Open: Story = {
   args: {
-    isOpen: true,
+    open: true,
     title: 'Confirm deploy',
-    onClose: () => {},
+    onOpenChange: () => {},
     children: 'This promotes the current build to production. The previous build stays reachable.',
   },
 };
 
+/**
+ * A `footer` in place of the Close button. For a question with a destructive answer, `AlertDialog`
+ * is the safer choice.
+ */
 export const WithFooter: Story = {
   args: {
-    isOpen: true,
+    open: true,
     title: 'Delete domain',
-    onClose: () => {},
+    onOpenChange: () => {},
     children: 'Removing this domain unhosts the site immediately. There is no undo.',
     footer: (
       <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
         <Button>Cancel</Button>
-        <Button bracketed variant="danger">Delete</Button>
+        <Button variant="danger">Delete</Button>
       </div>
     ),
   },
@@ -40,12 +44,12 @@ export const WithFooter: Story = {
 
 /** Interactive — the close affordance and backdrop only mean something with state. */
 export const Toggleable: Story = {
-  render: () => {
-    const [isOpen, setIsOpen] = useState(false);
+  render: function Render() {
+    const [open, setOpen] = useState(false);
     return (
       <div style={{ padding: '2rem' }}>
-        <Button bracketed onClick={() => setIsOpen(true)}>Open modal</Button>
-        <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title="Session expired">
+        <Button onClick={() => setOpen(true)}>Open modal</Button>
+        <Modal open={open} onOpenChange={setOpen} title="Session expired">
           Re-authenticate to continue. Unsaved changes are kept.
         </Modal>
       </div>

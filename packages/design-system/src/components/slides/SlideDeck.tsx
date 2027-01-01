@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, FileText, Maximize2, Minimize2, Play, Pause, Waves } from 'lucide-react';
+import { ChevronLeftIcon, ChevronRightIcon, CollapseIcon, ExpandIcon, FileIcon, PauseIcon, PlayIcon, WavesIcon } from '../../icons';
 import { useHotkeys, type RegisterableHotkey } from '@tanstack/react-hotkeys';
 import type { Background } from '../../lib/backgrounds/types';
 import { useControllableState } from '../../hooks/useControllableState';
@@ -9,6 +9,9 @@ import { Button } from '../Button';
 import { GeneratedBackground } from '../GeneratedBackground';
 import { Tooltip } from '../Tooltip';
 import type { SlideProps } from './Slide';
+import { useMessages } from '../LocaleProvider';
+import { slideDeck as slideDeckMessages } from '../../messages/en/shell';
+import type { Labels, MessagesOf } from '../../messages/messages';
 
 /**
  * The notes on one slide, if it has any.
@@ -40,6 +43,34 @@ function withoutBackground(node: React.ReactNode): React.ReactNode {
   return React.cloneElement(node, { background: undefined });
 }
 
+/** What a reader is told on reaching a slide: where it is, and its title if it has one. */
+function announcementOf(node: React.ReactNode, index: number, total: number, messages: MessagesOf<'slideDeck'>): string {
+  const title = React.isValidElement(node) ? (node.props as Partial<SlideProps>).title : undefined;
+  return messages.announce(index + 1, total, title || undefined);
+}
+
+/** Roles whose widgets use keys. In a menu or a tab strip the focused one may have `tabindex="-1"`. */
+const KEYED_ROLES = new Set([
+  'checkbox', 'combobox', 'grid', 'gridcell', 'listbox', 'menu', 'menubar', 'menuitem', 'menuitemcheckbox',
+  'menuitemradio', 'option', 'radio', 'radiogroup', 'scrollbar', 'searchbox', 'slider', 'spinbutton', 'switch',
+  'tab', 'tablist', 'textbox', 'tree', 'treegrid', 'treeitem',
+]);
+
+/**
+ * Whether the focused element has its own use for a key. A plain button or link only wants Space, so
+ * the arrows still page after a click on Next. Anything else a reader can focus (tabs, a slider, a
+ * scrolling code block) keeps every key. The key library already leaves form fields alone.
+ */
+function controlKeeps(event: KeyboardEvent): boolean {
+  // Not `event.target`, which is the host when the control is inside a shadow root.
+  const focused = event.composedPath()[0];
+  if (!(focused instanceof HTMLElement) || focused === document.body) return false;
+  const role = focused.getAttribute('role');
+  const isPlain = role ? role === 'button' || role === 'link' : focused.matches('button, a[href], summary, input');
+  if (isPlain) return event.key === ' ';
+  return focused.tabIndex >= 0 || KEYED_ROLES.has(role ?? '');
+}
+
 /**
  * One key on the deck's keyboard surface, as registered and as documented.
  * This array is the only place a deck key is written: `SlideDeck` registers
@@ -65,17 +96,25 @@ export interface SlideDeckHotkey {
   requires?: 'notes' | 'background';
 }
 
-export const SLIDE_DECK_HOTKEYS: readonly SlideDeckHotkey[] = [
-  { hotkey: 'ArrowRight', label: 'Next', description: 'Advance one slide, wrapping at the end', action: 'next' },
-  { hotkey: 'Space', label: 'Next', description: 'Advance one slide, as → does', action: 'next' },
-  { hotkey: 'ArrowLeft', label: 'Previous', description: 'Go back one slide, wrapping at the start', action: 'previous' },
-  { hotkey: 'F', label: 'Fullscreen', description: 'Toggle fullscreen on the deck frame', action: 'fullscreen', preventsDefault: false },
-  { hotkey: 'N', label: 'Notes', description: 'Toggle the presenter panel — bound only when a slide carries notes', action: 'notes', requires: 'notes' },
-  { hotkey: 'M', label: 'Motion', description: 'Hold the background still, or let it move — bound only when a slide has one', action: 'motion', requires: 'background' },
-];
+/** The deck's keys in the words given: the package's English, unless a translation is passed. */
+export function slideDeckHotkeys(messages: MessagesOf<'slideDeck'> = slideDeckMessages): readonly SlideDeckHotkey[] {
+  return [
+    { hotkey: 'ArrowRight', label: messages.keyNext, description: messages.keyNextDescription, action: 'next' },
+    { hotkey: 'Space', label: messages.keyNext, description: messages.keyNextAlsoDescription, action: 'next' },
+    { hotkey: 'ArrowLeft', label: messages.keyPrevious, description: messages.keyPreviousDescription, action: 'previous' },
+    { hotkey: 'F', label: messages.keyFullscreen, description: messages.keyFullscreenDescription, action: 'fullscreen', preventsDefault: false },
+    { hotkey: 'N', label: messages.keyNotes, description: messages.keyNotesDescription, action: 'notes', requires: 'notes' },
+    { hotkey: 'M', label: messages.keyMotion, description: messages.keyMotionDescription, action: 'motion', requires: 'background' },
+  ];
+}
+
+/** The keys in English, for a cheatsheet. `slideDeckHotkeys(messages)` gives them in other words. */
+export const SLIDE_DECK_HOTKEYS: readonly SlideDeckHotkey[] = slideDeckHotkeys();
 
 export interface SlideDeckProps {
+  /** The slides, in order. A stable array of `Slide`s. */
   children: React.ReactElement[];
+  /** Shape of the frame. Defaults to `16:9`; full screen ignores it. */
   aspectRatio?: '16:9' | '4:3';
   /**
    * Milliseconds between automatic advances. `0` — the default — disables
@@ -107,6 +146,8 @@ export interface SlideDeckProps {
    * and `M` hold it still. With `chrome` off there is no such control, so it is a still.
    */
   background?: Background;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'slideDeck'>;
 }
 
 /**
@@ -126,6 +167,9 @@ export interface SlideDeckProps {
  *
  * Keyboard: the bindings in `SLIDE_DECK_HOTKEYS` — `←`/`→` or space to page,
  * `F` for fullscreen, `N` for notes when any slide carries them, `M` to hold a background still.
+ * A focused control keeps the keys it uses itself: Space presses a button, and arrows move a slider.
+ *
+ * Moving to another slide is announced to a screen reader, except while autoplay is running.
  *
  * Slides are indexed by position, so the children must be a stable array. A
  * conditional slide that disappears shifts every index after it.
@@ -145,13 +189,24 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
   onSlideChange,
   chrome = true,
   background,
+  labels,
 }) => {
+  const messages = useMessages('slideDeck', slideDeckMessages, labels);
+  const hotkeys = useMemo(() => slideDeckHotkeys(messages), [messages]);
   const [currentSlide, setCurrentSlide] = useControllableState(slide, 0, onSlideChange);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [showNotes, setShowNotes] = useState(false);
   const [isStill, setIsStill] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // Nothing is announced until the deck has moved: the first slide is simply the page.
+  const [lastSlide, setLastSlide] = useState(currentSlide);
+  const [hasMoved, setHasMoved] = useState(false);
+  if (lastSlide !== currentSlide) {
+    setLastSlide(currentSlide);
+    setHasMoved(true);
+  }
 
   const totalSlides = React.Children.count(children);
   const slideList = React.Children.toArray(children);
@@ -191,11 +246,16 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
     if (!containerRef.current) return;
     if (!document.fullscreenElement) {
       containerRef.current.requestFullscreen().catch((err) => console.error(err));
-      setIsFullscreen(true);
     } else {
       document.exitFullscreen().catch((err) => console.error(err));
-      setIsFullscreen(false);
     }
+  }, []);
+
+  // The browser says, not the button: Escape leaves too, and a request can be refused.
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(document.fullscreenElement !== null && document.fullscreenElement === containerRef.current);
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
   }, []);
 
   const deckActions = useMemo(
@@ -215,6 +275,8 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
   // fire and does not preventDefault, but stays visible in devtools), and
   // single-key bindings default to `ignoreInputs` — the old handler stole
   // arrows and space from any focused text field, which this no longer does.
+  // `preventDefault` is off here because the library applies it before the
+  // callback, which is where a focused control gets to keep its key.
   // `stopPropagation: false` and the per-binding `preventsDefault` keep the
   // wired behaviour identical; `conflictBehavior: 'allow'` reproduces what
   // two `window` listeners did for two mounted decks — both respond, neither
@@ -222,15 +284,19 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
   // and Shift+N fired; the bindings are plain F and N, which is what a
   // presenter means.
   useHotkeys(
-    SLIDE_DECK_HOTKEYS.map((binding) => ({
+    hotkeys.map((binding) => ({
       hotkey: binding.hotkey,
-      callback: () => deckActions[binding.action](),
+      callback: (event: KeyboardEvent) => {
+        if (controlKeeps(event)) return;
+        if (binding.preventsDefault !== false) event.preventDefault();
+        deckActions[binding.action]();
+      },
       options: {
         enabled:
           chrome &&
           (binding.requires !== 'notes' || deckHasNotes) &&
           (binding.requires !== 'background' || deckHasBackground),
-        preventDefault: binding.preventsDefault !== false,
+        preventDefault: false,
         stopPropagation: false,
         conflictBehavior: 'allow',
         meta: { name: binding.label, description: binding.description },
@@ -299,37 +365,42 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
           borderTop: '2px solid var(--ds-border-strong)',
           backgroundColor: 'var(--ds-surface-base)',
           display: 'flex',
+          flexWrap: 'wrap',
+          gap: '0.75rem',
           justifyContent: 'space-between',
           alignItems: 'center',
           fontFamily: 'var(--ds-font-body)',
         }}
       >
         {/* Slide Counter */}
-        <div style={{ color: 'var(--ds-accent-secondary)', fontWeight: 700, fontSize: '0.9rem' }}>
-          Slide {String(currentSlide + 1).padStart(2, '0')} / {String(totalSlides).padStart(2, '0')}
+        <div className="type-data type-strong" style={{ color: 'var(--ds-accent-secondary)' }}>
+          {messages.counter(currentSlide + 1, totalSlides)}
+          <span role="status" className="sr-only">
+            {hasMoved && !isPlaying ? announcementOf(slideList[currentSlide], currentSlide, totalSlides, messages) : ''}
+          </span>
         </div>
 
         {/* Action Controls */}
-        <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
           <Button onClick={prevSlide} style={{ padding: '0.4rem 0.8rem' }}>
-            <ChevronLeft size={16} /> Prev
+            <ChevronLeftIcon size="sm" /> {messages.previous}
           </Button>
 
           {autoPlayInterval > 0 && (
-            <Tooltip content={isPlaying ? 'Pause autoplay' : 'Start autoplay'}>
+            <Tooltip content={isPlaying ? messages.pauseAutoplay : messages.startAutoplay}>
               <Button
                 onClick={() => setIsPlaying(!isPlaying)}
                 aria-pressed={isPlaying}
-                aria-label={isPlaying ? 'Pause autoplay' : 'Start autoplay'}
+                aria-label={isPlaying ? messages.pauseAutoplay : messages.startAutoplay}
                 style={{ padding: '0.4rem 0.8rem' }}
               >
-                {isPlaying ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+                {isPlaying ? <PauseIcon size="sm" /> : <PlayIcon size="sm" />}
               </Button>
             </Tooltip>
           )}
 
           <Button onClick={nextSlide} style={{ padding: '0.4rem 0.8rem' }}>
-            Next <ChevronRight size={16} />
+            {messages.next} <ChevronRightIcon size="sm" />
           </Button>
 
           {/*
@@ -339,39 +410,39 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
             * tooltip is visual, and restates it for sighted users.
             */}
           {deckHasNotes && (
-            <Tooltip content={showNotes ? 'Hide notes (N)' : 'Speaker notes (N)'}>
+            <Tooltip content={showNotes ? messages.hideNotesHint : messages.showNotesHint}>
               <Button
                 onClick={() => setShowNotes((visible) => !visible)}
                 aria-pressed={showNotes}
-                aria-label={showNotes ? 'Hide speaker notes' : 'Show speaker notes'}
+                aria-label={showNotes ? messages.hideNotes : messages.showNotes}
                 style={{ padding: '0.4rem 0.8rem' }}
               >
-                <FileText size={16} aria-hidden="true" />
+                <FileIcon size="sm" />
               </Button>
             </Tooltip>
           )}
 
           {deckHasBackground && (
-            <Tooltip content={isStill ? 'Move background (M)' : 'Hold background still (M)'}>
+            <Tooltip content={isStill ? messages.moveBackgroundHint : messages.holdBackgroundHint}>
               <Button
                 onClick={() => setIsStill((still) => !still)}
                 aria-pressed={isStill}
-                aria-label="Hold background still"
+                aria-label={messages.holdBackground}
                 style={{ padding: '0.4rem 0.8rem' }}
               >
-                <Waves size={16} aria-hidden="true" />
+                <WavesIcon size="sm" />
               </Button>
             </Tooltip>
           )}
 
-          <Tooltip content={isFullscreen ? 'Exit fullscreen (F)' : 'Fullscreen (F)'}>
+          <Tooltip content={isFullscreen ? messages.exitFullscreenHint : messages.enterFullscreenHint}>
             <Button
               onClick={toggleFullscreen}
               aria-pressed={isFullscreen}
-              aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+              aria-label={isFullscreen ? messages.exitFullscreen : messages.enterFullscreen}
               style={{ padding: '0.4rem 0.8rem' }}
             >
-              {isFullscreen ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
+              {isFullscreen ? <CollapseIcon size="sm" /> : <ExpandIcon size="sm" />}
             </Button>
           </Tooltip>
         </div>
@@ -385,30 +456,25 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
       */}
       {showNotes && (
         <div
+          className="type-note"
           style={{
             padding: '1rem 1.5rem',
             borderTop: '2px solid var(--ds-border-strong)',
             backgroundColor: 'var(--ds-surface-raised)',
-            fontFamily: 'var(--ds-font-body)',
-            fontSize: '0.85rem',
-            lineHeight: 1.6,
             color: 'var(--ds-text-primary)',
             whiteSpace: 'pre-wrap',
           }}
         >
           <div
+            className="type-label"
             style={{
-              fontWeight: 700,
-              textTransform: 'uppercase',
-              fontSize: 'var(--ds-type-caption)',
-              letterSpacing: '0.08em',
               color: 'var(--ds-accent-secondary)',
               marginBottom: '0.5rem',
             }}
           >
-            Speaker notes
+            {messages.notes}
           </div>
-          {currentNotes ?? 'No notes on this slide.'}
+          {currentNotes ?? messages.noNotes}
         </div>
       )}
     </div>

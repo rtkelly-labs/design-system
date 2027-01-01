@@ -1,0 +1,26 @@
+name: docs-check
+
+# Checks the repository's Markdown against the estate docs standard with the shared workflow in
+# umbound/foundations: links that leave the repository, broken links, plan headings and files,
+# word budgets, and a missing README or AGENTS.md.
+# https://github.com/umbound/foundations/blob/f7957050f3b30b69d7d1b5b17f20af78f0e07782/docs/repo-docs.md
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: docs-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs:
+    permissions:
+      contents: read
+    uses: umbound/foundations/.github/workflows/docs.yml@f7957050f3b30b69d7d1b5b17f20af78f0e07782 # main 2026-11-30
+    with:
+      foundations-ref: f7957050f3b30b69d7d1b5b17f20af78f0e07782
+      strict: false

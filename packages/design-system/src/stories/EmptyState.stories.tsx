@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { EmptyState } from '../components/EmptyState';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
+import { NerdIcon } from '../components/NerdIcon';
 
 const meta: Meta<typeof EmptyState> = {
   title: 'Components/Feedback/EmptyState',
@@ -25,7 +26,7 @@ export const EmptySearchResult: Story = {
   render: () => (
     <div className="w-full max-w-xl">
       <EmptyState
-        icon={<span className="font-mono text-2xl">[ ? ]</span>}
+        icon={<NerdIcon name="search" size="xl" aria-hidden="true" />}
         title="No matches"
         description={
           <>
@@ -35,10 +36,10 @@ export const EmptySearchResult: Story = {
         }
         action={
           <>
-            <Button variant="default" size="sm">
+            <Button variant="primary" size="sm">
               Clear filters
             </Button>
-            <Button variant="primary" bracketed size="sm">
+            <Button variant="primary" size="sm">
               Edit query
             </Button>
           </>
@@ -61,12 +62,12 @@ export const FirstRun: Story = {
   render: () => (
     <div className="w-full max-w-xl">
       <EmptyState
-        icon={<span className="font-mono text-2xl">[ /// ]</span>}
+        icon={<NerdIcon name="terminal" size="xl" aria-hidden="true" />}
         title="No rules yet"
         description="A rule matches incoming statements and files them against a contract. Create one to see it run against the last 30 days."
         action={
           <>
-            <Button variant="primary" bracketed size="sm">
+            <Button variant="primary" size="sm">
               New rule
             </Button>
             <Button variant="tertiary" size="sm">
@@ -75,8 +76,8 @@ export const FirstRun: Story = {
           </>
         }
       >
-        <p className="font-mono text-xs uppercase tracking-wider text-content-muted">
-          &gt; nothing has run yet
+        <p className="type-note text-content-muted">
+          Nothing has run yet
         </p>
       </EmptyState>
     </div>
@@ -104,14 +105,14 @@ export const TitleOnly: Story = {
  *
  * The empty state replaces the rows and nothing else, so the columns stay
  * legible and the reader can see what would be listed. `className` is how it
- * loses its own edge here — the table already has one, and two nested boxes
+ * loses its own edge here: the card already has one, and two nested boxes
  * read as a mistake.
  */
 export const InATable: Story = {
   render: () => (
     <Card variant="panel" title="Statements" className="max-w-2xl">
-      <div className="border-2 border-edge-strong">
-        <div className="flex gap-4 border-b-2 border-edge-strong bg-surface-base px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider text-content-secondary">
+      <div>
+        <div className="flex gap-4 border-b border-edge-default bg-surface-base px-4 py-3 text-xs font-bold text-content-secondary">
           <span className="w-1/2">Statement</span>
           <span className="w-1/4">Period</span>
           <span className="w-1/4">Status</span>
@@ -121,7 +122,7 @@ export const InATable: Story = {
           title="No statements in this period"
           description="Change the period, or upload one."
           action={
-            <Button variant="primary" bracketed size="sm">
+            <Button variant="primary" size="sm">
               Upload
             </Button>
           }

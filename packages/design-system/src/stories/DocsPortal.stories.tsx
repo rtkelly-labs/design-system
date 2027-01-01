@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { BookOpen } from 'lucide-react';
+import { BookIcon } from '../icons';
 import { AnchorHeading } from '../components/docs/AnchorHeading';
 import { Breadcrumbs } from '../components/docs/Breadcrumbs';
 import { CodeBlock } from '../components/docs/CodeBlock';
@@ -22,6 +22,8 @@ import {
   STYLES_SOURCE,
   TAILWIND_SOURCE,
 } from './portal/integration';
+import { PACKAGE } from './packageInfo';
+import { highlight } from './highlight';
 
 const meta: Meta = {
   title: 'Docs/Layout/Portal',
@@ -97,17 +99,17 @@ function SampleBody() {
         Install
       </AnchorHeading>
       <CodeTabs group="pkg">
-        <CodeTab label="pnpm">pnpm add @rtkelly-labs/design-system</CodeTab>
-        <CodeTab label="npm">npm install @rtkelly-labs/design-system</CodeTab>
+        <CodeTab label="pnpm" tokens={highlight(`pnpm add ${PACKAGE.name}`, 'bash')}>{`pnpm add ${PACKAGE.name}`}</CodeTab>
+        <CodeTab label="npm" tokens={highlight(`npm install ${PACKAGE.name}`, 'bash')}>{`npm install ${PACKAGE.name}`}</CodeTab>
       </CodeTabs>
-      <CodeBlock title="main.tsx" language="tsx">
+      <CodeBlock title="main.tsx" language="tsx" tokens={highlight(STYLES_SOURCE)}>
         {STYLES_SOURCE}
       </CodeBlock>
 
       <AnchorHeading level={2} id="provider">
         Mount the provider
       </AnchorHeading>
-      <CodeBlock title="App.tsx" language="tsx">
+      <CodeBlock title="App.tsx" language="tsx" tokens={highlight(MOUNT_SOURCE)}>
         {MOUNT_SOURCE}
       </CodeBlock>
       <NoteBlock type="tip" title="This is live">
@@ -118,7 +120,7 @@ function SampleBody() {
       <MountedApp>
         <div style={{ display: 'flex', gap: '0.75rem', padding: '1rem' }}>
           <Button variant="primary">Execute</Button>
-          <Button variant="tertiary" bracketed>
+          <Button variant="tertiary">
             Cancel
           </Button>
         </div>
@@ -131,7 +133,7 @@ function SampleBody() {
         Without this the first painted frame uses the default level and the second uses the
         stored one, which reads as the page changing its mind.
       </p>
-      <CodeBlock title="index.html" language="tsx">
+      <CodeBlock title="index.html" language="tsx" tokens={highlight(INIT_SOURCE)}>
         {INIT_SOURCE}
       </CodeBlock>
 
@@ -142,7 +144,7 @@ function SampleBody() {
         The theme stylesheet declares its own <code>@source</code>, so Tailwind
         generates the package&rsquo;s utilities without a manual path to <code>dist</code>.
       </NoteBlock>
-      <CodeBlock title="tailwind.css" language="css">
+      <CodeBlock title="tailwind.css" language="css" tokens={highlight(TAILWIND_SOURCE)}>
         {TAILWIND_SOURCE}
       </CodeBlock>
 
@@ -152,7 +154,7 @@ function SampleBody() {
       <p>
         Colours are addressed by role and never by hue, so a retheme is a change to one
         file rather than a find-and-replace. <code>accent.primary</code> is cyan on{' '}
-        <code>midnight</code> and blue on <code>sketch</code>; the component asked for the
+        <code>slate</code> and blue on <code>sketch</code>; the component asked for the
         primary accent, not for cyan.
       </p>
       <DocPager
@@ -163,8 +165,9 @@ function SampleBody() {
   );
 }
 
+/** The whole page. Below `lg` the sidebar moves into a drawer behind the header’s menu button. */
 export const FullPortal: Story = {
-  render: () => {
+  render: function Render() {
     const [open, setOpen] = useState(false);
 
     return (
@@ -174,7 +177,7 @@ export const FullPortal: Story = {
         header={
           <DocsHeader
             title="TVS Docs"
-            icon={BookOpen}
+            icon={BookIcon}
             nav={[
               { label: 'Docs', href: '/docs', active: true },
               { label: 'CLI', href: '/docs/cli' },
@@ -200,6 +203,7 @@ export const FullPortal: Story = {
   },
 };
 
+/** The article without the rails, for judging the text by itself. */
 export const ProseOnly: Story = {
   render: () => (
     <div style={{ padding: '2rem' }}>
@@ -208,6 +212,7 @@ export const ProseOnly: Story = {
   ),
 };
 
+/** The two rails side by side: where you are in the site, and where you are in the page. */
 export const Navigation: Story = {
   render: () => (
     <div style={{ display: 'flex', gap: '2rem', padding: '2rem' }}>

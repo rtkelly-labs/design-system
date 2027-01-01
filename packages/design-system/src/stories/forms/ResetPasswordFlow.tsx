@@ -4,8 +4,9 @@ import { Button } from '../../components/Button';
 import { ErrorSummary } from '../../components/ErrorSummary';
 import type { ErrorSummaryError } from '../../components/ErrorSummary';
 import { Input } from '../../components/Input';
+import { Link } from '../../components/Link';
 import { useOptionalToast } from '../../components/Toast';
-import { AuthFrame, TEXT_LINK, looksLikeEmail, respondAfter } from './AuthFrame';
+import { AuthFrame, looksLikeEmail, respondAfter } from './AuthFrame';
 
 // Forgotten / reset password (#252): multi-step state, a confirmation between
 // the steps, and a success reported by `Toast` as well as on the page.
@@ -147,16 +148,15 @@ export function ResetPasswordFlow({
         footer={
           <>
             Wrong address?{' '}
-            <a
+            <Link
               href="#reset-password"
-              className={TEXT_LINK}
               onClick={(event) => {
                 event.preventDefault();
                 go('request');
               }}
             >
               Use a different email
-            </a>
+            </Link>
           </>
         }
       >
@@ -164,7 +164,7 @@ export function ResetPasswordFlow({
           The link in the email opens the next step. In this example, the button stands in for it.
         </p>
         <div>
-          <Button type="button" variant="primary" bracketed onClick={() => go('choose')}>
+          <Button type="button" variant="primary" onClick={() => go('choose')}>
             Open the reset link
           </Button>
         </div>
@@ -176,7 +176,7 @@ export function ResetPasswordFlow({
     return (
       <AuthFrame ref={heading} title="Password changed" lede="Your other devices have been signed out.">
         <div>
-          <Button href="#sign-in" variant="primary" bracketed>
+          <Button href="#sign-in" variant="primary">
             Sign in
           </Button>
         </div>
@@ -220,7 +220,6 @@ export function ResetPasswordFlow({
             <Button
               type="submit"
               variant="primary"
-              bracketed
               pending={pending}
               pendingLabel="Saving your new password"
             >
@@ -240,9 +239,9 @@ export function ResetPasswordFlow({
       footer={
         <>
           Remembered it?{' '}
-          <a href="#sign-in" className={TEXT_LINK}>
+          <Link href="#sign-in">
             Back to sign in
-          </a>
+          </Link>
         </>
       }
     >
@@ -263,7 +262,6 @@ export function ResetPasswordFlow({
           <Button
             type="submit"
             variant="primary"
-            bracketed
             pending={pending}
             pendingLabel="Sending the reset link"
           >

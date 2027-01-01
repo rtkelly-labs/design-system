@@ -1,28 +1,46 @@
 'use client';
 
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes, RefObject } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
-import { X } from 'lucide-react';
+import { CloseIcon } from '../icons';
 import { cn } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
 import { dialogSurface } from './dialogSurface';
 import { usePopupRef } from './dialogPopupRef';
 import { Button } from './Button';
 import { ButtonGroup } from './ButtonGroup';
+import { useMessages } from './LocaleProvider';
+import { modal as modalMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 export interface ModalProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'className'> {
-  isOpen: boolean;
-  onClose: () => void;
+  /** Whether the dialog is open. Controlled: the caller owns the state. */
+  open: boolean;
+  /**
+   * Called with `false` on every dismissal: Escape, the backdrop, the close
+   * control, and the default footer button. A state setter fits as it is.
+   */
+  onOpenChange: (open: boolean) => void;
+  /** The heading, which is also the dialog’s accessible name. */
   title: string;
+  /** The body. */
   children: ReactNode;
+  /** Actions along the bottom edge. Left out, there is one Close button. */
   footer?: ReactNode;
   /**
    * Close when the backdrop is clicked. On for the usual case; turn it off for
    * a dialog holding unsaved input, where a stray click should not discard it.
    */
   closeOnBackdropClick?: boolean;
+  /**
+   * What takes focus when it opens, for a dialog whose one job is typing. Left
+   * out, focus goes to the dialog itself, so its title is what is announced.
+   */
+  initialFocus?: RefObject<HTMLElement | null>;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'modal'>;
+  /** Added to the dialog itself. A `max-w-*` here wins over its own. */
   className?: string;
 }
 
@@ -57,10 +75,10 @@ export interface ModalProps
  *
  * ## What is deliberately kept
  *
- * `ModalProps` is unchanged, so no consumer moves. `isOpen`/`onClose` stay the
- * API rather than becoming Base UI's `open`/`onOpenChange`: this is a
- * controlled dialog in both consumers, and a compound `Dialog.Root`/`Trigger`
- * composition would be a breaking change bought for nothing they need.
+ * One component with a title, a body and a footer, not a compound
+ * `Dialog.Root`/`Trigger` composition: the parts are always the same, so a
+ * caller has nothing to compose. `open`/`onOpenChange` are Base UI's names,
+ * and the ones every other surface here that opens takes.
  *
  * Focus goes to the **popup**, not to the first tabbable element inside it.
  * Base UI's default would land on the close button, which a screen reader
@@ -68,29 +86,30 @@ export interface ModalProps
  * Pointing `initialFocus` at the popup restores what the hand-rolled
  * `tabIndex={-1}` container was for.
  */
-export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
+export function Modal(
   {
-    isOpen,
-    onClose,
+    ref,
+    open,
+    onOpenChange,
     title,
     children,
     footer,
     closeOnBackdropClick = true,
+    initialFocus,
+    labels,
     className,
     ...props
-  },
-  ref,
+  }: ModalProps & RefAttributes<HTMLDivElement>,
 ) {
   const slots = dialogSurface();
+  const messages = useMessages('modal', modalMessages, labels);
   const [popup, attachPopup] = usePopupRef(ref);
 
   const portalTheme = usePortalThemeAttribute();
   return (
     <Dialog.Root
-      open={isOpen}
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
+      open={open}
+      onOpenChange={(next) => onOpenChange(next)}
       // Base UI's own name for "a click outside does not dismiss this". The
       // prop is inverted because the published API asks the question the other
       // way round, and the published API is the one that stays.
@@ -109,8 +128,9 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
             // early enough that the popup is sometimes still `null`, and it
             // then silently falls back to the first tabbable element. Reading
             // `.current` at focus time is the same intent without the race.
-            initialFocus={() => popup.current}
+            initialFocus={() => initialFocus?.current ?? popup.current}
             data-slot="modal"
+            data-framed=""
             // `class`, not an appended string: a caller's `max-w-3xl` would
             // otherwise emit alongside `max-w-lg` and leave CSS source order to
             // pick one. A dialog is sized by its caller often enough that this
@@ -132,9 +152,9 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
               <Dialog.Close
                 data-slot="modal-close"
                 className={slots.close()}
-                aria-label="Close dialog"
+                aria-label={messages.close}
               >
-                <X className="size-5" aria-hidden="true" />
+                <CloseIcon size="md" />
               </Dialog.Close>
             </div>
 
@@ -142,11 +162,11 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
               {children}
             </div>
 
-            {/* A ButtonGroup, so D3's hue rule applies to a caller's footer too. */}
+            {/* A ButtonGroup, so its danger rule applies to a caller's footer too. */}
             <ButtonGroup data-slot="modal-footer" controlSize="sm" className={slots.footer()}>
               {footer || (
-                <Button onClick={onClose}>
-                  Close
+                <Button onClick={() => onOpenChange(false)}>
+                  {messages.dismiss}
                 </Button>
               )}
             </ButtonGroup>
@@ -155,4 +175,4 @@ export const Modal = forwardRef<HTMLDivElement, ModalProps>(function Modal(
       </Dialog.Portal>
     </Dialog.Root>
   );
-});
+}

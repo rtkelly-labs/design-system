@@ -1,5 +1,5 @@
-import { forwardRef, useId } from 'react';
-import type { CSSProperties, HTMLAttributes, ReactElement, ReactNode } from 'react';
+import { useId } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactElement, ReactNode, RefAttributes } from 'react';
 import { Field as BaseField } from '@base-ui/react/field';
 import { Fieldset as BaseFieldset } from '@base-ui/react/fieldset';
 import { recipe } from '../lib/recipe';
@@ -16,6 +16,9 @@ import type { AccentToken } from '../lib/theme';
  * "second field implementation" #238 exists to prevent. One implementation is
  * also what makes a boolean and a text input agree about what `error` means.
  *
+ * `FieldAction` draws the same `frame` with an empty label, so a button stays
+ * level with the controls beside it. The recipe is exported for that alone.
+ *
  * It carries three arrangements of that one contract: `FieldFrame` for a
  * single control, `GroupFrame` for a set of controls that answer one question
  * together (#239), and `FieldItem` for one option inside such a set. The group
@@ -24,16 +27,15 @@ import type { AccentToken } from '../lib/theme';
  * second copy is the drift this module exists to stop.
  *
  * Nothing exports this from `src/index.ts`, deliberately, for the reason
- * `dialogSurface.ts` states: it holds a `recipe`, whose type comes from
- * `tailwind-variants`, and publishing it would put that library back into the
- * `.d.ts`.
+ * `dialogSurface.ts` states: it holds a `recipe`, and publishing it would put
+ * its slots and variants into the `.d.ts`.
  */
 
-const frame = recipe({
+export const frame = recipe({
   slots: {
-    root: 'flex w-full flex-col gap-1.5 font-sans',
-    label: 'text-xs font-bold text-content-secondary',
-    message: 'font-sans text-xs',
+    root: 'flex w-full flex-col gap-1.5',
+    label: 'type-label text-content-secondary',
+    message: 'type-note',
     /**
      * The grouping element — a `<fieldset>`, or the `radiogroup` a `RadioGroup`
      * renders in its place. The reset is the browser's fieldset chrome: the
@@ -45,7 +47,7 @@ const frame = recipe({
   variants: {
     invalid: {
       true: {
-        message: 'font-bold text-intent-danger',
+        message: 'type-strong text-intent-danger',
       },
       false: {
         message: 'text-content-muted',
@@ -65,7 +67,7 @@ const frame = recipe({
       stack: {},
       inline: {
         label:
-          'flex w-fit cursor-pointer items-center gap-3 text-sm text-content-primary '
+          'flex w-fit cursor-pointer items-center gap-3 text-control-sm text-content-primary large-targets:min-h-11 '
           + 'data-[disabled]:cursor-not-allowed data-[disabled]:text-content-muted',
       },
     },
@@ -234,8 +236,9 @@ export interface FieldFrameProps
  * a generated id while the label still points at it. The symptom is an `id`
  * prop that appears to do nothing.
  */
-export const FieldFrame = forwardRef<HTMLDivElement, FieldFrameProps>(function FieldFrame(
+export function FieldFrame(
   {
+    ref,
     label,
     error,
     helperText,
@@ -248,8 +251,7 @@ export const FieldFrame = forwardRef<HTMLDivElement, FieldFrameProps>(function F
     labelId,
     children,
     ...props
-  },
-  ref,
+  }: FieldFrameProps & RefAttributes<HTMLDivElement>,
 ) {
   const placement = layout === 'stack' && label ? labelPlacement : 'above';
   const styles = frame({ invalid: Boolean(error), layout, placement });
@@ -302,7 +304,7 @@ export const FieldFrame = forwardRef<HTMLDivElement, FieldFrameProps>(function F
       />
     </BaseField.Root>
   );
-});
+}
 
 export interface FieldMessageProps {
   error?: string;
@@ -428,9 +430,8 @@ export interface GroupFrameProps
  * `radiogroup` owns radios, and a message span among them is a child the role
  * does not allow.
  */
-export const GroupFrame = forwardRef<HTMLElement, GroupFrameProps>(function GroupFrame(
-  { legend, error, helperText, disabled, className, render, children, ...props },
-  ref,
+export function GroupFrame(
+  { ref, legend, error, helperText, disabled, className, render, children, ...props }: GroupFrameProps & RefAttributes<HTMLElement>,
 ) {
   const styles = frame({ invalid: Boolean(error) });
   const messageId = useId();
@@ -459,7 +460,7 @@ export const GroupFrame = forwardRef<HTMLElement, GroupFrameProps>(function Grou
       <FieldMessage error={error} helperText={helperText} id={messageId} slot="fieldset" />
     </BaseField.Root>
   );
-});
+}
 
 export interface FieldItemProps {
   label?: string;
@@ -484,14 +485,18 @@ export interface FieldItemProps {
  *
  * The label is the `inline` one `FieldFrame` gives a boolean — the control
  * inside it, so the words are the hit target.
+ *
+ * The option is a two-column grid, the control then its words. The label spans
+ * both on the item's own columns (`subgrid`), so the guidance under it starts
+ * where the words do, whatever the control's size or the gap.
  */
 export function FieldItem({ label, helperText, disabled, children }: FieldItemProps) {
   const styles = frame({ layout: 'inline' });
 
   return (
-    <BaseField.Item data-slot="field-item" className="flex flex-col gap-1" disabled={disabled}>
+    <BaseField.Item data-slot="field-item" className="grid w-fit max-w-full grid-cols-[auto_minmax(0,auto)] gap-x-3 gap-y-1" disabled={disabled}>
       {label ? (
-        <BaseField.Label data-slot="field-label" className={styles.label()}>
+        <BaseField.Label data-slot="field-label" className={styles.label({ class: 'col-span-2 grid w-auto grid-cols-subgrid' })}>
           {children}
           {label}
         </BaseField.Label>
@@ -501,8 +506,7 @@ export function FieldItem({ label, helperText, disabled, children }: FieldItemPr
       {helperText && (
         <BaseField.Description
           data-slot="field-description"
-          // Indented past the control, so the guidance sits under its words.
-          className={styles.message({ class: 'pl-9' })}
+          className={styles.message({ class: 'col-start-2' })}
           render={<span />}
         >
           {helperText}

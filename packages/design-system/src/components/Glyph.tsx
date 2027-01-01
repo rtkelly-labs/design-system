@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import { NerdIcon, type NerdIconAccent, type NerdIconName } from './NerdIcon';
 
@@ -9,8 +9,6 @@ export interface GlyphProps extends HTMLAttributes<HTMLSpanElement> {
   accent?: NerdIconAccent;
   /** Size scale */
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-  /** Wrap with brutalist brackets: `[  ]` */
-  bracketed?: boolean;
   /** Custom character or text child */
   children?: ReactNode;
   /** Screen-reader accessible label */
@@ -28,26 +26,26 @@ export interface GlyphProps extends HTMLAttributes<HTMLSpanElement> {
  * <Glyph name="git-branch" accent="primary" />
  *
  * // Typographic ASCII
- * <Glyph bracketed accent="secondary">-></Glyph>
+ * <Glyph accent="secondary">-></Glyph>
  * ```
  */
 export function Glyph({
+  ref,
   name,
   accent,
   size = 'md',
-  bracketed = false,
   children,
   label,
   className,
   ...props
-}: GlyphProps) {
+}: GlyphProps & RefAttributes<HTMLSpanElement>) {
   if (name) {
     return (
       <NerdIcon
+        ref={ref}
         name={name}
         accent={accent}
         size={size}
-        bracketed={bracketed}
         label={label}
         className={className}
         {...props}
@@ -56,7 +54,7 @@ export function Glyph({
   }
 
   return (
-    <span data-slot="glyph"
+    <span ref={ref} data-slot="glyph"
       className={cn(
         'inline-flex items-center font-mono select-none',
         accent === 'primary' && 'text-accent-primary',
@@ -74,9 +72,7 @@ export function Glyph({
       aria-hidden={!label}
       {...props}
     >
-      {bracketed && <span className="text-content-muted font-bold mr-0.5">[</span>}
       <span className="font-mono text-center inline-block leading-none">{children}</span>
-      {bracketed && <span className="text-content-muted font-bold ml-0.5">]</span>}
     </span>
   );
 }

@@ -49,7 +49,7 @@ export const QualityGate: Story = {
     children: (
       <>
         <ReportSection title="Summary">
-          {/* One strip of figures, not three boxes: see docs/edge-hierarchy.md. */}
+          {/* One strip of figures, not three boxes: DESIGN.md §10. */}
           <div className="grid grid-cols-1 border-y border-edge-subtle sm:grid-cols-3">
             <StatCard appearance="quiet" title="Checks" value={11} />
             <StatCard appearance="quiet" title="Passing" value={10} accent="success" />

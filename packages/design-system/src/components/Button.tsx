@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useContext, useEffect, useId } from 'react';
-import type { Ref } from 'react';
+import { useContext, useEffect, useId } from 'react';
+import type { ElementType, PropsWithoutRef, Ref, RefAttributes } from 'react';
 import type {
   AnchorHTMLAttributes,
   ButtonHTMLAttributes,
@@ -11,12 +11,19 @@ import type {
 } from 'react';
 import { recipe } from '../lib/recipe';
 import type { ControlSize } from '../theme/media';
+import { isExternalHref, useLinkComponent } from './LinkProvider';
+import type { LinkComponentProps } from './LinkProvider';
 import { Spinner } from './Spinner';
 import { buttonGroupContext } from './ButtonGroup';
 import { BUTTON_COLOUR_ROLE } from './buttonHues';
 import type { Weight } from '../lib/theme';
+import { useMessages } from './LocaleProvider';
+import { button as buttonMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 export interface ButtonBaseProps {
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'button'>;
   /**
    * The label. Written in caps at the call site rather than upper-cased in
    * CSS, so a screen reader is given the words rather than the shouting, and
@@ -31,11 +38,7 @@ export interface ButtonBaseProps {
    *   toolbar trigger: most buttons on a page.
    * - `secondary` — an `edge-strong` outline. The second action beside a
    *   primary one.
-   * - `primary` — filled `accent.primary`. The page's main action. `default`
-   *   is identical.
-   *
-   * No variant carries the hard shadow at rest unless the button is drawn
-   * strong — see `weight`. Every variant lifts on hover and sinks on press.
+   * - `primary` — filled `accent.primary`. The page's main action.
    * - `tertiary` — filled `accent.tertiary`, a third accent fill. On both
    *   Levels this is the same hue as `danger`, so never put it beside one.
    * - `inverse` — the primary content role as the fill, for maximum contrast;
@@ -43,19 +46,18 @@ export interface ButtonBaseProps {
    * - `danger` — an `intent.danger` outline and text, filled on hover and on
    *   keyboard focus. A destructive action. A variant rather than an `intent`
    *   prop because it is one look, not a hue that composes with the others.
+   * - `bare` — no edge and no fill until hovered: a toolbar's icon action
+   *   beside the content it acts on, not a page's action.
+   *
+   * No variant carries the hard shadow at rest unless the button is drawn
+   * strong — see `weight`. Every variant lifts on hover and sinks on press.
    *
    * Inside a `ButtonGroup` a `danger` button is checked against its neighbours
    * for sharing a hue; see `ButtonGroup`.
    */
   variant?: ButtonVariant;
   /**
-   * Wraps the label in `[ ]`. The brutalist cue for "this one does something"
-   * — worth it for a form's submit or a destructive confirm, noise on every
-   * button in a toolbar. It is punctuation in the label, not a border.
-   */
-  bracketed?: boolean;
-  /**
-   * How heavily it is drawn — see `Weight` and ADR 0010. Quiet is the default
+   * How heavily it is drawn — see `Weight` and DESIGN.md §6. Quiet is the default
    * everywhere, so with no `weight` and no strong molecule around it a button
    * carries no shadow at rest. `strong` is for **the page's one primary
    * action**: written as `data-weight` on the button, it keeps the frame and
@@ -94,7 +96,10 @@ export interface ButtonLabelledSize {
    * declares `lg` on its container.
    */
   size?: ControlSize;
-  /** Not a square: see {@link ButtonSquare}, which requires an accessible name. */
+  /**
+   * `true` draws the button as a square of its step, for a glyph with no label.
+   * That requires an `aria-label`: see {@link ButtonSquare}.
+   */
   square?: false;
 }
 
@@ -146,8 +151,7 @@ export type ButtonVariant =
     | 'tertiary'
     | 'inverse'
     | 'danger'
-    | 'bare'
-    | 'default';
+    | 'bare';
 
 /**
  * The `<button>` form. `href?: never` is what makes the union below
@@ -186,7 +190,8 @@ export type ButtonElementProps = ButtonOwnProps &
      * What is being waited for, as a screen reader hears it when `pending`
      * turns on — "Signing in", not "Loading". It is written into a visually
      * hidden `role="status"` region beside the button, which exists whenever
-     * `pending` is passed at all and is empty until it is `true`.
+     * `pending` is passed at all and is empty until it is `true`. The `pending`
+     * message when left out.
      */
     pendingLabel?: string;
   };
@@ -235,7 +240,7 @@ const SINK =
 
 /*
  * The hard shadow at rest is the strong drawing, so it is behind `strong:`:
- * quiet is the default (ADR 0010) and a bare button carries none. The lift on
+ * quiet is the default (DESIGN.md §6) and a bare button carries none. The lift on
  * hover is the affordance, not emphasis, and applies at either weight.
  * `strong:` is zero-specificity past the class, so `hover:`, `active:` and
  * `disabled:` — each a pseudo-class more — still win over it.
@@ -260,11 +265,11 @@ const DISABLED =
  *
  * `default` and `primary` share the same constant and render identically.
  *
- * D1-A: the quiet button has no shadow at rest; the accent border and the hard
+ * The quiet button has no shadow at rest; the accent border and the hard
  * shadow arrive on hover, and it sinks on press like the others.
- * D2-B: secondary is an `edge-strong` outline; with the hard shadow at rest
- * only when drawn strong (ADR 0010), as every variant.
- * D3-B: danger is an outline in `intent.danger`, filled on hover or keyboard
+ * Secondary is an `edge-strong` outline; with the hard shadow at rest
+ * only when drawn strong (DESIGN.md §6), as every variant.
+ * Danger is an outline in `intent.danger`, filled on hover or keyboard
  * focus, and carries no shadow — the fill is the whole signal.
  */
 const PRIMARY = `bg-accent-primary text-content-inverse border-edge-strong ${PRESS}`;
@@ -302,7 +307,8 @@ const CENTRED = 'inline-flex items-center justify-center';
 const SQUARE = `${CENTRED} p-0`;
 
 const button = recipe({
-  base: `font-sans font-bold border-2 transition-all duration-200 ${DISABLED}`,
+  // The label's role for its font, always strong, whatever a consumer makes of labels; the size is the control's.
+  base: `type-label type-strong border-2 transition-all duration-200 ${DISABLED}`,
   variants: {
     size: {
       // No `size`: the nearest container's step (ADR 0012), `md` outside any.
@@ -325,7 +331,6 @@ const button = recipe({
       inverse: INVERSE,
       danger: DANGER,
       bare: BARE,
-      default: PRIMARY,
     },
     /**
      * An anchor is not `inline-flex` by default and carries an underline, so the
@@ -371,6 +376,11 @@ function recipeSize(size: ButtonOwnProps['size'], square: boolean) {
   return size ?? 'inherit';
 }
 
+/** The link itself. The element comes from context, so it is a prop here and not a component made while rendering. */
+function ButtonAnchor({ component: Component, ...props }: { component: ElementType<LinkComponentProps> } & LinkComponentProps & RefAttributes<HTMLAnchorElement>) {
+  return <Component {...props} />;
+}
+
 /**
  * A button, or a link that looks like one.
  *
@@ -385,11 +395,12 @@ function recipeSize(size: ButtonOwnProps['size'], square: boolean) {
  * Passing `href` selects the anchor form, and TypeScript then offers anchor
  * attributes (`target`, `rel`, `download`) and withdraws button-only ones
  * (`disabled`, `type`) — the latter being the point, since `disabled` does
- * nothing whatsoever on an anchor.
+ * nothing whatsoever on an anchor. Under a `LinkProvider` a link inside the site
+ * goes through its router.
  *
  * ```tsx
  * <Button onClick={save}>Save</Button>
- * <Button href="/pricing" variant="primary" weight="strong" bracketed size="lg">See pricing</Button>
+ * <Button href="/pricing" variant="primary" weight="strong" size="lg">See pricing</Button>
  * <Button variant="danger" onClick={remove}>Delete</Button>
  * <Button size="icon" aria-label="Close"><NerdIcon name="close" aria-hidden /></Button>
  * ```
@@ -407,22 +418,23 @@ function recipeSize(size: ButtonOwnProps['size'], square: boolean) {
  * component that drops the ref silently breaks positioning, focus return and
  * outside-click detection in every primitive that wraps it.
  */
-export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(
-  function Button(props, ref) {
+export function Button({ ref, ...props }: PropsWithoutRef<ButtonProps> & RefAttributes<HTMLButtonElement | HTMLAnchorElement>) {
   const {
     children,
     variant = 'quiet',
     size: sizeProp,
     square = false,
-    bracketed = false,
     weight,
     className,
+    labels,
     ...rest
   } = props;
+  const messages = useMessages('button', buttonMessages, labels);
   const size = recipeSize(sizeProp, square);
+  const RouterLink = useLinkComponent();
 
   // Tells an enclosing ButtonGroup what colour this button paints with, so it
-  // can apply D3's rule. A no-op outside a group; the group does the dev-only check.
+  // can apply its danger rule. A no-op outside a group; the group does the dev-only check.
   const group = useContext(buttonGroupContext);
   const id = useId();
   useEffect(() => {
@@ -430,19 +442,11 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
     return group.register(id, BUTTON_COLOUR_ROLE[variant]);
   }, [group, id, variant]);
 
-  const label = bracketed ? (
-    <span className="inline-flex items-center justify-center gap-2">
-      <span className="select-none" aria-hidden="true">
-        [
-      </span>
-      <span className="inline-flex items-center gap-2">{children}</span>
-      <span className="select-none" aria-hidden="true">
-        ]
-      </span>
-    </span>
-  ) : (
-    <span className="inline-flex items-center justify-center gap-2">{children}</span>
-  );
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'production') checkFieldRows();
+  }, []);
+
+  const label = <span className="inline-flex items-center justify-center gap-2">{children}</span>;
 
   if (typeof props.href === 'string') {
     // `pending` is `never` here; taken out so a stray `undefined` is not spread.
@@ -452,10 +456,13 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
       ...anchorProps
     } = rest as Omit<ButtonLinkProps, keyof ButtonOwnProps>;
     return (
-      <a data-slot="button"
+      <ButtonAnchor
+        component={isExternalHref(props.href) ? 'a' : RouterLink}
+        data-slot="button"
         ref={ref as Ref<HTMLAnchorElement>}
         data-weight={weight}
         {...anchorProps}
+        href={props.href}
         // A `target="_blank"` document can reach back through `window.opener`
         // unless told otherwise. Modern browsers imply `noopener`, but not
         // every renderer this package ships into is a modern browser, and an
@@ -467,13 +474,13 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
         className={button({ variant, size, asLink: true, class: className })}
       >
         {label}
-      </a>
+      </ButtonAnchor>
     );
   }
 
   const {
     pending,
-    pendingLabel = 'Working',
+    pendingLabel = messages.pending,
     ...buttonProps
   } = rest as Omit<ButtonElementProps, keyof ButtonOwnProps>;
   const isPending = pending === true && !buttonProps.disabled;
@@ -533,7 +540,26 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
       </span>
     </>
   );
-});
+}
+
+/** Replaced by a consumer's bundler, so a production build has no check in it (see `ButtonGroup`). */
+declare const process: { env: { NODE_ENV?: string } };
+
+const BARE_IN_FIELD_ROW = '[data-field-row] > [data-slot="button"]';
+let warned = false;
+
+/**
+ * Says, once and in development, why a button beside labelled fields sits too high. It looks in the
+ * page, not at an `Inline`'s children, so it also finds a button drawn by another component.
+ */
+function checkFieldRows() {
+  if (warned || !document.querySelector(BARE_IN_FIELD_ROW)) return;
+  warned = true;
+  console.warn(
+    '[design-system] Button: a Button in an <Inline align="field"> has no label line above it, so it sits ' +
+      'higher than the fields. Wrap it: <FieldAction><Button>Add</Button></FieldAction>.',
+  );
+}
 
 /** A pending button's click: cancelled, so neither `onClick` nor a submit runs. */
 function preventActivation(event: MouseEvent<HTMLButtonElement>) {

@@ -9,7 +9,7 @@
  * `continue-on-error`: evidence that can turn a build red is evidence that
  * gets deleted. Sizes in particular are data, never a ceiling (#510).
  *
- * The contract, in docs/evidence-pipeline.md § Evidence per commit:
+ * The contract, in docs/operations.md:
  *
  *   - **A part** is one kind of evidence (`bytes`, `import-graph`, `api`,
  *     `walkthrough`, …).
@@ -20,8 +20,9 @@
  *   - **Two tiers.** *Ephemeral* — a pull request or merge-queue run: Actions
  *     artifacts `evidence-<part>-<sha>`, 14 days. *Durable* — a push to
  *     `main`: the same artifacts for 7 days (the run page), and then
- *     `evidence-archive.yml` packs every stored part into assets of a rolling
- *     weekly prerelease, `evidence-<ISO week>` (`evidence-2026-W49`):
+ *     `evidence-archive.yml` packs every stored part into assets of that
+ *     day's prerelease, `evidence-<UTC date>` (`evidence-2027-01-02`; until
+ *     the end of 2026 one a week, `evidence-2026-W49`):
  *     `<sha>-<part>.json` for a JSON part, `<sha>-<group>.tar.gz` for the rest
  *     (shards grouped: `snapshots`, `telemetry`, `playwright-report`), and
  *     `<sha>-manifest-<source>.json` last.
@@ -39,7 +40,9 @@
  *        --part bytes=evidence/bytes.json --part api=evidence/api/surface
  *        [--always telemetry-unit=telemetry/] [--complement] [--full]
  *   node scripts/evidence.mjs manifest --source ci --fragments <dir> --out <file>
- *        [--mode smoke|full] [--run-artifacts]
+ *        [--mode smoke|full] [--run-artifacts] [--tested-run <id>]
+ *   node scripts/evidence.mjs renders --report <playwright.json> --image <digest> --out tests/__snapshots__/run.json
+ *   node scripts/evidence.mjs before --base-sha <sha> --image <digest> --out <dir> --report <file>
  *   node scripts/evidence.mjs walkthrough-index --report <dir> [--run <json>] --out <file>
  *   node scripts/evidence.mjs prune --report <dir> --base-sha <sha> --out <dir>
  *   node scripts/evidence.mjs publish --run-id <id> --sha <sha> --timestamp <iso>
@@ -89,6 +92,7 @@ export const KNOWN_PARTS = {
     bytes: { dedupe: true, json: true, job: 'package', what: 'raw/gzip/brotli bytes: shipped CSS, every dist/ file, each consumer import case, each runtime dependency' },
     'import-graph': { dedupe: true, json: true, job: 'package', what: 'what each consumer import case reaches (check:import-graph --list, as JSON)' },
     api: { dedupe: true, job: 'package', what: 'the type surface: every dist/ declaration file and the API report (scripts/api-report.mjs); on a PR, its diff against the merge base (diff.json, diff.md)' },
+    score: { dedupe: true, json: true, job: 'score', what: 'DS-Score: the total, every pillar and metric, and the measurements behind them (scripts/score.mjs)' },
     ...shards('snapshots', { dedupe: true, job: 'visual', what: 'tests/__snapshots__ after the visual suite' }),
     'telemetry-unit': { dedupe: false, job: 'unit', what: 'Vitest JSON report and per-test timings' },
     ...shards('telemetry-visual', { dedupe: false, job: 'visual', what: 'visual, a11y and edges Playwright JSON reports and timings' }),
@@ -128,14 +132,33 @@ export function durableLocation(part, sha, release) {
   return { release, asset: `${sha}-${assetGroup(part)}.tar.gz`, member: `${part}/` };
 }
 
-/** `evidence-2026-W49`: the ISO week of a commit, the rolling release its evidence goes to. */
-export function releaseTag(date) {
+/** `evidence-2027-01-02`: the UTC day of a commit, the release its evidence goes to. */
+export const releaseTag = (date) => `evidence-${date.toISOString().slice(0, 10)}`;
+
+/** `evidence-2026-W49`: the ISO week of a commit, where its evidence went before releases were daily. Only read. */
+export function weeklyReleaseTag(date) {
   const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
   const day = d.getUTCDay() || 7;
   d.setUTCDate(d.getUTCDate() + 4 - day);
   const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
   const week = Math.ceil(((d - yearStart) / 86400000 + 1) / 7);
   return `evidence-${d.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
+}
+
+/**
+ * Every release a commit of these dates can be in, likeliest first: its day,
+ * its week from before releases were daily, and the neighbours of both.
+ */
+export function releaseTagsFor(dates) {
+  const shifted = (days) => dates.map((date) => new Date(date.getTime() + days * 86400000));
+  return [
+    ...new Set([
+      ...shifted(0).map(releaseTag),
+      ...shifted(0).map(weeklyReleaseTag),
+      ...[1, -1].flatMap(shifted).map(releaseTag),
+      ...[7, -7].flatMap(shifted).map(weeklyReleaseTag),
+    ]),
+  ];
 }
 
 /** JSON with object keys sorted at every depth, so equal data serialises equally. */
@@ -206,14 +229,15 @@ export function writePart(file, part, data, env = process.env) {
 /**
  * `writePart` for a script that is also a gate (`check:import-graph`): an
  * evidence directory that cannot be written is a warning, never the gate's
- * verdict. Returns whether the part was written.
+ * verdict. Returns whether the part was written. `warn` is for a script whose
+ * standard output is its report.
  */
-export function writePartSafely(file, part, data, env = process.env) {
+export function writePartSafely(file, part, data, env = process.env, warn = console.log) {
   try {
     writePart(file, part, data, env);
     return true;
   } catch (error) {
-    console.log(`::warning::evidence ${part}: not written to ${file}: ${error.message}`);
+    warn(`::warning::evidence ${part}: not written to ${file}: ${error.message}`);
     return false;
   }
 }
@@ -303,14 +327,15 @@ export function complementTarget(part, base) {
 export const tierOf = (eventName) => (['pull_request', 'pull_request_target', 'merge_group'].includes(eventName) ? 'ephemeral' : 'durable');
 
 /**
- * Whether `evidence-archive.yml` publishes this run: a push to `main` only. A
+ * Whether `evidence-archive.yml` publishes this run: a push to `main`, or the
+ * daily walkthrough, which a schedule starts there. A
  * tag or dispatch run is durable in what it stores, but nothing publishes it,
  * so its manifest names no release asset that will never exist.
  */
-export const publishedRun = (env = process.env) => env.GITHUB_EVENT_NAME === 'push' && env.GITHUB_REF === 'refs/heads/main';
+export const publishedRun = (env = process.env) => ['push', 'schedule'].includes(env.GITHUB_EVENT_NAME) && env.GITHUB_REF === 'refs/heads/main';
 
 /** One run's manifest, from the per-part fragments its jobs wrote. */
-export function buildManifest({ source, fragments, meta, mode, storage = 'durable', release = null, uploaded = null }) {
+export function buildManifest({ source, fragments, meta, mode, storage = 'durable', release = null, uploaded = null, tested = null }) {
   const known = KNOWN_PARTS[source] ?? {};
   const parts = {};
   for (const name of Object.keys(known)) {
@@ -337,6 +362,15 @@ export function buildManifest({ source, fragments, meta, mode, storage = 'durabl
       const artifact = artifactName(name, meta.sha);
       if (entry.status === 'absent' && uploaded.has(artifact)) entry.status = 'stored';
       else if (entry.status === 'stored' && !uploaded.has(artifact)) entry.status = 'missing';
+    }
+  }
+  // On `main` after the merge queue, the suites ran in the queue's run of this
+  // same commit, not in this one. What only a run of the suites produces (the
+  // never-deduplicated parts) is taken from there, and `runId` says so.
+  if (tested) {
+    for (const [name, entry] of Object.entries(parts)) {
+      if (entry.status !== 'absent' || entry.dedupe || !tested.uploaded.has(artifactName(name, meta.sha))) continue;
+      Object.assign(entry, { status: 'stored', runId: tested.runId });
     }
   }
   for (const [name, entry] of Object.entries(parts)) {
@@ -460,6 +494,14 @@ export async function fetchAsset(release, asset) {
   }
 }
 
+const readJson = (file) => {
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'));
+  } catch {
+    return null;
+  }
+};
+
 /** The commit a run is compared with: merge base on a PR, queue base, previous main commit on a push. */
 async function baseSha(event, eventName) {
   if (eventName === 'merge_group') return event?.merge_group?.base_sha ?? null;
@@ -481,26 +523,22 @@ export async function baseFor(env = process.env) {
 }
 
 /**
- * A main commit's manifest from its weekly release. Which week is not
- * recorded anywhere a sha alone can reach, so it is derived from the
- * commit's dates and the neighbouring weeks are tried: a commit made late on
- * a Sunday can be published in the next week's release.
+ * A main commit's manifest from its release. Which release is not recorded
+ * anywhere a sha alone can reach, so it is derived from the commit's dates and
+ * the neighbouring ones are tried: a commit made just before midnight can be
+ * published in the next day's release.
  */
 export async function loadManifest(sha, source) {
   const commit = await github(`/commits/${sha}`);
   const dates = [commit?.commit?.committer?.date, commit?.commit?.author?.date].filter(Boolean).map((d) => new Date(d));
-  const tags = new Set();
-  for (const date of dates) {
-    for (const offset of [0, 7, -7]) tags.add(releaseTag(new Date(date.getTime() + offset * 86400000)));
-  }
-  for (const tag of tags) {
+  for (const tag of releaseTagsFor(dates)) {
     const bytes = await fetchAsset(tag, `${sha}-manifest-${source}.json`);
     if (!bytes) continue;
     try {
       const parsed = JSON.parse(bytes.toString('utf8'));
       if (parsed.kind === 'evidence-manifest') return parsed;
     } catch {
-      /* try the next week */
+      /* try the next release */
     }
   }
   return null;
@@ -560,6 +598,38 @@ export async function loadDurableFile(part, sha, source, file) {
   }
 }
 
+/**
+ * What a shard's set of renders holds, from the run's Playwright report: the
+ * image that drew it and every case, in the report's own shape with nothing that
+ * changes between runs. Null when a case failed or nothing ran: such a set is
+ * kept as evidence, and never used as a "before".
+ */
+export function completeRun(report, image) {
+  if (!image || !report || report.errors?.length) return null;
+  let tests = 0;
+  let failed = false;
+  const strip = (suite) => ({
+    title: suite.title,
+    suites: (suite.suites ?? []).map(strip),
+    specs: (suite.specs ?? []).map((spec) => ({
+      title: spec.title,
+      tests: (spec.tests ?? []).map((t) => {
+        tests++;
+        failed ||= t.status === 'unexpected';
+        return { projectName: t.projectName, status: t.status === 'skipped' ? 'skipped' : 'expected' };
+      }),
+    })),
+  });
+  const suites = (report.suites ?? []).map(strip);
+  return tests && !failed ? { image, suites } : null;
+}
+
+/** Every shard's `run.json` as one report, or null unless all of them are there and came from `image`. */
+export function mergeRuns(runs, image) {
+  if (!runs.length || runs.some((r) => !r?.suites || r.image !== image)) return null;
+  return { suites: runs.flatMap((r) => r.suites) };
+}
+
 /* ------------------------------------------------------------------ *
  * Subcommands.
  * ------------------------------------------------------------------ */
@@ -585,7 +655,9 @@ async function plan(values) {
 
   let base = null;
   if (!full && wanted.some(([, , dedupe]) => dedupe)) {
-    const at = await baseSha(event, eventName);
+    // `--base-sha`: the walkthrough is captured once a day, so what to compare
+    // with is the commit last captured, not the merge base or the last push.
+    const at = values['base-sha'] || (await baseSha(event, eventName));
     const manifest = at && at !== sha ? await loadManifest(at, values.source) : null;
     base = manifest ? { sha: at, manifest } : null;
     console.log(base ? `base ${at}: manifest-${values.source} found` : `base ${at ?? '(none)'}: no manifest — storing every part`);
@@ -623,11 +695,12 @@ async function manifest(values) {
     .filter((file) => file.endsWith('.json'))
     .map((file) => JSON.parse(readFileSync(file, 'utf8')));
   const storage = tierOf(process.env.GITHUB_EVENT_NAME ?? 'local');
-  let uploaded = null;
-  if (values['run-artifacts'] && process.env.GITHUB_RUN_ID) {
-    const listed = await github(`/actions/runs/${process.env.GITHUB_RUN_ID}/artifacts?per_page=100`);
-    if (listed) uploaded = new Set(listed.artifacts.map((a) => a.name));
-  }
+  const artifactsOf = async (runId) => {
+    const listed = await github(`/actions/runs/${runId}/artifacts?per_page=100`);
+    return listed ? new Set(listed.artifacts.map((a) => a.name)) : null;
+  };
+  const uploaded = values['run-artifacts'] && process.env.GITHUB_RUN_ID ? await artifactsOf(process.env.GITHUB_RUN_ID) : null;
+  const testedUploads = values['tested-run'] ? await artifactsOf(values['tested-run']) : null;
   const meta = runMeta();
   const release = storage === 'durable' && publishedRun() ? releaseTag(new Date(meta.commitTime ?? Date.now())) : null;
   const built = buildManifest({
@@ -638,6 +711,7 @@ async function manifest(values) {
     storage,
     release,
     uploaded,
+    tested: testedUploads && { runId: values['tested-run'], uploaded: testedUploads },
   });
   mkdirSync(path.dirname(values.out), { recursive: true });
   writeFileSync(values.out, `${JSON.stringify(built, null, 2)}\n`);
@@ -768,6 +842,59 @@ async function prune(values) {
   );
 }
 
+/** Mark a shard's renders as a complete set, when they are one. */
+function renders(values) {
+  const complete = completeRun(readJson(values.report), values.image);
+  if (complete) writeFileSync(values.out, `${JSON.stringify(complete, null, 2)}\n`);
+  console.log(complete ? `renders: complete, ${values.out}` : 'renders: a case failed or none ran, so the set is not marked complete');
+}
+
+/**
+ * A main commit's stored renders, every shard of them, into `--out`, and what
+ * they hold into `--report`. `found=true` only for a complete set drawn in
+ * `--image`; anything else leaves nothing behind and the caller renders its own.
+ */
+async function before(values) {
+  const miss = (why) => {
+    rmSync(values.out, { recursive: true, force: true });
+    output('found', 'false');
+    console.log(`before: ${why}, so the merge base has to be rendered`);
+  };
+  const manifests = new Map();
+  const load = async (sha) => {
+    if (!manifests.has(sha)) manifests.set(sha, await loadManifest(sha, 'ci'));
+    return manifests.get(sha);
+  };
+  const work = mkdtempSync(path.join(os.tmpdir(), 'evidence-before-'));
+  const archives = new Map();
+  const runs = [];
+  rmSync(values.out, { recursive: true, force: true });
+  mkdirSync(values.out, { recursive: true });
+  for (const part of Object.keys(KNOWN_PARTS.ci).filter((name) => name.startsWith('snapshots-'))) {
+    const found = await resolve(part, values['base-sha'], load);
+    if (!found?.release || !found.asset || !found.member) return miss(`${values['base-sha']} has no stored ${part}`);
+    if (!archives.has(found.asset)) {
+      const bytes = await fetchAsset(found.release, found.asset);
+      if (!bytes) return miss(`${found.asset} could not be fetched`);
+      archives.set(found.asset, path.join(work, found.asset));
+      writeFileSync(archives.get(found.asset), bytes);
+    }
+    run('tar', ['-xzf', archives.get(found.asset), '-C', work, found.member]);
+    const from = path.join(work, found.member);
+    runs.push(readJson(path.join(from, 'run.json')));
+    for (const file of walk(from).filter((name) => name.endsWith('.png'))) {
+      const to = path.join(values.out, path.relative(from, file));
+      mkdirSync(path.dirname(to), { recursive: true });
+      copyFileSync(file, to);
+    }
+  }
+  const report = mergeRuns(runs, values.image);
+  if (!report) return miss('the stored set is incomplete or from another image');
+  writeFileSync(values.report, `${JSON.stringify(report)}\n`);
+  output('found', 'true');
+  console.log(`before: ${walk(values.out).length} renders of ${values['base-sha']} from main's own run`);
+}
+
 const run = (command, args, options = {}) =>
   execFileSync(command, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...options });
 
@@ -775,7 +902,7 @@ const run = (command, args, options = {}) =>
  * Publish one main run's stored parts as release assets.
  *
  * Reads the run's manifest(s), downloads only the parts they say were stored,
- * packs them, makes sure the week's prerelease exists (never "Latest"), checks
+ * packs them, makes sure the day's prerelease exists (never "Latest"), checks
  * the asset count against the limit — loudly, the one failure here that
  * exits non-zero — and uploads with `--clobber`, manifest last, so a manifest
  * on a release always means its parts are there.
@@ -784,9 +911,9 @@ async function publish(values) {
   const repo = process.env.GITHUB_REPOSITORY;
   const work = mkdtempSync(path.join(os.tmpdir(), 'evidence-publish-'));
   const gh = (args) => run('gh', [...args, '--repo', repo]);
-  const download = (name, dir) => {
+  const download = (name, dir, runId = values['run-id']) => {
     try {
-      gh(['run', 'download', values['run-id'], '-n', name, '-D', dir]);
+      gh(['run', 'download', runId, '-n', name, '-D', dir]);
       return true;
     } catch {
       return false;
@@ -829,7 +956,7 @@ async function publish(values) {
     for (const { asset, members } of planned.tarballs) {
       const stage = path.join(work, 'stage', asset);
       for (const part of members) {
-        if (!download(artifactName(part, values.sha), path.join(stage, part))) missing(part);
+        if (!download(artifactName(part, values.sha), path.join(stage, part), manifest.parts[part].runId)) missing(part);
       }
       if (!walk(stage).length) continue;
       // Members named, not `.`: the archive holds `snapshots-1/…`, exactly the
@@ -866,7 +993,7 @@ async function publish(values) {
     if (existing.size + adding > RELEASE_ASSET_LIMIT) {
       console.log(
         `::error::${release} holds ${existing.size} assets; ${adding} more would cross GitHub's ${RELEASE_ASSET_LIMIT}-asset limit. ` +
-          'Shorten the release period in releaseTag() (docs/evidence-pipeline.md § Release assets).',
+          'Put more parts in one asset: see durableLocation() and docs/operations.md.',
       );
       process.exitCode = 1;
       return;
@@ -890,7 +1017,7 @@ export function partsLost(published, next) {
     .sort();
 }
 
-/** Create the week's prerelease if it is missing; two archive runs may race to do it. */
+/** Create the day's prerelease if it is missing; two archive runs may race to do it. */
 function ensureRelease(gh, release, sha) {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
@@ -901,7 +1028,7 @@ function ensureRelease(gh, release, sha) {
         gh([
           'release', 'create', release, '--prerelease', '--latest=false', '--target', sha,
           '--title', `Evidence ${release.replace(/^evidence-/, '')}`,
-          '--notes', 'CI evidence for every main commit this week: `<sha>-<part>.json|.tar.gz` and `<sha>-manifest-<source>.json`. Data for comparison (Diffra), not a release of the package. See packages/design-system/docs/evidence-pipeline.md.',
+          '--notes', 'CI evidence for every main commit this day (UTC): `<sha>-<part>.json|.tar.gz` and `<sha>-manifest-<source>.json`. Data for comparison (Diffra), not a release of the package. See packages/design-system/docs/operations.md.',
         ]);
         return;
       } catch {
@@ -959,15 +1086,17 @@ async function main() {
       out: { type: 'string' },
       report: { type: 'string' },
       run: { type: 'string' },
+      image: { type: 'string' },
       'base-index': { type: 'string' },
       'base-sha': { type: 'string' },
       sha: { type: 'string' },
       'run-id': { type: 'string' },
       timestamp: { type: 'string' },
       'run-artifacts': { type: 'boolean', default: false },
+      'tested-run': { type: 'string' },
     },
   });
-  const commands = { plan, manifest, 'walkthrough-index': walkthroughIndexCommand, prune, publish, resolve: resolveCommand };
+  const commands = { plan, manifest, 'walkthrough-index': walkthroughIndexCommand, prune, renders, before, publish, resolve: resolveCommand };
   if (!commands[command]) {
     console.error(`usage: evidence.mjs <${Object.keys(commands).join('|')}> …`);
     process.exit(2);

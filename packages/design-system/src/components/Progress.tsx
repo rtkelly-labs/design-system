@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { Progress as BaseProgress } from '@base-ui/react/progress';
 import { recipe } from '../lib/recipe';
 import { accentTextClass } from '../lib/accentClasses';
@@ -16,10 +15,10 @@ import type { AccentToken } from '../lib/theme';
  */
 const progress = recipe({
   slots: {
-    root: 'flex w-full flex-col gap-1.5 font-sans tabular-nums',
+    root: 'flex w-full flex-col gap-1.5',
     header: 'flex items-baseline justify-between gap-3',
-    label: 'text-xs font-bold text-content-secondary',
-    value: 'text-xs font-bold tabular-nums text-content-primary',
+    label: 'type-label text-content-secondary',
+    value: 'type-label tabular-nums text-content-primary',
     /*
      * `overflow-hidden` keeps the indeterminate cell inside the well: it is a
      * third of the track, stepped through the track's three cells.
@@ -40,9 +39,11 @@ const progress = recipe({
      * "33% done", a number this component does not have, and a still bar reads
      * as hung. Moving says "working, amount unknown", which is what
      * `aria-valuetext` says too.
+     *
+     * Forced colours drop `bg-current`, so the fill names a system colour there.
      */
     indicator:
-      'h-full bg-current data-[indeterminate]:w-1/3 data-[indeterminate]:animate-ds-march '
+      'h-full bg-current forced-colors:bg-[Highlight] data-[indeterminate]:w-1/3 data-[indeterminate]:animate-ds-march '
       + 'motion-reduce:data-[indeterminate]:animate-ds-march-slow',
   },
 });
@@ -111,8 +112,9 @@ export interface ProgressProps
  * package's own, and the parts are an implementation detail — one wrapper, per
  * the Base UI confinement rule.
  */
-export const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progress(
+export function Progress(
   {
+    ref,
     value = null,
     max = 100,
     label,
@@ -121,8 +123,7 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progr
     accent = 'primary',
     className,
     ...props
-  },
-  ref,
+  }: ProgressProps & RefAttributes<HTMLDivElement>,
 ) {
   const styles = progress();
 
@@ -160,4 +161,4 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progr
       </BaseProgress.Track>
     </BaseProgress.Root>
   );
-});
+}

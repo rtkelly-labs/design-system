@@ -1,3 +1,4 @@
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   areaPath,
@@ -87,6 +88,10 @@ describe('timeSeries', () => {
     expect(withUnit('42', undefined)).toBe('42');
   });
 
+  it('moves a value to the next unit when it rounds up to 1000', () => {
+    expect([999.4, 999.5, 999_499, 999_500, -999_500, 999.6e6].map(formatMetric)).toEqual(['999', '1k', '999k', '1M', '-1M', '1G']);
+  });
+
   it('builds paths per run and curve', () => {
     const run = [{ x: 0, y: 0 }, { x: 10, y: 10 }, { x: 20, y: 0 }];
     expect(linePath([run])).toBe('M0,0L10,10L20,0');
@@ -110,5 +115,68 @@ describe('timeSeries', () => {
 
   it('alternates label rows on collision', () => {
     expect(labelRows([[0, 50], [20, 50], [40, 50], [200, 50]])).toEqual([0, 1, 0, 0]);
+  });
+
+  it('puts a label on the row that has room for it', () => {
+    // The third still meets the long first one, and is clear of the short second.
+    expect(labelRows([[0, 100], [10, 20], [40, 50]])).toEqual([0, 1, 1]);
+    // With no room on either, it goes where it covers least.
+    expect(labelRows([[0, 100], [10, 40], [40, 50]])).toEqual([0, 1, 1]);
+  });
+});
+
+describe('for any points', () => {
+  const time = fc.integer({ min: 0, max: 60 });
+  const value = fc.option(fc.integer({ min: -100, max: 100 }));
+  const points = fc.array(fc.tuple(time, value), { maxLength: 20 }).map((all): ReadonlyArray<TimeSeriesPoint> => cleanPoints(all));
+
+  it('cleans to points in time order, and has nothing left to clean', async () => {
+    const raw = fc.array(fc.tuple(fc.oneof(time, fc.constant(NaN)), fc.oneof(value, fc.constant(Infinity))), { maxLength: 20 });
+    await fc.assert(fc.property(raw, (all) => {
+      const clean = cleanPoints(all);
+      expect(clean).toHaveLength(all.filter(([at]) => Number.isFinite(at)).length);
+      expect(clean.every(([at], index) => index === 0 || at >= clean[index - 1]![0])).toBe(true);
+      expect(cleanPoints(clean)).toBe(clean);
+    }));
+  });
+
+  it('takes what a plain filter takes, and at most one neighbour more on each side', async () => {
+    await fc.assert(fc.property(points, time, time, (all, one, other) => {
+      const range = { from: Math.min(one, other), to: Math.max(one, other) };
+      const inside = all.filter(([at]) => at >= range.from && at <= range.to);
+      const before = all.filter(([at]) => at < range.from).slice(-1);
+      const after = all.filter(([at]) => at > range.to).slice(0, 1);
+      expect(pointsInRange(all, range)).toEqual(inside);
+      expect(clipPoints(all, range)).toEqual([...before, ...inside, ...after]);
+    }));
+  });
+
+  it('finds a point as near as any', async () => {
+    await fc.assert(fc.property(points, time, (all, at) => {
+      const gaps = all.map(([each]) => Math.abs(each - at));
+      const nearest = all.length ? Math.min(...gaps) : undefined;
+      expect(gaps[nearestIndex(all, at)]).toBe(nearest);
+      expect(gaps[nearestTimeIndex(all.map(([each]) => each), at)]).toBe(nearest);
+    }));
+  });
+
+  it('stacks each band on the one below, up to the total', async () => {
+    await fc.assert(fc.property(fc.array(fc.uniqueArray(fc.tuple(time, value), { selector: ([at]) => at, maxLength: 12 }), { minLength: 1, maxLength: 5 }), (series) => {
+      const { times, layers } = stackSeries(series);
+      times.forEach((at, column) => {
+        const total = series.reduce((sum, each) => sum + (each.find(([when]) => when === at)?.[1] ?? 0), 0);
+        expect(layers.map((layer) => layer[column]!.y0)).toEqual([0, ...layers.slice(0, -1).map((layer) => layer[column]!.y1)]);
+        expect(layers.at(-1)![column]!.y1).toBe(total);
+      });
+    }));
+  });
+
+  it('spreads labels apart inside the space, in the order they were wanted', async () => {
+    const wanted = fc.array(fc.integer({ min: -50, max: 250 }), { maxLength: 10 });
+    await fc.assert(fc.property(wanted, (all) => {
+      const placed = nudgeLabels(all, 12, 0, 200);
+      const down = all.map((y, index) => ({ y, index })).sort((a, b) => a.y - b.y || a.index - b.index).map(({ index }) => placed[index]!);
+      expect(down.every((y, index) => y >= 0 && y <= 200 && (index === 0 || y - down[index - 1]! >= 12))).toBe(true);
+    }));
   });
 });

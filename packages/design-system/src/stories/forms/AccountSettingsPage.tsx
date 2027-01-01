@@ -1,9 +1,8 @@
 import { useId, useState } from 'react';
-import { Bell, CreditCard, KeyRound, UserRound } from 'lucide-react';
+import { BellIcon, CardIcon, KeyIcon, PersonIcon } from '../../icons';
 import { AlertDialog } from '../../components/AlertDialog';
-import { AppMain, AppShell, AppSidebar, AppSidebarNav, AppTopbar } from '../../components/AppShell';
-import type { AppNavItem } from '../../components/AppShell';
-import { Badge } from '../../components/Badge';
+import { AppShell, ShellPage } from '../../components/AppShell';
+import type { AppShellGroup } from '../../components/AppShell';
 import { Button } from '../../components/Button';
 import { useOptionalToast } from '../../components/Toast';
 import { AccountSettingsForm } from './AccountSettingsForm';
@@ -15,12 +14,15 @@ import { AccountSettingsForm } from './AccountSettingsForm';
 // The form is `AccountSettingsForm`, reused rather than copied; this file adds
 // only the application around it and the danger zone under it.
 
-const NAV: AppNavItem[] = [
-  { id: 'profile', label: 'Profile', href: '#profile', icon: UserRound },
-  { id: 'security', label: 'Sign-in & security', href: '#security', icon: KeyRound },
-  { id: 'notifications', label: 'Notifications', href: '#notifications', icon: Bell },
-  { id: 'billing', label: 'Billing', href: '#billing', icon: CreditCard },
-];
+const NAV: AppShellGroup[] = [{
+  label: 'Your account',
+  items: [
+    { id: 'profile', label: 'Profile', href: '#profile', icon: PersonIcon },
+    { id: 'security', label: 'Sign-in & security', href: '#security', icon: KeyIcon },
+    { id: 'notifications', label: 'Notifications', href: '#notifications', icon: BellIcon },
+    { id: 'billing', label: 'Billing', href: '#billing', icon: CardIcon },
+  ],
+}];
 
 export interface AccountSettingsPageProps {
   /** Open the form in the state after a failed save — see `AccountSettingsForm`. */
@@ -64,25 +66,14 @@ export function AccountSettingsPage({
 
   return (
     <AppShell
-      sidebar={
-        <AppSidebar label="Account" header={<Badge accent="secondary">YOUR ACCOUNT</Badge>}>
-          <AppSidebarNav label="Account sections" items={NAV} activeId="profile" />
-        </AppSidebar>
-      }
-      topbar={
-        <AppTopbar
-          actions={
-            <Button size="sm" variant="inverse">
-              Sign out
-            </Button>
-          }
-        >
-          <Badge accent="success">SIGNED IN AS ADA</Badge>
-        </AppTopbar>
-      }
+      label="Account menu"
+      groups={NAV}
+      activeId="profile"
+      show={['icon']}
+      facts={[{ label: 'Signed in', value: 'Ada' }]}
     >
-      <AppMain label="Account settings">
-        <AccountSettingsForm initiallyFailed={initiallyFailed} focusOnAppear={focusOnAppear} />
+      <ShellPage title="Account settings" actions={<Button size="sm">Sign out</Button>}>
+        <AccountSettingsForm titled={false} initiallyFailed={initiallyFailed} focusOnAppear={focusOnAppear} />
 
         <section aria-labelledby={headingId} className="flex max-w-2xl flex-col gap-3">
           <h2
@@ -96,7 +87,7 @@ export function AccountSettingsPage({
             in cancels the deletion.
           </p>
           <p role="status" className="font-mono text-sm font-bold text-intent-warning">
-            {scheduled ? '> Deletion scheduled for 14 days from now.' : ''}
+            {scheduled ? 'Deletion scheduled for 14 days from now.' : ''}
           </p>
           {/*
             One button, relabelled, rather than one swapped for another. The
@@ -109,7 +100,7 @@ export function AccountSettingsPage({
                 Cancel deletion
               </Button>
             ) : (
-              <Button type="button" variant="danger" bracketed onClick={() => setConfirming(true)}>
+              <Button type="button" variant="danger" onClick={() => setConfirming(true)}>
                 Delete account
               </Button>
             )}
@@ -117,8 +108,8 @@ export function AccountSettingsPage({
         </section>
 
         <AlertDialog
-          isOpen={confirming}
-          onClose={() => setConfirming(false)}
+          open={confirming}
+          onOpenChange={setConfirming}
           onConfirm={confirmDelete}
           title="Delete account"
           confirmLabel="Delete account"
@@ -126,7 +117,7 @@ export function AccountSettingsPage({
         >
           Everything on this account is deleted in 14 days. After that it cannot be recovered.
         </AlertDialog>
-      </AppMain>
+      </ShellPage>
     </AppShell>
   );
 }

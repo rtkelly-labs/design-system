@@ -42,7 +42,7 @@ function isDanger(role: ButtonColourRole): boolean {
 }
 
 /**
- * D3's rule, as a function: a danger Button never sits beside a Button of the
+ * The danger rule, as a function: a danger Button never sits beside a Button of the
  * same hue.
  *
  * Takes the resolved Roles of the Buttons in one group and returns every
@@ -84,11 +84,10 @@ export function findHueCollisions(
  * typecheck.
  *
  * `quiet` is neutral because its accent border is hover-only; `secondary` is
- * an `edge-strong` outline with ink text since D2.
+ * an `edge-strong` outline with ink text.
  */
 export const BUTTON_COLOUR_ROLE = {
   primary: { kind: 'accent', role: 'primary' },
-  default: { kind: 'accent', role: 'primary' },
   tertiary: { kind: 'accent', role: 'tertiary' },
   danger: { kind: 'intent', role: 'danger' },
   secondary: { kind: 'neutral' },

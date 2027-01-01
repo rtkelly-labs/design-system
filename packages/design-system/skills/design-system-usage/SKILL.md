@@ -1,8 +1,8 @@
 ---
 name: design-system-usage
 description: >
-  Build pages and components against @rtkelly-labs/design-system (brutalist React
-  + Tailwind 4 system). Activate when importing from @rtkelly-labs/design-system,
+  Build pages and components against @rtkelly-labs/design-system (React + Tailwind 4
+  system). Activate when importing from @rtkelly-labs/design-system,
   theming with its Level ladder, or using DataTable, SlideDeck, ThemeProvider.
   Covers the token rules, the single-primitive-library rule, and the component
   surfaces an agent cannot discover from code alone.
@@ -16,8 +16,11 @@ metadata:
 React-only. Import components and the `cn`/`recipe` helpers from the package
 root; styles ship as one stylesheet you must import once:
 
-```tsx
+```tsx no-check
 import '@rtkelly-labs/design-system/styles.css';
+```
+
+```tsx
 import { Button, DataTable, ThemeProvider } from '@rtkelly-labs/design-system';
 ```
 
@@ -35,33 +38,72 @@ import { Button, DataTable, ThemeProvider } from '@rtkelly-labs/design-system';
    (table/virtual/hotkeys). Do not add Radix, shadcn, MUI, or Chakra
    alongside — focus-management collisions are the reason.
 
+## Icons
+
+Import them from the package: `CloseIcon`, `CheckIcon`, `SearchIcon`. They are Material Symbols,
+Sharp, at weight 400. Do not add another icon package and do not type `×` or `✓`. Leave `size` out
+and the icon follows its text; on its own it is `sm` 16, `md` 20, `lg` 24, `xl` 32 or `2xl` 40.
+`CloseIcon` closes, `CheckIcon` is chosen, passed or done, `FailedIcon` is failed, `HandIcon` waits on a
+person, `WarningIcon` warns and `ErrorIcon` heads a message about danger.
+
+When the one you need is missing, draw it with `drawIcon(name, path)`:
+
+1. Write only the centre lines of the strokes, on a 24px grid. Weight, ends and colour are given.
+2. Whole numbers from 3 to 21. Straight lines at 0, 45 or 90 degrees. A curve is a whole circle.
+3. Draw the object with about as many lines as its neighbours, no two closer than 2px.
+4. Assert `iconProblems(path)` is empty, then render it at 16px beside `WorkflowIcon`,
+   `NetworkIcon` and `TerminalIcon`, look at the picture, and redraw it if it stands out.
+
+```tsx
+import { drawIcon } from '@rtkelly-labs/design-system';
+
+export const PlugIcon = drawIcon('Plug', 'M8 3v6M16 3v6M5 9h14v6H5zM12 15v6');
+```
+
 ## DataTable
 
-`columns` + `data` (legacy `Column<T>[]` or TanStack `ColumnDef<T>[]`), or pass
-a fully controlled `table` from `useReactTable` — never both. `pageSize`
+`columns` + `data` (`Column<T>[]`, or TanStack definitions typed
+`DataTableColumnDef<T>[]`), or pass a fully controlled `table` from TanStack
+Table 9's `useTable` — never both. A table made from `columns` sorts and
+pages; for filtering or anything else TanStack does, register the feature on
+your own `table`. `pageSize`
 attaches pagination; `virtualize` windows the body instead; without either,
 every row is mounted.
 
 The semantics are the component's, not TanStack's: every header has
 `scope="col"`, the sorted column's header has `aria-sort`, each sortable
 header is a native `<button>`, a `rowHeader` column (`meta.rowHeader` on a
-`ColumnDef`) renders `<th scope="row">`, and a windowed body reports the full
+`DataTableColumnDef`) renders `<th scope="row">`, and a windowed body reports the full
 dataset through `aria-rowcount` / `aria-rowindex`. Pass `caption` to say what
-the table is a table of — it becomes the table's accessible name. Row
-selection and a sticky header are deliberately not built: no consumer needs
-them yet (#245).
+the table is a table of — it becomes the table's accessible name.
+
+`onSelectionChange` with `selectedKeys` adds a column of checkboxes. Pass a
+`keyExtractor`, or the selection follows a row's position and not the row.
+`isRowSelectable` can refuse a row and give the reason.
+
+## Which field
+
+One of a few that fit on screen: `RadioGroup`. One of up to about fifteen:
+`Select`. More than that: `Combobox`, which holds only one of its options, or
+`MultiCombobox` for several; both take `onSearch` for options a server finds. A
+day: `DatePicker`, which takes and gives `YYYY-MM-DD` text, never a `Date`;
+`DateTimePicker` adds a time, and `DateRangePicker` takes two days. A
+number where near enough is good enough: `Slider`; an exact one: `Input` with
+`type="number"`. `CommandPalette` runs commands and is not a form field, and it
+binds no key: open it from your own `⌘K` handler and from a button.
 
 ## SlideDeck keyboard
 
 Deck bindings live in the exported `SLIDE_DECK_HOTKEYS` table (←/→/Space page,
-F fullscreen, N notes when any slide has them). `chrome={false}` disables the
-bindings entirely — a page owning its keyboard should pass it.
+F fullscreen, N notes when any slide has them). A focused control keeps the
+keys it uses: Space presses a button, arrows move a slider. `chrome={false}`
+disables the bindings entirely — a page owning its keyboard should pass it.
 
 ## Common mistakes
 
 - **Wrong:** styling components with a second CSS-in-JS layer or Tailwind
   config overrides. **Correct:** compose classes with the exported `cn`
-  (tailwind-variants based); variants go through `recipe`.
+  (`tailwind-merge` based); variants go through `recipe`.
 - **Wrong:** rendering `DataTable` with thousands of rows and no `pageSize`.
   **Correct:** paginate or `virtualize` — the default mounts every row.
 - **Wrong:** assuming the package themes itself. **Correct:** wrap the app in

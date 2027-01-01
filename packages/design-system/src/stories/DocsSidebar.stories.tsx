@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect } from 'storybook/test';
 import { DocsSidebar } from '../components/docs/DocsSidebar';
 
 const nav = [
@@ -40,10 +41,48 @@ export const Default: Story = {
   args: { nav, currentPath: '/docs/semantic-tokens' },
 };
 
+/** No `currentPath`, so nothing is marked as the current page. */
 export const NothingActive: Story = {
   args: { nav },
 };
 
+/** `label={null}` drops the heading above the tree. */
 export const WithoutLabel: Story = {
   args: { nav, currentPath: '/docs/badge', label: null },
+};
+
+/** On a page set to dense type, the label of the menu is in capitals, as every group label is. The links keep their size. */
+export const Dense: Story = {
+  args: { nav, currentPath: '/docs/semantic-tokens' },
+  render: (args) => (
+    <div data-type-set="dense">
+      <DocsSidebar {...args} />
+    </div>
+  ),
+};
+
+/** Names from code wrap in the rail instead of running over the page beside it. */
+export const LongNames: Story = {
+  args: {
+    currentPath: '/docs/resolver',
+    label: 'Reference for package maintainers and contributors',
+    nav: [
+      {
+        label: 'Theme resolution and fallback levels in nested panels',
+        items: [
+          { label: 'createSemanticTokenResolverWithFallbackLevels', href: '/docs/resolver' },
+          { label: 'What happens when no level matches', href: '/docs/no-level' },
+        ],
+      },
+    ],
+  },
+  render: (args) => (
+    <div className="w-60">
+      <DocsSidebar {...args} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const rail = canvas.getByRole('navigation');
+    await expect(rail.scrollWidth).toBeLessThanOrEqual(rail.clientWidth);
+  },
 };

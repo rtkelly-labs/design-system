@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import {
   DEFAULT_LEVEL,
   isThemeLevel,
@@ -10,6 +10,8 @@ import {
   THEME_LEVELS,
 } from '../theme/levels';
 import type { Polarity, ThemeLevel } from '../theme/levels';
+import { knownLevel } from '../lib/knownLevel';
+import { checkStylesheet } from './stylesheetCheck';
 import { THEME_ATTRIBUTE, THEME_STORAGE_KEY } from './themeInitScript';
 import { ScopedLevelContext } from './themeScope';
 
@@ -31,13 +33,16 @@ export interface ThemeProviderProps {
   /**
    * Level to use before anything persisted is read, and on the server. Must
    * match whatever {@link getThemeInitScript} was given, or the first paint
-   * disagrees with the markup.
+   * disagrees with the markup. A name this version does not have falls back to
+   * {@link DEFAULT_LEVEL}, with a warning in development.
    */
   defaultLevel?: ThemeLevel;
   /**
-   * Persist the choice to `localStorage`. Turn off for a preview surface — a
-   * Storybook decorator, an embedded demo — that should not write to the host
-   * page's storage.
+   * Persist the choice to `localStorage`: a level set with `setLevel` or
+   * `cycleLevel`, never one that came from the OS or the page. The
+   * provider also follows a choice made in another tab, or in an iframe of the
+   * same site, while the page is open. Turn off for a preview surface — a Storybook decorator, an embedded demo — that should not
+   * write to the host page's storage.
    */
   persist?: boolean;
   /**
@@ -50,7 +55,7 @@ export interface ThemeProviderProps {
    * Theme a subtree instead of the document.
    *
    * The token layer resolves by ordinary CSS inheritance, so a `bright` panel
-   * inside a `midnight` page works at any depth — this is the React API for it.
+   * inside a `slate` page works at any depth — this is the React API for it.
    * A scoped provider never touches `documentElement` and never persists.
    */
   scoped?: boolean;
@@ -76,6 +81,117 @@ function readSystemLevel(): ThemeLevel | undefined {
     : SYSTEM_LEVEL.light;
 }
 
+/** The level the document is on, which the init script has usually set before paint. */
+function shownLevel(): ThemeLevel | undefined {
+  const shown = document.documentElement.getAttribute(THEME_ATTRIBUTE);
+  return isThemeLevel(shown) ? shown : undefined;
+}
+
+const listeners = new Set<() => void>();
+
+/** Put the document on a level, and tell every provider that reads it from there. */
+function showLevel(level: ThemeLevel) {
+  const root = document.documentElement;
+  root.setAttribute(THEME_ATTRIBUTE, level);
+  // The class mirrors the attribute for consumers whose own CSS still selects
+  // on it. Removing every level first keeps switching idempotent.
+  root.classList.remove(...THEME_LEVELS);
+  root.classList.add(level);
+  for (const listener of listeners) listener();
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+
+/** The browser sends this to every other document of the site, not to the one that wrote. */
+function followStorage(event: StorageEvent) {
+  if (event.key !== THEME_STORAGE_KEY) return;
+  // Read again and not taken from the event, which may be older than the last choice.
+  const stored = readStoredLevel();
+  // Shown and not written back: two tabs would answer each other.
+  if (stored) showLevel(stored);
+}
+
+function subscribeWithStorage(listener: () => void) {
+  const unsubscribe = subscribe(listener);
+  // Its own function, so one provider that unmounts does not stop another listening.
+  const follow = (event: StorageEvent) => followStorage(event);
+  window.addEventListener('storage', follow);
+  return () => {
+    unsubscribe();
+    window.removeEventListener('storage', follow);
+  };
+}
+
+/** Gives the subtree its level, however that level is held. */
+function LevelProvider({ level, setLevel, cycleLevel, scoped, children }: Pick<ThemeContextValue, 'level' | 'setLevel' | 'cycleLevel'> & { scoped: boolean; children: React.ReactNode }) {
+  // After the first paint, so the page's stylesheet has had its chance to load.
+  useEffect(checkStylesheet, []);
+
+  const value = useMemo<ThemeContextValue>(
+    () => ({ level, polarity: LEVELS[level].polarity, setLevel, cycleLevel, levels: THEME_LEVELS }),
+    [level, setLevel, cycleLevel],
+  );
+
+  return (
+    <ThemeContext.Provider value={value}>
+      <ScopedLevelContext.Provider value={scoped ? level : undefined}>{children}</ScopedLevelContext.Provider>
+    </ThemeContext.Provider>
+  );
+}
+
+function ScopedThemeProvider({ defaultLevel, className, children }: { defaultLevel: ThemeLevel; className?: string; children: React.ReactNode }) {
+  const [level, setOwnLevel] = useState(defaultLevel);
+  const setLevel = useCallback((next: ThemeLevel) => setOwnLevel(knownLevel(next, 'setLevel')), []);
+  const cycleLevel = useCallback(() => setOwnLevel(nextLevel), []);
+
+  return (
+    <LevelProvider level={level} setLevel={setLevel} cycleLevel={cycleLevel} scoped>
+      <div data-slot="theme-provider" {...{ [THEME_ATTRIBUTE]: level }} className={className}>
+        {children}
+      </div>
+    </LevelProvider>
+  );
+}
+
+function DocumentThemeProvider({ defaultLevel, persist, followSystem, children }: { defaultLevel: ThemeLevel; persist: boolean; followSystem: boolean; children: React.ReactNode }) {
+  // The document holds the level, and this reads it from there. What the init
+  // script resolved is trusted over deriving it again, so the two can never disagree.
+  const resolve = useCallback(
+    () => shownLevel() ?? (persist ? readStoredLevel() : undefined) ?? (followSystem ? readSystemLevel() : undefined) ?? defaultLevel,
+    [persist, followSystem, defaultLevel],
+  );
+  // The server knows none of that, and the first client render must agree with it.
+  const level = useSyncExternalStore(persist ? subscribeWithStorage : subscribe, resolve, () => defaultLevel);
+
+  // Resolved here and not taken from the render: while hydrating, that is still
+  // `defaultLevel`, and writing it would lose the stored level (#395).
+  useEffect(() => showLevel(resolve()), [resolve]);
+
+  const choose = useCallback(
+    (next: ThemeLevel) => {
+      showLevel(next);
+      if (!persist) return;
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, next);
+      } catch {
+        // See readStoredLevel.
+      }
+    },
+    [persist],
+  );
+  const setLevel = useCallback((next: ThemeLevel) => choose(knownLevel(next, 'setLevel')), [choose]);
+  const cycleLevel = useCallback(() => choose(nextLevel(resolve())), [choose, resolve]);
+
+  return (
+    <LevelProvider level={level} setLevel={setLevel} cycleLevel={cycleLevel} scoped={false}>
+      {children}
+    </LevelProvider>
+  );
+}
+
 /**
  * Holds the active Level and applies it — to `documentElement`, or to a
  * wrapper element when `scoped`. Read it with {@link useTheme}.
@@ -86,81 +202,21 @@ function readSystemLevel(): ThemeLevel | undefined {
  */
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   children,
-  defaultLevel = DEFAULT_LEVEL,
+  defaultLevel: requestedLevel = DEFAULT_LEVEL,
   persist = true,
   followSystem = true,
   scoped = false,
   className,
 }) => {
-  // Deliberately not seeded from storage. Server and first client render must
-  // agree, so both start at `defaultLevel` and the effect below reconciles.
-  const [level, setLevelState] = useState<ThemeLevel>(defaultLevel);
-  // Nothing is written to the document or storage until the effect below has
-  // resolved the level. Otherwise the first pass writes `defaultLevel`, and
-  // StrictMode's remount reads that back as if the init script had chosen it,
-  // losing the stored level (#395).
-  const [resolved, setResolved] = useState(false);
-
-  useEffect(() => {
-    if (scoped) return;
-    const applied = document.documentElement.getAttribute(THEME_ATTRIBUTE);
-    // The init script has usually already resolved this before paint; trust it
-    // over re-deriving, so the two can never disagree.
-    if (isThemeLevel(applied)) {
-      setLevelState(applied);
-    } else {
-      setLevelState(
-        (persist ? readStoredLevel() : undefined) ??
-          (followSystem ? readSystemLevel() : undefined) ??
-          defaultLevel,
-      );
-    }
-    setResolved(true);
-  }, [scoped, persist, followSystem, defaultLevel]);
-
-  useEffect(() => {
-    if (scoped || !resolved) return;
-    document.documentElement.setAttribute(THEME_ATTRIBUTE, level);
-    // The class mirrors the attribute for consumers whose own CSS still selects
-    // on it. Removing every level first keeps switching idempotent.
-    document.documentElement.classList.remove(...THEME_LEVELS);
-    document.documentElement.classList.add(level);
-    if (!persist) return;
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, level);
-    } catch {
-      // See readStoredLevel.
-    }
-  }, [level, persist, scoped, resolved]);
-
-  const setLevel = useCallback((next: ThemeLevel) => setLevelState(next), []);
-  const cycleLevel = useCallback(() => setLevelState((current) => nextLevel(current)), []);
-
-  const value = useMemo<ThemeContextValue>(
-    () => ({
-      level,
-      polarity: LEVELS[level].polarity,
-      setLevel,
-      cycleLevel,
-      levels: THEME_LEVELS,
-    }),
-    [level, setLevel, cycleLevel],
-  );
-
-  const content = scoped ? (
-    <div data-slot="theme-provider" {...{ [THEME_ATTRIBUTE]: level }} className={className}>
+  const defaultLevel = knownLevel(requestedLevel, '<ThemeProvider defaultLevel>');
+  return scoped ? (
+    <ScopedThemeProvider defaultLevel={defaultLevel} className={className}>
       {children}
-    </div>
+    </ScopedThemeProvider>
   ) : (
-    children
-  );
-
-  return (
-    <ThemeContext.Provider value={value}>
-      <ScopedLevelContext.Provider value={scoped ? level : undefined}>
-        {content}
-      </ScopedLevelContext.Provider>
-    </ThemeContext.Provider>
+    <DocumentThemeProvider defaultLevel={defaultLevel} persist={persist} followSystem={followSystem}>
+      {children}
+    </DocumentThemeProvider>
   );
 };
 

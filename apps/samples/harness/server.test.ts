@@ -60,7 +60,7 @@ async function session(state: LiveState) {
     id: 'race',
     question: 'q',
     samples: ['kanban'],
-    levels: ['midnight'],
+    levels: ['slate'],
     widths: [1280],
     criteria: [],
     repeats: 3,
@@ -72,7 +72,7 @@ async function session(state: LiveState) {
   };
   const quiet = console.log;
   console.log = () => {};
-  const judged = await judge(experiment, repo, 0, 'git:origin/main').finally(() => (console.log = quiet));
+  const judged = await judge(experiment, repo, 0).finally(() => (console.log = quiet));
   const base = `http://127.0.0.1:${(judged.address() as AddressInfo).port}`;
   const post = async (route: string, body?: unknown) => {
     const res = await fetch(base + route, { method: 'POST', body: JSON.stringify(body ?? {}) });
@@ -186,5 +186,5 @@ test('the judging page is styled by Tailwind compiled from its own markup, on th
   // A role utility from judge.html, the ready-state variant judge.js sets, and the level tokens behind them.
   assert.match(css, /\.bg-surface-raised\s*\{\s*background-color:\s*var\(--color-surface-raised\)/);
   assert.match(css, /\.group-\\\[\\\.ready\\\]\\:visible/);
-  assert.match(css, /\[data-theme="midnight"\]/);
+  assert.match(css, /\[data-theme="slate"\]/);
 });

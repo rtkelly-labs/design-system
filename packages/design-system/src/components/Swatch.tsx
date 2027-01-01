@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 
 /**
@@ -18,43 +17,51 @@ import { cn } from '../lib/recipe';
  * is utilities throughout.
  */
 export interface SwatchProps extends Omit<HTMLAttributes<HTMLDivElement>, 'color'> {
-  /** The colour to draw. Any CSS colour — usually a `var(--ds-*)` read. */
-  value: string;
+  /**
+   * The colour to draw. Any CSS colour — usually a `var(--ds-*)` read. `null`
+   * where there is none: the well is a dashed outline of the same size, and
+   * `name` is left to a screen reader.
+   */
+  value: string | null;
   /** What the colour is called. Rendered in mono beside the well. */
   name: string;
   /** Optional second line — a contrast ratio, a hex, a note. */
   detail?: string;
   /** `md` is the reference grid; `sm` suits a dense inline list. */
   size?: 'sm' | 'md';
+  /** `beside` puts the name next to the well; `stacked` puts it under a well as wide as its column. */
+  layout?: 'beside' | 'stacked';
 }
 
-export const Swatch = forwardRef<HTMLDivElement, SwatchProps>(function Swatch(
-  { value, name, detail, size = 'md', className, ...props },
-  ref,
+/** One colour and what it is called. For a set of them use `SwatchGroup`. */
+export function Swatch(
+  { ref, value, name, detail, size = 'md', layout = 'beside', className, ...props }: SwatchProps & RefAttributes<HTMLDivElement>,
 ) {
   return (
     <div
       ref={ref}
       data-slot="swatch"
-      className={cn('flex items-center gap-3 font-mono', className)}
+      className={cn('flex', layout === 'stacked' ? 'flex-col items-start gap-1' : 'items-center gap-3', className)}
       {...props}
     >
       <span
         data-slot="swatch-well"
         aria-hidden="true"
         className={cn(
-          'flex-none border-2 border-edge-strong',
+          'flex-none border-2',
+          value === null ? 'border-dashed border-edge-subtle' : 'border-edge-strong',
           size === 'sm' ? 'h-6 w-6' : 'h-10 w-10',
+          layout === 'stacked' && 'w-full',
         )}
-        style={{ backgroundColor: value }}
+        style={value === null ? undefined : { backgroundColor: value }}
       />
-      <span data-slot="swatch-label" className="flex min-w-0 flex-col">
-        <span className="truncate text-xs text-content-secondary">{name}</span>
-        {detail && <span className="truncate text-xs text-content-muted">{detail}</span>}
+      <span data-slot="swatch-label" className={value === null ? 'sr-only' : 'flex min-w-0 flex-col'}>
+        <span className="truncate type-code text-content-secondary">{name}</span>
+        {detail && <span className="truncate type-code text-content-muted">{detail}</span>}
       </span>
     </div>
   );
-});
+}
 
 export interface SwatchGroupProps extends HTMLAttributes<HTMLElement> {
   /** The group's name, as its heading. */
@@ -72,23 +79,22 @@ export interface SwatchGroupProps extends HTMLAttributes<HTMLElement> {
  * turning it into an array at each call site is the kind of ceremony that gets
  * copy-pasted wrong.
  */
-export const SwatchGroup = forwardRef<HTMLElement, SwatchGroupProps>(function SwatchGroup(
-  { title, entries, size, className, ...props },
-  ref,
+export function SwatchGroup(
+  { ref, title, entries, size, className, ...props }: SwatchGroupProps & RefAttributes<HTMLElement>,
 ) {
   return (
-    <section ref={ref} data-slot="swatch-group" className={cn('mb-8', className)} {...props}>
+    <section ref={ref} data-slot="swatch-group" className={cn('@container min-w-0 max-w-full [contain-intrinsic-inline-size:36rem] mb-8', className)} {...props}>
       <h3
         data-slot="swatch-group-title"
-        className="mb-3 font-display text-xs font-extrabold uppercase tracking-widest text-accent-secondary"
+        className="mb-3 type-group text-accent-secondary"
       >
         {title}
       </h3>
-      <div data-slot="swatch-group-items" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div data-slot="swatch-group-items" className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
         {Object.entries(entries).map(([name, value]) => (
           <Swatch key={name} name={name} value={value} size={size} />
         ))}
       </div>
     </section>
   );
-});
+}

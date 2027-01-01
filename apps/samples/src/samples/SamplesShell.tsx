@@ -1,68 +1,68 @@
 'use client';
 
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { IndexShell, LEVELS, LinkProvider, useTheme } from '@rtkelly-labs/design-system';
-import type { IndexShellFact, IndexShellGroup, IndexShellPage, IndexShellSetting, ThemeLevel } from '@rtkelly-labs/design-system';
-import { SAMPLES } from './registry';
+import { AppShell, LinkProvider } from '@rtkelly-labs/design-system';
+import type { AppShellFact, AppShellGroup, AppShellPage, AppShellPart, AppShellSection, AppShellSetting } from '@rtkelly-labs/design-system';
+import { SAMPLES, SAMPLE_GROUPS } from './registry';
 import type { SampleGroup } from './registry';
 import { useBuildInfo } from './useBuildInfo';
+import { useDesktop } from './useDesktop';
 import { useEmbedded } from './useEmbedded';
-import { useWeight } from './useWeight';
+import { PageSettingContext } from './usePageSetting';
+import { useWeightSetting } from './useWeight';
 
 const HOME = 'index';
 
-const pagesIn = (group: SampleGroup): IndexShellPage[] =>
-  SAMPLES.filter((sample) => sample.group === group).map((sample) => ({
+const pagesIn = (group: SampleGroup, part?: string): AppShellPage[] =>
+  SAMPLES.filter((sample) => sample.group === group && sample.part === part).map((sample) => ({
     id: sample.slug,
-    label: sample.title.replace(/^Card: (.)/, (_, first: string) => first.toUpperCase()),
+    label: sample.short ?? sample.title,
     href: `/${sample.slug}/`,
     description: sample.lede,
+    keywords: [sample.title, sample.keywords].filter(Boolean).join(' '),
   }));
 
-const PROPOSALS = pagesIn('proposals');
+const titleOf = (group: SampleGroup) => SAMPLE_GROUPS.find((one) => one.id === group)?.title ?? group;
 
-const GROUPS: IndexShellGroup[] = [
-  { label: 'Pages', items: [{ id: HOME, label: 'All samples', href: '/' }, ...pagesIn('pages')] },
+/** The parts of a group, for one whose samples name them. */
+const partsOf = (group: SampleGroup): AppShellPart[] =>
+  [...new Set(SAMPLES.filter((sample) => sample.group === group).flatMap(({ part }) => part ?? []))].map((label) => ({ label, items: pagesIn(group, label) }));
+
+/** A group that is one thing with several pages: one line in the menu, stepped into. */
+const section = (group: SampleGroup, overview?: ReactNode): AppShellSection => (
+  { id: `in-${group}`, label: titleOf(group), items: pagesIn(group), groups: partsOf(group), overview }
+);
+
+const GROUPS: AppShellGroup[] = [
+  { label: titleOf('work'), items: pagesIn('work') },
+  { label: titleOf('operate'), items: pagesIn('operate') },
+  { label: titleOf('publish'), items: [...pagesIn('publish'), section('fronts'), section('blog')] },
   {
-    label: 'System',
+    label: titleOf('system'),
     items: [
-      ...pagesIn('tiers'),
-      {
-        id: 'cards',
-        label: 'Design choices',
-        items: pagesIn('cards'),
-        overview: (
-          <p className="m-0 max-w-prose text-content-secondary">
-            One choice to a frame, drawn by the system itself at 16:9, 4:5 and 1:1. <code>pnpm cards</code> exports them.
-          </p>
-        ),
-      },
+      { id: HOME, label: 'All samples', href: '/' },
+      ...pagesIn('system'),
+      section('cards', (
+        <p className="m-0 max-w-prose text-content-secondary">
+          One choice to a frame, drawn by the system itself at 16:9, 4:5 and 1:1. <code>pnpm cards</code> exports them.
+        </p>
+      )),
     ],
   },
-  ...(PROPOSALS.length > 0 ? [{ label: 'Proposals', items: PROPOSALS }] : []),
-];
+  { label: titleOf('proposals'), items: pagesIn('proposals') },
+].filter((group) => group.items.length > 0);
 
-/** The two axes every sample is judged on, the Level and how heavily its parts are drawn, and what was built. */
-function useFooter(): { settings: IndexShellSetting[]; facts: IndexShellFact[] } {
-  const theme = useTheme();
-  const [weight, setWeight] = useWeight();
+/** How heavily a sample's parts are drawn, the open page's own setting, and what was built. The theme is in the reader's settings, which the shell offers. */
+function useFooter(own: AppShellSetting | null): { settings: AppShellSetting[]; facts: AppShellFact[] } {
+  const weight = useWeightSetting();
   const build = useBuildInfo();
   return {
     settings: [
-      {
-        label: 'Theme',
-        value: theme.level,
-        choices: theme.levels.map((value) => ({ value, label: LEVELS[value].label })),
-        onValueChange: (next) => theme.setLevel(next as ThemeLevel),
-      },
-      {
-        label: 'Weight',
-        value: weight,
-        choices: [{ value: 'strong', label: 'Strong' }, { value: 'quiet', label: 'Quiet' }],
-        onValueChange: setWeight,
-      },
+      weight,
+      ...(own ? [own] : []),
     ],
     facts: build
       ? [{
@@ -70,7 +70,7 @@ function useFooter(): { settings: IndexShellSetting[]; facts: IndexShellFact[] }
         value: build.designSystem.version,
         detail: (
           <>
-            Packed from {build.designSystem.source ?? 'an unrecorded source'}. Samples at <code>{build.sha.slice(0, 7)}</code>
+            {build.designSystem.source === 'local' ? 'Built with the samples' : <>Built from {build.designSystem.source}</>}. Samples at <code>{build.sha.slice(0, 7)}</code>
             {build.dirty && ', with local edits'}.
           </>
         ),
@@ -80,36 +80,43 @@ function useFooter(): { settings: IndexShellSetting[]; facts: IndexShellFact[] }
 }
 
 /**
- * The site around the samples: `IndexShell`, with the registry as its index.
+ * The site around the samples: `AppShell`, with the registry as its index.
  *
  * Under `?embed=1` (the init script sets `data-embed` on `<html>`) there is no
  * site at all: the shell's own boxes stop being boxes, so the document scrolls
  * and prints as the sample alone. In a blind trial both panes would otherwise
  * carry the same chrome, with the sample's title in it.
  *
- * The shortcut works on the index only. A sample owns its own keyboard: the
- * editor has a command palette on the same keys.
+ * The shortcut works on the index, and on the desktop, whose Start screen the
+ * index is. Any other sample owns its own keyboard: the IDE searches its
+ * project on the same keys.
  */
 export function SamplesShell({ children }: { children: ReactNode }) {
   const slug = usePathname().split('/').find(Boolean) ?? HOME;
   const embedded = useEmbedded();
+  useDesktop();
+  const [own, setOwn] = useState<AppShellSetting | null>(null);
   return (
     <LinkProvider component={Link}>
-      <IndexShell
+      <AppShell
         label="Samples menu"
         groups={GROUPS}
         activeId={slug}
-        shortcut={slug === HOME && !embedded}
-        {...useFooter()}
+        shortcut={(slug === HOME || slug === 'desktop') && !embedded}
+        {...useFooter(own)}
         className={
-          '[[data-embed]_&]:contents [[data-embed]_&]:[&>[data-slot=index-shell-sheet]]:contents '
-          + '[[data-embed]_&]:[&>[data-slot=index-shell-corner]]:hidden [[data-embed]_&]:[&>[data-slot=index-shell-index]]:hidden '
-          + '[[data-embed]_&]:[&>[data-slot=index-shell-bar]]:hidden!'
+          '[[data-embed]_&]:contents [[data-embed]_&]:[&>[data-slot=app-shell-sheet]]:contents '
+          + '[[data-embed]_&]:[&>[data-slot=app-shell-corner]]:hidden [[data-embed]_&]:[&>[data-slot=app-shell-index]]:hidden '
+          + '[[data-embed]_&]:[&>[data-slot=app-shell-bar]]:hidden! '
+          // A page's own content gets the index's width, as the desktop's tiles need.
+          + '[&_[data-slot=app-shell-nav]>section:has([data-slot=shell-panel])]:col-span-full'
         }
       >
         {/* The samples' own links stay plain anchors: most lead nowhere, and Next would prefetch them. */}
-        <LinkProvider component="a">{children}</LinkProvider>
-      </IndexShell>
+        <LinkProvider component="a">
+          <PageSettingContext value={setOwn}>{children}</PageSettingContext>
+        </LinkProvider>
+      </AppShell>
     </LinkProvider>
   );
 }

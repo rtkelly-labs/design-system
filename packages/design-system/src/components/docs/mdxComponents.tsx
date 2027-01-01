@@ -11,12 +11,13 @@ import { TLDR } from '../TLDR';
 import { Badge } from '../Badge';
 import { Card } from '../Card';
 import { Tag } from '../Tag';
-import { AsciiDivider } from '../AsciiDivider';
+import { Divider } from '../Divider';
 import {
   FigureFrame,
   ActivityGrid,
   BeforeAfter,
   ChangeSummary,
+  CommitGraph,
   FlowDiagram,
   GanttChart,
   Timeline,
@@ -32,7 +33,7 @@ import {
   Slope,
   Step,
   Steps,
-  Terminal,
+  TerminalOutput,
   SwatchCompare,
   MetricStrip,
   TokenTable,
@@ -54,9 +55,9 @@ function languageOf(children: ReactNode): string | undefined {
   return match?.[1];
 }
 
-function MdxPre({ children, ...rest }: HTMLAttributes<HTMLPreElement>) {
+function MdxPre({ children, className, ...rest }: HTMLAttributes<HTMLPreElement>) {
   return (
-    <CodeBlock language={languageOf(children)} {...rest}>
+    <CodeBlock language={languageOf(children)} className={className} preProps={rest}>
       {children}
     </CodeBlock>
   );
@@ -106,7 +107,7 @@ export const mdxComponents = {
   Badge,
   Card,
   Tag,
-  AsciiDivider,
+  Divider,
   CodeBlock,
   CodeTabs,
   CodeTab,
@@ -114,6 +115,7 @@ export const mdxComponents = {
   ActivityGrid,
   BeforeAfter,
   ChangeSummary,
+  CommitGraph,
   FlowDiagram,
   GanttChart,
   Timeline,
@@ -122,7 +124,7 @@ export const mdxComponents = {
   DrawingSheet,
   IndexedSection,
   UptimeStrip,
-  Terminal,
+  TerminalOutput,
   Steps,
   Path,
   Event,

@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode, Ref } from 'react';
+import type { HTMLAttributes, ReactNode, Ref, RefAttributes } from 'react';
 import { Fieldset as BaseFieldset } from '@base-ui/react/fieldset';
 import { cn } from '../lib/recipe';
 import { GroupFrame, labelClassName } from './fieldFrame';
@@ -31,9 +30,8 @@ export interface LegendProps extends Omit<HTMLAttributes<HTMLDivElement>, 'class
  * </Fieldset>
  * ```
  */
-export const Legend = forwardRef<HTMLDivElement, LegendProps>(function Legend(
-  { className, ...props },
-  ref,
+export function Legend(
+  { ref, className, ...props }: LegendProps & RefAttributes<HTMLDivElement>,
 ) {
   return (
     <BaseFieldset.Legend
@@ -41,11 +39,11 @@ export const Legend = forwardRef<HTMLDivElement, LegendProps>(function Legend(
       data-slot="fieldset-legend"
       // `cn` for the reason every control here gives: a caller's utility has to
       // replace the shared typography, not race it in CSS source order.
-      className={cn(labelClassName(), 'uppercase tracking-wider', className)}
+      className={cn(labelClassName(), 'type-group [&_code]:normal-case', className)}
       {...props}
     />
   );
-});
+}
 
 export interface FieldsetProps
   extends Omit<HTMLAttributes<HTMLFieldSetElement>, 'className' | 'children'> {
@@ -104,9 +102,8 @@ export interface FieldsetProps
  * </Fieldset>
  * ```
  */
-export const Fieldset = forwardRef<HTMLFieldSetElement, FieldsetProps>(function Fieldset(
-  { legend, error, helperText, disabled, className, children, ...props },
-  ref,
+export function Fieldset(
+  { ref, legend, error, helperText, disabled, className, children, ...props }: FieldsetProps & RefAttributes<HTMLFieldSetElement>,
 ) {
   return (
     <GroupFrame
@@ -121,4 +118,4 @@ export const Fieldset = forwardRef<HTMLFieldSetElement, FieldsetProps>(function 
       {children}
     </GroupFrame>
   );
-});
+}

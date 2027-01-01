@@ -1,7 +1,6 @@
 'use client';
 
-import { forwardRef } from 'react';
-import type { ComponentPropsWithRef, InputHTMLAttributes, Ref, TextareaHTMLAttributes } from 'react';
+import type { ComponentPropsWithRef, InputHTMLAttributes, Ref, RefAttributes, TextareaHTMLAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 import { Field as BaseField } from '@base-ui/react/field';
 import { mergeProps } from '@base-ui/react/merge-props';
@@ -37,8 +36,8 @@ import type { ControlSize } from '../theme/media';
  * Exported for `./Select` (#164), whose closed trigger has to look like the
  * native control it replaced — one recipe is what makes that true rather than
  * approximately true. `src/index.ts` names this module's exports rather than
- * re-exporting it wholesale, so the recipe, and the `tailwind-variants` type
- * it carries, stays out of the published `.d.ts`.
+ * re-exporting it wholesale, so the recipe, and the type it carries, stays out
+ * of the published `.d.ts`.
  */
 export const fieldControl = recipe({
   slots: {
@@ -56,7 +55,7 @@ export const fieldControl = recipe({
      * in the account-settings proof read as a field you could change (#252).
      */
     control:
-      'w-full border strong:border-2 border-[var(--field-edge)] [--field-edge:var(--ds-border-default)] strong:[--field-edge:var(--ds-border-strong)] bg-surface-base font-sans text-content-primary transition-colors placeholder:text-content-muted focus:border-[var(--field-accent)] ' +
+      'w-full border strong:border-2 border-[var(--field-edge)] [--field-edge:var(--ds-border-default)] strong:[--field-edge:var(--ds-border-strong)] bg-surface-base type-body text-content-primary transition-colors placeholder:text-content-muted focus:border-[var(--field-accent)] ' +
       'disabled:cursor-not-allowed disabled:border-edge-subtle disabled:bg-surface-sunken disabled:text-content-muted',
   },
   variants: {
@@ -67,7 +66,7 @@ export const fieldControl = recipe({
      */
     shape: {
       line: { control: 'py-0' },
-      box: { control: 'p-4 text-sm' },
+      box: { control: 'p-4 text-control' },
     },
     /**
      * A step of the control scale. A fixed border-box height, so a field is the
@@ -83,7 +82,11 @@ export const fieldControl = recipe({
     },
     invalid: {
       true: {
-        control: 'border-intent-danger',
+        // Focused too, or the accent takes the edge's place while the error is being fixed.
+        // The ring joins the edge in the same colour, so a focused error has one red outline.
+        control:
+          'border-intent-danger focus:border-intent-danger '
+          + '[--ds-focus-color:var(--ds-intent-danger)] [--ds-focus-offset:0px]',
       },
     },
     interactive: {
@@ -146,8 +149,9 @@ export interface InputProps
  * field takes focus. It is not a live region. Pair a form with `ErrorSummary`,
  * which is what announces a failed submit.
  */
-export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
+export function Input(
   {
+    ref,
     label,
     error,
     helperText,
@@ -164,8 +168,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     id,
     style,
     ...props
-  },
-  ref,
+  }: InputProps & RefAttributes<HTMLInputElement>,
 ) {
   const styles = fieldControl({ invalid: Boolean(error), size: size ?? 'inherit' });
 
@@ -183,16 +186,15 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       />
     </FieldFrame>
   );
-});
-
-Input.displayName = 'Input';
+}
 
 export interface TextAreaProps
   extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'className'>,
     FieldProps {}
 
-export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextArea(
+export function TextArea(
   {
+    ref,
     label,
     error,
     helperText,
@@ -207,8 +209,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
     id,
     style,
     ...props
-  },
-  ref,
+  }: TextAreaProps & RefAttributes<HTMLTextAreaElement>,
 ) {
   const styles = fieldControl({ shape: 'box', invalid: Boolean(error) });
 
@@ -244,6 +245,4 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
       />
     </FieldFrame>
   );
-});
-
-TextArea.displayName = 'TextArea';
+}

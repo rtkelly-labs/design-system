@@ -80,24 +80,39 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           registry-url: 'https://registry.npmjs.org'
 
       # `npm stage` needs npm >= 11.15; Node 22 bundles an older npm.
+      # Most merges do not change the version, and a version that is already
+      # public is not staged again, so there is nothing to install or build for.
+      # No answer from the registry counts as "not public": everything runs. A
+      # dev run always stages.
+      - name: Already Public
+        id: public
+        if: inputs.dev != true
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "$(npm view "@rtkelly-labs/design-system@${VERSION}" version 2> /dev/null)" = "${VERSION}" ]; then
+            echo "public=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Update npm
+        if: steps.public.outputs.public != 'true'
         run: npm install -g npm@latest
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@a3252b78c470c02df07e9d59298aecedc3ccdd6d # v3.0.0
-        with:
-          version: 9
+        if: steps.public.outputs.public != 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Install Dependencies
+        if: steps.public.outputs.public != 'true'
         run: pnpm install --frozen-lockfile
 
       - name: Set dev prerelease version
@@ -112,17 +127,20 @@ jobs:
           echo "Staging as ${DEV_VERSION}"
 
       - name: Run Build
+        if: steps.public.outputs.public != 'true'
         run: pnpm build
 
       - name: Stage Package on npm
         id: stage
         shell: bash
+        env:
+          PUBLIC: ${{ steps.public.outputs.public }}
         run: |
           VERSION=$(node -p "require('./package.json').version")
           TAG="${{ inputs.dev == true && 'dev' || 'latest' }}"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 
-          if npm view "@rtkelly-labs/design-system@${VERSION}" version > /dev/null 2>&1; then
+          if [ "${PUBLIC}" = "true" ] || npm view "@rtkelly-labs/design-system@${VERSION}" version > /dev/null 2>&1; then
             echo "Version ${VERSION} is already public on npm. Nothing to stage."
             echo "state=public" >> "$GITHUB_OUTPUT"
             # An approved release is tagged by the first run that finds it public.
@@ -194,7 +212,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Comment the stage id on the PR
-        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           STAGE_VERSION: ${{ needs.build-and-stage.outputs.version }}
           STAGE_ID: ${{ needs.build-and-stage.outputs.stage-id }}
@@ -239,7 +257,7 @@ jobs:
     steps:
       # No checkout, install or branch-controlled build runs with this token.
       - name: Tag the approved release
-        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           RELEASE_VERSION: ${{ needs.build-and-stage.outputs.version }}
           RELEASE_SHA: ${{ needs.build-and-stage.outputs.sha }}

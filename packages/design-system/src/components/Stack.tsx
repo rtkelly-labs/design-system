@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 import { controlSizeAttribute, GAP_CLASS } from '../lib/composition';
 import type { CompositionProps } from './Inline';
@@ -15,7 +14,8 @@ export interface StackProps extends HTMLAttributes<HTMLElement>, CompositionProp
 }
 
 const stack = recipe({
-  base: 'flex min-w-0 flex-col',
+  // Never wider than what it is in, in a column that does not stretch it: a table or a strip in it scrolls instead.
+  base: 'flex min-w-0 max-w-full flex-col',
   variants: {
     align: {
       stretch: 'items-stretch',
@@ -43,9 +43,18 @@ const stack = recipe({
  * `md`'s gap apart. Section spacing is the page's business, not this one's.
  * Layout only and a server component, as `Inline` is.
  */
-export const Stack = forwardRef<HTMLElement, StackProps>(function Stack(
-  { as: Element = 'div', controlSize, gap, align, className, children, ...props },
-  ref,
+export function Stack(
+  {
+    ref,
+    /** The element rendered. */
+    as: Element = 'div',
+    controlSize,
+    gap,
+    align,
+    className,
+    children,
+    ...props
+  }: StackProps & RefAttributes<HTMLElement>,
 ) {
   return (
     <Element
@@ -58,4 +67,4 @@ export const Stack = forwardRef<HTMLElement, StackProps>(function Stack(
       {children}
     </Element>
   );
-});
+}

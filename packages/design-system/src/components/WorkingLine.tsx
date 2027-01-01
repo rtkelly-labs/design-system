@@ -1,5 +1,6 @@
-import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { recipe } from '../lib/recipe';
+import { CheckIcon, FailedIcon, HandIcon } from '../icons';
 import { formatTraceDuration } from '../lib/trace';
 import { Spinner } from './Spinner';
 
@@ -9,20 +10,21 @@ export type WorkingLineStatus = 'working' | 'waiting' | 'done' | 'failed';
 const workingLine = recipe({
   slots: {
     root: 'inline-flex max-w-full min-w-0 items-center gap-2 whitespace-nowrap text-content-primary',
-    mark: 'inline-flex flex-none items-center justify-center',
+    // As wide as an icon, so the words stay where they are when the quadrant becomes one.
+    mark: 'inline-flex min-w-[1.25em] flex-none items-center justify-center',
     phase: 'min-w-0 truncate',
     elapsed: 'flex-none tabular-nums text-content-muted',
   },
   variants: {
     size: {
-      xs: { root: 'text-xs' },
-      sm: { root: 'text-sm' },
+      xs: { root: 'type-note' },
+      sm: { root: 'type-data' },
     },
     status: {
       working: { mark: 'text-intent-info' },
-      waiting: { mark: 'font-bold text-intent-warning', phase: 'text-intent-warning' },
-      done: { mark: 'font-bold text-intent-success' },
-      failed: { mark: 'font-bold text-intent-danger', phase: 'text-intent-danger' },
+      waiting: { mark: 'text-intent-warning', phase: 'text-intent-warning' },
+      done: { mark: 'text-intent-success' },
+      failed: { mark: 'text-intent-danger', phase: 'text-intent-danger' },
     },
   },
   defaultVariants: { size: 'sm', status: 'working' },
@@ -67,17 +69,16 @@ export interface WorkingLineProps extends Omit<HTMLAttributes<HTMLDivElement>, '
  * text is swapped and never animated (`DESIGN.md` §8). The quadrant is the only
  * thing that moves, and only while `working`.
  *
- * Finished, it settles: `✓` and a summary when done, `✕` when failed, `!` and
- * the phase in `intent.warning` while waiting on a person. The status is a
+ * Finished, it settles: a tick and a summary when done, the solid octagon when
+ * failed, a hand and the phase in `intent.warning` while waiting on a person. The status is a
  * mark and a word, never colour alone.
  *
  * It is one `role="status"` region: the phase and the summary are announced
  * politely when they change. The elapsed time is hidden from assistive
  * technology, so a ticking clock is not read out every second.
  */
-export const WorkingLine = forwardRef<HTMLDivElement, WorkingLineProps>(function WorkingLine(
-  { phase, phases, interval = 2400, status = 'working', startedAt, now, duration, summary, size = 'sm', still = false, className, ...props },
-  ref,
+export function WorkingLine(
+  { ref, phase, phases, interval = 2400, status = 'working', startedAt, now, duration, summary, size = 'sm', still = false, className, ...props }: WorkingLineProps & RefAttributes<HTMLDivElement>,
 ) {
   const styles = workingLine({ size, status });
   const elapsed = startedAt !== undefined && now !== undefined ? Math.max(0, now - startedAt) : duration;
@@ -92,11 +93,11 @@ export const WorkingLine = forwardRef<HTMLDivElement, WorkingLineProps>(function
         {status === 'working' ? (
           <Spinner size="sm" accent="current" still={still} label="" />
         ) : status === 'waiting' ? (
-          '!'
+          <HandIcon />
         ) : status === 'done' ? (
-          '✓'
+          <CheckIcon />
         ) : (
-          '✕'
+          <FailedIcon />
         )}
       </span>
       {words ? <span data-slot="working-line-phase" className={styles.phase()}>{words}</span> : null}
@@ -107,9 +108,7 @@ export const WorkingLine = forwardRef<HTMLDivElement, WorkingLineProps>(function
       ) : null}
     </div>
   );
-});
-
-WorkingLine.displayName = 'WorkingLine';
+}
 
 /**
  * The phase a `phases` cycle is on at `elapsed`. Kept private: exported, the

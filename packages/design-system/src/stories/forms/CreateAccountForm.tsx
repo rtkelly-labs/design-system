@@ -1,11 +1,12 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Button } from '../../components/Button';
 import { Checkbox } from '../../components/Checkbox';
 import { ErrorSummary } from '../../components/ErrorSummary';
 import type { ErrorSummaryError } from '../../components/ErrorSummary';
 import { Input } from '../../components/Input';
-import { AuthFrame, TEXT_LINK, looksLikeEmail, respondAfter } from './AuthFrame';
+import { Link } from '../../components/Link';
+import { AuthFrame, focusHeading, looksLikeEmail, respondAfter } from './AuthFrame';
 
 // Create account (#252): validation across four fields, required fields and
 // helper text, an optional one marked as such, and a submit that is `pending`
@@ -97,11 +98,6 @@ export function CreateAccountForm({
   const [attempt, setAttempt] = useState(initiallyFailed ? 1 : 0);
   const [pending, setPending] = useState(false);
   const [created, setCreated] = useState(false);
-  const heading = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    if (created) heading.current?.focus();
-  }, [created]);
 
   const summary: ErrorSummaryError[] = ORDER.flatMap((field) => {
     const message = errors[field];
@@ -130,11 +126,11 @@ export function CreateAccountForm({
   if (created) {
     return (
       <AuthFrame
-        ref={heading}
+        ref={focusHeading}
         title="Account created"
         lede={`We have sent a confirmation link to ${values.email}.`}
       >
-        <Button href="#sign-in" variant="primary" bracketed>
+        <Button href="#sign-in" variant="primary">
           Continue to sign in
         </Button>
       </AuthFrame>
@@ -148,9 +144,9 @@ export function CreateAccountForm({
       footer={
         <>
           Already registered?{' '}
-          <a href="#sign-in" className={TEXT_LINK}>
+          <Link href="#sign-in">
             Sign in
-          </a>
+          </Link>
         </>
       }
     >
@@ -209,7 +205,6 @@ export function CreateAccountForm({
           <Button
             type="submit"
             variant="primary"
-            bracketed
             pending={pending}
             pendingLabel="Creating your account"
           >

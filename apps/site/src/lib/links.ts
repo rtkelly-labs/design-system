@@ -1,6 +1,6 @@
 /**
  * Storybook and the site are one deployment: Storybook at `/`, this site under
- * the `/site` basePath (docs/hosting.md, "The applied site, embedded"). So a
+ * the `/site` basePath (packages/design-system/docs/operations.md). So a
  * Storybook link is root-relative and works unchanged on the production domain,
  * `preview`, every `slot/N` domain and a local serve of the assembled output.
  *
@@ -27,4 +27,7 @@ export const STORYBOOK_URL = storybookUrl('/docs/guides-introduction--docs');
  */
 export const isStorybookHref = (href: string) => href.startsWith('/?');
 
-export const REPO_URL = 'https://github.com/rtkelly-labs/design-system';
+export const REPO_URL = 'https://github.com/umbound/design-system';
+
+/** The list of every component, which is also the index's Components section. */
+export const CATALOGUE_HREF = '/docs/components';

@@ -253,8 +253,8 @@ describe('Tabs', () => {
       </Tabs>,
     );
     const defaultTab = screen.getByRole('tab');
-    expect(defaultTab.className).toContain('font-sans');
-    expect(defaultTab.className).not.toContain('font-mono');
+    expect(defaultTab.className).toContain('type-data');
+    expect(defaultTab.className).not.toContain('type-code');
     unmount();
 
     render(
@@ -266,10 +266,26 @@ describe('Tabs', () => {
       </Tabs>,
     );
     const monoTab = screen.getByRole('tab');
-    expect(monoTab.className).toContain('font-mono');
-    // A tab is chosen, so it is in sentence case in both faces (ADR 0015).
+    expect(monoTab.className).toContain('type-code');
+    // A tab is chosen, so it is in sentence case in both faces (DESIGN.md §7).
     expect(monoTab.className).not.toContain('uppercase');
   });
+
+  it.each(['merged', 'segmented', 'underline', 'editor'] as const)(
+    'draws focus inside a %s tab, in the label ink where the tab is filled',
+    (variant) => {
+      render(
+        <Tabs defaultValue="a" variant={variant}>
+          <TabsList label="Set"><TabsTab value="a">a</TabsTab><TabsTab value="b">b</TabsTab></TabsList>
+        </Tabs>,
+      );
+      const [selected, other] = screen.getAllByRole('tab').map((t) => t.className.split(/\s+/));
+      const filled = variant === 'merged' || variant === 'segmented';
+      expect(selected).toContain('focus-visible:-outline-offset-4!');
+      expect(selected?.includes('focus-visible:outline-content-inverse!')).toBe(filled);
+      expect(other).not.toContain('focus-visible:outline-content-inverse!');
+    },
+  );
 
   it('refuses to render a part outside a Tabs', () => {
     const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -388,6 +404,18 @@ describe('TabsList actions', () => {
 });
 
 describe('the editor variant', () => {
+  it.each([['sans', 'type-data'], ['mono', 'type-code']] as const)('keeps the %s face it was given, at regular weight', (font, role) => {
+    render(
+      <Tabs defaultValue="a" variant="editor" font={font}>
+        <TabsList label="Open editors">
+          <TabsTab value="a">a.ts</TabsTab>
+        </TabsList>
+      </Tabs>,
+    );
+    const roles = screen.getByRole('tab', { name: 'a.ts' }).className.split(' ').filter((c) => c.startsWith('type-'));
+    expect(roles).toEqual([role, 'type-normal']);
+  });
+
   it('opens the selected tab into its content: the content ground, a 1px accent top, regular weight', () => {
     render(
       <Tabs defaultValue="a" variant="editor">
@@ -398,8 +426,8 @@ describe('the editor variant', () => {
       </Tabs>,
     );
     const [a, b] = screen.getAllByRole('tab').map((t) => t.className.split(/\s+/));
-    expect(a).toEqual(expect.arrayContaining(['bg-surface-base', 'border-t', 'border-t-[var(--tabs-accent)]', 'font-normal']));
-    expect(a).not.toContain('font-semibold');
+    expect(a).toEqual(expect.arrayContaining(['bg-surface-base', 'border-t', 'border-t-[var(--tabs-accent)]', 'type-normal']));
+    expect(a).not.toContain('type-strong');
     expect(b).toContain('border-t-transparent');
     expect(b).not.toContain('bg-surface-base');
   });
@@ -454,6 +482,36 @@ describe('a closable tab', () => {
     tab.focus();
     fireEvent.keyDown(tab, { key: 'Delete' });
     expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'b.ts' }));
+  });
+
+  it('gives the 20px close button a 24px hit area that the tab\'s trailing inset clears', () => {
+    const { container } = render(<Files />);
+    const close = (container.querySelector('[data-slot="tabs-close"]') as HTMLElement).className.split(/\s+/);
+    // 20px, and 2px more on every side. `pr-7` (28px) clears it: 4px of `right-1`, less 2, plus 24.
+    expect(close).toEqual(expect.arrayContaining(['size-5', 'right-1', 'after:absolute', 'after:-inset-0.5']));
+    expect(screen.getByRole('tab', { name: 'a.ts' }).className.split(/\s+/)).toContain('pr-7');
+  });
+
+  it.each([
+    ['unselected', { value: 'b' }, false],
+    ['unselected with unsaved changes', { value: 'b', dirty: true }, false],
+    ['selected', { value: 'a' }, true],
+    ['selected with unsaved changes', { value: 'a', dirty: true }, true],
+  ])('%s tab: the close button takes a tap only when the tab is selected', (_, tab, live) => {
+    const { container } = render(
+      <Tabs defaultValue="a">
+        <TabsList label="Open files">
+          <TabsTab {...tab} onClose={vi.fn()} closeLabel="Close">file.ts</TabsTab>
+        </TabsList>
+      </Tabs>,
+    );
+    const close = (container.querySelector('[data-slot="tabs-close"]') as HTMLElement).className.split(/\s+/);
+    // Classes, because the test DOM does no hit testing.
+    expect(close.includes('pointer-events-none')).toBe(!live);
+    // A mouse or the keyboard shows an unselected tab's button, and makes it live with it.
+    for (const wake of ['group-hover/tab:pointer-events-auto', 'group-focus-within/tab:pointer-events-auto']) {
+      expect(close.includes(wake)).toBe(!live);
+    }
   });
 
   it('stacks the close button above a selected merged tab, which is raised on an opaque fill', () => {
@@ -532,6 +590,23 @@ describe('a closable tab', () => {
     expect(screen.getByRole('button', { name: 'Close b.ts' })).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'c.ts' }));
     expect(screen.queryByRole('button')).toBeNull();
+  });
+});
+
+describe('the name of a tab\'s close, from its message', () => {
+  const close = (closeTab: (tab: string) => string) => render(
+    <Tabs defaultValue="a" labels={{ closeTab }}>
+      <TabsList label="Open editors"><TabsTab value="a" onClose={vi.fn()}><strong>a.ts</strong></TabsTab></TabsList>
+    </Tabs>,
+  );
+
+  it.each([
+    ['after the tab', (tab: string) => `${tab} schließen`, 'a.ts schließen'],
+    ['around the tab', (tab: string) => `Fermer ${tab} maintenant`, 'Fermer a.ts maintenant'],
+    ['without the tab', () => 'Fermer', 'Fermer'],
+  ])('puts the words %s', (_, closeTab, name) => {
+    close(closeTab);
+    expect(screen.getByRole('button', { name })).toBeTruthy();
   });
 });
 

@@ -27,7 +27,7 @@
  *   4. **Progressive disclosure, not omission.** Detail belongs in the document,
  *      folded away. `<ReportDetails>` is `<details>`, so it works with no script.
  *   5. **Severity never rides on colour alone.** Every badge carries a word, and
- *      the disclosure marker is `[+]`/`[-]` text, so the report survives
+ *      the disclosure marker is a chevron that turns, so the report survives
  *      greyscale printing and a reader who cannot distinguish the hues.
  *   6. **Sections are addressable.** `ReportSection` derives an `id` from its
  *      title; the contents list links to them. A URL beats "see the third
@@ -165,7 +165,7 @@ export default function Report() {
           ReportSection already has an id derived from its title. */}
       <nav aria-label="Contents" className="flex flex-wrap gap-2 print:hidden">
         {SECTIONS.map((section) => (
-          <Tag key={section} text={section} href={`#${section.toLowerCase()}`} accent="quiet" />
+          <Tag key={section} text={section} href={`#${section.toLowerCase()}`} />
         ))}
       </nav>
 

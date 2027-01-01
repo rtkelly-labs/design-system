@@ -3,8 +3,9 @@
   "private": true,
   "description": "Workspace root. The published packages live under packages/ — see README.md.",
   "type": "module",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13"
   },
   "scripts": {
     "build": "pnpm --filter @rtkelly-labs/design-system build && pnpm --filter @rtkelly-labs/design-system-report build",
@@ -20,11 +21,11 @@
     "manifesto": "pnpm --filter @rtkelly-labs/design-system-report manifesto",
     "site": "pnpm --filter @rtkelly-labs/design-system build && pnpm --filter @rtkelly-labs/design-system-site dev",
     "site:build": "pnpm --filter @rtkelly-labs/design-system build && pnpm --filter @rtkelly-labs/design-system-site build",
-    "samples:install": "pnpm -C apps/samples ds",
-    "samples": "pnpm -C apps/samples dev",
-    "samples:compendium": "pnpm -C apps/samples compendium",
+    "samples": "pnpm --filter @rtkelly-labs/design-system build && pnpm --filter @rtkelly-labs/design-system-samples dev",
+    "samples:compendium": "pnpm --filter @rtkelly-labs/design-system build && pnpm --filter @rtkelly-labs/design-system-samples compendium",
     "build:deploy": "node scripts/assemble-deploy.mjs",
     "serve:deploy": "node scripts/serve-deploy.mjs",
+    "score": "pnpm --filter @rtkelly-labs/design-system score",
     "check:guardrails": "node scripts/check-design-system-guardrails.mjs",
     "test:guardrails": "node apps/guardrails-fixture/test/guardrails.test.mjs",
     "lint:fs": "ls-lint"

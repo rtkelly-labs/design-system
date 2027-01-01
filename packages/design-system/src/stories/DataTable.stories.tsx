@@ -1,11 +1,14 @@
 import {
-  getCoreRowModel,
-  getSortedRowModel,
-  useReactTable,
+  createSortedRowModel,
+  rowSortingFeature,
+  sortFns,
+  tableFeatures,
+  useTable,
   type SortingState,
 } from '@tanstack/react-table';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { A11yProvider } from '../components/A11yProvider';
 import { Badge } from '../components/Badge';
 import { DataTable, type Column } from '../components/DataTable';
 import { ThemeProvider } from '../components/ThemeProvider';
@@ -18,6 +21,9 @@ import {
   TableHeader,
   TableRow,
 } from '../components/Table';
+
+// Outside the component: TanStack needs the same object on every render.
+const SORTING = tableFeatures({ rowSortingFeature, sortedRowModel: createSortedRowModel(), sortFns });
 
 interface Deployment {
   id: string;
@@ -35,10 +41,10 @@ const rows: Deployment[] = [
 ];
 
 const appearanceColumns: Column<Deployment>[] = [
-  { header: 'BRANCH', accessor: 'branch', rowHeader: true },
-  { header: 'STATE', accessor: 'state' },
-  { header: 'DURATION', accessor: 'duration' },
-  { header: 'COMMITS', accessor: 'commits' },
+  { header: 'Branch', accessor: 'branch', rowHeader: true },
+  { header: 'State', accessor: 'state' },
+  { header: 'Duration', accessor: 'duration' },
+  { header: 'Commits', accessor: 'commits' },
 ];
 
 const STATE_ACCENT = { ready: 'success', building: 'info', error: 'danger' } as const;
@@ -52,14 +58,15 @@ const meta: Meta<typeof DataTable<Deployment>> = {
 export default meta;
 type Story = StoryObj<typeof DataTable<Deployment>>;
 
+/** Rows and three plain columns. Each header sorts. */
 export const Default: Story = {
   args: {
     data: rows,
     keyExtractor: (row) => row.id,
     columns: [
-      { header: 'BRANCH', accessor: 'branch' },
-      { header: 'STATE', accessor: 'state' },
-      { header: 'DURATION', accessor: 'duration' },
+      { header: 'Branch', accessor: 'branch' },
+      { header: 'State', accessor: 'state' },
+      { header: 'Duration', accessor: 'duration' },
     ],
   },
 };
@@ -70,25 +77,26 @@ export const WithRenderedCells: Story = {
     data: rows,
     keyExtractor: (row) => row.id,
     columns: [
-      { header: 'BRANCH', accessor: 'branch' },
+      { header: 'Branch', accessor: 'branch' },
       {
-        header: 'STATE',
-        accessor: (row) => <Badge accent={STATE_ACCENT[row.state]}>{row.state.toUpperCase()}</Badge>,
+        header: 'State',
+        accessor: (row) => <Badge status accent={STATE_ACCENT[row.state]}>{row.state}</Badge>,
       },
-      { header: 'COMMITS', accessor: 'commits' },
-      { header: 'DURATION', accessor: 'duration' },
+      { header: 'Commits', accessor: 'commits' },
+      { header: 'Duration', accessor: 'duration' },
     ],
   },
 };
 
+/** No rows: the headers stay, and `emptyText` takes the place of the body. */
 export const Empty: Story = {
   args: {
     data: [],
     keyExtractor: (row) => row.id,
     emptyText: 'NO DEPLOYMENTS YET',
     columns: [
-      { header: 'BRANCH', accessor: 'branch' },
-      { header: 'STATE', accessor: 'state' },
+      { header: 'Branch', accessor: 'branch' },
+      { header: 'State', accessor: 'state' },
     ],
   },
 };
@@ -96,7 +104,7 @@ export const Empty: Story = {
 /**
  * Ten thousand deployments — the dataset size where the issue #204 said
  * pagination stops being an answer. The data is generated deterministically
- * (no `Math.random`, no clock) per docs/deterministic-rendering.md, because
+ * (no `Math.random`, no clock) per docs/testing.md, because
  * this story carries a snapshot.
  */
 const bigRows: Deployment[] = Array.from({ length: 10_000 }, (_, i) => ({
@@ -113,13 +121,23 @@ export const Virtualized: Story = {
     data: bigRows,
     keyExtractor: (row) => row.id,
     columns: [
-      { header: 'BRANCH', accessor: 'branch' },
-      { header: 'STATE', accessor: 'state' },
-      { header: 'DURATION', accessor: 'duration' },
-      { header: 'COMMITS', accessor: 'commits' },
+      { header: 'Branch', accessor: 'branch' },
+      { header: 'State', accessor: 'state' },
+      { header: 'Duration', accessor: 'duration' },
+      { header: 'Commits', accessor: 'commits' },
     ],
     virtualize: { height: 480 },
   },
+};
+
+/** Large targets makes every row 44px, compact ones too, and the window is planned at that height. */
+export const VirtualizedLargeTargets: Story = {
+  args: { ...Virtualized.args, density: 'compact' },
+  render: (args) => (
+    <A11yProvider storage={{ read: () => ({ targets: 'large' }), write: () => {} }}>
+      <DataTable {...args} />
+    </A11yProvider>
+  ),
 };
 
 /**
@@ -132,10 +150,10 @@ export const Paginated: Story = {
     data: bigRows.slice(0, 60),
     keyExtractor: (row) => row.id,
     columns: [
-      { header: 'BRANCH', accessor: 'branch' },
-      { header: 'STATE', accessor: 'state' },
-      { header: 'DURATION', accessor: 'duration' },
-      { header: 'COMMITS', accessor: 'commits' },
+      { header: 'Branch', accessor: 'branch' },
+      { header: 'State', accessor: 'state' },
+      { header: 'Duration', accessor: 'duration' },
+      { header: 'Commits', accessor: 'commits' },
     ],
     pageSize: 8,
   },
@@ -176,36 +194,35 @@ export const HeadlessTanStackTable: Story = {
   render: () => {
     function ControlledExample() {
       const [sorting, setSorting] = useState<SortingState>([]);
-      const table = useReactTable({
+      const table = useTable({
+        features: SORTING,
         data: rows,
         columns: [
           {
             accessorKey: 'branch',
-            header: 'BRANCH',
+            header: 'Branch',
           },
           {
             accessorKey: 'state',
-            header: 'STATUS',
+            header: 'Status',
             cell: (info) => {
               const state = info.getValue() as Deployment['state'];
-              return <Badge accent={STATE_ACCENT[state]}>{state.toUpperCase()}</Badge>;
+              return <Badge status accent={STATE_ACCENT[state]}>{state}</Badge>;
             },
           },
           {
             accessorKey: 'commits',
-            header: 'COMMITS',
+            header: 'Commits',
           },
           {
             accessorKey: 'duration',
-            header: 'DURATION',
+            header: 'Duration',
           },
         ],
         state: {
           sorting,
         },
         onSortingChange: setSorting,
-        getCoreRowModel: getCoreRowModel(),
-        getSortedRowModel: getSortedRowModel(),
       });
 
       return <DataTable table={table} />;
@@ -225,17 +242,16 @@ export const HeadlessTanStackTable: Story = {
 export const SortedWithCaption: Story = {
   render: () => {
     function SortedExample() {
-      const table = useReactTable({
+      const table = useTable({
+        features: SORTING,
         data: rows,
         columns: [
-          { accessorKey: 'branch', header: 'BRANCH', meta: { rowHeader: true } },
-          { accessorKey: 'state', header: 'STATE' },
-          { accessorKey: 'commits', header: 'COMMITS' },
-          { accessorKey: 'duration', header: 'DURATION', enableSorting: false },
+          { accessorKey: 'branch', header: 'Branch', meta: { rowHeader: true } },
+          { accessorKey: 'state', header: 'State' },
+          { accessorKey: 'commits', header: 'Commits' },
+          { accessorKey: 'duration', header: 'Duration', enableSorting: false },
         ],
         initialState: { sorting: [{ id: 'commits', desc: true }] },
-        getCoreRowModel: getCoreRowModel(),
-        getSortedRowModel: getSortedRowModel(),
       });
 
       return <DataTable table={table} caption="Deployments by commit count" />;
@@ -248,23 +264,23 @@ export const SortedWithCaption: Story = {
 /** Direct use of compound <Table> primitives. */
 export const CompoundTable: Story = {
   render: () => (
-    <Table>
+    <Table label="Clusters">
       <TableHeader>
         <TableRow>
-          <TableHead>[ CLUSTER ]</TableHead>
-          <TableHead>[ HEALTH ]</TableHead>
-          <TableHead>[ LATENCY ]</TableHead>
+          <TableHead>Cluster</TableHead>
+          <TableHead>Health</TableHead>
+          <TableHead>Latency</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         <TableRow>
           <TableCell>us-east-edge-1</TableCell>
-          <TableCell><Badge accent="success">HEALTHY</Badge></TableCell>
+          <TableCell><Badge accent="success">Healthy</Badge></TableCell>
           <TableCell>12ms</TableCell>
         </TableRow>
         <TableRow>
           <TableCell>eu-west-edge-2</TableCell>
-          <TableCell><Badge accent="warning">DEGRADED</Badge></TableCell>
+          <TableCell><Badge accent="warning">Degraded</Badge></TableCell>
           <TableCell>145ms</TableCell>
         </TableRow>
       </TableBody>
@@ -299,15 +315,15 @@ export const AppearanceMatrix: Story = {
           className="flex min-w-0 flex-col gap-4 border-2 border-edge-strong bg-surface-base p-4 text-content-primary"
         >
           <div className="flex items-baseline justify-between gap-4 border-b border-edge-subtle pb-2">
-            <h2 className="font-display text-xl font-bold">[ {LEVELS[level].label} ]</h2>
-            <span className="font-mono text-xs uppercase text-content-muted">
+            <h2 className="font-display text-xl font-bold">{LEVELS[level].label}</h2>
+            <span className="text-xs text-content-muted">
               {LEVELS[level].polarity} level
             </span>
           </div>
 
           <section className="space-y-2">
-            <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-content-secondary">
-              01 // Quiet ruled
+            <h3 className="text-xs font-bold text-content-secondary">
+              Quiet ruled
             </h3>
             <DataTable
               appearance="quiet"
@@ -320,8 +336,8 @@ export const AppearanceMatrix: Story = {
           </section>
 
           <section className="space-y-2">
-            <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-content-secondary">
-              02 // Keyline index
+            <h3 className="text-xs font-bold text-content-secondary">
+              Keyline index
             </h3>
             <DataTable
               appearance="index"

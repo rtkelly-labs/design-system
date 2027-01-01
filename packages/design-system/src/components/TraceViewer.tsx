@@ -1,39 +1,43 @@
 'use client';
 
-import { forwardRef, useId, useMemo, useState, type HTMLAttributes } from 'react';
+import { useId, useMemo, useState, type HTMLAttributes, type RefAttributes } from 'react';
 import { useTraceReplay } from '../hooks/useTraceReplay';
 import { Button } from './Button';
 import { Input } from './Input';
 import { recipe } from '../lib/recipe';
 import { buildTrace, formatTraceCost, formatTraceDuration, formatTraceTokens, replayTrace, type BuildTraceOptions, type TraceModel, type TraceSpanInput } from '../lib/trace';
+import { traceViewer as traceViewerMessages } from '../messages/en/traces';
+import type { Labels } from '../messages/messages';
+import { useLocale, useMessages } from './LocaleProvider';
 import { TraceWaterfall } from './TraceWaterfall';
 
 const traceViewer = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col gap-4 border-2 border-edge-default strong:border-edge-strong bg-surface-base p-4 font-sans tabular-nums text-sm text-content-primary',
+    root: 'flex min-w-0 flex-col gap-4 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base p-4 type-data text-content-primary',
     header: 'flex flex-wrap items-baseline justify-between gap-3 border-b border-edge-subtle pb-3',
-    title: 'text-base font-bold',
+    title: 'type-heading-3',
     stats: 'flex flex-wrap gap-x-5 gap-y-1',
     stat: 'flex items-baseline gap-1.5',
-    statLabel: 'text-xs text-content-muted',
-    statValue: 'tabular-nums',
-    body: 'grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]',
-    details: 'flex min-w-0 flex-col gap-3 border border-edge-default bg-surface-raised p-3',
-    detailsTitle: 'break-words font-mono font-bold',
-    list: 'grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs',
+    statLabel: 'type-note text-content-muted',
+    statValue: '',
+    bodyFrame: '@container min-w-0',
+    body: 'grid min-w-0 gap-4 lg:@[50rem]:grid-cols-[minmax(0,1fr)_18rem]',
+    details: 'flex min-w-0 flex-col gap-3 border-t border-edge-subtle pt-4 lg:@[50rem]:border-t-0 lg:@[50rem]:border-l lg:@[50rem]:pt-0 lg:@[50rem]:pl-4',
+    detailsTitle: 'break-words type-code type-strong',
+    list: 'grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-0.5 type-note',
     term: 'text-content-muted',
-    value: 'break-words font-mono',
-    hint: 'text-xs text-content-muted',
-    transport: 'flex flex-wrap items-center gap-2 border border-edge-subtle bg-surface-sunken px-2 py-1.5',
+    value: 'break-words type-code',
+    hint: 'type-note text-content-muted',
+    transport: 'flex flex-wrap items-center gap-2 bg-surface-sunken px-2 py-1.5',
     speeds: 'flex border border-edge-default',
-    speed: 'cursor-pointer border-l border-edge-default px-2 py-1 text-xs tabular-nums text-content-secondary first:border-l-0 hover:bg-surface-raised hover:text-content-primary aria-pressed:bg-accent-primary aria-pressed:text-content-inverse',
-    scrubber: 'min-w-32 flex-1 accent-accent-primary',
-    clock: 'tabular-nums text-xs text-content-secondary',
+    speed: 'cursor-pointer border-l border-edge-default px-2 py-1 type-note tabular-nums text-content-secondary first:border-l-0 hover:bg-surface-raised hover:text-content-primary aria-pressed:bg-accent-primary aria-pressed:text-content-inverse',
+    scrubber: 'min-w-32 flex-1 large-targets:h-11 accent-accent-primary',
+    clock: 'type-note tabular-nums text-content-secondary',
   },
   variants: {
-    // An agent run's figures are what a reader came for, so they are set at
-    // stat scale: mono, large and bold, which is where the type budget lets mono be.
-    agentic: { true: { statValue: 'text-lg font-bold leading-none' } },
+    // An agent run's figures are what a reader came for, so they are as
+    // large as the title. Several sit in a row, so not at the size of one `type-stat`.
+    agentic: { true: { statValue: 'type-heading-3 tabular-nums leading-none' } },
   },
 });
 
@@ -42,7 +46,7 @@ export interface TraceViewerProps extends Omit<HTMLAttributes<HTMLElement>, 'tit
   spans: readonly TraceSpanInput[] | TraceModel;
   /** Where in-flight spans end. Pair with `useTraceClock` for a live trace. */
   now?: number;
-  /** Heading for the trace — an id, a route, a job name. */
+  /** Heading for the trace — an id, a route, a job name. Default: the `title` message, `Trace`. */
   title?: string;
   /** The span whose details show on mount. Default: the first root. */
   defaultSelectedId?: string | null;
@@ -65,6 +69,8 @@ export interface TraceViewerProps extends Omit<HTMLAttributes<HTMLElement>, 'tit
   costAttribute?: string;
   /** The currency costs are shown in. Default `USD`. */
   currency?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'traceViewer'>;
 }
 
 /** Playback rates offered by the transport. */
@@ -84,10 +90,12 @@ const TRACE_REPLAY_SPEEDS = [0.25, 0.5, 1, 2, 4] as const;
  * details add the span's kind, model, tokens and cost, its own and its
  * subtree's. Pass `price` or `costAttribute` for costs; there is no price table.
  */
-export const TraceViewer = forwardRef<HTMLElement, TraceViewerProps>(function TraceViewer(
-  { spans, now, title = 'Trace', defaultSelectedId, searchable = true, replay = false, autoPlay = false, loop = false, defaultSpeed = 1, price, costAttribute, currency, className, ...props },
-  ref,
+export function TraceViewer(
+  { ref, spans, now, title: titleProp, defaultSelectedId, searchable = true, replay = false, autoPlay = false, loop = false, defaultSpeed = 1, price, costAttribute, currency, className, labels, ...props }: TraceViewerProps & RefAttributes<HTMLElement>,
 ) {
+  const messages = useMessages('traceViewer', traceViewerMessages, labels);
+  const locale = useLocale();
+  const title = titleProp ?? messages.title;
   const full = useMemo(() => buildTrace(spans, { now, price, costAttribute }), [spans, now, price, costAttribute]);
   const player = useTraceReplay(full.duration, { autoPlay: replay && autoPlay, loop, speed: defaultSpeed });
   // Not replaying, or replayed to the end: the trace itself, untouched.
@@ -107,23 +115,24 @@ export const TraceViewer = forwardRef<HTMLElement, TraceViewerProps>(function Tr
 
   const waiting = model.spans.filter((span) => span.agentKind === 'decision' && span.inFlight).length;
   // Worded, not an ellipsis: `…` after a figure reads as truncated text.
-  const partial = model.usage.partial ? ' so far' : '';
-  const stats: Array<[string, string]> = model.agentic
+  const partial = (figure: string) => (model.usage.partial ? messages.soFar(figure) : figure);
+  // Keyed by which figure it is, not by its word: a translation may give two the same one.
+  const stats: Array<[key: string, term: string, value: string]> = model.agentic
     ? [
-        ['Duration', formatTraceDuration(model.duration)],
-        ...(model.usage.cost !== undefined ? [['Cost', formatTraceCost(model.usage.cost, currency) + partial] as [string, string]] : []),
-        ['Tokens', formatTraceTokens(model.usage.inputTokens + model.usage.outputTokens) + partial],
-        ['Model calls', String(model.usage.modelCalls)],
-        ['Tool calls', String(model.usage.toolCalls)],
-        ['Errors', String(model.errorCount)],
-        ...(waiting ? [['Needs you', String(waiting)] as [string, string]] : []),
+        ['duration', messages.statDuration, formatTraceDuration(model.duration)],
+        ...(model.usage.cost !== undefined ? [['cost', messages.statCost, partial(formatTraceCost(model.usage.cost, currency, locale))] as [string, string, string]] : []),
+        ['tokens', messages.statTokens, partial(formatTraceTokens(model.usage.inputTokens + model.usage.outputTokens))],
+        ['model-calls', messages.statModelCalls, String(model.usage.modelCalls)],
+        ['tool-calls', messages.statToolCalls, String(model.usage.toolCalls)],
+        ['errors', messages.statErrors, String(model.errorCount)],
+        ...(waiting ? [['needs-you', messages.statNeedsYou, String(waiting)] as [string, string, string]] : []),
       ]
     : [
-        ['Duration', formatTraceDuration(model.duration)],
-        ['Spans', String(model.spans.length)],
-        ['Services', String(model.services.length)],
-        ['Errors', String(model.errorCount)],
-        ...(model.inFlightCount ? [['In flight', String(model.inFlightCount)] as [string, string]] : []),
+        ['duration', messages.statDuration, formatTraceDuration(model.duration)],
+        ['spans', messages.statSpans, String(model.spans.length)],
+        ['services', messages.statServices, String(model.services.length)],
+        ['errors', messages.statErrors, String(model.errorCount)],
+        ...(model.inFlightCount ? [['in-flight', messages.statInFlight, String(model.inFlightCount)] as [string, string, string]] : []),
       ];
 
   return (
@@ -131,32 +140,32 @@ export const TraceViewer = forwardRef<HTMLElement, TraceViewerProps>(function Tr
       <header className={styles.header()}>
         <h3 id={headingId} className={styles.title()}>{title}</h3>
         <dl className={styles.stats()}>
-          {stats.map(([term, value]) => (
-            <div key={term} className={styles.stat()}>
+          {stats.map(([key, term, value]) => (
+            <div key={key} className={styles.stat()}>
               <dt className={styles.statLabel()}>{term}</dt>
               {/* The one emphasised count is the one that needs a person (DESIGN.md §9). */}
-              <dd className={styles.statValue({ class: term === 'Needs you' ? 'text-intent-warning' : undefined })}>{value}</dd>
+              <dd className={styles.statValue({ class: key === 'needs-you' ? 'text-intent-warning' : undefined })}>{value}</dd>
             </div>
           ))}
         </dl>
       </header>
       {searchable ? (
         <Input
-          label="Filter spans"
+          label={messages.filter}
           type="search"
           value={query}
-          placeholder="name, service or key=value"
+          placeholder={messages.filterPlaceholder}
           onChange={(event) => setQuery(event.target.value)}
           className="max-w-xs"
         />
       ) : null}
       {replay ? (
-        <div role="group" aria-label="Replay" data-part="transport" className={styles.transport()}>
+        <div role="group" aria-label={messages.replay} data-part="transport" className={styles.transport()}>
           <Button size="sm" variant="primary" onClick={player.toggle} disabled={!full.duration}>
-            {player.playing ? 'Pause' : player.elapsed >= full.duration ? 'Replay' : 'Play'}
+            {player.playing ? messages.pause : player.elapsed >= full.duration ? messages.replayAgain : messages.play}
           </Button>
-          <Button size="sm" variant="secondary" onClick={player.restart} disabled={!full.duration}>Restart</Button>
-          <div role="group" aria-label="Speed" className={styles.speeds()}>
+          <Button size="sm" variant="secondary" onClick={player.restart} disabled={!full.duration}>{messages.restart}</Button>
+          <div role="group" aria-label={messages.speed} className={styles.speeds()}>
             {TRACE_REPLAY_SPEEDS.map((rate) => (
               <button key={rate} type="button" aria-pressed={player.speed === rate} onClick={() => player.setSpeed(rate)} className={styles.speed()}>
                 {rate}×
@@ -165,8 +174,8 @@ export const TraceViewer = forwardRef<HTMLElement, TraceViewerProps>(function Tr
           </div>
           <input
             type="range"
-            aria-label="Replay position"
-            aria-valuetext={`${formatTraceDuration(player.elapsed)} of ${formatTraceDuration(full.duration)}`}
+            aria-label={messages.position}
+            aria-valuetext={messages.positionValue(formatTraceDuration(player.elapsed), formatTraceDuration(full.duration))}
             min={0}
             max={full.duration}
             step="any"
@@ -177,70 +186,75 @@ export const TraceViewer = forwardRef<HTMLElement, TraceViewerProps>(function Tr
           <span className={styles.clock()}>{formatTraceDuration(player.elapsed)} / {formatTraceDuration(full.duration)}</span>
         </div>
       ) : null}
-      <div className={styles.body()}>
-        <TraceWaterfall
-          spans={model}
-          currency={currency}
-          filter={query}
-          selectedId={selected?.id ?? null}
-          onSelectedChange={setSelectedId}
-          label={`${title} spans`}
-          range={replay ? full.duration : undefined}
-          playhead={replaying ? player.elapsed : undefined}
-          animate={replay}
-        />
-        <aside aria-label="Span details" data-part="details" className={styles.details()}>
-          {selected ? (
-            <>
-              <p className={styles.detailsTitle()}>{selected.name}</p>
-              <dl className={styles.list()}>
-                <dt className={styles.term()}>service</dt><dd className={styles.value()}>{selected.service}</dd>
-                {selected.agentKind ? <><dt className={styles.term()}>agent kind</dt><dd className={styles.value()}>{selected.agentKind}</dd></> : null}
-                {selected.model ? <><dt className={styles.term()}>model</dt><dd className={styles.value()}>{selected.model}</dd></> : null}
-                {selected.usage.inputTokens || selected.usage.outputTokens ? (
-                  <><dt className={styles.term()}>tokens</dt><dd className={styles.value()}>{formatTraceTokens(selected.usage.inputTokens)} in · {formatTraceTokens(selected.usage.outputTokens)} out</dd></>
-                ) : null}
-                {selected.usage.cost !== undefined ? <><dt className={styles.term()}>cost</dt><dd className={styles.value()}>{formatTraceCost(selected.usage.cost, currency)}</dd></> : null}
-                {selected.children.length && (selected.total.inputTokens || selected.total.outputTokens) ? (
-                  <>
-                    <dt className={styles.term()}>subtree</dt>
-                    <dd className={styles.value()}>
-                      {formatTraceTokens(selected.total.inputTokens + selected.total.outputTokens)} tokens
-                      {selected.total.cost !== undefined ? ` · ${formatTraceCost(selected.total.cost, currency)}` : ''}
-                      {selected.total.partial ? ', so far' : ''}
-                    </dd>
-                  </>
-                ) : null}
-                {selected.kind ? <><dt className={styles.term()}>kind</dt><dd className={styles.value()}>{selected.kind}</dd></> : null}
-                <dt className={styles.term()}>status</dt>
-                <dd className={selected.status === 'error' ? 'text-intent-danger' : selected.agentKind === 'decision' && selected.inFlight ? 'text-intent-warning' : styles.value()}>
-                  {selected.agentKind === 'decision' && selected.inFlight ? 'needs you' : selected.inFlight ? 'in flight' : selected.status}
-                </dd>
-                <dt className={styles.term()}>start</dt><dd className={styles.value()}>+{formatTraceDuration(selected.offset)}</dd>
-                <dt className={styles.term()}>duration</dt><dd className={styles.value()}>{formatTraceDuration(selected.duration)}</dd>
-                <dt className={styles.term()}>self time</dt><dd className={styles.value()}>{formatTraceDuration(selected.selfTime)}</dd>
-                {parent ? <><dt className={styles.term()}>parent</dt><dd className={styles.value()}>{parent.name}</dd></> : null}
-                <dt className={styles.term()}>critical</dt><dd className={styles.value()}>{selected.critical ? 'yes' : 'no'}</dd>
-                <dt className={styles.term()}>span id</dt><dd className={styles.value()}>{selected.id}</dd>
-              </dl>
-              {Object.keys(selected.attributes).length ? (
-                <dl className={styles.list()} aria-label="Attributes">
-                  {Object.entries(selected.attributes).map(([key, value]) => (
-                    <div key={key} className="contents">
-                      <dt className={styles.term()}>{key}</dt>
-                      <dd className={styles.value()}>{String(value)}</dd>
-                    </div>
-                  ))}
+      <div className={styles.bodyFrame()}>
+        <div className={styles.body()}>
+          <TraceWaterfall
+            spans={model}
+            currency={currency}
+            filter={query}
+            selectedId={selected?.id ?? null}
+            onSelectedChange={setSelectedId}
+            label={messages.spans(title)}
+            range={replay ? full.duration : undefined}
+            playhead={replaying ? player.elapsed : undefined}
+            animate={replay}
+          />
+          <aside aria-label={messages.details} data-part="details" className={styles.details()}>
+            {selected ? (
+              <>
+                <p className={styles.detailsTitle()}>{selected.name}</p>
+                <dl className={styles.list()}>
+                  <dt className={styles.term()}>{messages.service}</dt><dd className={styles.value()}>{selected.service}</dd>
+                  {selected.agentKind ? <><dt className={styles.term()}>{messages.agentKind}</dt><dd className={styles.value()}>{selected.agentKind}</dd></> : null}
+                  {selected.model ? <><dt className={styles.term()}>{messages.model}</dt><dd className={styles.value()}>{selected.model}</dd></> : null}
+                  {selected.usage.inputTokens || selected.usage.outputTokens ? (
+                    <><dt className={styles.term()}>{messages.tokens}</dt><dd className={styles.value()}>{messages.tokensValue(formatTraceTokens(selected.usage.inputTokens), formatTraceTokens(selected.usage.outputTokens))}</dd></>
+                  ) : null}
+                  {selected.usage.cost !== undefined ? <><dt className={styles.term()}>{messages.cost}</dt><dd className={styles.value()}>{formatTraceCost(selected.usage.cost, currency, locale)}</dd></> : null}
+                  {selected.children.length && (selected.total.inputTokens || selected.total.outputTokens) ? (
+                    <>
+                      <dt className={styles.term()}>{messages.subtree}</dt>
+                      <dd className={styles.value()}>
+                        {messages.subtreeValue(
+                          formatTraceTokens(selected.total.inputTokens + selected.total.outputTokens),
+                          selected.total.cost !== undefined ? formatTraceCost(selected.total.cost, currency, locale) : undefined,
+                          selected.total.partial,
+                        )}
+                      </dd>
+                    </>
+                  ) : null}
+                  {selected.kind ? <><dt className={styles.term()}>{messages.kind}</dt><dd className={styles.value()}>{selected.kind}</dd></> : null}
+                  <dt className={styles.term()}>{messages.status}</dt>
+                  <dd className={selected.status === 'error' ? 'text-intent-danger' : selected.agentKind === 'decision' && selected.inFlight ? 'text-intent-warning' : styles.value()}>
+                    {selected.agentKind === 'decision' && selected.inFlight ? messages.statusNeedsYou : selected.inFlight ? messages.statusInFlight : selected.status}
+                  </dd>
+                  <dt className={styles.term()}>{messages.start}</dt><dd className={styles.value()}>+{formatTraceDuration(selected.offset)}</dd>
+                  <dt className={styles.term()}>{messages.duration}</dt><dd className={styles.value()}>{formatTraceDuration(selected.duration)}</dd>
+                  <dt className={styles.term()}>{messages.selfTime}</dt><dd className={styles.value()}>{formatTraceDuration(selected.selfTime)}</dd>
+                  {parent ? <><dt className={styles.term()}>{messages.parent}</dt><dd className={styles.value()}>{parent.name}</dd></> : null}
+                  <dt className={styles.term()}>{messages.critical}</dt><dd className={styles.value()}>{selected.critical ? messages.yes : messages.no}</dd>
+                  {/* The waterfall has no room for these marks when it is narrow. */}
+                  {selected.slowest ? <><dt className={styles.term()}>{messages.slowest}</dt><dd className={styles.value()}>{messages.yes}</dd></> : null}
+                  {selected.costliest ? <><dt className={styles.term()}>{messages.costliest}</dt><dd className={styles.value()}>{messages.yes}</dd></> : null}
+                  <dt className={styles.term()}>{messages.spanId}</dt><dd className={styles.value()}>{selected.id}</dd>
                 </dl>
-              ) : null}
-            </>
-          ) : (
-            <p className={styles.hint()}>Select a span to see its details.</p>
-          )}
-        </aside>
+                {Object.keys(selected.attributes).length ? (
+                  <dl className={styles.list()} aria-label={messages.attributes}>
+                    {Object.entries(selected.attributes).map(([key, value]) => (
+                      <div key={key} className="contents">
+                        <dt className={styles.term()}>{key}</dt>
+                        <dd className={styles.value()}>{String(value)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : null}
+              </>
+            ) : (
+              <p className={styles.hint()}>{messages.hint}</p>
+            )}
+          </aside>
+        </div>
       </div>
     </section>
   );
-});
-
-TraceViewer.displayName = 'TraceViewer';
+}

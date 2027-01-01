@@ -1,0 +1,154 @@
+import { generatorFiles } from '@/data/generatorFiles';
+import { Post, postMetadata } from '@/components/docs/Post';
+
+export const metadata = postMetadata('/docs/guides/architecture');
+
+export const levels = [
+  {
+    label: 'Parquet.SourceGenerator',
+    meta: 'software system',
+    children: [
+      {
+        label: 'SourceGenerator',
+        meta: 'container',
+        accent: true,
+        children: [
+          { label: 'Parser', meta: 'component' },
+          { label: 'Emitter', meta: 'component' },
+          { label: 'Models', meta: 'component' },
+        ],
+      },
+      { label: 'Legacy', meta: 'container' },
+      { label: 'ApiGates', meta: 'container' },
+      { label: 'Runtime', meta: 'container' },
+    ],
+  },
+];
+
+export const picking = [
+  { nodes: [{ label: 'How does it fit together?' }, { label: 'Map', tone: 'accent' }] },
+  { nodes: [{ label: 'Which way do dependencies point?' }, { label: 'Matrix', tone: 'accent' }] },
+  { nodes: [{ label: 'What is tangled with what?' }, { label: 'Circle', tone: 'accent' }] },
+  { nodes: [{ label: 'Where is the code?' }, { label: 'Size map', tone: 'accent' }] },
+];
+
+<Post href="/docs/guides/architecture">
+
+An architecture drawing answers one question about a system. Pick the question first, then the drawing, then the level. The examples here are from one real codebase, a C# source generator with four projects.
+
+## Start with the question
+
+<FigureFrame title="Question to drawing">
+  <FlowDiagram label="Which drawing answers which question" rows={picking} />
+</FigureFrame>
+
+All four drawings take the same input: things, what contains them, and what uses what. A page can offer more than one and keep the selection when the reader switches.
+
+### Map
+
+Boxes joined by labelled lines. Use it to explain a system, or to follow a path through it. It stops working at about twenty boxes, so go up a level or focus on one box before you reach that.
+
+### Matrix
+
+Each row uses the columns it has marks in. Put the rows in layer order, and a layered design fills one side of the diagonal. A mark on the other side is a dependency that points the wrong way.
+
+| Uses | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| 1 Emitter | | 2 | 5 | 14 | 5 |
+| 2 Columnar | **3** | | 2 | 4 | 3 |
+| 3 Compound | | | | 5 | 3 |
+| 4 Components | | | | | 4 |
+| 5 Models | | | | | |
+
+The number is how many types are used. The bold 3 sits below the diagonal: `Emitter` and `Columnar` use each other.
+
+### Circle
+
+Every item sits on the rim, grouped by its parent, and the links are bundled through the middle. It holds far more than a map: here, 35 files and their 120 links. Select a name to see what it uses and what uses it.
+
+<FigureFrame title="Files in the source generator">
+  <DependencyCircle graph={generatorFiles} title="Files in the source generator" />
+</FigureFrame>
+
+Two pairs of files use each other. The matrix above shows only one of them, because `CompoundBuffers` and `LeafColumns` are both in `Compound`.
+
+### Size map
+
+Area is the amount of code. Shade can carry one measure, such as test coverage or how often a file changes. It shows no links, so use it to find where to look and another drawing to find out why.
+
+## Four levels
+
+The [C4 model](https://c4model.com) gives each level a fixed meaning, so a reader knows how far in they are.
+
+<FigureFrame title="C4 levels">
+  <TermGrid label="C4 levels">
+    <Term term="Context" scale="the system and its neighbours">Who uses the system, and which outside systems it needs.</Term>
+    <Term term="Container" scale="what is built and run">Applications, libraries and stores inside the system.</Term>
+    <Term term="Component" scale="parts of one container">Namespaces, modules or services that work together.</Term>
+    <Term term="Code" scale="types and files">Link to the source here. Draw it only when asked.</Term>
+  </TermGrid>
+</FigureFrame>
+
+Show one level at a time, with a frame around what the reader opened and a trail back out.
+
+<FigureFrame title="One system, three levels">
+  <TreeDiagram label="Levels of the example system" nodes={levels} />
+</FigureFrame>
+
+## What every drawing carries
+
+- **A title with its scope.** "Components in SourceGenerator", not "Architecture".
+- **A kind on every box, in words.** Person, container, external system. A reader who cannot see the colour or the shape loses nothing.
+- **A verb on every line.** "Loads into the build" says more than an arrow. Lines that leave together and mean the same can share one label.
+- **A key.** Build it from what is on screen, so it cannot describe a line that is not there.
+- **Where it came from.** The commit and the date, and whether a person drew it or a tool derived it.
+
+## Say how each fact is known
+
+A drawing mixes facts from different places, and they fail in different ways.
+
+| How it is known | What that means | When it goes wrong |
+| --- | --- | --- |
+| Derived | A tool read it from the code | It misses what the code does not state |
+| Inferred | There is a hint, such as a type name with no call | It may not be true |
+| Declared | A person wrote it down | It goes out of date |
+
+Compare declared with derived, and show the difference on the drawing. In the example codebase that turned up a project the overview still lists and the code no longer has, and one the code has that the overview never mentions.
+
+**A dashed line means that nothing has confirmed the link.** It was inferred, or a person declared it and no tool could find it. Nothing else is dashed:
+
+- An external system says so in words, and has a lighter border.
+- Two things that use each other are in the danger role, and the key or a label says so.
+- A removed link has the removed role and a minus sign.
+
+## Spend colour on state
+
+Components address [colour by role](/docs/foundations/colour/), and an architecture drawing is no different.
+
+**In a drawing, colour means state.** Accent is the selection, delta is what changed, and intent is a finding. What kind of thing a box is comes from a word on it and the weight of its border. A drawing with nothing selected and nothing wrong is almost without colour, so the one thing that is wrong is easy to see.
+
+## What the package has today
+
+The parts for inspecting code are new. The others are from elsewhere in the package or still to be built. The story `SaaS/Code Inspector` puts them on one screen, with one selection that drives them all.
+
+| Part | Today |
+| --- | --- |
+| Map | `ServiceMap` draws services and the traffic between them. It does not draw C4 levels |
+| Matrix | `Table`, by hand. `DependencyLayers` for layers in order, and what breaks their rule |
+| Circle | `DependencyCircle` |
+| One thing and what it touches | `DependencyNeighbours` |
+| Two measures against each other | `ScatterChart` |
+| Where something is in many files | `FileStrips` |
+| The lines behind a link | `DependencyLink`, `ReferenceList` and `CodeView` |
+| What a name is | `SymbolCard` and `SymbolPopover` |
+| Size map | Nothing yet |
+| Trail between levels | `Breadcrumbs` |
+| Switch between drawings | `SegmentedControl` |
+| Details of a selection | `Drawer` and `MetadataGrid` |
+| Findings | `StatusMark` and `SeverityBadge` |
+| Before and after | `FileChangeTree`, for files |
+| Key | Part of `DependencyCircle`. Not one that other drawings can use |
+| Frame | `SplitPane`, for panes the reader sizes |
+| Focus by distance | Nothing yet |
+
+</Post>

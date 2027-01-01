@@ -79,6 +79,8 @@ function validate(values: AccountSettingsValues): FieldErrors {
 export interface AccountSettingsFormProps {
   /** Start as if the reader had just pressed save with every problem present. */
   initiallyFailed?: boolean;
+  /** Draw the form's own `<h1>`. Off where the page around it has the title. */
+  titled?: boolean;
   /**
    * Passed to the summary. Off on the docs page, where every sample renders at
    * once and a summary taking focus would scroll the page to itself.
@@ -93,6 +95,7 @@ export interface AccountSettingsFormProps {
  */
 export function AccountSettingsForm({
   initiallyFailed = false,
+  titled = true,
   focusOnAppear = true,
 }: AccountSettingsFormProps) {
   const uid = useId();
@@ -142,9 +145,11 @@ export function AccountSettingsForm({
   return (
     <div className="flex max-w-2xl flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl font-bold uppercase text-content-primary">
-          Account settings
-        </h1>
+        {titled && (
+          <h1 className="m-0 type-heading-1 text-content-primary">
+            Account settings
+          </h1>
+        )}
         <p className="font-sans text-sm text-content-secondary">
           Changes to your profile are saved when you press save. Fields are required unless marked
           optional.
@@ -243,14 +248,14 @@ export function AccountSettingsForm({
         />
 
         <div className="flex flex-wrap items-center gap-4">
-          <Button type="submit" variant="primary" bracketed>
+          <Button type="submit" variant="primary">
             Save changes
           </Button>
           <Button type="button" variant="inverse" onClick={discard}>
             Discard changes
           </Button>
           <p role="status" className="font-mono text-sm font-bold text-intent-success">
-            {saved ? '> Settings saved' : ''}
+            {saved ? 'Settings saved' : ''}
           </p>
         </div>
       </form>

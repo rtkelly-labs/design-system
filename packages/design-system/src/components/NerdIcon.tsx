@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, RefAttributes } from 'react';
 import { cn, recipe } from '../lib/recipe';
 
 /**
@@ -120,8 +120,6 @@ export interface NerdIconProps extends HTMLAttributes<HTMLSpanElement> {
   accent?: NerdIconAccent;
   /** Size scale of the icon symbol. */
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-  /** Whether to enclose the glyph in brutalist monospace brackets: `[  ]` */
-  bracketed?: boolean;
   /** Accessible label for screen readers. If omitted, icon is aria-hidden. */
   label?: string;
 }
@@ -137,35 +135,33 @@ export interface NerdIconProps extends HTMLAttributes<HTMLSpanElement> {
  * // Inline Git branch glyph
  * <NerdIcon name="git-branch" accent="primary" />
  *
- * // Bracketed terminal button icon
+ * // Terminal button icon
  * <Button>
- *   <NerdIcon name="terminal" bracketed accent="secondary" /> EXECUTE RUNTIME
+ *   <NerdIcon name="terminal" accent="secondary" /> EXECUTE RUNTIME
  * </Button>
  * ```
  */
 export function NerdIcon({
+  ref,
   name,
   accent,
   size,
-  bracketed = false,
   label,
   className,
   ...props
-}: NerdIconProps) {
+}: NerdIconProps & RefAttributes<HTMLSpanElement>) {
   const glyph = NERD_GLYPHS[name] || '?';
   const styles = iconStyles({ accent, size });
 
   return (
-    <span data-slot="nerd-icon"
+    <span ref={ref} data-slot="nerd-icon"
       className={styles.root({ class: className })}
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={!label}
       {...props}
     >
-      {bracketed && <span className="text-content-muted font-bold mr-0.5">[</span>}
       <span className={styles.symbol()}>{glyph}</span>
-      {bracketed && <span className="text-content-muted font-bold ml-0.5">]</span>}
     </span>
   );
 }

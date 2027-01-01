@@ -9,8 +9,8 @@ import type { ReactNode } from 'react';
 import * as React from 'react';
 import {
   childItems,
-  defineAsciiItem,
-  AsciiFrameBody,
+  defineFigureItem,
+  FigureBody,
   hasHost,
   itemText,
   listItems,
@@ -18,6 +18,9 @@ import {
   textOf,
 } from './FigureFrame';
 import { cn } from '../../../lib/recipe';
+import { treeDiagram as treeDiagramMessages } from '../../../messages/en/figures';
+import { withLabels } from '../../../messages/messages';
+import type { Labels } from '../../../messages/messages';
 
 export interface TreeNode {
   label: string;
@@ -41,12 +44,14 @@ export interface TreeDiagramProps extends React.HTMLAttributes<HTMLDivElement> {
   nodes?: TreeNode[];
   /** Nested Markdown list or `<Node>` content used to derive nodes. */
   children?: ReactNode;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'treeDiagram'>;
   /** Additional classes for this tree. */
   className?: string;
 }
 
 /** MDX-only tree item, for example `<Node meta="ui">graph-frame.tsx</Node>`. */
-export const Node = defineAsciiItem<NodeProps>('Node');
+export const Node = defineFigureItem<NodeProps>('Node');
 
 function directTextOf(children: ReactNode): string {
   return React.Children.toArray(children)
@@ -98,22 +103,23 @@ function flatten(nodes: TreeNode[], prefix = '', trail = 'root', isRoot = true):
 }
 
 /** Renders a nested file-like tree and keeps the node count available to screen readers. */
-export const TreeDiagram = React.forwardRef<HTMLDivElement, TreeDiagramProps>(function TreeDiagram({ label = 'Tree diagram', nodes, children, className, ...rest }, ref) {
+export function TreeDiagram({ ref, label, nodes, children, className, labels, ...rest }: TreeDiagramProps & React.RefAttributes<HTMLDivElement>) {
+  const messages = withLabels(treeDiagramMessages, labels);
   const rows = flatten(nodes ?? nodesOf(children));
   const hasAccent = rows.some((row) => row.accent);
 
   return (
-      <AsciiFrameBody data-slot="tree-diagram" ref={ref} {...rest} className={cn('overflow-x-auto', className)}>
-        <ul className="flex min-w-max flex-col gap-1" aria-label={label}>
+      <FigureBody data-slot="tree-diagram" ref={ref} {...rest} className={cn('overflow-x-auto', className)}>
+        <ul className="flex min-w-max flex-col gap-1" aria-label={label ?? messages.label}>
           {rows.map((row) => {
             const emphasized = hasAccent && row.accent;
             return <li className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6" key={row.key}>
-              <span className="whitespace-nowrap"><span aria-hidden="true" className="select-none text-content-muted">{row.branch}</span><span className={cn(emphasized ? 'text-accent-primary' : 'text-content-primary')}>{row.label}</span></span>
+              <span className="whitespace-nowrap"><span aria-hidden="true" className="select-none whitespace-pre font-mono text-content-muted">{row.branch}</span><span className={cn(emphasized ? 'text-accent-primary' : 'text-content-primary')}>{row.label}</span></span>
               {row.meta ? <span className={cn('tabular-nums', emphasized ? 'text-accent-secondary' : 'text-content-secondary')}>{row.meta}</span> : <span />}
             </li>;
           })}
         </ul>
-        <span className="sr-only">Tree with {rows.length} nodes.</span>
-      </AsciiFrameBody>
+        <span className="sr-only">{messages.summary(rows.length)}</span>
+      </FigureBody>
   );
-});
+}

@@ -1,54 +1,50 @@
 import { useState } from 'react';
-import {
-  Database,
-  FileText,
-  Image,
-  LayoutDashboard,
-  LineChart,
-  MessageSquare,
-  PenLine,
-  RefreshCw,
-  Settings,
-  ShieldCheck,
-  Sliders,
-  Users,
-} from 'lucide-react';
-import { AppMain, AppShell, AppSidebar, AppSidebarNav, AppTopbar } from '../../components/AppShell';
-import type { AppNavItem } from '../../components/AppShell';
-import { Avatar } from '../../components/Avatar';
+import { DashboardIcon, DatabaseIcon, EditIcon, FileIcon, ImageIcon, LineChartIcon, MessageIcon, RefreshIcon, SettingsIcon, ShieldCheckIcon, SlidersIcon, UsersIcon } from '../../icons';
+import { AppShell, ShellPage } from '../../components/AppShell';
+import type { AppShellGroup } from '../../components/AppShell';
 import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
 import { DataTable } from '../../components/DataTable';
 import { EmptyState } from '../../components/EmptyState';
-import { Menu, MenuItem, MenuSeparator } from '../../components/Menu';
-import { PageHeader } from '../../components/PageHeader';
 import { StatCard } from '../../components/StatCard';
 import { useOptionalTheme } from '../../components/ThemeProvider';
 import { useOptionalToast } from '../../components/Toast';
 import { LEVELS } from '../../theme/levels';
 
-// The two admin applications issue 249 asks `AppShell` to hold, with no change
+// The two admin applications issue 249 asks one shell to hold, with no change
 // to the shell between them.
 //
 // Every label, figure, name and action below is a fixture. The finance console
-// is what `AdminDashboardLayout` used to ship inside the package — its nav, its
-// signed-in user, its KPI values, its bank-ingestion table and its `TRIGGER
-// SYNC` action — kept here as demo content. The content studio shares nothing
-// with it but the five `AppShell` pieces and the components on the page. Both
-// are built from exported components alone. The only classes the fixtures add
-// are Tailwind utilities for the stat row's grid, the finance sidebar's header
-// type, and keeping a status badge on one line in a narrow topbar.
+// opens a launcher with live tiles and keeps three pages in the dock. The
+// content studio has a list, with a section to step into, and shares nothing
+// with it but the shell and the components on the page. Both are built from
+// exported components alone.
+
+const LEDE = 'm-0 type-body text-content-secondary';
+
+/** A view the fixture has not built, which says so. */
+const NotBuilt = () => <EmptyState title="Nothing here yet" description="This view is not part of the fixture." />;
 
 // ---------------------------------------------------------------------------
 // Finance console
 // ---------------------------------------------------------------------------
 
-const FINANCE_NAV: AppNavItem[] = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'reconciliation', label: 'Reconciliation', icon: FileText, badge: <Badge accent="primary">3</Badge> },
-  { id: 'rules', label: 'Rule engine', icon: Sliders },
-  { id: 'cashflow', label: 'Cashflow forecast', icon: LineChart },
-  { id: 'backups', label: 'Drive backups', icon: Database },
+const FINANCE_NAV: AppShellGroup[] = [
+  {
+    label: 'Money',
+    items: [
+      { id: 'reconciliation', label: 'Reconciliation', href: '#reconciliation', icon: FileIcon, note: 3, noteIntent: 'warning', live: { figure: '3 open', text: 'Two from Chase, one from Amex' } },
+      { id: 'cashflow', label: 'Cashflow forecast', href: '#cashflow', icon: LineChartIcon, live: { text: '+$4,280 this month' } },
+      { id: 'dashboard', label: 'Overview', href: '#dashboard', icon: DashboardIcon },
+    ],
+  },
+  {
+    label: 'Set up',
+    items: [
+      { id: 'backups', label: 'Drive backups', href: '#backups', icon: DatabaseIcon, live: { text: 'Synced 10 minutes ago' } },
+      { id: 'rules', label: 'Rule engine', href: '#rules', icon: SlidersIcon },
+    ],
+  },
 ];
 
 interface Ingestion {
@@ -67,31 +63,6 @@ const INGESTIONS: Ingestion[] = [
 const INGESTION_ACCENT = { ingested: 'success', audited: 'primary' } as const;
 
 /**
- * The sidebar footer: a Level switch when a `ThemeProvider` is present, and
- * the signed-in user. The shell takes both as one slot — who is signed in is
- * this application's business, not the layout's.
- */
-function FinanceAccount() {
-  const theme = useOptionalTheme();
-  return (
-    <div className="flex flex-col gap-3">
-      {theme && (
-        <Button size="sm" bracketed onClick={theme.cycleLevel}>
-          Level: {LEVELS[theme.level].label.toUpperCase()}
-        </Button>
-      )}
-      <div className="flex items-center gap-3">
-        <Avatar fallback="RK" size="sm" accent="primary" />
-        <div className="flex flex-col">
-          <span className="font-display text-sm font-extrabold">Ryan Kelly</span>
-          <span className="font-mono text-xs text-content-muted">Admin</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/**
  * `TRIGGER SYNC`. Inside a `ToastProvider` the press is acknowledged with an
  * `info` toast — the request finishes elsewhere, and the page has nothing of
  * its own to show for it yet. Without one the button still works.
@@ -102,7 +73,6 @@ function SyncButton({ onSync }: { onSync?: () => void }) {
     <Button
       size="sm"
       variant="tertiary"
-      bracketed
       onClick={() => {
         onSync?.();
         toast?.show({
@@ -113,7 +83,7 @@ function SyncButton({ onSync }: { onSync?: () => void }) {
         });
       }}
     >
-      <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> Trigger sync
+      <RefreshIcon size="sm" /> Trigger sync
     </Button>
   );
 }
@@ -121,7 +91,7 @@ function SyncButton({ onSync }: { onSync?: () => void }) {
 function FinanceOverview() {
   return (
     <>
-      <PageHeader title="System overview" subtitle="Statements, reconciliation and backups at a glance." icon={LayoutDashboard} />
+      <p className={LEDE}>Statements, reconciliation and backups at a glance.</p>
       <div className="grid grid-cols-1 border-y border-edge-subtle md:grid-cols-3">
         <StatCard appearance="quiet" title="Net cashflow" value="+$4,280.00" change="+12.4%" changeType="positive" subtitle="vs last month" accent="primary" />
         <StatCard appearance="quiet" title="Unreconciled audits" value="3 variances" subtitle="Action required" accent="tertiary" />
@@ -132,17 +102,17 @@ function FinanceOverview() {
         data={INGESTIONS}
         keyExtractor={(row) => row.id}
         columns={[
-          { header: 'TIMESTAMP', accessor: 'timestamp' },
-          { header: 'STATEMENT SOURCE', accessor: 'source' },
-          { header: 'COUNT', accessor: (row) => `${row.count} items` },
+          { header: 'Timestamp', accessor: 'timestamp' },
+          { header: 'Statement source', accessor: 'source' },
+          { header: 'Count', accessor: (row) => `${row.count} items` },
           {
-            header: 'STATUS',
-            accessor: (row) => <Badge accent={INGESTION_ACCENT[row.status]}>{row.status.toUpperCase()}</Badge>,
+            header: 'Status',
+            accessor: (row) => <Badge status accent={INGESTION_ACCENT[row.status]}>{row.status}</Badge>,
           },
           {
-            header: 'ACTION',
+            header: 'Action',
             accessor: (row) => (
-              <Button size="sm" bracketed aria-label={`View ${row.source}`}>
+              <Button size="sm" aria-label={`View ${row.source}`}>
                 View
               </Button>
             ),
@@ -165,45 +135,33 @@ export interface FinanceConsoleProps {
  */
 export function FinanceConsole({ onSync }: FinanceConsoleProps) {
   const [activeId, setActiveId] = useState('dashboard');
-  const current = FINANCE_NAV.find((item) => item.id === activeId);
+  const theme = useOptionalTheme();
+  const current = FINANCE_NAV.flatMap((group) => group.items).find((item) => item.id === activeId)!;
   return (
     <AppShell
-      sidebar={
-        <AppSidebar
-          label="Admin console"
-          header={
-            <div className="flex flex-col gap-1">
-              <span className="font-display text-lg font-black uppercase text-accent-primary">[ Admin console ]</span>
-              <span className="font-mono text-xs text-content-muted">v1.2.0 • SINGLE-PLAYER</span>
-            </div>
-          }
-          footer={<FinanceAccount />}
-        >
-          <AppSidebarNav label="Admin" items={FINANCE_NAV} activeId={activeId} onNavigate={setActiveId} />
-        </AppSidebar>
-      }
-      topbar={
-        <AppTopbar label="Admin console" actions={<SyncButton onSync={onSync} />}>
-          <Badge accent="success" className="whitespace-nowrap">
-            <ShieldCheck className="mr-1 inline h-3.5 w-3.5 align-middle" aria-hidden="true" />
-            SYSTEM HEALTH: 100%
-          </Badge>
-          <Badge accent="primary" className="whitespace-nowrap">
-            API: CONNECTED
-          </Badge>
-        </AppTopbar>
-      }
+      label="Admin console"
+      data-type-set="dense"
+      groups={FINANCE_NAV}
+      activeId={activeId}
+      onNavigate={setActiveId}
+      menu="launcher"
+      dock={['dashboard', 'reconciliation', 'cashflow']}
+      settings={theme && [{
+        label: 'Theme',
+        choices: theme.levels.map((level) => ({ value: level, label: LEVELS[level].label })),
+        value: theme.level,
+        onValueChange: (level) => theme.setLevel(level as typeof theme.level),
+      }]}
+      facts={[
+        { label: 'System health', value: '100%' },
+        { label: 'Bank feed', value: 'Connected' },
+        { label: 'Signed in', value: 'Ryan Kelly' },
+        { label: 'Version', value: '1.2.0' },
+      ]}
     >
-      <AppMain label={String(current?.label ?? 'Content')}>
-        {activeId === 'dashboard' ? (
-          <FinanceOverview />
-        ) : (
-          <>
-            <PageHeader title={String(current?.label ?? '')} />
-            <EmptyState title="Nothing here yet" description="This view is not part of the fixture." />
-          </>
-        )}
-      </AppMain>
+      <ShellPage key={activeId} title={current.label} actions={<SyncButton onSync={onSync} />}>
+        {activeId === 'dashboard' ? <FinanceOverview /> : <NotBuilt />}
+      </ShellPage>
     </AppShell>
   );
 }
@@ -212,22 +170,34 @@ export function FinanceConsole({ onSync }: FinanceConsoleProps) {
 // Content studio
 // ---------------------------------------------------------------------------
 
-const STUDIO_NAV: AppNavItem[] = [
+const STUDIO_NAV: AppShellGroup[] = [
   {
-    id: 'content',
-    label: 'Content',
-    icon: PenLine,
+    label: 'Write',
     items: [
-      { id: 'posts', label: 'Posts', badge: <Badge accent="secondary">12</Badge> },
-      { id: 'pages', label: 'Pages' },
-      { id: 'drafts', label: 'Drafts', badge: <Badge accent="tertiary">3</Badge> },
+      {
+        id: 'content',
+        label: 'Content',
+        icon: EditIcon,
+        items: [
+          { id: 'posts', label: 'Posts', href: '#posts', note: 12 },
+          { id: 'pages', label: 'Pages', href: '#pages' },
+          { id: 'drafts', label: 'Drafts', href: '#drafts', note: 3 },
+        ],
+      },
+      { id: 'media', label: 'Media library', href: '#media', icon: ImageIcon },
     ],
   },
-  { id: 'media', label: 'Media library', icon: Image },
-  { id: 'comments', label: 'Comments', icon: MessageSquare, badge: <Badge accent="danger">5</Badge> },
-  { id: 'authors', label: 'Authors', icon: Users },
-  { id: 'settings', label: 'Settings', icon: Settings },
+  {
+    label: 'People',
+    items: [
+      { id: 'comments', label: 'Comments', href: '#comments', icon: MessageIcon, note: '5 to check', noteIntent: 'warning' },
+      { id: 'authors', label: 'Authors', href: '#authors', icon: UsersIcon },
+      { id: 'settings', label: 'Settings', href: '#settings', icon: SettingsIcon },
+    ],
+  },
 ];
+
+const STUDIO_PAGES = STUDIO_NAV.flatMap((group) => group.items).flatMap((item) => [item, ...('items' in item ? item.items ?? [] : [])]);
 
 interface Post {
   id: string;
@@ -240,48 +210,25 @@ interface Post {
 const POSTS: Post[] = [
   { id: 'p1', title: 'Designing for two Levels', author: 'M. Hopper', updated: '2026-09-24', state: 'published' },
   { id: 'p2', title: 'A field guide to landmarks', author: 'A. Lovelace', updated: '2026-09-23', state: 'scheduled' },
-  { id: 'p3', title: 'Why the sidebar is a drawer', author: 'M. Hopper', updated: '2026-09-21', state: 'draft' },
+  { id: 'p3', title: 'Why the sidebar went away', author: 'M. Hopper', updated: '2026-09-21', state: 'draft' },
   { id: 'p4', title: 'Release notes, week 38', author: 'K. Johnson', updated: '2026-09-19', state: 'published' },
 ];
 
 const POST_ACCENT = { published: 'success', draft: 'tertiary', scheduled: 'info' } as const;
 
-/** The account area as a `Menu` behind the signed-in editor. */
-function StudioAccount() {
-  return (
-    <Menu
-      side="top"
-      trigger={
-        <Button size="sm" variant="secondary">
-          M. Hopper · editor
-        </Button>
-      }
-    >
-      <MenuItem>Profile</MenuItem>
-      <MenuItem>Switch site</MenuItem>
-      <MenuSeparator />
-      <MenuItem intent="danger">Sign out</MenuItem>
-    </Menu>
-  );
-}
-
 function StudioPosts() {
   return (
     <>
-      <PageHeader title="Posts" subtitle="Twelve posts, three drafts waiting on review." icon={FileText}>
-        <Button size="sm" bracketed>
-          New post
-        </Button>
-      </PageHeader>
+      <p className={LEDE}>The latest of twelve, newest first.</p>
       <DataTable
         caption="Posts"
         data={POSTS}
         keyExtractor={(row) => row.id}
         columns={[
-          { header: 'TITLE', accessor: 'title' },
-          { header: 'AUTHOR', accessor: 'author' },
-          { header: 'UPDATED', accessor: 'updated' },
-          { header: 'STATE', accessor: (row) => <Badge accent={POST_ACCENT[row.state]}>{row.state.toUpperCase()}</Badge> },
+          { header: 'Title', accessor: 'title' },
+          { header: 'Author', accessor: 'author' },
+          { header: 'Updated', accessor: 'updated' },
+          { header: 'State', accessor: (row) => <Badge status accent={POST_ACCENT[row.state]}>{row.state}</Badge> },
         ]}
       />
     </>
@@ -289,56 +236,39 @@ function StudioPosts() {
 }
 
 /**
- * A publishing CMS: a nested content tree, a media library, moderation and
- * authors. Unrelated to the finance console by construction — different nav
- * shape (a group with children), a menu for the account, a site switcher in
- * the topbar's leading slot, two actions instead of one.
+ * A publishing CMS: a nested content section, a media library, moderation and
+ * authors. Unrelated to the finance console by construction: a list and not
+ * tiles, a section to step into, and two actions instead of one.
  */
 export function ContentStudio() {
   const [activeId, setActiveId] = useState('posts');
-  const current = STUDIO_NAV.flatMap((item) => [item, ...(item.items ?? [])]).find((item) => item.id === activeId);
+  const current = STUDIO_PAGES.find((item) => item.id === activeId)!;
   return (
     <AppShell
-      sidebar={
-        <AppSidebar
-          label="Content studio"
-          header={<Badge accent="secondary">FIELD NOTES · STUDIO</Badge>}
-          footer={<StudioAccount />}
-        >
-          <AppSidebarNav label="Content" items={STUDIO_NAV} activeId={activeId} onNavigate={setActiveId} />
-        </AppSidebar>
-      }
-      topbar={
-        <AppTopbar
-          label="Content studio"
-          actions={
-            <>
-              <Button size="sm" variant="secondary">
-                Preview site
-              </Button>
-              <Button size="sm" bracketed>
-                Publish
-              </Button>
-            </>
-          }
-        >
-          <span className="font-mono text-sm font-bold uppercase">fieldnotes.example</span>
-          <Badge accent="tertiary" className="whitespace-nowrap">
-            3 DRAFTS
-          </Badge>
-        </AppTopbar>
-      }
+      label="Content studio"
+      data-type-set="dense"
+      groups={STUDIO_NAV}
+      activeId={activeId}
+      onNavigate={setActiveId}
+      show={['icon', 'status']}
+      facts={[
+        { label: 'Site', value: 'fieldnotes.example' },
+        { label: 'Signed in', value: 'M. Hopper', detail: <Button size="sm">Sign out</Button> },
+      ]}
     >
-      <AppMain label={String(current?.label ?? 'Content')}>
-        {activeId === 'posts' ? (
-          <StudioPosts />
-        ) : (
+      <ShellPage
+        key={activeId}
+        title={current.label}
+        count={activeId === 'posts' ? 12 : undefined}
+        actions={
           <>
-            <PageHeader title={String(current?.label ?? '')} />
-            <EmptyState title="Nothing here yet" description="This view is not part of the fixture." />
+            <Button size="sm" variant="secondary">Preview site</Button>
+            <Button size="sm">New post</Button>
           </>
-        )}
-      </AppMain>
+        }
+      >
+        {activeId === 'posts' ? <StudioPosts /> : <NotBuilt />}
+      </ShellPage>
     </AppShell>
   );
 }

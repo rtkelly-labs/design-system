@@ -5,8 +5,9 @@ import { storybookUrl } from '@/lib/links';
  * full-page at `/examples/<slug>/` with no site chrome around it, so they read
  * as the product a consumer would ship rather than as a docs figure.
  *
- * Exported pages and generated canonical admin fixtures resolve all design-system
- * components through the built package, sharing the site providers.
+ * Three sources: pages the package exports, generated canonical admin fixtures,
+ * and the apps of `apps/samples` (ADR 0023). All of them resolve the design
+ * system through the built package and share the site's providers.
  *
  * Metadata only: the page components live in `src/samples/`, keyed by slug, so
  * the root layout can read this for search without importing client code.
@@ -15,6 +16,8 @@ export interface SampleDef {
   /** URL segment under `/examples/`. */
   slug: string;
   title: string;
+  /** What the bar over it says, where that is what is open in it and not its own name. */
+  heading?: string;
   /** One sentence for the index card and the page's meta description. */
   lede: string;
   /** The package exports the page is built from. */
@@ -36,8 +39,8 @@ export const SAMPLES: readonly SampleDef[] = [
   {
     slug: 'admin-dashboard',
     title: 'Finance console',
-    lede: 'An operations console: a navigation rail, status badges, summary cards, a level switch and a sync action acknowledged with a toast.',
-    components: ['AppShell', 'DataTable', 'StatCard', 'Avatar', 'Toast'],
+    lede: 'An operations console: a launcher with live tiles, a dock, summary cards, a theme setting and a sync action acknowledged with a toast.',
+    components: ['AppShell', 'DataTable', 'StatCard', 'Toast'],
     story: storybookUrl('/story/saas-admindashboard--finance-console'),
   },
   {
@@ -50,13 +53,14 @@ export const SAMPLES: readonly SampleDef[] = [
   {
     slug: 'content-studio',
     title: 'Content studio',
-    lede: 'An editorial admin with a navigation rail, publication states and a content queue.',
-    components: ['AppShell', 'DataTable', 'Badge', 'Menu'],
+    lede: 'An editorial admin with a menu to step into, publication states and a content queue.',
+    components: ['AppShell', 'DataTable', 'Badge'],
     story: storybookUrl('/story/saas-admindashboard--content-studio'),
   },
   {
     slug: 'kanban',
     title: 'Kanban board',
+    heading: 'Sprint 42 board',
     lede: 'A project board with draggable cards, column menus, filters and a card editor.',
     components: ['Avatar', 'Badge', 'Button', 'Menu', 'Modal', 'Progress'],
   },
@@ -65,6 +69,7 @@ export const SAMPLES: readonly SampleDef[] = [
     title: 'Inbox',
     lede: 'A mail client: folders, a message list with selection and a reading pane.',
     components: ['Button', 'Input', 'Select', 'Menu'],
+    fullHeight: true,
   },
   {
     slug: 'settings',

@@ -1,7 +1,7 @@
 'use client';
 
-import { ChevronDown, ChevronRight, Diamond, Hand, MessageSquareText, Workflow, Wrench, type LucideIcon } from 'lucide-react';
-import { forwardRef, useId, useMemo, type HTMLAttributes, type KeyboardEvent } from 'react';
+import { ChevronDownIcon, ChevronRightIcon, DiamondIcon, HandIcon, type Icon, MessageTextIcon, WorkflowIcon, WrenchIcon } from '../icons';
+import { Fragment, useId, useMemo, type HTMLAttributes, type KeyboardEvent, type RefAttributes } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
 import { nearestShown, useRovingFocus } from '../hooks/useRovingFocus';
 import { cn, recipe } from '../lib/recipe';
@@ -18,45 +18,49 @@ import {
   type TraceSpan,
   type TraceSpanInput,
 } from '../lib/trace';
+import { traceWaterfall as traceWaterfallMessages } from '../messages/en/traces';
+import type { Labels, MessagesOf } from '../messages/messages';
+import { useLocale, useMessages } from './LocaleProvider';
 
 /** The bar's drawing width in SVG user units; the SVG stretches it to the cell. */
 const SCALE = 1000;
 
 const traceWaterfall = recipe({
   slots: {
-    root: 'flex min-w-0 flex-col font-sans tabular-nums text-sm text-content-primary',
-    axis: 'grid grid-cols-[minmax(8rem,16rem)_minmax(0,1fr)_4.5rem] gap-3 border-b border-edge-subtle pb-1 text-xs text-content-muted',
+    root: '@container flex min-w-0 flex-col type-data text-content-primary',
+    axis: 'grid grid-cols-[minmax(3rem,16rem)_minmax(6rem,1fr)_4.5rem] gap-2 @[28rem]:grid-cols-[minmax(5rem,16rem)_minmax(8rem,1fr)_4.5rem] @[28rem]:gap-3 border-b border-edge-subtle pb-1 type-note tabular-nums text-content-muted',
     tree: 'flex flex-col py-1',
-    row: 'grid cursor-pointer grid-cols-[minmax(8rem,16rem)_minmax(0,1fr)_4.5rem] items-center gap-3 border-l-2 border-transparent px-1 py-0.5 hover:bg-surface-sunken',
+    row: 'grid cursor-pointer grid-cols-[minmax(3rem,16rem)_minmax(6rem,1fr)_4.5rem] gap-2 @[28rem]:grid-cols-[minmax(5rem,16rem)_minmax(8rem,1fr)_4.5rem] @[28rem]:gap-3 items-center border-l-4 border-transparent pr-1 pl-0.5 py-0.5 large-targets:min-h-11 hover:bg-surface-raised',
     label: 'flex min-w-0 items-center gap-1',
     guide: 'h-[1.5em] w-3 shrink-0 border-l border-edge-subtle',
-    toggle: 'w-3 shrink-0 select-none text-center text-content-muted',
-    name: 'truncate font-mono',
+    toggle: 'w-[1.25em] shrink-0 select-none text-center text-content-muted',
+    name: 'truncate type-code',
     bar: 'h-3 w-full overflow-visible',
-    duration: 'text-right tabular-nums text-content-secondary',
+    duration: 'relative text-right text-content-secondary',
     empty: 'text-content-muted',
     kind: 'shrink-0 text-content-muted',
-    mark: 'shrink-0 border border-current px-1 text-[length:var(--ds-type-caption)] font-bold uppercase leading-4 tracking-wide text-intent-warning',
+    mark: 'hidden @[28rem]:inline shrink-0 border border-current px-1 type-status leading-4 text-intent-warning',
+    unmarked: '@[28rem]:hidden',
   },
   variants: {
     // An agent run's right-hand cell carries `duration · cost`, so it is wider.
     agentic: {
       true: {
-        axis: 'grid-cols-[minmax(8rem,16rem)_minmax(0,1fr)_8.5rem]',
-        row: 'grid-cols-[minmax(8rem,16rem)_minmax(0,1fr)_8.5rem]',
+        axis: 'grid-cols-[minmax(1.5rem,16rem)_minmax(5.5rem,1fr)_7rem] @[28rem]:grid-cols-[minmax(5rem,16rem)_minmax(8rem,1fr)_8.5rem]',
+        row: 'grid-cols-[minmax(1.5rem,16rem)_minmax(5.5rem,1fr)_7rem] @[28rem]:grid-cols-[minmax(5rem,16rem)_minmax(8rem,1fr)_8.5rem]',
       },
     },
     selected: { true: { row: 'border-accent-primary bg-surface-raised' } },
     // A row fades in from the left as it mounts — `@starting-style`, so no
     // keyframes and no timer. Off by default: a static trace should not move.
     animate: { true: { row: 'transition-[opacity,translate] duration-300 ease-out starting:-translate-x-2 starting:opacity-0 motion-reduce:transition-none' } },
-    critical: { true: { name: 'font-bold' } },
+    critical: { true: { name: 'type-strong' } },
     error: { true: { duration: 'text-intent-danger' } },
   },
 });
 
 /**
- * Bars are painted by outcome, never by service: on midnight a secondary
+ * Bars are painted by outcome, never by service: on slate a secondary
  * accent sits too close to the danger role, and an error has to read as one at
  * a glance. The service is in the row's title and in the details.
  */
@@ -75,37 +79,36 @@ function waitingOnPerson(span: TraceSpan): boolean {
   return span.agentKind === 'decision' && span.inFlight;
 }
 
-const AGENT_KIND: Record<TraceAgentKind, { icon: LucideIcon; word: string }> = {
-  agent: { icon: Workflow, word: 'agent' },
-  llm: { icon: MessageSquareText, word: 'model call' },
-  tool: { icon: Wrench, word: 'tool call' },
-  decision: { icon: Hand, word: 'decision' },
-};
+type Words = MessagesOf<'traceWaterfall'>;
+
+/** A kind's glyph, and which message is its word. */
+const AGENT_KIND = {
+  agent: { icon: WorkflowIcon, word: 'kindAgent' },
+  llm: { icon: MessageTextIcon, word: 'kindLlm' },
+  tool: { icon: WrenchIcon, word: 'kindTool' },
+  decision: { icon: HandIcon, word: 'kindDecision' },
+} as const satisfies Record<TraceAgentKind, { icon: Icon; word: keyof Words }>;
 
 /** The glyph for what a span is. Decorative: the row's name says it in words. */
 function AgentKindIcon({ kind, className }: { kind: TraceAgentKind; className: string }) {
   const Icon = AGENT_KIND[kind].icon;
-  return <Icon aria-hidden="true" size={12} data-part="agent-kind" className={className} />;
+  return <Icon data-part="agent-kind" className={className} />;
 }
 
-/** What a screen reader hears for one row — the bar's geometry, said in words. */
-export function describeTraceSpan(span: TraceSpan, currency?: string): string {
-  if (waitingOnPerson(span)) return [span.name, 'decision', `waiting on you for ${formatTraceDuration(span.duration)}`].join(', ');
+/** What a screen reader hears after a row's own text: the bar's geometry, and the span, said in words. */
+function unseen(span: TraceSpan, messages: Words): string {
+  if (waitingOnPerson(span)) return messages.waiting(formatTraceDuration(span.duration));
   const tokens = span.total.inputTokens + span.total.outputTokens;
-  return [
-    span.name,
-    ...(span.agentKind ? [AGENT_KIND[span.agentKind].word] : []),
-    ...(span.model ? [span.model] : []),
-    span.service,
-    `starts at ${formatTraceDuration(span.offset)}`,
-    span.inFlight ? `running for ${formatTraceDuration(span.duration)}` : `takes ${formatTraceDuration(span.duration)}`,
-    ...(tokens ? [`${formatTraceTokens(tokens)} tokens`] : []),
-    ...(span.total.cost !== undefined ? [`costs ${formatTraceCost(span.total.cost, currency)}`] : []),
-    ...(span.status === 'error' ? ['error'] : []),
-    ...(span.critical ? ['on the critical path'] : []),
-    ...(span.slowest ? ['slowest'] : []),
-    ...(span.costliest ? ['costliest'] : []),
-  ].join(', ');
+  return messages.described({
+    kind: span.agentKind ? messages[AGENT_KIND[span.agentKind].word] : undefined,
+    model: span.model,
+    service: span.service,
+    start: formatTraceDuration(span.offset),
+    running: span.inFlight,
+    tokens: tokens ? formatTraceTokens(tokens) : undefined,
+    error: span.status === 'error',
+    critical: span.critical,
+  });
 }
 
 export interface TraceWaterfallProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSelect'> {
@@ -142,8 +145,10 @@ export interface TraceWaterfallProps extends Omit<HTMLAttributes<HTMLDivElement>
   playhead?: number;
   /** Fade rows in as they appear. For replays and streams. Default false. */
   animate?: boolean;
-  /** Accessible name for the span tree. Default `Trace waterfall`. */
+  /** Accessible name for the span tree. Default: the `label` message, `Trace waterfall`. */
   label?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'traceWaterfall'>;
   /** Each span's cost, for an agent run. See `buildTrace`. Ignored when `spans` is a model. */
   price?: BuildTraceOptions['price'];
   /** A numeric attribute holding each span's cost. Ignored when `spans` is a model. */
@@ -167,8 +172,9 @@ export interface TraceWaterfallProps extends Omit<HTMLAttributes<HTMLDivElement>
  * calls, and its state in the bar's shape: hatched in flight, an outline while
  * a decision waits on a person. Any other trace draws exactly as before.
  */
-export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(function TraceWaterfall(
+export function TraceWaterfall(
   {
+    ref,
     spans,
     now,
     selectedId: selectedProp,
@@ -182,17 +188,19 @@ export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(fu
     range,
     playhead,
     animate = false,
-    label = 'Trace waterfall',
+    label,
+    labels,
     price,
     costAttribute,
     currency,
     className,
     ...props
-  },
-  ref,
+  }: TraceWaterfallProps & RefAttributes<HTMLDivElement>,
 ) {
   const model = useMemo(() => buildTrace(spans, { now, price, costAttribute }), [spans, now, price, costAttribute]);
   const hatchId = `${useId()}hatch`;
+  const messages = useMessages('traceWaterfall', traceWaterfallMessages, labels);
+  const locale = useLocale();
   const agentic = model.agentic;
   const [selectedId, setSelectedId] = useControllableState<string | null>(selectedProp, defaultSelectedId, onSelectedChange);
   const [collapsedList, setCollapsedList] = useControllableState<readonly string[], string[]>(collapsedProp, defaultCollapsed, onCollapsedChange);
@@ -251,12 +259,12 @@ export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(fu
   };
 
   const styles = traceWaterfall({ agentic });
-  const summary = `${model.spans.length} spans across ${model.services.length} services over ${formatTraceDuration(model.duration)}${model.errorCount ? `, ${model.errorCount} with errors` : ''}${model.inFlightCount ? `, ${model.inFlightCount} in flight` : ''}.`;
+  const summary = messages.summary(model.spans.length, model.services.length, formatTraceDuration(model.duration), model.errorCount, model.inFlightCount);
 
   if (!model.spans.length) {
     return (
       <div ref={ref} data-slot="trace-waterfall" {...props} className={styles.root({ className })}>
-        <p className={styles.empty()}>No spans to display.</p>
+        <p className={styles.empty()}>{messages.empty}</p>
       </div>
     );
   }
@@ -265,7 +273,7 @@ export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(fu
     <div ref={ref} data-slot="trace-waterfall" data-live={model.inFlightCount > 0 || undefined} {...props} className={styles.root({ className })}>
       <p className="sr-only">{summary}</p>
       <div aria-hidden="true" data-part="axis" className={styles.axis()}>
-        <span>Span</span>
+        <span>{messages.span}</span>
         <span className="flex min-w-0">
           {axis.map((tick, index) => (
             // Keyed by position: a zero-length trace has every tick at 0.
@@ -276,12 +284,13 @@ export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(fu
         </span>
         <span className="text-right">{formatTraceDuration(extent)}</span>
       </div>
-      {rows.length ? null : <p className={styles.empty()}>No spans match the filter.</p>}
-      <div role="tree" aria-label={label} className={styles.tree()}>
+      {rows.length ? null : <p className={styles.empty()}>{messages.noMatch}</p>}
+      <div role="tree" aria-label={label ?? messages.label} className={styles.tree()}>
         {rows.map((span) => {
           const selected = span.id === selectedId;
           const hasChildren = span.children.length > 0;
           const open = hasChildren && !collapsed.has(span.id);
+          const marks = [...(span.slowest ? [messages.slowest] : []), ...(span.costliest ? [messages.costliest] : [])];
           const x = extent > 0 ? (span.offset / extent) * SCALE : 0;
           const width = extent > 0 ? Math.max(2, (span.duration / extent) * SCALE) : SCALE;
           return (
@@ -293,7 +302,6 @@ export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(fu
               aria-level={span.depth + 1}
               aria-expanded={hasChildren ? open : undefined}
               aria-selected={selected}
-              aria-label={describeTraceSpan(span, currency)}
               data-span-id={span.id}
               data-status={span.status}
               data-critical={span.critical || undefined}
@@ -307,13 +315,12 @@ export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(fu
             >
               <span className={styles.label()}>
                 {Array.from({ length: span.depth }, (_, index) => <span key={index} aria-hidden="true" className={styles.guide()} />)}
-                <span aria-hidden="true" data-part="toggle" className={styles.toggle()}>{hasChildren ? (open ? <ChevronDown size={12} className="inline-block" /> : <ChevronRight size={12} className="inline-block" />) : null}</span>
-                {span.critical ? <Diamond aria-hidden="true" size={10} className="shrink-0 fill-current text-accent-primary" /> : null}
+                <span aria-hidden="true" data-part="toggle" className={styles.toggle()}>{hasChildren ? (open ? <ChevronDownIcon /> : <ChevronRightIcon />) : null}</span>
+                {span.critical ? <DiamondIcon className="fill-current text-accent-primary" /> : null}
                 {agentic && span.agentKind ? <AgentKindIcon kind={span.agentKind} className={styles.kind()} /> : null}
                 <span className={styles.name({ critical: span.critical })} title={`${span.name} · ${span.model ?? span.service}`}>{span.name}</span>
-                {span.slowest ? <span aria-hidden="true" data-part="mark" className={styles.mark()}>slowest</span> : null}
-                {span.costliest ? <span aria-hidden="true" data-part="mark" className={styles.mark()}>costliest</span> : null}
-              </span>
+                {marks.map((mark) => <Fragment key={mark}>{' '}<span data-part="mark" className={styles.mark()}>{mark}</span></Fragment>)}
+              </span>{' '}
               <svg aria-hidden="true" viewBox={`0 0 ${SCALE} 12`} preserveAspectRatio="none" className={styles.bar()}>
                 {axis.slice(1).map((tick, index) => {
                   const at = extent > 0 ? (tick / extent) * SCALE : 0;
@@ -337,13 +344,19 @@ export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(fu
               </svg>
               <span className={styles.duration({ error: span.status === 'error' })}>
                 {agentic && waitingOnPerson(span) ? (
-                  <span className="text-intent-warning">needs you</span>
+                  <span className="text-intent-warning">{messages.needsYou}</span>
                 ) : (
                   <>
                     {formatTraceDuration(span.duration)}{span.inFlight ? '…' : ''}
-                    {agentic && span.total.cost !== undefined ? <span className="text-content-muted"> · {formatTraceCost(span.total.cost, currency)}</span> : null}
+                    {agentic && span.total.cost !== undefined ? <>{' '}<span className="text-content-muted">· {formatTraceCost(span.total.cost, currency, locale)}</span></> : null}
                   </>
                 )}
+                {/* The row takes its name from its text, because the width decides whether the marks are in it. */}
+                <span className="sr-only">
+                  , {unseen(span, messages)}
+                  {!agentic && span.total.cost !== undefined ? `, ${messages.costs(formatTraceCost(span.total.cost, currency, locale))}` : null}
+                  {marks.length ? <span className={styles.unmarked()}>, {marks.join(', ')}</span> : null}
+                </span>
               </span>
             </div>
           );
@@ -351,6 +364,4 @@ export const TraceWaterfall = forwardRef<HTMLDivElement, TraceWaterfallProps>(fu
       </div>
     </div>
   );
-});
-
-TraceWaterfall.displayName = 'TraceWaterfall';
+}

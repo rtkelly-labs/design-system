@@ -34,7 +34,7 @@ coverage/
 # CI telemetry reports (scripts/ci-telemetry.mjs)
 telemetry/
 
-# Evidence parts written in CI (scripts/evidence.mjs, docs/evidence-pipeline.md)
+# Evidence parts written in CI (scripts/evidence.mjs, docs/operations.md)
 evidence/
 .vercel
 
@@ -66,8 +66,10 @@ packages/design-system-report/reports/*.pdf
 # Scratch output of pdf.e2e.test.ts when a run is interrupted.
 packages/design-system-report/.pdf-e2e-tmp/
 
-# Mutation testing (stryker.config.mjs) reports. Its scratch goes under /temp/.
+# Mutation testing (stryker.config.mjs) reports and worker setup shims. Its scratch goes under /temp/.
 reports/mutation/
+packages/design-system/reports/mutation/
+packages/design-system/stryker-setup-*.js
 
 # Bespoke agent instruction files. AGENTS.md is the single source of truth, and a per-tool copy shadows it.
 .github/copilot-instructions.md

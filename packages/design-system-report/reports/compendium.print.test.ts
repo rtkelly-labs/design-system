@@ -160,6 +160,14 @@ describe.skipIf(!chromiumAvailable())('compendium: rendered and printed (needs a
       await page.evaluate('document.fonts.ready');
       const { cells, sheets, plates: heights } = await page.evaluate(measure);
       geometry = await page.evaluate(collectGeometry);
+      // The contents page is spread to fill its sheet, so it looks full with room to spare or with
+      // none. CI's image can wrap a line this one does not, and a new component adds names.
+      const spare = await page.evaluate(() => {
+        const nav = document.querySelector('nav[aria-label="Contents"]')!;
+        const line = parseFloat(getComputedStyle(nav.querySelector('.type-note')!).lineHeight);
+        return (nav.getBoundingClientRect().height - [...nav.children].reduce((sum, row) => sum + row.getBoundingClientRect().height, 0)) / line;
+      });
+      expect(spare, 'lines to spare on the contents page').toBeGreaterThanOrEqual(2);
 
       const keys = cells.map((c) => c.key);
       expect(keys.filter((k, i) => keys.indexOf(k) !== i), 'duplicate cells').toEqual([]);

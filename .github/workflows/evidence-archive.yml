@@ -1,12 +1,12 @@
 name: Evidence Archive
 
-# The durable tier (docs/evidence-pipeline.md § Release assets). Actions
-# artifacts expire; release assets do not. After every `main` run of `ci.yml`,
-# `reports.yml` and `storybook-walkthrough.yml`, this publishes the parts that
-# run *stored* — never the ones its manifest marks `same-as` — to the week's
-# rolling prerelease `evidence-<ISO week>` (`evidence-2026-W49`):
+# The durable tier (docs/operations.md). Actions
+# artifacts expire; release assets do not. After every `main` run of `ci.yml`
+# and `reports.yml`, and the daily one of `storybook-walkthrough.yml`, this publishes the parts that
+# run *stored* — never the ones its manifest marks `same-as` — to that day's
+# prerelease `evidence-<UTC date>` (`evidence-2027-01-02`):
 #
-#   <sha>-<part>.json          bytes, import-graph, walkthrough-index
+#   <sha>-<part>.json          bytes, import-graph, score, walkthrough-index
 #   <sha>-<group>.tar.gz       api, snapshots, telemetry, playwright-report,
 #                              reports, walkthrough — one folder per part inside
 #   <sha>-manifest-<source>.json   uploaded last, so a manifest on a release
@@ -16,14 +16,14 @@ name: Evidence Archive
 # releases (and the "Latest" badge) are undisturbed, and with `GITHUB_TOKEN`,
 # which starts no workflow — nothing here keys on release events anyway.
 #
-# Weekly, not monthly: 2026-09 had 161 main commits, and at up to 12 assets a
-# commit that crosses GitHub's 1000-asset limit. The busiest week so far (70
-# commits) is 840 at worst; `publish` counts first and fails loudly rather
-# than cross the limit.
+# Daily, not weekly: a release holds 1000 assets, and the last week of 2026
+# filled its one in five days. The busiest day so far had 90 pushes to `main`,
+# which at up to 10 assets each is 900 at worst; `publish` counts first and
+# fails loudly rather than cross the limit.
 #
 # The only job in the evidence pipeline with `contents: write`. It runs on
 # `workflow_run`, so it executes this file as it is on the default branch —
-# never a pull request's copy — and only for runs a push to `main` started.
+# never a pull request's copy — and only for runs a push to `main` or a schedule started.
 # No `concurrency` group: GitHub keeps one *pending* run per group and cancels
 # the rest, which would drop commits. Runs for different commits write
 # different asset names; release creation tolerates a race.
@@ -43,7 +43,7 @@ jobs:
   archive:
     name: archive
     # A red run's evidence is kept; a cancelled one has nothing worth keeping.
-    if: github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion != 'cancelled'
+    if: contains(fromJSON('["push", "schedule"]'), github.event.workflow_run.event) && github.event.workflow_run.conclusion != 'cancelled'
     runs-on: ubuntu-latest
     # Downloads up to ~50 MB of artifacts, packs them, one upload.
     timeout-minutes: 15
@@ -53,7 +53,7 @@ jobs:
 
     steps:
       - name: Checkout Scripts
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: packages/design-system/scripts
           persist-credentials: false

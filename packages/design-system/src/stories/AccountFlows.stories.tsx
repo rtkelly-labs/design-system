@@ -137,7 +137,7 @@ export const AccountSettings: Story = {
 
 /**
  * The same page after a failed save: five errors in the summary at the top
- * of the main region, and the page's navigation still around it.
+ * of the main region, under the page's own title.
  */
 export const AccountSettingsFailed: Story = {
   parameters: { layout: 'fullscreen' },

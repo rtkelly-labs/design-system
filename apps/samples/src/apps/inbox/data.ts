@@ -1,11 +1,11 @@
-import { EPOCH, seeded } from '@/data/fixtures';
+import { EPOCH, seeded } from '../../data/fixtures';
 
 /**
  * Seeded issue fixtures for the inbox example. Deterministic: a fixed seed and
  * the site's fixed epoch, dates formatted by hand in UTC.
  */
 
-export const STATUSES = ['BACKLOG', 'TODO', 'IN_PROGRESS', 'REVIEW', 'DONE'] as const;
+export const STATUSES = ['Backlog', 'To do', 'In progress', 'Review', 'Done'] as const;
 export type Status = (typeof STATUSES)[number];
 
 export const PRIORITIES = ['P0', 'P1', 'P2', 'P3'] as const;

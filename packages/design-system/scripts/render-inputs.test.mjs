@@ -72,10 +72,11 @@ describe('verdictEntry', () => {
     expect(entry(`${P}src/components/Orphan.tsx`)).toBe('blob');
     expect(entry(`${P}src/stories/Intro.md`)).toBe('blob');
     expect(entry(`${P}src/components/Button.test.tsx`)).toBeNull();
+    expect(entry(`${P}src/components/Button.preview.ts`)).toBeNull();
   });
 
   it('leaves out prose, other workflows, the second package and scripts the job cannot reach', () => {
-    for (const file of [`${P}docs/ci.md`, `${P}CHANGELOG.md`, '.github/workflows/publish-package.yml', 'packages/design-system-report/src/cli.ts', `${P}scripts/release-train.mjs`]) {
+    for (const file of [`${P}docs/operations.md`, `${P}README.md`, '.github/workflows/publish-package.yml', 'packages/design-system-report/src/cli.ts', `${P}scripts/release-train.mjs`]) {
       expect(entry(file), file).toBeNull();
     }
     expect(entry(`${P}scripts/check-visual-coverage.mjs`)).toBe('blob');

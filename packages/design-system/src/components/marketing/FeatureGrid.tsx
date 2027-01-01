@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { recipe } from '../../lib/recipe';
 import { accentTextClass } from '../../lib/accentClasses';
 import type { AccentToken } from '../../lib/theme';
@@ -47,28 +46,28 @@ export interface FeatureGridProps
  * @example
  * ```tsx
  * <FeatureGrid title="Built for control" columns={3}>
- *   <Feature title="Sync" icon={<Cpu size={28} />} accent="primary">
+ *   <Feature title="Sync" icon={<CpuIcon />} accent="primary">
  *     Changes land everywhere at once.
  *   </Feature>
  * </FeatureGrid>
  * ```
  */
-export const FeatureGrid = forwardRef<HTMLElement, FeatureGridProps>(function FeatureGrid(props, ref) {
+export function FeatureGrid({ ref, ...props }: FeatureGridProps & RefAttributes<HTMLElement>) {
   return <SectionGrid ref={ref} slot="feature-grid" {...props} />;
-});
+}
 
 export interface FeatureProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /** The feature's name, set as the cell's `<h3>` in the accent. */
   title: string;
   /**
-   * A decorative icon above the text — a `lucide-react` icon at about 28px.
+   * A decorative icon above the text.
    * Coloured by `accent`, and hidden from assistive technology: the title
    * already names the feature.
    */
   icon?: ReactNode;
   /** The semantic accent for the stripe, the title and the icon. None by default. */
   accent?: AccentToken;
-  /** The panel's weight. Quiet by default (ADR 0010); a feature grid is rarely the page's one strong object. */
+  /** The panel's weight. Quiet by default (DESIGN.md §6); a feature grid is rarely the page's one strong object. */
   weight?: CardWeight;
   /** The description — a sentence or two. */
   children?: ReactNode;
@@ -80,7 +79,7 @@ const feature = recipe({
   slots: {
     body: 'mt-2',
     icon: 'block',
-    description: 'mt-3 font-sans text-[0.85rem] leading-[1.6] text-content-primary opacity-90',
+    description: 'mt-3 type-body text-content-primary opacity-90 high-contrast:opacity-100',
   },
 });
 
@@ -94,14 +93,13 @@ const feature = recipe({
  *
  * @example
  * ```tsx
- * <Feature title="Backups" icon={<Shield size={28} />} accent="secondary">
+ * <Feature title="Backups" icon={<ShieldIcon />} accent="secondary">
  *   Written on a schedule, restored in one step.
  * </Feature>
  * ```
  */
-export const Feature = forwardRef<HTMLDivElement, FeatureProps>(function Feature(
-  { title, icon, accent, children, className, ...props },
-  ref,
+export function Feature(
+  { ref, title, icon, accent, children, className, ...props }: FeatureProps & RefAttributes<HTMLDivElement>,
 ) {
   const styles = feature();
   return (
@@ -132,4 +130,4 @@ export const Feature = forwardRef<HTMLDivElement, FeatureProps>(function Feature
       </div>
     </Card>
   );
-});
+}

@@ -1,13 +1,16 @@
 'use client';
 
-import { createContext, forwardRef, useContext, useMemo } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import { createContext, useContext, useMemo } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { Toast as BaseToast } from '@base-ui/react/toast';
-import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
+import { CheckCircleIcon, CloseIcon, ErrorIcon, InfoIcon, WarningIcon } from '../icons';
 import { recipe } from '../lib/recipe';
 import { usePortalThemeAttribute } from './portalTheme';
 import { Button } from './Button';
 import { DEFAULT_TIMEOUT, resolveLifetime } from './toastLifetime';
+import { useMessages } from './LocaleProvider';
+import { toast as toastMessages } from '../messages/en/controls';
+import type { Labels, MessagesOf } from '../messages/messages';
 
 /**
  * What a toast is about — the four intents, and nothing else.
@@ -100,9 +103,12 @@ export interface ToastProviderProps
   limit?: number;
   /**
    * The region's accessible name — what a screen reader calls the landmark,
-   * and what a user pressing F6 lands on. Defaults to `Notifications`.
+   * and what a user pressing F6 lands on. Defaults to the `label` message,
+   * `Notifications`.
    */
   label?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'toast'>;
   /** Merged into the region's classes, so a caller can move the stack. */
   className?: string;
 }
@@ -118,8 +124,8 @@ interface ToastData {
 
 /**
  * The surface. A recipe in this file rather than a shared module because
- * nothing else wears it — and nothing exports it, so `tailwind-variants`' types
- * stay out of the `.d.ts`.
+ * nothing else wears it — and nothing exports it, so its slots and variants stay
+ * out of the `.d.ts`.
  *
  * The intent classes are the same `--ds-intent-*` custom properties
  * `semanticTokens.intent` names and `NoteBlock` paints inline: a toast and the
@@ -160,19 +166,19 @@ const toast = recipe({
       + 'data-[limited]:hidden motion-reduce:transition-none',
     icon: 'mt-0.5 h-4 w-4 shrink-0',
     content: 'flex min-w-0 flex-1 flex-col gap-1',
-    title: 'font-display text-sm font-extrabold',
-    description: 'font-sans text-sm leading-relaxed text-content-primary',
+    title: 'type-heading-4',
+    description: 'type-body text-content-primary',
     actions: 'mt-2 flex',
     // The dialogs' close control. A toast has no header for it to fill, so it is the icon alone, with room round it to press.
     close:
       '-m-2 flex size-9 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 '
-      + 'text-content-primary hover:bg-content-primary hover:text-surface-base [@media(any-pointer:coarse)]:-m-3 [@media(any-pointer:coarse)]:size-11',
+      + 'text-content-primary hover:bg-content-primary hover:text-surface-base touch-targets:-m-3 touch-targets:size-11',
   },
   variants: {
     intent: {
       info: { root: 'border-intent-info shadow-hard-intent-info', icon: 'text-intent-info', title: 'text-intent-info' },
       success: { root: 'border-intent-success shadow-hard-intent-success', icon: 'text-intent-success', title: 'text-intent-success' },
-      // ADR 0010: a warning or danger title is a filled mark, its word on a `statusGround`. The
+      // DESIGN.md §6: a warning or danger title is a filled mark, its word on a `statusGround`. The
       // root's shadow is elevation, not emphasis, and is left to that decision.
       warning: {
         root: 'border-intent-warning shadow-hard-intent-warning',
@@ -196,10 +202,10 @@ const toast = recipe({
  * tell the colours apart.
  */
 const ICON = {
-  info: Info,
-  success: CheckCircle2,
-  warning: AlertCircle,
-  danger: AlertTriangle,
+  info: InfoIcon,
+  success: CheckCircleIcon,
+  warning: WarningIcon,
+  danger: ErrorIcon,
 } as const;
 
 const ToastContext = createContext<ToastApi | null>(null);
@@ -211,7 +217,7 @@ function nextId(): string {
 }
 
 /** One toast. Unexported: toasts are created with `useToast().show`, not rendered. */
-function ToastItem({ item }: { item: BaseToast.Root.ToastObject<ToastData> }) {
+function ToastItem({ item, messages }: { item: BaseToast.Root.ToastObject<ToastData>; messages: MessagesOf<'toast'> }) {
   const intent = item.data?.intent ?? 'info';
   const action = item.data?.action;
   const styles = toast({ intent });
@@ -292,18 +298,18 @@ function ToastItem({ item }: { item: BaseToast.Root.ToastObject<ToastData> }) {
       <BaseToast.Close
         data-slot="toast-close"
         aria-hidden={false}
-        aria-label="Dismiss notification"
+        aria-label={messages.dismiss}
         className={styles.close()}
       >
-        <X className="size-5" aria-hidden="true" />
+        <CloseIcon size="md" />
       </BaseToast.Close>
     </BaseToast.Root>
   );
 }
 
-function ToastList() {
+function ToastList({ messages }: { messages: MessagesOf<'toast'> }) {
   const { toasts } = BaseToast.useToastManager<ToastData>();
-  return toasts.map((item) => <ToastItem key={item.id} item={item} />);
+  return toasts.map((item) => <ToastItem key={item.id} item={item} messages={messages} />);
 }
 
 /**
@@ -354,10 +360,10 @@ function ToastList() {
  * toast.show({ intent: 'success', title: 'Saved', description: 'Draft saved 12:04.' });
  * ```
  */
-export const ToastProvider = forwardRef<HTMLDivElement, ToastProviderProps>(function ToastProvider(
-  { children, timeout = DEFAULT_TIMEOUT, limit = 3, label = 'Notifications', className, ...props },
-  ref,
+export function ToastProvider(
+  { ref, children, timeout = DEFAULT_TIMEOUT, limit = 3, label, className, labels, ...props }: ToastProviderProps & RefAttributes<HTMLDivElement>,
 ) {
+  const messages = useMessages('toast', toastMessages, labels);
   const styles = toast();
 
   const portalTheme = usePortalThemeAttribute();
@@ -367,17 +373,17 @@ export const ToastProvider = forwardRef<HTMLDivElement, ToastProviderProps>(func
       <BaseToast.Portal {...portalTheme}>
         <BaseToast.Viewport
           ref={ref}
-          aria-label={label}
+          aria-label={label ?? messages.label}
           data-slot="toast-viewport"
           className={styles.viewport({ class: className })}
           {...props}
         >
-          <ToastList />
+          <ToastList messages={messages} />
         </BaseToast.Viewport>
       </BaseToast.Portal>
     </BaseToast.Provider>
   );
-});
+}
 
 /**
  * Publishes {@link ToastApi} to everything below the provider.

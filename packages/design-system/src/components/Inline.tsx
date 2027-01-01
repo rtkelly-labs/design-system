@@ -1,5 +1,4 @@
-import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { recipe } from '../lib/recipe';
 import { controlSizeAttribute, GAP_CLASS } from '../lib/composition';
 import type { CompositionGap } from '../lib/composition';
@@ -14,12 +13,12 @@ export type { CompositionGap } from '../lib/composition';
  *   the badges, tags and toggles beside them. The default.
  * - `baseline` — first text baselines: a badge or tag inside running text,
  *   where the words, not the boxes, are what line up.
- * - `field` — a stacked form row. Tops aligned, and an item with no field label
- *   (a submit button) dropped by one label line, so it sits level with the
- *   controls; helper or error text under one field never moves the others.
- *   The drop is one label line, so labels must stay on one line: a label that
- *   wraps moves its own control down and the row loses its centre line. Keep
- *   them short, or give the row room.
+ * - `field` — a stacked form row: tops aligned, so controls sit level under
+ *   their labels and helper or error text under one field never moves the
+ *   others. Put an item with no label (a submit button) in a `FieldAction`,
+ *   which draws an empty one; in development a bare `Button` there is warned
+ *   about. Labels must stay on one line: a label that wraps
+ *   moves its own control down. Keep them short, or give the row room.
  * - `start`, `end`, `stretch` — box edges, for what is not a control.
  */
 export type InlineAlign = 'center' | 'baseline' | 'field' | 'start' | 'end' | 'stretch';
@@ -71,8 +70,7 @@ const inline = recipe({
     align: {
       center: 'items-center',
       baseline: 'items-baseline',
-      // Spelled out for Tailwind: `FIELD_LABEL_OFFSET`, a field's label line.
-      field: 'items-start [&>:not(:has([data-slot=field-label]))]:mt-[calc(var(--ds-type-caption)*4/3+0.375rem)]',
+      field: 'items-start',
       start: 'items-start',
       end: 'items-end',
       stretch: 'items-stretch',
@@ -101,25 +99,27 @@ const inline = recipe({
  *
  * ```tsx
  * <Inline controlSize="sm">
- *   <Input aria-label="Filter" placeholder="id or title" />
- *   <Select aria-label="Assignee" options={people} />
+ *   <div className="w-56"><Input aria-label="Filter" placeholder="id or title" /></div>
+ *   <div className="w-40"><Select aria-label="Assignee" options={people} /></div>
  *   <Button variant="primary">Add</Button>
  *   <Button square aria-label="Settings"><NerdIcon name="settings" aria-hidden /></Button>
  * </Inline>
  * ```
  *
- * A control's own `size` is an override. Layout only: no frame, no ground, no
+ * A field fills what it is in, so on a row it goes in a box with a width; bare, it
+ * takes the whole line. A control's own `size` is an override. Layout only: no frame, no ground, no
  * shadow and no weight, so it never says how loud what it holds is. A server
  * component — it reads no context.
  */
-export const Inline = forwardRef<HTMLElement, InlineProps>(function Inline(
-  { as: Element = 'div', controlSize, gap, align, justify, wrap, className, children, ...props },
-  ref,
+export function Inline(
+  { ref, as: Element = 'div', controlSize, gap, align, justify, wrap, className, children, ...props }: InlineProps & RefAttributes<HTMLElement>,
 ) {
   return (
     <Element
       ref={ref as never}
       data-slot="inline"
+      // For `Button`'s development check: a server component cannot look at its children.
+      data-field-row={align === 'field' ? '' : undefined}
       {...controlSizeAttribute(controlSize)}
       {...props}
       className={inline({ align, justify, wrap, class: `${GAP_CLASS[gap ?? 'inherit']} ${className ?? ''}` })}
@@ -127,4 +127,4 @@ export const Inline = forwardRef<HTMLElement, InlineProps>(function Inline(
       {children}
     </Element>
   );
-});
+}

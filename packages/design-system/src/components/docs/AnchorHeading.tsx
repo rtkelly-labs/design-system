@@ -1,19 +1,24 @@
 'use client';
 
 import { useCallback, useMemo } from 'react';
-import type { HTMLAttributes, MouseEvent, ReactNode } from 'react';
-import { Check, Link2 } from 'lucide-react';
+import type { HTMLAttributes, MouseEvent, ReactNode, RefAttributes } from 'react';
+import { CheckIcon, FailedIcon, LinkIcon } from '../../icons';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
 import { childrenToText, slugify } from '../../lib/slug';
 import { HEADING_EMPHASIS, accentVar } from '../../lib/theme';
 import type { AccentToken } from '../../lib/theme';
 import { cn } from '../../lib/recipe';
+import { useMessages } from '../LocaleProvider';
+import { anchorHeading as anchorHeadingMessages } from '../../messages/en/shell';
+import type { Labels } from '../../messages/messages';
 
 export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface AnchorHeadingProps
   extends Omit<HTMLAttributes<HTMLHeadingElement>, 'id'> {
+  /** Heading level, `1` to `6`. Picks the tag, and the default `emphasis`. */
   level: HeadingLevel;
+  /** The heading. Without an `id`, the anchor is made from its text. */
   children: ReactNode;
   /**
    * Explicit anchor id. Prefer passing this — build-time sluggers
@@ -30,6 +35,10 @@ export interface AnchorHeadingProps
    * without every heading restating it.
    */
   emphasis?: AccentToken;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'anchorHeading'>;
+  /** Added to the heading element. */
+  className?: string;
 }
 
 /**
@@ -46,16 +55,19 @@ export interface AnchorHeadingProps
  * setting `--docs-header-height` without this component re-rendering.
  */
 export function AnchorHeading({
+  ref,
   level,
   children,
   id,
   anchor = true,
   emphasis,
   className = '',
+  labels,
   ...rest
-}: AnchorHeadingProps) {
+}: AnchorHeadingProps & RefAttributes<HTMLHeadingElement>) {
+  const messages = useMessages('anchorHeading', anchorHeadingMessages, labels);
   const Tag = `h${level}` as const;
-  const { copied, copy } = useCopyToClipboard();
+  const { copied, failed, copy } = useCopyToClipboard();
 
   const headingId = useMemo(
     () => id ?? slugify(childrenToText(children)),
@@ -77,7 +89,9 @@ export function AnchorHeading({
 
       if (typeof window !== 'undefined') {
         window.history.replaceState(null, '', `#${headingId}`);
-        document.getElementById(headingId)?.scrollIntoView({ behavior: 'smooth' });
+        // No `behavior`: the page's `scroll-behavior` decides, and prose.css turns
+        // smooth scrolling off for a reader who asked for reduced motion.
+        document.getElementById(headingId)?.scrollIntoView();
       }
     },
     [copy, headingId],
@@ -87,6 +101,7 @@ export function AnchorHeading({
 
   return (
     <Tag
+      ref={ref}
       data-slot="anchor-heading"
       id={headingId}
       className={cn('docs-anchor-heading group', className)}
@@ -97,23 +112,42 @@ export function AnchorHeading({
         <a
           href={`#${headingId}`}
           onClick={onCopyLink}
-          className="docs-anchor-link"
+          // `!`, because `prose.css` is unlayered and beats a plain utility.
+          className={cn(
+            'docs-anchor-link type-code type-strong motion-reduce:duration-0! motion-reduce:transform-none!',
+            // Large targets: 44px of press around the mark, so the heading's line keeps its height.
+            'large-targets:relative large-targets:min-w-11 large-targets:justify-center large-targets:after:absolute large-targets:after:inset-x-0 large-targets:after:top-1/2 large-targets:after:h-11 large-targets:after:-translate-y-1/2',
+            // The scroll can take the heading from under the pointer, and the link shows on hover.
+            (copied || failed) && 'opacity-100!',
+          )}
           style={{ color }}
-          aria-label={copied ? 'Link copied' : 'Copy link to this section'}
-          title={copied ? 'Copied!' : 'Copy link to this section'}
+          // Constant: the status below is the one place that says how the copy went.
+          aria-label={messages.copyLink}
+          title={messages.copyLink}
         >
           {copied ? (
             <>
-              <Check size={14} aria-hidden="true" />
-              <span>Copied</span>
+              <CheckIcon size="sm" />
+              <span>{messages.copied}</span>
+            </>
+          ) : failed ? (
+            <>
+              <FailedIcon size="sm" />
+              <span>{messages.failed}</span>
             </>
           ) : (
             <>
-              <Link2 size={14} aria-hidden="true" />
-              <span>Copy link</span>
+              <LinkIcon size="sm" />
+              <span>{messages.copy}</span>
             </>
           )}
         </a>
+      )}
+      {/* Inside the heading, since a sibling would take the `h2 + *` spacing from what follows. */}
+      {anchor && (
+        <span role="status" className="sr-only">
+          {copied ? messages.copiedStatus : failed ? messages.failed : ''}
+        </span>
       )}
     </Tag>
   );
