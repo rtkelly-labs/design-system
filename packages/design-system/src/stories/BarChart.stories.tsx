@@ -84,6 +84,38 @@ export const LongNamesOnAPhone: Story = {
   play: async ({ canvas }) => { await expect(canvas.getByText('notifications')).toBeVisible(); },
 };
 
+const TICKETS: BarChartDatum[] = [['Cart', [14, 9, 4]], ['Search', [8, 21, 6]], ['Mail', [17, 12, 11]], ['Admin', [5, 7, 2]]].flatMap(([label, values]) => (values as number[]).map((value, i) => ({ label: String(label), value, series: ['Low', 'Medium', 'High'][i] })));
+
+/** Several bars for each name, when the bars are to be compared with each other. A key over the chart names each `series`. */
+export const SideBySide: Story = {
+  args: { data: TICKETS, width: 660, height: 300, ariaLabel: 'Open tickets by team and priority' },
+  play: async ({ canvas }) => { await expect(canvas.getByText('Medium')).toBeVisible(); },
+};
+
+/** The same bars with less room for their values, so they turn sideways. */
+export const SideBySideOnAPhone: Story = { args: { ...SideBySide.args, width: 320 } };
+
+/** The same rows `stacked`, when the total matters more than its parts. The total is printed, and each part shows its own on hover. */
+export const Stacked: Story = { args: { ...SideBySide.args, stacked: true } };
+
+/** More series than colours. From the fourth on they have lines across them. */
+export const SixParts: Story = {
+  args: {
+    data: ['Q1', 'Q2', 'Q3'].flatMap((label, q) => ['Pay', 'Rent', 'Travel', 'Tools', 'Training', 'Other'].map((series, i) => ({ label, series, value: [62, 20, 14, 11, 9, 6][i]! + q * ((i * 3) % 5) }))),
+    stacked: true, orientation: 'horizontal', width: 540, height: 240, ariaLabel: 'Spending by quarter, in thousands',
+  },
+};
+
+/** One bar made of its parts, for what share each has. */
+export const OneStackedBar: Story = {
+  args: { data: [{ label: 'Disk', series: 'Photos', value: 212 }, { label: 'Disk', series: 'Apps', value: 96 }, { label: 'Disk', series: 'Free', value: 148 }], stacked: true, orientation: 'horizontal', width: 540, height: 110, formatValue: (value) => `${value} GB`, ariaLabel: 'What is on the disk' },
+};
+
+/** A `target` is drawn across every bar and named in the key, where it is clear of the values. */
+export const WithATarget: Story = {
+  args: { data: SERVICES.slice(0, 4), target: { value: 9000, label: 'Limit' }, width: 660, height: 280, ariaLabel: 'Requests by service' },
+};
+
 /** No data. The chart keeps its size and says `emptyMessage` instead. */
 export const EmptyState: Story = {
   args: {

@@ -75,6 +75,18 @@ describe('the labels of a chart', { timeout: 20_000 }, () => {
     }), { numRuns: 100 });
   });
 
+  it('are clear of each other on bars with several series, in piles or not, with a target', async () => {
+    const shape = fc.record({ names: fc.uniqueArray(name, { minLength: 1, maxLength: 5 }), series: fc.uniqueArray(name, { minLength: 2, maxLength: 6 }), stacked: fc.boolean(), aim: fc.option(fc.integer({ min: 1, max: 150 }), { nil: undefined }) });
+    await fc.assert(fc.property(values(30), shape, fc.constantFrom(1, -1, 0), width, height, (given, { names, series, stacked, aim }, sign, wide, tall) => {
+      const data = names.flatMap((label, row) => series.map((one, i) => ({ label, series: one, value: given[(row * series.length + i) % given.length]! * (sign || (i % 2 ? 1 : -1)) })));
+      const target = aim === undefined ? undefined : { label: 'Target', value: (aim / 100) * (Math.max(...given) || 1) };
+      const { wrong, count } = look(wide, <BarChart responsive data={data} stacked={stacked} target={target} height={tall} />, (container) => [texts('key')(container), container.querySelectorAll('[data-part="value"]').length]);
+      expect(wrong).toEqual([]);
+      expect(count[0]).toBe(series.length + (target ? 1 : 0));
+      expect(count[1]).toBeGreaterThanOrEqual(stacked ? names.length : data.length);
+    }), { numRuns: 100 });
+  });
+
   it('are clear of each other over time, with limits and notes', async () => {
     const note = fc.record({ time: fc.integer({ min: NOW - 29 * 60_000, max: NOW }), label: fc.constantFrom('Deploy 4.2', 'Rollback', 'Flag on', 'Database failover') });
     const limit = fc.record({ at: fc.integer({ min: 1, max: 99 }), label: fc.constantFrom('Page', 'Warn', 'Budget exceeded'), intent: fc.constantFrom('danger' as const, 'warning' as const) });

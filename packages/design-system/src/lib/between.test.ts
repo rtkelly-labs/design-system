@@ -14,6 +14,11 @@ describe('barsBetween', () => {
     expect(values(barsBetween(from, to, 0.5))).toEqual([2, expect.closeTo(0.4), 3]);
   });
 
+  it('matches a bar that has a series by both', () => {
+    const bar = (series: string, value: number) => ({ label: 'a', series, value });
+    expect(values(barsBetween([bar('low', 2), bar('high', 8)], [bar('high', 10), bar('low', 4)], 0.5))).toEqual([9, 3]);
+  });
+
   it('grows every bar from zero when there is nothing to start from', () => {
     expect(values(barsBetween([], to, 0.25))).toEqual([2, expect.closeTo(0.175), 1.5]);
   });
