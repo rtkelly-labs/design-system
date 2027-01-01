@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import type { CSSProperties } from 'react';
-import { cn } from '@rtkelly-labs/design-system';
+import { cn } from '@umbound/design-system';
 import { PLACES } from '../front/places';
 import { landscape } from './appeal';
 import { faces, LAND } from './peaks';

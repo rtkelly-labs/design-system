@@ -2,6 +2,8 @@
 
 For agents changing the code here. The skills the package ships to its consumers are in `packages/design-system/skills`.
 
+`stress-test` is ours: tools and techniques for hunting bugs before a release.
+
 `react-best-practices` and `composition-patterns` are from
 [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) at
 `18e8440f8e9eebe072fe1617bf19af957e942a97`, by Vercel, under the MIT licence its README and each `SKILL.md` name.

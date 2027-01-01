@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button, Card, Badge, StatCard } from '@rtkelly-labs/design-system';
+import { Button, Card, Badge, StatCard } from '@umbound/design-system';
 
 export const App: React.FC = () => {
   return (

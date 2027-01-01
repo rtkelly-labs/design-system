@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
-import { cn, DocPager, Prose, TableOfContents, Tag } from '@rtkelly-labs/design-system';
-import type { DocPagerProps, TocEntry } from '@rtkelly-labs/design-system';
+import { cn, DocPager, Prose, TableOfContents, Tag } from '@umbound/design-system';
+import type { DocPagerProps, TocEntry } from '@umbound/design-system';
 import { CODE } from '@/apps/code/colours';
 import { CLEAR, Horizon } from './Horizon';
 import type { Post } from './posts';

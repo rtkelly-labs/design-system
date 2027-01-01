@@ -94,9 +94,12 @@ ignore:
   - apps/guardrails-fixture/src/styles/escape-hatches/canvas-3d.css
   # The documents. The whole list: add to it only for something the whole repository should read.
   - AGENTS.md
+  - CODE_OF_CONDUCT.md
+  - CONTRIBUTING.md
   - DESIGN.md
   - README.md
   - machine.design.md
+  - .github/PULL_REQUEST_TEMPLATE.md
   - packages/design-system/CONTEXT.md
   - packages/design-system/docs/operations.md
   - packages/design-system/docs/testing.md

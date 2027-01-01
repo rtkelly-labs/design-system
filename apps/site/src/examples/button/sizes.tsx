@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, NerdIcon } from '@rtkelly-labs/design-system';
+import { Button, NerdIcon } from '@umbound/design-system';
 
 export default function ButtonSizes() {
   return (

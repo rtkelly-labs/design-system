@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertDialog, Button } from '@rtkelly-labs/design-system';
+import { AlertDialog, Button } from '@umbound/design-system';
 
 export default function DeleteProject() {
   const [open, setOpen] = useState(false);

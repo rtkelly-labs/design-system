@@ -21,7 +21,7 @@ describe('DisplaySettings', () => {
     at({ text: 'larger', density: 'compact', contrast: 'high', pages: { '/orders': COMPACT } }, <DisplaySettings />);
     fireEvent.click(screen.getByRole('button', { name: 'Appearance back to standard' }));
     expect(kept()).toMatchObject({ text: 'standard', density: 'system', contrast: 'high', pages: { '/orders': COMPACT } });
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Appearance back to standard' }).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Appearance back to standard' }).getAttribute('aria-disabled')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: 'Accessibility back to standard' }));
     expect(kept()).toMatchObject({ contrast: 'system', pages: { '/orders': COMPACT } });
     fireEvent.click(screen.getByRole('button', { name: 'Everything back to standard' }));

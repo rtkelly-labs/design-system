@@ -1,4 +1,4 @@
-import { Badge, cn, Tag } from '@rtkelly-labs/design-system';
+import { Badge, cn, Tag } from '@umbound/design-system';
 import { CLEAR, Horizon } from './Horizon';
 import { EARLIER, LATEST } from './posts';
 import type { Post } from './posts';
