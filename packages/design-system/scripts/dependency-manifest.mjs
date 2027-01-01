@@ -29,7 +29,7 @@ export const MANIFEST = {
   },
   'tailwind-variants': {
     kind: 'runtime',
-    why: 'Builds the style recipes in src/lib/recipe.ts: slots, variants and defaults. Confined to that file and absent from the published .d.ts, like tailwind-merge. Import it from /lite only, with our merger passed in: /config, the entry that takes a merge config, ships the conflict table twice, and the file is 28.7 KB gzipped with it against 15.8 KB. A builder of our own was 10.5 KB, and was given up to have less code to maintain.',
+    why: 'Builds the style recipes in src/lib/recipe.ts: slots, variants and defaults. Confined to that file and absent from the published .d.ts, like tailwind-merge. Import it from /lite only, with our merger passed in: /config, the entry that takes a merge config, ships the conflict table twice. It costs more than a builder of our own would, and is code we do not maintain.',
   },
   '@tanstack/react-hotkeys': {
     kind: 'runtime',
