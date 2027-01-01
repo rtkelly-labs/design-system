@@ -70,8 +70,10 @@ describe('an animated background', () => {
 
   it('is told when only its colours change', async () => {
     // No stylesheet is loaded here, and both roles would resolve to the inherited colour.
+    /* eslint-disable design-system/no-colour-literals -- any two colours that differ */
     document.body.style.setProperty('--ds-accent-primary', 'rgb(1, 1, 1)');
     document.body.style.setProperty('--ds-accent-secondary', 'rgb(2, 2, 2)');
+    /* eslint-enable design-system/no-colour-literals */
     const { rerender } = render(scene());
     await see(true);
     const before = openShow.mock.calls[0]![1].roles;

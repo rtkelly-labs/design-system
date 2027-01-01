@@ -9,6 +9,7 @@ What each kind of check is for, and the rules that keep its answer worth reading
 | Does it hold in orders nobody thought of? | `*.model.test.tsx` |
 | Does it work for every reader? | `pnpm check:contrast` for colour, `pnpm test:a11y` for the rest |
 | Do parts go together in layouts nobody wrote? | `pnpm test:compose` |
+| Is an app stopped when it leaves the system? | `apps/samples/harness/mistakes.ts` |
 | Is anything lined up, framed or layered wrongly? | `pnpm test:visual`, `pnpm test:edges`, in the pinned image |
 | What does this change look like? | the evidence comment on the pull request, for a person to judge |
 
@@ -51,6 +52,23 @@ function the trial ran; warn while developing; write it down. The rules people f
 
 **A known defect is pinned as its smallest layout, not as a seed**, because a seed becomes another walk when a part is
 added.
+
+## Rules for an app
+
+`ds-lint` holds the rules for an app ([ADR 0025](./adr/0025-what-a-consumer-may-change.md)), and the samples say whether it
+does. `apps/samples/harness/mistakes.ts` lists mistakes as `held`, `open` or `fine`, and its test plants each one in every
+sample page and runs the command on it.
+
+**The rules get better one mistake at a time:**
+
+1. **A mistake got through**, in a review, a sample or an app. Add it as `open`, as small as it will go.
+2. **Take the open one that real code makes most.** Write the rule, and run it on the samples and on the apps. A finding that
+   is not a mistake goes in the list as `fine` before the rule is changed.
+3. **The test fails, because the mistake is found now.** Mark it `held`, with the rule.
+4. **The new rule finds old mistakes in the samples.** Fix them, or list them once with `--adopt`.
+
+An open mistake may stay open. Say why in its `why`, so the next person does not start from nothing. A rule that changes what
+an app may do is a decision, and goes in the ADR first.
 
 ## Pictures that can be compared
 

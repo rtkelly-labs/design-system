@@ -67,7 +67,7 @@ It fails on any finding, and says what to write instead. `ds-lint --rules` print
 | | Finds |
 |---|---|
 | `type` | text with a written size or weight, such as `text-sm` or `font-size: 13px` |
-| `tokens` | a written colour, such as `#fff` or `bg-red-500`. It does not find `red` or `rgb(255 0 0)` |
+| `tokens` | a written colour, such as `#fff`, `rgb(255 0 0)` or `bg-red-500`. It does not find `red` |
 | `overrides` | a part given another look through its `data-slot`, or a `--ds-*` variable that is not yours to set |
 
 You may place or size a part. You may set `--ds-role-*`, `--ds-font-*`, `--ds-weight-*`, `--ds-word-*`,

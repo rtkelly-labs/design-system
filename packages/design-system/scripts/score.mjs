@@ -130,15 +130,15 @@ async function lintApp(app) {
   return JSON.parse(result.stdout).reduce((sum, file) => sum + file.errorCount + file.warningCount, 0);
 }
 
-/** Colours not addressed by role: the package by its own check, and each app as its own `check:tokens` reads it. */
+/** Colours not addressed by role: the package by its own check, and each app's sources by the published rules. */
 async function tokenViolations() {
   const { scanTokenRules } = await import('../src/lib/tokenRules.ts');
   const scan = (app, skip) =>
     globSync('src/**/*.{ts,tsx,css,mdx}', { cwd: app })
-      .filter((file) => !skip.test(file.split(path.sep).join('/')))
+      .filter((file) => !skip?.test(file.split(path.sep).join('/')))
       .reduce((sum, file) => sum + scanTokenRules(readFileSync(path.join(app, file), 'utf8')).length, 0);
   const [own] = numbers(await script('check-tokens', '--list'), /^(\d+) site\(s\), budget \d+/m);
-  return own + scan(SITE, /(?:^|\/)generated\//) + scan(SAMPLES, /^src\/proposals\/candidates\.ts$/);
+  return own + scan(SITE, /(?:^|\/)generated\//) + scan(SAMPLES);
 }
 
 /** The weakest text pair on any level, unrounded: `check:contrast` prints it to a whole number. */

@@ -1,0 +1,62 @@
+/**
+ * Mistakes an app can make with the design system, and whether `ds-lint` finds them.
+ *
+ * `mistakes.test.ts` plants each one in every sample page and runs the command an app runs. So this list says what the
+ * rules are worth, on real code, and it is where they get better. How: `packages/design-system/docs/testing.md`,
+ * "Rules for an app".
+ *
+ *   held   a rule finds it. Losing that fails.
+ *   open   nothing finds it yet. Finding it fails too, until it is marked held.
+ *   fine   not a mistake, and close enough to one that a rule has to leave it alone.
+ */
+
+/** Where a mistake goes: a class or an attribute on an element of the page, code after it, or a stylesheet. */
+type Planted = { cls: string } | { attr: string } | { code: string } | { css: string };
+
+export type Mistake = Planted &
+  ({ state: 'held'; rule: string } | { state: 'open'; why: string } | { state: 'fine' });
+
+export const MISTAKES: readonly Mistake[] = [
+  { state: 'held', rule: 'tailwindSize', cls: 'text-sm' },
+  { state: 'held', rule: 'tailwindWeight', cls: 'font-semibold' },
+  { state: 'held', rule: 'arbitraryType', cls: 'text-[13px]' },
+  { state: 'held', rule: 'inlineStyle', attr: 'style={{ fontSize: 13 }}' },
+  { state: 'held', rule: 'cssSize', css: '.a { font-size: 13px }' },
+  { state: 'held', rule: 'cssWeight', css: '.a { font-weight: 600 }' },
+  { state: 'held', rule: 'cssShorthand', css: '.a { font: 600 13px/1.4 sans-serif }' },
+
+  { state: 'held', rule: 'hex', cls: 'shadow-[2px_2px_0_#000]' },
+  { state: 'held', rule: 'hex', attr: 'color="#fff"' },
+  { state: 'held', rule: 'hex', attr: "style={{\n  backgroundColor: '#f43f5e',\n}}" },
+  { state: 'held', rule: 'rawPalette', cls: 'bg-blue-500' },
+  { state: 'held', rule: 'legacyAlias', cls: 'text-brutalist-cyan' },
+  { state: 'held', rule: 'darkVariant', cls: 'dark:bg-surface-base' },
+  { state: 'held', rule: 'rawPalette', cls: 'fill-red-500' },
+  { state: 'held', rule: 'rawPalette', cls: 'border-t-zinc-900' },
+  { state: 'held', rule: 'colourNumbers', attr: "style={{ borderColor: 'rgba(255,255,255,0.12)' }}" },
+  { state: 'held', rule: 'colourNumbers', css: '.a { color: oklch(0.7 0.1 200) }' },
+  { state: 'open', why: 'a colour by its CSS name, which is also a word', attr: "style={{ color: 'red' }}" },
+
+  { state: 'held', rule: 'setVariable', cls: '[--ds-space-4:0]' },
+  { state: 'held', rule: 'setVariable', css: ':root { --ds-control-sm-height: 2.75rem }' },
+  { state: 'held', rule: 'restyledPart', cls: '[&>[data-slot=card]]:bg-surface-raised' },
+  { state: 'held', rule: 'restyledPart', css: '.a > [data-slot=button] { padding: 4px }' },
+  {
+    state: 'open',
+    why: 'a component restyled by className: placing one looks the same to a rule that reads text',
+    code: '<Button className="bg-surface-raised border-0">Save</Button>',
+  },
+
+  { state: 'open', why: 'a size off the spacing scale', cls: 'h-[200px]' },
+  { state: 'open', why: 'a round corner, where the system draws square ones', cls: 'rounded-full' },
+
+  { state: 'fine', cls: 'type-body type-strong text-content-secondary' },
+  { state: 'fine', cls: 'fill-current stroke-2 border-t-2 ring-accent-primary' },
+  { state: 'fine', cls: '[&>[data-slot=card]]:max-w-none' },
+  { state: 'fine', cls: '[--ds-role-body-size:1.125rem]' },
+  { state: 'fine', attr: 'style={{ width: 4 }} title="border"' },
+  { state: 'fine', attr: 'href="#add"' },
+  { state: 'fine', attr: 'mask="url(#fade)"' },
+  { state: 'fine', code: '<p>Closes #247 (#306)</p>' },
+  { state: 'fine', css: '.a { color: var(--ds-text-primary); background: rgba(0, 0, 0, 0) }' },
+];

@@ -189,16 +189,6 @@ importers:
         specifier: ^2.3.2
         version: 2.3.2
 
-  apps/guardrails-fixture:
-    dependencies:
-      '@rtkelly-labs/design-system':
-        specifier: workspace:*
-        version: link:../../packages/design-system
-    devDependencies:
-      '@ls-lint/ls-lint':
-        specifier: ^2.3.2
-        version: 2.3.2
-
   apps/samples:
     dependencies:
       '@date-fns/utc':

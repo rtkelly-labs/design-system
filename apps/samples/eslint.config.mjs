@@ -8,7 +8,7 @@ import { stableSubscribe } from '../../packages/design-system/scripts/eslint-sub
 /**
  * The same general-purpose rulesets the design-system site holds itself to
  * (`react-hooks`, `jsx-a11y`, effects that need not be effects, typescript-eslint's recommended set), at zero
- * warnings. Colour rules are `check:tokens`, the package's own scanner.
+ * warnings. Type and colour are `lint:design`, the package's own `ds-lint`.
  */
 export default tseslint.config(
   { ignores: ['.next/**', 'out/**', 'compendium/**', 'storybook-static/**', 'temp/**', 'next-env.d.ts'] },

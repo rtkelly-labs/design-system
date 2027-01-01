@@ -21,8 +21,11 @@ missing is where that stops.
 3. **`ds-lint` holds this, with the rules for type and colour, and it is in the package.** A rule in a package of its own
    could be at another version than the parts it is about. An app that has the system has its rules, and a new version
    brings the new ones.
-4. **An app runs it in CI at zero.** One that has findings already starts a list with `--adopt`, once for each rule, and the list only shrinks:
-   an entry with nothing left fails, and so does one more of the same.
+4. **An app runs it in CI at zero.** One that has findings already starts a list with `--adopt`, once for each rule, and the
+   list only shrinks: an entry with nothing left fails, and so does one more of the same.
+5. **The samples prove the rules.** They are consumers ([0023](./0023-samples-are-a-workspace-package.md)) and run `ds-lint`
+   as any app does. Each mistake a rule is for is planted in every page of them, and so is each mistake no rule finds yet,
+   so what the rules miss is known and not assumed.
 
 ## Consequences
 
@@ -32,4 +35,5 @@ missing is where that stops.
 ## Alternatives considered
 
 - **Refuse every selector on a slot.** Placing a part inside another needs one, and 0020 promises it.
+- **An app made for testing the rules.** It holds the code its author thought of. Real pages are where a rule is wrong.
 - **Cascade layers that an app cannot win.** An exception would then need a fork, and not a line with a reason.

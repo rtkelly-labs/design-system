@@ -19,7 +19,7 @@
  */
 
 export interface TokenRule {
-  id: 'hex' | 'rawPalette' | 'legacyAlias' | 'darkVariant';
+  id: 'hex' | 'colourNumbers' | 'rawPalette' | 'legacyAlias' | 'darkVariant';
   label: string;
   /** Global, so callers must use `match`/`matchAll`, which reset `lastIndex`. */
   pattern: RegExp;
@@ -34,10 +34,17 @@ export const TOKEN_RULES: readonly TokenRule[] = [
     fix: 'Use a --ds-* token or a semantic utility (bg-surface-raised, text-accent-primary).',
   },
   {
+    id: 'colourNumbers',
+    label: 'Colours written as numbers, such as rgb()',
+    // `rgba(0, 0, 0, 0)` is what a browser answers for no colour, so code compares with it.
+    pattern: /\b(?:rgba?|hsla?|hwb|(?:ok)?(?:lab|lch))\((?!(?:\s*0\s*,){3}\s*0\s*\))\s*[\d.][^()]*\)/g,
+    fix: 'Use a --ds-* token or a semantic utility. For a fainter one, mix it: color-mix(in oklab, var(--ds-text-primary) 12%, transparent).',
+  },
+  {
     id: 'rawPalette',
     label: 'Literal Tailwind palette utilities',
     pattern:
-      /\b(?:bg|text|border|divide|placeholder|ring|from|to|via)-(?:white|black|zinc|gray|slate|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)(?:-\d{2,3})?(?:\/\d{1,3})?\b/g,
+      /\b(?:bg|text|border(?:-[trblxyse])?|divide|placeholder|ring|from|to|via|fill|stroke|outline|shadow|decoration|caret|accent)-(?:white|black|zinc|gray|slate|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)(?:-\d{2,3})?(?:\/\d{1,3})?\b/g,
     fix: 'Use the semantic utilities: bg-surface-*, text-content-*, border-edge-*, text-intent-*.',
   },
   {
