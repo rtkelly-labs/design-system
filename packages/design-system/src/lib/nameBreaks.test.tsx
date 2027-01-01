@@ -19,8 +19,12 @@ describe('nameBreaks', () => {
     expect(parts(name)).toEqual(expected);
   });
 
-  it('keeps a word whole in text with spaces, and breaks only after a separator', () => {
+  it('keeps a short word whole in text with spaces, and breaks only after a separator', () => {
     expect(parts('GitHub checks for acme.billing at 12:30')).toEqual(['GitHub checks for acme.', 'billing at 12:30']);
+  });
+
+  it('breaks a long joined word in text with spaces', () => {
+    expect(parts('GitHub HighErrorRateOnPayments')).toEqual(['GitHub High', 'Error', 'Rate', 'On', 'Payments']);
   });
 
   it('leaves the text as it was', () => {

@@ -8,17 +8,22 @@ const WORDS = String.raw`(?<=[\p{Ll}\d])(?=\p{Lu})|(?<=\p{Lu})(?=\p{Lu}\p{Ll})`;
 const IN_TEXT = new RegExp(SEPARATORS, 'u');
 const IN_NAME = new RegExp(`${SEPARATORS}|${WORDS}`, 'u');
 
+/** In text with spaces, a word shorter than this goes to the next line whole: `GitHub`, `PostgreSQL`. */
+const LONG_WORD = 12;
+
 /**
  * A name from code, which has no spaces to break at, with places where its line may break before it
  * breaks inside a word. The text is not changed, so it is found and copied as it was.
- *
- * In text with spaces only a separator is such a place: `GitHub` in a sentence stays whole.
  */
 export function nameBreaks(name: string): ReactNode {
-  return name.split(/\s/.test(name) ? IN_TEXT : IN_NAME).map((part, index) => (
-    <Fragment key={index}>
-      {index > 0 ? <wbr /> : null}
-      {part}
-    </Fragment>
-  ));
+  const words = name.split(/(?<=\s)(?=\S)/);
+  return words.flatMap((word, at) => {
+    const joined = words.length === 1 || word.trimEnd().length >= LONG_WORD;
+    return word.split(joined ? IN_NAME : IN_TEXT).map((part, index) => (
+      <Fragment key={`${at}-${index}`}>
+        {index > 0 ? <wbr /> : null}
+        {part}
+      </Fragment>
+    ));
+  });
 }
