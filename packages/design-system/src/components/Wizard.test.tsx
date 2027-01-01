@@ -37,6 +37,12 @@ describe('Wizard', () => {
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Title b' }));
     screen.getByRole('region', { name: 'Title b' });
   });
+  it('goes back inside a form without sending it', () => {
+    const send = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    render(<form onSubmit={send}><Wizard label="Book" steps={STEPS} current="b" onStepChange={vi.fn()} title="When?">…</Wizard></form>);
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(send).not.toHaveBeenCalled();
+  });
   it('takes its words from `labels`', () => {
     render(<Wizard label="Buchen" steps={STEPS} current="b" onStepChange={vi.fn()} title="Wann?" labels={{ back: 'Zurück', position: (step, steps, name) => `Schritt ${step} von ${steps}: ${name}` }}>…</Wizard>);
     screen.getByRole('button', { name: 'Zurück' });

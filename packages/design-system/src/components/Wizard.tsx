@@ -111,7 +111,7 @@ export function Wizard({ ref, label, steps, current, onStepChange, title, lead, 
           <div className="mt-6">{children}</div>
           {at > 0 || next ? (
             <div className={wizard({ going: Boolean(next) }).foot()}>
-              {at > 0 ? <Button onClick={() => onStepChange(steps[at - 1]!.id)}><ArrowLeftIcon size="sm" aria-hidden /> {messages.back}</Button> : <span />}
+              {at > 0 ? <Button type="button" onClick={() => onStepChange(steps[at - 1]!.id)}><ArrowLeftIcon size="sm" aria-hidden /> {messages.back}</Button> : <span />}
               {next}
             </div>
           ) : null}

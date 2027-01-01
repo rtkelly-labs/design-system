@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '5e3be50018bd',
+  reviewed: 'd15b9c0dfe6f',
   entries: {
     Wizard: {
       summary: 'One question at a time, with every answer so far in a list beside it.',
