@@ -46,6 +46,9 @@ function run(command, args, { cwd = PACKAGE_ROOT, env = {}, show = false } = {})
 /** Storybook's own answer: the stories whose modules reach a file that changed. */
 async function storiesSince(sha) {
   const text = await run('pnpm', ['exec', 'storybook', 'tools', 'stories', 'changed', '--since', sha]);
+  // A file in `.storybook/` reaches every story, and Storybook says so beside the list, not in it.
+  const everywhere = text.match(/^.*can affect every story.*$/m);
+  if (everywhere) console.warn(`${everywhere[0]}\nTo see every story, use --all.\n`);
   return [...text.matchAll(/^- `([^`]+--[^`]+)`/gm)].map((match) => match[1]);
 }
 
