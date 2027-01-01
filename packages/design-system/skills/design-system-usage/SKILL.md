@@ -39,7 +39,7 @@ import { Button, DataTable, ThemeProvider } from '@umbound/design-system';
 4. **Place a part, never restyle one.** Selecting a `data-slot` to place or size a part is
    fine. Its colour, edge, type and padding come from a prop, and so does a smaller button.
    Of the `--ds-*` variables, set only `--ds-role-*`, `--ds-font-*`, `--ds-weight-*`,
-   `--ds-word-*`, `--ds-focus-color` and `--ds-focus-offset`.
+   `--ds-word-*`, `--ds-heading-hyphens`, `--ds-focus-color` and `--ds-focus-offset`.
 5. **Run `pnpm exec ds-lint src` before you finish.** It finds breaks of 1 and 4, and says what
    to write instead. Fix the finding. Never add to the exceptions file unless asked to.
 

@@ -479,7 +479,7 @@ function typeUtilities() {
   letter-spacing: ${own('tracking', roleTracking(role, 'page'))};
   word-spacing: ${own('word', `var(--ds-word-${role.face === 'code' ? 'code' : 'text'})`)} !important;
   text-transform: ${own('case', roleCase(role, 'page'))};
-  font-variant-numeric: ${own('figures', role.figures ? 'tabular-nums' : 'normal')};${name.startsWith('heading-') ? `\n  overflow-wrap: anywhere;\n  hyphens: var(${HEADING_HYPHENS}, manual);\n  hyphenate-limit-chars: 12 4 4;` : ''}
+  font-variant-numeric: ${own('figures', role.figures ? 'tabular-nums' : 'normal')};${name.startsWith('heading-') ? `\n  overflow-wrap: anywhere;\n  hyphens: var(${HEADING_HYPHENS}, inherit);\n  hyphenate-limit-chars: 12 4 4;` : name === 'code' ? '\n  hyphens: manual;' : ''}
 }`;
   });
   const strengths = Object.entries(STRENGTH_SETTING).map(([name, setting]) => `@utility type-${name} {\n  font-weight: var(${setting});\n}`);

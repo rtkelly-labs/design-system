@@ -81,7 +81,8 @@ describe('what a consumer can change', () => {
 
   it('is whether a heading is hyphenated, which no heading is until it is asked for', () => {
     for (const [name] of roles) {
-      if (name.startsWith('heading-')) expect(utility(name), name).toContain('hyphens: var(--ds-heading-hyphens, manual);');
+      if (name.startsWith('heading-')) expect(utility(name), name).toContain('hyphens: var(--ds-heading-hyphens, inherit);');
+      else if (name === 'code') expect(utility(name), name).toContain('hyphens: manual;');
       else expect(utility(name), name).not.toContain('hyphen');
     }
     // The strict setup loads its own theme and not `styles.css`, and a name in code is never hyphenated there either.

@@ -1275,7 +1275,15 @@ test('a German title breaks at a syllable once hyphens are on, and never in code
   });
   await expect.poll(() => firstLine('auto')).toBe('Benachrichtigungseinstel');
   expect(await firstLine('manual')).toBe('Benachrichtigungseinstellu');
-  await expect(page.getByRole('region', { name: 'auto' }).locator('code')).toHaveCSS('hyphens', 'manual');
+  await expect(page.getByRole('region', { name: 'auto' }).locator('code, .type-code')).toHaveCount(2);
+  for (const name of await page.getByRole('region', { name: 'auto' }).locator('code, .type-code').all()) await expect(name).toHaveCSS('hyphens', 'manual');
+  // A page that already hyphenates its text keeps its headings as they were.
+  expect(await page.evaluate(() => {
+    const box = document.body.appendChild(document.createElement('div'));
+    box.style.hyphens = 'auto';
+    box.innerHTML = '<h2>One</h2><p class="type-heading-3">Two</p>';
+    return [...box.children].map((el) => getComputedStyle(el).hyphens);
+  })).toEqual(['auto', 'auto']);
 });
 
 test.describe('Narrow containers', () => {
