@@ -15,7 +15,9 @@ describe('Wizard', () => {
     const list = screen.getByRole('navigation', { name: 'Book' });
     expect(within(list).getByText('When').closest('li')?.getAttribute('aria-current')).toBe('step');
     expect(within(list).getAllByRole('button')).toHaveLength(1);
-    fireEvent.click(within(list).getByRole('button', { name: /Who answered/ }));
+    const who = within(list).getByRole('button', { name: /Who/ });
+    expect(within(who).getByRole('img', { name: 'answered' })).toBeTruthy();
+    fireEvent.click(who);
     expect(go).toHaveBeenCalledWith('a');
   });
   it('goes back one step, and has no Back on the first', () => {
