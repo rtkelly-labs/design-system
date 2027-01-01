@@ -478,7 +478,7 @@ export function TimeSeriesChart(
     : geometry;
   // Where each line runs, for the words of a limit to keep off. Kept while the pointer moves.
   const limited = thresholds.length > 0;
-  const seriesLines = useMemo(() => (limited ? geometry.flatMap((g) => pointsAlong(g.lines, curve)) : []), [limited, geometry, curve]);
+  const seriesLines = useMemo(() => (limited ? geometry.flatMap((g) => pointsAlong(g.lines, curve, innerWidth)) : []), [limited, geometry, curve, innerWidth]);
 
   // Every sample time on screen: what the keyboard steps through.
   const stepTimes = useMemo(() => unionTimes(visible.map((entry) => entry.inRange)), [visible]);

@@ -37,7 +37,7 @@ function linesOver(fills: readonly SeriesFill[], kind: 'lines' | 'readerLines'):
   });
 }
 
-/** A fill for each series, first to last, no two alike. `accents` has the colour a caller gave one for its meaning, which it keeps. */
+/** A fill for each series, first to last. No two are alike, for up to six in one colour. `accents` has the colour a caller gave one for its meaning, which it keeps. */
 export function seriesFills(accents: readonly (AccentToken | undefined)[], strategy: SeriesColorStrategy, emphasised: number): SeriesFill[] {
   const count = accents.length;
   const fills = accents.map((accent, i): SeriesFill => {
