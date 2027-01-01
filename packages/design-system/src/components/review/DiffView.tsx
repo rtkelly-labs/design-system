@@ -92,7 +92,6 @@ export function DiffView(
   { ref, path, hunks, collapsible = true, defaultOpen = false, wrap = false, max, id, className, labels, ...rest }: DiffViewProps & React.RefAttributes<HTMLElement>,
 ) {
   const messages = withLabels(diffViewMessages, labels);
-  const lines = [messages.line, messages.lines] as const;
   const styles = diffStyles({ wrap });
   const { added, removed } = countDiff(hunks);
   const anchor = id ?? diffAnchor(path);
@@ -157,7 +156,7 @@ export function DiffView(
         <span aria-hidden="true" />
       )}
       <PathLabel path={path} />
-      <ChangeCount added={added} removed={removed} noun={lines} />
+      <ChangeCount added={added} removed={removed} labels={{ spoken: messages.lines }} />
       <ChangeBar added={added} removed={removed} max={max} className="hidden @xl:inline-block" />
     </>
   );

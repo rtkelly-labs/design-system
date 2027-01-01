@@ -23,8 +23,12 @@ describe('Timeline', () => {
     expect(screen.getByText(/1 timeline event/)).toBeTruthy();
   });
 
-  it('takes other words for a state', () => {
-    render(<Timeline labels={{ now: ', läuft gerade' }} events={[{ date: '09:00', label: 'Start' }, { date: '10:00', label: 'Umzug', state: 'now' }]} />);
-    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['●09:00 Start, done', '●10:00 Umzug, läuft gerade']);
+  it.each([
+    ['after', (label: string, state: string) => `${label} (${state})`, 'Umzug (now)'],
+    ['before', (label: string, state: string) => `${state}: ${label}`, 'now: Umzug'],
+    ['without', (_: string, state: string) => state, 'Umzug now'],
+  ])('writes an event as its message does, with the state %s the label', (_, event, text) => {
+    render(<Timeline labels={{ event }} events={[{ date: '10:00', label: 'Umzug', state: 'now' }]} />);
+    expect(screen.getByRole('listitem').textContent).toBe(`●10:00 ${text}`);
   });
 });

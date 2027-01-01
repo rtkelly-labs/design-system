@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'bfee24d85679',
+  reviewed: '4ec0725899c4',
   entries: {
     ComparisonPoint: {
       summary: 'What a result was compared with: the change, and the commit it was held against.',

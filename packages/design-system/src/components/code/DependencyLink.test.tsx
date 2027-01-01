@@ -27,4 +27,10 @@ describe('DependencyLink', () => {
     expect(screen.getByText(/^No line was found/)).toBeTruthy();
     expect(screen.getByText('Web calls Api')).toBeTruthy();
   });
+
+  it('hands its words to the lines it lists', () => {
+    render(<DependencyLink from="Cart" to="Pricing" references={[use('cart.ts')]} labels={{ line: 'Zeile' }} />);
+    expect(screen.getByRole('row').textContent).toBe('Zeile 1use();');
+    expect(screen.getByText('1 place in 1 file')).toBeTruthy();
+  });
 });
