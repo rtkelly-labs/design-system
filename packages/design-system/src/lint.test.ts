@@ -222,6 +222,9 @@ describe('once-a-page', () => {
     ['two strong buttons', '<div><Button weight="strong">Publish</Button><p><Button weight="strong">Save</Button></p></div>'],
     ['two under a fragment', '<><Card weight="strong" /><Card weight="strong" /></>'],
     ['two titles', '<main><h1>Runs</h1><h1>Jobs</h1></main>'],
+    ['two cards, one in the first of two branches', '<main>{Math.random() > 0.5 ? <Card weight="strong" /> : <Button weight="strong">Stop</Button>}<Card weight="strong" /></main>'],
+    ['two cards, one in the second of two branches', '<main>{Math.random() > 0.5 ? <Button weight="strong">Stop</Button> : <Card weight="strong" />}<Card weight="strong" /></main>'],
+    ['one for each item, in the second of two branches', '<div>{Math.random() > 0.5 ? <Card weight="strong" /> : [1, 2].map((n) => <Card key={n} weight="strong" />)}</div>'],
     ['one for each item', '<ul>{[1, 2].map((n) => <Card key={n} weight="strong" />)}</ul>'],
   ])('reports %s once', async (_name, jsx) => { expect(await second(jsx)).toHaveLength(1); });
 

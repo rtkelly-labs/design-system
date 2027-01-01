@@ -128,6 +128,7 @@ describe('the lint rule', () => {
     ['<Inline><Button size="icon-lg" aria-label="Settings" /><Button size="sm">Add</Button></Inline>', 'one-step-a-line'],
     ['<Stack><Stack><p>A</p><p>B</p></Stack><p>C</p></Stack>', 'a-group-is-tighter'],
     ['<Inline wrap={false}><span>Updated by the nightly run</span><Badge>new</Badge></Inline>', 'a-line-may-wrap'],
+    ['<Inline wrap={false}><Button size="icon" aria-label="Back" /><Button size="sm">Save</Button></Inline>', 'a-line-may-wrap'],
     ['<Button>Request another review from the platform team</Button>', 'a-button-is-short'],
   ])('reports %s', (jsx, id) => { expect(lint(jsx)).toEqual([id]); });
 
@@ -145,6 +146,10 @@ describe('the lint rule', () => {
     '<Stack gap="lg"><Stack gap="sm"><p>A</p><p>B</p></Stack><p>C</p></Stack>',
     '<Button>Read the install guide</Button>',
     '<Button>{label}</Button>',
+    // No words, so nothing that a second line would help.
+    '<Inline wrap={false}><Button size="icon" aria-label="Previous" /><Button size="icon" aria-label="Next" /></Inline>',
+    '<Inline wrap={false}><CheckIcon /><span className="dot" /><Spinner /></Inline>',
+    '<Inline wrap={false}><span><Button size="icon-lg" aria-label="Previous" /></span><Button size="icon-lg" aria-label="Next" /></Inline>',
   ])('leaves %s', (jsx) => { expect(lint(jsx)).toEqual([]); });
 
   it('knows a component of the same name from somewhere else', () => {

@@ -10,6 +10,6 @@
   "what-changes-goes-last": {"verdict":"weak","walks":200,"sites":208,"had":164,"gone":119,"worse":23},
   "columns-wait-for-the-window": {"verdict":"weak","walks":200,"sites":235,"had":34,"gone":22,"worse":0},
   "columns-fit-the-container": {"verdict":"default","walks":200,"sites":247,"had":39,"gone":38,"worse":3},
-  "a-line-may-wrap": {"verdict":"default","walks":144,"sites":146,"had":49,"gone":44,"worse":6},
+  "a-line-may-wrap": {"verdict":"default","walks":142,"sites":144,"had":49,"gone":44,"worse":6},
   "a-button-is-short": {"verdict":"holds","walks":200,"sites":205,"had":120,"gone":118,"worse":0}
 }

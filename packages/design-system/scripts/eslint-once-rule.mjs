@@ -28,23 +28,33 @@ const literal = (element, name) => {
   return value?.type === 'Literal' ? value.value : undefined;
 };
 
+/** One that is repeated is already too many. */
+const weigh = (list) => list.reduce((sum, one) => sum + (one.repeated ? 2 : 1), 0);
+
+/** Of some branches, the most there can be of each kind: each is counted alone, so the order of the branches says nothing. */
+function most(...branches) {
+  const kinds = new Set(branches.flat().map((one) => one.kind));
+  return [...kinds].flatMap((kind) =>
+    branches.map((list) => list.filter((one) => one.kind === kind)).reduce((best, list) => (weigh(list) > weigh(best) ? list : best)),
+  );
+}
+
 /** Every loud element that `node` can put on screen at once, in order. */
 function loudIn(node, kindOf, repeated = false) {
   if (!node || typeof node.type !== 'string') return [];
   const within = (one, more = repeated) => loudIn(one, kindOf, more);
-  const longest = (...lists) => lists.reduce((best, list) => (list.length > best.length ? list : best), []);
   switch (node.type) {
     case 'ConditionalExpression':
-      return longest(within(node.consequent), within(node.alternate));
+      return most(within(node.consequent), within(node.alternate));
     case 'CallExpression': {
       const maps = node.callee.type === 'MemberExpression' && node.callee.property.name === 'map';
       return [...within(node.callee), ...node.arguments.flatMap((one) => within(one, repeated || maps))];
     }
     case 'BlockStatement':
       // Each return is another way for the function to end.
-      return longest(...node.body.map((one) => within(one)));
+      return most(...node.body.map((one) => within(one)));
     case 'IfStatement':
-      return longest(within(node.consequent), within(node.alternate));
+      return most(within(node.consequent), within(node.alternate));
     case 'JSXElement': {
       const kind = kindOf(node);
       const own = kind ? [{ kind, node, repeated }] : [];

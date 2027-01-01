@@ -67,6 +67,11 @@ const set = (node: SceneNode, prop: string, value: string) => {
 /** What has no label line of its own, and is on the control scale. Marks were tried here and it did not help them. */
 const BARE: readonly PartName[] = ['button', 'icon-button'];
 
+/** A part with no words in it, which a second line would not help. A `cell` is what it holds. */
+const WORDLESS: readonly PartName[] = ['icon-button', 'spinner', 'avatar'];
+const isWordless = (node: SceneNode): boolean => WORDLESS.includes(node.part) || (node.part === 'button' && valueOf(node, 'size') in SQUARE_STEP)
+  || (node.part === 'cell' && held(node).length > 0 && held(node).every(isWordless));
+
 /** The parts drawn as a box round other things. */
 const framed = (node: SceneNode) => ['card', 'empty', 'metadata'].includes(node.part)
   || (node.part === 'stat-card' && valueOf(node, 'appearance') === 'boxed') || (node.part === 'table' && valueOf(node, 'appearance') === 'grid');
@@ -264,7 +269,7 @@ export const RULES = {
     says: 'An Inline that holds words may wrap. `wrap={false}` is for marks and icon buttons.',
     from: 'new',
     prevents: /^(overflow|squeeze|overlap|truncation)/,
-    breaks: (scene) => nodes(scene, (node) => node.part === 'inline' && valueOf(node, 'wrap') === 'no' && held(node).length > 1),
+    breaks: (scene) => nodes(scene, (node) => node.part === 'inline' && valueOf(node, 'wrap') === 'no' && held(node).length > 1 && !held(node).every(isWordless)),
     repair: (scene, id) => { set(at(scene, id), 'wrap', 'yes'); },
   },
   'a-button-is-short': {
