@@ -102,7 +102,7 @@ export function GanttChart({ ref, items, range, columns = 48, className, labels,
   const empty = !visible.length || rangeStart == null || rangeEnd == null || rangeStart > rangeEnd || days > MAX_RANGE_DAYS;
   const cells = Math.max(1, Math.min(MAX_COLUMNS, Math.round(Number.isFinite(columns) ? columns : 48)));
 
-  if (empty) return <section dir="ltr" data-slot="gantt-chart" ref={ref} aria-label={messages.label} {...rest} className={cn('type-data text-content-primary', className)}><p className="text-content-muted">{items.length ? messages.noneInRange : messages.noItems}</p><p className="sr-only">{messages.empty}</p></section>;
+  if (empty) return <section dir="ltr" data-slot="gantt-chart" ref={ref} aria-label={messages.label} {...rest} className={cn('type-data text-content-primary', className)}><p dir="auto" className="text-content-muted">{items.length ? messages.noneInRange : messages.noItems}</p><p className="sr-only">{messages.empty}</p></section>;
 
   const span = rangeEnd! - rangeStart! + DAY_MS;
   const summary = messages.range(iso(rangeStart!), iso(rangeEnd!));

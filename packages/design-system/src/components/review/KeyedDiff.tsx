@@ -78,7 +78,7 @@ export function KeyedDiff(
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={2 + columns.length} className={cn(cell, 'text-content-muted')}>{emptyText === undefined ? messages.empty : emptyText}</td>
+              <td dir="auto" colSpan={2 + columns.length} className={cn(cell, 'text-content-muted')}>{emptyText === undefined ? messages.empty : emptyText}</td>
             </tr>
           ) : (
             rows.map((row, index) => {

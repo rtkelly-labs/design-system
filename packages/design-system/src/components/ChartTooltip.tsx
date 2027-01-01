@@ -48,6 +48,7 @@ export function ChartTooltip(
         >
           {title && (
             <div
+              dir="auto"
               data-slot="chart-tooltip-title"
               className="mb-1 border-b border-edge-subtle pb-1 type-label text-content-muted"
             >

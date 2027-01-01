@@ -98,7 +98,7 @@ export function DiffView(
 
   const body =
     hunks.length === 0 ? (
-      <p className="m-0 px-3 py-3 type-data text-content-muted">{messages.empty}</p>
+      <p dir="auto" className="m-0 px-3 py-3 type-data text-content-muted">{messages.empty}</p>
     ) : (
       // A long line scrolls sideways; the region takes focus so the keyboard can scroll it too.
       <div className={styles.scroll()} tabIndex={0} role="region" aria-label={messages.region(path)}>

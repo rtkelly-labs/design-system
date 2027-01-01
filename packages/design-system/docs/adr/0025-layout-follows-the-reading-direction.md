@@ -13,7 +13,8 @@ status: accepted
    transform has no logical form, so a `translate-x-` or an `origin-left` has an `rtl:` beside it.
 3. **A chart, code, a log and a diff stay left to right.** An axis and a programming language run one way in every
    language. Each pins `dir="ltr"` on what it draws, and inside that it is written in physical terms, because it means
-   them.
+   them. Its words are still a translation's ([0024](./0024-words-are-messages.md)): a sentence inside it has `dir="auto"`,
+   and a label on a drawing `unicode-bidi: plaintext`, so each runs the way its own language does.
 4. **A side of the screen is named only where it is meant in both directions**: the hard shadow, which falls down and to
    the right, and a press onto it.
 5. **An arrow key means the way the text runs.** A handler reads its key through `lib/direction`, which takes the

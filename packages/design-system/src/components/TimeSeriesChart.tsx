@@ -620,7 +620,7 @@ export function TimeSeriesChart(
       {...props}
       className={styles.root({ className })}
     >
-      {title && showTitle ? <p className={styles.title()}>{title}</p> : null}
+      {title && showTitle ? <p dir="auto" className={styles.title()}>{title}</p> : null}
       {legend === 'top' ? legendButtons : null}
       <div ref={parentRef} className={styles.frame()}>
         {!hasData || !domain ? (

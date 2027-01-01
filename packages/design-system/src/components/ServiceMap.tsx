@@ -38,7 +38,7 @@ const serviceMap = recipe({
     root: '@container min-w-0 max-w-full [contain-intrinsic-inline-size:48rem] type-data text-content-primary',
     layout: 'flex min-w-0 flex-col gap-3 @3xl:flex-row @3xl:items-start',
     // The whole map is drawn to fit, so its text is the size of the map's and not of the page's.
-    canvas: 'block h-auto w-full min-w-0 flex-1 overflow-visible [--ds-text-boost:0rem]',
+    canvas: 'block h-auto w-full min-w-0 flex-1 overflow-visible [--ds-text-boost:0rem] [&_text]:[unicode-bidi:plaintext]',
     node: 'cursor-pointer',
     name: 'fill-content-primary type-label',
     kind: 'fill-content-muted type-note',
@@ -265,7 +265,7 @@ export function ServiceMap(
   if (!layout.nodes.length) {
     return (
       <div ref={ref} dir="ltr" data-slot="service-map" {...props} className={styles.root({ className })}>
-        <p className={styles.empty()}>{messages.empty}</p>
+        <p dir="auto" className={styles.empty()}>{messages.empty}</p>
       </div>
     );
   }
@@ -289,7 +289,7 @@ export function ServiceMap(
     <li key={`${edge.from}-${edge.to}`}>
       <button type="button" data-slot="service-map-details-link" className={styles.link()} onClick={() => setSelectedId(neighbour)}>
         <span className="truncate">{arrow} {neighbour}</span>
-        <span className={cn('shrink-0 tabular-nums', edge.errors > 0 ? 'text-intent-danger' : 'text-content-secondary')}>{edgeLabel(edge, messages)}</span>
+        <span dir="auto" className={cn('shrink-0 tabular-nums', edge.errors > 0 ? 'text-intent-danger' : 'text-content-secondary')}>{edgeLabel(edge, messages)}</span>
       </button>
     </li>
   );
@@ -454,16 +454,16 @@ export function ServiceMap(
               <dd className={styles.value({ danger: over(selected) })}>{formatServiceErrorRate(selected.errors, selected.requests)}</dd>
               <dt className={styles.term()}>{messages.averageLatency}</dt>
               <dd className={styles.value()}>{formatTraceDuration(selected.avgDuration)}</dd>
-              <dt className={styles.term()}>{messages.p95Latency}</dt>
+              <dt dir="auto" className={styles.term()}>{messages.p95Latency}</dt>
               <dd className={styles.value()}>{selected.p95Duration !== undefined ? formatTraceDuration(selected.p95Duration) : '—'}</dd>
             </dl>
             <div className={styles.group()}>
               <span className={styles.groupTitle()}>{messages.inbound}</span>
-              {inboundOf(selected.id).length ? <ul className="flex flex-col gap-1">{inboundOf(selected.id).map((edge) => edgeLink(edge, edge.from, '←'))}</ul> : <span className="text-content-muted">{messages.noInbound}</span>}
+              {inboundOf(selected.id).length ? <ul className="flex flex-col gap-1">{inboundOf(selected.id).map((edge) => edgeLink(edge, edge.from, '←'))}</ul> : <span dir="auto" className="text-content-muted">{messages.noInbound}</span>}
             </div>
             <div className={styles.group()}>
               <span className={styles.groupTitle()}>{messages.outbound}</span>
-              {outboundOf(selected.id).length ? <ul className="flex flex-col gap-1">{outboundOf(selected.id).map((edge) => edgeLink(edge, edge.to, '→'))}</ul> : <span className="text-content-muted">{messages.noOutbound}</span>}
+              {outboundOf(selected.id).length ? <ul className="flex flex-col gap-1">{outboundOf(selected.id).map((edge) => edgeLink(edge, edge.to, '→'))}</ul> : <span dir="auto" className="text-content-muted">{messages.noOutbound}</span>}
             </div>
             <button type="button" className={styles.clear()} onClick={() => setSelectedId(null)}>{messages.clear}</button>
           </section>

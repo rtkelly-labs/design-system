@@ -264,7 +264,7 @@ export function TraceWaterfall(
   if (!model.spans.length) {
     return (
       <div ref={ref} dir="ltr" data-slot="trace-waterfall" {...props} className={styles.root({ className })}>
-        <p className={styles.empty()}>{messages.empty}</p>
+        <p dir="auto" className={styles.empty()}>{messages.empty}</p>
       </div>
     );
   }
@@ -284,7 +284,7 @@ export function TraceWaterfall(
         </span>
         <span className="text-right">{formatTraceDuration(extent)}</span>
       </div>
-      {rows.length ? null : <p className={styles.empty()}>{messages.noMatch}</p>}
+      {rows.length ? null : <p dir="auto" className={styles.empty()}>{messages.noMatch}</p>}
       <div role="tree" aria-label={label ?? messages.label} className={styles.tree()}>
         {rows.map((span) => {
           const selected = span.id === selectedId;

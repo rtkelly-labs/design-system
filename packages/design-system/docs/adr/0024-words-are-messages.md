@@ -59,5 +59,5 @@ them. The package names no i18n library, no message format, and ships no languag
 - The catalogue is public. Adding a message is a minor change and renaming one is a breaking one.
 - The check cannot see a lower-case fragment built outside JSX and outside a prop with a name it knows. It finds
   the places words are drawn, not every string.
-- Right-to-left layout is not decided here.
+- Right-to-left layout is decided in [0025](./0025-layout-follows-the-reading-direction.md).
 - A script that needs taller lines or no tracking is set by its consumer until one needs it from the package.

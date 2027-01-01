@@ -215,7 +215,7 @@ export function ScatterChart(
   if (!points.length) {
     return (
       <div ref={ref} dir="ltr" data-slot="scatter-chart" data-empty="" {...props} className={styles.root({ className })}>
-        <p className={styles.empty()}>{messages.empty(noun[1])}</p>
+        <p dir="auto" className={styles.empty()}>{messages.empty(noun[1])}</p>
       </div>
     );
   }
@@ -330,7 +330,7 @@ export function ScatterChart(
           </g>
         </svg>
       </div>
-      <p aria-hidden="true" data-part="readout" className={styles.readout()}>{shown ? describe(shown) : many}</p>
+      <p dir="auto" aria-hidden="true" data-part="readout" className={styles.readout()}>{shown ? describe(shown) : many}</p>
     </div>
   );
 }

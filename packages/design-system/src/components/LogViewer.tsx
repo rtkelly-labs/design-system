@@ -463,14 +463,14 @@ export function LogViewer(
         {showHeader ? (
           <div aria-hidden="true" data-slot="log-viewer-header" className={styles.header()}>
             <span />
-            <span>{messages.columnTime}</span>
+            <span dir="auto">{messages.columnTime}</span>
             <span>{messages.columnLevel}</span>
             {hasServices ? <span>{messages.columnService}</span> : null}
             <span>{messages.columnMessage}</span>
           </div>
         ) : null}
         {rows.length === 0 ? (
-          <p data-slot="log-viewer-empty" className={styles.empty()}>{empty}</p>
+          <p dir="auto" data-slot="log-viewer-empty" className={styles.empty()}>{empty}</p>
         ) : (
           <div role="list" className={styles.list()}>
             {virtual ? (
@@ -486,7 +486,7 @@ export function LogViewer(
         )}
       </div>
       {follow && !pinned && rows.length ? (
-        <button type="button" data-slot="log-viewer-jump" className={styles.jump()} onClick={jumpToLatest}>
+        <button type="button" dir="auto" data-slot="log-viewer-jump" className={styles.jump()} onClick={jumpToLatest}>
           {messages.jump(newCount)}
         </button>
       ) : null}

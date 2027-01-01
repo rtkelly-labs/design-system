@@ -351,8 +351,8 @@ export function LatencyHeatmap(
   if (!range || !grid || !grid.total) {
     return (
       <div ref={ref} dir="ltr" data-slot="latency-heatmap" data-empty="" {...props} className={styles.root({ className })}>
-        {title ? <p className={styles.title()}>{title}</p> : null}
-        <p className={styles.empty()}>{messages.empty}</p>
+        {title ? <p dir="auto" className={styles.title()}>{title}</p> : null}
+        <p dir="auto" className={styles.empty()}>{messages.empty}</p>
       </div>
     );
   }
@@ -375,7 +375,7 @@ export function LatencyHeatmap(
 
   return (
     <div ref={ref} dir="ltr" data-slot="latency-heatmap" {...props} className={styles.root({ className })}>
-      {title ? <p aria-hidden="true" className={styles.title()}>{title}</p> : null}
+      {title ? <p dir="auto" aria-hidden="true" className={styles.title()}>{title}</p> : null}
       <p id={`${id}-summary`} className="sr-only">{summary}</p>
       <div ref={measureRef} className={styles.frame()}>
         <svg
@@ -446,7 +446,7 @@ export function LatencyHeatmap(
         </svg>
       </div>
       <div className={styles.footer()}>
-        <p aria-hidden="true" data-part="readout" className={styles.readout()}>
+        <p dir="auto" aria-hidden="true" data-part="readout" className={styles.readout()}>
           {shown ? describeCell(shown) : messages.readout(formatRequests(grid.total, messages.requests), Number.isFinite(p99) ? formatValue(p99) : null, brushable)}
         </p>
         {showLegend ? (
@@ -457,7 +457,7 @@ export function LatencyHeatmap(
                 <rect key={index} data-threshold={threshold} x={index * 14} y={0} width={13} height={10} fillOpacity={stepOpacity(index + 1, thresholds.length)} className="fill-accent-primary" />
               ))}
             </svg>
-            <span>{messages.perCell(formatCount(grid.max))}</span>
+            <span dir="auto">{messages.perCell(formatCount(grid.max))}</span>
           </div>
         ) : null}
       </div>

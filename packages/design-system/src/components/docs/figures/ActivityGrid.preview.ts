@@ -2,7 +2,7 @@ import { boxes, type Preview } from '../../../lib/preview.ts';
 import { FIGURE } from './FigureFrame.preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'b8313f8989d3',
+  reviewed: 'fa65ecb3a802',
   entries: {
     ActivityGrid: {
       summary: 'Activity by day, as a grid of cells.',

@@ -135,7 +135,7 @@ export function CommitGraph(
   return (
     <FigureBody dir="ltr" data-slot="commit-graph" ref={ref} {...rest} className={cn('type-data text-content-primary', className)}>
       {rows.length === 0 ? (
-        <p className="m-0 text-content-muted">{emptyMessage ?? messages.empty}</p>
+        <p dir="auto" className="m-0 text-content-muted">{emptyMessage ?? messages.empty}</p>
       ) : (
         <ol aria-label={label ?? messages.label} className="m-0 list-none p-0">
           {rows.map((row, index) => {
