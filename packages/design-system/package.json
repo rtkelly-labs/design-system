@@ -1,6 +1,6 @@
 {
   "name": "@umbound/design-system",
-  "version": "0.21.0",
+  "version": "0.0.1",
   "description": "Design system for Ryan Kelly websites: a two-level theme ladder, role-addressed tokens, and Base UI-backed components",
   "type": "module",
   "types": "./dist/index.d.ts",
