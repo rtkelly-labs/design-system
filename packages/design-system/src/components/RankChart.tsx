@@ -68,7 +68,8 @@ export interface RankChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
  * Fifteen colours cannot be told apart, so the lines are grey, and the one that gained the most places is in colour.
  * `emphasis` picks others. Two that are equal keep the order they had, so a line never crosses another without having more.
  *
- * The chart is one tab stop. Left and Right go through the moments of a row, and Up and Down to the place above and below.
+ * The chart is one tab stop. Left and Right go through the moments of a row, and Up and Down to the place above and below. From
+ * a moment that a row has no number at, they go to the last place and the first.
  *
  * To show how much, use `TimeSeriesChart`. For the places at one moment use `BarChart`, longest first.
  *
@@ -164,7 +165,10 @@ export function RankChart({ ref, label, moments, rows, lowestFirst = false, emph
     };
     const step = (by: number) => {
       const place = places[row]![moment];
-      const next = place === null || place === undefined ? -1 : places.findIndex((each) => each[moment] === place + by);
+      const taken = places.map((each) => each[moment]).filter((each) => typeof each === 'number');
+      // A row with none here is between the last place and the first.
+      const to = typeof place === 'number' ? place + by : by > 0 ? 1 : taken.length;
+      const next = places.findIndex((each) => each[moment] === to);
       go(next < 0 ? row : next, moment);
     };
     switch (event.key) {
