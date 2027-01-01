@@ -176,18 +176,22 @@ async function between(to, from) {
   return render(changes);
 }
 
-function previousReleaseTag(to) {
-  for (const pattern of ['v*', 'archive/rtkelly-labs/v*']) {
-    try {
-      return git('describe', '--tags', '--abbrev=0', '--match', pattern, `${to}^`).trim();
-    } catch {
-      // No tag matching this pattern is reachable from `${to}^`; try the next fallback.
+/**
+ * What a release is tagged. The ones from before the packages moved to `@umbound` are kept under `archive/`, because the
+ * new ones count from 0.0.1 again and would want the same names. The first new release is described since the last of them.
+ */
+const RELEASE_TAGS = ['v*', 'archive/rtkelly-labs/v*'];
+
+/** The nearest release before a commit, not counting one the commit itself is. */
+export function releaseBefore(to, cwd = REPO_ROOT) {
+  try {
+    return execFileSync('git', ['describe', '--tags', '--abbrev=0', ...RELEASE_TAGS.flatMap((tag) => ['--match', tag]), `${to}^`], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    if (execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd, encoding: 'utf8' }).trim() === 'true') {
+      throw new Error('No release tag found in shallow clone; run `git fetch --unshallow --tags` first.');
     }
+    return execFileSync('git', ['rev-list', '--max-parents=0', to], { cwd, encoding: 'utf8' }).trim().split('\n')[0];
   }
-  if (git('rev-parse', '--is-shallow-repository').trim() === 'true') {
-    throw new Error('No release tag found in shallow clone; run `git fetch --unshallow --tags` first.');
-  }
-  return git('rev-list', '--max-parents=0', to).trim().split('\n')[0];
 }
 
 async function main(args) {
@@ -201,7 +205,7 @@ async function main(args) {
     }
     return;
   }
-  const [to = 'HEAD', from = previousReleaseTag(to)] = args;
+  const [to = 'HEAD', from = releaseBefore(to)] = args;
   console.log(await between(to, from));
 }
 

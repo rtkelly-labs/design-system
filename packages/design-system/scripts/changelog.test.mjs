@@ -1,6 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 
-import { breakingNote, entry, parseTitle, render, summary } from './changelog.mjs';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { breakingNote, entry, parseTitle, releaseBefore, render, summary } from './changelog.mjs';
 
 describe('a title', () => {
   it('is read as a conventional commit', () => {
@@ -50,4 +55,21 @@ describe('an entry', () => {
     const text = render([{ title, body: '' }, { title: parseTitle('fix: it stays (#14)'), body: '' }, breaking]);
     expect(text.match(/^## .*|#\d+/gm)).toEqual(['## Breaking', '#13', '## New', '#12', '## Fixed', '#14']);
   });
+});
+
+describe('the release before', () => {
+  let repo;
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], { cwd: repo, stdio: 'pipe' });
+  beforeAll(() => {
+    repo = mkdtempSync(path.join(tmpdir(), 'changelog-'));
+    git('init', '-q');
+    for (const tag of ['archive/rtkelly-labs/v0.19.0', 'archive/rtkelly-labs/v0.20.0', 'archive/samples/main', 'v0.0.1', 'v0.0.2']) {
+      git('commit', '-q', '--allow-empty', '-m', tag);
+      git('tag', tag);
+    }
+  });
+  afterAll(() => rmSync(repo, { recursive: true, force: true }));
+
+  it('is the last one under the old name, for the first under the new', () => expect(releaseBefore('v0.0.1', repo)).toBe('archive/rtkelly-labs/v0.20.0'));
+  it('is the last one under the new name after that', () => expect(releaseBefore('v0.0.2', repo)).toBe('v0.0.1'));
 });
