@@ -11,7 +11,7 @@ make something that looks like the rest. It holds decisions, not values: those a
 **This file says what the design intends, and code holds the rules that follow from it.** Each rule names the heading here
 that it enforces, and says so when it fails, so a finding leads back to the reason. `pnpm rules` prints them the other way
 round: each intent with the rules that hold it, then the intents that no rule can hold. Those are the ones to read. A
-project that uses the package runs the rules about colour, type and form with `ds-lint`.
+project that uses the package runs the rules about colour, type, form and restyled parts with `ds-lint`.
 
 So before adding a rule, take the first of these that can be done: make it impossible to break, lint it, or measure it.
 What goes here is the intent, in a heading that says it.
@@ -199,6 +199,12 @@ row.
 
 **The reader's density moves the whole scale, and their text size is added to every size of text.** So pick the step for the
 page as drawn, never a larger one for a finger, and never write a control's height or a font size as a number.
+
+### A part is placed, not restyled
+
+An app places a part and asks for another look by prop. It does not restyle one, because a value it writes over is one
+the reader's settings no longer reach
+([ADR 0025](./packages/design-system/docs/adr/0025-what-a-consumer-may-change.md)).
 
 ## 7. Type is asked for by role
 
