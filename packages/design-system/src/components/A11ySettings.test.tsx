@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { A11yMenu, A11ySettings, DisplayPanel, describeA11y } from './A11ySettings';
 import { A11yProvider } from './A11yProvider';
@@ -105,6 +105,13 @@ describe('the panel', () => {
     setUp();
     render(<DisplayPanel defaultOpen trigger={<button type="button">Look</button>} labels={{ close: 'Schließen' }} />);
     expect(screen.getByRole('button', { name: 'Schließen' })).toBeTruthy();
+  });
+
+  it.each([['a popover', () => {}], ['a phone\'s dialog', onPhone]])('gives focus to its button when %s that was open from the start closes', async (_, setUp) => {
+    setUp();
+    render(<DisplayPanel defaultOpen trigger={<button type="button">Look</button>} labels={{ close: 'Shut' }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Shut' }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Look' })));
   });
 
   const pick = (group: string, choice: string) => fireEvent.click(within(screen.getByRole('radiogroup', { name: group })).getByRole('radio', { name: choice }));

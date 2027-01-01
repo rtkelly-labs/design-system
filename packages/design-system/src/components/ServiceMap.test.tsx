@@ -135,4 +135,19 @@ describe('ServiceMap', () => {
       view.unmount();
     }
   });
+
+  it('keeps focus in the details from one service to the next, and gives it to the service when they close', () => {
+    render(<ServiceMap graph={graph} defaultSelectedId="api" />);
+    const link = document.querySelector<HTMLElement>('[data-slot="service-map-details-link"]')!;
+    link.focus();
+    fireEvent.click(link);
+    const details = document.querySelector<HTMLElement>('[data-slot="service-map-details"]')!;
+    expect(document.activeElement).toBe(details);
+    expect(details.getAttribute('aria-label')).not.toContain('api');
+
+    const clear = screen.getByRole('button', { name: /clear/i });
+    clear.focus();
+    fireEvent.click(clear);
+    expect(document.activeElement?.getAttribute('data-slot')).toBe('service-map-node');
+  });
 });
