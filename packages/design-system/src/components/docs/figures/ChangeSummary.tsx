@@ -205,20 +205,26 @@ export function ChangeSummary({ ref, label, rows: rowsProp, footer: footerProp, 
   const scale = Math.max(1e-9, ...rows.map((r) => Math.abs(r.row.relative ?? 0)));
   const directed = rows.filter((r) => r.trend != null);
   const tally = [
-    { key: 'worse', word: messages.worse, count: directed.filter((r) => r.size !== 'noise' && r.trend === 'against').length, tone: 'text-intent-danger' },
-    { key: 'better', word: messages.better, count: directed.filter((r) => r.size !== 'noise' && r.trend === 'with').length, tone: 'text-intent-success' },
-    { key: 'noise', word: messages.withinNoise, count: directed.filter((r) => r.size === 'noise').length, tone: 'text-content-secondary' },
+    { key: 'worse' as const, word: messages.worse, count: directed.filter((r) => r.size !== 'noise' && r.trend === 'against').length, tone: 'text-intent-danger' },
+    { key: 'better' as const, word: messages.better, count: directed.filter((r) => r.size !== 'noise' && r.trend === 'with').length, tone: 'text-intent-success' },
+    { key: 'noise' as const, word: messages.withinNoise, count: directed.filter((r) => r.size === 'noise').length, tone: 'text-content-secondary' },
   ].filter((t) => t.count > 0);
 
   return (
       <FigureBody data-slot="change-summary" ref={ref} {...rest} className={cn('flex flex-col gap-3', className)}>
         {tally.length > 0 ? (
           <p data-slot="change-summary-tally" className="m-0 flex flex-wrap gap-x-4 gap-y-1 type-label">
-            {tally.map((t) => (
-              <span key={t.key} className={t.tone}>
-                <span className="type-body type-strong tabular-nums">{t.count}</span> {t.word}
-              </span>
-            ))}
+            {tally.map((t) => {
+              const words = messages.tally(t.count, t.word, t.key);
+              // The count is drawn strong wherever the words have it.
+              const count = String(t.count);
+              const at = words.indexOf(count);
+              return (
+                <span key={t.key} className={t.tone}>
+                  {at < 0 ? words : <>{words.slice(0, at)}<span className="type-body type-strong tabular-nums">{count}</span>{words.slice(at + count.length)}</>}
+                </span>
+              );
+            })}
           </p>
         ) : null}
         <ul className="flex flex-col gap-2.5" aria-label={label ?? messages.label}>

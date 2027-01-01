@@ -22,4 +22,9 @@ describe('Timeline', () => {
     expect(screen.getByText('deployed')).toBeTruthy();
     expect(screen.getByText(/1 timeline event/)).toBeTruthy();
   });
+
+  it('takes other words for a state', () => {
+    render(<Timeline labels={{ now: ', läuft gerade' }} events={[{ date: '09:00', label: 'Start' }, { date: '10:00', label: 'Umzug', state: 'now' }]} />);
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['●09:00 Start, done', '●10:00 Umzug, läuft gerade']);
+  });
 });

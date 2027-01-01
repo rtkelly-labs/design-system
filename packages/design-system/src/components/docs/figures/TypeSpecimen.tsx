@@ -77,7 +77,7 @@ export function TypeSpecimen({ ref, sets, samples, label: labelProp, className, 
               {/* The name and its use keep one size, whatever the columns are drawn in. */}
               <th scope="row" className={CELL} {...{ [TYPE_SET_ATTRIBUTE]: 'page' }}>
                 <span data-shape="label" className={cn('block type-code', shapeClass('label'))}>{role}</span>
-                <span data-shape="line" className={cn('block type-note text-content-muted', shapeClass('line'))}>{TYPE_ROLES[role].use}</span>
+                <span data-shape="line" className={cn('block type-note text-content-muted', shapeClass('line'))}>{messages.use(role)}</span>
               </th>
               {columns.map((set, i) => (
                 <td key={set ?? i} className={CELL} {...(set ? { [TYPE_SET_ATTRIBUTE]: set } : null)}>

@@ -191,4 +191,12 @@ describe('CodeTabs', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(selectedTab(screen.getByRole('tablist'))?.textContent).toBe('npm');
   });
+
+  it('keeps the chosen tab when the words for one without a label change', () => {
+    const block = (labels?: { tab: (position: number) => string }) => <CodeTabs labels={labels}><CodeTab label="">one</CodeTab><CodeTab label="">two</CodeTab></CodeTabs>;
+    const { rerender } = render(block());
+    fireEvent.click(screen.getByRole('tab', { name: 'Tab 2' }));
+    rerender(block({ tab: (position) => `Reiter ${position}` }));
+    expect(selectedTab(screen.getByRole('tablist'))?.textContent).toBe('Reiter 2');
+  });
 });

@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import type React from 'react';
 import { CalendarIcon, ClockIcon, PersonIcon, TagIcon } from '../../icons';
 import { PageTitle } from '../PageTitle';
@@ -105,7 +106,7 @@ export const BlogPost: React.FC<BlogPostProps> = ({
     labels ? { name: messages.authorName, description: messages.authorDescription } : undefined,
   );
   // One sentence, cut where the name goes, so the name can be a link wherever the sentence puts it.
-  const [beforeName, afterName = ''] = messages.writtenBy(NAME_HERE).split(NAME_HERE);
+  const aroundName = messages.writtenBy(NAME_HERE).split(NAME_HERE);
   const name = author.url ? (
     <SiteLink href={author.url} className="text-inherit underline decoration-2 underline-offset-4">
       {author.name}
@@ -154,7 +155,7 @@ export const BlogPost: React.FC<BlogPostProps> = ({
                 )}
                 <div className="min-w-0">
                   <h2 className="m-0 type-heading-4">
-                    {beforeName}{name}{afterName}
+                    {aroundName.map((words, at) => <Fragment key={at}>{at > 0 && name}{words}</Fragment>)}
                   </h2>
                   {author.description ? <p className="m-0 type-note text-accent-secondary">{author.description}</p> : null}
                 </div>
