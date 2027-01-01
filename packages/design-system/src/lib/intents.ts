@@ -22,6 +22,7 @@ export const INTENTS = {
   ground: { says: 'A ground says what sits on it', section: 5 },
   icon: { says: 'One icon has one meaning', section: 6 },
   line: { says: 'The container decides the line', section: 6 },
+  part: { says: 'A part is placed, not restyled', section: 6 },
   type: { says: 'Type is asked for by role', section: 7 },
   character: { says: 'A character carries information', section: 7 },
   motion: { says: 'Motion is the form, moving', section: 8 },
