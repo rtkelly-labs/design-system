@@ -2,7 +2,11 @@ import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { boxDomain, summarise } from './boxes';
 
-const number = fc.oneof(fc.integer({ min: -1000, max: 1000 }), fc.integer({ min: 0, max: 5_000_000 }), fc.double({ min: -1, max: 1, noNaN: true }));
+const number = fc.oneof(
+  fc.integer({ min: -1000, max: 1000 }),
+  fc.integer({ min: 0, max: 5_000_000 }),
+  // A zero with a minus is a zero.
+  fc.double({ min: -1, max: 1, noNaN: true }).map((value) => value + 0));
 const list = fc.array(number, { minLength: 1, maxLength: 80 });
 
 describe('summarise', () => {
