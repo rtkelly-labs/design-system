@@ -3,6 +3,7 @@ import * as fc from 'fast-check';
 import type { ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { aboutWidth } from '../lib/chartText';
+import { barsBetween } from '../lib/between';
 import { BarChart } from './BarChart';
 import { LatencyHeatmap } from './LatencyHeatmap';
 import { LatencyHistogram } from './LatencyHistogram';
@@ -74,6 +75,31 @@ describe('the labels of a chart', { timeout: 20_000 }, () => {
       const { wrong, count } = look(wide, <BarChart responsive data={data} orientation={orientation} height={tall} />, (container) => container.querySelectorAll('text').length);
       expect(wrong).toEqual([]);
       // Every bar has its name and its value.
+      expect(count).toBeGreaterThanOrEqual(data.length * 2);
+    }), { numRuns: 100 });
+  });
+
+  it('are clear of each other on bars that move along a given axis, which never turn on the way', async () => {
+    const shape = fc.record({ names: fc.uniqueArray(name, { minLength: 1, maxLength: 9 }), most: fc.constantFrom(1, 4, 10, 100, 4000, 9999, 48_000, 3_000_000, 2_500_000_000), low: fc.constantFrom(0, 0, -0.5) });
+    const part = fc.integer({ min: 0, max: 1000 }).map((of) => of / 1000);
+    const share = fc.double({ min: 0, max: 1, noNaN: true });
+    await fc.assert(fc.property(shape, fc.array(part, { minLength: 9, maxLength: 9 }), fc.array(share, { minLength: 5, maxLength: 5 }), width, height, ({ names, most, low }, parts, moments, wide, tall) => {
+      const to = names.map((label, i) => ({ label, value: most * (low + (1 - low) * parts[i]!) }));
+      const ways = [0, ...moments, 1].map((moment) => {
+        const { wrong, count } = look(wide, <BarChart responsive data={barsBetween([], to, moment)} valueDomain={[low * most, most]} height={tall} />, (container) => container.querySelector('text[text-anchor="end"][x="-10"]') !== null);
+        expect(wrong).toEqual([]);
+        return count;
+      });
+      expect(new Set(ways).size).toBe(1);
+    }), { numRuns: 100 });
+  });
+
+  it('are clear of each other, and inside, whatever margin a bar chart is given', async () => {
+    const side = fc.integer({ min: 0, max: 60 });
+    const bars = fc.tuple(values(24), fc.array(name, { minLength: 24, maxLength: 24 })).map(([given, names]) => given.map((value, i) => ({ label: `${names[i]} ${i}`, value })));
+    await fc.assert(fc.property(bars, fc.tuple(side, side), fc.constantFrom('vertical' as const, 'horizontal' as const), width, height, (data, [left, right], orientation, wide, tall) => {
+      const { wrong, count } = look(wide, <BarChart responsive data={data} orientation={orientation} height={tall} margin={{ top: 28, right, bottom: 44, left }} />, (container) => container.querySelectorAll('text').length);
+      expect(wrong).toEqual([]);
       expect(count).toBeGreaterThanOrEqual(data.length * 2);
     }), { numRuns: 100 });
   });
