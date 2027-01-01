@@ -61,7 +61,8 @@ export interface DrawerProps
   closeOnBackdropClick?: boolean;
   /**
    * What takes focus when it closes. Left out, it goes back to what had it when the drawer opened, which for
-   * a drawer that was open from the start is nothing: name the button that opens it.
+   * a drawer that was open from the start is nothing: name the button that opens it. Focus that has already
+   * gone somewhere else, to a field of the page a link led to, stays there.
    */
   finalFocus?: RefObject<HTMLElement | null>;
   /**
@@ -172,7 +173,10 @@ export function Drawer(
             // silently falls back to the first tabbable element. Reading
             // `.current` at focus time is the same intent without the race.
             initialFocus={() => popup.current}
-            finalFocus={finalFocus}
+            finalFocus={finalFocus && (() => {
+              const now = document.activeElement;
+              return !now || now === document.body || popup.current?.contains(now) ? finalFocus.current : false;
+            })}
             data-slot="drawer"
             data-framed=""
             // The placement is on the element as well as in the classes.
