@@ -41,6 +41,7 @@ const PROPS: Record<string, Props> = {
   GanttChart: { items: [{ label: 'Build', start: '2026-01-05', end: '2026-01-09' }] },
   TextArea: { label: 'Notes' },
   ContextMenu: { label: 'Row', trigger: <Pressed />, children: 'x' },
+  DisplayPanel: { trigger: <button type="button">Display</button>, defaultOpen: true },
   MobileNav: { label: 'Site', children: 'x', defaultOpen: true },
   ResourceState: { state: { data: 'ready' }, children: String },
 };
