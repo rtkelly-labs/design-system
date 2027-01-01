@@ -97,7 +97,7 @@ export function Wizard({ ref, label, steps, current, onStepChange, title, lead, 
                 <li key={step.id} className={wizard({ state }).item()} aria-current={i === at ? 'step' : undefined}>
                   <Row {...(open ? { type: 'button' as const, onClick: () => onStepChange(step.id) } : {})} className={wizard({ state }).row({ class: cn('border-0 bg-transparent type-body', open ? 'cursor-pointer hover:bg-surface-raised' : undefined) })}>
                     <span className={styles.words()}>
-                      <span className={cn('flex items-center gap-2', i === at ? 'type-strong' : undefined)}>{step.label}{state === 'done' ? <CheckIcon size="sm" aria-label={messages.answered} className="text-accent-primary" /> : null}</span>
+                      <span className={cn('flex items-center gap-2', i === at ? 'type-strong' : undefined)}>{step.label}{state === 'done' ? <CheckIcon size="sm" label={messages.answered} className="text-accent-primary" /> : null}</span>
                       {step.answer === undefined || i === at ? null : <span className="block break-words type-note text-content-muted">{step.answer}</span>}
                     </span>
                   </Row>

@@ -51,11 +51,12 @@ function Report(args: WizardProps) {
   const [current, setCurrent] = useState('what');
   const [what, setWhat] = useState<keyof typeof PROBLEMS>();
   const [where, setWhere] = useState('');
+  const [email, setEmail] = useState('');
   const first = current === 'what';
   return (
     <Wizard
       {...args}
-      steps={[{ id: 'what', label: 'Problem', answer: what && PROBLEMS[what] }, { id: 'where', label: 'Place', answer: current === 'who' ? where : undefined }, { id: 'who', label: 'Contact' }]}
+      steps={[{ id: 'what', label: 'Problem', answer: what && PROBLEMS[what] }, { id: 'where', label: 'Place', answer: where || undefined }, { id: 'who', label: 'Contact' }]}
       current={current}
       onStepChange={setCurrent}
       title={first ? 'What is wrong?' : current === 'where' ? `Where is the ${what ? PROBLEMS[what].toLowerCase() : 'problem'}?` : 'How can we reach you?'}
@@ -68,7 +69,7 @@ function Report(args: WizardProps) {
         </RadioGroup>
       ) : (
         <div className="max-w-xs">
-          {current === 'where' ? <Input key="where" label="Street and number" value={where} onChange={(event) => setWhere(event.target.value)} /> : <Input key="who" label="Email" type="email" />}
+          {current === 'where' ? <Input key="where" label="Street and number" value={where} onChange={(event) => setWhere(event.target.value)} /> : <Input key="who" label="Email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} />}
         </div>
       )}
     </Wizard>
