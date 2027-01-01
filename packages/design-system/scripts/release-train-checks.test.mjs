@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { selectGatingChecks, summariseChecks } from './release-train-checks.mjs';
+import { readCheckRuns, selectGatingChecks, summariseChecks } from './release-train-checks.mjs';
 
 const RUN = '35634057428';
 const url = (runId, jobId) =>
@@ -11,6 +11,22 @@ const check = (name, over = {}) => ({
   conclusion: 'success',
   html_url: url('1', '1'),
   ...over,
+});
+
+describe('readCheckRuns', () => {
+  it('reads one check run from each line, whichever page it was on', () => {
+    const runs = Array.from({ length: 102 }, (_, index) => check(`job ${index}`));
+    expect(readCheckRuns(runs.map((run) => JSON.stringify(run)).join('\n'))).toEqual(runs);
+  });
+
+  it('reads a commit that has none', () => {
+    expect(readCheckRuns('')).toEqual([]);
+  });
+
+  /** `null` is what the train gets when the request failed. It must not look like a commit with no checks. */
+  it('does not take a failed request for a commit with no checks', () => {
+    expect(() => readCheckRuns(null)).toThrow();
+  });
 });
 
 describe('selectGatingChecks', () => {
@@ -70,6 +86,7 @@ describe('selectGatingChecks', () => {
       check('archive', { status: 'in_progress', conclusion: null }),
       check('score', { conclusion: 'failure' }),
       check('Capture Screenshot Walkthrough', { status: 'in_progress', conclusion: null }),
+      check('exploration of components (1)', { conclusion: 'failure' }),
       check('ci'),
     ];
 

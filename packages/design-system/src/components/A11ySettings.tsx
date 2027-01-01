@@ -2,6 +2,7 @@
 
 import { cloneElement, useState, useSyncExternalStore } from 'react';
 import type { ButtonHTMLAttributes, HTMLAttributes, MouseEvent, ReactElement, ReactNode, RefAttributes } from 'react';
+import { usePopupRef } from './dialogPopupRef';
 import { AccessibilityIcon } from '../icons';
 import { cn, recipe } from '../lib/recipe';
 import { useA11y, useOptionalA11y } from './A11yProvider';
@@ -9,6 +10,7 @@ import { A11Y_DEFAULT, A11Y_SETTINGS, PAGE_SETTINGS, serialiseA11yState } from '
 import type { A11yPageState, A11ySetting, A11yState } from './a11yInitScript';
 import type { AppShellSetting } from './AppShell';
 import { Button } from './Button';
+import { ResetButton } from './ResetButton';
 import { OTHER_SETTINGS, QUICK_SETTINGS, SettingRows } from './displaySettingRows';
 import { Modal } from './Modal';
 import { Popover } from './Popover';
@@ -73,7 +75,7 @@ export function A11ySettings({ ref, className, labels, ...props }: A11ySettingsP
     <div ref={ref} data-slot="a11y-settings" className={settings({ class: className })} {...props}>
       <SettingRows labels={labels} />
       {/* Always there: appearing on the first choice, it would move the choices from under the pointer. */}
-      <Button size="sm" className="justify-self-start" disabled={!a11yChanged(state)} onClick={reset}>{messages.reset}</Button>
+      <ResetButton size="sm" className="justify-self-start" unchanged={!a11yChanged(state)} onClick={reset}>{messages.reset}</ResetButton>
     </div>
   );
 }
@@ -97,7 +99,7 @@ const UNDO_MS = 10_000;
 
 export interface DisplayPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'className'> {
   /** The button that opens it: one element that takes a ref and `onClick`. */
-  trigger: ReactElement<ButtonHTMLAttributes<HTMLButtonElement>>;
+  trigger: ReactElement<ButtonHTMLAttributes<HTMLButtonElement> & RefAttributes<HTMLButtonElement>>;
   /** The heading, and the panel's accessible name. The `title` message, "Display", by default. */
   title?: string;
   /** Settings of your own, above the reader's. */
@@ -146,6 +148,7 @@ export function DisplayPanel({
   const theme = useOptionalTheme();
   const toast = useOptionalToast();
   const now = { state: a11y?.state, level: theme?.level, own: own.map(({ value }) => value) };
+  const [opener, attachOpener] = usePopupRef(trigger.props.ref);
   const [open, setOpen] = useState(defaultOpen);
   const [before, setBefore] = useState(now);
 
@@ -208,6 +211,7 @@ export function DisplayPanel({
   return (
     <>
       {cloneElement(trigger, {
+        ref: attachOpener,
         type: trigger.props.type ?? 'button',
         onClick: (event: MouseEvent<HTMLButtonElement>) => {
           trigger.props.onClick?.(event);
@@ -221,6 +225,7 @@ export function DisplayPanel({
         title={title}
         open={open}
         onOpenChange={change}
+        finalFocus={opener}
         footer={<Button variant="primary" onClick={() => change(false)}>{messages.done}</Button>}
         className={className}
         labels={closeLabels}

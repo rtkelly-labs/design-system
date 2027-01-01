@@ -60,5 +60,20 @@ export const Requests: Story = {
   globals: { level: 'sketch' },
 };
 
+/** Points close together. A name goes to the nearest clear place, with a line to its point, and one with none is left out. */
+export const CloseTogether: Story = {
+  args: {
+    xLabel: 'Lines',
+    yLabel: 'Commits',
+    noun: ['file', 'files'],
+    named: ['cart/checkout.ts', 'cart/totals.ts', 'auth/session.ts', 'order/order.ts'],
+    points: [
+      { id: 'cart/checkout.ts', x: 1420, y: 61 }, { id: 'cart/totals.ts', x: 1390, y: 60 }, { id: 'auth/session.ts', x: 1350, y: 58 }, { id: 'order/order.ts', x: 1410, y: 57 },
+      { id: 'web/app.tsx', x: 240, y: 75 }, { id: 'lib/money.ts', x: 90, y: 12 },
+    ],
+  },
+  parameters: { layout: 'padded' },
+};
+
 /** None. */
 export const Empty: Story = { args: { points: [], xLabel: 'Lines', yLabel: 'Commits', noun: ['file', 'files'] } };

@@ -31,12 +31,17 @@ import { Button, DataTable, ThemeProvider } from '@umbound/design-system';
    `text-content-primary`, `border-edge-strong`, `text-intent-danger`. Hue
    names (`cyan`, `zinc-500`, hex literals) fail the repo's own lint gate.
 2. **Theme via `ThemeProvider` + `data-theme`.** The system ships Levels
-   (theme rungs); a page declares one Level and components inherit. Do not
-   write CSS custom properties that start with `--ds-` by hand.
+   (theme rungs); a page declares one Level and components inherit.
 3. **One primitive library.** Interaction primitives come from Base UI; the
    only other runtime engines permitted are TanStack headless engines
    (table/virtual/hotkeys). Do not add Radix, shadcn, MUI, or Chakra
    alongside — focus-management collisions are the reason.
+4. **Place a part, never restyle one.** Selecting a `data-slot` to place or size a part is
+   fine. Its colour, edge, type and padding come from a prop, and so does a smaller button.
+   Of the `--ds-*` variables, set only `--ds-role-*`, `--ds-font-*`, `--ds-weight-*`,
+   `--ds-word-*`, `--ds-focus-color` and `--ds-focus-offset`.
+5. **Run `pnpm exec ds-lint src` before you finish.** It finds breaks of 1 and 4, and says what
+   to write instead. Fix the finding. Never add to the exceptions file unless asked to.
 
 ## Icons
 
@@ -89,7 +94,9 @@ One of a few that fit on screen: `RadioGroup`. One of up to about fifteen:
 day: `DatePicker`, which takes and gives `YYYY-MM-DD` text, never a `Date`;
 `DateTimePicker` adds a time, and `DateRangePicker` takes two days. A
 number where near enough is good enough: `Slider`; an exact one: `Input` with
-`type="number"`. `CommandPalette` runs commands and is not a form field, and it
+`type="number"`. Questions where an answer decides the next one: `Wizard`, one
+to a step; it holds no state, and the steps with an `answer` are the way back.
+`CommandPalette` runs commands and is not a form field, and it
 binds no key: open it from your own `⌘K` handler and from a button.
 
 ## SlideDeck keyboard

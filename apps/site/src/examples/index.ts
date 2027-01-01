@@ -13,7 +13,10 @@ import BarChartBasic from './bar-chart/basic';
 import BarChartHorizontal from './bar-chart/horizontal';
 import BarChartInspect from './bar-chart/inspect';
 import BarChartPerBarAccent from './bar-chart/per-bar-accent';
+import BarChartColors from './bar-chart/colors';
 import BarChartResponsiveTabs from './bar-chart/responsive-tabs';
+import BarChartSeries from './bar-chart/series';
+import BarChartTarget from './bar-chart/target';
 import ButtonAsLink from './button/as-link';
 import ButtonPending from './button/pending';
 import ButtonSizes from './button/sizes';
@@ -40,7 +43,10 @@ export const EXAMPLES: Record<string, ComponentType> = {
   'bar-chart/horizontal.tsx': BarChartHorizontal,
   'bar-chart/inspect.tsx': BarChartInspect,
   'bar-chart/per-bar-accent.tsx': BarChartPerBarAccent,
+  'bar-chart/colors.tsx': BarChartColors,
   'bar-chart/responsive-tabs.tsx': BarChartResponsiveTabs,
+  'bar-chart/series.tsx': BarChartSeries,
+  'bar-chart/target.tsx': BarChartTarget,
   'button/as-link.tsx': ButtonAsLink,
   'button/pending.tsx': ButtonPending,
   'button/sizes.tsx': ButtonSizes,

@@ -172,4 +172,22 @@ describe('DependencyCircle', () => {
     rerender(<DependencyCircle graph={graph} defaultSelectedId="store" />);
     expect(screen.queryByRole('button', { name: /^Lines where/ })).toBeNull();
   });
+
+  it('keeps focus in the details from one item to the next, and gives it to the item when they close', () => {
+    render(<DependencyCircle graph={graph} defaultSelectedId="page" />);
+    const link = document.querySelector<HTMLElement>('[data-slot="dependency-circle-details-link"]')!;
+    const went = link.textContent!.trim();
+    link.focus();
+    fireEvent.click(link);
+    const details = document.querySelector<HTMLElement>('[data-slot="dependency-circle-details"]')!;
+    expect(document.activeElement).toBe(details);
+    expect(went).not.toContain('page');
+    expect(details.getAttribute('aria-label')).toContain(went);
+
+    const clear = screen.getByRole('button', { name: /clear/i });
+    clear.focus();
+    fireEvent.click(clear);
+    expect(document.activeElement?.getAttribute('data-slot')).toBe('dependency-circle-item');
+    expect(document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent).toContain(went);
+  });
 });
