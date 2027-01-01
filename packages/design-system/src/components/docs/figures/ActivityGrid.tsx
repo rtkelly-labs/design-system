@@ -117,9 +117,9 @@ export function ActivityGrid({ ref, data, weekStartsOn = 0, max, legend = true, 
   // Every other row is named. A number is a day of the week, from 0 for Sunday.
   const weekdayLabels = weekStartsOn === 1 ? [1, null, 3, null, 5, null, null] : [null, 2, null, 4, null, 6, null];
 
-  if (!valid.length || !weeks.length) return <section dir="ltr" data-slot="activity-grid" ref={ref} aria-label={messages.label} {...rest} className={cn('type-data text-content-primary', className)}><p dir="auto" className="text-content-muted">{valid.length ? messages.tooLarge : messages.empty}</p><p className="sr-only">{summary}</p></section>;
+  if (!valid.length || !weeks.length) return <section data-slot="activity-grid" ref={ref} aria-label={messages.label} {...rest} dir="ltr" className={cn('type-data text-content-primary', className)}><p dir="auto" className="text-content-muted">{valid.length ? messages.tooLarge : messages.empty}</p><p className="sr-only">{summary}</p></section>;
 
-  return <section dir="ltr" data-slot="activity-grid" ref={ref} aria-label={messages.label} {...rest} className={cn('flex w-fit max-w-full min-w-0 flex-col gap-3 type-data text-content-primary', className)}>
+  return <section data-slot="activity-grid" ref={ref} aria-label={messages.label} {...rest} dir="ltr" className={cn('flex w-fit max-w-full min-w-0 flex-col gap-3 type-data text-content-primary', className)}>
     <p className="sr-only">{messages.summaryWithRange(total, valid.length, valid.reduce((a, b) => a.date < b.date ? a : b).date, valid.reduce((a, b) => a.date > b.date ? a : b).date)}</p>
     <div className="overflow-x-auto" role="img" aria-label={summary}>
       <div className="min-w-max">

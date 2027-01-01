@@ -2,7 +2,7 @@ import { boxes, type Preview } from '../../../lib/preview.ts';
 import { FIGURE } from './FigureFrame.preview.ts';
 
 export const preview: Preview = {
-  reviewed: '3d253e36d43d',
+  reviewed: '4cc7c98bbcac',
   entries: {
     GanttChart: {
       summary: 'Work against a calendar, one bar to a task.',

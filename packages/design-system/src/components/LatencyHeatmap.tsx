@@ -310,11 +310,12 @@ export function LatencyHeatmap(
 
   const timeSpan = range ? range.to - range.from : 0;
   const columnSpan = timeSpan / columns;
-  const describeCell = useCallback((cell: LatencyCell) => {
+  const placeOf = useCallback((cell: LatencyCell) => {
     // Seconds only when a column is not a whole number of minutes.
     const seconds = columnSpan < 60_000 || Math.abs(columnSpan / 60_000 - Math.round(columnSpan / 60_000)) > 1e-6;
-    return `${formatClock(cell.timeRange.from, seconds)}–${formatClock(cell.timeRange.to, seconds)} · ${formatLatencyRange(cell.latencyRange.from, cell.latencyRange.to, formatValue)} · ${formatRequests(cell.count, messages.requests)}`;
-  }, [columnSpan, formatValue, messages.requests]);
+    return `${formatClock(cell.timeRange.from, seconds)}–${formatClock(cell.timeRange.to, seconds)} · ${formatLatencyRange(cell.latencyRange.from, cell.latencyRange.to, formatValue)}`;
+  }, [columnSpan, formatValue]);
+  const describeCell = useCallback((cell: LatencyCell) => `${placeOf(cell)} · ${formatRequests(cell.count, messages.requests)}`, [placeOf, messages.requests]);
 
   // The cell layer is the expensive part — hundreds of rects — so it is built
   // once per grid and geometry, not on every hover.
@@ -350,7 +351,7 @@ export function LatencyHeatmap(
 
   if (!range || !grid || !grid.total) {
     return (
-      <div ref={ref} dir="ltr" data-slot="latency-heatmap" data-empty="" {...props} className={styles.root({ className })}>
+      <div ref={ref} data-slot="latency-heatmap" data-empty="" {...props} dir="ltr" className={styles.root({ className })}>
         {title ? <p dir="auto" className={styles.title()}>{title}</p> : null}
         <p dir="auto" className={styles.empty()}>{messages.empty}</p>
       </div>
@@ -374,7 +375,7 @@ export function LatencyHeatmap(
   const brush = drag && brushable && drag.end !== drag.start ? { from: Math.min(drag.start, drag.end), to: Math.max(drag.start, drag.end) } : null;
 
   return (
-    <div ref={ref} dir="ltr" data-slot="latency-heatmap" {...props} className={styles.root({ className })}>
+    <div ref={ref} data-slot="latency-heatmap" {...props} dir="ltr" className={styles.root({ className })}>
       {title ? <p dir="auto" aria-hidden="true" className={styles.title()}>{title}</p> : null}
       <p id={`${id}-summary`} className="sr-only">{summary}</p>
       <div ref={measureRef} className={styles.frame()}>
@@ -447,7 +448,7 @@ export function LatencyHeatmap(
       </div>
       <div className={styles.footer()}>
         <p dir="auto" aria-hidden="true" data-part="readout" className={styles.readout()}>
-          {shown ? describeCell(shown) : messages.readout(formatRequests(grid.total, messages.requests), Number.isFinite(p99) ? formatValue(p99) : null, brushable)}
+          {shown ? <>{placeOf(shown)} · <bdi>{formatRequests(shown.count, messages.requests)}</bdi></> : messages.readout(formatRequests(grid.total, messages.requests), Number.isFinite(p99) ? formatValue(p99) : null, brushable)}
         </p>
         {showLegend ? (
           <div aria-hidden="true" data-part="legend" className={styles.legend()}>

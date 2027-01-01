@@ -92,6 +92,9 @@ const SIDED = {
     // The quarter that steps round the box starts in the corner its keyframes
     // are written from. A spinner turns the same way in every language.
     'src/components/Spinner.tsx': 1,
+    // An input can be right to left in a field that is not. The room in it is
+    // for the buttons, which are on the field's side: one line for each count.
+    'src/components/fieldGroup.ts': 2,
   },
   transforms: {
     // A press moves a control onto its hard shadow, and a hover lifts a card
@@ -120,14 +123,17 @@ const RULES = {
   utilities: new RegExp(
     `${START}(?:border-[lr](?![\\w])|[pm][lr]-[\\d\\[(a-z]|scroll-[pm][lr]-|rounded-(?:[lr]|tl|tr|bl|br)(?![\\w])|text-(?:left|right)(?![\\w-])|(?:float|clear)-(?:left|right)(?![\\w-])|(?:left|right)-(?:[\\d\\[(]|px|full|auto))`,
   ),
-  styles: /\b(?:margin|padding|border)(?:Left|Right)\w*\s*:|\btextAlign:\s*['"](?:left|right)['"]/,
-  transforms: new RegExp(`${START}(?:translate-x-(?!1/2)|origin-(?:top-|bottom-)?(?:left|right)(?![\\w-]))`),
+  styles: /\b(?:margin|padding|border)(?:Left|Right)\w*\s*:|\btextAlign:\s*['"](?:left|right)['"]|\bstyle=\{\{[^}]*(?<![\w-])(?:left|right)\s*:/,
+  transforms: new RegExp(`${START}(?:translate-x-|origin-(?:top-|bottom-)?(?:left|right)(?![\\w-]))`),
   keys: /\bArrow(?:Left|Right)\b/,
   pointers: /\bclientX\b|\b(?:rect|box|bounds|at|from|origin)\w*\.(?:left|right)\b|getBoundingClientRect\(\)\.(?:left|right)\b|\bscrollLeft\b/,
 };
 
 /** Half way across and back by half its own width: the middle, from either side. */
 const CENTRED = /(?<![\w-])left-1\/2(?=[^'"`]*-translate-(?:x-)?1\/2)/g;
+
+/** The other half of that pair. */
+const CENTRED_BACK = /(?<=(?<![\w-])left-1\/2[^'"`]*)-translate-x-1\/2/g;
 
 /** A transform is answered by an `rtl:` on the same line, or on the next when a class list wraps. */
 const ANSWERED = /\brtl:/;
@@ -172,7 +178,7 @@ for (const full of sources(path.join(ROOT, 'src'))) {
     // A test and a story press keys, move the pointer and name a class. What answers is the component.
     if (isTest || file.startsWith('src/stories/')) return;
     if (RULES.styles.test(line)) found.styles.push(at);
-    if (RULES.transforms.test(line) && !ANSWERED.test(line) && !ANSWERED.test(lines[index + 1] ?? '')) found.transforms.push(at);
+    if (RULES.transforms.test(line.replace(CENTRED_BACK, '')) && !ANSWERED.test(line) && !ANSWERED.test(lines[index + 1] ?? '')) found.transforms.push(at);
     // An icon is named for the way it points.
     if (reads || file.startsWith('src/icons/')) return;
     if (RULES.keys.test(line)) found.keys.push(at);

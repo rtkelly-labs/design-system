@@ -118,6 +118,7 @@ function DeployPreview({ log }: { log: string }) {
         </span>
       </div>
       <pre
+        dir="ltr"
         className="m-0 overflow-x-auto p-6 text-start text-intent-success type-code"
         tabIndex={0}
         role="region"

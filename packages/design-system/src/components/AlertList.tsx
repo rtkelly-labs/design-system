@@ -254,11 +254,11 @@ export function AlertList(
         {alert.summary ? <span data-slot="alert-list-summary" className={styles.summary()}>{alert.summary}</span> : null}
       </span>
       <span data-slot="alert-list-value" className={styles.value()}>
-        {/* The two and the stroke between them are one figure. Apart, their units decide which is drawn first. */}
-        <bdi>
-          {alert.value ?? ''}
-          {alert.value && alert.threshold ? <span className="text-content-muted"> / {alert.threshold}</span> : null}
-        </bdi>
+        {/* A pair in a fixed order, and each of the two with a unit that runs its own way. */}
+        <span dir="ltr">
+          <bdi>{alert.value ?? ''}</bdi>
+          {alert.value && alert.threshold ? <span className="text-content-muted"> / <bdi>{alert.threshold}</bdi></span> : null}
+        </span>
       </span>
       <span className={styles.trend()}>
         {alert.trend?.length ? (

@@ -136,13 +136,13 @@ export function Gauge(
         aria-valuenow={clampedValue}
         aria-valuemin={min}
         aria-valuemax={max}
-        dir="ltr"
         data-slot="gauge"
         className={cn(
           'inline-flex items-center font-mono [word-spacing:0] text-xs select-none tracking-tight',
           className,
         )}
         {...props}
+        dir="ltr"
       >
         <GaugeBracket>{openBracket}</GaugeBracket>
         <span
@@ -168,6 +168,7 @@ export function Gauge(
         <GaugeBracket>{closeBracket}</GaugeBracket>
         {showValue && (
           <span
+            dir="auto"
             data-slot="gauge-value"
             className="ml-1.5 font-mono text-xs type-strong text-content-primary"
           >

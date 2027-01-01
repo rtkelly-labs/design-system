@@ -34,7 +34,7 @@ describe('AlertList', () => {
     expect(names()).toEqual(['firing:FiringCrit', 'firing:FiringWarn', 'pending:Pending', 'acknowledged:Acknowledged', 'silenced:Silenced', 'resolved:Resolved']);
     expect(screen.getByText('firing for 12m')).toBeTruthy();
     expect(screen.getByText('resolved 3h ago')).toBeTruthy();
-    expect(screen.getByText('/ 2%')).toBeTruthy();
+    expect(document.querySelector('[data-slot="alert-list-value"]')?.textContent).toMatch(/ \/ 2%$/);
     expect(screen.getByRole('img', { name: 'FiringCrit trend' })).toBeTruthy();
     // Not selectable: no row buttons.
     expect(screen.queryByRole('button', { name: /FiringCrit/ })).toBeNull();

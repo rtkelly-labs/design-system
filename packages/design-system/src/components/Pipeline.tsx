@@ -223,7 +223,7 @@ function Step({ step, styles, messages }: { step: PipelineStep; styles: Styles; 
           <div className={styles.stepContent()}>{step.content}</div>
         </details>
       )}
-      {step.detail === undefined ? null : <span className={styles.stepDetail()}>{step.detail}</span>}
+      {step.detail === undefined ? null : <span className={styles.stepDetail()}><bdi>{step.detail}</bdi></span>}
     </li>
   );
 }
@@ -316,7 +316,7 @@ function Stage({ stage, line, room, end, spread, stepLimit, dense, styles, messa
             <span className={styles.count()}>{stage.steps.filter((step) => step.state === 'done').length}/{stage.steps.filter((step) => step.state !== 'skipped').length}</span>
           ) : null}
           <span className={styles.state({ state: stage.state })}>{messages[STATE_WORD[stage.state]]}</span>
-          {stage.detail === undefined ? null : <span className={styles.detail()}>{stage.detail}</span>}
+          {stage.detail === undefined ? null : <span className={styles.detail()}><bdi>{stage.detail}</bdi></span>}
         </div>
         {dense || stage.content === undefined ? null : <div className={styles.content()}>{stage.content}</div>}
         {!dense && stage.steps?.length ? <Steps steps={stage.steps} limit={stepLimit} styles={styles} messages={messages} /> : null}

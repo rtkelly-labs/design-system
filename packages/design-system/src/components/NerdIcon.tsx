@@ -113,6 +113,9 @@ const iconStyles = recipe({
   },
 });
 
+/** These point along the line, so right to left they point the other way, as the same four of `createIcon` do. */
+const MIRRORED = /^(?:arrow|chevron)-(?:left|right)$/;
+
 export interface NerdIconProps extends HTMLAttributes<HTMLSpanElement> {
   /** The named Nerd Font icon identifier. */
   name: NerdIconName;
@@ -161,7 +164,7 @@ export function NerdIcon({
       aria-hidden={!label}
       {...props}
     >
-      <span className={styles.symbol()}>{glyph}</span>
+      <span className={styles.symbol({ class: MIRRORED.test(name) && 'rtl:-scale-x-100' })}>{glyph}</span>
     </span>
   );
 }
