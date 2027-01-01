@@ -5,14 +5,15 @@
  * Enumeration is derived: `analyse()` classifies every export from the running module, so a new
  * standalone component or part is held to the contract the moment it exists. Each is rendered through
  * its stories (a part through its parent's) or a fixture, and the markup must carry the component's
- * slot. `api/slots.txt` is the committed inventory of every slot observed, so adding, renaming or
- * removing one is a reviewable diff; `pnpm slots:update` rewrites it.
+ * slot. `api/slots.txt` is the committed inventory of every slot observed, and of those written in the
+ * source that a static render does not reach, so adding, renaming or removing one is a reviewable diff; `pnpm slots:update` rewrites it.
  */
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { globSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import ts from 'typescript';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ThemeProvider } from '../components/ThemeProvider';
 import { ALIASES, KEBAB, expectedSlot, kebab } from '../../scripts/slot-contract.mjs';
@@ -80,6 +81,24 @@ beforeAll(async () => {
   }
 }, 30_000);
 
+/** The slots an element is given by name in the source: what a portal draws is in no static render. */
+function slotsWritten(): Set<string> {
+  const written = new Set<string>();
+  const components = path.resolve(__dirname, '../components');
+  for (const file of globSync('**/*.tsx', { cwd: components })) {
+    if (/\.(?:test|stories)\./.test(file)) continue;
+    const source = ts.createSourceFile(file, readFileSync(path.join(components, file), 'utf8'), ts.ScriptTarget.Latest, true);
+    (function visit(node: ts.Node, value: boolean) {
+      // A condition's own text is not the slot, and what it chooses between is.
+      if (value && ts.isStringLiteralLike(node)) written.add(node.text);
+      else if (value && ts.isConditionalExpression(node)) [node.whenTrue, node.whenFalse].forEach((one) => visit(one, true));
+      else if (ts.isJsxAttribute(node) && node.name.getText() === 'data-slot') ts.forEachChild(node, (one) => visit(one, one !== node.name));
+      else ts.forEachChild(node, (one) => visit(one, value && ts.isJsxExpression(node)));
+    })(source, false);
+  }
+  return written;
+}
+
 const carries = (name: string, slots: Set<string>) => {
   const alias = ALIASES[name];
   if (alias?.family) return [...slots].some((s) => s === alias.family || s.startsWith(`${alias.family}-`));
@@ -133,7 +152,7 @@ describe('data-slot contract (runtime)', () => {
       return hit ? hit[0] : '(shared)';
     };
     const lines = new Set<string>();
-    for (const slots of observed.values()) for (const s of slots) lines.add(`${s}\t${ownerOf(s)}`);
+    for (const slots of [...observed.values(), slotsWritten()]) for (const s of slots) lines.add(`${s}\t${ownerOf(s)}`);
     const text = `${[...lines].sort().join('\n')}\n`;
     if (process.env.UPDATE_SLOTS) {
       writeFileSync(INVENTORY, text);

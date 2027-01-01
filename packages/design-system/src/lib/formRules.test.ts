@@ -92,6 +92,10 @@ describe('scanFormRules', () => {
     expect(formExceptions(source)).toEqual([{ line: 1, reason: 'the one light' }]);
   });
 
+  it('reads a very long line in good time', () => {
+    expect(ids('x: 1, '.repeat(20_000))).toEqual([]);
+  }, 1000);
+
   it('still finds a class on an element that shows code', () => {
     expect(ids('<pre><code className="rounded-full">SELECT</code></pre>')).toEqual(['radius']);
     expect(ids('<pre><code onClick={() => copy()} className="rounded-full">SELECT</code></pre>')).toEqual(['radius']);

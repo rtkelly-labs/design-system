@@ -80,6 +80,86 @@ describe('restyledPart', () => {
   });
 });
 
+describe('what is an assignment', () => {
+  it.each([
+    "const a = { ['--ds-radius' as string]: '0' };",
+    "const a = { ['--ds-radius' as keyof CSSProperties]: '0' };",
+    'const number = 4; const a = { "--ds-space-1": number };',
+    '<i style={{ width: 1, "--ds-space-1": size }} />',
+    'const props = { style: { "--ds-space-1": 0 } };',
+    "root.style.cssText = '--ds-space-1: 0';",
+    "root.setAttribute('style', '--ds-space-1: 0');",
+    'const sheet = `\n  --ds-space-1: 0;\n`;',
+    'const sheet = ":root { --ds-space-1: 0 }";',
+    '<i className="lg:[--ds-space-1:0]" />',
+    'const a = open ? { color: ink } : { "--ds-space-1": 0 };',
+    'const a = open ? own(size) : { "--ds-space-1": 0 };',
+    '<i style={open && { "--ds-space-1": 0 }} />',
+  ])('finds %s', (source) => expect(tsx(source)).toHaveLength(1));
+
+  it.each([
+    'type Values = { "--ds-space-1": Size };',
+    'interface Values extends Base { own: string; "--ds-space-1": Size }',
+    'const a = own as CSSProperties & { "--ds-space-1": Size };',
+    'const a: { "--ds-space-1": Size } = own;',
+    'function A({ style }: { style: { "--ds-space-1": Size } }) {}',
+    'const own = (size?: Size): { "--ds-space-1": Size } => made(size);',
+    'const label = "--ds-space-1: the unit";',
+    '<p>--ds-space-1: the unit</p>',
+    'const a = 1; // --ds-space-1: the unit',
+    "const a = 1; // { '--ds-space-1': 0 }",
+  ])('leaves %s', (source) => expect(tsx(source)).toEqual([]));
+
+  it('reads what follows an address, which is not a comment', () => {
+    expect(tsx('<p>https://a.example</p><i style={{ "--ds-space-1": 0 }} />')).toHaveLength(1);
+  });
+});
+
+describe('what a selector comes to', () => {
+  it.each([
+    '[data-slot=card] { all: unset }',
+    '[data-slot=card] { @apply bg-red-500 p-0; }',
+    '[data-slot=card] { @apply m-2 hover:p-0! }',
+    '.mine { @apply [&_[data-slot=card]]:p-0; }',
+    '.mine { @apply [--ds-space-1:0]; }',
+    ':is([data-slot=card], .mine) { color: red }',
+    '.mine :where(.a [data-slot=card]):hover { color: red }',
+    '[data-slot=card]:not(.a .b) { color: red }',
+  ])('finds %s', (source) => expect(css(source).length).toBeGreaterThan(0));
+
+  it.each([
+    '[data-slot=card] { @apply mt-2 w-full text-center; }',
+    '[data-slot=card] { @apply [&_.mine]:p-0; }',
+    '[data-slot=card] :not(.a) { color: red }',
+    '[data-slot=card] > :has(.a) { color: red }',
+    ':is([data-slot=card] .mine) { color: red }',
+    ':where([data-slot=card]) .mine { color: red }',
+  ])('leaves %s', (source) => expect(css(source)).toEqual([]));
+
+  it.each([
+    '[&_[data-slot=card]]:not-italic',
+    '[&_[data-slot=card]]:[all:unset]',
+    '*:data-[slot=card]:bg-surface-raised',
+    'lg:**:data-[slot=button]:hover:p-0',
+    '[&_.mine]:[&>[data-slot=card]]:p-0',
+    '[&_[data-slot=card]]:before:bg-surface-raised',
+  ])('finds the class %s', (name) => expect(tsx(`<i className="${name}" />`)).toEqual([name]));
+
+  it.each([
+    '*:data-[slot=card]:w-full',
+    '*:data-[slot=mine]:p-0',
+    'has-data-[slot=card]:p-0',
+    'group-data-[slot=card]:p-0',
+    '[&_[data-slot=card]]:[&_.mine]:[padding:0]',
+    '[&_[data-slot=card]]:*:p-0',
+  ])('leaves the class %s', (name) => expect(tsx(`<i className="${name}" />`)).toEqual([]));
+
+  it('does not take longer for each list inside another', () => {
+    const source = `${'.a, .b, .c, .d { '.repeat(14)}[data-slot=card] { color: red }${' }'.repeat(14)}`;
+    expect(css(source)).toHaveLength(1);
+  }, 1000);
+});
+
 it('says which line, in a stylesheet, a component and a page with styles', () => {
   const line = (file: string, source: string) => scanOverrideRules(file, source, SLOTS).map((f) => f.line);
   expect(line('a.css', '/* a\n b */\n:root {\n  --ds-space-1: 0;\n}')).toEqual([4]);
