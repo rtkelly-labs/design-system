@@ -1,6 +1,6 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { gained, ranks } from './ranks';
+import { gained, neighbour, ranks } from './ranks';
 
 const value = fc.oneof({ weight: 1, arbitrary: fc.constant(null) }, { weight: 6, arbitrary: fc.integer({ min: -5, max: 5 }) }, { weight: 2, arbitrary: fc.integer() });
 const table = fc.integer({ min: 1, max: 8 }).chain((moments) => fc.record({ moments: fc.constant(moments), rows: fc.array(fc.array(value, { minLength: moments, maxLength: moments }), { minLength: 1, maxLength: 12 }) }));
@@ -32,6 +32,13 @@ describe('ranks', () => {
         expect(x[at]! < y[at]!).toBe(x[at - 1]! < y[at - 1]!);
       }
     }));
+  });
+  it('finds the next row with the same place, either way', () => {
+    const places = ranks([[1, null, null], [null, null, 1], [null, 2, 0]], 3);
+    expect(neighbour(places, 0, 0, 1)).toEqual({ row: 2, moment: 1 });
+    expect(neighbour(places, 1, 2, -1)).toEqual({ row: 2, moment: 1 });
+    expect(neighbour(places, 2, 2, 1)).toBeUndefined();
+    expect(neighbour(places, 2, 1, 1)).toEqual({ row: 1, moment: 2 });
   });
   it('counts the places gained between the first and the last it has', () => {
     expect(gained([null, 5, 2, null])).toBe(3);

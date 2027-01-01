@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import { aboutWidth } from '../lib/chartText';
 import { RankChart, type RankChartRow } from './RankChart';
 
 const moments = ['Jan', 'Feb', 'Mar'];
@@ -24,6 +25,15 @@ describe('RankChart', () => {
     const { container } = render(<RankChart label="Errors" moments={moments} rows={rows} emphasis={['search']} />);
     expect(inColour(container)).toEqual(['search']);
     expect(readout(container)).toBe('search: from 1 to 2');
+  });
+  it('speaks of the first picked that is there, and otherwise of who went up the most', () => {
+    const { container, rerender } = render(<RankChart label="Errors" moments={moments} rows={rows} emphasis={['gone', 'search']} />);
+    expect(readout(container)).toBe('search: from 1 to 2');
+    for (const emphasis of [[], ['gone']]) {
+      rerender(<RankChart label="Errors" moments={moments} rows={rows} emphasis={emphasis} />);
+      expect(inColour(container)).toEqual([]);
+      expect(readout(container)).toBe('Up the most: checkout, from 2 to 1');
+    }
   });
   it('has none in colour when none moved up', () => {
     const { container } = render(<RankChart label="Errors" moments={['Jan']} rows={rows} />);
@@ -62,6 +72,42 @@ describe('RankChart', () => {
   it('says when there is nothing to rank', () => {
     render(<RankChart label="Errors" moments={moments} rows={[{ name: 'a', values: [null] }]} />);
     screen.getByText('No data to show.');
+  });
+
+  it('keeps every name clear of the others and of the marks, and inside the chart', async () => {
+    const long = fc.constantFrom<string>('api', 'search', 'notifications-service', 'a-very-long-name-of-a-service-in-eu-west-2');
+    const table = fc.integer({ min: 1, max: 12 }).chain((count) => fc.record({
+      moments: fc.uniqueArray(fc.constantFrom('Jan', 'September 2026', 'Week 41, 2026', 'Q3').chain((name) => fc.nat(99).map((i) => `${name} ${i}`)), { minLength: count, maxLength: count }),
+      rows: fc.array(fc.record({ name: long, values: fc.array(fc.option(fc.nat(9), { freq: 2 }), { minLength: count, maxLength: count }) }), { minLength: 1, maxLength: 6 }),
+      picked: fc.nat(5),
+    })).filter((given) => given.rows.some((row) => row.values.some((value) => value !== null)));
+    await fc.assert(fc.property(table, (given) => {
+      const rows = given.rows.map((row, i) => ({ ...row, name: `${row.name} ${i}` }));
+      const { container, unmount } = render(<RankChart label="Any" moments={given.moments} rows={rows} emphasis={rows.slice(given.picked, given.picked + 1).map((row) => row.name)} />);
+      const at = (element: Element, name: string) => Number(element.getAttribute(name));
+      const moved = (element: Element) => Number(/translate\(([-\d.]+)/.exec(element.closest('[transform]')!.getAttribute('transform')!)![1]);
+      const written = (text: Element): [from: number, to: number] => {
+        const wide = aboutWidth(text.textContent!, text.classList.contains('type-strong'));
+        const from = at(text, 'x') - ({ end: wide, middle: wide / 2 }[text.getAttribute('text-anchor') ?? ''] ?? 0);
+        return [from, from + wide];
+      };
+      const clear = (spans: [number, number][]) => spans.sort((a, b) => a[0] - b[0]).every((span, i, all) => i === 0 || span[0] >= all[i - 1]![1]);
+      const lines = new Map<number, [number, number][]>();
+      const add = (y: number, span: [number, number]) => lines.set(y, [...(lines.get(y) ?? []), span]);
+      for (const mark of container.querySelectorAll('[role=gridcell] rect')) add(at(mark, 'y') + at(mark, 'height') / 2, [at(mark, 'x'), at(mark, 'x') + at(mark, 'width')]);
+      for (const name of container.querySelectorAll('[role=row] > text, svg > [aria-hidden] > text')) add(at(name, 'y'), written(name));
+      for (const spans of lines.values()) expect(clear(spans)).toBe(true);
+      const plot = container.querySelector('svg > g')!;
+      const under = [...plot.querySelectorAll('g > g > text')].map((text): [number, number] => {
+        const [from, to] = written(text);
+        return [moved(text) + from, moved(text) + to];
+      });
+      expect(clear(under)).toBe(true);
+      const left = moved(plot);
+      expect(left + under[0]![0]).toBeGreaterThanOrEqual(0);
+      expect(left + under.at(-1)![1]).toBeLessThanOrEqual(640);
+      unmount();
+    }), { numRuns: 60, examples: [[{ moments: ['a', 'b', 'c', 'd'], picked: 5, rows: [0, 1, 2, 3].map((i) => ({ name: 'notifications-service', values: [0, 1, 2, 3].map((at) => (at === i ? 1 : null)) })) }]] });
   });
 
   it('draws one mark for every number, whatever they are', async () => {

@@ -475,6 +475,10 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-layout-splitpane--horizontal', snapshot: 'splitpane-horizontal.png' },
   { id: 'components-layout-splitpane--vertical', snapshot: 'splitpane-vertical.png' },
   { id: 'components-layout-splitpane--stacked', snapshot: 'splitpane-stacked.png' },
+  // `ItemList` with columns, in a pane that has no room for them, and with no groups.
+  { id: 'components-data-itemlist--grouped', snapshot: 'itemlist-grouped.png' },
+  { id: 'components-data-itemlist--in-a-narrow-pane', snapshot: 'itemlist-in-a-narrow-pane.png' },
+  { id: 'components-data-itemlist--under-a-heading', snapshot: 'itemlist-under-a-heading.png' },
   { id: 'components-data-alertlist--mixed', snapshot: 'alertlist-mixed.png' },
   { id: 'components-data-alertlist--long-name-with-actions', snapshot: 'alertlist-long-name-with-actions.png' },
   { id: 'components-data-alertlist--filtered', snapshot: 'alertlist-filtered.png' },

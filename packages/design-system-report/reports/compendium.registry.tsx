@@ -97,6 +97,7 @@ import * as FilterBarStories from '../../design-system/src/stories/FilterBar.sto
 import * as ServiceMapStories from '../../design-system/src/stories/ServiceMap.stories';
 import * as DependencyCircleStories from '../../design-system/src/stories/DependencyCircle.stories';
 import * as AlertListStories from '../../design-system/src/stories/AlertList.stories';
+import * as ItemListStories from '../../design-system/src/stories/ItemList.stories';
 import * as IncidentTimelineStories from '../../design-system/src/stories/IncidentTimeline.stories';
 import * as FreshnessIndicatorStories from '../../design-system/src/stories/FreshnessIndicator.stories';
 import * as ResourceStateStories from '../../design-system/src/stories/ResourceState.stories';
@@ -501,6 +502,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'ServiceMap', rungs: ['sketch'], group: 'Data display', height: 59, layout: 'stack', states: fromStories(ServiceMapStories, ['Checkout']) },
   { component: 'DependencyCircle', rungs: ['sketch'], group: 'Code', height: 152, layout: 'stack', states: fromStories(DependencyCircleStories, ['Selected']) },
   { component: 'AlertList', rungs: ['sketch'], group: 'Data display', height: 145, layout: 'stack', states: fromStories(AlertListStories, ['Mixed']) },
+  { component: 'ItemList', rungs: ['sketch'], group: 'Data display', height: 82, layout: 'stack', states: fromStories(ItemListStories, ['Grouped']) },
   { component: 'IncidentTimeline', rungs: ['sketch'], group: 'Data display', height: 163, layout: 'stack', states: fromStories(IncidentTimelineStories, ['Resolved']) },
   { component: 'IdChip', group: 'Data display', height: 75, layout: 'stack', states: fromStories(IdChipStories, ['InTable']) },
   { component: 'SeverityBadge', group: 'Feedback', height: 88, layout: 'side', states: fromStories(SeverityBadgeStories, ['LogLevels', 'AlertStates', 'SeverityWithState']) },
