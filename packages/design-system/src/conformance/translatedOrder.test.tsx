@@ -8,7 +8,7 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '../components/LocaleProvider';
-import { pseudoArabic } from './pseudoArabic';
+import { ar } from './languages/ar';
 import { Frame, subjects } from './subjects';
 
 const ARABIC = /[\u0600-\u06ff]/;
@@ -47,7 +47,7 @@ describe('a translated sentence inside a chart runs its own way (ADR 0025)', asy
     let drawn = 0;
     for (const props of candidates) {
       try {
-        render(<div dir="rtl"><LocaleProvider locale="ar" messages={pseudoArabic}><Frame><Component {...props} /></Frame></LocaleProvider></div>);
+        render(<div dir="rtl"><LocaleProvider locale="ar" messages={ar}><Frame><Component {...props} /></Frame></LocaleProvider></div>);
       } catch {
         // Props for another component of the same story file.
         cleanup();

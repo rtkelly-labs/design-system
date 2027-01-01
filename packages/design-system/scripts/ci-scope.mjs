@@ -27,15 +27,16 @@ const EVERY = [/^\.github\/workflows\/ci\.yml$/, /^\.github\/actions\//, /^packa
 
 /** The paths each deferred suite is about. A change to one of them runs the suite on the pull request. */
 export const RULES = {
-  // `test:a11y`, `test:edges` and `test:backgrounds`. The tokens and the
+  // `test:a11y`, `test:edges`, `test:languages` and `test:backgrounds`. The tokens and the
   // stylesheets reach every story, and the specs and what they import are the
   // suites themselves. `tests/visual.spec.ts` is left out on purpose: every new
   // component adds a row there, and while it counted, 20 of the first 27 runs
   // under these rules ran all three suites and only 4 of them had another reason to.
   browser: [
-    new RegExp(`^${PKG}tests/(a11y|edges|backgrounds)\\.spec\\.ts$`),
+    new RegExp(`^${PKG}tests/(a11y|edges|languages|backgrounds)\\.spec\\.ts$`),
     new RegExp(`^${PKG}tests/((story-ready|edges)\\.ts|edges\\.baseline\\.json)$`),
     new RegExp(`^${PKG}playwright\\.config\\.ts$`),
+    new RegExp(`^${PKG}src/conformance/languages/`),
     new RegExp(`^${PKG}src/theme/`),
     new RegExp(`^${PKG}src/[^/]+\\.css$`),
     new RegExp(`^${PKG}src/lib/backgrounds/`),

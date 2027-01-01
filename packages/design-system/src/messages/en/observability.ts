@@ -2,7 +2,10 @@
  * What these components say by themselves, in English (ADR 0024). One export for each component, named as the
  * component is, so a bundler keeps only the ones that are drawn.
  */
+import { nounForm, type Noun } from '../noun';
 import { number, plural } from '../plural';
+
+const POINT: Noun = ['point', 'points'];
 
 /**
  * A count and how the component writes it short: `[1204, '1.2k']`. The count chooses the plural, and the short form
@@ -17,6 +20,8 @@ const plain = (count: number, one: string, other: string): string => `${count} $
 
 type AlertStateName = 'firing' | 'pending' | 'acknowledged' | 'silenced' | 'resolved';
 
+const ALERT_STATE: Record<AlertStateName, string> = { firing: 'firing', pending: 'pending', acknowledged: 'acknowledged', silenced: 'silenced', resolved: 'resolved' };
+
 export const alertList = {
   /** The header's title. */
   heading: 'Alerts',
@@ -29,11 +34,11 @@ export const alertList = {
   /** The name of the group of filter buttons in the header. */
   filter: 'Filter by state',
   /** A state, on its filter button. */
-  state: (state: AlertStateName): string => state,
+  state: (state: AlertStateName): string => ALERT_STATE[state],
   /** The name of a row's sparkline. */
   trend: (name: string) => `${name} trend`,
   /** At the end of a row: how long the alert has been in its state. `elapsed` is written already: `12m`. */
-  duration: (state: AlertStateName, elapsed: string) => (state === 'resolved' ? `resolved ${elapsed} ago` : `${state} for ${elapsed}`),
+  duration: (state: AlertStateName, elapsed: string) => (state === 'resolved' ? `resolved ${elapsed} ago` : `${ALERT_STATE[state]} for ${elapsed}`),
 };
 
 export const barChart = {
@@ -65,7 +70,7 @@ export const dependencyCircle = {
   /** The name of the list under the drawing that says what each mark means. */
   key: 'Key',
   /** In the key: a plain line. Says how to see its direction until something is selected. */
-  keyUses: (selected: boolean) => (selected ? 'Uses' : 'Uses. Select a name to see which way'),
+  keyUses: (selected: boolean): string => (selected ? 'Uses' : 'Uses. Select a name to see which way'),
   /** In the key: a line in the accent colour. */
   keySelected: 'To or from the selection',
   /** In the key: a line in the danger colour. */
@@ -206,14 +211,10 @@ export const latencyHistogram = {
 export const scatterChart = {
   /** The name of the chart: what is measured up, by what is measured across. */
   title: (yLabel: string, xLabel: string) => `${yLabel} by ${xLabel}`,
-  /** What one point is called, when the author does not say. */
-  nounOne: 'point',
-  /** What several points are called, when the author does not say. */
-  nounSeveral: 'points',
-  /** In place of the chart, when there is no point. `several` is the author's noun. */
-  empty: (several: string) => `No ${several} to draw.`,
-  /** How many points there are, under the chart and in its description. `one` and `several` are the author's nouns. */
-  count: (count: number, one: string, several: string) => `${number(count)} ${plural(count, one, several)}`,
+  /** In place of the chart, when there is no point. `noun` is the author's word for one. */
+  empty: (noun?: Noun) => `No ${nounForm(noun ?? POINT, 0, 'en')} to draw.`,
+  /** How many points there are, under the chart and in its description. `noun` is the author's word for one. */
+  count: (count: number, noun?: Noun) => `${number(count)} ${nounForm(noun ?? POINT, count, 'en')}`,
   /** One point, read out and written under the chart. The values are written already. */
   point: (name: string, xLabel: string, x: string, yLabel: string, y: string) => `${name}. ${xLabel}: ${x}. ${yLabel}: ${y}`,
   /** The chart's description. `count` is written by `count`, and `selected` by `point`. */

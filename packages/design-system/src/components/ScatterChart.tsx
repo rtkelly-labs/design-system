@@ -8,6 +8,7 @@ import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
 import { cn, recipe } from '../lib/recipe';
 import { scatterChart as scatterChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
+import type { Noun } from '../messages/noun';
 import { formatNumber } from '../lib/format';
 import { useLocale, useMessages } from './LocaleProvider';
 
@@ -55,8 +56,8 @@ export interface ScatterChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   defaultSelectedId?: string | null;
   /** Called with the id that a click, Enter or Space selects, or `null` when Escape clears it. */
   onSelectedChange?: (id: string | null) => void;
-  /** What a point is, one and several. Default: the `nounOne` and `nounSeveral` messages, `point` and `points`. */
-  noun?: readonly [one: string, several: string];
+  /** What a point is: one and several, or a form for each plural category of your language. Default: `['point', 'points']`. */
+  noun?: Noun;
   /** Format a horizontal value. Default: with thousands separators. */
   formatX?: (value: number) => string;
   /** Format a vertical value. Default: with thousands separators. */
@@ -124,7 +125,7 @@ export function ScatterChart(
     selectedId: selectedProp,
     defaultSelectedId = null,
     onSelectedChange,
-    noun: nounProp,
+    noun,
     formatX: givenFormatX,
     formatY: givenFormatY,
     height: outerHeight = 280,
@@ -140,7 +141,6 @@ export function ScatterChart(
   const written = useCallback((value: number) => format(value, locale), [locale]);
   const formatX = givenFormatX ?? written;
   const formatY = givenFormatY ?? written;
-  const noun = nounProp ?? [messages.nounOne, messages.nounSeveral];
   const title = titleProp ?? messages.title(yLabel, xLabel);
   const styles = scatterChart();
   const zoom = useChartZoom();
@@ -215,7 +215,7 @@ export function ScatterChart(
   if (!points.length) {
     return (
       <div ref={ref} data-slot="scatter-chart" data-empty="" {...props} dir="ltr" className={styles.root({ className })}>
-        <p dir="auto" className={styles.empty()}>{messages.empty(noun[1])}</p>
+        <p dir="auto" className={styles.empty()}>{messages.empty(noun)}</p>
       </div>
     );
   }
@@ -223,7 +223,7 @@ export function ScatterChart(
   const indexOf = (pointId: string | null) => points.findIndex((point) => point.id === pointId);
   const active = points[indexOf(activeId)] ?? selected ?? points[points.length - 1]!;
   const shown = points[indexOf(hoverId)] ?? (focused ? active : selected);
-  const many = messages.count(points.length, noun[0], noun[1]);
+  const many = messages.count(points.length, noun);
 
   const nearest = (event: MouseEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();

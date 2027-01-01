@@ -5,6 +5,7 @@ import { CodeLines, CodePath } from '../../lib/CodeLines';
 import { recipe } from '../../lib/recipe';
 import { referenceList as referenceListMessages } from '../../messages/en/review';
 import { withLabels, type Labels } from '../../messages/messages';
+import type { Noun } from '../../messages/noun';
 
 const referenceList = recipe({
   slots: {
@@ -24,8 +25,8 @@ export interface ReferenceListProps extends Omit<HTMLAttributes<HTMLDivElement>,
   references: readonly CodeReference[];
   /** How many files start open. Default 3. Printing prints only what is open. */
   openFiles?: number;
-  /** What a place is, one and several. Default `use` and `uses`, which are its messages. */
-  noun?: readonly [one: string, several: string];
+  /** What a place is: one and several, or a form for each plural category of your language. Default `use` and `uses`, which are its messages. */
+  noun?: Noun;
   /** Wrap long lines instead of scrolling them. */
   wrap?: boolean;
   /** Said when there are none. Default: its `empty` message. */

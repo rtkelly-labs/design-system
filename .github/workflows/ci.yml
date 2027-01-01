@@ -880,6 +880,15 @@ jobs:
           PLAYWRIGHT_JSON_OUTPUT_FILE: telemetry/edges.json
         run: pnpm test:edges
 
+      # The test languages (`tests/languages.spec.ts`): one story of each component in every one,
+      # on a phone and on a desk. It fails on a story that throws, or that is wider than its page
+      # where it is not in English. Same build, same browser.
+      - name: Run Language Tests
+        if: steps.verdict.outputs.cache-hit != 'true' && needs.queue.outputs.passed != 'true' && needs.scope.outputs.defer-browser != 'true'
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: telemetry/languages.json
+        run: pnpm test:languages
+
       # Generated backgrounds (`tests/backgrounds.spec.ts`): the SVG is the reference, and the
       # canvas that plays each one has to draw the same picture. Same browser, no Storybook,
       # and about ten seconds for all of them.

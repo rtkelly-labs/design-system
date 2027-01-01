@@ -5,6 +5,7 @@ import { dependencyLayers, type DependencyGraph, type DependencyLayer, type Depe
 import { recipe } from '../../lib/recipe';
 import { dependencyLayers as dependencyLayersMessages } from '../../messages/en/review';
 import type { Labels } from '../../messages/messages';
+import type { Noun } from '../../messages/noun';
 import { useMessages } from '../LocaleProvider';
 
 /** A layer's box and the space under it, which the lines beside them are drawn to, in sixteenths of a rem. */
@@ -48,8 +49,8 @@ export interface DependencyLayersProps extends Omit<HTMLAttributes<HTMLDivElemen
   layers?: readonly string[];
   /** `down`, the default, lets a layer use any layer under it. `next` lets it use only the one right under it. */
   rule?: DependencyLayerRule;
-  /** What is in a layer, one and several. Default `item` and `items`, which are its messages. */
-  noun?: readonly [one: string, several: string];
+  /** What is in a layer: one and several, or a form for each plural category of your language. Default `item` and `items`, which are its messages. */
+  noun?: Noun;
   /** Called when the reader asks for the lines behind a link: `from` uses `to`. Adds a "Lines" button to each link that breaks the rule. Show a `DependencyLink` for it. */
   onLinkSelect?: (link: { from: string; to: string }) => void;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). */
