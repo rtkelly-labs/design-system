@@ -47,16 +47,17 @@ export function axisNumbers(ticks: readonly number[], locale?: string): Write {
 /**
  * Ways to write a chart's values, the most exact first. Each has one unit and one number of decimals for all of them:
  * 12.8k and 9.3k, then 13k and 9k. They stop before two bars that can be told apart would read the same. Under 10,000
- * there is one way, as they are.
+ * there is one way, as they are. Given the `ends` of an axis in place of its values, that holds for any two between them.
  */
-export function valueNumbers(values: readonly number[], locale?: string): Write[] {
+export function valueNumbers(values: readonly number[], locale?: string, ends = false): Write[] {
   const write = plain(locale);
   const most = Math.max(0, ...values.map(Math.abs));
   const unit = most < 1e4 ? undefined : UNITS.find(([size]) => most >= size);
   if (!unit) return [write];
   const [size, letter] = unit;
   const whole = Math.floor(Math.log10(most / size));
-  const ways = Array.from({ length: Math.max(1, 3 - whole) }, (_, i) => Math.max(0, 2 - whole - i)).map((digits): Write => (value) => {
+  const decimals = Array.from({ length: Math.max(1, 3 - whole) }, (_, i) => Math.max(0, 2 - whole - i));
+  const ways = decimals.map((digits): Write => (value) => {
     // Nobody says 0.6k.
     if (Math.abs(value) < size) return size === 1e3 ? write(Math.round(value)) : axisNumbers([0, value], locale)(value);
     return `${withMinus(formatNumber(value / size, locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }))}${letter}`;
@@ -64,6 +65,7 @@ export function valueNumbers(values: readonly number[], locale?: string): Write[
   const sorted = [...values].sort((a, b) => a - b);
   return ways.filter((way, i) => {
     if (i === 0) return true;
+    if (ends) return size / 10 ** decimals[i]! <= 0.05 * most;
     const first = new Map<string, number>();
     return sorted.every((value) => {
       const text = way(value);
@@ -166,8 +168,8 @@ export function placeNotes(measure: TextWidth, notes: readonly Note[], width: nu
 export interface Level { y: number; /** The ways to write it, the longest first. */ texts: readonly string[]; /** How much it matters. */ weight: number }
 /** Where the words of each level go, from the right-hand edge: over its line, or under it, or as near as the others allow. The least important is the first to be left out. */
 export function placeLevels(measure: TextWidth, levels: readonly Level[], width: number, height: number): ({ y: number; text: string } | undefined)[] {
-  const order = levels.map((_, i) => i).sort((a, b) => levels[b]!.y - levels[a]!.y);
-  let kept = order.filter((i) => levels[i]!.y >= 0 && levels[i]!.y <= height);
+  const drawn = levels.map((_, i) => i).filter((i) => levels[i]!.y >= 0 && levels[i]!.y <= height);
+  let kept = [...drawn].sort((a, b) => levels[b]!.y - levels[a]!.y);
   while (kept.length) {
     const out: ({ y: number; text: string } | undefined)[] = levels.map(() => undefined);
     const ok = kept.every((i) => {
@@ -175,7 +177,7 @@ export function placeLevels(measure: TextWidth, levels: readonly Level[], width:
       const text = texts.find((t) => measure(t, true) <= width) ?? cutName(measure, texts[texts.length - 1]!, width, true);
       const at = [-4, 13, -4 - LINE, 13 + LINE, -4 - 2 * LINE].map((d) => y + d).find((t) => t >= 9 && t <= height - 2
         && out.every((o) => !o || Math.abs(o.y - t) >= LINE)
-        && !levels.some((other) => other.y >= t - 11 && other.y <= t + 2));
+        && !drawn.some((other) => levels[other]!.y >= t - 11 && levels[other]!.y <= t + 2));
       if (at !== undefined) out[i] = { y: at, text };
       return at !== undefined;
     });
@@ -205,8 +207,10 @@ export function breakNames(measure: TextWidth, names: readonly string[], room: n
 /** A name cut to a width. Its end is usually what tells it from its neighbours, so the middle goes. */
 export function cutName(measure: TextWidth, name: string, room: number, strong = false): string {
   if (measure(name, strong) <= room) return name;
-  for (let keep = name.length - 1; keep > 2; keep -= 1) {
-    const text = `${name.slice(0, Math.ceil(keep / 2))}…${name.slice(name.length - Math.floor(keep / 2))}`;
+  // As a reader counts them: an emoji is one, however many code units it takes.
+  const characters = Array.from(new Intl.Segmenter().segment(name), ({ segment }) => segment);
+  for (let keep = characters.length - 1; keep > 2; keep -= 1) {
+    const text = `${characters.slice(0, Math.ceil(keep / 2)).join('')}…${characters.slice(characters.length - Math.floor(keep / 2)).join('')}`;
     if (measure(text, strong) <= room) return text;
   }
   return '…';
