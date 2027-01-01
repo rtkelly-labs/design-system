@@ -48,9 +48,9 @@ export interface PreparedVariant {
 
 /** Where the samples app sits inside a monorepo checkout. */
 export const SAMPLES_DIR = path.join('apps', 'samples');
-const SAMPLES = '@rtkelly-labs/design-system-samples';
+const SAMPLES = '@umbound/design-system-samples';
 const PACKAGE_DIR = 'packages/design-system';
-const PACKAGE = '@rtkelly-labs/design-system';
+const PACKAGE = '@umbound/design-system';
 
 /** The package a variant's samples are built on: the one beside them, or another commit's. */
 type PackageSource = { kind: 'local' } | { kind: 'git'; sha: string };

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, DownloadIcon, GitBranchIcon, RocketIcon } from '@rtkelly-labs/design-system';
+import { Button, DownloadIcon, GitBranchIcon, RocketIcon } from '@umbound/design-system';
 
 export default function ButtonWithIcon() {
   return (

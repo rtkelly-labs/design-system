@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { A11yMenu } from '@rtkelly-labs/design-system';
+import { A11yMenu } from '@umbound/design-system';
 
 /**
  * The one strip of site on a sample page: a way back, the same composition in

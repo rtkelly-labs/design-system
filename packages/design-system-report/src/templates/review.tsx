@@ -14,7 +14,7 @@
  * This file is shipped as a reference and is not imported by the package.
  */
 
-import { DEFAULT_REVIEW_REPORT, ReviewReportPage, type ReviewReportData } from '@rtkelly-labs/design-system';
+import { DEFAULT_REVIEW_REPORT, ReviewReportPage, type ReviewReportData } from '@umbound/design-system';
 
 const report: ReviewReportData = DEFAULT_REVIEW_REPORT;
 
