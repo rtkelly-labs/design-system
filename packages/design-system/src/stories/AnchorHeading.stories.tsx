@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, spyOn } from 'storybook/test';
 import { AnchorHeading } from '../components/docs/AnchorHeading';
 
 const meta: Meta<typeof AnchorHeading> = {
@@ -34,4 +35,16 @@ export const Levels: Story = {
 /** A page title is not a section, so it does not need a copyable anchor. */
 export const WithoutAnchor: Story = {
   args: { level: 1, id: 'title', anchor: false, children: 'Page title' },
+};
+
+/** The browser refused the copy, and the link says so in place of its label. */
+export const CopyFailed: Story = {
+  args: { level: 2, id: 'composition', children: 'Composition' },
+  play: async ({ canvas, userEvent }) => {
+    // Both routes: the clipboard refuses, and so does the older command.
+    spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('denied'));
+    spyOn(document, 'execCommand').mockReturnValue(false);
+    await userEvent.click(canvas.getByRole('link', { name: 'Copy link to this section' }));
+    await expect(await canvas.findByRole('status')).toHaveTextContent('Copy failed');
+  },
 };

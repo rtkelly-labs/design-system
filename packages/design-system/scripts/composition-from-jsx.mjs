@@ -31,7 +31,11 @@ const COMPONENTS = {
   Badge: ['badge', {}],
   Tag: ['tag', {}],
 };
+/** What an element is read as when nothing can be said of it: a mark with no words, which no rule asks about. */
+const UNKNOWN = 'spinner';
 const FIELDS = new Set(['Input', 'Select']);
+/** More than this and a button's words are long. `usual` in `harness/registry.tsx` is fourteen, and `long` is over forty. */
+const SHORT = 24;
 const HOLDS = { stack: ['children'], inline: ['children'], toolbar: ['children', 'actions'], card: ['children'], 'field-action': ['children'], cell: ['children'], empty: ['action'] };
 
 const nameOf = (element) => (element.openingElement.name.type === 'JSXIdentifier' ? element.openingElement.name.name : '');
@@ -44,6 +48,21 @@ function valueOf(element, name) {
   if (at.value === null) return 'true';
   const value = at.value.type === 'JSXExpressionContainer' ? at.value.expression : at.value;
   return value.type === 'Literal' ? String(value.value) : null;
+}
+
+/** The words written in an element, as one line. What only a run would tell is left out, so this is the least they can be. */
+const wordsIn = (element) => textOf(element).replace(/\s+/g, ' ').trim();
+const textOf = (element) => element.children.map((one) => {
+  if (one.type === 'JSXText') return one.value;
+  if (one.type === 'JSXElement') return isPlain(one) ? textOf(one) : '';
+  const value = one.type === 'JSXExpressionContainer' && one.expression.type === 'Literal' ? one.expression.value : undefined;
+  return ['string', 'number'].includes(typeof value) ? String(value) : '';
+}).join('');
+
+/** True for an HTML element whose words are drawn, as far as its classes say. */
+function isPlain(element) {
+  const classes = valueOf(element, 'className');
+  return /^[a-z]/.test(nameOf(element)) && classes !== null && !/(?:^|\s)(?:sr-only|hidden)(?:\s|$)/.test(classes ?? '');
 }
 
 /** What a condition can come to, one entry for each branch of a chain. */
@@ -96,22 +115,30 @@ function sceneOf(root, others, choose) {
     });
     if (!Object.hasOwn(COMPONENTS, name) || others.has(name)) {
       // Any other element decides the width of what is in it, as far as can be told from here.
-      return /^[a-z]/.test(name) ? holding('cell', {}) : leaf('text');
+      if (!/^[a-z]/.test(name) || !element.children.length) return leaf(UNKNOWN);
+      const cell = holding('cell', {});
+      if (!wordsIn(element) || !cell.slots.children.length) return cell;
+      // Its words are a part of their own, or an icon beside them would be all that is seen.
+      const words = `j${++made}`;
+      from.set(words, element);
+      cell.slots.children.push({ id: words, part: 'cell', props: {}, slots: {} });
+      return cell;
     }
     const [part, reads] = COMPONENTS[name];
     // A spread can bring any prop, so nothing can be said of the ones that are not written.
-    if (element.openingElement.attributes.some((at) => at.type === 'JSXSpreadAttribute')) return part in HOLDS ? holding('cell', {}) : leaf('text');
+    if (element.openingElement.attributes.some((at) => at.type === 'JSXSpreadAttribute')) return part in HOLDS ? holding('cell', {}) : leaf(UNKNOWN);
     const props = {};
     for (const [prop, source] of Object.entries(reads)) {
       const [attributeName, words] = Array.isArray(source) ? source : [source, null];
       const value = valueOf(element, attributeName);
-      if (value === null) return part in HOLDS ? holding('cell', {}) : leaf('text');
+      if (value === null) return part in HOLDS ? holding('cell', {}) : leaf(UNKNOWN);
       if (value !== undefined) props[prop] = words ? words[value] : value;
     }
+    if (name === 'Button' && wordsIn(element).length > SHORT) props.words = 'long';
     if (FIELDS.has(name)) props.label = attribute(element, 'label') ? valueOf(element, 'labelPlacement') ?? 'above' : 'none';
     const classes = valueOf(element, 'className') ?? '';
     // Its edge is taken off, which is how a part gives up being a box inside another.
-    if (/(?:^|\s)border-0(?:\s|$)/.test(classes)) return part in HOLDS ? holding('cell', {}) : leaf('text');
+    if (/(?:^|\s)border-0(?:\s|$)/.test(classes)) return part in HOLDS ? holding('cell', {}) : leaf(UNKNOWN);
     // A width of its own, given by class.
     const sized = /(?:^|\s)(?:[a-z]+:)?(?:w-(?!full)|basis-|flex-1|grow)/.test(classes);
     const node = part in HOLDS ? holding(part, props) : { id, part, props, slots: {} };
