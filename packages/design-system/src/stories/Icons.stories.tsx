@@ -85,7 +85,7 @@ export const DrawnHere: Story = {
         <div key={name} className="grid gap-3">
           <span className="text-sm text-content-muted">{name.replace(/Icon$/, '')}</span>
           {(['sm', 'lg', '2xl'] as const).map((size) => (
-            <div key={size} className="flex items-center gap-6">
+            <div key={size} className="flex flex-wrap items-center gap-6">
               {[WorkflowIcon, SlidersIcon, Each, NetworkIcon, TerminalIcon, CodeIcon].map((One, index) => <One key={index} size={size} />)}
             </div>
           ))}
