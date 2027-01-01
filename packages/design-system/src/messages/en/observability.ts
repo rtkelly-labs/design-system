@@ -213,7 +213,7 @@ export const boxPlot = {
   empty: 'No data to show.',
   /** Under the chart, when no row is pointed at: how to read a box. `far` is when there are dots, `past` when some are too far out to draw, and `few` when a row has every number as a dot and no box. */
   how: (far: boolean, past: boolean, few = false) =>
-    `The line is the median${far && !few ? ', the box holds half of them, and a dot is one far out.' : ' and the box holds half of them.'}${few ? (far ? ' A dot is one far out or, where there is no box, each of them.' : ' Where there is no box, a dot is each of them.') : ''}${past ? ' Any past the edge are counted there.' : ''}`,
+    `The line is the median${far && !few ? ', the box holds half of them, and a dot is one far out.' : ' and the box holds half of them.'}${few ? (far ? ' A dot is one far out or, where there is no box, each of them.' : ' Where there is no box, a dot is each of them.') : ''}${past ? ' Any past an edge are counted at the end of the row.' : ''}`,
   /** The same, when there are too few in every row for a box. */
   howFew: 'A dot is one of them, and the line is the median.',
   /** One row, read out and written under the chart. The numbers are written already. `far` is how many are far out. */
@@ -223,8 +223,10 @@ export const boxPlot = {
   few: (name: string, median: string, values: string) => `${name}: median ${median}, of ${values}.`,
   /** A row with no number. */
   none: (name: string) => `${name}: no data`,
-  /** At the end of a row, for the ones too far out to draw. `most` is the largest of them, written already. */
+  /** At the end of a row, for the ones too large to draw. `most` is the largest of them, written already. */
   past: (count: number, most: string) => `+${number(count)}, to ${most}`,
+  /** The same, for the ones too small. `least` is the smallest of them. */
+  pastLow: (count: number, least: string) => `+${number(count)}, down to ${least}`,
   /** The chart's description. */
   summary: (rows: number) => `${number(rows)} ${plural(rows, 'row', 'rows')}.`,
 };
