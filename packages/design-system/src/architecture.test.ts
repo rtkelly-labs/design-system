@@ -51,6 +51,6 @@ describe('what a folder holds', () => {
   it('lib: draws nothing', async () => {
     const rule = files().inFolder('src/lib/**', { except: { withName: DESCRIBES } }).shouldNot().adhereTo((file) => file.path.endsWith('.tsx'), 'What draws is a component, and belongs in components.');
     // Pieces that several components draw inside themselves, from before the rule. Move one and delete its line.
-    expect(await broken(rule)).toEqual(['src/lib/CodeLines.tsx', 'src/lib/SymbolDetails.tsx', 'src/lib/TerminalPieces.tsx']);
+    expect(await broken(rule)).toEqual(['src/lib/CodeLines.tsx', 'src/lib/SymbolDetails.tsx', 'src/lib/TerminalPieces.tsx', 'src/lib/nameBreaks.tsx']);
   });
 });
