@@ -51,7 +51,19 @@ function valueOf(element, name) {
 }
 
 /** The words written in an element, as one line. What only a run would tell is left out, so this is the least they can be. */
-const wordsIn = (element) => element.children.map((one) => (one.type === 'JSXText' ? one.value : one.type === 'JSXExpressionContainer' && one.expression.type === 'Literal' && ['string', 'number'].includes(typeof one.expression.value) ? String(one.expression.value) : '')).join('').replace(/\s+/g, ' ').trim();
+const wordsIn = (element) => textOf(element).replace(/\s+/g, ' ').trim();
+const textOf = (element) => element.children.map((one) => {
+  if (one.type === 'JSXText') return one.value;
+  if (one.type === 'JSXElement') return isPlain(one) ? textOf(one) : '';
+  const value = one.type === 'JSXExpressionContainer' && one.expression.type === 'Literal' ? one.expression.value : undefined;
+  return ['string', 'number'].includes(typeof value) ? String(value) : '';
+}).join('');
+
+/** True for an HTML element whose words are drawn, as far as its classes say. */
+function isPlain(element) {
+  const classes = valueOf(element, 'className');
+  return /^[a-z]/.test(nameOf(element)) && classes !== null && !/(?:^|\s)(?:sr-only|hidden)(?:\s|$)/.test(classes ?? '');
+}
 
 /** What a condition can come to, one entry for each branch of a chain. */
 const branches = (node) => (node?.type === 'ConditionalExpression' ? [...branches(node.consequent), ...branches(node.alternate)] : [node]);
@@ -103,7 +115,14 @@ function sceneOf(root, others, choose) {
     });
     if (!Object.hasOwn(COMPONENTS, name) || others.has(name)) {
       // Any other element decides the width of what is in it, as far as can be told from here.
-      return /^[a-z]/.test(name) && element.children.length ? holding('cell', {}) : leaf(UNKNOWN);
+      if (!/^[a-z]/.test(name) || !element.children.length) return leaf(UNKNOWN);
+      const cell = holding('cell', {});
+      if (!wordsIn(element) || !cell.slots.children.length) return cell;
+      // Its words are a part of their own, or an icon beside them would be all that is seen.
+      const words = `j${++made}`;
+      from.set(words, element);
+      cell.slots.children.push({ id: words, part: 'cell', props: {}, slots: {} });
+      return cell;
     }
     const [part, reads] = COMPONENTS[name];
     // A spread can bring any prop, so nothing can be said of the ones that are not written.

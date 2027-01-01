@@ -42,9 +42,10 @@ const holding = (text: string) =>
 /** An element that shows code, where a character is what it is. */
 const SHOWS_CODE = /<(code|pre|kbd|samp|Kbd|InlineCode|CodeBlock)\b(?:=>|[^<>])*(?<!\/)>[\s\S]*?<\/\1\s*>/g;
 
-const blankBetween = (text: string) => `>${text.slice(1, -1).replace(/[^\n]/g, ' ')}<`;
+/** A tag, or what is between two. A tag can hold the `>` of an arrow function. */
+const TAG_OR_TEXT = /(<\/?[A-Za-z](?:=>|[^<>])*>)|[^<]+|</g;
 /** The source without the words in its code. The tags stay, since a class on one is still a class. */
-const withoutCode = (source: string) => source.replace(SHOWS_CODE, (element) => element.replace(/>[^<]+</g, blankBetween));
+const withoutCode = (source: string) => source.replace(SHOWS_CODE, (element) => element.replace(TAG_OR_TEXT, (part, tag) => tag ?? part.replace(/[^\n]/g, ' ')));
 
 /** The characters that stand in for an icon. By number, because no face the package ships draws the heavy ones. */
 const TICKS = String.raw`[\xD7\u2713-\u2717${String.fromCodePoint(0x2718)}]`;
@@ -173,7 +174,9 @@ export const FORM_EXCEPTION_MARKER = 'ds-allow-form:';
 export function scanFormRules(source: string): Finding<FormRule['id']>[] {
   // `@font-face` names a face so that a stack can use it.
   const code = withoutCode(source).replace(/@font-face\s*\{[^}]*\}/g, (block) => block.replace(/[^\n]/g, ''));
-  return scanRules(code, FORM_RULES).filter((finding) => !finding.text.includes(FORM_EXCEPTION_MARKER));
+  // By line, because a marker inside code is gone from `code`.
+  const excepted = new Set(formExceptions(source).map((one) => one.line));
+  return scanRules(code, FORM_RULES).filter((finding) => !excepted.has(finding.line));
 }
 
 /** Every line that claims an exception, with the reason it gives. */

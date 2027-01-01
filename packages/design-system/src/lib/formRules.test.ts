@@ -94,6 +94,11 @@ describe('scanFormRules', () => {
 
   it('still finds a class on an element that shows code', () => {
     expect(ids('<pre><code className="rounded-full">SELECT</code></pre>')).toEqual(['radius']);
+    expect(ids('<pre><code onClick={() => copy()} className="rounded-full">SELECT</code></pre>')).toEqual(['radius']);
+  });
+
+  it('reads an exception that is written inside code', () => {
+    expect(ids('<code className="rounded-full">SELECT{/* ds-allow-form: a sample */}</code>')).toEqual([]);
   });
 
   it('reads a long run of spaces once', () => {

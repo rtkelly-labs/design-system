@@ -129,7 +129,9 @@ describe('the lint rule', () => {
     ['<Stack><Stack><p>A</p><p>B</p></Stack><p>C</p></Stack>', 'a-group-is-tighter'],
     ['<Inline wrap={false}><span>Updated by the nightly run</span><Badge>new</Badge></Inline>', 'a-line-may-wrap'],
     ['<Inline wrap={false}><Button size="icon" aria-label="Back" /><Button size="sm">Save</Button></Inline>', 'a-line-may-wrap'],
+    ['<Inline wrap={false}><span><CheckIcon />Updated by the nightly run</span><Button size="icon" aria-label="Back" /></Inline>', 'a-line-may-wrap'],
     ['<Button>Request another review from the platform team</Button>', 'a-button-is-short'],
+    ['<Button><CheckIcon /><span>Request another review from <b>the platform team</b></span></Button>', 'a-button-is-short'],
   ])('reports %s', (jsx, id) => { expect(lint(jsx)).toEqual([id]); });
 
   it.each([
@@ -146,7 +148,8 @@ describe('the lint rule', () => {
     '<Stack gap="lg"><Stack gap="sm"><p>A</p><p>B</p></Stack><p>C</p></Stack>',
     '<Button>Read the install guide</Button>',
     '<Button>{label}</Button>',
-    // Neither is drawn.
+    // None of these is drawn.
+    '<Button>Save<span className="sr-only"> the changes to the release notes</span></Button>',
     '<Button>Read the install guide{false}{null}</Button>',
     // No words, so nothing that a second line would help.
     '<Inline wrap={false}><Button size="icon" aria-label="Previous" /><Button size="icon" aria-label="Next" /></Inline>',
