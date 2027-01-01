@@ -1,0 +1,17 @@
+{
+  "pr": "917",
+  "head": "959be0a92d273e0e52392b94c3227500e54f3b12",
+  "base": "5d0d300dc8e1d0c1ec2ecaaaeb4b88947e1163f4",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 498,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "rankchart-coming-and-going",
+    "rankchart-default",
+    "rankchart-with-emphasis"
+  ],
+  "unavailable": [],
+  "failures": []
+}
