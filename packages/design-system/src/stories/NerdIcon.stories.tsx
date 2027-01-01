@@ -97,7 +97,7 @@ export const TableSortDemo: Story = {
       <h3 className="font-display text-sm font-bold text-accent-primary mb-4">
         Monospace table sort headers
       </h3>
-      <div className="overflow-x-auto border-2 border-edge-strong bg-surface-base">
+      <div role="region" aria-label="Table sort headers" tabIndex={0} className="overflow-x-auto border-2 border-edge-strong bg-surface-base">
         <div className="flex border-b-2 border-edge-strong bg-surface-raised text-xs font-bold">
           <div className="px-4 py-2.5 flex-1 border-r-2 border-edge-strong flex items-center justify-between">
             <span>Repository</span>
