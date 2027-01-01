@@ -155,6 +155,7 @@ import * as SymbolPopoverStories from '../../design-system/src/stories/SymbolPop
 import * as DependencyNeighboursStories from '../../design-system/src/stories/DependencyNeighbours.stories';
 import * as FileStripsStories from '../../design-system/src/stories/FileStrips.stories';
 import * as DependencyLayersStories from '../../design-system/src/stories/DependencyLayers.stories';
+import * as BoxPlotStories from '../../design-system/src/stories/BoxPlot.stories';
 import * as HeatGridStories from '../../design-system/src/stories/HeatGrid.stories';
 import * as ScatterChartStories from '../../design-system/src/stories/ScatterChart.stories';
 import * as SplitPaneStories from '../../design-system/src/stories/SplitPane.stories';
@@ -550,6 +551,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'DependencyNeighbours', rungs: ['sketch'], group: 'Code', height: 110, layout: 'stack', states: fromStories(DependencyNeighboursStories, ['File']) },
   { component: 'FileStrips', rungs: ['sketch'], group: 'Code', height: 62, layout: 'stack', states: fromStories(FileStripsStories, ['Uses']) },
   { component: 'DependencyLayers', rungs: ['sketch'], group: 'Code', height: 66, layout: 'stack', states: fromStories(DependencyLayersStories, ['Broken']) },
+  { component: 'BoxPlot', group: 'Data display', height: 57, layout: 'side', states: fromStories(BoxPlotStories, ['Default']) },
   { component: 'HeatGrid', group: 'Data display', height: 52, layout: 'side', states: fromStories(HeatGridStories, ['Default']) },
   { component: 'ScatterChart', rungs: ['sketch'], group: 'Data display', height: 90, layout: 'stack', states: fromStories(ScatterChartStories, ['Hotspots']) },
   { component: 'SplitPane', rungs: ['sketch'], group: 'Layout', height: 64, layout: 'stack', states: fromStories(SplitPaneStories, ['Horizontal']) },

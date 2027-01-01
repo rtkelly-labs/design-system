@@ -208,6 +208,27 @@ export const heatGrid = {
   over: (from: string) => `${from} and over`,
 };
 
+export const boxPlot = {
+  /** In place of the chart, when there is no number. */
+  empty: 'No data to show.',
+  /** Under the chart, when no row is pointed at: how to read a box. `far` is when there are dots, and `past` when some are too far out to draw. */
+  how: (far: boolean, past: boolean) =>
+    `The line is the median${far ? ', the box holds half of them, and a dot is one far out.' : ' and the box holds half of them.'}${past ? ' Any past the edge are counted there.' : ''}`,
+  /** The same, when there are too few in every row for a box. */
+  howFew: 'A dot is one of them, and the line is the median.',
+  /** One row, read out and written under the chart. The numbers are written already. `far` is how many are far out. */
+  row: (name: string, median: string, q1: string, q3: string, far: number, count: number | undefined) =>
+    `${name}: median ${median}. Half are from ${q1} to ${q3}.${far === 0 ? '' : ` ${number(far)}${count === undefined ? '' : ` of ${number(count)}`} ${plural(far, 'is', 'are')} far out.`}`,
+  /** A row that has too few numbers for a box, with all of them. */
+  few: (name: string, median: string, values: string) => `${name}: median ${median}, of ${values}.`,
+  /** A row with no number. */
+  none: (name: string) => `${name}: no data`,
+  /** At the end of a row, for the ones too far out to draw. `most` is the largest of them, written already. */
+  past: (count: number, most: string) => `+${number(count)}, to ${most}`,
+  /** The chart's description. */
+  summary: (rows: number) => `${number(rows)} ${plural(rows, 'row', 'rows')}.`,
+};
+
 export const scatterChart = {
   /** The name of the chart: what is measured up, by what is measured across. */
   title: (yLabel: string, xLabel: string) => `${yLabel} by ${xLabel}`,
