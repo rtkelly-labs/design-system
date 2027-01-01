@@ -136,7 +136,7 @@ name it after the package's own:
 :root {
   --ds-font-body-more: "Noto Sans Arabic";
   --ds-font-display-more: "Noto Sans Arabic";
-  --ds-font-mono-more: "Noto Sans Mono";
+  --ds-font-mono-more: "Noto Sans Arabic";
 }
 ```
 
