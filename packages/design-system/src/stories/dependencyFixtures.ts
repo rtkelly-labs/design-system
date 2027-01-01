@@ -1,7 +1,7 @@
 import type { DependencyGraph } from '../lib/dependencyGraph';
 
 /**
- * The files of a real C# source generator, `rtkelly-labs/Parquet.SourceGenerator` at commit 348590d:
+ * The files of a real C# source generator, `umbound/Parquet.SourceGenerator` at commit 348590d:
  * 35 files in 8 namespaces, and which file names a type that another declares. The number after a
  * name is how many types, where it is more than one.
  */

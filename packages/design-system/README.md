@@ -4,8 +4,8 @@ The design system for **ryankelly.dev** and every project beside it. **Chalk on 
 and `sketch`, each drawn on its own terms, with square corners, hard lines and very little emphasis.
 
 - **See it**: [design-system.ryankelly.dev](https://design-system.ryankelly.dev) has every component, with its props.
-- **How it should look**: [`DESIGN.md`](https://github.com/rtkelly-labs/design-system/blob/main/DESIGN.md)
-- **Why it is built this way**: [the decision records](https://github.com/rtkelly-labs/design-system/tree/main/packages/design-system/docs/adr)
+- **How it should look**: [`DESIGN.md`](https://github.com/umbound/design-system/blob/main/DESIGN.md)
+- **Why it is built this way**: [the decision records](https://github.com/umbound/design-system/tree/main/packages/design-system/docs/adr)
 
 ## Install
 
@@ -15,7 +15,7 @@ pnpm add @rtkelly-labs/design-system tailwindcss @tailwindcss/typography
 
 ES modules only, for React and Tailwind v4, on Node 22 or later. Components that need no browser render on the server.
 Before 1.0 a minor version may break: the
-[release notes](https://github.com/rtkelly-labs/design-system/releases) say what to do.
+[release notes](https://github.com/umbound/design-system/releases) say what to do.
 
 ## Set up
 

@@ -225,7 +225,7 @@ export default function VerdictLandingPage() {
               <p className="m-0">Point it at files you already build, or hand it a number.</p>
               <p className="mt-4 mb-0">It does not fail your build unless you ask it to.</p>
               <div className="mt-8">
-                <Button href="https://github.com/rtkelly-labs/Diffra" variant="secondary">See it on GitHub</Button>
+                <Button href="https://github.com/umbound/Diffra" variant="secondary">See it on GitHub</Button>
               </div>
             </>
           )}

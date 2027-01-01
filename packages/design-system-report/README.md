@@ -1,7 +1,7 @@
 # @rtkelly-labs/design-system-report
 
 Render a `.tsx` file to **one self-contained `.html` file**, styled by
-[`@rtkelly-labs/design-system`](https://github.com/rtkelly-labs/design-system). There is nothing to build and nothing to
+[`@rtkelly-labs/design-system`](https://github.com/umbound/design-system). There is nothing to build and nothing to
 serve.
 
 ```bash
