@@ -2,7 +2,7 @@ import type { Preview } from '../../../lib/preview.ts';
 import { FIGURE } from './FigureFrame.preview.ts';
 
 export const preview: Preview = {
-  reviewed: '8ee16101c2a8',
+  reviewed: '18d937d07c81',
   entries: {
     BeforeAfter: {
       summary: 'Pairs of values, before and after.',

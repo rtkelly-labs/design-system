@@ -48,4 +48,19 @@ describe('PullRequestPage', () => {
     rerender(<PullRequestPage pullRequest={{ ...DEFAULT_PULL_REQUEST, state: 'draft', reviewers: [] }} />);
     expect(screen.getByText(/Still a draft, so it cannot merge yet/)).toBeTruthy();
   });
+
+  it('gives the components it draws their words, under a word the check brings', () => {
+    render(
+      <PullRequestPage
+        pullRequest={DEFAULT_PULL_REQUEST}
+        labels={{ lines: () => 'insgesamt' }}
+        partLabels={{ changeIndex: { lines: () => 'im Verzeichnis' }, diffView: { lines: () => 'in der Datei' }, vocabulary: { outcome: (status) => `Urteil ${status}` } }}
+      />,
+    );
+    for (const words of ['insgesamt', 'im Verzeichnis', 'in der Datei']) expect(screen.getAllByText(words).length, words).toBeGreaterThan(0);
+    expect(screen.queryByText(/lines? added/)).toBeNull();
+    const checks = within(screen.getByRole('region', { name: 'Checks' }));
+    expect(checks.getByText('Urteil none')).toBeTruthy();
+    expect(checks.getByText('pending')).toBeTruthy();
+  });
 });

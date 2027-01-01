@@ -5,6 +5,8 @@
 import { plural } from '../plural';
 
 export const logViewer = {
+  /** The end of what a screen reader hears for one line, since its time is written without a zone. */
+  timeZone: 'time in UTC',
   /** The name of the list of lines, when `label` is not given. */
   label: 'Log lines',
   /** Above the time column. */

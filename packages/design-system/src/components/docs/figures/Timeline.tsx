@@ -91,12 +91,17 @@ export function Timeline({ ref, label, events: eventsProp, children, palette, cl
             const state = event.state ?? 'done';
             const last = index === events.length - 1;
             const label = event.label ?? '';
+            // The label is drawn where the message puts it, or before one that leaves it out.
+            const spoken = mixed ? messages.event(label, state) : label;
+            const at = spoken.indexOf(label);
+            const before = spoken.slice(0, Math.max(at, 0));
+            const after = at < 0 ? ` ${spoken}` : spoken.slice(at + label.length);
             return (
               <li className={cn('relative col-span-full grid grid-cols-subgrid', !last && 'pb-7')} key={`${event.date}-${label}-${index}`}>
                 <div className="col-span-full grid grid-cols-subgrid items-baseline">
                   <span aria-hidden="true" className={cn('select-none text-center leading-none', stateClass(palette, state))}>{MARK[state]}</span>
                   <span className={cn('tabular-nums', state === 'next' ? 'text-content-muted' : 'text-content-primary')}>{event.date}</span>{' '}
-                  <span className={cn('wrap-anywhere', stateClass(palette, state))}>{label}{mixed ? <span className="sr-only">{messages[state]}</span> : null}</span>
+                  <span className={cn('wrap-anywhere', stateClass(palette, state))}>{before ? <span className="sr-only">{before}</span> : null}{label}{after ? <span className="sr-only">{after}</span> : null}</span>
                 </div>
                 {last ? null : <span aria-hidden="true" className="absolute top-7 bottom-1 left-2.5 border-l border-edge-default" />}
               </li>

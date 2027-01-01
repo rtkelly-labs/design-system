@@ -101,6 +101,8 @@ export const dependencyLayers = {
 };
 
 export const dependencyLink = {
+  // `DependencyLink` hands these to the lines it draws, so its `labels` reach them.
+  ...codeLines,
   /** The name of the link and the heading of each direction. `verb` is the author's word for what the link means. */
   link: (from: string, to: string, verb?: string) => `${from} ${verb ?? 'uses'} ${to}`,
   /** Under a direction with no lines behind it. */
@@ -148,15 +150,25 @@ export const dependencyNeighbours = {
   keyNotConfirmed: 'Not confirmed',
 };
 
+/** A change in words: `1 line added, 50 lines removed`. */
+const changes = (added: number, removed: number, moved?: number, noun?: Noun): string => {
+  const say = (count: number, verb: string) => `${count} ${noun ? `${plural(count, noun[0], noun[1])} ` : ''}${verb}`;
+  return [say(added, 'added'), say(removed, 'removed'), ...(moved == null ? [] : [say(moved, 'moved')])].join(', ');
+};
+const changedLines = (added: number, removed: number): string => changes(added, removed, undefined, ['line', 'lines']);
+
+export const changeCount = {
+  /** Read out in place of the signs. `moved` is given only when it is drawn, and `noun` is the author's word for what is counted. */
+  spoken: changes,
+};
+
 export const changeIndex = {
   /** The name of the index. */
   label: 'Changed files',
   /** In place of the index, when no group has a file. */
   empty: 'No files changed.',
-  /** What a change count counts, read out with it: one. */
-  line: 'line',
-  /** What a change count counts, read out with it: several. */
-  lines: 'lines',
+  /** Read out for a change count: the lines added and removed. */
+  lines: changedLines,
 };
 
 type ComparedKind = 'target' | 'merge-base' | 'parent' | 'ancestor' | 'given';
@@ -220,10 +232,8 @@ export const diffView = {
   removed: 'removed',
   /** Read out after a comment's author: which line it is on. */
   commented: (removed: boolean, line?: number) => `commented on ${removed ? 'removed' : ''} line ${line ?? ''}`,
-  /** What the change count in the summary counts, read out with it: one. */
-  line: 'line',
-  /** What the change count in the summary counts, read out with it: several. */
-  lines: 'lines',
+  /** Read out for the change count in the summary: the lines added and removed. */
+  lines: changedLines,
 };
 
 export const keyedDiff = {
@@ -365,10 +375,8 @@ export const pullRequestPage = {
   passing: (count: number) => `${count} passing`,
   /** The title of the index of files: how many. */
   files: (count: number) => `${count} ${plural(count, 'file', 'files')}`,
-  /** What a change count counts, read out with it: one. */
-  line: 'line',
-  /** What a change count counts, read out with it: several. */
-  lines: 'lines',
+  /** Read out for a change count: the lines added and removed. */
+  lines: changedLines,
 };
 
 export const reviewReportPage = {

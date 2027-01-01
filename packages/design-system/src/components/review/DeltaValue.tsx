@@ -1,4 +1,5 @@
 import type * as React from 'react';
+import { formatNumber } from '../../lib/format';
 import { cn } from '../../lib/recipe';
 import { deltaValue as deltaValueMessages } from '../../messages/en/review';
 import { withLabels, type Labels } from '../../messages/messages';
@@ -22,15 +23,17 @@ export interface DeltaValueProps extends Omit<React.HTMLAttributes<HTMLSpanEleme
   significance?: DeltaSignificance;
   /** Also print the relative change. A zero baseline prints `n/a` rather than infinity. */
   relative?: boolean;
-  /** Formats each number. Defaults to a fixed `en` grouping, so output does not vary by machine. */
+  /** Formats each number. Left out, it is grouped for `locale`. */
   format?: (value: number) => string;
+  /** The locale numbers are written for. English when left out, so a server and a browser write the same. */
+  locale?: string;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). */
   labels?: Labels<'deltaValue'>;
   /** Additional classes for the value. */
   className?: string;
 }
 
-const DEFAULT_FORMAT = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
+const TWO_PLACES = { maximumFractionDigits: 2 };
 
 function signed(value: number, format: (value: number) => string): string {
   if (value > 0) return `+${format(value)}`;
@@ -78,7 +81,7 @@ export function trendTone(trend: 'against' | 'with' | undefined, significance: '
  * in words, and a zero baseline makes the relative change `n/a` rather than an infinite percent.
  */
 export function DeltaValue(
-  { ref, before, after, unit, direction, significance, relative = false, format = DEFAULT_FORMAT.format, className, labels, ...rest }: DeltaValueProps & React.RefAttributes<HTMLSpanElement>,
+  { ref, before, after, unit, direction, significance, relative = false, format = (value: number) => formatNumber(value, locale, TWO_PLACES), className, labels, locale, ...rest }: DeltaValueProps & React.RefAttributes<HTMLSpanElement>,
 ) {
   const messages = withLabels(deltaValueMessages, labels);
   const withUnit = (value: number) => (unit ? `${format(value)} ${unit}` : format(value));
@@ -124,7 +127,7 @@ export function DeltaValue(
 
   const trend = deltaTrend(change, direction);
   const size = deltaSignificance(before === 0 ? undefined : change / Math.abs(before), significance);
-  const rel = relative ? (before === 0 ? messages.notApplicable : `${signed((change / Math.abs(before)) * 100, (v) => DEFAULT_FORMAT.format(Number(v.toFixed(1))))}%`) : null;
+  const rel = relative ? (before === 0 ? messages.notApplicable : `${signed((change / Math.abs(before)) * 100, (v) => formatNumber(Number(v.toFixed(1)), locale, TWO_PLACES))}%`) : null;
   return (
     <span ref={ref} data-slot="delta-value" data-state="changed" data-trend={trend} data-significance={size} {...rest} className={cn(base, 'text-content-primary', className)}>
       <span className="text-content-secondary">{withUnit(before)}</span>

@@ -35,8 +35,9 @@ them. The package names no i18n library, no message format, and ships no languag
 6. **What the author writes for one use is a prop, and what the component says by itself is a message.**
    `confirmLabel` names this dialog's action and stays a prop. Its default is a message.
 7. **The locale has one source.** `LocaleProvider` takes a `locale`, and a number, date, list or sort that stands alone
-   is formatted for it with `Intl`. Left out, it is the reader's own. An application that renders on the server sets
-   it, or the server's and the reader's differ and the page is drawn twice.
+   is formatted for it with `Intl`, through `src/lib/format`. Left out, it is English, as the words are, so a server and a
+   browser write the same page. The date pickers follow the provider unless given a `locale` of their own, and with
+   neither they follow the reader, since a calendar is drawn only once the browser has the page.
 8. **A number inside a sentence is the sentence's.** The English catalogue formats it for English, and a French one for
    French, whatever the locale of the page.
 9. **Case is written, not computed.** A label has its capital in the catalogue. Text from data is compared with

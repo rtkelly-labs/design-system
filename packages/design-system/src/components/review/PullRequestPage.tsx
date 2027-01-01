@@ -3,7 +3,7 @@ import type * as React from 'react';
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon, FailedIcon, type Icon } from '../../icons';
 import { cn } from '../../lib/recipe';
 import { pullRequestPage as pullRequestPageMessages } from '../../messages/en/review';
-import { withLabels, type Labels, type MessagesOf } from '../../messages/messages';
+import { withLabels, type Labels, type MessagesOf, type MessagesOverride } from '../../messages/messages';
 import { ChangeCount } from './ChangeCount';
 import { ChangeIndex } from './ChangeIndex';
 import { DiffView } from './DiffView';
@@ -96,6 +96,8 @@ export interface PullRequestPageProps extends React.HTMLAttributes<HTMLElement> 
   pullRequest: PullRequestData;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). */
   labels?: Labels<'pullRequestPage'>;
+  /** The words of the components it draws, by their names in the catalogue: `{ diffView: { empty: '…' } }`. A page drawn on the server reads no provider. */
+  partLabels?: Pick<MessagesOverride, 'changeIndex' | 'diffView' | 'vocabulary'>;
   /** Additional classes for the page. */
   className?: string;
 }
@@ -166,10 +168,10 @@ function Tally({ label: name, items }: { label: string; items: readonly { key: s
  * use the `delta` roles because a diff is not a verdict.
  */
 export function PullRequestPage(
-  { ref, pullRequest: pr, className, labels, ...rest }: PullRequestPageProps & React.RefAttributes<HTMLElement>,
+  { ref, pullRequest: pr, className, labels, partLabels, ...rest }: PullRequestPageProps & React.RefAttributes<HTMLElement>,
 ) {
   const messages = withLabels(pullRequestPageMessages, labels);
-  const lines = [messages.line, messages.lines] as const;
+  const outcomeWord = partLabels?.vocabulary?.outcome;
   const files = pr.files.map((file) => ({ ...file, ...countDiff(file.hunks) }));
   const added = files.reduce((sum, file) => sum + file.added, 0);
   const removed = files.reduce((sum, file) => sum + file.removed, 0);
@@ -231,7 +233,7 @@ export function PullRequestPage(
           </a>
           <a href="#files" className={cn(TAB, 'flex items-center gap-2')}>
             {messages.filesChanged} <span className="text-content-muted">{files.length}</span>
-            <ChangeCount added={added} removed={removed} noun={lines} className="type-label" />
+            <ChangeCount added={added} removed={removed} labels={{ spoken: messages.lines }} className="type-label" />
           </a>
         </nav>
       </header>
@@ -239,7 +241,7 @@ export function PullRequestPage(
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem]">
         <section id="conversation" aria-label={messages.conversation} className="flex min-w-0 scroll-mt-4 flex-col gap-4">
           {pr.verdict ? (
-            <VerdictBand outcome={pr.verdict.outcome} title={pr.verdict.title}>
+            <VerdictBand outcome={pr.verdict.outcome} title={pr.verdict.title} label={outcomeWord?.(pr.verdict.outcome)}>
               {pr.verdict.context}
             </VerdictBand>
           ) : null}
@@ -296,7 +298,7 @@ export function PullRequestPage(
         <ul className="m-0 flex list-none flex-col p-0">
           {attention.map((check) => (
             <li key={check.name} data-slot="pull-request-check" className="grid grid-cols-[minmax(7.5rem,auto)_minmax(0,1fr)] items-start gap-x-4 gap-y-1 border-b border-edge-subtle py-2.5 last:border-b-0 sm:grid-cols-[minmax(9rem,auto)_minmax(0,1fr)_auto]">
-              <StatusMark vocabulary="outcome" status={check.status} label={check.label} className="w-fit" />
+              <StatusMark vocabulary="outcome" status={check.status} label={check.label ?? outcomeWord?.(check.status)} className="w-fit" />
               <div className="flex min-w-0 flex-col gap-0.5">
                 <span className="type-code type-strong [overflow-wrap:anywhere]">{check.name}</span>
                 {check.summary ? <span className="type-data text-content-secondary">{check.summary}</span> : null}
@@ -315,7 +317,7 @@ export function PullRequestPage(
             <ul className="m-0 flex list-none flex-col p-0">
               {passing.map((check) => (
                 <li key={check.name} data-slot="pull-request-check" className="grid grid-cols-[minmax(7.5rem,auto)_minmax(0,1fr)] items-start gap-x-4 gap-y-1 border-b border-edge-subtle py-2.5 last:border-b-0 sm:grid-cols-[minmax(9rem,auto)_minmax(0,1fr)_auto]">
-              <StatusMark vocabulary="outcome" status={check.status} label={check.label} className="w-fit" />
+              <StatusMark vocabulary="outcome" status={check.status} label={check.label ?? outcomeWord?.(check.status)} className="w-fit" />
               <div className="flex min-w-0 flex-col gap-0.5">
                 <span className="type-code type-strong [overflow-wrap:anywhere]">{check.name}</span>
                 {check.summary ? <span className="type-data text-content-secondary">{check.summary}</span> : null}
@@ -330,11 +332,11 @@ export function PullRequestPage(
 
       <section id="files" aria-labelledby="files-heading" className="flex scroll-mt-4 flex-col gap-4">
         <h2 id="files-heading" className="m-0 flex flex-wrap items-baseline gap-3 border-b-2 border-edge-subtle pb-2 type-heading-3">
-          {messages.filesChanged} <ChangeCount added={added} removed={removed} noun={lines} className="type-strong" />
+          {messages.filesChanged} <ChangeCount added={added} removed={removed} labels={{ spoken: messages.lines }} className="type-strong" />
         </h2>
-        <ChangeIndex label={messages.filesChanged} groups={[{ title: messages.files(files.length), files: files.map(({ path, added: a, removed: r }) => ({ path, added: a, removed: r })) }]} />
+        <ChangeIndex label={messages.filesChanged} labels={partLabels?.changeIndex} groups={[{ title: messages.files(files.length), files: files.map(({ path, added: a, removed: r }) => ({ path, added: a, removed: r })) }]} />
         {files.map((file) => (
-          <DiffView key={file.path} path={file.path} hunks={file.hunks} max={max} defaultOpen={file.hunks.some((hunk) => hunk.lines.some((line) => (line.comments?.length ?? 0) > 0))} />
+          <DiffView key={file.path} path={file.path} hunks={file.hunks} max={max} defaultOpen={file.hunks.some((hunk) => hunk.lines.some((line) => (line.comments?.length ?? 0) > 0))} labels={partLabels?.diffView} />
         ))}
       </section>
     </main>

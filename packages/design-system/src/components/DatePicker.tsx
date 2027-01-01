@@ -21,7 +21,7 @@ import { usePortalType } from './portalType';
 import type { CalendarOptions } from './calendar';
 import type { FieldProps } from './fieldFrame';
 import type { LineFieldProps } from './Input';
-import { useMessages } from './LocaleProvider';
+import { useLocale, useMessages } from './LocaleProvider';
 import { datePicker as datePickerMessages } from '../messages/en/controls';
 import type { Labels } from '../messages/messages';
 
@@ -82,7 +82,7 @@ function DateField(
     max: maxProp,
     isDateDisabled,
     weekStartsOn,
-    locale,
+    locale: givenLocale,
     today,
     open: openProp,
     defaultOpen = false,
@@ -94,6 +94,8 @@ function DateField(
   }: DateFieldProps & { slot: string; value?: string; defaultValue?: string; defaultTime?: string } & RefAttributes<HTMLInputElement>,
 ) {
   const messages = useMessages('datePicker', datePickerMessages, labels);
+  const provided = useLocale();
+  const locale = givenLocale ?? provided;
   const [value, setValue] = useControllableState(valueProp, defaultValue, onValueChange);
   const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
   const locked = Boolean(disabled || readOnly);

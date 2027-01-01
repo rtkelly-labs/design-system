@@ -7,7 +7,7 @@ import { dependencyNeighbours, linkThickness, type DependencyGraph, type Depende
 import { recipe } from '../../lib/recipe';
 import { dependencyNeighbours as dependencyNeighboursMessages } from '../../messages/en/review';
 import type { Labels } from '../../messages/messages';
-import { useMessages } from '../LocaleProvider';
+import { useLocale, useMessages } from '../LocaleProvider';
 
 /** A row and the space under it. The connectors are drawn to these, so the rows keep them on a wide page. */
 const ROW = 32;
@@ -76,7 +76,8 @@ export function DependencyNeighbours(
   const [chosen, setCentreId] = useControllableState<string | null, string>(centreProp, defaultCentreId ?? null, onCentreChange);
   // Read from the graph each time, because the first one may be empty while its data loads.
   const centreId = chosen ?? graph.nodes[0]?.id ?? '';
-  const around = useMemo(() => dependencyNeighbours(graph, centreId), [graph, centreId]);
+  const locale = useLocale();
+  const around = useMemo(() => dependencyNeighbours(graph, centreId, locale), [graph, centreId, locale]);
   const centreRef = useRef<HTMLDivElement>(null);
   const styles = neighbourhood();
   const messages = useMessages('dependencyNeighbours', dependencyNeighboursMessages, labels);

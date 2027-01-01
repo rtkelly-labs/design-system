@@ -18,7 +18,7 @@ import { usePortalType } from './portalType';
 import type { CalendarOptions } from './calendar';
 import type { FieldProps } from './fieldFrame';
 import type { LineFieldProps } from './Input';
-import { useMessages } from './LocaleProvider';
+import { useLocale, useMessages } from './LocaleProvider';
 import { dateRangePicker as dateRangePickerMessages } from '../messages/en/controls';
 import type { Labels } from '../messages/messages';
 
@@ -89,7 +89,7 @@ export function DateRangePicker(
     max,
     isDateDisabled,
     weekStartsOn,
-    locale,
+    locale: givenLocale,
     today,
     defaultOpen = false,
     required,
@@ -100,6 +100,8 @@ export function DateRangePicker(
   }: DateRangePickerProps & RefAttributes<HTMLFieldSetElement>,
 ) {
   const messages = useMessages('dateRangePicker', dateRangePickerMessages, labels);
+  const provided = useLocale();
+  const locale = givenLocale ?? provided;
   const [value, setValue] = useControllableState(valueProp, defaultValue, onValueChange);
   const [open, setOpen] = useState(defaultOpen);
   // The end that has been pressed, until the other is.

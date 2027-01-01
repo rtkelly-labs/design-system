@@ -313,8 +313,8 @@ export function LatencyHeatmap(
   const describeCell = useCallback((cell: LatencyCell) => {
     // Seconds only when a column is not a whole number of minutes.
     const seconds = columnSpan < 60_000 || Math.abs(columnSpan / 60_000 - Math.round(columnSpan / 60_000)) > 1e-6;
-    return `${formatClock(cell.timeRange.from, seconds)}–${formatClock(cell.timeRange.to, seconds)} · ${formatLatencyRange(cell.latencyRange.from, cell.latencyRange.to, formatValue)} · ${formatRequests(cell.count)}`;
-  }, [columnSpan, formatValue]);
+    return `${formatClock(cell.timeRange.from, seconds)}–${formatClock(cell.timeRange.to, seconds)} · ${formatLatencyRange(cell.latencyRange.from, cell.latencyRange.to, formatValue)} · ${formatRequests(cell.count, messages.requests)}`;
+  }, [columnSpan, formatValue, messages.requests]);
 
   // The cell layer is the expensive part — hundreds of rects — so it is built
   // once per grid and geometry, not on every hover.
@@ -359,7 +359,7 @@ export function LatencyHeatmap(
 
   const label = title ?? messages.label;
   const summary = [
-    messages.summaryTotal(formatRequests(grid.total), formatRange(range)),
+    messages.summaryTotal(formatRequests(grid.total, messages.requests), formatRange(range)),
     busiest ? messages.summaryBusiest(describeCell(busiest)) : '',
     Number.isFinite(p99) ? messages.summaryP99(formatValue(p99)) : '',
   ].filter(Boolean).join(' ');
@@ -447,7 +447,7 @@ export function LatencyHeatmap(
       </div>
       <div className={styles.footer()}>
         <p aria-hidden="true" data-part="readout" className={styles.readout()}>
-          {shown ? describeCell(shown) : messages.readout(formatRequests(grid.total), Number.isFinite(p99) ? formatValue(p99) : null, brushable)}
+          {shown ? describeCell(shown) : messages.readout(formatRequests(grid.total, messages.requests), Number.isFinite(p99) ? formatValue(p99) : null, brushable)}
         </p>
         {showLegend ? (
           <div aria-hidden="true" data-part="legend" className={styles.legend()}>

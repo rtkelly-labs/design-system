@@ -210,15 +210,13 @@ export const terminalOutput = {
   summary: (count: number) => `Terminal output with ${count} ${plural(count, 'line', 'lines')}.`,
 };
 
+const EVENT_STATE = { done: 'done', now: 'happening now', next: 'still to come' };
+
 export const timeline = {
   /** The name of the list, when the author gives none. */
   label: 'Timeline',
-  /** Read out after an event that is over, in a list where some are not. */
-  done: ', done',
-  /** Read out after the event that is going on. */
-  now: ', happening now',
-  /** Read out after an event that has not started. */
-  next: ', still to come',
+  /** An event as it is read out, in a list where some are not over. The words around the label are for a screen reader alone. */
+  event: (label: string, state: 'done' | 'now' | 'next') => `${label}, ${EVENT_STATE[state]}`,
   /** Read out after the list, when it has no events. */
   empty: 'Empty timeline.',
   /** Read out after the list: how many events. */

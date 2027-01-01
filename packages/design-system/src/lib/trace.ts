@@ -1,3 +1,4 @@
+import { formatNumber } from './format';
 /**
  * The trace model: spans in, a laid-out waterfall out.
  *
@@ -433,12 +434,13 @@ export function formatTraceTokens(tokens: number): string {
 
 /**
  * `$0.35`, and three decimals under a cent (`$0.004`), so a cheap call does not
- * read as free. The currency is the caller's, since the cost is.
+ * read as free. The currency is the caller's, since the cost is, and so is the
+ * locale it is written for: American English when left out.
  */
-export function formatTraceCost(cost: number, currency = 'USD'): string {
+export function formatTraceCost(cost: number, currency = 'USD', locale: string | undefined = 'en-US'): string {
   if (!finite(cost) || cost < 0) return '—';
   const digits = cost > 0 && cost < 0.01 ? 3 : 2;
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(cost);
+  return formatNumber(cost, locale, { style: 'currency', currency, minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
 // ---------------------------------------------------------------------------

@@ -53,4 +53,16 @@ describe('ComparisonPoint', () => {
     render(<ComparisonPoint kind="parent" commit={commit} />);
     expect(screen.getByRole('listitem').textContent).toBe('ChangecNot compared.');
   });
+
+  it('keeps the row of passed-over commits when its message is empty', () => {
+    render(<ComparisonPoint commit={commit} base={base} kind="ancestor" distance={3} labels={{ skipped: () => '' }} />);
+    expect(screen.getAllByRole('listitem').map((row) => row.dataset.state)).toEqual(['current', 'missing', 'base']);
+    // Each parent is the next row, so none has to be read out.
+    expect(screen.queryByText(/Follows/)).toBeNull();
+  });
+
+  it('hands its words to the graph it draws', () => {
+    render(<ComparisonPoint commit={commit} base={base} kind="given" labels={{ noParent: 'Kein Vorgänger.' }} />);
+    expect(screen.getByText('Kein Vorgänger.')).toBeTruthy();
+  });
 });

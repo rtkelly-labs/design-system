@@ -145,6 +145,16 @@ export interface CodeTabsProps
 }
 
 /**
+ * What a tab without a label is known by. In English whatever the tab says: a change of language must not lose the
+ * selection, nor one a group has saved. Another tab can be labelled the same, and then this one gives way.
+ */
+function unlabelledId(position: number, labels: readonly string[]): string {
+  let id = codeTabsMessages.tab(position);
+  while (labels.includes(id)) id += '*';
+  return id;
+}
+
+/**
  * One snippet in several forms, one tab each: a package manager, a language, a shell. Every form
  * stays in the page, and blocks sharing a `group` switch together.
  */
@@ -152,16 +162,14 @@ export function CodeTabs(
   { ref, children, group, variant = 'merged', accent = 'primary', label, className = '', labels, ...props }: CodeTabsProps & RefAttributes<HTMLDivElement>,
 ) {
   const messages = useMessages('codeTabs', codeTabsMessages, labels);
-  const tabs = flattenFragments(children)
-    .filter(isValidElement<CodeTabProps>)
-    .map((child, index) => ({
-      // Not the words on the tab, which a change of language would replace, and the selection with them.
-      id: child.props.label || `tab-${index + 1}`,
-      label: child.props.label || messages.tab(index + 1),
-      language: child.props.language,
-      tokens: child.props.tokens,
-      body: child.props.children,
-    }));
+  const given = flattenFragments(children).filter(isValidElement<CodeTabProps>);
+  const tabs = given.map((child, index) => ({
+    id: child.props.label || unlabelledId(index + 1, given.map((each) => each.props.label)),
+    label: child.props.label || messages.tab(index + 1),
+    language: child.props.language,
+    tokens: child.props.tokens,
+    body: child.props.children,
+  }));
 
   const [selected, select] = useTabGroup(group, tabs[0]?.id ?? '');
 

@@ -39,4 +39,10 @@ describe('ChangeIndex', () => {
     expect(screen.getByText('Unchanged. 7 files compared.')).toBeTruthy();
     expect(screen.queryByRole('region')).toBeNull();
   });
+
+  it('reads out every count in other words', () => {
+    render(<ChangeIndex groups={GROUPS} labels={{ lines: (added, removed) => `${added} neu, ${removed} weg` }} />);
+    expect(screen.getByText('9 neu, 7 weg')).toBeTruthy();
+    expect(screen.queryByText(/added/)).toBeNull();
+  });
 });

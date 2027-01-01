@@ -22,6 +22,11 @@ describe('SymbolCard', () => {
     rerender(<SymbolCard symbol={{ name: 'f', kind: 'function' }} />);
     expect(container.textContent).toBe('ffunction');
   });
+
+  it('takes other words for its details', () => {
+    render(<SymbolCard symbol={{ ...total, uses: { count: 0, files: 0 } }} labels={{ unused: 'Unbenutzt' }} />);
+    expect(screen.getByText('Unbenutzt')).toBeTruthy();
+  });
 });
 
 describe('SymbolPopover', () => {
@@ -30,6 +35,11 @@ describe('SymbolPopover', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Total' }));
     expect((await screen.findByRole('dialog', { name: 'total' })).textContent).toContain('1,200 uses in 1 file');
+  });
+
+  it('takes other words for the details it opens', async () => {
+    render(<SymbolPopover symbol={{ ...total, uses: { count: 0, files: 0 } }} labels={{ unused: 'Unbenutzt' }} defaultOpen />);
+    expect((await screen.findByRole('dialog', { name: 'total' })).textContent).toContain('Unbenutzt');
   });
 
   it('stands in a line of code without marking the line', () => {
