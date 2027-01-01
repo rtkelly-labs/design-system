@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'bafc28557de4',
+  reviewed: 'c1bd708bceec',
   entries: {
     LogViewer: {
       summary: 'A log tail, one line to an entry. Each opens to its fields.',

@@ -15,7 +15,8 @@ metadata:
 
 `design-system-usage` says which parts exist.
 [`DESIGN.md`](https://github.com/umbound/design-system/blob/main/DESIGN.md)
-has every design rule. Both can be followed to the letter and still give a poor screen.
+says what the design intends, and `ds-lint --rules` prints the rules that follow from it.
+All can be followed to the letter and still give a poor screen.
 This is the method in between: how to decide what comes first, and how to
 tell from the picture that it is right. It adds no rules of its own.
 
