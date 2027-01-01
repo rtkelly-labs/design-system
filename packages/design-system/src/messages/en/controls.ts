@@ -4,6 +4,11 @@
  */
 import { number, plural } from '../plural';
 
+export const avatar = {
+  /** Fallback image alt text when `alt` is omitted. */
+  alt: 'Avatar',
+};
+
 export const modal = {
   /** The name of the button in the corner. */
   close: 'Close dialog',

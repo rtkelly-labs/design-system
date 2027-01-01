@@ -15,14 +15,14 @@ import { Slide } from './Slide';
 const deck = (props: Record<string, unknown> = {}) =>
   render(
     <SlideDeck {...props}>
-      <div>ALPHA</div>
-      <div>BETA</div>
-      <div>GAMMA</div>
+      <div>Alpha</div>
+      <div>Beta</div>
+      <div>Gamma</div>
     </SlideDeck>,
   );
 
 const shown = () => {
-  for (const label of ['ALPHA', 'BETA', 'GAMMA']) {
+  for (const label of ['Alpha', 'Beta', 'Gamma']) {
     if (screen.queryByText(label)) return label;
   }
   return null;
@@ -31,23 +31,23 @@ const shown = () => {
 describe('SlideDeck — uncontrolled (the existing behaviour)', () => {
   it('starts on the first slide', () => {
     deck();
-    expect(shown()).toBe('ALPHA');
+    expect(shown()).toBe('Alpha');
   });
 
   it('advances and wraps at the end', () => {
     deck();
     fireEvent.click(screen.getByText(/Next/));
-    expect(shown()).toBe('BETA');
+    expect(shown()).toBe('Beta');
     fireEvent.click(screen.getByText(/Next/));
-    expect(shown()).toBe('GAMMA');
+    expect(shown()).toBe('Gamma');
     fireEvent.click(screen.getByText(/Next/));
-    expect(shown()).toBe('ALPHA');
+    expect(shown()).toBe('Alpha');
   });
 
   it('goes back, wrapping to the last slide from the first', () => {
     deck();
     fireEvent.click(screen.getByText(/Prev/));
-    expect(shown()).toBe('GAMMA');
+    expect(shown()).toBe('Gamma');
   });
 
   it('still reports where it moved to', () => {
@@ -60,9 +60,9 @@ describe('SlideDeck — uncontrolled (the existing behaviour)', () => {
   it('is driven by the arrow keys', () => {
     deck();
     fireEvent.keyDown(document.body, { key: 'ArrowRight' });
-    expect(shown()).toBe('BETA');
+    expect(shown()).toBe('Beta');
     fireEvent.keyDown(document.body, { key: 'ArrowLeft' });
-    expect(shown()).toBe('ALPHA');
+    expect(shown()).toBe('Alpha');
   });
 });
 
@@ -70,7 +70,7 @@ describe('SlideDeck — controlled', () => {
   it('renders the slide it is given, without any navigation', () => {
     // The assertion that was previously impossible: slide 2, directly.
     deck({ slide: 2 });
-    expect(shown()).toBe('GAMMA');
+    expect(shown()).toBe('Gamma');
   });
 
   it('does not move itself — the caller owns the index', () => {
@@ -80,20 +80,20 @@ describe('SlideDeck — controlled', () => {
     fireEvent.click(screen.getByText(/Next/));
 
     expect(onSlideChange).toHaveBeenCalledWith(1);
-    expect(shown()).toBe('ALPHA');
+    expect(shown()).toBe('Alpha');
   });
 
   it('follows the prop when it changes', () => {
     const { rerender } = deck({ slide: 0 });
-    expect(shown()).toBe('ALPHA');
+    expect(shown()).toBe('Alpha');
     rerender(
       <SlideDeck slide={1}>
-        <div>ALPHA</div>
-        <div>BETA</div>
-        <div>GAMMA</div>
+        <div>Alpha</div>
+        <div>Beta</div>
+        <div>Gamma</div>
       </SlideDeck>,
     );
-    expect(shown()).toBe('BETA');
+    expect(shown()).toBe('Beta');
   });
 
   it('reports a wrapped index rather than an out-of-range one', () => {
@@ -113,7 +113,7 @@ describe('SlideDeck — chrome', () => {
 
   it('drops the control bar when chrome is off, keeping the slide', () => {
     deck({ chrome: false, slide: 1 });
-    expect(shown()).toBe('BETA');
+    expect(shown()).toBe('Beta');
     expect(screen.queryByText(/Next/)).toBeNull();
     expect(screen.queryByText(/Slide/)).toBeNull();
   });
@@ -142,7 +142,7 @@ describe('SlideDeck — chrome', () => {
     deck({ chrome: false, onSlideChange });
     fireEvent.keyDown(document.body, { key: 'ArrowRight' });
     expect(onSlideChange).not.toHaveBeenCalled();
-    expect(shown()).toBe('ALPHA');
+    expect(shown()).toBe('Alpha');
   });
 });
 
@@ -153,7 +153,7 @@ describe('SlideDeck — keys a focused control keeps', () => {
     render(
       <SlideDeck onSlideChange={onSlideChange}>
         <div data-testid="slide" />
-        <div>BETA</div>
+        <div>Beta</div>
       </SlideDeck>,
     );
     screen.getByTestId('slide').innerHTML = html;
@@ -196,7 +196,7 @@ describe('SlideDeck — keys a focused control keeps', () => {
   ])('leaves %s (%j) to %s inside an open shadow root', (_name, key, _control, html) => {
     const onSlideChange = vi.fn();
     deck({ onSlideChange });
-    const root = screen.getByText('ALPHA').attachShadow({ mode: 'open' });
+    const root = screen.getByText('Alpha').attachShadow({ mode: 'open' });
     root.innerHTML = html;
     // `composed`, as a real key press is: that is what carries it out of the shadow root.
     expect(fireEvent.keyDown(root.firstElementChild!, { key, composed: true })).toBe(true);
@@ -213,7 +213,7 @@ describe('SlideDeck — keys a focused control keeps', () => {
   it('still pages on Space with nothing focused, and stops the page scrolling', () => {
     deck();
     expect(fireEvent.keyDown(document.body, { key: ' ' })).toBe(false);
-    expect(shown()).toBe('BETA');
+    expect(shown()).toBe('Beta');
   });
 
   it('leaves N to a widget that may search by letter', () => {
@@ -250,7 +250,7 @@ describe('SlideDeck — announcing the slide', () => {
     deck({ autoPlayInterval: 1000 });
     fireEvent.click(screen.getByRole('button', { name: 'Start autoplay' }));
     act(() => vi.advanceTimersByTime(1000));
-    expect(shown()).toBe('BETA');
+    expect(shown()).toBe('Beta');
     expect(status()).toBe('');
     fireEvent.click(screen.getByRole('button', { name: 'Pause autoplay' }));
     expect(status()).toBe('Slide 2 of 3');

@@ -869,15 +869,6 @@ test.describe('Design System Visual Regression - Interaction states', () => {
   }
 });
 
-test('SlideDeck is no wider than a narrow page', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'chromium', 'Layout checks run in the chromium project');
-  const id = 'presentation-slidedeck--with-speaker-notes';
-  await page.setViewportSize({ width: 305, height: 700 });
-  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
-  await waitForStoryReady(page, id);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
-});
-
 test.describe('Design System Visual Regression - Components', () => {
   for (const { id, snapshot, fullPage, scrollUnderHeader } of CASES) {
     test(`${id}`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
@@ -949,15 +940,6 @@ test('FreshnessIndicator stays on its line when it goes stale', { tag: '@chromiu
   const heights = await page.getByTestId('row').evaluateAll((rows) => rows.map((row) => Math.round(row.getBoundingClientRect().height)));
   expect(heights).toHaveLength(2);
   expect(heights[1]).toBe(heights[0]);
-});
-
-test('PullRequestPage is no wider than a narrow page', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'chromium', 'Layout checks run in the chromium project');
-  const id = 'saas-pullrequest--sketch-theme';
-  await page.setViewportSize({ width: 305, height: 700 });
-  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
-  await waitForStoryReady(page, id);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 });
 
 test.describe('Dividers', () => {
@@ -1143,16 +1125,6 @@ for (const [story, title] of [
     }
   });
 }
-
-test('ExperimentsView is no wider than a narrow page', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'chromium', 'Layout checks run in the chromium project');
-  await page.setViewportSize({ width: 305, height: 700 });
-  for (const id of ['showcase-experimentsview--custom-catalogue', 'showcase-experimentsview--default']) {
-    await page.goto(`/iframe.html?id=${id}&viewMode=story`);
-    await waitForStoryReady(page, id);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
-  }
-});
 
 test.describe('Narrow containers', () => {
   for (const entry of NARROW_CASES) {

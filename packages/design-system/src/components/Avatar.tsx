@@ -5,6 +5,9 @@ import type { RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import { accentVar } from '../lib/theme';
 import type { AccentToken } from '../lib/theme';
+import { useMessages } from './LocaleProvider';
+import { avatar as avatarMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 import type React from 'react';
 
 export interface AvatarProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -30,6 +33,8 @@ export interface AvatarProps extends React.HTMLAttributes<HTMLDivElement> {
    * cyan, it was asking for the primary accent. Use the role.
    */
   accent?: AccentToken;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'avatar'>;
 }
 
 /**
@@ -49,11 +54,13 @@ export function Avatar({
   fallback,
   size = 'md',
   accent = 'primary',
+  labels,
   /** Merged into the root's classes. */
   className = '',
   style,
   ...props
 }: AvatarProps & RefAttributes<HTMLDivElement>) {
+  const messages = useMessages('avatar', avatarMessages, labels);
   const getSizePx = () => {
     switch (size) {
       case 'sm': return '32px';
@@ -107,7 +114,7 @@ export function Avatar({
       {src && (
         <BaseAvatar.Image
           src={src}
-          alt={alt ?? 'Avatar'}
+          alt={alt ?? messages.alt}
           data-slot="avatar-image"
           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
         />
