@@ -9,46 +9,9 @@ import type { A11ySetting, A11yState } from './a11yInitScript';
 import { SegmentedControl } from './SegmentedControl';
 import { Switch } from './Switch';
 import { useOptionalTheme } from './ThemeProvider';
-
-/** Each setting in a reader's words: its name, what it does, its choices, and each choice where its setting is not beside it. */
-export const WORDS: { readonly [S in A11ySetting]: { label: string; help: string; choices: Record<A11yState[S], string>; alone: Partial<Record<A11yState[S], string>> } } = {
-  colors: {
-    label: 'Colours',
-    help: 'The ones you find hard to tell apart. Changes code, diffs and charts.',
-    choices: { standard: 'Standard', 'red-green': 'Red-green', 'blue-yellow': 'Blue-yellow', none: 'No colour' },
-    alone: { 'red-green': 'Red-green', 'blue-yellow': 'Blue-yellow', none: 'No colour' },
-  },
-  contrast: {
-    label: 'Contrast',
-    help: 'Pure black and white, with solid lines.',
-    choices: { system: 'System', standard: 'Standard', high: 'High' },
-    alone: { standard: 'Standard contrast', high: 'High contrast' },
-  },
-  motion: {
-    label: 'Motion',
-    help: 'Stops things sliding and fading.',
-    choices: { system: 'System', full: 'Full', reduced: 'Reduced' },
-    alone: { full: 'Full motion', reduced: 'Reduced motion' },
-  },
-  text: {
-    label: 'Text',
-    help: 'Makes all text bigger, and leaves the space around it.',
-    choices: { standard: 'Standard', large: 'Large', larger: 'Larger' },
-    alone: { large: 'Large text', larger: 'Larger text' },
-  },
-  density: {
-    label: 'Density',
-    help: 'How close together things are. Auto leaves it to the site.',
-    choices: { system: 'Auto', compact: 'Compact', standard: 'Standard', roomy: 'Roomy' },
-    alone: { compact: 'Compact', standard: 'Standard density', roomy: 'Roomy' },
-  },
-  targets: {
-    label: 'Targets',
-    help: 'Makes buttons and fields at least 44 pixels high.',
-    choices: { standard: 'Standard', large: 'Large' },
-    alone: { large: 'Large targets' },
-  },
-};
+import { a11ySettings as a11ySettingsMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
+import { useMessages } from './LocaleProvider';
 
 const settings = recipe({
   slots: {
@@ -72,10 +35,13 @@ interface SettingRowsProps {
   theme?: boolean;
   /** Whether the text and the density can be for this page alone. */
   perPage?: boolean;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'a11ySettings'>;
 }
 
 /** A row for each setting: its name, its choices and what it does. */
-export function SettingRows({ only = A11Y_SETTINGS, theme: withTheme = true, perPage = true }: SettingRowsProps) {
+export function SettingRows({ only = A11Y_SETTINGS, theme: withTheme = true, perPage = true, labels }: SettingRowsProps) {
+  const messages = useMessages('a11ySettings', a11ySettingsMessages, labels);
   const { state, set, page, setPage } = useA11y();
   const own = perPage ? page : undefined;
   const theme = useOptionalTheme();
@@ -85,7 +51,7 @@ export function SettingRows({ only = A11Y_SETTINGS, theme: withTheme = true, per
       {withTheme && theme && (
         <div>
           <SegmentedControl
-            label="Theme"
+            label={messages.theme}
             data-control-size="sm"
             value={theme.level}
             choices={theme.levels.map((level) => ({ value: level, label: LEVELS[level].label }))}
@@ -94,29 +60,28 @@ export function SettingRows({ only = A11Y_SETTINGS, theme: withTheme = true, per
             }}
             className={styles.row()}
           />
-          <p className={styles.help()}>Light or dark, for the whole page.</p>
+          <p className={styles.help()}>{messages.themeHelp}</p>
         </div>
       )}
       {only.map((setting) => {
-        const { label, help, choices } = WORDS[setting];
         const ofPage = own && QUICK_SETTINGS.includes(setting);
         return (
           <div key={setting}>
             <SegmentedControl
-              label={label}
+              label={messages[setting]}
               data-control-size="sm"
               value={(ofPage ? { ...state, ...own } : state)[setting]}
-              choices={A11Y_CHOICES[setting].map((value) => ({ value, label: (choices as Record<string, string>)[value]! }))}
+              choices={A11Y_CHOICES[setting].map((value) => ({ value, label: messages.choice(setting, value) }))}
               onValueChange={(next) => {
                 if (ofPage) setPage({ ...own, [setting]: next });
                 else set(setting, next as A11yState[typeof setting]);
               }}
               className={styles.row()}
             />
-            <p className={styles.help()}>{help}</p>
+            <p className={styles.help()}>{messages[`${setting}Help`]}</p>
             {perPage && setting === 'density' && (
               <Switch
-                label="Text and density only on this page"
+                label={messages.onlyThisPage}
                 checked={own !== undefined}
                 onCheckedChange={(alone) => setPage(alone ? { text: state.text, density: state.density } : null)}
               />

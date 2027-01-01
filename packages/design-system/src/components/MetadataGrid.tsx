@@ -1,5 +1,8 @@
 import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
+import { metadataGrid as metadataGridMessages } from '../messages/en/controls';
+import { withLabels } from '../messages/messages';
+import type { Labels } from '../messages/messages';
 
 export interface MetadataGridSeries {
   /** Series title or name. */
@@ -32,6 +35,8 @@ export interface MetadataGridProps extends HTMLAttributes<HTMLDivElement> {
   tags?: string[];
   /** Arbitrary custom cells to override or augment standard editorial cells. */
   items?: MetadataGridCustomItem[];
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'metadataGrid'>;
 }
 
 /**
@@ -60,9 +65,11 @@ export function MetadataGrid(
       tags,
       items,
       className,
+      labels,
       ...props
     }: MetadataGridProps & RefAttributes<HTMLDivElement>,
   ) {
+    const messages = withLabels(metadataGridMessages, labels);
     return (
       <div
         ref={ref}
@@ -111,7 +118,7 @@ export function MetadataGrid(
                 data-slot="metadata-grid-label"
                 className="type-label text-content-muted mb-1"
               >
-                Published
+                {messages.published}
               </span>
               <span
                 data-slot="metadata-grid-value"
@@ -130,7 +137,7 @@ export function MetadataGrid(
                 data-slot="metadata-grid-label"
                 className="type-label text-content-muted mb-1"
               >
-                Read time
+                {messages.readTime}
               </span>
               <span
                 data-slot="metadata-grid-value"
@@ -149,7 +156,7 @@ export function MetadataGrid(
                 data-slot="metadata-grid-label"
                 className="type-label text-content-muted mb-1"
               >
-                Series track
+                {messages.series}
               </span>
               {series ? (
                 series.href ? (
@@ -174,7 +181,7 @@ export function MetadataGrid(
                 )
               ) : (
                 <span className="type-data type-strong text-content-muted">
-                  Standalone
+                  {messages.standalone}
                 </span>
               )}
             </div>
@@ -188,7 +195,7 @@ export function MetadataGrid(
                 data-slot="metadata-grid-label"
                 className="type-label text-content-muted mb-1"
               >
-                Topics
+                {messages.topics}
               </span>
               {tags && tags.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5 mt-0.5">

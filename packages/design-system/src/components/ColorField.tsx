@@ -10,6 +10,9 @@ import { Button } from './Button';
 import { FieldFrame, accentStyle } from './fieldFrame';
 import type { FieldProps } from './fieldFrame';
 import { fieldControl } from './Input';
+import { useMessages } from './LocaleProvider';
+import { colorField as colorFieldMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 /** Not in TypeScript's DOM library, since only Chromium has it. */
 interface EyeDropper {
@@ -20,6 +23,8 @@ const never = () => () => {};
 
 export interface ColorFieldProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'className' | 'defaultValue' | 'onChange' | 'size' | 'type' | 'value'>, FieldProps {
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'colorField'>;
   /** What the field says, which while somebody types need not be a colour yet. `toHex(value)` is `null` until it is. */
   value: string;
   /** Called with what was typed, or with `#rrggbb` when a colour was picked. */
@@ -60,6 +65,7 @@ export function ColorField(
     className,
     id,
     style,
+    labels,
     ...props
   }: ColorFieldProps & RefAttributes<HTMLInputElement>,
 ) {
@@ -68,7 +74,8 @@ export function ColorField(
   const [last, setLast] = useState(hex);
   if (hex && hex !== last) setLast(hex);
   const canPick = useSyncExternalStore(never, () => eyeDropper() !== undefined, () => false);
-  const name = label ?? props['aria-label'] ?? 'Colour';
+  const messages = useMessages('colorField', colorFieldMessages, labels);
+  const name = label ?? props['aria-label'] ?? messages.name;
   const locked = disabled || readOnly;
   const picking = useRef<AbortController | null>(null);
   // Closes the picker if the field is locked or goes while it is open.
@@ -86,7 +93,7 @@ export function ColorField(
         <input
           type="color"
           data-slot="color-field-well"
-          aria-label={`${name}: choose`}
+          aria-label={messages.choose(name)}
           // Empty is the browser's own default, black.
           value={last ?? ''}
           disabled={locked}
@@ -113,7 +120,7 @@ export function ColorField(
           onValueChange={onValueChange}
         />
         {canPick && (
-          <Button type="button" square aria-label={`${name}: pick from the screen`} disabled={locked} onClick={pick}>
+          <Button type="button" square aria-label={messages.pick(name)} disabled={locked} onClick={pick}>
             <PipetteIcon size="sm" />
           </Button>
         )}

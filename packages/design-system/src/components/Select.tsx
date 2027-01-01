@@ -12,6 +12,9 @@ import { usePortalThemeAttribute } from './portalTheme';
 import { usePortalType } from './portalType';
 import type { FieldProps } from './fieldFrame';
 import type { LineFieldProps } from './Input';
+import { useMessages } from './LocaleProvider';
+import { select as selectMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 export interface SelectOption {
   /** What the option says, in the list and in the closed control once chosen. */
@@ -31,6 +34,8 @@ export interface SelectProps
     LineFieldProps {
   /** The choices, in the order the list shows them and the arrow keys visit them. */
   options: SelectOption[];
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'select'>;
   /** The chosen option's `value`. Supplying it makes the field controlled; pair it with `onValueChange`. */
   value?: string;
   /**
@@ -172,9 +177,11 @@ export function Select(
     size,
     /** Where the label sits: over the control, or on its line. */
     labelPlacement = 'above',
+    labels,
     ...props
   }: SelectProps & RefAttributes<HTMLElement>,
 ) {
+  const messages = useMessages('select', selectMessages, labels);
   const labelId = useId();
   const portalTheme = usePortalThemeAttribute();
   const { trigger: triggerRef, root, sync } = usePortalType();
@@ -333,7 +340,7 @@ export function Select(
               </BaseSelect.List>
               {options.length === 0 && (
                 <div data-slot="select-empty" className={styles.empty()}>
-                  No options
+                  {messages.empty}
                 </div>
               )}
             </BaseSelect.Popup>

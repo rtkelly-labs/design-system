@@ -18,6 +18,9 @@ import { usePortalType } from './portalType';
 import type { CalendarOptions } from './calendar';
 import type { FieldProps } from './fieldFrame';
 import type { LineFieldProps } from './Input';
+import { useMessages } from './LocaleProvider';
+import { dateRangePicker as dateRangePickerMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 /** The first and the last day, in that order, each as `YYYY-MM-DD` or `''` for none. */
 export type DateRange = readonly [first: string, last: string];
@@ -35,7 +38,7 @@ export interface DateRangePickerProps
   defaultValue?: DateRange;
   /** Called with both days when either is typed, and once when a range is picked. */
   onValueChange?: (value: DateRange) => void;
-  /** What each day is called, read out with it. `From` and `To` by default. */
+  /** What each day is called, read out with it. The `from` and `to` messages when left out. */
   dayLabels?: readonly [first: string, last: string];
   /** The names the two days are submitted under. */
   names?: readonly [first: string, last: string];
@@ -47,6 +50,8 @@ export interface DateRangePickerProps
   readOnly?: boolean;
   /** Open on first render, uncontrolled, for a story or a walkthrough. */
   defaultOpen?: boolean;
+  /** Words to use instead of this component's own, and its calendar's, for this one alone (ADR 0024). */
+  labels?: Labels<'dateRangePicker'> & Labels<'calendar'>;
 }
 
 /**
@@ -78,7 +83,7 @@ export function DateRangePicker(
     value: valueProp,
     defaultValue = NONE,
     onValueChange,
-    dayLabels = ['From', 'To'],
+    dayLabels,
     names,
     min,
     max,
@@ -90,9 +95,11 @@ export function DateRangePicker(
     required,
     disabled,
     readOnly,
+    labels,
     ...props
   }: DateRangePickerProps & RefAttributes<HTMLFieldSetElement>,
 ) {
+  const messages = useMessages('dateRangePicker', dateRangePickerMessages, labels);
   const [value, setValue] = useControllableState(valueProp, defaultValue, onValueChange);
   const [open, setOpen] = useState(defaultOpen);
   // The end that has been pressed, until the other is.
@@ -116,7 +123,7 @@ export function DateRangePicker(
     <input
       type="date"
       data-slot="date-range-picker-input"
-      aria-label={dayLabels[end]}
+      aria-label={dayLabels?.[end] ?? (end === 0 ? messages.from : messages.to)}
       aria-invalid={error ? true : undefined}
       name={names?.[end]}
       // The browser refuses a last day before the first on submit, as it does one outside the limits.
@@ -148,12 +155,12 @@ export function DateRangePicker(
           {day(0)}
           {/* One unit, so a narrow field breaks between the two days. */}
           <div className="flex flex-auto items-center gap-2">
-            <span aria-hidden="true" className="type-note text-content-muted">to</span>
+            <span aria-hidden="true" className="type-note text-content-muted">{messages.between}</span>
             {day(1)}
             <BasePopover.Trigger
               disabled={locked}
               render={
-                <Button square size={size} aria-label="Choose the days" data-slot="date-range-picker-trigger">
+                <Button square size={size} aria-label={messages.choose} data-slot="date-range-picker-trigger">
                   <CalendarIcon className={GLYPH[size ?? 'inherit']} />
                 </Button>
               }
@@ -164,7 +171,7 @@ export function DateRangePicker(
           <BasePopover.Positioner ref={root} {...portalTheme} anchor={trigger} align="start" sideOffset={4} collisionPadding={8} className={styles.positioner()}>
             <BasePopover.Popup
               ref={popup}
-              aria-label="Choose the days"
+              aria-label={messages.choose}
               data-slot="date-range-picker-popup"
               style={accentStyle(accent)}
               className={styles.popup()}
@@ -179,6 +186,7 @@ export function DateRangePicker(
                 weekStartsOn={weekStartsOn}
                 locale={locale}
                 today={today ?? todayHere()}
+                labels={labels}
                 onChoose={(pressed) => {
                   if (!anchor) {
                     setAnchor(pressed);
@@ -189,7 +197,7 @@ export function DateRangePicker(
                 }}
               />
               <p aria-live="polite" data-slot="date-range-picker-hint" className="m-0 mt-2 type-note text-content-secondary">
-                {anchor ? 'Now the other end' : 'Press the first day, then the last'}
+                {anchor ? messages.hintOther : messages.hintFirst}
               </p>
             </BasePopover.Popup>
           </BasePopover.Positioner>

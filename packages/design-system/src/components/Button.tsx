@@ -17,8 +17,13 @@ import { Spinner } from './Spinner';
 import { buttonGroupContext } from './ButtonGroup';
 import { BUTTON_COLOUR_ROLE } from './buttonHues';
 import type { Weight } from '../lib/theme';
+import { useMessages } from './LocaleProvider';
+import { button as buttonMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 export interface ButtonBaseProps {
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'button'>;
   /**
    * The label. Written in caps at the call site rather than upper-cased in
    * CSS, so a screen reader is given the words rather than the shouting, and
@@ -185,7 +190,8 @@ export type ButtonElementProps = ButtonOwnProps &
      * What is being waited for, as a screen reader hears it when `pending`
      * turns on — "Signing in", not "Loading". It is written into a visually
      * hidden `role="status"` region beside the button, which exists whenever
-     * `pending` is passed at all and is empty until it is `true`.
+     * `pending` is passed at all and is empty until it is `true`. The `pending`
+     * message when left out.
      */
     pendingLabel?: string;
   };
@@ -420,8 +426,10 @@ export function Button({ ref, ...props }: PropsWithoutRef<ButtonProps> & RefAttr
     square = false,
     weight,
     className,
+    labels,
     ...rest
   } = props;
+  const messages = useMessages('button', buttonMessages, labels);
   const size = recipeSize(sizeProp, square);
   const RouterLink = useLinkComponent();
 
@@ -472,7 +480,7 @@ export function Button({ ref, ...props }: PropsWithoutRef<ButtonProps> & RefAttr
 
   const {
     pending,
-    pendingLabel = 'Working',
+    pendingLabel = messages.pending,
     ...buttonProps
   } = rest as Omit<ButtonElementProps, keyof ButtonOwnProps>;
   const isPending = pending === true && !buttonProps.disabled;

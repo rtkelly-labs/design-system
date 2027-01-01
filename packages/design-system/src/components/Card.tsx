@@ -4,6 +4,9 @@ import { accentStripeClass, accentTextClass } from '../lib/accentClasses';
 import { cn, recipe } from '../lib/recipe';
 import { DEFAULT_WEIGHT } from '../lib/theme';
 import type { AccentToken, Weight } from '../lib/theme';
+import { card as cardMessages } from '../messages/en/controls';
+import { withLabels } from '../messages/messages';
+import type { Labels, MessagesOf } from '../messages/messages';
 
 /**
  * The two shapes a `Card` renders.
@@ -57,6 +60,8 @@ interface CardBaseProps extends HTMLAttributes<HTMLDivElement> {
    * the 2px `border.strong` frame and the hard offset shadow, and the atoms inside drawn strong.
    */
   weight?: CardWeight;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'card'>;
 }
 
 /** The general container. What only the `card` form draws is an error here, rather than ignored. */
@@ -138,9 +143,9 @@ const card = recipe({
   },
 });
 
-function CardCover({ src, title, href }: { src: string; title?: string; href?: string }) {
-  const image = <img alt={title || 'Card Image'} src={src} className="max-h-[192px] w-full object-cover object-center" />;
-  return href ? <a href={href} aria-label={`Link to ${title || 'card'}`}>{image}</a> : image;
+function CardCover({ src, title, href, messages }: { src: string; title?: string; href?: string; messages: MessagesOf<'card'> }) {
+  const image = <img alt={title || messages.image} src={src} className="max-h-[192px] w-full object-cover object-center" />;
+  return href ? <a href={href} aria-label={messages.linkTo(title)}>{image}</a> : image;
 }
 
 /**
@@ -181,8 +186,10 @@ export function Card({
   badge,
   variant = 'panel',
   weight = DEFAULT_WEIGHT,
+  labels,
   ...props
 }: CardProps & RefAttributes<HTMLDivElement>) {
+  const messages = withLabels(cardMessages, labels);
   const styles = card({ weight, striped: Boolean(accent) });
   const stripe = accent && accentStripeClass(accent);
 
@@ -237,7 +244,7 @@ export function Card({
 
         {imgSrc && (
           <div className={styles.cover()}>
-            <CardCover src={imgSrc} title={title} href={href} />
+            <CardCover src={imgSrc} title={title} href={href} messages={messages} />
           </div>
         )}
 
@@ -245,7 +252,7 @@ export function Card({
           {title && (
             <h2 className="mb-3 type-heading-3 text-content-primary">
               {href ? (
-                <a href={href} aria-label={`Link to ${title}`} className="text-inherit no-underline!">
+                <a href={href} aria-label={messages.linkTo(title)} className="text-inherit no-underline!">
                   {title}
                 </a>
               ) : (
@@ -263,9 +270,9 @@ export function Card({
             <a
               href={href}
               className="inline-block type-body type-strong large-targets:py-2.5 text-accent-primary no-underline! transition-transform duration-150 ease-[ease]"
-              aria-label={title ? `Learn more about ${title}` : 'Learn more'}
+              aria-label={messages.learnMoreAbout(title)}
             >
-              Learn more &rarr;
+              {`${messages.learnMore} →`}
             </a>
           )}
         </div>

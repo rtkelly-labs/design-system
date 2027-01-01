@@ -7,6 +7,9 @@ import { useControllableState } from '../hooks/useControllableState';
 import { nearestShown, useRovingFocus } from '../hooks/useRovingFocus';
 import { recipe } from '../lib/recipe';
 import { booleanControl } from './booleanControl';
+import { useMessages } from './LocaleProvider';
+import { treeView as treeViewMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 export interface TreeViewItem {
   /** Unique in the whole tree, not only among its siblings. */
@@ -56,8 +59,10 @@ export interface TreeViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
    * opens, or is open from the start, to fetch them.
    */
   onLoadChildren?: (id: string) => void;
-  /** What an open branch says while its children are being fetched. */
+  /** What an open branch says while its children are being fetched. The `loading` message when left out. */
   loadingText?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'treeView'>;
   /**
    * Any number of items can be ticked, and none chosen: a checkbox on each
    * takes the place of `selectedId`. Ticking a branch ticks everything in it.
@@ -207,7 +212,8 @@ export function TreeView(
     defaultExpandedIds = [],
     onExpandedChange,
     onLoadChildren,
-    loadingText = 'Loading…',
+    loadingText: givenLoadingText,
+    labels,
     checkable = false,
     checkedIds: checkedProp,
     defaultCheckedIds = [],
@@ -216,6 +222,8 @@ export function TreeView(
     ...props
   }: TreeViewProps & RefAttributes<HTMLDivElement>,
 ) {
+  const messages = useMessages('treeView', treeViewMessages, labels);
+  const loadingText = givenLoadingText ?? messages.loading;
   const [selectedId, setSelectedId] = useControllableState<string | null>(selectedProp, defaultSelectedId, onSelectedChange);
   const [expandedIds, setExpandedIds] = useControllableState<readonly string[], string[]>(expandedProp, defaultExpandedIds, onExpandedChange);
   const open = useMemo(() => new Set(expandedIds), [expandedIds]);

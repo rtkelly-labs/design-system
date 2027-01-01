@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '672d6681d4c2',
+  reviewed: '2a013ffc7419',
   entries: {
     TimeRangePicker: {
       summary: 'Picks the window a dashboard shows, from preset lengths.',

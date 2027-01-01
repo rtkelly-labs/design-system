@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'ebc6858ff005',
+  reviewed: '160d6a04f369',
   entries: {
     CommandPalette: {
       summary: 'Everything the reader can do or go to, in one list found by typing.',

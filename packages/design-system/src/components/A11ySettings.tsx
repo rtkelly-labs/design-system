@@ -9,13 +9,21 @@ import { A11Y_DEFAULT, A11Y_SETTINGS, PAGE_SETTINGS, serialiseA11yState } from '
 import type { A11yPageState, A11ySetting, A11yState } from './a11yInitScript';
 import type { AppShellSetting } from './AppShell';
 import { Button } from './Button';
-import { OTHER_SETTINGS, QUICK_SETTINGS, SettingRows, WORDS } from './displaySettingRows';
+import { OTHER_SETTINGS, QUICK_SETTINGS, SettingRows } from './displaySettingRows';
 import { Modal } from './Modal';
 import { Popover } from './Popover';
 import { SegmentedControl } from './SegmentedControl';
 import { useOptionalTheme } from './ThemeProvider';
 import { useOptionalToast } from './Toast';
 import type { OverlayAlign, OverlaySide } from './Tooltip';
+import { a11ySettings as a11ySettingsMessages } from '../messages/en/controls';
+import type { Labels, MessagesOf } from '../messages/messages';
+import { useMessages } from './LocaleProvider';
+
+type Words = MessagesOf<'a11ySettings'>;
+
+/** The panel's words, and the name of the button that closes it, which is the `Popover`'s or the `Modal`'s. */
+type PanelLabels = Labels<'a11ySettings'> & Pick<Labels<'modal'>, 'close'>;
 
 /** Whether the reader has chosen anything. */
 export const a11yChanged = (state: A11yState): boolean => serialiseA11yState(state) !== null;
@@ -25,17 +33,17 @@ const isOfPage = (setting: A11ySetting): setting is keyof A11yPageState => (PAGE
 const ofPages = ({ pages = {} }: A11yState, setting: keyof A11yPageState) => JSON.stringify(Object.entries(pages).map(([path, own]) => [path, own[setting]]));
 
 /** The names of the settings that are not the same in both. */
-const changedBetween = (a: A11yState, b: A11yState): string[] => A11Y_SETTINGS
+const changedBetween = (a: A11yState, b: A11yState, words: Words): string[] => A11Y_SETTINGS
   .filter((setting) => a[setting] !== b[setting] || (isOfPage(setting) && ofPages(a, setting) !== ofPages(b, setting)))
-  .map((setting) => WORDS[setting].label);
+  .map((setting) => words[setting]);
 
 /** The settings in a few words, for a control that opens them: what was changed, or how many were. */
-export function describeA11y(state: A11yState): string {
+export function describeA11y(state: A11yState, words: Words = a11ySettingsMessages): string {
   const changed = A11Y_SETTINGS.filter((setting) => state[setting] !== A11Y_DEFAULT[setting]);
-  if (changed.length === 0) return a11yChanged(state) ? 'Changed by page' : 'Standard';
-  if (changed.length > 1) return `${changed.length} changed`;
+  if (changed.length === 0) return a11yChanged(state) ? words.summaryByPage : words.summaryStandard;
+  if (changed.length > 1) return words.summaryChanged(changed.length);
   const [only] = changed as [A11ySetting];
-  return (WORDS[only].alone as Record<string, string>)[state[only]]!;
+  return words.alone(only, state[only]);
 }
 
 const settings = recipe({ base: 'grid gap-4 type-body' });
@@ -43,6 +51,8 @@ const settings = recipe({ base: 'grid gap-4 type-body' });
 export type A11ySettingsProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className'> & {
   /** Merged into the root's classes. */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'a11ySettings'>;
 };
 
 /**
@@ -56,13 +66,14 @@ export type A11ySettingsProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' 
  * `AppShell` and `DocsHeader` offer it already, under the name "Display". Use
  * it directly on a page of settings, and `A11yMenu` for a button that opens it.
  */
-export function A11ySettings({ ref, className, ...props }: A11ySettingsProps & RefAttributes<HTMLDivElement>) {
+export function A11ySettings({ ref, className, labels, ...props }: A11ySettingsProps & RefAttributes<HTMLDivElement>) {
+  const messages = useMessages('a11ySettings', a11ySettingsMessages, labels);
   const { state, reset } = useA11y();
   return (
     <div ref={ref} data-slot="a11y-settings" className={settings({ class: className })} {...props}>
-      <SettingRows />
+      <SettingRows labels={labels} />
       {/* Always there: appearing on the first choice, it would move the choices from under the pointer. */}
-      <Button size="sm" className="justify-self-start" disabled={!a11yChanged(state)} onClick={reset}>Back to standard</Button>
+      <Button size="sm" className="justify-self-start" disabled={!a11yChanged(state)} onClick={reset}>{messages.reset}</Button>
     </div>
   );
 }
@@ -87,7 +98,7 @@ const UNDO_MS = 10_000;
 export interface DisplayPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'className'> {
   /** The button that opens it: one element that takes a ref and `onClick`. */
   trigger: ReactElement<ButtonHTMLAttributes<HTMLButtonElement>>;
-  /** The heading, and the panel's accessible name. "Display" by default. */
+  /** The heading, and the panel's accessible name. The `title` message, "Display", by default. */
   title?: string;
   /** Settings of your own, above the reader's. */
   settings?: readonly AppShellSetting[];
@@ -103,6 +114,8 @@ export interface DisplayPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   defaultOpen?: boolean;
   /** Merged into the panel's classes. */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). They reach the settings inside, and `close` the button in the corner. */
+  labels?: PanelLabels;
 }
 
 /**
@@ -122,8 +135,11 @@ export interface DisplayPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 
  * ```
  */
 export function DisplayPanel({
-  ref, trigger, title = 'Display', settings: own = [], accessibility = true, children, side, align, defaultOpen = false, className, ...props
+  ref, trigger, title: givenTitle, settings: own = [], accessibility = true, children, side, align, defaultOpen = false, className, labels, ...props
 }: DisplayPanelProps & RefAttributes<HTMLDivElement>) {
+  const messages = useMessages('a11ySettings', a11ySettingsMessages, labels);
+  const title = givenTitle ?? messages.title;
+  const closeLabels = labels && { close: labels.close };
   const phone = useSyncExternalStore(onPhoneChange, isPhone, () => false);
   const reader = useOptionalA11y();
   const a11y = accessibility ? reader : undefined;
@@ -140,18 +156,18 @@ export function DisplayPanel({
       return;
     }
     const changed = [
-      ...(before.level !== now.level ? ['Theme'] : []),
+      ...(before.level !== now.level ? [messages.theme] : []),
       ...own.filter(({ value }, at) => value !== before.own[at]).map(({ label }) => label),
-      ...(a11y && before.state ? changedBetween(before.state, a11y.state) : []),
+      ...(a11y && before.state ? changedBetween(before.state, a11y.state, messages) : []),
     ];
     if (changed.length === 0) return;
     toast?.show({
       id: 'ds-display',
-      title: `${changed.length === 1 ? changed[0] : `${changed.length} settings`} changed`,
-      description: changed.length > 1 ? changed.join(', ') : undefined,
+      title: messages.changed(changed),
+      description: changed.length > 1 ? messages.changedList(changed) : undefined,
       timeout: UNDO_MS,
       action: {
-        label: 'Undo',
+        label: messages.undo,
         onClick: () => {
           // Only if it was changed: setting it is a choice, and with none the theme follows the system.
           if (before.level && before.level !== now.level) theme?.setLevel(before.level);
@@ -172,11 +188,11 @@ export function DisplayPanel({
       {own.map((setting) => (
         <SegmentedControl key={setting.label} {...setting} data-control-size="sm" className="flex-wrap justify-between type-body type-strong text-content-primary" />
       ))}
-      {a11y && !a11y.settingsHref && <A11ySettings className={cn(own.length > 0 && 'border-t-2 border-edge-subtle pt-4')} />}
+      {a11y && !a11y.settingsHref && <A11ySettings labels={labels} className={cn(own.length > 0 && 'border-t-2 border-edge-subtle pt-4')} />}
       {a11y?.settingsHref && (
         <div className={cn('grid gap-4', own.length > 0 && 'border-t-2 border-edge-subtle pt-4')}>
-          <SettingRows only={[...QUICK_SETTINGS, ...OTHER_SETTINGS.filter(changedEver)]} />
-          <Button size="sm" className="justify-self-start" href={a11y.settingsHref} onClick={() => change(false)}>Accessibility and more</Button>
+          <SettingRows labels={labels} only={[...QUICK_SETTINGS, ...OTHER_SETTINGS.filter(changedEver)]} />
+          <Button size="sm" className="justify-self-start" href={a11y.settingsHref} onClick={() => change(false)}>{messages.more}</Button>
         </div>
       )}
       {children}
@@ -184,7 +200,7 @@ export function DisplayPanel({
   );
   if (!phone) {
     return (
-      <Popover ref={ref} title={title} trigger={trigger} side={side} align={align} open={open} onOpenChange={change} className={cn(a11y && A11Y_PANEL, className)} {...props}>
+      <Popover ref={ref} title={title} trigger={trigger} side={side} align={align} open={open} onOpenChange={change} className={cn(a11y && A11Y_PANEL, className)} labels={closeLabels} {...props}>
         {content}
       </Popover>
     );
@@ -205,8 +221,9 @@ export function DisplayPanel({
         title={title}
         open={open}
         onOpenChange={change}
-        footer={<Button variant="primary" onClick={() => change(false)}>Done</Button>}
+        footer={<Button variant="primary" onClick={() => change(false)}>{messages.done}</Button>}
         className={className}
+        labels={closeLabels}
         {...props}
       >
         {content}
@@ -220,6 +237,8 @@ export interface A11yMenuProps extends Omit<ButtonHTMLAttributes<HTMLButtonEleme
   align?: 'start' | 'center' | 'end';
   /** Open on first render, uncontrolled: for a story. */
   defaultOpen?: boolean;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). They reach the panel it opens. */
+  labels?: PanelLabels;
 }
 
 const TRIGGER =
@@ -236,14 +255,16 @@ const TRIGGER =
  * ```
  */
 export function A11yMenu(
-  { ref, align = 'end', defaultOpen, className, ...props }: A11yMenuProps & RefAttributes<HTMLButtonElement>,
+  { ref, align = 'end', defaultOpen, className, labels, ...props }: A11yMenuProps & RefAttributes<HTMLButtonElement>,
 ) {
+  const messages = useMessages('a11ySettings', a11ySettingsMessages, labels);
   return (
     <DisplayPanel
       align={align}
       defaultOpen={defaultOpen}
+      labels={labels}
       trigger={(
-        <button ref={ref} type="button" data-slot="a11y-menu" aria-label="Display" className={cn(TRIGGER, className)} {...props}>
+        <button ref={ref} type="button" data-slot="a11y-menu" aria-label={messages.open} className={cn(TRIGGER, className)} {...props}>
           <AccessibilityIcon size="md" />
         </button>
       )}

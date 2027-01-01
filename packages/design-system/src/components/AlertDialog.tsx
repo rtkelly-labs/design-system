@@ -7,6 +7,9 @@ import { usePortalThemeAttribute } from './portalTheme';
 import { dialogSurface } from './dialogSurface';
 import { Button } from './Button';
 import { ButtonGroup } from './ButtonGroup';
+import { useMessages } from './LocaleProvider';
+import { alertDialog as alertDialogMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 export interface AlertDialogProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'className'> {
@@ -27,9 +30,9 @@ export interface AlertDialogProps
    * after the title.
    */
   children: ReactNode;
-  /** The confirming button. Defaults to `Confirm`; name the action instead, as in `Delete domain`. */
+  /** The confirming button. The `confirm` message when left out; name the action instead, as in `Delete domain`. */
   confirmLabel?: string;
-  /** The button that backs out. Defaults to `Cancel`. */
+  /** The button that backs out. The `cancel` message when left out. */
   cancelLabel?: string;
   /**
    * Replaces the cancel/confirm pair outright, for the rare confirmation with
@@ -39,6 +42,8 @@ export interface AlertDialogProps
   footer?: ReactNode;
   /** Added to the dialog itself. A `max-w-*` here wins over its own. */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'alertDialog'>;
 }
 
 /**
@@ -77,13 +82,15 @@ export function AlertDialog(
     onConfirm,
     title,
     children,
-    confirmLabel = 'Confirm',
-    cancelLabel = 'Cancel',
+    confirmLabel,
+    cancelLabel,
     footer,
     className,
+    labels,
     ...props
   }: AlertDialogProps & RefAttributes<HTMLDivElement>,
 ) {
+  const messages = useMessages('alertDialog', alertDialogMessages, labels);
   const slots = dialogSurface();
 
   const portalTheme = usePortalThemeAttribute();
@@ -143,12 +150,12 @@ export function AlertDialog(
                   <BaseAlertDialog.Close
                     render={
                       <Button variant="quiet">
-                        {cancelLabel}
+                        {cancelLabel ?? messages.cancel}
                       </Button>
                     }
                   />
                   <Button onClick={onConfirm} variant="danger">
-                    {confirmLabel}
+                    {confirmLabel ?? messages.confirm}
                   </Button>
                 </>
               )}

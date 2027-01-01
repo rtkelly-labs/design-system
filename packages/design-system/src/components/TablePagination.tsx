@@ -8,6 +8,9 @@ import { Pagination } from './Pagination';
 import { pageForSize } from './paginationRange';
 import { Select } from './Select';
 import { Spinner } from './Spinner';
+import { useMessages } from './LocaleProvider';
+import { tablePagination as tablePaginationMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 export interface TablePaginationProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** The page being shown, counted from 1. */
@@ -32,15 +35,15 @@ export interface TablePaginationProps extends Omit<HTMLAttributes<HTMLDivElement
   onPageSizeChange?: (pageSize: number, page: number) => void;
   /** The page sizes to choose from. */
   pageSizes?: readonly number[];
-  /** What the rows are, in the plural: `runs`. */
+  /** What the rows are, in the plural: `runs`. The `rows` message when left out. */
   noun?: string;
   /** The next page is loading, and the rows on screen are still the last one's. */
   busy?: boolean;
-  /** The page list's name. Two on one page need two names. */
+  /** The page list's name. Two on one page need two names. The `label` message when left out. */
   label?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'tablePagination'>;
 }
-
-const number = (value: number) => value.toLocaleString('en');
 
 /**
  * The foot of a table: which rows these are, how many to a page, and the way to the others.
@@ -60,14 +63,19 @@ export function TablePagination(
   {
     ref,
     currentPage, pageSize, rowCount, rowCountIs = 'exact', hasNext, onPageChange, onPageSizeChange,
-    pageSizes = [10, 25, 50], noun = 'rows', busy = false, label = 'Pages', className, ...props
+    pageSizes = [10, 25, 50], noun: givenNoun, busy = false, label, className, labels, ...props
   }: TablePaginationProps & RefAttributes<HTMLDivElement>,
 ) {
+  const messages = useMessages('tablePagination', tablePaginationMessages, labels);
+  const noun = givenNoun ?? messages.rows;
   const exact = rowCount !== undefined && rowCountIs === 'exact';
   const totalPages = exact ? Math.max(1, Math.ceil(rowCount / pageSize)) : undefined;
   const page = Math.max(1, Math.min(currentPage, totalPages ?? currentPage));
   const last = exact ? Math.min(page * pageSize, rowCount) : page * pageSize;
-  const total = !rowCount ? '' : { exact: `of ${number(rowCount)} `, 'at-least': `of ${number(rowCount)}+ `, about: `of about ${number(rowCount)} ` }[rowCountIs];
+  const range = messages.range((page - 1) * pageSize + 1, last);
+  const status = messages.status(range, noun, rowCount || undefined, rowCountIs);
+  // The range is drawn strong wherever the sentence has it.
+  const at = status.indexOf(range);
   // A size the caller is using but did not list still has to be the one chosen.
   const sizes = [...new Set([...pageSizes, pageSize])].sort((a, b) => a - b);
 
@@ -89,16 +97,16 @@ export function TablePagination(
       {...props}
     >
       <p role="status" data-slot="table-pagination-status" className="flex min-h-control items-center gap-2 tabular-nums text-content-secondary">
-        {busy && <Spinner size="sm" label={`Loading page ${page}`} />}
-        {exact && rowCount === 0 ? `No ${noun}` : (
-          <span><span className="type-strong text-content-primary">{number((page - 1) * pageSize + 1)}–{number(last)}</span> {total}{noun}</span>
+        {busy && <Spinner size="sm" label={messages.loadingPage(page)} />}
+        {exact && rowCount === 0 ? messages.none(noun) : (
+          <span>{at < 0 ? status : <>{status.slice(0, at)}<span className="type-strong text-content-primary">{range}</span>{status.slice(at + range.length)}</>}</span>
         )}
       </p>
       {onPageSizeChange && (
         // A step smaller than the foot, so its box stands clear of the rule.
         <span data-control-size="xs" className="flex h-control-sm items-center">
           <Select
-            label="Per page"
+            label={messages.perPage}
             labelPlacement="beside"
             value={String(pageSize)}
             options={sizes.map((size) => ({ value: String(size), label: String(size) }))}
@@ -110,7 +118,7 @@ export function TablePagination(
         <Pagination
           ref={strip}
           className="-mt-px min-w-48 flex-1 text-end"
-          label={label}
+          label={label ?? messages.label}
           currentPage={page}
           totalPages={totalPages}
           hasNext={hasNext}

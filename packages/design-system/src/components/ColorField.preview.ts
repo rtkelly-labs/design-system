@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'fb733e1b3891',
+  reviewed: '97fc394b9be1',
   entries: {
     ColorField: {
       summary: 'A colour, to type, to choose, or to pick off the screen.',

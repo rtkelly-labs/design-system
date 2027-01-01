@@ -4,6 +4,9 @@ import { opensNewTab } from '../lib/links';
 import { recipe } from '../lib/recipe';
 import { SiteLink } from './LinkProvider';
 import type { LinkComponentProps } from './LinkProvider';
+import { link as linkMessages } from '../messages/en/controls';
+import { withLabels } from '../messages/messages';
+import type { Labels } from '../messages/messages';
 
 export interface LinkProps extends LinkComponentProps {
   /** Where it goes. An internal one is handled by the app's router, through `LinkProvider`. */
@@ -17,6 +20,8 @@ export interface LinkProps extends LinkComponentProps {
   externalMark?: boolean;
   /** Merged into the link's own classes. */
   className?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'link'>;
 }
 
 // `InlineAction`'s accent drawing, so a link and an action in one row match. It names no type: the
@@ -44,8 +49,9 @@ const link = recipe({
  * ```
  */
 export function Link(
-  { ref, href, children, externalMark = true, className, ...props }: LinkProps & RefAttributes<HTMLAnchorElement>,
+  { ref, href, children, externalMark = true, className, labels, ...props }: LinkProps & RefAttributes<HTMLAnchorElement>,
 ) {
+  const messages = withLabels(linkMessages, labels);
   return (
     <SiteLink ref={ref} href={href} data-slot="link" {...props} className={link({ class: className })}>
       {children}
@@ -55,7 +61,7 @@ export function Link(
         <span className="whitespace-nowrap">
           <span aria-hidden="true">{'\u00ad'}</span>
           <ArrowUpRightIcon className="ms-[0.1em] size-[0.9em] align-[-0.1em]" />
-          <span className="sr-only"> (opens in a new tab)</span>
+          <span className="sr-only"> {messages.newTab}</span>
         </span>
       ) : null}
     </SiteLink>

@@ -16,6 +16,9 @@
  * formatters below write UTC digits themselves.
  */
 
+import { timeRange as timeRangeMessages } from '../messages/en/controls';
+import type { MessagesOf } from '../messages/messages';
+
 /** A closed window of time, in epoch milliseconds. */
 export interface TimeRange {
   from: number;
@@ -34,14 +37,23 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-/** The windows a picker offers by default. */
-export const TIME_RANGE_PRESETS: readonly TimeRangePreset[] = [
-  { id: '15m', label: '15m', duration: 15 * MINUTE },
-  { id: '1h', label: '1h', duration: HOUR },
-  { id: '6h', label: '6h', duration: 6 * HOUR },
-  { id: '24h', label: '24h', duration: DAY },
-  { id: '7d', label: '7d', duration: 7 * DAY },
-];
+/**
+ * The windows a picker offers by default, named in the words given.
+ *
+ * @param messages the words to name them in, English when left out
+ */
+export function timeRangePresets(messages: MessagesOf<'timeRange'> = timeRangeMessages): readonly TimeRangePreset[] {
+  return [
+    { id: '15m', label: messages.preset15m, duration: 15 * MINUTE },
+    { id: '1h', label: messages.preset1h, duration: HOUR },
+    { id: '6h', label: messages.preset6h, duration: 6 * HOUR },
+    { id: '24h', label: messages.preset24h, duration: DAY },
+    { id: '7d', label: messages.preset7d, duration: 7 * DAY },
+  ];
+}
+
+/** The windows a picker offers by default, in English. */
+export const TIME_RANGE_PRESETS: readonly TimeRangePreset[] = timeRangePresets();
 
 /** The window a preset names, ending at `now`. */
 export function presetRange(preset: TimeRangePreset, now: number): TimeRange {

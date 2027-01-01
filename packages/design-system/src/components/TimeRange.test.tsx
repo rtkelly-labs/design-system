@@ -1,6 +1,7 @@
-import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react';
 import { createRef, useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { LocaleProvider } from './LocaleProvider';
 import { TimeRangePicker, TimeRangeProvider, useTimeCursor, useTimeRange } from './TimeRange';
 
 const NOW = Date.UTC(2026, 9, 22, 14, 0);
@@ -65,6 +66,29 @@ describe('TimeRangePicker', () => {
     fireEvent.click(screen.getByRole('button', { name: '6h' }));
     expect(screen.getByRole('button', { name: '6h' }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.queryByText(/Zoomed/)).toBeNull();
+  });
+
+  it('names the package\'s presets by its own labels, then the provider\'s, then the page\'s', () => {
+    render(
+      <TimeRangeProvider now={NOW} labels={{ preset6h: 'six', preset24h: 'a day' }}>
+        <LocaleProvider messages={{ timeRange: { preset6h: '6 Std.', preset7d: '7 Tage' } }}>
+          <TimeRangePicker labels={{ preset1h: 'One hour', preset24h: 'One day' }} />
+          <Zoom />
+        </LocaleProvider>
+      </TimeRangeProvider>,
+    );
+    expect(within(screen.getByRole('group')).getAllByRole('button').map((button) => button.textContent)).toEqual(['15m', 'One hour', 'six', 'One day', '7 Tage']);
+    fireEvent.click(screen.getByRole('button', { name: 'zoom' }));
+    expect(screen.getByRole('button', { name: 'Reset to One hour' })).toBeTruthy();
+  });
+
+  it('keeps the names of presets it was given', () => {
+    render(
+      <TimeRangeProvider now={NOW} presets={[{ id: '1h', label: 'This hour', duration: HOUR }]}>
+        <TimeRangePicker labels={{ preset1h: 'One hour' }} />
+      </TimeRangeProvider>,
+    );
+    expect(screen.getByRole('button', { name: 'This hour' })).toBeTruthy();
   });
 
   it('renders nothing outside a provider', () => {

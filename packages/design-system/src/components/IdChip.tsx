@@ -7,6 +7,9 @@ import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { SiteLink } from './LinkProvider';
 import { Tooltip } from './Tooltip';
 import { truncateId } from '../lib/ids';
+import { useMessages } from './LocaleProvider';
+import { idChip as idChipMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 export interface IdChipProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children' | 'onCopy'> {
   /** The identifier — a trace id, span id or request id. Copied, linked and announced in full. */
@@ -21,6 +24,8 @@ export interface IdChipProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'chil
   copyable?: boolean;
   /** Called after a copy attempt, with whether it succeeded. */
   onCopy?: (value: string, ok: boolean) => void;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'idChip'>;
 }
 
 const idChip = recipe({
@@ -48,13 +53,13 @@ const idChip = recipe({
  * announced as a status.
  */
 export function IdChip(
-  { ref, value, label, truncate = 8, href, copyable = true, onCopy, className, ...props }: IdChipProps & RefAttributes<HTMLSpanElement>,
+  { ref, value, label, truncate = 8, href, copyable = true, onCopy, className, labels, ...props }: IdChipProps & RefAttributes<HTMLSpanElement>,
 ) {
+  const messages = useMessages('idChip', idChipMessages, labels);
   const styles = idChip();
   const { copied, failed, copy } = useCopyToClipboard();
   const shown = truncateId(value, truncate);
   const name = label ? `${label} ${value}` : value;
-  const kind = label ? `${label} ID` : 'ID';
 
   const text = (
     <>
@@ -85,7 +90,7 @@ export function IdChip(
         <button
           type="button"
           data-slot="id-chip-copy"
-          aria-label={`Copy ${kind} ${value}`}
+          aria-label={messages.copy(value, label)}
           onClick={async () => {
             const ok = await copy(value);
             onCopy?.(value, ok);
@@ -93,13 +98,13 @@ export function IdChip(
           className={styles.copy()}
         >
           <span aria-hidden="true" className={copied ? styles.copied() : failed ? styles.failed() : undefined}>
-            {copied ? <><CheckIcon /> Copied</> : failed ? <><FailedIcon /> Failed</> : <CopyIcon />}
+            {copied ? <><CheckIcon /> {messages.copied}</> : failed ? <><FailedIcon /> {messages.failed}</> : <CopyIcon />}
           </span>
         </button>
       ) : null}
       {copyable ? (
         <span role="status" className="sr-only">
-          {copied ? 'Copied' : failed ? 'Copy failed' : ''}
+          {copied ? messages.copied : failed ? messages.copyFailed : ''}
         </span>
       ) : null}
     </span>

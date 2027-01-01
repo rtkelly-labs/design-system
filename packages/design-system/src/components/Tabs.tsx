@@ -15,6 +15,9 @@ import { cn, recipe } from '../lib/recipe';
 import { accentVar } from '../lib/theme';
 import type { AccentToken } from '../lib/theme';
 import { NerdIcon } from './NerdIcon';
+import { useMessages } from './LocaleProvider';
+import { tabs as tabsMessages } from '../messages/en/controls';
+import type { Labels, MessagesOf } from '../messages/messages';
 
 /**
  * The tab model this package has proven, promoted out of the one component
@@ -259,6 +262,8 @@ interface TabsContextValue {
   font: TabsFont;
   tabId: (value: string) => string;
   panelId: (value: string) => string;
+  /** The words of the tabs inside, with the root's `labels` over them. */
+  messages: MessagesOf<'tabs'>;
 }
 
 const TabsContext = createContext<TabsContextValue | null>(null);
@@ -291,6 +296,8 @@ function idPart(value: string): string {
 }
 
 export interface TabsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
+  /** Words to use instead of this component's own, for these tabs alone (ADR 0024). */
+  labels?: Labels<'tabs'>;
   /**
    * The selected tab's `value`, when the caller owns the selection. Supplying
    * it makes the component controlled: it renders what it is given and never
@@ -381,9 +388,11 @@ export function Tabs(
     children,
     className,
     style,
+    labels,
     ...props
   }: TabsProps & RefAttributes<HTMLDivElement>,
 ) {
+  const messages = useMessages('tabs', tabsMessages, labels);
   const uid = useId();
   const [selected, select] = useControllableState(value, defaultValue ?? '', onValueChange);
 
@@ -396,8 +405,9 @@ export function Tabs(
       font,
       tabId: (v) => `${uid}-tab-${idPart(v)}`,
       panelId: (v) => `${uid}-panel-${idPart(v)}`,
+      messages,
     }),
-    [selected, select, orientation, variant, font, uid],
+    [selected, select, orientation, variant, font, uid, messages],
   );
 
   const styles = tabs_({ variant, orientation, font });
@@ -598,7 +608,7 @@ export interface TabsTabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElemen
   onClose?: () => void;
   /**
    * The close button's tooltip and its accessible name, so name the tab: `Close index.ts`. Without
-   * it the tooltip is `Close` and the name is `Close` followed by the tab's own.
+   * it the tooltip is the `close` message, `Close`, and the name is the `closeTab` message, with the tab's own in it.
    */
   closeLabel?: string;
   /**
@@ -613,6 +623,9 @@ export interface TabsTabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElemen
   className?: string;
 }
 
+/** Stands for the tab's name in the `closeTab` message. Never drawn: the message is split at it. */
+const TAB_NAME = '{tab}';
+
 /**
  * One tab in a {@link TabsList}.
  *
@@ -626,6 +639,7 @@ export function TabsTab(
   { ref, value, children, className, onClick, onKeyDown, onClose, closeLabel, dirty = false, ...props }: TabsTabProps & RefAttributes<HTMLButtonElement>,
 ) {
   const context = useTabsContext('TabsTab');
+  const { messages } = context;
   const closeHost = useContext(TabsCloseHostContext);
   const uid = useId();
   const dirtyId = `${uid}-dirty`;
@@ -643,7 +657,7 @@ export function TabsTab(
       ref={ref}
       {...props}
       // Either one replaces the tab's text, and the unsaved changes in it.
-      aria-label={dirty && props['aria-label'] ? `${props['aria-label']}, unsaved changes` : props['aria-label']}
+      aria-label={dirty && props['aria-label'] ? messages.unsavedName(props['aria-label']) : props['aria-label']}
       aria-labelledby={
         dirty && props['aria-labelledby'] ? `${props['aria-labelledby']} ${dirtyId}` : props['aria-labelledby']
       }
@@ -679,11 +693,14 @@ export function TabsTab(
       className={cn(styles.tab(), onClose && 'pr-7 large-targets:pr-12', className)}
     >
       {children}
-      {dirty ? <span id={dirtyId} className="sr-only">, unsaved changes</span> : null}
+      {dirty ? <span id={dirtyId} className="sr-only">{messages.unsaved}</span> : null}
     </button>
   );
 
   if (!onClose) return tab;
+
+  // A tab can hold anything, so its name is pointed at and not copied. These are the words each side of it.
+  const closeName = messages.closeTab(TAB_NAME).split(TAB_NAME);
 
   // Shown when the tab is selected, hovered or focused; otherwise a dirty tab
   // shows its mark in the same place and a clean one shows nothing.
@@ -703,7 +720,7 @@ export function TabsTab(
         type="button"
         tabIndex={-1}
         aria-hidden="true"
-        title={closeLabel ?? 'Close'}
+        title={closeLabel ?? messages.close}
         data-slot="tabs-close"
         onClick={(event) => {
           event.stopPropagation();
@@ -729,9 +746,8 @@ export function TabsTab(
             <button
               type="button"
               tabIndex={-1}
-              id={closeId}
-              aria-label={closeLabel ?? 'Close'}
-              aria-labelledby={closeLabel ? undefined : `${closeId} ${context.tabId(value)}`}
+              aria-label={closeLabel}
+              aria-labelledby={closeLabel ? undefined : closeName.map((_, at) => `${closeId}-${at}`).join(` ${context.tabId(value)} `)}
               data-slot="tabs-close-action"
               className="sr-only"
               onClick={(event) => {
@@ -740,7 +756,9 @@ export function TabsTab(
                 if (closing) focusNeighbour(closing);
                 onClose();
               }}
-            />,
+            >
+              {closeLabel ? null : closeName.map((words, at) => <span key={at} id={`${closeId}-${at}`}>{words}</span>)}
+            </button>,
             closeHost,
           )
         : null}

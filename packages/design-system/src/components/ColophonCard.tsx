@@ -1,6 +1,9 @@
 import { ArrowUpRightIcon, CodeIcon, GlobeIcon, RssIcon, ShareIcon } from '../icons';
 import type { HTMLAttributes, RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
+import { colophonCard as colophonCardMessages } from '../messages/en/controls';
+import { withLabels } from '../messages/messages';
+import type { Labels } from '../messages/messages';
 
 export interface ColophonLink {
   /** Display label for the link chip. */
@@ -22,6 +25,8 @@ export interface ColophonCardProps extends HTMLAttributes<HTMLElement> {
   sectionMarker?: string;
   /** Array of social, source, or feed links. */
   links?: ColophonLink[];
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'colophonCard'>;
 }
 
 const ICON_MAP = {
@@ -52,20 +57,26 @@ const ICON_MAP = {
 export function ColophonCard(
     {
       ref,
-      authorName = 'Ryan Kelly',
-      authorRole = 'STAFF ENGINEER // DISTRIBUTED SYSTEMS & TOOLING',
-      bio = 'I build high-throughput data engines, compiler extensions, and developer tooling.',
+      authorName: givenName,
+      authorRole: givenRole,
+      bio: givenBio,
       sectionMarker = '§',
-      links = [
-        { label: 'GitHub', href: 'https://github.com/rtkelly13', icon: 'code' },
-        { label: 'Blog', href: 'https://ryankelly.dev', icon: 'globe' },
-        { label: 'Share', href: 'https://twitter.com', icon: 'share' },
-        { label: 'RSS feed', href: '/feed.xml', icon: 'rss' },
-      ],
+      links: givenLinks,
+      labels,
       className,
       ...props
     }: ColophonCardProps & RefAttributes<HTMLElement>,
 ) {
+  const messages = withLabels(colophonCardMessages, labels);
+  const authorName = givenName ?? messages.authorName;
+  const authorRole = givenRole ?? messages.authorRole;
+  const bio = givenBio ?? messages.bio;
+  const links: ColophonLink[] = givenLinks ?? [
+    { label: messages.linkGitHub, href: 'https://github.com/rtkelly13', icon: 'code' },
+    { label: messages.linkBlog, href: 'https://ryankelly.dev', icon: 'globe' },
+    { label: messages.linkShare, href: 'https://twitter.com', icon: 'share' },
+    { label: messages.linkRss, href: '/feed.xml', icon: 'rss' },
+  ];
   return (
     <aside
       ref={ref}

@@ -1,6 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useMessages } from '../components/LocaleProvider';
+import { polledResource as polledResourceMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 export interface UsePolledResourceOptions {
   /**
@@ -17,6 +20,8 @@ export interface UsePolledResourceOptions {
   intervalMs?: number;
   /** Load and poll while true. Default true. While false nothing loads, and `reload` does nothing. */
   enabled?: boolean;
+  /** Words to use instead of the hook's own, for this use alone (ADR 0024). */
+  labels?: Labels<'polledResource'>;
 }
 
 export interface UsePolledResourceResult<T> {
@@ -41,9 +46,9 @@ interface Snapshot<T> {
 }
 
 /** An error, a rejection reason or a thrown string, as one line a person can read. */
-function messageOf(reason: unknown): string {
+function messageOf(reason: unknown, unknown: string): string {
   // `new Error()` and `reject('')` still failed; an empty message must not read as success.
-  return (reason instanceof Error ? reason.message : String(reason)) || 'Unknown error';
+  return (reason instanceof Error ? reason.message : String(reason)) || unknown;
 }
 
 /**
@@ -77,8 +82,9 @@ function messageOf(reason: unknown): string {
  */
 export function usePolledResource<T>(
   load: () => Promise<T>,
-  { key, intervalMs = 30_000, enabled = true }: UsePolledResourceOptions = {},
+  { key, intervalMs = 30_000, enabled = true, labels }: UsePolledResourceOptions = {},
 ): UsePolledResourceResult<T> {
+  const messages = useMessages('polledResource', polledResourceMessages, labels);
   const [snapshot, setSnapshot] = useState<Snapshot<T>>(() => ({
     key,
     data: undefined,
@@ -91,6 +97,7 @@ export function usePolledResource<T>(
   const keyRef = useRef(key);
   const intervalRef = useRef(intervalMs);
   const enabledRef = useRef(enabled);
+  const messagesRef = useRef(messages);
   const generation = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const missed = useRef(false);
@@ -101,6 +108,7 @@ export function usePolledResource<T>(
     keyRef.current = key;
     intervalRef.current = intervalMs;
     enabledRef.current = enabled;
+    messagesRef.current = messages;
   });
 
   // Named, so the poll's timeout re-enters it without reading `run` before it exists.
@@ -141,7 +149,7 @@ export function usePolledResource<T>(
       },
       (reason: unknown) => {
         if (mine !== generation.current) return;
-        setSnapshot((prev) => ({ ...prev, error: messageOf(reason), loading: false }));
+        setSnapshot((prev) => ({ ...prev, error: messageOf(reason, messagesRef.current.unknownError), loading: false }));
         schedule();
       },
     );

@@ -3,6 +3,9 @@ import { CheckCircleIcon, ErrorIcon, InfoIcon, WarningIcon } from '../icons';
 import { semanticTokens } from '../lib/theme';
 import { cn } from '../lib/recipe';
 import { STATUS_FILL } from '../lib/statusFill';
+import { noteBlock as noteBlockMessages } from '../messages/en/controls';
+import { withLabels } from '../messages/messages';
+import type { Labels } from '../messages/messages';
 
 /**
  * The hard shadow in the note's own colour, behind `strong:`: quiet is the default (DESIGN.md §6), so
@@ -19,16 +22,19 @@ const STRONG_SHADOW = {
 export interface NoteBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /** What kind of aside it is, which picks the icon, the accent and the default title. Defaults to `note`. */
   type?: 'note' | 'tip' | 'warning' | 'important';
-  /** The label beside the icon. Defaults to the type's own word. */
+  /** The label beside the icon. Defaults to the type's own word, a message named as the type is. */
   title?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'noteBlock'>;
   /** The note itself. */
   children: ReactNode;
 }
 
 /** An aside set apart from running text. `className`, `style`, `ref` and `div` attributes go to its frame. */
 export function NoteBlock(
-  { ref, type = 'note', title, children, className, style, ...props }: NoteBlockProps & RefAttributes<HTMLDivElement>,
+  { ref, type = 'note', title, children, className, style, labels, ...props }: NoteBlockProps & RefAttributes<HTMLDivElement>,
 ) {
+  const messages = withLabels(noteBlockMessages, labels);
   const getStyle = () => {
     switch (type) {
       case 'tip':
@@ -36,28 +42,24 @@ export function NoteBlock(
           borderColor: semanticTokens.intent.success,
           color: semanticTokens.intent.success,
           icon: CheckCircleIcon,
-          defaultTitle: 'Pro tip'
         };
       case 'warning':
         return {
           borderColor: semanticTokens.intent.warning,
           color: semanticTokens.intent.warning,
           icon: WarningIcon,
-          defaultTitle: 'Warning'
         };
       case 'important':
         return {
           borderColor: semanticTokens.accent.secondary,
           color: semanticTokens.accent.secondary,
           icon: ErrorIcon,
-          defaultTitle: 'Important'
         };
       default:
         return {
           borderColor: semanticTokens.intent.info,
           color: semanticTokens.intent.info,
           icon: InfoIcon,
-          defaultTitle: 'Note'
         };
     }
   };
@@ -83,7 +85,7 @@ export function NoteBlock(
           className={cn('min-w-0 wrap-anywhere type-heading-4', type === 'warning' && ['border-2 px-1', STATUS_FILL.warning])}
           style={type === 'warning' ? undefined : { color: config.color }}
         >
-          {title || config.defaultTitle}
+          {title || messages[type]}
         </span>
       </div>
       {/* In an article its paragraphs have margins, which the box's padding is instead of. */}

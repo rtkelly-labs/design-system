@@ -7,6 +7,9 @@ import { addDays, addMonths, clampDate, dayOfMonth, formatDate, monthWeeks, star
 import { recipe } from '../lib/recipe';
 import { Button } from './Button';
 import { floatingSurface } from './floatingSurface';
+import { useLocale, useMessages } from './LocaleProvider';
+import { calendar as calendarMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 // The calendar behind `DatePicker`, `DateTimePicker` and `DateRangePicker`. Not exported from the
 // package, for the reason `floatingSurface.ts` gives.
@@ -67,7 +70,7 @@ export interface CalendarOptions {
   isDateDisabled?: (date: string) => boolean;
   /** The day a week starts on. Monday by default. */
   weekStartsOn?: WeekDay;
-  /** The language of the calendar's months and days. The reader's own when left out. */
+  /** The language of the calendar's months and days. The `LocaleProvider`'s when left out, or the reader's own. */
   locale?: string;
   /** The day marked as today, as `YYYY-MM-DD`. The reader's own by default; set it to render the same way twice. */
   today?: string;
@@ -80,6 +83,8 @@ interface CalendarProps extends CalendarOptions, Omit<ComponentPropsWithoutRef<'
   anchor?: string;
   today: string;
   onChoose: (day: string) => void;
+  /** Words to use instead of the calendar's own, from the field it is drawn for (ADR 0024). */
+  labels?: Labels<'calendar'>;
 }
 
 /** The two ends in order, whichever was pressed first. */
@@ -87,8 +92,11 @@ export const inOrder = (one: string, other: string): [first: string, last: strin
 
 /** One month, and the day the keyboard is on. Mounted each time the calendar opens, so it always opens at the value. */
 export function Calendar(
-  { ref, value, anchor = '', min, max, isDateDisabled, weekStartsOn = 1, locale, today, onChoose, className, ...props }: CalendarProps & RefAttributes<HTMLDivElement>,
+  { ref, value, anchor = '', min, max, isDateDisabled, weekStartsOn = 1, locale: givenLocale, today, onChoose, className, labels, ...props }: CalendarProps & RefAttributes<HTMLDivElement>,
 ) {
+  const messages = useMessages('calendar', calendarMessages, labels);
+  const pageLocale = useLocale();
+  const locale = givenLocale ?? pageLocale;
   const range = typeof value !== 'string';
   const [cursor, setCursor] = useState(() => clampDate((range ? value[0] || value[1] : value) || today, min, max));
   // The day the pointer or the keyboard was last on, which a half-chosen range is drawn to.
@@ -103,8 +111,12 @@ export function Calendar(
   const [first, last] = anchor ? inOrder(anchor, point) : range ? value : [value, value];
   const isEnd = (day: string) => (anchor ? day === anchor : day === first || day === last);
   const isWithin = (day: string) => range && first !== '' && last !== '' && first <= day && day <= last;
-  /** What a range calls this day, read out after its date. */
-  const endName = (day: string) => (!range || anchor ? '' : day === first ? ', first day' : day === last ? ', last day' : '');
+  /** A day's name: its date, and in a range which end it is. */
+  const dayName = (day: string) => {
+    const date = formatDate(day, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }, locale);
+    if (!range || anchor) return date;
+    return day === first ? messages.firstDay(date) : day === last ? messages.lastDay(date) : date;
+  };
 
   const cannot = (day: string) => day !== clampDate(day, min, max) || Boolean(isDateDisabled?.(day));
 
@@ -148,13 +160,13 @@ export function Calendar(
   return (
     <div ref={ref} data-slot="date-picker-calendar" className={styles.root({ class: className })} {...props}>
       <div data-slot="date-picker-header" className={styles.header()}>
-        <Button variant="bare" size="sm" square aria-label="Previous month" {...turn(-1)}>
+        <Button variant="bare" size="sm" square aria-label={messages.previousMonth} {...turn(-1)}>
           <ChevronLeftIcon size="sm" />
         </Button>
         <span id={monthId} aria-live="polite" data-slot="date-picker-month" className={styles.month()}>
           {formatDate(cursor, { month: 'long', year: 'numeric' }, locale)}
         </span>
-        <Button variant="bare" size="sm" square aria-label="Next month" {...turn(1)}>
+        <Button variant="bare" size="sm" square aria-label={messages.nextMonth} {...turn(1)}>
           <ChevronRightIcon size="sm" />
         </Button>
       </div>
@@ -177,7 +189,7 @@ export function Calendar(
                   <button
                     type="button"
                     tabIndex={day === cursor ? 0 : -1}
-                    aria-label={formatDate(day, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }, locale) + endName(day)}
+                    aria-label={dayName(day)}
                     aria-current={day === today ? 'date' : undefined}
                     // Not `disabled`: the arrows still land on it, so the reader learns that it is taken.
                     aria-disabled={cannot(day) || undefined}

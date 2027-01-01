@@ -101,6 +101,12 @@ describe('the panel', () => {
       </ThemeProvider>
     );
   }
+  it.each([['a popover', () => {}], ['a phone\'s dialog', onPhone]])('names the button that closes %s with its own labels', (_, setUp) => {
+    setUp();
+    render(<DisplayPanel defaultOpen trigger={<button type="button">Look</button>} labels={{ close: 'Schließen' }} />);
+    expect(screen.getByRole('button', { name: 'Schließen' })).toBeTruthy();
+  });
+
   const pick = (group: string, choice: string) => fireEvent.click(within(screen.getByRole('radiogroup', { name: group })).getByRole('radio', { name: choice }));
   const look = () => [
     document.querySelector('[data-slot="theme-provider"]')!.getAttribute('data-theme'),

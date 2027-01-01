@@ -45,6 +45,9 @@ import {
   type TableDensity,
 } from './Table';
 import { Tooltip } from './Tooltip';
+import { useMessages } from './LocaleProvider';
+import { dataTable as dataTableMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 /** What a table built from `columns` and `data` can do. A caller who needs more passes a `table`. */
 const FEATURES = tableFeatures({
@@ -138,10 +141,6 @@ function SimpleCell<T extends RowData>({ column, row, getValue }: CellContext<ty
   return typeof accessor === 'function' ? accessor(row.original) : (getValue() as ReactNode);
 }
 
-// What a press on a sort button does, keyed by the column's next order so the
-// description cannot disagree with the click.
-const SORT_HINT = { asc: 'Sort ascending', desc: 'Sort descending' } as const;
-
 // A stable default, so an unselected table does not build a new Set per render.
 const EMPTY_KEYS: ReadonlySet<string> = new Set();
 
@@ -211,8 +210,10 @@ export type DataTableSharedProps<T> = Omit<ComponentPropsWithRef<'table'>, 'chil
    * which is otherwise named after the columns.
    */
   caption?: ReactNode;
-  /** Said in place of the rows when there are none. Defaults to `No items found.` */
+  /** Said in place of the rows when there are none. The `empty` message when left out. */
   emptyText?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'dataTable'>;
   /** Added to the box around the table, which is what scrolls sideways. */
   containerClassName?: string;
   /**
@@ -248,7 +249,7 @@ export type DataTableSharedProps<T> = Omit<ComponentPropsWithRef<'table'>, 'chil
    */
   isRowSelectable?: (row: T) => boolean | string;
   /**
-   * The accessible name of a row's checkbox. Defaults to "Select" followed by
+   * The accessible name of a row's checkbox. Defaults to the `selectRow` message: "Select" followed by
    * the row-header column's value (`rowHeader` / `meta.rowHeader`), or by
    * the row's key when there is no row header — so mark a row header, or
    * pass this, or every checkbox is named by an id.
@@ -296,7 +297,8 @@ export function DataTable<T extends RowData>({
   caption,
   appearance = 'grid',
   density = 'comfortable',
-  emptyText = 'No items found.',
+  emptyText,
+  labels,
   className,
   containerClassName = '',
   virtualize,
@@ -306,6 +308,7 @@ export function DataTable<T extends RowData>({
   selectionLabel,
   ...rest
 }: DataTableProps<T>) {
+  const messages = useMessages('dataTable', dataTableMessages, labels);
   // The two the caller-owned form does not have, so they cannot be named above.
   const { enableSorting: _sorting, pageSize: _size, ...tableProps } = rest as typeof rest & { enableSorting?: boolean; pageSize?: number };
   const [sorting, setSorting] = useState<SortingState>([]);
@@ -486,7 +489,7 @@ export function DataTable<T extends RowData>({
   const labelOf = (row: (typeof rows)[number], key: string) => {
     if (selectionLabel) return selectionLabel(row.original);
     const name = rowHeaderColumn ? row.getValue(rowHeaderColumn.id) : undefined;
-    return `Select ${typeof name === 'string' || typeof name === 'number' ? name : key}`;
+    return messages.selectRow(typeof name === 'string' || typeof name === 'number' ? name : key);
   };
 
   // The header box acts on the rows the body holds: one page when paginated,
@@ -495,7 +498,7 @@ export function DataTable<T extends RowData>({
   // more than was meant, so it is never done implicitly.
   const pageKeys = selectable ? rows.filter((row) => rowSelectability(row).ok).map(keyOf) : [];
   const pageSelected = pageKeys.filter((key) => selectedKeys.has(key)).length;
-  const allLabel = rows.length < totalRows && !virtualization ? 'Select all rows on this page' : 'Select all rows';
+  const allLabel = rows.length < totalRows && !virtualization ? messages.selectPage : messages.selectAll;
 
   // A refused row's checkbox is disabled, and a disabled control takes no
   // focus — so the reason cannot live only in the tooltip. It is also the
@@ -582,7 +585,7 @@ export function DataTable<T extends RowData>({
     .map((header) => header.column.columnDef.header)
     .filter((heading): heading is string => typeof heading === 'string' && heading !== '');
   const regionLabel =
-    typeof caption === 'string' ? caption : headings.length ? `Table of ${headings.join(', ')}` : 'Table';
+    typeof caption === 'string' ? caption : headings.length ? messages.tableOf(headings) : messages.untitled;
 
   const table = (
     <Table
@@ -684,7 +687,8 @@ export function DataTable<T extends RowData>({
                     >
                       {label}
                       <span id={hintId} hidden>
-                        {next ? SORT_HINT[next] : 'Remove sort'}
+                        {/* By the column's next order, so the description cannot disagree with the click. */}
+                        {next === 'asc' ? messages.sortAscending : next === 'desc' ? messages.sortDescending : messages.removeSort}
                       </span>
                     </button>
                   ) : (
@@ -706,7 +710,7 @@ export function DataTable<T extends RowData>({
                 'text-center text-content-muted',
               )}
             >
-              {emptyText}
+              {emptyText ?? messages.empty}
             </TableCell>
           </TableRow>
         ) : virtualization ? (

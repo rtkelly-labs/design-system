@@ -9,13 +9,16 @@ import { A11Y_DEFAULT } from './a11yInitScript';
 import type { A11ySetting } from './a11yInitScript';
 import type { AppShellSetting } from './AppShell';
 import { Button } from './Button';
-import { OTHER_SETTINGS, QUICK_SETTINGS, SettingRows, WORDS } from './displaySettingRows';
+import { OTHER_SETTINGS, QUICK_SETTINGS, SettingRows } from './displaySettingRows';
 import { Input } from './Input';
 import { SiteLink } from './LinkProvider';
 import { SegmentedControl } from './SegmentedControl';
 import { Switch } from './Switch';
 import { TimeSeriesChart } from './TimeSeriesChart';
 import { DiffView } from './review/DiffView';
+import { a11ySettings as a11ySettingsMessages, displaySettings as displaySettingsMessages } from '../messages/en/controls';
+import type { Labels, MessagesOf } from '../messages/messages';
+import { useMessages } from './LocaleProvider';
 
 const displaySettings = recipe({
   slots: {
@@ -48,21 +51,27 @@ const DIFF = [{
 }] as const;
 
 /** Something for each setting to change: code, a diff, lines that cross, and things to press. */
-function Sample({ className }: { className: string }) {
+/** The sample of code, in pieces: the colour of each, and what it says. */
+const CODE: readonly (readonly [colour: string | null, code: string])[] = [
+  ['text-syntax-keyword', 'const'], [null, ' job: '], ['text-syntax-type', 'Job'], [null, ' = '], ['text-syntax-function', 'retry'],
+  [null, '('], ['text-syntax-string', "'sync'"], [null, ', '], ['text-syntax-constant', '1'], [null, ');'],
+];
+
+function Sample({ className, messages }: { className: string; messages: MessagesOf<'displaySettings'> }) {
   return (
-    <div role="group" aria-label="Sample" data-slot="display-settings-sample" className={className}>
+    <div role="group" aria-label={messages.sample} data-slot="display-settings-sample" className={className}>
       <pre className="m-0 overflow-x-auto border border-edge-subtle bg-code-ground p-3 type-code">
-        <span className="text-syntax-comment">{'// One retry, then give up.'}</span>
+        <span className="text-syntax-comment">{messages.sampleComment}</span>
         {'\n'}
-        <span className="text-syntax-keyword">const</span> job: <span className="text-syntax-type">Job</span> = <span className="text-syntax-function">retry</span>(<span className="text-syntax-string">{"'sync'"}</span>, <span className="text-syntax-constant">1</span>);
+        {CODE.map(([colour, code], at) => (colour ? <span key={at} className={colour}>{code}</span> : code))}
       </pre>
       <DiffView path="config.yaml" hunks={DIFF.map((hunk) => ({ ...hunk, lines: [...hunk.lines] }))} collapsible={false} />
-      <TimeSeriesChart title="Latency" showTitle={false} series={LINES} density="compact" height={140} unit="ms" zoomable={false} />
+      <TimeSeriesChart title={messages.sampleChart} showTitle={false} series={LINES} density="compact" height={140} unit="ms" zoomable={false} />
       <div className="flex flex-wrap items-end gap-3">
-        <div className="min-w-0 flex-1"><Input label="Retries" defaultValue="5" /></div>
-        <Button>Run now</Button>
+        <div className="min-w-0 flex-1"><Input label={messages.sampleField} defaultValue="5" /></div>
+        <Button>{messages.sampleButton}</Button>
       </div>
-      <Switch label="Page the owner" defaultChecked />
+      <Switch label={messages.sampleSwitch} defaultChecked />
     </div>
   );
 }
@@ -74,6 +83,8 @@ export interface DisplaySettingsProps extends Omit<HTMLAttributes<HTMLDivElement
   pageName?: (path: string) => string;
   /** Merged into the root's classes. */
   className?: string;
+  /** Words to use instead of this component's own and the settings' inside it, for this one alone (ADR 0024). */
+  labels?: Labels<'displaySettings'> & Labels<'a11ySettings'>;
 }
 
 /**
@@ -91,8 +102,10 @@ export interface DisplaySettingsProps extends Omit<HTMLAttributes<HTMLDivElement
  * ```
  */
 export function DisplaySettings(
-  { ref, settings: own = [], pageName = (path) => path, className, ...props }: DisplaySettingsProps & RefAttributes<HTMLDivElement>,
+  { ref, settings: own = [], pageName = (path) => path, className, labels, ...props }: DisplaySettingsProps & RefAttributes<HTMLDivElement>,
 ) {
+  const messages = useMessages('displaySettings', displaySettingsMessages, labels);
+  const rows = useMessages('a11ySettings', a11ySettingsMessages, labels);
   const { state, replace, reset } = useA11y();
   const id = useId();
   const pagesTitle = useRef<HTMLHeadingElement>(null);
@@ -100,17 +113,17 @@ export function DisplaySettings(
   const pages = Object.entries(state.pages ?? {}).sort(([a], [b]) => a.localeCompare(b));
 
   /** A heading, with a button that puts back the settings under it. */
-  const head = (name: string, group: readonly A11ySetting[]) => (
+  const head = (key: string, name: string, group: readonly A11ySetting[]) => (
     <div className={styles.head()}>
-      <h2 id={`${id}-${name}`} className={styles.title()}>{name}</h2>
+      <h2 id={`${id}-${key}`} className={styles.title()}>{name}</h2>
       <Button
         size="sm"
         variant="quiet"
-        aria-label={`${name} back to standard`}
+        aria-label={messages.groupResetLabel(name)}
         disabled={group.every((setting) => state[setting] === A11Y_DEFAULT[setting])}
         onClick={() => replace({ ...state, ...Object.fromEntries(group.map((setting) => [setting, A11Y_DEFAULT[setting]])) })}
       >
-        Back to standard
+        {messages.groupReset}
       </Button>
     </div>
   );
@@ -119,27 +132,27 @@ export function DisplaySettings(
     <div ref={ref} data-slot="display-settings" className={styles.root({ class: className })} {...props}>
       <div className={styles.body()}>
         <section aria-labelledby={`${id}-Appearance`} className={styles.section()}>
-          {head('Appearance', QUICK_SETTINGS)}
+          {head('Appearance', messages.appearance, QUICK_SETTINGS)}
           <div className={styles.rows()}>
             {own.map((setting) => <SegmentedControl key={setting.label} {...setting} data-control-size="sm" className={styles.row()} />)}
-            <SettingRows only={QUICK_SETTINGS} perPage={false} />
+            <SettingRows labels={labels} only={QUICK_SETTINGS} perPage={false} />
           </div>
         </section>
         <section aria-labelledby={`${id}-Accessibility`} className={styles.section()}>
-          {head('Accessibility', OTHER_SETTINGS)}
-          <div className={styles.rows()}><SettingRows only={OTHER_SETTINGS} theme={false} /></div>
+          {head('Accessibility', messages.accessibility, OTHER_SETTINGS)}
+          <div className={styles.rows()}><SettingRows labels={labels} only={OTHER_SETTINGS} theme={false} /></div>
         </section>
-        <Sample className={styles.sample()} />
+        <Sample className={styles.sample()} messages={messages} />
         <section aria-labelledby={`${id}-pages`} className={styles.section()}>
-          <h2 id={`${id}-pages`} ref={pagesTitle} tabIndex={-1} className={styles.title()}>Pages with their own settings</h2>
+          <h2 id={`${id}-pages`} ref={pagesTitle} tabIndex={-1} className={styles.title()}>{messages.pages}</h2>
           {pages.length === 0 ? (
-            <p className={styles.note()}>None. Turn on “Text and density only on this page” in the settings of any page to give it its own.</p>
+            <p className={styles.note()}>{messages.noPages(rows.onlyThisPage)}</p>
           ) : (
             <ul className={styles.pages()}>
               {pages.map(([path, { text, density }]) => (
                 <li key={path} className={styles.page()}>
                   <SiteLink href={path} className={styles.name()}>{pageName(path)}</SiteLink>
-                  <span className="text-content-secondary">{WORDS.text.choices[text]} text, {WORDS.density.choices[density].toLowerCase()} density</span>
+                  <span className="text-content-secondary">{messages.pageSummary(rows.choice('text', text), rows.choice('density', density))}</span>
                   <Button
                     size="sm"
                     variant="quiet"
@@ -148,16 +161,16 @@ export function DisplaySettings(
                       replace({ ...state, pages: others });
                       pagesTitle.current?.focus();
                     }}
-                    aria-label={`Remove the settings of ${pageName(path)}`}
+                    aria-label={messages.removePageLabel(pageName(path))}
                   >
-                    Remove
+                    {messages.removePage}
                   </Button>
                 </li>
               ))}
             </ul>
           )}
         </section>
-        <Button className="justify-self-start" disabled={!a11yChanged(state)} onClick={reset}>Everything back to standard</Button>
+        <Button className="justify-self-start" disabled={!a11yChanged(state)} onClick={reset}>{messages.resetAll}</Button>
       </div>
     </div>
   );
