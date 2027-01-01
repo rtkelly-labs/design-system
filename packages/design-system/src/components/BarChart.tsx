@@ -21,7 +21,7 @@ import { barChart as barChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
 import { useLocale, useMessages } from './LocaleProvider';
 import { type BarEnd, KEY_ROW, placeBars, placeKey, SWATCH } from '../lib/bars';
-import { fillColor, lineColor, type SeriesColorStrategy, seriesFills } from '../lib/seriesFills';
+import { fillColor, lineColor, type SeriesColorStrategy, seriesFills, TEXTURES } from '../lib/seriesFills';
 import { type AccentToken, accentVar } from '../lib/theme';
 import { exact, axisNumbers, breakNames, cutName, fitTicks, HALO, LINE, type TextWidth, valueNumbers, widest, withMinus } from '../lib/chartText';
 
@@ -123,9 +123,6 @@ const BAR = 18;
 const LEAST = 48;
 /** The share of a name's room that is left clear. */
 const CLEAR = 0.3;
-
-/** Lines over a colour that has been used before, and over every one but the first while a reader colour set is on. */
-const TEXTURES = ['M-1 7L7 -1', 'M-1 -1L7 7', 'M0 3H6', 'M3 0V6', 'M0 3H6M3 0V6'] as const;
 
 /** The value axis's ends. Zero is always between them, and a row of zeros still has an axis. */
 function valueEnds(values: readonly number[]): [low: number, high: number] {
@@ -400,7 +397,7 @@ function BarChartCanvas({
       {!interactive && <desc id={valuesId}>{[...data.map(said), ...(aimed ? [aimed] : [])].join(', ')}</desc>}
       {keyed.length > 1 && (
         <defs>{fills.flatMap((fill, i) => (['lines', 'readerLines'] as const).filter((kind) => fill[kind] > 0).map((kind) => (
-          <pattern key={`${kind}${i}`} id={`${id}${kind}${i}`} width={6} height={6} patternUnits="userSpaceOnUse"><path d={TEXTURES[(fill[kind] - 1) % TEXTURES.length]} stroke={lineColor(fill)} strokeWidth={1.5} /></pattern>
+          <pattern key={`${kind}${i}`} id={`${id}${kind}${i}`} width={6} height={6} patternUnits="userSpaceOnUse"><path d={TEXTURES[fill[kind] - 1]} stroke={lineColor(fill)} strokeWidth={1.5} /></pattern>
         )))}</defs>
       )}
       {key.map((name, i) => {
@@ -454,8 +451,8 @@ function BarChartCanvas({
         {aim && ['var(--ds-surface-base)', 'var(--ds-text-primary)'].map((stroke, over) => (
           <line key={stroke} data-part={over ? 'target' : undefined} {...(isHorizontal ? { x1: aim.at, x2: aim.at } : { y1: aim.at, y2: aim.at })} {...aim.ends} stroke={stroke} strokeWidth={over ? 2 : 4} strokeDasharray={over ? '8 4' : undefined} className="pointer-events-none" />
         ))}
-        {/* With no room under zero, the two totals of a pile would be in one place. */}
-        {showValues && ends.filter((end) => end.value >= 0 || labelsBeyond || !ends.some((other) => other.value >= 0 && other.category === end.category && other.slot === end.slot)).map(valueAt)}
+        {/* With no room under zero, the two totals of a pile would be in one place, and one of them alone would read as all of it. */}
+        {showValues && ends.filter((end) => labelsBeyond || !ends.some((other) => other !== end && other.category === end.category && other.slot === end.slot)).map(valueAt)}
         <g fill="var(--ds-text-secondary)">
           {categories.map((name, index) => {
             const middle = (categoryScale(name) ?? 0) + categoryScale.bandwidth() / 2;

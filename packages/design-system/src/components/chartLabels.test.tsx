@@ -86,7 +86,10 @@ describe('the labels of a chart', { timeout: 20_000 }, () => {
       const { wrong, count } = look(wide, <BarChart responsive data={data} stacked={stacked} target={target} height={tall} />, (container) => [texts('key')(container), container.querySelectorAll('[data-part="value"]').length]);
       expect(wrong).toEqual([]);
       expect(count[0]).toBe(series.length + (target ? 1 : 0));
-      expect(count[1]).toBeGreaterThanOrEqual(stacked ? names.length : data.length);
+      // A pile that goes both ways has both its totals or neither: one of them alone would read as all of it.
+      const both = names.filter((label) => [1, -1].every((way) => data.some((d) => d.label === label && d.value * way > 0))).length;
+      if (stacked) expect([names.length + both, names.length - both]).toContain(count[1]);
+      else expect(count[1]).toBe(data.length);
     }), { numRuns: 100 });
   });
 

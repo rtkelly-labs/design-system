@@ -286,8 +286,11 @@ function monotoneTangents(points: readonly PlotPoint[]): number[] {
   return tangents;
 }
 
-/** Places along each run as `linePath` draws it, near enough for straight lines between them to keep words off it. */
-export function pointsAlong(segments: ReadonlyArray<readonly PlotPoint[]>, curve: TimeSeriesCurve): PlotPoint[][] {
+/**
+ * Places along each run as `linePath` draws it, with a curve cut at least every 4px of the chart's width. A curve only rises or
+ * only falls between two readings, so a straight line between two places is never further than that from it, along the chart.
+ */
+export function pointsAlong(segments: ReadonlyArray<readonly PlotPoint[]>, curve: TimeSeriesCurve, width: number): PlotPoint[][] {
   return segments.map((points) => {
     const tangents = curve === 'monotone' && points.length > 2 ? monotoneTangents(points) : undefined;
     return points.flatMap((b, k) => {
@@ -295,7 +298,11 @@ export function pointsAlong(segments: ReadonlyArray<readonly PlotPoint[]>, curve
       if (a && curve === 'step') return [a.y, b.y].map((y) => ({ x: (a.x + b.x) / 2, y })).concat(b);
       if (!a || !tangents) return [b];
       const h = (b.x - a.x) / 3;
-      return [0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875].map((t) => {
+      // The reading before the chart's first, or after its last, can be very far from it.
+      const first = Math.max(a.x, 0);
+      const count = Math.max(0, Math.ceil((Math.min(b.x, width + 4) - first) / 4));
+      return Array.from({ length: count }, (_, i) => {
+        const t = (first + 4 * i - a.x) / (b.x - a.x);
         const s = 1 - t;
         return { x: a.x + t * (b.x - a.x), y: s ** 3 * a.y + 3 * s * s * t * (a.y + tangents[k - 1]! * h) + 3 * s * t * t * (b.y - tangents[k]! * h) + t ** 3 * b.y };
       }).concat(b);
