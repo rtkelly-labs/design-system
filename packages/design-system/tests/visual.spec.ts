@@ -1173,6 +1173,30 @@ test('NoteBlock keeps an address inside its frame', { tag: '@chromium-only' }, a
   expect(past).toEqual([0, 0]);
 });
 
+// One rule in the heading roles, so these stand for every title: a card's, a dialog's, a section's, an article's.
+for (const [story, title] of [
+  ['components-feedback-emptystate--title-only', '[data-slot="empty-state-title"]'],
+  ['components-marketing-pricinggrid--default', '[data-slot="pricing-grid"] h2'],
+  ['components-data-traceviewer--checkout', '[data-slot="trace-viewer"] h3'],
+  ['docs-content-prose--default', '[data-slot="prose"] h2'],
+] as const) {
+  test(`${story} — a word longer than the line stays on a phone`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+    await waitForStoryReady(page, story);
+    const heading = page.locator(title).first();
+    for (const word of ['Rechtsschutzversicherungsgesellschaften', 'acme.billing.release.checks.accessibility']) {
+      const over = await heading.evaluate(async (el, text) => {
+        await document.fonts.ready;
+        el.textContent = text;
+        return [el.scrollWidth - el.clientWidth, document.documentElement.scrollWidth - innerWidth].map((px) => Math.max(0, px));
+      }, word);
+      expect(over, word).toEqual([0, 0]);
+    }
+  });
+}
+
 test.describe('Narrow containers', () => {
   for (const entry of NARROW_CASES) {
     test(`${entry.story} — text fits at ${entry.width}px`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {

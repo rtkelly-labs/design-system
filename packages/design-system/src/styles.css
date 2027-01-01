@@ -162,6 +162,11 @@ code, pre {
   font-family: var(--ds-font-mono) !important;
 }
 
+/* As the heading roles do: a word longer than its line breaks. In a layer, so a utility can undo it. */
+@layer base {
+  h1, h2, h3, h4, h5, h6 { overflow-wrap: anywhere; }
+}
+
 /* Radius, as a token rather than a reset.
  *
  * This was `*, *::before, *::after { border-radius: 0px !important }` — a

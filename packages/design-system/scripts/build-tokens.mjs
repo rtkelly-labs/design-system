@@ -463,6 +463,9 @@ function typeSets() {
  * The font and the word space are important because `styles.css` forces both on bare heading and code
  * tags: a role has to win whichever tag carries it. So a role's font is changed by its variable, and
  * a `font-*` utility beside it does nothing.
+ *
+ * A heading breaks a word that is longer than its line. The other roles do not: in a button, a badge
+ * or a table cell, `anywhere` lets a column shrink until short words break too.
  */
 function typeUtilities() {
   const roles = Object.entries(TYPE_ROLES).map(([name, role]) => {
@@ -476,7 +479,7 @@ function typeUtilities() {
   letter-spacing: ${own('tracking', roleTracking(role, 'page'))};
   word-spacing: ${own('word', `var(--ds-word-${role.face === 'code' ? 'code' : 'text'})`)} !important;
   text-transform: ${own('case', roleCase(role, 'page'))};
-  font-variant-numeric: ${own('figures', role.figures ? 'tabular-nums' : 'normal')};
+  font-variant-numeric: ${own('figures', role.figures ? 'tabular-nums' : 'normal')};${name.startsWith('heading-') ? '\n  overflow-wrap: anywhere;' : ''}
 }`;
   });
   const strengths = Object.entries(STRENGTH_SETTING).map(([name, setting]) => `@utility type-${name} {\n  font-weight: var(${setting});\n}`);

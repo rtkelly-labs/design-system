@@ -492,6 +492,7 @@
   word-spacing: var(--ds-role-heading-1-word, var(--ds-word-text)) !important;
   text-transform: var(--ds-role-heading-1-case, uppercase);
   font-variant-numeric: var(--ds-role-heading-1-figures, normal);
+  overflow-wrap: anywhere;
 }
 
 @utility type-heading-2 {
@@ -503,6 +504,7 @@
   word-spacing: var(--ds-role-heading-2-word, var(--ds-word-text)) !important;
   text-transform: var(--ds-role-heading-2-case, none);
   font-variant-numeric: var(--ds-role-heading-2-figures, normal);
+  overflow-wrap: anywhere;
 }
 
 @utility type-heading-3 {
@@ -514,6 +516,7 @@
   word-spacing: var(--ds-role-heading-3-word, var(--ds-word-text)) !important;
   text-transform: var(--ds-role-heading-3-case, none);
   font-variant-numeric: var(--ds-role-heading-3-figures, normal);
+  overflow-wrap: anywhere;
 }
 
 @utility type-heading-4 {
@@ -525,6 +528,7 @@
   word-spacing: var(--ds-role-heading-4-word, var(--ds-word-text)) !important;
   text-transform: var(--ds-role-heading-4-case, none);
   font-variant-numeric: var(--ds-role-heading-4-figures, normal);
+  overflow-wrap: anywhere;
 }
 
 @utility type-body {

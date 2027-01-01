@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect } from 'storybook/test';
 import { TypeSpecimen } from '../components/docs/figures/TypeSpecimen';
 import type { TypeSet } from '../theme/type';
 
@@ -39,6 +40,35 @@ export const YourOwnSet: Story = {
       <TypeSpecimen {...args} />
     </>
   ),
+};
+
+const LONG_TITLES: readonly (readonly [lang: string, text: string])[] = [
+  ['de', 'Datenschutzgrundverordnung für Kleinunternehmen'],
+  ['fi', 'Järjestelmänvalvojakäyttöoikeusasetukset'],
+  ['ja', '請求書の自動処理に失敗したため再試行しています'],
+  ['th', 'การประมวลผลใบแจ้งหนี้อัตโนมัติล้มเหลวและกำลังลองใหม่'],
+  ['en', 'acme.billing.release.checks.accessibility'],
+];
+
+/** Titles with a word longer than the line, in several languages and as a name with no spaces. A heading breaks the word, so it stays inside its box. */
+export const LongWords: Story = {
+  render: () => (
+    <div className="flex w-64 flex-col gap-6 border border-edge-default p-4 text-content-primary">
+      {LONG_TITLES.map(([lang, text]) => (
+        <div key={lang} lang={lang} className="flex flex-col gap-2">
+          <p className="m-0 type-heading-1">{text}</p>
+          <p className="m-0 type-heading-2">{text}</p>
+          <p className="m-0 type-heading-3">{text}</p>
+          <p className="m-0 type-heading-4">{text}</p>
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const [, text] of LONG_TITLES) {
+      for (const title of canvas.getAllByText(text)) await expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth);
+    }
+  },
 };
 
 function Panel({ set }: { set: TypeSet }) {

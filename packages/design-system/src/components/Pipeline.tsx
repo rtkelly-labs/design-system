@@ -54,7 +54,7 @@ const pipeline = recipe({
     marker: 'inline-flex size-6 shrink-0 items-center justify-center border-2',
     body: 'flex min-w-0 flex-col gap-2 pb-6',
     head: 'flex min-h-6 min-w-0 flex-wrap items-baseline gap-x-2',
-    title: 'type-heading-3 min-w-0 wrap-anywhere',
+    title: 'type-heading-3 min-w-0',
     state: 'type-label',
     detail: 'type-note ml-auto tabular-nums text-content-muted',
     content: 'type-body min-w-0 text-content-secondary',
