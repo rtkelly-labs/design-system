@@ -207,6 +207,22 @@ describe('main', () => {
     expect(run('--exceptions-file', file, root)).toMatchObject({ code: 1, out: expect.stringContaining('excuses nothing any more') });
   });
 
+  it('keeps an entry for a rule that only --roles-only runs', () => {
+    const root = tree({ 'a.tsx': '<b className="font-mono" />' });
+    const file = path.join(root, 'exceptions.json');
+    run('--roles-only', '--exceptions-file', file, '--adopt', 'here before the check', root);
+    const before = readFileSync(file, 'utf8');
+    expect(run('--exceptions-file', file, root).code).toBe(0);
+    expect(run('--exceptions-file', file, '--prune', root).code).toBe(0);
+    expect(readFileSync(file, 'utf8')).toBe(before);
+    expect(run('--roles-only', '--exceptions-file', file, root).code).toBe(0);
+  });
+
+  it('finds a part that is drawn in a portal', () => {
+    const { out } = run(tree({ 'a.css': '[data-slot=modal] { padding: 0 } [data-slot=menu-item] { padding: 0 } [data-slot=toast] { padding: 0 }' }));
+    expect(out).toContain('3 finding(s)');
+  });
+
   it('prints every rule it can report', () => {
     const { code, out } = run('--rules');
     expect(code).toBe(0);

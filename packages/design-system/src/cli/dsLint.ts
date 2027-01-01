@@ -318,6 +318,7 @@ function lint(argv: readonly string[], log: typeof console.log, error: typeof co
 
   let findings: LintFinding[] = [];
   const inline: LintException[] = [];
+  const asked = (f: LintFinding) => families.includes(f.family) && (rolesOnly || !ROLE_ONLY_RULES.some((rule) => rule.id === f.ruleId));
   const read = new Set<string>();
   // A file that is gone is not unread: its entries excuse nothing.
   const unread = (file: string) => typeof file === 'string' && !read.has(file) && existsSync(file);
@@ -325,8 +326,8 @@ function lint(argv: readonly string[], log: typeof console.log, error: typeof co
     for (const file of collect(target)) {
       const rel = path.relative(process.cwd(), file).split(path.sep).join('/');
       read.add(rel);
-      // Every kind is read whatever --only says, so an entry for another is not called stale.
-      const result = lintSource(rel, readFileSync(file, 'utf8'), undefined, { rolesOnly });
+      // Every rule is read whatever was asked for, so an entry for another is not called stale.
+      const result = lintSource(rel, readFileSync(file, 'utf8'), undefined, { rolesOnly: true });
       findings.push(...result.findings);
       inline.push(...result.exceptions.filter((e) => families.includes(e.family)));
     }
@@ -336,7 +337,7 @@ function lint(argv: readonly string[], log: typeof console.log, error: typeof co
     const before = existsSync(exceptionsFile!) ? readExceptionsFile(exceptionsFile!) : [];
     const { remaining, excused: known } = applyExceptionsFile(findings, before);
     const listed = new Set([...before.map((entry) => entry.rule), ...known.map((f) => f.ruleId)]);
-    const left = remaining.filter((f) => families.includes(f.family));
+    const left = remaining.filter(asked);
     const entries = exceptionsFor(left.filter((f) => !listed.has(f.ruleId)), adopt);
     if (left.length && !entries.length) {
       const again = [...new Set(left.map((f) => f.ruleId))];
@@ -359,8 +360,8 @@ function lint(argv: readonly string[], log: typeof console.log, error: typeof co
     excused = applied.excused;
     fileProblems = applied.problems.map((p) => `${exceptionsFile}: ${p}`);
   }
-  findings = findings.filter((f) => families.includes(f.family));
-  excused = excused.filter((f) => families.includes(f.family));
+  findings = findings.filter(asked);
+  excused = excused.filter(asked);
 
   // With inline exceptions off, the marker itself is the failure: removing it
   // brings back the finding it hid, which then needs a step or a file entry.

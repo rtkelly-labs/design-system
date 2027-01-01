@@ -68,7 +68,7 @@ export const FORM_RULES: readonly FormRule[] = [
     label: 'Blur and glass',
     intent: 'edges',
     // `blur` alone is also an event and a method, so it is found only where a class is written.
-    pattern: /(?<![\w-])(?:backdrop-)?blur-(?:xs|sm|md|lg|[23]?xl|\[(?!0(?:px|r?em)?\]))[^\s'"`]*|(?<![\w-])backdrop-blur(?![\w-])|(?<=\bclass(?:Name)?=\{?['"`](?:[^'"`\n]*[\s:])?)blur(?![\w-])|(?<![\w.])blur\(\s*(?!0(?![\d.]))[\d.][^)]*\)/g,
+    pattern: /(?<![\w-])(?:backdrop-)?blur-(?:xs|sm|md|lg|[23]?xl|\[(?!0(?:px|r?em)?\]))[^\s'"`]*|(?<![\w-])backdrop-blur(?![\w-])|(?=blur(?![\w-]))(?<=\bclass(?:Name)?=\{?['"`](?:[^'"`\n]*[\s:])?)blur|(?<![\w.])blur\(\s*(?!0(?![\d.]))[\d.][^)]*\)/g,
     fix: 'Nothing is blurred. Put what is behind on a solid ground, such as bg-surface-raised.',
   },
   {

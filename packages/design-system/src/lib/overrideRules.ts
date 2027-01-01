@@ -42,10 +42,10 @@ export const OVERRIDE_RULES: readonly OverrideRule[] = [
 export const OPEN_VARIABLES = /^--ds-(?:(?:role|font|weight|word)-|focus-(?:color|offset)$)/;
 
 const LOOK_PROPERTY =
-  /^(?:color|background(?:-.+)?|border(?!-(?:spacing|collapse)$)(?:-.+)?|outline(?:-.+)?|(?:box|text)-shadow|font(?:-.+)?|line-height|letter-spacing|text-(?:transform|decoration(?:-.+)?)|padding(?:-.+)?)$/;
+  /^(?:all|color|background(?:-.+)?|border(?!-(?:spacing|collapse)$)(?:-.+)?|outline(?:-.+)?|(?:box|text)-shadow|font(?:-.+)?|line-height|letter-spacing|text-(?:transform|decoration(?:-.+)?)|padding(?:-.+)?)$/;
 
 const LOOK_UTILITY =
-  /^(?:(?:bg|border(?!-(?:spacing|collapse))|outline|ring|shadow|rounded|font|type|leading|tracking|p[xytrblse]?)(?:-|$)|text-(?!(?:left|right|center|start|end|justify|wrap|nowrap|balance|pretty|ellipsis|clip)$)|(?:uppercase|lowercase|capitalize|normal-case|underline|no-underline|italic)$)/;
+  /^(?:(?:bg|border(?!-(?:spacing|collapse))|outline|ring|shadow|rounded|font|type|leading|tracking|p[xytrblse]?)(?:-|$)|text-(?!(?:left|right|center|start|end|justify|wrap|nowrap|balance|pretty|ellipsis|clip)$)|(?:uppercase|lowercase|capitalize|normal-case|underline|no-underline|(?:not-)?italic)$)/;
 
 const blank = (text: string) => text.replace(/[^\n]/g, ' ');
 
@@ -58,23 +58,28 @@ const IN_CODE = blockComments(STRING, SCRIPT);
 
 /** The source with its block comments blanked. What looks like the start of one in a string or a `url()` is not: `content: "/*"`. */
 function withoutComments(source: string, block: RegExp, html = false): string {
-  const text = source.replace(block, (all, kept?: string) => kept ?? blank(all));
+  const text = source.replace(block, (all, kept: string | undefined, at: number) =>
+    // A page has no line comments, and neither has an address: `https://`.
+    kept && (html || !kept.startsWith('//') || source[at - 1] === ':') ? kept : blank(all),
+  );
   return html ? text.replace(/<!--[\s\S]*?-->/g, blank) : text;
 }
 
-/** The text with each `:has(…)` and `:not(…)` taken out: they ask about a part, and select something else. */
-function withoutConditions(selector: string): string {
-  let out = selector;
-  for (let at = out.search(/:(?:has|not)\(/); at >= 0; at = out.search(/:(?:has|not)\(/)) {
-    let depth = 0;
-    let end = out.indexOf('(', at);
-    for (; end < out.length; end++) {
-      if (out[end] === '(') depth++;
-      else if (out[end] === ')' && --depth === 0) break;
+/** The selector with each of these functions replaced by `*`, which keeps its place, and what was in them. */
+function takeOut(selector: string, functions: RegExp): { rest: string; taken: string[] } {
+  const taken: string[] = [];
+  let rest = selector;
+  for (let at = rest.search(functions); at >= 0; at = rest.search(functions)) {
+    const start = rest.indexOf('(', at);
+    let end = start;
+    for (let depth = 0; end < rest.length; end++) {
+      if (rest[end] === '(') depth++;
+      else if (rest[end] === ')' && --depth === 0) break;
     }
-    out = out.slice(0, at) + out.slice(end + 1);
+    taken.push(rest.slice(start + 1, end));
+    rest = `${rest.slice(0, at)}*${rest.slice(end + 1)}`;
   }
-  return out;
+  return { rest, taken };
 }
 
 /** Split where `separator` matches outside brackets and parentheses. */
@@ -92,10 +97,47 @@ function splitOutside(text: string, separator: RegExp): string[] {
 
 /** Whether what a selector selects is a part of the system, and not something in or round one. */
 function selectsPart(selector: string, slots: ReadonlySet<string>): boolean {
-  const subject = splitOutside(withoutConditions(selector), /[\s>+~]/).filter(Boolean).at(-1) ?? '';
-  return [...subject.matchAll(/\[\s*data-slot\s*(\^?)=\s*['"]?([\w-]+)['"]?\s*\]/g)].some(([, prefix, name]) =>
-    prefix ? [...slots].some((slot) => slot.startsWith(name)) : slots.has(name),
+  // `:has(…)` and `:not(…)` ask about a part, and select something else. `:is(…)` and `:where(…)` select what is in them.
+  const asked = takeOut(selector, /:(?:has|not)\(/).rest;
+  const subject = splitOutside(asked, /[\s>+~]/).filter(Boolean).at(-1) ?? '';
+  const { rest, taken } = takeOut(subject, /:(?:is|where)\(/);
+  return (
+    [...rest.matchAll(/\[\s*data-slot\s*(\^?)=\s*['"]?([\w-]+)['"]?\s*\]/g)].some(([, prefix, name]) =>
+      prefix ? [...slots].some((slot) => slot.startsWith(name)) : slots.has(name),
+    ) || taken.some((list) => splitOutside(list, /,/).some((one) => selectsPart(one, slots)))
   );
+}
+
+/**
+ * What a list of selectors selects when it is inside another. `&` is the one outside, and without it a nested rule
+ * selects something inside. Of each list one that selects a part and one that does not are kept, since the rest
+ * come to the same and lists in lists multiply.
+ */
+function nest(outer: readonly string[], list: string, slots: ReadonlySet<string>): string[] {
+  const all = outer.flatMap((around) =>
+    splitOutside(list, /,/).map((one) => tidy(one.includes('&') ? one.replaceAll('&', around) : `${around} ${one}`)),
+  );
+  return [all.find((one) => selectsPart(one, slots)), all.find((one) => !selectsPart(one, slots))].filter((one) => one !== undefined);
+}
+
+/** A class: whether it changes a look, and what it is given to once its variants are read from the left. */
+function readClass(name: string, outer: readonly string[], slots: ReadonlySet<string>): { look: boolean; part: string | undefined } {
+  const variants = splitOutside(name, /:/);
+  const utility = variants.pop()!.replace(/^!|!$/g, '');
+  // `[padding:0]` is the property itself.
+  const written = /^\[([a-z-]+):/i.exec(utility)?.[1].toLowerCase();
+  const reached = variants.reduce<readonly string[]>((around, variant) => {
+    if (variant === '*') return nest(around, '& > *', slots);
+    if (variant === '**') return nest(around, '& *', slots);
+    // `has-data-[…]` and `group-data-[…]` ask about another element, and move nothing.
+    const slot = /^data-\[(slot\^?=.+)\]$/.exec(variant);
+    if (slot) return nest(around, `&[data-${slot[1]}]`, slots);
+    return variant.startsWith('[') && variant.includes('&') ? nest(around, variant.slice(1, -1).replaceAll('_', ' '), slots) : around;
+  }, outer);
+  return {
+    look: (written ? LOOK_PROPERTY : LOOK_UTILITY).test(written ?? utility),
+    part: reached.find((one) => selectsPart(one, slots)),
+  };
 }
 
 const tidy = (text: string) => text.replace(/\s+/g, ' ').trim();
@@ -108,28 +150,27 @@ function scanStylesheet(source: string, slots: ReadonlySet<string>): { ruleId: O
 
   const declaration = (end: number) => {
     const text = css.slice(from, end);
+    const at = from + text.search(/\S/);
+    const around = () => open.filter((own) => !own.startsWith('@')).reduce<string[]>((outer, own) => nest(outer, own, slots), ['']);
+    if (/^\s*@apply\s/.test(text)) {
+      for (const { 0: name } of text.replace('@apply', '').matchAll(CLASS)) {
+        const variable = /\[(--ds-[\w-]+):/.exec(name)?.[1];
+        if (variable && !OPEN_VARIABLES.test(variable)) found.push({ ruleId: 'setVariable', at, match: name });
+        const { look, part } = readClass(name, around(), slots);
+        if (look && part) found.push({ ruleId: 'restyledPart', at, match: `${part} { @apply ${name} }` });
+      }
+      return;
+    }
     const named = /^\s*(--[\w-]+|[a-z-]+)\s*:/i.exec(text);
     if (!named) return;
     const property = named[1].startsWith('--') ? named[1] : named[1].toLowerCase();
-    const at = from + text.search(/\S/);
     if (property.startsWith('--ds-')) {
       if (!OPEN_VARIABLES.test(property)) found.push({ ruleId: 'setVariable', at, match: tidy(text) });
       return;
     }
     if (!LOOK_PROPERTY.test(property)) return;
-    // `&` is the selector outside it. Without one, a nested rule selects something inside. Each is a list.
-    const selectors = open
-      .filter((own) => !own.startsWith('@'))
-      .reduce<string[]>(
-        (outer, own) =>
-          outer.flatMap((around) =>
-            splitOutside(own, /,/).map((one) => (one.includes('&') ? one.replaceAll('&', around) : `${around} ${one}`)),
-          ),
-        [''],
-      );
-    if (selectors.some((selector) => selectsPart(selector, slots))) {
-      found.push({ ruleId: 'restyledPart', at, match: `${selectors.map(tidy).join(', ')} { ${property} }` });
-    }
+    const part = around().find((selector) => selectsPart(selector, slots));
+    if (part) found.push({ ruleId: 'restyledPart', at, match: `${part} { ${property} }` });
   };
 
   for (let i = 0; i < css.length; i++) {
@@ -154,25 +195,55 @@ function scanStylesheet(source: string, slots: ReadonlySet<string>): { ruleId: O
 /** A class with its variants, whose brackets can hold brackets: `[&>[data-slot=x]]:hover:bg-y`. */
 const CLASS = /(?:[^\s"'`[\]]|\[(?:[^\s[\]]|\[[^\s[\]]*\])*\])+/g;
 
+/** What a type's braces follow: its name, `&`, `|`, `<`, `as`, and the `:` of a variable, a parameter or what a function returns. */
+const BEFORE_TYPE = new RegExp(
+  [
+    /\binterface\s[^{}]*$/,
+    /\btype\s+\w[^={}]*=[^={}]*$/,
+    /(?:^|[^&])&$|(?:^|[^|])\|$|<$/,
+    /\b(?:as|satisfies)$/,
+    /\)\s*:$/,
+    /(?:\b(?:const|let|var)|\()\s*(?:\w+|[{[][^(){}]*[}\]])\??\s*:$/,
+  ]
+    .map((one) => one.source)
+    .join('|'),
+);
+
+/** Whether the braces round this hold the members of a type, as far as what is before them says. */
+function inType(source: string, at: number): boolean {
+  let depth = 0;
+  for (let i = at - 1; i >= 0; i--) {
+    if (source[i] === '}') depth++;
+    else if (source[i] === '{' && --depth < 0) {
+      const before = source.slice(Math.max(0, i - 200), i).trimEnd();
+      // `open ? own(size) : {` is a value, whatever it chooses between.
+      const flat = before.replace(/\([^()]*\)|\{[^{}]*\}|\[[^[\]]*\]/g, '');
+      if (/\?(?![.?:])[^:?]*:$/.test(flat)) return false;
+      if (BEFORE_TYPE.test(before)) return true;
+      // `style: {` is a member of whatever is round it.
+      if (!/[\w'"]\??\s*:$/.test(before)) return false;
+      depth = 0;
+    }
+  }
+  return false;
+}
+
+/** A name and what shows it is being set: a key, and `[--ds-x:…]` or a declaration. */
+const KEY = /(?<!(?:\?|\bcase)\s*)(['"`])(--ds-[\w-]+)\1(?:\s+as\s+[^\]\n]+(?=\]))?\s*\]?\s*:/g;
+const DECLARED =
+  /(?:[[{;]\s*|\bstyle\s*=\s*\{?\s*["'`]\s*|\bcssText\s*\+?=\s*["'`]\s*|\bsetAttribute\(\s*["']style["']\s*,\s*["'`]\s*)(--ds-[\w-]+)\s*:|^[ \t]*(--ds-[\w-]+)[ \t]*:.*;[ \t]*$|\bsetProperty\(\s*['"`](--ds-[\w-]+)/gm;
+
 function scanMarkup(source: string, slots: ReadonlySet<string>): { ruleId: OverrideRuleId; at: number; match: string }[] {
   const found: { ruleId: OverrideRuleId; at: number; match: string }[] = [];
-  // `[--ds-x:…]`, `'--ds-x': …` and `setProperty('--ds-x', …)`, and not one arm of a condition, a `case` or a type.
-  for (const match of source.matchAll(/(?<!(?:\?|\bcase)\s*['"`]?)(--ds-[\w-]+)(?=['"`]?\]?\s*:(?!\s*(?:string|number)\b))|(?<=\bsetProperty\(\s*['"`])(--ds-[\w-]+)/g)) {
-    if (!OPEN_VARIABLES.test(match[0])) found.push({ ruleId: 'setVariable', at: match.index, match: match[0] });
-  }
+  const set = (match: RegExpExecArray, name: string) => {
+    if (!OPEN_VARIABLES.test(name)) found.push({ ruleId: 'setVariable', at: match.index + match[0].indexOf(name), match: name });
+  };
+  for (const match of source.matchAll(KEY)) if (!inType(source, match.index)) set(match, match[2]);
+  for (const match of source.matchAll(DECLARED)) set(match, match[1] ?? match[2] ?? match[3]);
   for (const match of source.matchAll(CLASS)) {
-    if (!match[0].includes('data-slot')) continue;
-    const variants = splitOutside(match[0], /:/);
-    const utility = variants.pop()!.replace(/^!|!$/g, '');
-    // `[padding:0]` is the property itself.
-    const written = /^\[([a-z-]+):/i.exec(utility)?.[1].toLowerCase();
-    if (!(written ? LOOK_PROPERTY : LOOK_UTILITY).test(written ?? utility)) continue;
-    const reaches = variants.some(
-      (variant) =>
-        variant.startsWith('[') && variant.includes('&') &&
-        splitOutside(variant.slice(1, -1).replaceAll('_', ' '), /,/).some((selector) => selectsPart(selector, slots)),
-    );
-    if (reaches) found.push({ ruleId: 'restyledPart', at: match.index, match: match[0] });
+    if (!/data-(?:slot|\[slot)/.test(match[0])) continue;
+    const { look, part } = readClass(match[0], [''], slots);
+    if (look && part) found.push({ ruleId: 'restyledPart', at: match.index, match: match[0] });
   }
   return found;
 }
