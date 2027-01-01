@@ -468,6 +468,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-data-heatgrid--with-missing-cells', snapshot: 'heatgrid-with-missing-cells.png' },
   { id: 'components-data-scatterchart--hotspots', snapshot: 'scatterchart-hotspots.png' },
   { id: 'components-data-scatterchart--requests', snapshot: 'scatterchart-requests.png' },
+  { id: 'components-data-scatterchart--many-points', snapshot: 'scatterchart-many-points.png' },
   { id: 'components-layout-splitpane--horizontal', snapshot: 'splitpane-horizontal.png' },
   { id: 'components-layout-splitpane--vertical', snapshot: 'splitpane-vertical.png' },
   { id: 'components-layout-splitpane--stacked', snapshot: 'splitpane-stacked.png' },

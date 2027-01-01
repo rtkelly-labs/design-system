@@ -5,7 +5,7 @@ import { type HTMLAttributes, type KeyboardEvent, type RefAttributes, useId, use
 import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
 import { useTextWidth } from '../hooks/useTextWidth';
-import { type BoxSummary, boxDomain, FEWEST, summarise } from '../lib/boxes';
+import { type BoxSummary, boxDomain, FEWEST, numbersOf, summarise } from '../lib/boxes';
 import { axisNumbers, cutName, exact, fitTicks, widest, withMinus } from '../lib/chartText';
 import { recipe } from '../lib/recipe';
 import { fillColor } from '../lib/seriesFills';
@@ -68,8 +68,8 @@ export interface BoxPlotProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chil
  * that are far out. Two averages can be the same when one team always takes a day and the other takes an hour or a week.
  *
  * A box has to be learned, so the line under the chart says how to read one. It also hides how many numbers there are,
- * so fewer than eight are drawn as they are. When one is so far out that the boxes would be too small to compare, it is
- * counted at the end of its row and not drawn.
+ * so fewer than eight are drawn as they are. When one is so far out, at either side, that the boxes would be too small to
+ * compare, it is counted at the end of its row and not drawn.
  *
  * The chart is one tab stop, and Up, Down, Home and End go through its rows.
  *
@@ -102,7 +102,7 @@ export function BoxPlot({ ref, label, rows, valueLabel, valueDomain, formatValue
   const [focused, setFocused] = useState(false);
 
   const drawn = useMemo(() => rows.map(({ label: name, values, summary }) => {
-    const box = summary ?? summarise(values ?? []);
+    const box = summary ? numbersOf(summary) : summarise(values ?? []);
     const few = !summary && box !== undefined && box.count! < FEWEST ? values!.filter(Number.isFinite).sort((a, b) => a - b) : undefined;
     return { name, box, few };
   }), [rows]);
@@ -116,11 +116,16 @@ export function BoxPlot({ ref, label, rows, valueLabel, valueDomain, formatValue
     );
   }
 
-  const write = (value: number) => withMinus(formatValue ? formatValue(value) : exact(Number(value.toPrecision(6)), locale));
+  // Six digits are enough of a fraction, such as a third, and a whole number keeps all of its own.
+  const write = (value: number) => withMinus(formatValue ? formatValue(value) : exact(Number(Math.abs(value) < 1000 ? value.toPrecision(6) : value.toFixed(2)), locale));
   const domain = valueDomain ?? boxDomain(boxes);
-  const past = drawn.map(({ box }) => {
-    const out = (box?.outside ?? []).filter((value) => value > domain[1]);
-    return out.length > 0 ? messages.past(out.length, write(out.reduce((a, b) => Math.max(a, b)))) : undefined;
+  const past = drawn.map(({ box, few }) => {
+    const dots = few ?? box?.outside ?? [];
+    const [above, below] = [dots.filter((value) => value > domain[1]), dots.filter((value) => value < domain[0])];
+    return [
+      above.length > 0 ? messages.past(above.length, write(above.reduce((a, b) => Math.max(a, b)))) : '',
+      below.length > 0 ? messages.pastLow(below.length, write(below.reduce((a, b) => Math.min(a, b)))) : '',
+    ].filter(Boolean).join(' · ') || undefined;
   });
   const counted = past.filter((text) => text !== undefined);
   // For what is counted past the axis, and half of its last number.

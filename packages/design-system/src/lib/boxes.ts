@@ -41,19 +41,28 @@ export function summarise(values: readonly number[]): BoxSummary | undefined {
   };
 }
 
-/** How much of the axis the boxes have to have. With less, the largest that are far out are counted and not drawn. */
+/** A summary from somewhere else, or `undefined` when one of its five is not a number, as where a database had none to count. */
+export function numbersOf(summary: BoxSummary): BoxSummary | undefined {
+  const { low, q1, median, q3, high, outside } = summary;
+  return [low, q1, median, q3, high].every(Number.isFinite) ? { ...summary, outside: outside?.filter(Number.isFinite) } : undefined;
+}
+
+/** How much of the axis the boxes and their whiskers have to have. With less, the ones furthest out are counted and not drawn. */
 const SHARE = 0.4;
 
 /**
- * What the axis runs between. It starts at zero where the numbers start near it. One number far larger than the rest
- * would leave every box too small to compare, so then it ends a little past the last that is not far out.
+ * What the axis runs between. It starts at zero where the numbers start near it. One number far from the rest would leave
+ * every box too small to compare, so then the axis ends a little past the last that is not far out. The side that goes
+ * further is cut first, and the other only when that is not enough.
  */
 export function boxDomain(boxes: readonly BoxSummary[]): [low: number, high: number] {
-  const outside = boxes.flatMap((box) => box.outside ?? []);
-  const smallest = [...outside, ...boxes.map((box) => box.low)].reduce((a, b) => Math.min(a, b));
-  const near = boxes.map((box) => box.high).reduce((a, b) => Math.max(a, b));
-  const far = outside.reduce((a, b) => Math.max(a, b), near);
-  const low = smallest > 0 && smallest < near / 3 ? 0 : smallest;
-  if (far === low) return [low - 1, low + 1];
-  return [low, near > low && near - low < SHARE * (far - low) ? near + 0.15 * (near - low) : far];
+  const ends = (values: readonly number[]) => values.reduce(([least, most], value) => [Math.min(least, value), Math.max(most, value)] as const, [Infinity, -Infinity] as const);
+  const [from, to] = ends(boxes.flatMap((box) => [box.low, box.high]));
+  const [least, most] = ends([from, to, ...boxes.flatMap((box) => box.outside ?? [])]);
+  const start = least > 0 && least < to / 3 ? 0 : least;
+  if (most === start) return [start - 1, start + 1];
+  const length = to - from;
+  const [low, high] = [from - 0.15 * length, to + 0.15 * length];
+  const choices: [number, number][] = [[start, most], most - to >= from - least ? [start, high] : [low, most], [low, high]];
+  return choices.find((each) => length === 0 || length >= SHARE * (each[1] - each[0])) ?? [low, high];
 }
