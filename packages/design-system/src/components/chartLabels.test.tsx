@@ -17,7 +17,7 @@ import { TimeSeriesChart } from './TimeSeriesChart';
 interface Box { text: string; left: number; right: number; top: number; bottom: number }
 
 /** Where each label is, worked out from its attributes, because jsdom lays nothing out. */
-function labels(container: HTMLElement): { boxes: Box[]; width: number } {
+function labels(container: HTMLElement): { boxes: Box[]; width: number; height: number } {
   const svg = container.querySelector('svg[viewBox]')!;
   const boxes = [...svg.querySelectorAll('text')].filter((text) => text.textContent).map((text): Box => {
     let x = Number(text.getAttribute('x') ?? 0);
@@ -34,12 +34,13 @@ function labels(container: HTMLElement): { boxes: Box[]; width: number } {
     const bottom = baseline === 'central' || baseline === 'middle' ? y + 5 : baseline === 'hanging' ? y + 10 : y;
     return { text: words, left, right: left + wide, top: bottom - 10, bottom };
   });
-  return { boxes, width: Number(svg.getAttribute('viewBox')!.split(' ')[2]) };
+  const [, , width, height] = svg.getAttribute('viewBox')!.split(' ').map(Number);
+  return { boxes, width: width!, height: height! };
 }
 
 function clash(container: HTMLElement): string[] {
-  const { boxes, width } = labels(container);
-  const over = boxes.filter((box) => box.left < -1 || box.right > width + 1).map((box) => `${box.text} leaves the chart`);
+  const { boxes, width, height } = labels(container);
+  const over = boxes.filter((box) => box.left < -1 || box.right > width + 1 || box.top < -1 || box.bottom > height + 1).map((box) => `${box.text} leaves the chart`);
   const touch = boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1).map((b) => `${a.text} on ${b.text}`));
   return [...over, ...touch];
 }
@@ -50,6 +51,8 @@ const name = fc.tuple(word, fc.constantFrom('-', ' ', '/', '_'), word).map((part
 const amount = fc.tuple(fc.integer({ min: 0, max: 999 }), fc.integer({ min: -5, max: 7 })).map(([digits, power]) => Number((digits * 10 ** power).toPrecision(3)));
 /** Values of one size, as a real file's are. */
 const values = (most: number) => fc.tuple(fc.constantFrom(0.004, 0.8, 12, 950, 48_000, 3.4e6, 8e9), fc.array(fc.integer({ min: 0, max: 1000 }), { minLength: 1, maxLength: most })).map(([size, parts]) => parts.map((part) => Number(((part / 1000) * size).toPrecision(3))));
+/** An axis may be written by whoever uses the chart, and at any length. */
+const unit = fc.constantFrom(undefined, (value: number) => `${value} requests`);
 const height = fc.constantFrom(120, 160, 200, 260, 340);
 const width = fc.constantFrom(240, 320, 420, 560, 800);
 
@@ -92,10 +95,10 @@ describe('the labels of a chart', { timeout: 20_000 }, () => {
     const limit = fc.record({ at: fc.integer({ min: 1, max: 99 }), label: fc.constantFrom('Page', 'Warn', 'Budget exceeded'), intent: fc.constantFrom('danger' as const, 'warning' as const) });
     let asked = 0;
     let shown = 0;
-    await fc.assert(fc.property(values(30), fc.array(note, { maxLength: 4 }), fc.array(limit, { maxLength: 3 }), fc.constantFrom('compact' as const, 'comfortable' as const), width, height, (given, notes, limits, density, wide, tall) => {
+    await fc.assert(fc.property(values(30), fc.array(note, { maxLength: 4 }), fc.array(limit, { maxLength: 3 }), fc.constantFrom('compact' as const, 'comfortable' as const), unit, width, height, (given, notes, limits, density, written, wide, tall) => {
       const most = Math.max(...given) || 1;
       const chart = (
-        <TimeSeriesChart title="t" showTitle={false} legend="none" density={density} height={tall} unit="ms" series={[{ id: 'a', label: 'a', points: given.map((value, i) => [NOW - (29 - i) * 60_000, value] as const) }]}
+        <TimeSeriesChart title="t" showTitle={false} legend="none" density={density} height={tall} unit="ms" formatValue={written} series={[{ id: 'a', label: 'a', points: given.map((value, i) => [NOW - (29 - i) * 60_000, value] as const) }]}
           annotations={notes.map((one, i) => ({ ...one, label: `${one.label} ${i}` }))} thresholds={limits.map((one, i) => ({ label: `${one.label} ${i}`, intent: one.intent, value: (one.at / 100) * most }))} />
       );
       const { wrong, count } = look(wide, chart, texts('threshold'));
@@ -115,10 +118,10 @@ describe('the labels of a chart', { timeout: 20_000 }, () => {
   it('are clear of each other on points, and most of the names asked for are there', async () => {
     let asked = 0;
     let shown = 0;
-    await fc.assert(fc.property(fc.array(fc.tuple(name, amount, fc.integer({ min: 0, max: 80 })), { minLength: 2, maxLength: 30 }), fc.integer({ min: 1, max: 5 }), width, height, (given, count, wide, tall) => {
+    await fc.assert(fc.property(fc.array(fc.tuple(name, amount, fc.integer({ min: 0, max: 80 })), { minLength: 2, maxLength: 30 }), fc.integer({ min: 1, max: 5 }), unit, fc.integer({ min: 240, max: 800 }), height, (given, count, written, wide, tall) => {
       const points = given.map(([label, x, y], i) => ({ id: `${label} ${i}`, x, y }));
       const named = points.slice(0, count).map((point) => point.id);
-      const found = look(wide, <ScatterChart xLabel="Lines" yLabel="Commits" points={points} named={named} height={tall} />, texts('names'));
+      const found = look(wide, <ScatterChart xLabel="Lines" yLabel="Commits" points={points} named={named} formatX={written} height={tall} />, texts('names'));
       expect(found.wrong).toEqual([]);
       asked += named.length;
       shown += found.count;
@@ -126,13 +129,18 @@ describe('the labels of a chart', { timeout: 20_000 }, () => {
     expect(shown / asked).toBeGreaterThan(0.6);
   });
 
+  it('stay on points whose axis ends on a longer number once there is room for the last', () => {
+    expect(look(432, <ScatterChart xLabel="Lines" yLabel="Commits" points={[{ id: 'a', x: 8, y: 1 }]} formatX={(value) => `${value} requests`} />, () => 0).wrong).toEqual([]);
+  });
+
   it('are clear of each other on a heatmap, where two percentiles end together', async () => {
-    await fc.assert(fc.property(fc.array(fc.integer({ min: 1, max: 9000 }), { minLength: 2, maxLength: 60 }), width, (samples, wide) => {
+    await fc.assert(fc.property(fc.array(fc.integer({ min: 1, max: 9000 }), { minLength: 2, maxLength: 60 }), fc.subarray([50, 75, 90, 95, 99, 99.9], { minLength: 1 }), width, fc.constantFrom(100, 160, 260), (samples, asked, wide, tall) => {
       const points = samples.map((value, i) => ({ time: NOW - i * 60_000, value }));
       const percentiles = (container: HTMLElement) => [...container.querySelectorAll('[data-part="percentile-overlay"] text')].map((text) => Number(text.getAttribute('y'))).sort((a, b) => a - b);
-      const at = look(wide, <LatencyHeatmap points={points} percentileOverlay={[50, 90]} />, percentiles).count;
-      expect(at).toHaveLength(2);
-      expect(at[1]! - at[0]!).toBeGreaterThan(14.9);
-    }), { numRuns: 15 });
+      const { wrong, count: at } = look(wide, <LatencyHeatmap points={points} percentileOverlay={asked} height={tall} />, percentiles);
+      expect(wrong).toEqual([]);
+      expect(at.length).toBeGreaterThanOrEqual(Math.min(asked.length, 4));
+      at.slice(1).forEach((y, i) => expect(y - at[i]!).toBeGreaterThan(14.9));
+    }), { numRuns: 30 });
   });
 });

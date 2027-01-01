@@ -1,7 +1,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { scaleLinear } from '@visx/scale';
-import { aboutWidth, axisNumbers, breakNames, clearTicks, cutName, fitTicks, LINE, placeLevels, placeNames, placeNotes, thinTicks, valueNumbers } from './chartText';
+import { aboutWidth, axisNumbers, breakNames, clearTicks, cutName, exact, fitTicks, LINE, placeLevels, placeNames, placeNotes, type TextWidth, thinTicks, valueNumbers } from './chartText';
 
 const size = fc.integer({ min: 120, max: 900 });
 /** Anything from thousandths to billions. */
@@ -28,6 +28,14 @@ describe('chartText', () => {
     // 1.84M, 1.62M and 2.31M would all be 2M.
     const ways = valueNumbers([1_840_000, 1_620_000, 2_310_000]);
     expect(ways.at(-1)!(1_840_000)).toBe('1.8M');
+  });
+  it('reads a value out in full, without what a computer adds', () => {
+    expect([0.1 + 0.2, 1234.56789, Number.MAX_SAFE_INTEGER].map((value) => exact(value, 'en'))).toEqual(['0.3', '1,234.56789', '9,007,199,254,740,991']);
+  });
+  it('cuts the words of a level in the weight they are drawn in', () => {
+    const bold: TextWidth = (text, strong) => text.length * (strong ? 8 : 7);
+    const [place] = placeLevels(bold, [{ y: 50, texts: ['Database threshold label'], weight: 1 }], 120, 100);
+    expect(bold(place!.text, true)).toBeLessThanOrEqual(120);
   });
   it('breaks a name after a hyphen, a space or a slash, and cuts its middle', () => {
     expect(breakNames(aboutWidth, ['image-resizer', 'web'], 70)).toEqual([['image-', 'resizer'], ['web']]);

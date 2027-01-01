@@ -194,7 +194,8 @@ export function LatencyHistogram(
   // The bars keep half the height. What gives way is the lowest percentiles, which are also in the line below.
   const asked = markerStyle === 'none' ? [] : markers;
   const fits = Math.max(0, Math.floor(((heightProp ?? 1000) / zoom / 2 - 8) / layout.line) - (sloShown ? 1 : 0));
-  const drawnMarkers = asked.slice(Math.max(0, asked.length - fits));
+  const highest = [...asked].sort((a, b) => b.p - a.p).slice(0, fits);
+  const drawnMarkers = asked.filter((marker) => highest.includes(marker));
   const closeUp = heightProp === undefined ? 0 : Math.max(0, LABEL_ROWS - drawnMarkers.length - (sloShown ? 1 : 0)) * layout.line;
   const labelRows = drawnMarkers.length + (sloShown ? 1 : 0);
   const wantedTop = Math.max(0, labelRows - LABEL_ROWS) * layout.line;

@@ -172,10 +172,13 @@ export function ScatterChart(
     const up = fit(domains.y, 'y', innerHeight, givenFormatY);
     const leftSide = Math.max(MARGIN.left, up.widest + 12);
     const inner = (right: number) => Math.max(10, width - leftSide - right);
-    const wanted = fit(domains.x, 'x', inner(MARGIN.right), givenFormatX);
-    // The last number is centred on the plot's edge, and needs half of itself past it.
-    const right = Math.max(MARGIN.right, wanted.widest / 2);
-    const across = right > MARGIN.right ? fit(domains.x, 'x', inner(right), givenFormatX) : wanted;
+    // The last number is centred on the plot's edge, and needs half of itself past it. Giving it that can change the numbers.
+    let right = MARGIN.right;
+    let across = fit(domains.x, 'x', inner(right), givenFormatX);
+    while (across.widest / 2 > right) {
+      right = across.widest / 2;
+      across = fit(domains.x, 'x', inner(right), givenFormatX);
+    }
     return { x: across.scale, y: up.scale, xTicks: across.ticks, yTicks: up.ticks, left: leftSide, innerWidth: inner(right) };
   }, [domains, width, innerHeight, givenFormatX, givenFormatY, measure, locale]);
 

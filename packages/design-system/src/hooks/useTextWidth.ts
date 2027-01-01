@@ -10,7 +10,10 @@ function measure(): TextWidth {
   // Without the fonts API, as in jsdom, there is no knowing which font would be measured.
   const pen = 'fonts' in document ? document.createElement('canvas').getContext('2d') : null;
   if (!pen) return aboutWidth;
-  const face = getComputedStyle(document.documentElement).getPropertyValue('--ds-font-body') || 'sans-serif';
+  const page = getComputedStyle(document.documentElement);
+  const face = page.getPropertyValue('--ds-font-body') || 'sans-serif';
+  // Added between words, in rem.
+  const between = (parseFloat(page.getPropertyValue('--ds-word-text')) || 0) * 16;
   const known = new Map<string, number>();
   return (text, strong = false) => {
     // A chart's figures are all one width, which a canvas cannot be asked for, so each is as wide as a 0.
@@ -19,7 +22,7 @@ function measure(): TextWidth {
     let width = known.get(key);
     if (width === undefined) {
       pen.font = `${strong ? 700 : 400} ${NOTE}px ${face}`;
-      width = pen.measureText(drawn).width;
+      width = pen.measureText(drawn).width + (drawn.split(' ').length - 1) * between;
       if (known.size > 2000) known.clear();
       known.set(key, width);
     }

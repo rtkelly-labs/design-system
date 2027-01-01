@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { aboutWidth } from '../lib/chartText';
 import { useTextWidth } from './useTextWidth';
 
-const Width = () => <p>{useTextWidth()('checkout')}</p>;
+const Width = ({ text = 'checkout' }) => <p>{useTextWidth()(text)}</p>;
 let each = 10;
 const fonts = new EventTarget();
 function measures() {
@@ -22,9 +22,17 @@ describe('useTextWidth', () => {
     const host = document.createElement('div');
     host.innerHTML = renderToString(<Width />);
     expect(host.textContent).toBe(String(aboutWidth('checkout')));
-    await act(async () => { hydrateRoot(host, <Width />); });
+    const root = await act(async () => hydrateRoot(host, <Width />));
     expect(wrong).not.toHaveBeenCalled();
     expect(host.textContent).toBe('80');
+    act(() => root.unmount());
+  });
+
+  it('counts the space that is added between words', () => {
+    measures();
+    document.documentElement.style.setProperty('--ds-word-text', '0.5rem');
+    expect(render(<Width text="a b c" />).container.textContent).toBe('66');
+    document.documentElement.removeAttribute('style');
   });
 
   it('measures again when a font arrives', () => {
