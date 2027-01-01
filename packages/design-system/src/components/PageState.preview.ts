@@ -1,7 +1,7 @@
 import type { Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'ede9aeb642b3',
+  reviewed: '81eb453cb80c',
   entries: {
     PageState: {
       summary: 'What a page says today, in one sentence in the colour of its state, then the reason.',

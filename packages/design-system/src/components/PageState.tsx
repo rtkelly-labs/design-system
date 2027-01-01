@@ -57,10 +57,10 @@ export function PageState(
   const StateIcon = intent && ICON[intent];
   return (
     <div ref={ref} data-slot="page-state" data-intent={intent} className={styles.root({ class: className })} {...props}>
-      <p data-slot="page-state-headline" className={styles.headline()}>
+      <div data-slot="page-state-headline" className={styles.headline()}>
         {StateIcon ? <StateIcon className={styles.icon()} /> : null}
-        <span className={styles.words()}>{headline}</span>
-      </p>
+        <div className={styles.words()}>{headline}</div>
+      </div>
       {children != null ? <div data-slot="page-state-detail" className={styles.detail()}>{children}</div> : null}
     </div>
   );
