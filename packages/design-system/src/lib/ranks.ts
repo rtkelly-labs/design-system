@@ -23,6 +23,19 @@ export function ranks(rows: readonly (readonly (number | null)[])[], moments: nu
   return places;
 }
 
+/**
+ * The nearest moment after this one, or before it, at which some row has the same place, and which row: where a name
+ * written beside this one has to stop.
+ */
+export function neighbour(places: readonly (readonly (number | null)[])[], row: number, moment: number, by: 1 | -1): { row: number; moment: number } | undefined {
+  const mine = places[row]!;
+  for (let at = moment + by; at >= 0 && at < mine.length; at += by) {
+    const other = places.findIndex((each) => each[at] === mine[moment]);
+    if (other >= 0) return { row: other, moment: at };
+  }
+  return undefined;
+}
+
 /** How many places a row gained from its first moment to its last. Below zero when it lost some. */
 export function gained(places: readonly (number | null)[]): number {
   const known = places.filter((place) => place !== null);

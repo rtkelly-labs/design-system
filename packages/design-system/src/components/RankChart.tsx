@@ -5,7 +5,7 @@ import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
 import { useTextWidth } from '../hooks/useTextWidth';
 import { cutName, exact, HALO, widest, withMinus } from '../lib/chartText';
-import { gained, ranks } from '../lib/ranks';
+import { gained, neighbour, ranks } from '../lib/ranks';
 import { cn, recipe } from '../lib/recipe';
 import { rankChart as rankChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
@@ -116,8 +116,10 @@ export function RankChart({ ref, label, moments, rows, lowestFirst = false, emph
   // Names at both ends where there is room, or else at the last moment, where a reader looks for who is ahead now.
   const both = width - 2 * (wide + GAP) - numbers - GAP >= ROOMY * Math.max(1, last);
   const room = Math.min(wide, width * 0.4);
-  const left = (both ? wide + GAP : 0) + numbers + GAP;
-  const innerWidth = Math.max(10, width - left - room - GAP - 3);
+  // The name of a moment is centred on it, so at an edge it needs half of itself past it.
+  const half = Math.min(widest(measure, moments) / 2, width / 4);
+  const left = Math.max(half, (both ? wide + GAP : 0) + numbers + GAP);
+  const innerWidth = Math.max(10, width - left - Math.max(half, room + GAP + 3));
   const innerHeight = deepest * ROW;
   const x = (moment: number) => (last === 0 ? innerWidth : (moment / last) * innerWidth);
   const y = (place: number) => (place - 0.5) * ROW;
@@ -138,9 +140,11 @@ export function RankChart({ ref, label, moments, rows, lowestFirst = false, emph
     const value = rows[row]!.values[moment]!;
     return messages.point(names[row]!, moments[moment]!, place, withMinus(formatValue ? formatValue(value) : exact(value, locale)));
   };
-  const subject = emphasis ? names.findIndex((name) => name === emphasis[0]) : (climbed ?? -1);
+  // The first one picked that has a number. With none, it is the one that went up the most, as when nobody picked.
+  const picked = emphasis?.map((name) => names.indexOf(name)).find((row) => row >= 0 && ends(row));
+  const subject = picked ?? climbed ?? -1;
   const moved = subject < 0 ? undefined : ends(subject);
-  const resting = moved ? messages[emphasis ? 'moved' : 'climbed'](names[subject]!, moved.first[1], moved.last[1]) : messages.still;
+  const resting = moved ? messages[picked === undefined ? 'climbed' : 'moved'](names[subject]!, moved.first[1], moved.last[1]) : messages.still;
 
   const leader = places.findIndex((row) => row[last] === 1);
   const start = [subject < 0 ? Math.max(0, leader) : subject, last] as const;
@@ -181,6 +185,19 @@ export function RankChart({ ref, label, moments, rows, lowestFirst = false, emph
       default: return;
     }
     event.preventDefault();
+  };
+
+  /** A row's name as it fits beside a mark: up to the next mark at the same place, and half of that when one is named there too. */
+  const nameBeside = (row: number, moment: number, by: 1 | -1) => {
+    const next = neighbour(places, row, moment, by);
+    // To the left there is always the number of the place.
+    let free = by > 0 ? room : moment === 0 ? wide : x(moment) - 6;
+    if (next) {
+      const named = by > 0 ? both && ends(next.row)!.first[0] === next.moment : ends(next.row)!.last[0] === next.moment;
+      free = Math.min(free, (Math.abs(x(next.moment) - x(moment)) - 2 * GAP - 10) / (named ? 2 : 1));
+    }
+    const text = cutName(measure, names[row]!, free, coloured(row));
+    return text === '…' ? undefined : text;
   };
 
   /** From place to place, lifted where there is none. */
@@ -237,8 +254,8 @@ export function RankChart({ ref, label, moments, rows, lowestFirst = false, emph
                     </g>
                   );
                 })}
-                {end ? <text aria-hidden="true" x={x(end.last[0]) + GAP + (strong ? 3 : 0)} y={y(end.last[1])} dominantBaseline="central" className={name}>{cutName(measure, names[row]!, room, strong)}</text> : null}
-                {end && both ? <text aria-hidden="true" x={end.first[0] === 0 ? -GAP - numbers - GAP : x(end.first[0]) - GAP} y={y(end.first[1])} textAnchor="end" dominantBaseline="central" className={name}>{names[row]}</text> : null}
+                {end ? <text aria-hidden="true" x={x(end.last[0]) + GAP + (strong ? 3 : 0)} y={y(end.last[1])} dominantBaseline="central" className={name}>{nameBeside(row, end.last[0], 1)}</text> : null}
+                {end && both ? <text aria-hidden="true" x={end.first[0] === 0 ? -GAP - numbers - GAP : x(end.first[0]) - GAP} y={y(end.first[1])} textAnchor="end" dominantBaseline="central" className={name}>{nameBeside(row, end.first[0], -1)}</text> : null}
               </g>
             );
           })}
