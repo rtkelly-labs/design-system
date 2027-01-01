@@ -28,6 +28,15 @@ export const RULES = {
   idsAreUnique: ['two elements share an id', 'An id is on one element only.', ['twice']],
 };
 
+/** The rules about focus and popups, whose findings say moment by moment what those did. */
+const TIMED = ['focusComesBack', 'focusIsNeverTaken', 'focusIsNotBuried', 'tabMovesOn', 'transitionsFinish', 'expandedIsTrue'];
+
+/** What `timeline.ts` saw in the last seconds, each at so many milliseconds before the rule broke. */
+function timelineOf(rule, { timestamp, snapshots = [] }) {
+  const events = TIMED.includes(rule) ? snapshots.find(({ name }) => name === 'timeline')?.value ?? [] : [];
+  return events.map(({ at, what }) => ({ before: Math.round(timestamp / 1000 - at), what })).filter(({ before }) => before >= 0 && before <= 5000).slice(-25);
+}
+
 const KEYS = { 8: 'Backspace', 9: 'Tab', 13: 'Enter', 27: 'Escape', 32: 'Space', 33: 'PageUp', 34: 'PageDown', 35: 'End', 36: 'Home', 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown' };
 
 /** What a story can be explored as: what it is called, Storybook's global for it, and the window. */
@@ -92,7 +101,7 @@ export function readTrace(states) {
       else steps.push({ at, until: at, text });
     }
     for (const { name, violation } of metadata.violations ?? []) {
-      if (!found.some((one) => one.rule === name)) found.push({ rule: name, state: index, at, actions: index, seen: seen(name, violation, metadata.snapshots), steps: steps.map((step) => ({ ...step })) });
+      if (!found.some((one) => one.rule === name)) found.push({ rule: name, state: index, at, actions: index, seen: seen(name, violation, metadata.snapshots), timeline: timelineOf(name, metadata), steps: steps.map((step) => ({ ...step })) });
     }
   }
   return found;
@@ -123,7 +132,7 @@ const duration = (ms) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`
 
 /** One finding as Markdown, for the report and for its issue. */
 export function write(finding, { commit, run } = {}) {
-  const { rule, component, story, as, source, stories, again, tries, seen: values, steps, actions, files = [] } = finding;
+  const { rule, component, story, as, source, stories, again, tries, seen: values, steps, timeline = [], actions, files = [] } = finding;
   const last = steps.slice(-15);
   const state = Object.entries(values).map(([name, value]) => `${name} = ${clip(JSON.stringify(value, null, 1).replace(/\n\s*/g, ' '), 500)}`);
   const view = VIEWS[as]?.globals ? `&globals=${VIEWS[as].globals}` : '';
@@ -148,6 +157,14 @@ export function write(finding, { commit, run } = {}) {
     '',
     ...last.map((step, index) => `${index + 1}. ${step.until > step.at ? `Wait ${duration(step.until - step.at)}` : step.text}${index ? ` · ${duration(step.at - last[index - 1].until)} later` : ''}`),
     '',
+    ...(timeline.length ? [
+      '**What focus and the popups did**, in milliseconds before the rule broke',
+      '',
+      '```text',
+      ...timeline.map(({ before, what }) => `${String(-before).padStart(6)}  ${what.replaceAll('`', "'")}`),
+      '```',
+      '',
+    ] : []),
     '**See it again**',
     '',
     '```bash',

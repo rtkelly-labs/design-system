@@ -25,6 +25,17 @@ suite('reading a trace', () => {
     expect(readTrace([state(0, 0, null), last])[0].seen).toEqual({ lost: { from: 'button Actions' } });
   });
 
+  it('says when focus and the popups did what they did, for a rule about them', () => {
+    const at = (ms, what) => ({ at: 1000 + ms, what });
+    const last = (rule) => {
+      const one = state(1, 9000, 'Wait', [broke(rule, [])]);
+      one.metadata.snapshots = [{ name: 'timeline', value: [at(100, 'Long ago'), at(8868, 'dialog "Menu" is taken off the page, with focus on the page')] }];
+      return readTrace([state(0, 0, null), one])[0];
+    };
+    expect(last('focusComesBack').timeline).toEqual([{ before: 132, what: 'dialog "Menu" is taken off the page, with focus on the page' }]);
+    expect(last('pageIsNotWider').timeline).toEqual([]);
+  });
+
   it('keeps what the rule read and every step up to it, with waits as one', () => {
     const [one, ...rest] = readTrace([state(0, 0, null), state(1, 10, key(36)), state(2, 20, 'Wait'), state(3, 900, 'Wait', [broke('focusComesBack', [{ name: 'lost', value: { for: 1000 } }])])]);
     expect(rest).toEqual([]);
@@ -67,6 +78,11 @@ suite('a finding', () => {
     const [finding] = group([found({ as: 'rtl' })]);
     const text = write(finding, { commit: 'abc1234' });
     for (const part of ['src/components/Menu.tsx', 'button Actions', '1. Press Tab', '--as rtl', 'direction:rtl', 'abc1234']) expect(text).toContain(part);
+  });
+
+  it('has a timeline where there is one', () => {
+    expect(write(group([found({ timeline: [{ before: 132, what: 'Focus on button "Close"' }] })])[0])).toContain('  -132  Focus on button "Close"');
+    expect(write(group([found()])[0])).not.toContain('What focus and the popups did');
   });
 
   it('does not claim to have come back when it could not be explored again', () => {
