@@ -311,6 +311,17 @@ export function LogViewer(
       scrollRef.current?.focus({ preventScroll: true });
     }
   };
+  // A line that is scrolled out of the window, or filtered out, takes its focus along. The box has it then, and
+  // steers as that line would, without going back to it.
+  const focusInList = useRef(false);
+  const holding = useRef(false);
+  useLayoutEffect(() => {
+    if (!focusInList.current || document.activeElement !== document.body) return;
+    focusInList.current = false;
+    holding.current = true;
+    scrollRef.current?.focus({ preventScroll: true });
+    holding.current = false;
+  });
   const activeRendered = activeIndex !== -1 && rendered.includes(activeIndex);
 
   const setOpen = (id: string, open: boolean) => {
@@ -452,7 +463,12 @@ export function LogViewer(
         style={scrollBoxStyle(height)}
         onScroll={onScroll}
         onMouseLeave={leave}
+        onBlur={() => {
+          focusInList.current = false;
+        }}
         onFocus={(event) => {
+          focusInList.current = event.target !== event.currentTarget;
+          if (holding.current) return;
           if (event.target === event.currentTarget && activeIndex !== -1 && !pendingFocus.current) moveTo(activeIndex);
         }}
         onKeyDown={(event) => {

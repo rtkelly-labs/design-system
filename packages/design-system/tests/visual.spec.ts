@@ -1464,6 +1464,24 @@ test.describe('Dock', () => {
   });
 });
 
+test('LogViewer keeps focus when the line that has it is scrolled away', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Focus checks run in the chromium project');
+  const id = 'components-data-logviewer--large';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const box = page.locator('[data-slot="log-viewer-scroll"]');
+  await box.getByRole('button').last().press('Home');
+  const first = box.locator('[aria-posinset="1"] button').first();
+  await expect(first).toBeFocused();
+  await box.evaluate((element) => { element.scrollTop = element.scrollHeight / 2; });
+  await expect(first).toHaveCount(0);
+  await expect(box).toBeFocused();
+  // It stays where it was scrolled to, and the next key goes on from the line.
+  expect(await box.evaluate((element) => element.scrollTop)).toBeGreaterThan(1000);
+  await page.keyboard.press('ArrowDown');
+  await expect(box.locator('[aria-posinset="2"] button').first()).toBeFocused();
+});
+
 /**
  * A control in error has a red border, so its focus ring is red and joins it:
  * one outline, not a blue ring round a red border. Reached with `Tab`, and read
