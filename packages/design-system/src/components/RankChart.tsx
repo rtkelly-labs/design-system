@@ -94,8 +94,9 @@ export function RankChart({ ref, label, moments, rows, lowestFirst = false, emph
   const [frameRef, measured] = useMeasuredWidth(FALLBACK_WIDTH);
   const width = Math.floor(measured / zoom);
   const styles = rankChart();
-  const [active, setActive] = useState<readonly [row: number, moment: number]>();
-  const [hover, setHover] = useState<readonly [row: number, moment: number]>();
+  // By name, because the rows can come in another order.
+  const [active, setActive] = useState<readonly [name: string, moment: number]>();
+  const [hover, setHover] = useState<readonly [name: string, moment: number]>();
   const [focused, setFocused] = useState(false);
 
   const places = useMemo(() => ranks(rows.map((row) => row.values), moments.length, lowestFirst), [rows, moments.length, lowestFirst]);
@@ -148,24 +149,25 @@ export function RankChart({ ref, label, moments, rows, lowestFirst = false, emph
 
   const leader = places.findIndex((row) => row[last] === 1);
   const start = [subject < 0 ? Math.max(0, leader) : subject, last] as const;
-  const at = active && active[0] < rows.length && active[1] <= last ? active : start;
-  const pointed = hover && hover[0] < rows.length && hover[1] <= last ? hover : undefined;
+  const spot = (held: typeof active): readonly [number, number] | undefined => (held && held[1] <= last && names.includes(held[0]) ? [names.indexOf(held[0]), held[1]] : undefined);
+  const at = spot(active) ?? start;
+  const pointed = spot(hover);
   const shown = pointed ?? (focused ? at : undefined);
 
-  const under = (event: MouseEvent<SVGSVGElement>): readonly [number, number] | undefined => {
+  const under = (event: MouseEvent<SVGSVGElement>): typeof hover => {
     const box = event.currentTarget.getBoundingClientRect();
     const ratio = box.width > 0 ? width / box.width : 1;
     const moment = Math.round((((event.clientX - box.left) * ratio - left) / innerWidth) * last);
     const clamped = Math.max(0, Math.min(last, Number.isFinite(moment) ? moment : last));
     const place = Math.floor(((event.clientY - box.top) * ratio - TOP) / ROW) + 1;
     const row = places.findIndex((each) => each[clamped] === place);
-    return row < 0 ? undefined : [row, clamped];
+    return row < 0 ? undefined : [names[row]!, clamped];
   };
   const onKeyDown = (event: KeyboardEvent) => {
     const [row, moment] = at;
     const go = (toRow: number, toMoment: number) => {
       setHover(undefined);
-      setActive([toRow, Math.max(0, Math.min(last, toMoment))]);
+      setActive([names[toRow]!, Math.max(0, Math.min(last, toMoment))]);
     };
     const step = (by: number) => {
       const place = places[row]![moment];
