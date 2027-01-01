@@ -1432,6 +1432,24 @@ test('TimeRangePicker keeps every preset inside a narrow pane', { tag: '@chromiu
   expect(clipped).toBe(0);
 });
 
+test('Menu gives focus back when it was opened again before it had closed', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Focus checks run in the chromium project');
+  const id = 'components-overlays-menu--actions';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  // The exit is as long as it is for a reader, or there is no time to open it again.
+  await page.addStyleTag({ content: '[data-slot="menu"] { transition: opacity 300ms !important; } [data-slot="menu"][data-ending-style] { opacity: 0; }' });
+  const opener = page.getByRole('button', { name: 'Actions' });
+  await opener.press('ArrowDown');
+  await expect(page.getByRole('menuitem').first()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await opener.press('ArrowDown');
+  await expect(page.getByRole('menuitem').first()).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});
+
 test.describe('Dock', () => {
   const id = 'components-layout-appshell--dock';
 

@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'd5d88baefba0',
+  reviewed: 'c95af01bb1e3',
   entries: {
     Menu: {
       summary: 'A list of actions or choices, opened from a button.',

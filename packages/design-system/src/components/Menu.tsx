@@ -1,5 +1,6 @@
 'use client';
 
+import { useRef } from 'react';
 import type { HTMLAttributes, ReactElement, ReactNode, RefAttributes } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { CheckIcon } from '../icons';
@@ -73,6 +74,14 @@ export function Menu(
   }: MenuProps & RefAttributes<HTMLDivElement>,
 ) {
   const styles = menuSurface();
+  const opener = useRef<HTMLButtonElement>(null);
+  // Base UI gives focus back, except from a menu that Tab closed and that was opened again before it had gone.
+  const giveBack = (isOpen: boolean) => {
+    // A frame later, or the Enter that chose an item would go on to press the trigger.
+    if (!isOpen) requestAnimationFrame(() => {
+      if (document.activeElement === document.body) opener.current?.focus({ preventScroll: true });
+    });
+  };
 
   const portalTheme = usePortalThemeAttribute();
   return (
@@ -80,8 +89,9 @@ export function Menu(
       open={open}
       defaultOpen={defaultOpen}
       onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}
+      onOpenChangeComplete={giveBack}
     >
-      <BaseMenu.Trigger render={trigger} />
+      <BaseMenu.Trigger ref={opener} render={trigger} />
       <BaseMenu.Portal>
         <BaseMenu.Positioner
           {...portalTheme}
