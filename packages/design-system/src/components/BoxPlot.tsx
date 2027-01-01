@@ -181,9 +181,9 @@ export function BoxPlot({ ref, label, rows, valueLabel, valueDomain, formatValue
             const dots = (few ?? box?.outside ?? []).filter(inside);
             return (
               <g key={name} role="row" transform={`translate(0,${TOP + i * ROW})`} onMouseEnter={() => setHover(i)}>
-                <g id={`${id}-${i}`} role="gridcell" aria-label={describe(row)}>
-                  {/* All of the row is there to point at. */}
-                  <rect width={width} height={ROW} fillOpacity={shown === i ? 1 : 0} className="fill-surface-raised" />
+                {/* All of the row is there to point at, and its name says what is drawn over it. */}
+                <rect id={`${id}-${i}`} role="gridcell" aria-label={describe(row)} width={width} height={ROW} fillOpacity={shown === i ? 1 : 0} className="fill-surface-raised" />
+                <g aria-hidden="true">
                   <text x={left - GAP} y={ROW / 2} textAnchor="end" dominantBaseline="central" className={shown === i ? 'fill-content-primary' : 'fill-content-secondary'}>{cutName(measure, name, left - GAP + 1)}</text>
                   <g transform={`translate(${left},${ROW / 2})`}>
                     {box && !few ? (

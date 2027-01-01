@@ -35,14 +35,18 @@ export function shadeStarts(given: readonly number[], scale: ShadeScale = 'even'
   // Zero has no sign to print.
   const values = given.map((value) => value + 0);
   if (scale === 'quantile' && !domain) {
-    let left = [...values].sort((a, b) => a - b);
-    // What is left is shared out again after each, so that one value in most of the cells takes one shade and not them all.
-    return SHADES.flatMap((_, i) => {
-      const start = left[0];
-      if (start === undefined) return [];
-      left = left.slice(Math.floor(left.length / (SHADES.length - i))).filter((value) => value > start);
-      return [start];
-    });
+    const sorted = [...values].sort((a, b) => a - b);
+    const levels = [...new Set(sorted)];
+    const starts = levels.slice(0, 1);
+    // What is left is shared out again for each, so that one value in most of the cells takes one shade and not them all.
+    for (let more = Math.min(SHADES.length, levels.length) - 1; more > 0; more -= 1) {
+      const last = starts.at(-1)!;
+      const left = sorted.slice(sorted.indexOf(last));
+      const share = left[Math.floor(left.length / (more + 1))]!;
+      // Each of the others has a value of its own, however many of the cells are the highest.
+      starts.push(Math.min(share > last ? share : levels[levels.indexOf(last) + 1]!, levels.at(-more)!));
+    }
+    return starts;
   }
   const [low, high] = domain ?? values.reduce(([least, most], value) => [Math.min(least, value), Math.max(most, value)], [Infinity, -Infinity]);
   if (!Number.isFinite(low) || !Number.isFinite(high)) return [];
