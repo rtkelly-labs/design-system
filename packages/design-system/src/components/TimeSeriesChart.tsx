@@ -425,12 +425,15 @@ export function TimeSeriesChart(
     };
   }, [stacked, visible, domain, thresholds, log, yDomain]);
 
-  // Wider only for numbers that need it, so that charts one above another line up.
-  if (showAxes) margin.left = Math.max(margin.left, widest(measure, axisAt(height - margin.top - margin.bottom).ticks.map(formatValue)) + 10);
+  const noteRows = annotationsInDomain.length ? Math.max(1, Math.floor((height * 0.25) / LINE)) : 1;
+  // Wider only for numbers that need it, so that charts one above another line up. Rows of notes make the plot shorter,
+  // which can change the numbers, and how many rows there are depends on the width.
+  const heights = Array.from({ length: noteRows }, (_, row) => Math.max(1, height - margin.top - margin.bottom - row * LINE));
+  if (showAxes) margin.left = Math.max(margin.left, widest(measure, heights.flatMap((plot) => axisAt(plot).ticks.map(formatValue))) + 10);
   const innerWidth = Math.max(1, width - margin.left - margin.right);
   // Notes are over the plot, never on it: one that would touch the last goes a row higher.
   const sortedNotes = [...annotationsInDomain].sort((a, b) => a.time - b.time);
-  const noteAt = placeNotes(measure, sortedNotes.map((note) => ({ text: note.label, weight: note.intent === 'danger' ? 2 : note.intent === 'warning' ? 1 : 0, x: domain ? ((note.time - domain.from) / (domain.to - domain.from)) * innerWidth : 0 })), innerWidth + margin.right, Math.max(1, Math.floor((height * 0.25) / LINE)));
+  const noteAt = placeNotes(measure, sortedNotes.map((note) => ({ text: note.label, weight: note.intent === 'danger' ? 2 : note.intent === 'warning' ? 1 : 0, x: domain ? ((note.time - domain.from) / (domain.to - domain.from)) * innerWidth : 0 })), innerWidth + margin.right, noteRows);
   margin.top += LINE * Math.max(0, ...noteAt.map((place) => place?.row ?? 0));
   const innerHeight = Math.max(1, height - margin.top - margin.bottom);
 

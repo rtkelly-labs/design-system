@@ -4,6 +4,7 @@ import { scaleLinear } from '@visx/scale';
 import { useCallback, useEffect, useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type RefAttributes } from 'react';
 import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
+import { LINE } from '../lib/chartText';
 import { recipe } from '../lib/recipe';
 import type { Density } from '../lib/theme';
 import { latencyHeatmap as latencyHeatmapMessages } from '../messages/en/observability';
@@ -214,9 +215,10 @@ export function LatencyHeatmap(
   const innerHeight = Math.max(10, height - MARGIN.top - MARGIN.bottom);
   const cellWidth = innerWidth / columns;
   const cellHeight = innerHeight / rows;
-  // Each overlay is named where it ends, and two that end together are a line of text apart.
-  const overlayEnds = overlays.flatMap(({ p, rows: at }) => at.filter(Number.isFinite).slice(-1).map((end) => ({ p, y: innerHeight - end * cellHeight })));
-  const overlayAt = nudgeLabels(overlayEnds.map((end) => end.y), 15, 0, innerHeight);
+  // Each overlay is named where it ends, and two that end together are a line of text apart. Where there is no room for
+  // every name, the highest percentiles have theirs.
+  const overlayEnds = overlays.flatMap(({ p, rows: at }) => at.filter(Number.isFinite).slice(-1).map((end) => ({ p, y: innerHeight - end * cellHeight }))).sort((a, b) => b.p - a.p).slice(0, Math.floor(innerHeight / LINE) + 1);
+  const overlayAt = nudgeLabels(overlayEnds.map((end) => end.y), LINE, 0, innerHeight);
   const gap = Math.max(0, Number.isFinite(cellGap) ? cellGap : 1);
   // The default gap of 1 drops away on cells too small to spare it.
   const gapX = Math.min(gap, cellWidth / 2, gap === 1 && cellWidth <= 4 ? 0 : Number.POSITIVE_INFINITY);

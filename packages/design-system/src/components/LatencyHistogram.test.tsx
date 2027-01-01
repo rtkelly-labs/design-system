@@ -81,7 +81,7 @@ describe('LatencyHistogram', () => {
   });
 
   it('keeps the axis and half its height for the bars when it is small, and leaves out the lowest percentiles', () => {
-    const { container } = render(<LatencyHistogram samples={samples} slo={{ value: 20 }} height={90} />);
+    const { container } = render(<LatencyHistogram samples={samples} percentiles={[99, 50, 90]} slo={{ value: 20 }} height={90} />);
     const top = Number(/,(\d+)/.exec(container.querySelector('[role="row"]')!.getAttribute('transform')!)![1]);
     // The axis labels sit 18px under the bars.
     expect(top + 18).toBeLessThanOrEqual(90 * 0.75);

@@ -115,11 +115,17 @@ export function thinTicks(ticks: readonly number[], at: (value: number) => numbe
 }
 
 /** A value as it is read out: in full, without the last digits a computer makes up, as in `0.30000000000000004`. */
-export const exact = (value: number, locale: string | undefined) => formatNumber(value, locale, { maximumSignificantDigits: 15 });
+export const exact = (value: number, locale: string | undefined) => formatNumber(value, locale, Number.isSafeInteger(value) ? undefined : { maximumSignificantDigits: 15 });
 
-/** The numbers of an axis whose words are between its ends, for one that does not start or end on a number, such as time. */
+/** The numbers of an axis whose words are between its ends and clear of the one before, for one that does not start or end on a number, such as time. */
 export function insideTicks(measure: TextWidth, ticks: readonly number[], at: (value: number) => number, write: Write, [from, to]: readonly [number, number]): number[] {
-  return ticks.filter((tick) => { const half = measure(write(tick)) / 2; return at(tick) - half >= from && at(tick) + half <= to; });
+  let clear = from;
+  return ticks.filter((tick) => {
+    const half = measure(write(tick)) / 2;
+    if (at(tick) - half < clear || at(tick) + half > to) return false;
+    clear = at(tick) + half + GAP;
+    return true;
+  });
 }
 
 export interface NotePlace { row: number; anchor: 'start' | 'end' }
@@ -160,7 +166,7 @@ export function placeLevels(measure: TextWidth, levels: readonly Level[], width:
     const out: ({ y: number; text: string } | undefined)[] = levels.map(() => undefined);
     const ok = kept.every((i) => {
       const { y, texts } = levels[i]!;
-      const text = texts.find((t) => measure(t, true) <= width) ?? cutName(measure, texts[texts.length - 1]!, width);
+      const text = texts.find((t) => measure(t, true) <= width) ?? cutName(measure, texts[texts.length - 1]!, width, true);
       const at = [-4, 13, -4 - LINE, 13 + LINE, -4 - 2 * LINE].map((d) => y + d).find((t) => t >= 9 && t <= height - 2
         && out.every((o) => !o || Math.abs(o.y - t) >= LINE)
         && levels.every((other) => other.y < t - 11 || other.y > t + 2));
@@ -191,11 +197,11 @@ export function breakNames(measure: TextWidth, names: readonly string[], room: n
 }
 
 /** A name cut to a width. Its end is usually what tells it from its neighbours, so the middle goes. */
-export function cutName(measure: TextWidth, name: string, room: number): string {
-  if (measure(name) <= room) return name;
+export function cutName(measure: TextWidth, name: string, room: number, strong = false): string {
+  if (measure(name, strong) <= room) return name;
   for (let keep = name.length - 1; keep > 2; keep -= 1) {
     const text = `${name.slice(0, Math.ceil(keep / 2))}…${name.slice(name.length - Math.floor(keep / 2))}`;
-    if (measure(text) <= room) return text;
+    if (measure(text, strong) <= room) return text;
   }
   return '…';
 }
