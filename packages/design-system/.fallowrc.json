@@ -1,0 +1,31 @@
+{
+  // What fallow is asked here: how hard is this to follow (`pnpm complexity`), and where should a review of this
+  // change start (`pnpm review:brief`). Neither is a gate.
+  //
+  // The rest is off because something else already answers it: knip what is unused, `check:layers` cycles and
+  // boundaries, `check:duplication` copies, and `check:tokens` and the lint styling.
+  "$schema": "./node_modules/fallow/schema.json",
+  "entry": ["src/index.ts", "src/cli/dsLint.ts", "src/lib/backgrounds/stage.worker.ts", "src/**/*.preview.ts", "tests/**/*.{ts,tsx}", "*.config.{ts,mts,mjs}", "stryker-setup.ts"],
+  "health": {
+    "maxCyclomatic": 20,
+    "maxCognitive": 15,
+    // Only what ships. A long story or check is not what a consumer meets.
+    "ignore": ["scripts/**", "tests/**", "type-tests/**", "src/stories/**", "src/slots/**", "src/conformance/**", "**/*.test.*", "**/*.preview.ts"]
+  },
+  "duplication": { "enabled": false },
+  "audit": { "css": false, "duplication": false },
+  "rules": {
+    "unused-file": "off",
+    "unused-export": "off",
+    "unused-type": "off",
+    "unused-dependency": "off",
+    "unused-dev-dependency": "off",
+    "dev-dependency-in-production": "off",
+    "unlisted-dependency": "off",
+    "unresolved-import": "off",
+    "circular-dependency": "off",
+    "deprecated-export-in-use": "off",
+    // Complexity and coverage in one number, and the coverage is a guess without a map.
+    "high-crap-score": "off"
+  }
+}

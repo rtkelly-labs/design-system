@@ -196,7 +196,7 @@ export function recipe(options: Layer): unknown {
       let classes: string | undefined;
       const classesOf: ClassesOf = (props) => {
         // The one element whose choices differ from the rest.
-        if (props && axes.some((axis) => props[axis] !== undefined)) return elements(choose(props, choice))[slot]({ class: [props.class, props.className] });
+        if (props && axes.some((axis) => props[axis] !== undefined)) return elements(choose(props, choice))[slot]!({ class: [props.class, props.className] });
         classes ??= merged(slot, choice);
         return props?.class || props?.className ? merge(classes, props.class, props.className) : classes;
       };
@@ -208,7 +208,7 @@ export function recipe(options: Layer): unknown {
     return made;
   }
 
-  if (!slots.length) return (props?: OwnProps) => elements(choose(props))['']({ class: props?.class, className: props?.className });
+  if (!slots.length) return (props?: OwnProps) => elements(choose(props))['']!({ class: props?.class, className: props?.className });
   return Object.assign((props?: OwnProps) => elements(choose(props)), { layers });
 }
 

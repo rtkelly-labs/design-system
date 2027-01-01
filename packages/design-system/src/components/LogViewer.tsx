@@ -196,7 +196,7 @@ export function LogViewer(
     return sortLogEntries(kept, order);
   }, [entries, severities, order, from, to]);
   const hasServices = useMemo(() => rows.some((entry) => entry.service), [rows]);
-  const latestTime = rows.length ? rows[order === 'asc' ? rows.length - 1 : 0].time : null;
+  const latestTime = rows.length ? rows[order === 'asc' ? rows.length - 1 : 0]!.time : null;
 
   const virtual = virtualize ?? rows.length > VIRTUALIZE_ABOVE;
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -494,7 +494,7 @@ export function LogViewer(
           if (gap !== null && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) return;
           // From a line that is gone, down is the line after it and up the one before.
           const from = gap === null ? activeIndex : event.key === 'ArrowDown' || event.key === 'PageDown' ? gap - 1 : gap;
-          onRowKeyDown(event, from, rows[activeIndex]);
+          onRowKeyDown(event, from, rows[activeIndex]!);
         }}
       >
         {showHeader ? (
@@ -513,7 +513,7 @@ export function LogViewer(
             {virtual ? (
               <>
                 {topGap > 0 ? <div aria-hidden="true" style={spacerStyle(topGap)} /> : null}
-                {virtualItems.map((item) => renderRow(rows[item.index], item.index))}
+                {virtualItems.map((item) => renderRow(rows[item.index]!, item.index))}
                 {bottomGap > 0 ? <div aria-hidden="true" style={spacerStyle(bottomGap)} /> : null}
               </>
             ) : (

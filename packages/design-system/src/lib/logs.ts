@@ -134,8 +134,8 @@ export function highlightLogText(text: string, query: string | undefined): LogHi
  */
 export function nearestLogIndex(entries: readonly LogEntry[], time: number | null | undefined): number | null {
   if (time == null || !Number.isFinite(time) || !entries.length) return null;
-  const first = entries[0].time;
-  const last = entries[entries.length - 1].time;
+  const first = entries[0]!.time;
+  const last = entries[entries.length - 1]!.time;
   const desc = first > last;
   const lo = Math.min(first, last);
   const hi = Math.max(first, last);
@@ -145,12 +145,12 @@ export function nearestLogIndex(entries: readonly LogEntry[], time: number | nul
   let high = entries.length - 1;
   while (low < high) {
     const mid = (low + high) >> 1;
-    const past = desc ? entries[mid].time <= time : entries[mid].time >= time;
+    const past = desc ? entries[mid]!.time <= time : entries[mid]!.time >= time;
     if (past) high = mid;
     else low = mid + 1;
   }
   const prev = low - 1;
-  if (prev >= 0 && Math.abs(entries[prev].time - time) <= Math.abs(entries[low].time - time)) return prev;
+  if (prev >= 0 && Math.abs(entries[prev]!.time - time) <= Math.abs(entries[low]!.time - time)) return prev;
   return low;
 }
 

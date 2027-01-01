@@ -716,7 +716,7 @@ export function DataTable<T extends RowData>({
         ) : virtualization ? (
           <>
             {topGap > 0 && <SpacerRow height={topGap} colSpan={colSpan} />}
-            {virtualItems.map((item) => renderRow(rows[item.index], item.index))}
+            {virtualItems.map((item) => renderRow(rows[item.index]!, item.index))}
             {bottomGap > 0 && <SpacerRow height={bottomGap} colSpan={colSpan} />}
           </>
         ) : (
