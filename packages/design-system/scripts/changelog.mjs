@@ -176,6 +176,17 @@ async function between(to, from) {
   return render(changes);
 }
 
+function previousReleaseTag(to) {
+  for (const pattern of ['v*', 'archive/rtkelly-labs/v*']) {
+    try {
+      return git('describe', '--tags', '--abbrev=0', '--match', pattern, `${to}^`).trim();
+    } catch {
+      // No tag matching this pattern is reachable from `${to}^`; try the next fallback.
+    }
+  }
+  return git('rev-list', '--max-parents=0', to).trim().split('\n')[0];
+}
+
 async function main(args) {
   if (args[0] === '--pr') {
     const { title: subject, body, number } = await pull(args[1]);
@@ -187,7 +198,7 @@ async function main(args) {
     }
     return;
   }
-  const [to = 'HEAD', from = git('describe', '--tags', '--abbrev=0', '--match', 'v*', `${to}^`).trim()] = args;
+  const [to = 'HEAD', from = previousReleaseTag(to)] = args;
   console.log(await between(to, from));
 }
 
