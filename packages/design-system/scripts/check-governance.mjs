@@ -613,7 +613,7 @@ for (const job of ALL_JOBS) {
   const parsed = image && RENDER_IMAGE.exec(image);
   const renders = texts.some((text) => RENDERS.test(text));
   // `RENDERS` cannot know every command, so naming a Playwright image counts as well.
-  if (!renders && !image?.startsWith('mcr.microsoft.com/playwright')) continue;
+  if (!renders && !texts.some((text) => /^[^#]*mcr\.microsoft\.com\/playwright/.test(text))) continue;
   if (!parsed) {
     problems.push(
       `${at}: job \`${job.id}\` renders or names a Playwright image, but does not run in the pinned one. Declare ` +
@@ -631,6 +631,7 @@ for (const job of ALL_JOBS) {
     );
   }
   images.set(image, [...(images.get(image) ?? []), `${job.file} ${job.id}`]);
+  note('render', true, `${at} — ${job.id}: v${parsed[1]} @ ${parsed[2].slice(0, 12)}`);
   // What follows is what a job that renders needs.
   if (!renders) continue;
   if (!texts.some((text) => /^\s*run:\s*git config --global --add safe\.directory "\$GITHUB_WORKSPACE"\s*$/.test(text))) {
@@ -654,7 +655,6 @@ for (const job of ALL_JOBS) {
       );
     }
   }
-  note('render', true, `${at} — ${job.id}: v${parsed[1]} @ ${parsed[2].slice(0, 12)}`);
 }
 if (images.size > 1) {
   problems.push(
