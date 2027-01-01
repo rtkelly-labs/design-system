@@ -10,6 +10,8 @@ function parseShard(value: string | undefined) {
 export default defineConfig({
   testDir: './tests',
   testMatch: /.*\.spec\.ts$/,
+  // It draws what `pnpm review:visual` has built, and has a config of its own.
+  testIgnore: /stills\.spec\.ts$/,
   snapshotPathTemplate: '{testDir}/__snapshots__/{testFilePath}/{arg}{ext}',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,

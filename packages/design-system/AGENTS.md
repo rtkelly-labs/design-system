@@ -35,7 +35,7 @@ usually takes `--list`. These have names that do not explain them:
 | `pnpm changelog` | what a consumer would notice since the last release, or in one: `pnpm changelog v0.20.0` |
 | `pnpm previews:reviewed <Name>` | record that a component's summary and drawing are still right, after its code changed |
 | `pnpm test:compose` | build layouts nobody wrote and measure them; see [`docs/testing.md`](./docs/testing.md) |
-| `pnpm review:visual` | every story this branch can reach, before and after, as a page to look at |
+| `pnpm review:visual` | every story this branch can reach, before and after, as a page to look at. `--all` for a change to the theme or a stylesheet |
 | `pnpm review:brief` | where to start reading this branch: the order, and who uses what it changed |
 | `pnpm layers:graph` | which folder imports which, as a Mermaid drawing ([ADR 0025](./docs/adr/0025-imports-point-one-way.md)) |
 | `pnpm slots:update` | record an intended change to the public `data-slot` names |

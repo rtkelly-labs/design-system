@@ -71,20 +71,31 @@ mkdirSync(OUT, { recursive: true });
 for (const old of ['before', 'after', 'diff', 'results', 'report.html', 'report.json']) rmSync(path.join(OUT, old), { recursive: true, force: true });
 
 let stories = options.all ? null : await storiesSince(sha);
-if (stories?.length === 0) {
+// Storybook answers for the stories there are. One that was deleted is known only from the two builds.
+const mayHaveDeleted = git('diff', '--name-only', '--no-renames', sha, '--', '*.stories.tsx') !== '';
+const stopIfNone = () => {
+  if (stories?.length !== 0) return;
   console.log(`No story reaches what changed since ${sha.slice(0, 7)}. For a stylesheet or the theme, use --all.`);
   process.exit(0);
-}
+};
+if (!mayHaveDeleted) stopIfNone();
 
 console.log(`Before is ${sha.slice(0, 7)}. Building both sides…`);
 await Promise.all([buildBefore(sha), run('pnpm', ['exec', 'storybook', 'build', '-o', path.join(OUT, 'storybook-after')])]);
-stories ??= [...new Set([...storiesIn('before'), ...storiesIn('after')])];
+const has = { before: new Set(storiesIn('before')), after: new Set(storiesIn('after')) };
+const deleted = [...has.before].filter((id) => !has.after.has(id));
+stories = [...new Set([...(stories ?? has.after), ...deleted])];
+stopIfNone();
 writeFileSync(path.join(OUT, 'stories.json'), JSON.stringify(stories));
 
 console.log(`Drawing ${stories.length} stories, twice…`);
 // A story that does not draw is worth knowing and is no reason to hide the others.
 const undrawn = await run('pnpm', ['exec', 'playwright', 'test', '--config', 'playwright.review.config.ts'], { env: { REVIEW_DIR: OUT, REVIEW_LEVEL: options.level } }).then(() => null, (error) => error.message);
 for (const side of ['before', 'after']) mkdirSync(path.join(OUT, side), { recursive: true });
+// With one picture of two, the report would call the story new or gone. It is neither, so it is named below instead.
+const pictureOf = (side, id) => path.join(OUT, side, `${id}.png`);
+const missing = stories.flatMap((id) => ['before', 'after'].filter((side) => has[side].has(id) && !existsSync(pictureOf(side, id))).map((side) => ({ id, side })));
+for (const { id } of missing) for (const side of ['before', 'after']) rmSync(pictureOf(side, id), { force: true });
 
 const { failedItems, newItems, deletedItems, passedItems } = await new Promise((resolve, reject) => {
   compare({
@@ -97,7 +108,8 @@ const { failedItems, newItems, deletedItems, passedItems } = await new Promise((
     matchingThreshold: 0.2,
   }).on('complete', resolve).on('error', reject);
 });
-if (undrawn) console.error(`\nSome stories did not draw:\n${undrawn}\n`);
+if (undrawn) console.error(`\n${undrawn}\n`);
+if (missing.length > 0) console.error(`Not compared, because a side did not draw:\n${missing.map(({ id, side }) => `  ${id} (${side})`).join('\n')}\n`);
 console.log(`${failedItems.length} changed, ${newItems.length} new, ${deletedItems.length} gone, ${passedItems.length} the same.`);
 for (const item of failedItems.slice(0, 20)) console.log(`  ${item.replace(/\.png$/, '')}`);
 if (failedItems.length > 20) console.log(`  and ${failedItems.length - 20} more`);
