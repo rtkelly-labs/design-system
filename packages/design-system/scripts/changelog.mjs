@@ -184,6 +184,9 @@ function previousReleaseTag(to) {
       // No tag matching this pattern is reachable from `${to}^`; try the next fallback.
     }
   }
+  if (git('rev-parse', '--is-shallow-repository').trim() === 'true') {
+    throw new Error('No release tag found in shallow clone; run `git fetch --unshallow --tags` first.');
+  }
   return git('rev-list', '--max-parents=0', to).trim().split('\n')[0];
 }
 
