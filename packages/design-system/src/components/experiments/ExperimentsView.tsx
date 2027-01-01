@@ -139,7 +139,7 @@ export const ExperimentsView: React.FC<ExperimentsViewProps> = ({
 }) => {
   return (
     <div data-slot="experiments-view" className="mx-auto max-w-250 px-6 py-8 text-content-primary">
-      <div className="mb-6 flex items-center gap-4">
+      <div className="mb-6 flex items-center gap-4 [&>:last-child]:min-w-0">
         <FlaskIcon size="2xl" color="var(--ds-accent-primary)" />
         <PageTitle subtitle="Interactive prototypes, design systems, and creative explorations">
           Experiments & labs
