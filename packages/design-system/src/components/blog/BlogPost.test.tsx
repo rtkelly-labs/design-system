@@ -135,4 +135,13 @@ describe('BlogPost author card', () => {
     const { container } = renderPost({ authorCard: null });
     expect(container.querySelector('footer')).toBeNull();
   });
+
+  it.each([
+    ['ends with the name', (name: string) => `Geschrieben von ${name}`, 'Geschrieben von Ada Lovelace'],
+    ['leaves the name out', () => 'À propos de l’auteur', 'À propos de l’auteur'],
+    ['has the name twice', (name: string) => `${name}, about ${name}.`, 'Ada Lovelace, about Ada Lovelace.'],
+  ])('writes an author heading that %s', (_, writtenBy, heading) => {
+    const { container } = renderPost({ author: { name: 'Ada Lovelace' }, labels: { writtenBy } });
+    expect(card(container).querySelector('h2')!.textContent).toBe(heading);
+  });
 });

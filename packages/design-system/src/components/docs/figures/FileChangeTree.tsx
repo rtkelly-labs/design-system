@@ -190,7 +190,7 @@ export function FileChangeTree(
             {CHANGES.filter((change) => counts[change] > 0).map((change) => (
               <span key={change} className={TONE[change].text}>
                 <span aria-hidden="true">{GLYPH[change]}</span>
-                {counts[change]} {changes[change]}
+                {messages.tally(counts[change], changes[change], change)}
               </span>
             ))}
           </p>

@@ -2,6 +2,8 @@
  * What these components say by themselves, in English (ADR 0024). One export for each component, named as the
  * component is, so a bundler keeps only the ones that are drawn.
  */
+import { TYPE_ROLES } from '../../theme/type';
+import type { TypeRole } from '../../theme/type';
 import { number, plural } from '../plural';
 
 export const activityGrid = {
@@ -41,6 +43,8 @@ export const beforeAfter = {
 export const changeSummary = {
   /** The name of the list, when the author gives none. */
   label: 'Change summary',
+  /** In the tally: how many rows moved one way. `word` is the message for that verdict, and `verdict` says which it is. */
+  tally: ((count, word) => `${count} ${word}`) as (count: number, word: string, verdict: 'worse' | 'better' | 'noise') => string,
   /** A row that moved against what is preferred: in the tally, and at the start of the row's name. */
   worse: 'worse',
   /** A row that moved the preferred way: in the tally, and at the start of the row's name. */
@@ -103,6 +107,8 @@ export const fileChangeTree = {
   viewChanges: 'Changes',
   /** The button that shows the tree after the change. */
   viewAfter: 'After',
+  /** In the tally: how many files changed one way. `word` is what that change is called, and `change` says which it is. */
+  tally: ((count, word) => `${count} ${word}`) as (count: number, word: string, change: 'add' | 'modify' | 'rename' | 'remove') => string,
   /** In the tally and after a file's name: a new file. */
   added: 'added',
   /** In the tally and after a file's name: a changed file. */
@@ -207,6 +213,12 @@ export const terminalOutput = {
 export const timeline = {
   /** The name of the list, when the author gives none. */
   label: 'Timeline',
+  /** Read out after an event that is over, in a list where some are not. */
+  done: ', done',
+  /** Read out after the event that is going on. */
+  now: ', happening now',
+  /** Read out after an event that has not started. */
+  next: ', still to come',
   /** Read out after the list, when it has no events. */
   empty: 'Empty timeline.',
   /** Read out after the list: how many events. */
@@ -252,6 +264,8 @@ export const typeSpecimen = {
   scrollArea: (label: string) => `${label} scroll area`,
   /** The heading of the column of role names. */
   role: 'Role',
+  /** Under a role's name: what the role is for. */
+  use: (role: TypeRole): string => TYPE_ROLES[role].use,
   /** The heading of the one column, when no sets are compared. */
   sample: 'Sample',
   /** Sample for the `heading-1` role. */

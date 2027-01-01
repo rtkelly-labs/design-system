@@ -1,5 +1,7 @@
 import { Fragment } from 'react';
 import { codeLines, codePieces, type CodeExcerpt, type CodeMark, type CodeMarkTone, type CodeToken } from './code';
+import { codeLines as codeLinesMessages } from '../messages/en/review';
+import { withLabels, type Labels } from '../messages/messages';
 import { cn } from './recipe';
 import type { Syntax } from './theme';
 
@@ -54,10 +56,13 @@ export interface CodeLinesProps {
   wrap?: boolean;
   /** Every line is there because it was picked, so the gaps between them and the bar beside each are left out. */
   picksOnly?: boolean;
+  /** Words to use instead of its own (ADR 0024). The component that draws it passes its own on. */
+  labels?: Labels<'codeLines'>;
 }
 
 /** Numbered lines of one file, in a region that scrolls sideways. `CodeView` and `ReferenceList` draw it. */
-export function CodeLines({ label, excerpts, marks = [], wrap = false, picksOnly = false }: CodeLinesProps) {
+export function CodeLines({ label, excerpts, marks = [], wrap = false, picksOnly = false, labels }: CodeLinesProps) {
+  const messages = withLabels(codeLinesMessages, labels);
   const shown = excerpts.map(codeLines).filter((lines) => lines.length > 0);
   return (
     // It takes focus so that the keyboard can scroll a long line into view.
@@ -73,7 +78,7 @@ export function CodeLines({ label, excerpts, marks = [], wrap = false, picksOnly
                 <tr data-part="gap">
                   <td className="border-y border-r border-edge-subtle bg-surface-raised px-2.5 text-right text-content-muted"><span aria-hidden="true">…</span></td>
                   <td className="border-y border-edge-subtle bg-surface-raised px-2.5 type-data text-content-muted">
-                    {first > before + 1 ? `${first - before - 1} ${first - before === 2 ? 'line' : 'lines'} not shown` : null}
+                    {first > before + 1 ? messages.notShown(first - before - 1) : null}
                   </td>
                 </tr>
               ) : null}
@@ -90,8 +95,8 @@ export function CodeLines({ label, excerpts, marks = [], wrap = false, picksOnly
                   <Fragment key={line.number}>
                     <tr data-line={line.number} data-tone={tone ?? undefined}>
                       <td className={cn('w-px select-none whitespace-nowrap border-l-3 border-r border-l-transparent border-r-edge-subtle px-2.5 text-right align-top tabular-nums text-content-muted', ground, tone && BAR[tone])}>
-                        {tone ? <span className="sr-only">{tone === 'finding' ? 'finding on ' : 'selected '}</span> : null}
-                        <span className="sr-only">line </span>
+                        {tone ? <span className="sr-only">{`${tone === 'finding' ? messages.finding : messages.selected} `}</span> : null}
+                        <span className="sr-only">{`${messages.line} `}</span>
                         {line.number}
                       </td>
                       <td className={cn('px-2.5 align-top text-content-primary', wrap ? 'whitespace-pre-wrap wrap-anywhere' : 'whitespace-pre', ground)}>

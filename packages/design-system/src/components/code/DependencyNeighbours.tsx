@@ -5,6 +5,9 @@ import { flushSync } from 'react-dom';
 import { useControllableState } from '../../hooks/useControllableState';
 import { dependencyNeighbours, linkThickness, type DependencyGraph, type DependencyNeighbour } from '../../lib/dependencyGraph';
 import { recipe } from '../../lib/recipe';
+import { dependencyNeighbours as dependencyNeighboursMessages } from '../../messages/en/review';
+import type { Labels } from '../../messages/messages';
+import { useMessages } from '../LocaleProvider';
 
 /** A row and the space under it. The connectors are drawn to these, so the rows keep them on a wide page. */
 const ROW = 32;
@@ -47,6 +50,8 @@ export interface DependencyNeighboursProps extends Omit<HTMLAttributes<HTMLDivEl
   onCentreChange?: (id: string) => void;
   /** Called when the reader asks for the lines behind a link: `from` uses `to`. Adds a "Lines" button to each neighbour. Show a `DependencyLink` for it. */
   onLinkSelect?: (link: { from: string; to: string }) => void;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'dependencyNeighbours'>;
 }
 
 /**
@@ -66,7 +71,7 @@ export interface DependencyNeighboursProps extends Omit<HTMLAttributes<HTMLDivEl
  * ```
  */
 export function DependencyNeighbours(
-  { ref, graph, centreId: centreProp, defaultCentreId, onCentreChange, onLinkSelect, className, ...props }: DependencyNeighboursProps & RefAttributes<HTMLDivElement>,
+  { ref, graph, centreId: centreProp, defaultCentreId, onCentreChange, onLinkSelect, className, labels, ...props }: DependencyNeighboursProps & RefAttributes<HTMLDivElement>,
 ) {
   const [chosen, setCentreId] = useControllableState<string | null, string>(centreProp, defaultCentreId ?? null, onCentreChange);
   // Read from the graph each time, because the first one may be empty while its data loads.
@@ -74,11 +79,12 @@ export function DependencyNeighbours(
   const around = useMemo(() => dependencyNeighbours(graph, centreId), [graph, centreId]);
   const centreRef = useRef<HTMLDivElement>(null);
   const styles = neighbourhood();
+  const messages = useMessages('dependencyNeighbours', dependencyNeighboursMessages, labels);
 
   if (!around) {
     return (
       <div ref={ref} data-slot="dependency-neighbours" {...props} className={styles.root({ className })}>
-        <p className={styles.note()}>{graph.nodes.length ? `Nothing here is called ${centreId}.` : 'No dependencies to draw.'}</p>
+        <p className={styles.note()}>{graph.nodes.length ? messages.unknown(centreId) : messages.empty}</p>
       </div>
     );
   }
@@ -91,11 +97,11 @@ export function DependencyNeighbours(
     centreRef.current?.focus();
   };
 
-  const side = (heading: string, items: readonly DependencyNeighbour[], linkTo: (item: DependencyNeighbour) => { from: DependencyNeighbour | typeof node; to: DependencyNeighbour | typeof node }) => (
+  const side = (heading: string, listLabel: string, items: readonly DependencyNeighbour[], linkTo: (item: DependencyNeighbour) => { from: DependencyNeighbour | typeof node; to: DependencyNeighbour | typeof node }) => (
     <div data-part="side" className={styles.side()}>
-      <p className={styles.heading()}>{items.length ? `${heading} ${items.length}` : heading}</p>
+      <p className={styles.heading()}>{heading}</p>
       {items.length ? (
-        <ul aria-label={`${heading} ${node.label}`} className={styles.list()}>
+        <ul aria-label={listLabel} className={styles.list()}>
           {items.map((item) => {
             const { from, to } = linkTo(item);
             return (
@@ -103,36 +109,36 @@ export function DependencyNeighbours(
                 <button type="button" data-slot="dependency-neighbours-item" data-id={item.id} data-mutual={item.mutual || undefined} className={styles.neighbour({ mutual: item.mutual })} onClick={() => walk(item.id)}>
                   <span className={styles.name()}>{item.label}</span>
                   {/* Where the lines are drawn they say it, with a head at each end. */}
-                  {item.mutual ? <span className="shrink-0 text-content-muted @2xl:sr-only"><span className="sr-only">, </span>use each other</span> : null}
-                  {item.inferred ? <span className="shrink-0 text-content-muted">not confirmed</span> : null}
+                  {item.mutual ? <span className="shrink-0 text-content-muted @2xl:sr-only"><span className="sr-only">, </span>{messages.mutual}</span> : null}
+                  {item.inferred ? <span className="shrink-0 text-content-muted">{messages.notConfirmed}</span> : null}
                 </button>
                 {onLinkSelect ? (
-                  <button type="button" className={styles.lines()} aria-label={`Lines where ${from.label} uses ${to.label}`} onClick={() => onLinkSelect({ from: from.id, to: to.id })}>Lines</button>
+                  <button type="button" className={styles.lines()} aria-label={messages.linesWhere(from.label, to.label)} onClick={() => onLinkSelect({ from: from.id, to: to.id })}>{messages.lines}</button>
                 ) : null}
               </li>
             );
           })}
         </ul>
-      ) : <p className={styles.note()}>Nothing.</p>}
+      ) : <p className={styles.note()}>{messages.nothing}</p>}
     </div>
   );
 
   return (
     <div ref={ref} data-slot="dependency-neighbours" {...props} className={styles.root({ className })}>
       <div className={styles.body()}>
-        {side('Used by', usedBy, (item) => ({ from: item, to: node }))}
+        {side(messages.usedBy(usedBy.length), messages.usedByList(node.label), usedBy, (item) => ({ from: item, to: node }))}
         <Connectors items={usedBy} towards="centre" className={styles.connectors()} />
-        <div ref={centreRef} tabIndex={-1} role="group" aria-label={`${node.label}, uses ${uses.length}, used by ${usedBy.length}`} data-slot="dependency-neighbours-centre" data-id={node.id} className={styles.centre()}>
+        <div ref={centreRef} tabIndex={-1} role="group" aria-label={messages.centre(node.label, uses.length, usedBy.length)} data-slot="dependency-neighbours-centre" data-id={node.id} className={styles.centre()}>
           <p className={styles.centreName()}>{node.label}</p>
-          {node.group === undefined ? null : <p className={styles.note()}>{`In ${node.group}`}</p>}
+          {node.group === undefined ? null : <p className={styles.note()}>{messages.inGroup(node.group)}</p>}
         </div>
         <Connectors items={uses} towards="items" className={styles.connectors()} />
-        {side('Uses', uses, (item) => ({ from: node, to: item }))}
+        {side(messages.uses(uses.length), messages.usesList(node.label), uses, (item) => ({ from: node, to: item }))}
       </div>
       {all.some((item) => item.mutual || item.inferred) ? (
-        <ul aria-label="Key" className={styles.key()}>
-          {all.some((item) => item.mutual) ? <li className={styles.keyItem()}><KeyLine mutual />Use each other</li> : null}
-          {all.some((item) => item.inferred) ? <li className={styles.keyItem()}><KeyLine inferred />Not confirmed</li> : null}
+        <ul aria-label={messages.key} className={styles.key()}>
+          {all.some((item) => item.mutual) ? <li className={styles.keyItem()}><KeyLine mutual />{messages.keyMutual}</li> : null}
+          {all.some((item) => item.inferred) ? <li className={styles.keyItem()}><KeyLine inferred />{messages.keyNotConfirmed}</li> : null}
         </ul>
       ) : null}
     </div>

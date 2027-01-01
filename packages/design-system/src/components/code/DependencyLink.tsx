@@ -1,6 +1,8 @@
 import type { HTMLAttributes, RefAttributes } from 'react';
 import type { CodeReference } from '../../lib/code';
 import { recipe } from '../../lib/recipe';
+import { dependencyLink as dependencyLinkMessages } from '../../messages/en/review';
+import { withLabels, type Labels } from '../../messages/messages';
 import { ReferenceList } from './ReferenceList';
 
 const dependencyLink = recipe({
@@ -16,8 +18,6 @@ const dependencyLink = recipe({
   },
 });
 
-const PLACES = ['place', 'places'] as const;
-
 export interface DependencyLinkProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   /** The name of what does the using. */
   from: string;
@@ -27,10 +27,12 @@ export interface DependencyLinkProps extends Omit<HTMLAttributes<HTMLElement>, '
   references: readonly CodeReference[];
   /** The lines the other way, in `to` that use `from`. Give them when the two use each other. */
   back?: readonly CodeReference[];
-  /** What the link means, between the two names. Default `uses`. */
+  /** What the link means, between the two names. Default `uses`, which is in its `link` message. */
   verb?: string;
   /** Wrap long lines instead of scrolling them. */
   wrap?: boolean;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'dependencyLink'>;
 }
 
 /**
@@ -54,20 +56,21 @@ export interface DependencyLinkProps extends Omit<HTMLAttributes<HTMLElement>, '
  * ```
  */
 export function DependencyLink(
-  { ref, from, to, references, back = [], verb = 'uses', wrap, className, ...props }: DependencyLinkProps & RefAttributes<HTMLElement>,
+  { ref, from, to, references, back = [], verb, wrap, className, labels, ...props }: DependencyLinkProps & RefAttributes<HTMLElement>,
 ) {
   const styles = dependencyLink();
+  const messages = withLabels(dependencyLinkMessages, labels);
   const mutual = back.length > 0;
   const way = (user: string, used: string, places: readonly CodeReference[]) => (
     <div data-slot="dependency-link-way" className={styles.way()}>
-      <p className={styles.title()}>{`${user} ${verb} ${used}`}</p>
+      <p className={styles.title()}>{messages.link(user, used, verb)}</p>
       {places.length
-        ? <ReferenceList references={places} noun={PLACES} wrap={wrap} />
-        : <p className={styles.none()}>No line was found that makes this link, so it is not confirmed.</p>}
+        ? <ReferenceList references={places} labels={{ total: messages.places, noun: messages.place }} wrap={wrap} />
+        : <p className={styles.none()}>{messages.notFound}</p>}
     </div>
   );
   return (
-    <section ref={ref} data-slot="dependency-link" aria-label={`${from} ${verb} ${to}`} {...props} className={styles.root({ className })}>
+    <section ref={ref} data-slot="dependency-link" aria-label={messages.link(from, to, verb)} {...props} className={styles.root({ className })}>
       <div aria-hidden="true" className={styles.ends()}>
         <span className={styles.end()}>{from}</span>
         {/* Stretched to the room there is, so the heads are drawn apart from the lines and keep their shape. */}
@@ -77,7 +80,7 @@ export function DependencyLink(
         </span>
         <span className={styles.end()}>{to}</span>
       </div>
-      {mutual ? <p className={styles.mutual()}>They use each other, so neither can change alone.</p> : null}
+      {mutual ? <p className={styles.mutual()}>{messages.mutual}</p> : null}
       {way(from, to, references)}
       {mutual ? way(to, from, back) : null}
     </section>

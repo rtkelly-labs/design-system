@@ -2,9 +2,9 @@ import type * as React from 'react';
 import { ChevronDownIcon, ChevronRightIcon } from '../../icons';
 import { cn, recipe } from '../../lib/recipe';
 import { ChangeBar } from './ChangeBar';
+import { diffView as diffViewMessages } from '../../messages/en/review';
+import { withLabels, type Labels } from '../../messages/messages';
 import { ChangeCount } from './ChangeCount';
-
-const LINES = ['line', 'lines'] as const;
 import { countDiff, diffAnchor, type DiffHunk, type DiffLineKind } from './diff';
 
 export interface DiffViewProps extends Omit<React.HTMLAttributes<HTMLElement>, 'children'> {
@@ -20,12 +20,13 @@ export interface DiffViewProps extends Omit<React.HTMLAttributes<HTMLElement>, '
   wrap?: boolean;
   /** The largest change beside this one, so the summary bars share a scale. */
   max?: number;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'diffView'>;
   /** Additional classes for the root. */
   className?: string;
 }
 
 const SIGN: Record<DiffLineKind, string> = { added: '+', removed: '−', context: ' ' };
-const SPOKEN: Record<DiffLineKind, string> = { added: 'added', removed: 'removed', context: '' };
 
 const diffStyles = recipe({
   slots: {
@@ -73,9 +74,9 @@ function PathLabel({ path }: { path: string }) {
  * A line number that says which side it belongs to. The word is in the cell and not a column header,
  * because a hunk's header and a comment span the columns and would be read out under the wrong one.
  */
-function LineNumber({ side, value }: { side: 'baseline' | 'candidate'; value?: number }) {
+function LineNumber({ side, value }: { side: string; value?: number }) {
   if (value == null) return null;
-  return <><span className="sr-only">{`${side} line `}</span>{value}</>;
+  return <><span className="sr-only">{`${side} `}</span>{value}</>;
 }
 
 /**
@@ -88,33 +89,35 @@ function LineNumber({ side, value }: { side: 'baseline' | 'candidate'; value?: n
  * not approved.
  */
 export function DiffView(
-  { ref, path, hunks, collapsible = true, defaultOpen = false, wrap = false, max, id, className, ...rest }: DiffViewProps & React.RefAttributes<HTMLElement>,
+  { ref, path, hunks, collapsible = true, defaultOpen = false, wrap = false, max, id, className, labels, ...rest }: DiffViewProps & React.RefAttributes<HTMLElement>,
 ) {
+  const messages = withLabels(diffViewMessages, labels);
+  const lines = [messages.line, messages.lines] as const;
   const styles = diffStyles({ wrap });
   const { added, removed } = countDiff(hunks);
   const anchor = id ?? diffAnchor(path);
 
   const body =
     hunks.length === 0 ? (
-      <p className="m-0 px-3 py-3 type-data text-content-muted">No line changes.</p>
+      <p className="m-0 px-3 py-3 type-data text-content-muted">{messages.empty}</p>
     ) : (
       // A long line scrolls sideways; the region takes focus so the keyboard can scroll it too.
-      <div className={styles.scroll()} tabIndex={0} role="region" aria-label={`Diff of ${path}`}>
+      <div className={styles.scroll()} tabIndex={0} role="region" aria-label={messages.region(path)}>
         <table data-slot="diff-view-table" className={styles.table()}>
-          <caption className="sr-only">{`Changes to ${path}: ${added} added, ${removed} removed`}</caption>
+          <caption className="sr-only">{messages.caption(path, added, removed)}</caption>
           {hunks.map((hunk, h) => (
             <tbody key={`${hunk.header}-${h}`} data-slot="diff-view-hunk">
               <tr className="bg-delta-ground-hunk">
-                <td className={cn(styles.gutter(), 'border-r-0')} colSpan={3}><span className="sr-only">hunk</span></td>
+                <td className={cn(styles.gutter(), 'border-r-0')} colSpan={3}><span className="sr-only">{messages.hunk}</span></td>
                 <th scope="rowgroup" className="px-2.5 py-0.5 text-left type-normal text-content-secondary whitespace-pre-wrap [overflow-wrap:anywhere]">{hunk.header}</th>
               </tr>
               {hunk.lines.flatMap((line, l) => [
                 <tr key={l} data-kind={line.kind} className={ROW[line.kind]}>
-                  <td className={styles.gutter()}><LineNumber side="baseline" value={line.oldNumber} /></td>
-                  <td className={styles.gutter()}><LineNumber side="candidate" value={line.newNumber} /></td>
+                  <td className={styles.gutter()}><LineNumber side={messages.baselineLine} value={line.oldNumber} /></td>
+                  <td className={styles.gutter()}><LineNumber side={messages.candidateLine} value={line.newNumber} /></td>
                   <td className={cn(styles.sign(), SIGN_TONE[line.kind])}>
                     <span aria-hidden="true">{SIGN[line.kind]}</span>
-                    {line.kind !== 'context' ? <span className="sr-only">{SPOKEN[line.kind]}</span> : null}
+                    {line.kind !== 'context' ? <span className="sr-only">{line.kind === 'added' ? messages.added : messages.removed}</span> : null}
                   </td>
                   <td className={styles.text()}>{line.text}</td>
                 </tr>,
@@ -128,7 +131,7 @@ export function DiffView(
                           <p className="m-0 flex flex-wrap items-baseline gap-x-2 type-note">
                             <span className="type-strong text-content-primary">{comment.author}</span>
                             {comment.meta ? <span className="text-content-muted">{comment.meta}</span> : null}
-                            <span className="sr-only">{`commented on ${line.kind === 'removed' ? 'removed' : ''} line ${line.newNumber ?? line.oldNumber ?? ''}`}</span>
+                            <span className="sr-only">{messages.commented(line.kind === 'removed', line.newNumber ?? line.oldNumber)}</span>
                           </p>
                           <div className="type-body text-content-primary [overflow-wrap:anywhere]">{comment.body}</div>
                         </div>
@@ -154,7 +157,7 @@ export function DiffView(
         <span aria-hidden="true" />
       )}
       <PathLabel path={path} />
-      <ChangeCount added={added} removed={removed} noun={LINES} />
+      <ChangeCount added={added} removed={removed} noun={lines} />
       <ChangeBar added={added} removed={removed} max={max} className="hidden @xl:inline-block" />
     </>
   );

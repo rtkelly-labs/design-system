@@ -16,6 +16,8 @@
 
 import { createElement, type ReactElement } from 'react';
 import { CheckIcon, FailedIcon, type Icon, WarningIcon } from '../../icons';
+import { vocabulary as vocabularyMessages } from '../../messages/en/review';
+import type { MessagesOf } from '../../messages/messages';
 
 /** A policy's verdict on a Delta. `none` is the report that carries no Assessment at all. */
 export type AssessmentOutcome = 'pass' | 'warn' | 'fail' | 'needs-review' | 'inconclusive' | 'none';
@@ -60,39 +62,54 @@ export interface StatusAppearance {
   word: string;
 }
 
-export const STATUS_APPEARANCE: { readonly [V in StatusVocabulary]: Readonly<Record<StatusVocabularies[V], StatusAppearance>> } = {
+/** How each status is drawn. Its word is a message. */
+const LOOK: { readonly [V in StatusVocabulary]: Readonly<Record<StatusVocabularies[V], Omit<StatusAppearance, 'word'>>> } = {
   outcome: {
-    pass: { glyph: CheckIcon, tone: 'success', word: 'Pass' },
-    warn: { glyph: WarningIcon, tone: 'warning', word: 'Warn' },
-    fail: { glyph: FailedIcon, tone: 'danger', word: 'Fail' },
-    'needs-review': { glyph: '?', tone: 'info', word: 'Needs review' },
-    inconclusive: { glyph: '~', tone: 'hollow', word: 'Inconclusive' },
-    none: { glyph: '○', tone: 'hollow', word: 'No verdict' },
+    pass: { glyph: CheckIcon, tone: 'success' },
+    warn: { glyph: WarningIcon, tone: 'warning' },
+    fail: { glyph: FailedIcon, tone: 'danger' },
+    'needs-review': { glyph: '?', tone: 'info' },
+    inconclusive: { glyph: '~', tone: 'hollow' },
+    none: { glyph: '○', tone: 'hollow' },
   },
   delta: {
-    unchanged: { glyph: '=', tone: 'neutral', word: 'Unchanged' },
-    changed: { glyph: 'Δ', tone: 'neutral', word: 'Changed' },
-    unavailable: { glyph: '○', tone: 'hollow', word: 'Unavailable' },
-    invalid: { glyph: FailedIcon, tone: 'danger', word: 'Invalid' },
-    incompatible: { glyph: '!=', tone: 'hollow', word: 'Incompatible' },
-    inconclusive: { glyph: '~', tone: 'hollow', word: 'Inconclusive' },
-    unsupported: { glyph: '?', tone: 'hollow', word: 'Unsupported' },
+    unchanged: { glyph: '=', tone: 'neutral' },
+    changed: { glyph: 'Δ', tone: 'neutral' },
+    unavailable: { glyph: '○', tone: 'hollow' },
+    invalid: { glyph: FailedIcon, tone: 'danger' },
+    incompatible: { glyph: '!=', tone: 'hollow' },
+    inconclusive: { glyph: '~', tone: 'hollow' },
+    unsupported: { glyph: '?', tone: 'hollow' },
   },
   evidence: {
-    produced: { glyph: '●', tone: 'neutral', word: 'Produced' },
-    unavailable: { glyph: '○', tone: 'hollow', word: 'Unavailable' },
-    invalid: { glyph: FailedIcon, tone: 'danger', word: 'Invalid' },
-    inconclusive: { glyph: '~', tone: 'hollow', word: 'Inconclusive' },
+    produced: { glyph: '●', tone: 'neutral' },
+    unavailable: { glyph: '○', tone: 'hollow' },
+    invalid: { glyph: FailedIcon, tone: 'danger' },
+    inconclusive: { glyph: '~', tone: 'hollow' },
   },
   trust: {
-    trusted: { glyph: '◆', tone: 'success', word: 'Trusted' },
-    candidate: { glyph: '◇', tone: 'info', word: 'Candidate' },
-    untrusted: { glyph: WarningIcon, tone: 'warning', word: 'Untrusted' },
-    missing: { glyph: '○', tone: 'hollow', word: 'Missing' },
-    corrupt: { glyph: FailedIcon, tone: 'danger', word: 'Corrupt' },
-    incompatible: { glyph: '!=', tone: 'hollow', word: 'Incompatible' },
+    trusted: { glyph: '◆', tone: 'success' },
+    candidate: { glyph: '◇', tone: 'info' },
+    untrusted: { glyph: WarningIcon, tone: 'warning' },
+    missing: { glyph: '○', tone: 'hollow' },
+    corrupt: { glyph: FailedIcon, tone: 'danger' },
+    incompatible: { glyph: '!=', tone: 'hollow' },
   },
 };
+
+/** Each status's glyph and tone, with its word as the given messages write it. */
+function appearances(messages: MessagesOf<'vocabulary'>) {
+  const word = messages as Record<StatusVocabulary, (status: string) => string>;
+  return Object.fromEntries(
+    (Object.keys(LOOK) as StatusVocabulary[]).map((name) => [
+      name,
+      Object.fromEntries(Object.entries(LOOK[name]).map(([status, look]) => [status, { ...look, word: word[name](status) }])),
+    ]),
+  ) as { readonly [V in StatusVocabulary]: Readonly<Record<StatusVocabularies[V], StatusAppearance>> };
+}
+
+/** Every status with its English word. `statusAppearance` takes other words. */
+export const STATUS_APPEARANCE = appearances(vocabularyMessages);
 
 /** Text colour per tone. A status is meaning, so it uses intent roles and never accents. */
 export const STATUS_TONE_TEXT: Readonly<Record<StatusTone, string>> = {
@@ -104,9 +121,14 @@ export const STATUS_TONE_TEXT: Readonly<Record<StatusTone, string>> = {
   hollow: 'text-content-muted',
 };
 
-/** Looks a status up in its vocabulary. */
-export function statusAppearance<V extends StatusVocabulary>(vocabulary: V, status: StatusVocabularies[V]): StatusAppearance {
-  return (STATUS_APPEARANCE[vocabulary] as Readonly<Record<string, StatusAppearance>>)[status]!;
+/**
+ * Looks a status up in its vocabulary.
+ *
+ * @param messages the words to print, for a caller that has its own (ADR 0024). English when left out.
+ */
+export function statusAppearance<V extends StatusVocabulary>(vocabulary: V, status: StatusVocabularies[V], messages: MessagesOf<'vocabulary'> = vocabularyMessages): StatusAppearance {
+  const look = (LOOK[vocabulary] as Readonly<Record<string, Omit<StatusAppearance, 'word'>>>)[status]!;
+  return { ...look, word: (messages[vocabulary] as (status: string) => string)(status) };
 }
 
 /**

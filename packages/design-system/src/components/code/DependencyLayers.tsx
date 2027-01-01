@@ -3,6 +3,9 @@
 import type { HTMLAttributes, RefAttributes } from 'react';
 import { dependencyLayers, type DependencyGraph, type DependencyLayer, type DependencyLayerBreak, type DependencyLayerRule } from '../../lib/dependencyGraph';
 import { recipe } from '../../lib/recipe';
+import { dependencyLayers as dependencyLayersMessages } from '../../messages/en/review';
+import type { Labels } from '../../messages/messages';
+import { useMessages } from '../LocaleProvider';
 
 /** A layer's box and the space under it, which the lines beside them are drawn to, in sixteenths of a rem. */
 const BOX = 48;
@@ -45,16 +48,13 @@ export interface DependencyLayersProps extends Omit<HTMLAttributes<HTMLDivElemen
   layers?: readonly string[];
   /** `down`, the default, lets a layer use any layer under it. `next` lets it use only the one right under it. */
   rule?: DependencyLayerRule;
-  /** What is in a layer, one and several. Default `item` and `items`. */
+  /** What is in a layer, one and several. Default `item` and `items`, which are its messages. */
   noun?: readonly [one: string, several: string];
   /** Called when the reader asks for the lines behind a link: `from` uses `to`. Adds a "Lines" button to each link that breaks the rule. Show a `DependencyLink` for it. */
   onLinkSelect?: (link: { from: string; to: string }) => void;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'dependencyLayers'>;
 }
-
-const RULE: Record<DependencyLayerRule, string> = {
-  down: 'The rule: a layer uses only what is under it.',
-  next: 'The rule: a layer uses only the layer right under it.',
-};
 
 /**
  * Layers in order, and only the links that break their rule.
@@ -71,32 +71,33 @@ const RULE: Record<DependencyLayerRule, string> = {
  * ```
  */
 export function DependencyLayers(
-  { ref, graph, layers: order, rule = 'down', noun = ['item', 'items'], onLinkSelect, className, ...props }: DependencyLayersProps & RefAttributes<HTMLDivElement>,
+  { ref, graph, layers: order, rule = 'down', noun, onLinkSelect, className, labels, ...props }: DependencyLayersProps & RefAttributes<HTMLDivElement>,
 ) {
   const styles = layersRecipe();
+  const messages = useMessages('dependencyLayers', dependencyLayersMessages, labels);
   const { layers, breaks, outside } = dependencyLayers(graph, order, rule);
   const broken = breaks.reduce((sum, pair) => sum + pair.links.length, 0);
   if (!layers.length) {
     return (
       <div ref={ref} data-slot="dependency-layers" {...props} className={styles.root({ className })}>
-        <p className={styles.rule()}>No layers to draw.</p>
+        <p className={styles.rule()}>{messages.empty}</p>
       </div>
     );
   }
   return (
     <div ref={ref} data-slot="dependency-layers" {...props} className={styles.root({ className })}>
       <p className={styles.rule()}>
-        {`${RULE[rule]} `}
-        {broken ? <span className={styles.broken()}>{`${count(broken, LINKS)} ${broken === 1 ? 'breaks' : 'break'} it.`}</span> : 'Nothing breaks it.'}
+        {`${rule === 'next' ? messages.ruleNext : messages.ruleDown} `}
+        {broken ? <span className={styles.broken()}>{messages.broken(broken)}</span> : messages.unbroken}
       </p>
       <div className={styles.body()}>
         <div className={styles.drawing()}>
-          <ol aria-label="Layers, the top one first" className={styles.layers()}>
+          <ol aria-label={messages.layers} className={styles.layers()}>
             {layers.map((layer, index) => (
               <li key={layer.id} data-slot="dependency-layers-layer" data-id={layer.id} className={styles.layer()}>
                 <div className={styles.box()}>
                   <span className={styles.name()}>{layer.label}</span>
-                  <span className={styles.count()}>{count(layer.count, noun)}</span>
+                  <span className={styles.count()}>{messages.items(layer.count, noun)}</span>
                 </div>
                 {index < layers.length - 1 ? (
                   <div className={styles.between()}>
@@ -104,7 +105,7 @@ export function DependencyLayers(
                       {layer.crossing ? <path d={`M4.5 0V${SPACE - 9}`} strokeWidth={1.5} className="stroke-edge-strong" /> : null}
                       {layer.crossing ? <path d={`M0 ${SPACE - 9}h9l-4.5 9Z`} className="fill-edge-strong" /> : null}
                     </svg>
-                    {layer.crossing ? `${count(layer.crossing, LINKS)} down` : 'No links down'}
+                    {layer.crossing ? messages.down(layer.crossing) : messages.noneDown}
                   </div>
                 ) : null}
               </li>
@@ -116,14 +117,14 @@ export function DependencyLayers(
           <div className={styles.breaks()}>
             {breaks.map((pair) => (
               <div key={`${pair.from.id}\u0000${pair.to.id}`} data-slot="dependency-layers-break">
-                <p className={styles.pair()}>{`${pair.from.label} uses ${pair.to.label}`}</p>
-                <ul aria-label={`Links from ${pair.from.label} to ${pair.to.label}`} className={styles.list()}>
+                <p className={styles.pair()}>{messages.uses(pair.from.label, pair.to.label)}</p>
+                <ul aria-label={messages.linksBetween(pair.from.label, pair.to.label)} className={styles.list()}>
                   {pair.links.map(({ from, to, inferred }) => {
-                    const names = `${from.label ?? from.id} uses ${to.label ?? to.id}`;
+                    const [user, used] = [from.label ?? from.id, to.label ?? to.id];
                     return (
                       <li key={`${from.id}\u0000${to.id}`} className={styles.link()}>
-                        <span className={styles.linkName()}>{names}{inferred ? <span className={styles.note()}> (not confirmed)</span> : null}</span>
-                        {onLinkSelect ? <button type="button" className={styles.lines()} aria-label={`Lines where ${names}`} onClick={() => onLinkSelect({ from: from.id, to: to.id })}>Lines</button> : null}
+                        <span className={styles.linkName()}>{messages.uses(user, used)}{inferred ? <span className={styles.note()}>{` ${messages.notConfirmed}`}</span> : null}</span>
+                        {onLinkSelect ? <button type="button" className={styles.lines()} aria-label={messages.linesWhere(user, used)} onClick={() => onLinkSelect({ from: from.id, to: to.id })}>{messages.lines}</button> : null}
                       </li>
                     );
                   })}
@@ -133,15 +134,9 @@ export function DependencyLayers(
           </div>
         ) : null}
       </div>
-      {outside ? <p className={styles.outside()}>{`${count(outside, noun)} in no layer here, and not checked.`}</p> : null}
+      {outside ? <p className={styles.outside()}>{messages.outside(outside, noun)}</p> : null}
     </div>
   );
-}
-
-const LINKS = ['link', 'links'] as const;
-
-function count(n: number, [one, several]: readonly [string, string]) {
-  return `${n.toLocaleString('en')} ${n === 1 ? one : several}`;
 }
 
 /** The links that break the rule, one line for each pair of layers. Decoration: the list names them. */

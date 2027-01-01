@@ -3,6 +3,8 @@ import { ChevronDownIcon, ChevronRightIcon } from '../../icons';
 import { groupReferences, type CodeReference } from '../../lib/code';
 import { CodeLines, CodePath } from '../../lib/CodeLines';
 import { recipe } from '../../lib/recipe';
+import { referenceList as referenceListMessages } from '../../messages/en/review';
+import { withLabels, type Labels } from '../../messages/messages';
 
 const referenceList = recipe({
   slots: {
@@ -22,12 +24,14 @@ export interface ReferenceListProps extends Omit<HTMLAttributes<HTMLDivElement>,
   references: readonly CodeReference[];
   /** How many files start open. Default 3. Printing prints only what is open. */
   openFiles?: number;
-  /** What a place is, one and several. Default `use` and `uses`. */
+  /** What a place is, one and several. Default `use` and `uses`, which are its messages. */
   noun?: readonly [one: string, several: string];
   /** Wrap long lines instead of scrolling them. */
   wrap?: boolean;
-  /** Said when there are none. */
+  /** Said when there are none. Default: its `empty` message. */
   emptyText?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'referenceList'>;
 }
 
 /**
@@ -49,15 +53,15 @@ export interface ReferenceListProps extends Omit<HTMLAttributes<HTMLDivElement>,
  * ```
  */
 export function ReferenceList(
-  { ref, references, openFiles = 3, noun = ['use', 'uses'], wrap = false, emptyText = 'Nothing uses it.', className, ...props }: ReferenceListProps & RefAttributes<HTMLDivElement>,
+  { ref, references, openFiles = 3, noun, wrap = false, emptyText, className, labels, ...props }: ReferenceListProps & RefAttributes<HTMLDivElement>,
 ) {
   const id = useId();
   const styles = referenceList();
   const files = groupReferences(references);
-  const many = (count: number) => `${count.toLocaleString('en')} ${count === 1 ? noun[0] : noun[1]}`;
+  const messages = withLabels(referenceListMessages, labels);
   return (
     <div ref={ref} data-slot="reference-list" {...props} className={styles.root({ className })}>
-      <p id={id} className={styles.total()}>{files.length ? `${many(references.length)} in ${files.length === 1 ? '1 file' : `${files.length} files`}` : emptyText}</p>
+      <p id={id} className={styles.total()}>{files.length ? messages.total(references.length, files.length, noun) : emptyText ?? messages.empty}</p>
       {files.length ? (
         <ul aria-labelledby={id} className={styles.list()}>
           {files.map((file, index) => (
@@ -69,13 +73,14 @@ export function ReferenceList(
                     <ChevronDownIcon className="hidden group-open:inline-block" />
                   </span>
                   <CodePath path={file.path} />
-                  <span className={styles.count()}>{file.count}<span className="sr-only">{` ${file.count === 1 ? noun[0] : noun[1]}`}</span></span>
+                  <span className={styles.count()}>{file.count}<span className="sr-only">{` ${messages.noun(file.count, noun)}`}</span></span>
                 </summary>
                 <div className={styles.body()}>
                   <CodeLines
                     label={file.path}
                     wrap={wrap}
                     picksOnly
+                    labels={messages}
                     excerpts={file.lines.map((line) => ({ from: line.number, text: line.text, ...(line.tokens ? { tokens: [line.tokens] } : {}) }))}
                     marks={file.lines.flatMap((line) => line.columns.map((columns) => ({ line: line.number, columns })))}
                   />

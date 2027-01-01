@@ -155,20 +155,22 @@ export function CodeTabs(
   const tabs = flattenFragments(children)
     .filter(isValidElement<CodeTabProps>)
     .map((child, index) => ({
+      // Not the words on the tab, which a change of language would replace, and the selection with them.
+      id: child.props.label || `tab-${index + 1}`,
       label: child.props.label || messages.tab(index + 1),
       language: child.props.language,
       tokens: child.props.tokens,
       body: child.props.children,
     }));
 
-  const [selected, select] = useTabGroup(group, tabs[0]?.label ?? '');
+  const [selected, select] = useTabGroup(group, tabs[0]?.id ?? '');
 
   // A group can be shared by blocks with different tab sets — `pnpm | npm` in
   // one and `pnpm | npm | yarn` in another. Fall back rather than showing an
   // empty block when the group's choice is not on offer here.
-  const activeLabel = tabs.some((tab) => tab.label === selected)
+  const active = tabs.some((tab) => tab.id === selected)
     ? selected
-    : (tabs[0]?.label ?? '');
+    : (tabs[0]?.id ?? '');
 
   const name = label ?? group;
 
@@ -178,7 +180,7 @@ export function CodeTabs(
     <Tabs
       ref={ref}
       {...props}
-      value={activeLabel}
+      value={active}
       onValueChange={select}
       variant={variant}
       font="mono"
@@ -190,7 +192,7 @@ export function CodeTabs(
         caption={variant === 'segmented' ? (name ?? messages.caption) : undefined}
       >
         {tabs.map((tab) => (
-          <TabsTab key={tab.label} value={tab.label}>
+          <TabsTab key={tab.id} value={tab.id}>
             {tab.label}
           </TabsTab>
         ))}
@@ -202,7 +204,7 @@ export function CodeTabs(
           // every variant of a snippet is in the HTML for a crawler and a
           // switch costs no re-render of the code. That is what `keepMounted`
           // is for, and it is why this did not become a Base UI tablist.
-          <TabsPanel key={tab.label} value={tab.label} keepMounted>
+          <TabsPanel key={tab.id} value={tab.id} keepMounted>
             {typeof tab.body === 'string' ? (
               <CodeBlock language={tab.language} tokens={tab.tokens}>{tab.body}</CodeBlock>
             ) : (

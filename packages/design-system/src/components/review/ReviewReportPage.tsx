@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import * as React from 'react';
 import { cn } from '../../lib/recipe';
+import { reviewReportPage as reviewReportPageMessages } from '../../messages/en/review';
+import { withLabels, type Labels, type MessagesOf } from '../../messages/messages';
 import { ReportDocument, ReportSection, type ReportMetaItem } from '../ReportDocument';
 import { ChangeIndex } from './ChangeIndex';
 import { DeltaValue, type MetricDirection } from './DeltaValue';
@@ -79,20 +81,22 @@ export interface ReviewReportData {
 export interface ReviewReportPageProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
   /** The report to draw. `DEFAULT_REVIEW_REPORT` is a real comparison to start from. */
   report: ReviewReportData;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'reviewReportPage'>;
   /** Additional classes for the document. */
   className?: string;
 }
 
 const DIRECTION_MARK: Record<MetricDirection, string> = { 'lower-is-better': '↓', 'higher-is-better': '↑' };
 
-function ColumnHead({ column }: { column: ReviewColumn }) {
+function ColumnHead({ column, messages }: { column: ReviewColumn; messages: MessagesOf<'reviewReportPage'> }) {
   return (
     <th scope="col" className="whitespace-nowrap border-b border-edge-default px-3 py-2 text-right type-label text-content-muted">
       {column.label}
       {column.direction ? (
         <>
           <span aria-hidden="true" className="pl-1">{DIRECTION_MARK[column.direction]}</span>
-          <span className="sr-only">{`, ${column.direction.replace(/-/g, ' ')}`}</span>
+          <span className="sr-only">{`, ${messages.direction(column.direction)}`}</span>
         </>
       ) : null}
     </th>
@@ -111,7 +115,7 @@ function valueCell(column: ReviewColumn, value: ReviewValue | undefined, key: Re
   );
 }
 
-function MeasurementTable({ table }: { table: ReviewMeasurementTable }) {
+function MeasurementTable({ table, messages }: { table: ReviewMeasurementTable; messages: MessagesOf<'reviewReportPage'> }) {
   const captionId = React.useId();
   return (
     // A wide table scrolls sideways; the region takes focus so the keyboard can scroll it too.
@@ -122,7 +126,7 @@ function MeasurementTable({ table }: { table: ReviewMeasurementTable }) {
           <tr>
             <th scope="col" className="border-b border-edge-default px-3 py-2 text-left type-label text-content-muted">{table.identityLabel}</th>
             {table.columns.map((column) => (
-              <ColumnHead key={column.label} column={column} />
+              <ColumnHead key={column.label} column={column} messages={messages} />
             ))}
           </tr>
         </thead>
@@ -151,8 +155,9 @@ function MeasurementTable({ table }: { table: ReviewMeasurementTable }) {
  * the verdict and status marks use `intent`.
  */
 export function ReviewReportPage(
-  { ref, report, className, ...rest }: ReviewReportPageProps & React.RefAttributes<HTMLElement>,
+  { ref, report, className, labels, ...rest }: ReviewReportPageProps & React.RefAttributes<HTMLElement>,
 ) {
+  const messages = withLabels(reviewReportPageMessages, labels);
   const measured = (report.measurements?.length ?? 0) > 0;
   const sized = report.files.map((group) => ({
     title: group.title,
@@ -192,14 +197,14 @@ export function ReviewReportPage(
       {/* Caveats qualify the evidence, not the tables: a report with no
           measurements can still carry them, so either one opens the section. */}
       {measured || (report.caveats?.length ?? 0) > 0 ? (
-        <ReportSection title={measured ? 'Measured drift' : 'Caveats'}>
+        <ReportSection title={measured ? messages.measuredDrift : messages.caveats}>
           {measured ? (
             <p className="m-0 max-w-3xl type-data text-content-secondary">
-              Each measurement with its direction. Red with ▲ or ▼ in bold marks a move against the preferred direction, green a move with it; a move under 2% stays uncoloured as noise. That says which way the number went, not whether it is acceptable: that is for a policy to decide.
+              {messages.measuredNote}
             </p>
           ) : null}
           {report.measurements?.map((table) => (
-            <MeasurementTable key={table.caption} table={table} />
+            <MeasurementTable key={table.caption} table={table} messages={messages} />
           ))}
           {report.caveats?.map((caveat) => (
             <div key={caveat.title} data-slot="review-report-caveat" className="flex flex-col gap-1.5 border-l-4 border-accent-quiet bg-surface-sunken px-4 py-3">
@@ -211,7 +216,7 @@ export function ReviewReportPage(
       ) : null}
 
       {report.records ? (
-        <ReportSection title="Records by identity">
+        <ReportSection title={messages.records}>
           <KeyedDiff
             caption={report.records.caption}
             identityLabel={report.records.identityLabel}
@@ -225,8 +230,8 @@ export function ReviewReportPage(
         </ReportSection>
       ) : null}
 
-      <ReportSection title="Changed files">
-        <ChangeIndex label="Changed files" groups={sized.map((group) => ({ title: group.title, files: group.files.map(({ path, added, removed }) => ({ path, added, removed })) }))} />
+      <ReportSection title={messages.changedFiles}>
+        <ChangeIndex label={messages.changedFiles} groups={sized.map((group) => ({ title: group.title, files: group.files.map(({ path, added, removed }) => ({ path, added, removed })) }))} />
         <div className="flex flex-col gap-4">
           {all.map((file) => (
             <DiffView key={file.path} path={file.path} hunks={file.hunks} max={max} defaultOpen={file === largest} />
