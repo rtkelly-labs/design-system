@@ -9,8 +9,8 @@ import { waitForStoryRendered } from './story-ready';
  * Every component draws in every test language, and fits where it fits in English (ADR 0024).
  *
  * `src/conformance/languages.test.tsx` says that no message throws or loses a value. This says what only a browser can:
- * that the words, in their own script and direction, do not push a page sideways or run out of their own box. One story for each component, which is
- * the visual suite's own list, on a phone and on a desk.
+ * that the words, in their own script and direction, do not push a page sideways or run out of their own box. The stories
+ * are the visual suite's own, which has every component, on a phone and on a desk.
  *
  * It compares with English because some stories are wider than a phone by themselves, and that is not the translation's
  * doing.
