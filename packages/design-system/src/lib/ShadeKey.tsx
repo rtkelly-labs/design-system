@@ -21,7 +21,7 @@ export function ShadeKey({ starts, written, range, over }: {
   return (
     <ul aria-hidden="true" data-part="key" className={styles.root()}>
       {starts.map((start, i) => (
-        <li key={start}>
+        <li key={start} className="whitespace-nowrap">
           <span className={styles.swatch({ class: SHADES[shadeOf(start, starts)] })} />
           {i + 1 < starts.length ? range(written[i]!, written[i + 1]!) : over(written[i]!)}
         </li>
