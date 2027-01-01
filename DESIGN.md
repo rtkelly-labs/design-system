@@ -305,6 +305,8 @@ once.** An application starts in the work: no hero, no welcome, and no sentence 
   that title.
 - **One reading line.** Use two columns only when both fill, or hold different things. Ask the container how many fit, not
   the window.
+- **One question to a screen only when an answer decides the next.** That is `Wizard`. Fields that do not depend on each
+  other are one form.
 - **Tie far things together.** A value at the far end of a wide row needs a rule under the row, or to move closer.
 - **Evidence gets the width.** Tables and diffs span their container. A row of figures is one strip, not a row of boxes.
 - **The words on a chart fit what it is given**, and the least important gives way first: steps of the axis, then digits,

@@ -1,0 +1,140 @@
+/**
+ * The chart itself, as data: a component's name and its props. `ChartPreview` draws it and `code.ts` prints it, so the
+ * code somebody copies is the chart they were looking at.
+ */
+import { groupBy as group, rollingMean, sum } from './maths.ts';
+import type { Arranged } from './questions.ts';
+import { given, moment } from './read.ts';
+import type { Option, Row, Says } from './tree.ts';
+import { write } from './words.ts';
+
+/** A function, and how it is written in code. */
+export type Written<Args extends never[] = never[], Out = unknown> = ((...args: Args) => Out) & { code: string };
+const fn = <Args extends never[], Out>(code: string, run: (...args: Args) => Out): Written<Args, Out> => Object.assign(run.bind(null) as (...args: Args) => Out, { code });
+export const isWritten = (value: unknown): value is Written => typeof value === 'function' && 'code' in value;
+
+export interface Spec { el: string; props: Readonly<Record<string, unknown>>; children?: readonly (Spec | string)[] }
+export const isSpec = (value: unknown): value is Spec => typeof value === 'object' && value !== null && 'el' in value && 'props' in value;
+const el = (name: string, props: Spec['props'], ...children: (Spec | string)[]): Spec => ({ el: name, props: Object.fromEntries(Object.entries(props).filter(([, value]) => value !== undefined)), ...(children.length > 0 ? { children } : {}) });
+
+/** What a person adds: which one it is about, a limit, something that happened, and how it compares with last time. */
+export interface Added { pick?: string; limit?: number; change?: string; event?: { time: string; label: string } }
+export interface Plan { arranged: Arranged; says: Says; option: Option; on: ReadonlySet<string>; added: Added; /** What is measured, in words: `95th percentile of ms`. */ measure: string }
+
+/** To four figures, or to a whole number where that is more. */
+const count = (value: number) => (Math.abs(value) >= 1000 ? Math.round(value) : Number(value.toPrecision(4)));
+/** Written out for code: `12%` or `120 ms`. */
+const written = (unit: string | undefined) => (unit ? fn(`(value) => \`\${(Math.abs(value) < 100 ? Number(value.toPrecision(3)) : Math.round(value)).toLocaleString('en')}${unit === '%' ? '%' : ` ${unit}`}\``, (value: never) => write(value, unit)) : fn("(value) => value.toLocaleString('en')", (value: never) => (value as number).toLocaleString('en')));
+/** For the ends of bars that were cut from the readings, where every digit would be noise. The charts write milliseconds themselves. */
+const rough = (unit: string | undefined) => (unit === 'ms' ? undefined : unit ? written(unit) : fn("(value) => value.toLocaleString('en', { maximumSignificantDigits: 3 })", (value: never) => (value as number).toLocaleString('en', { maximumSignificantDigits: 3 })));
+/** The histogram and the heatmap count requests unless they are told what. */
+const readings = () => ({ requests: fn('(written) => `${written} readings`', (text: never) => `${String(text)} readings`) });
+
+const groupBy = (rows: readonly Row[], name: string) => group(rows, (row) => String(row[name]));
+const small = (children: Spec[]) => el('div', { className: 'grid gap-6 md:grid-cols-2' }, ...children);
+const headed = (title: string, chart: Spec) => el('div', {}, el('h4', { className: 'm-0 mb-2 type-label text-content-primary' }, title), chart);
+
+export function specOf({ arranged, says, option, on, added, measure: about }: Plan): Spec {
+  const { rows, facts, unit } = arranged;
+  const of = (...kinds: string[]) => facts.fields.filter((field) => kinds.includes(field.kind)).map((field) => field.name);
+  const time = of('time')[0]!;
+  const names = of('name', 'place');
+  const numbers = of('number');
+  const measure = numbers[0]!;
+  const number = (row: Row, name = measure) => Number(row[name]);
+  const values = measure ? rows.map((row) => number(row)) : [];
+  const limit = on.has('limit') ? added.limit : undefined;
+  const inOrder = (list: readonly Row[]) => [...list].sort((a, b) => moment(a[time]) - moment(b[time]));
+
+  if (option.chart === 'DataTable' && option.name.includes('small line')) {
+    const lines = groupBy(rows, names[0]!).map(([name, list]) => { const line = inOrder(list).map((row) => number(row)); return { name, line, latest: line.at(-1)! }; }).sort((a, b) => b.latest - a.latest);
+    return el('DataTable', { caption: about, data: lines, columns: [{ header: names[0], accessor: 'name' }, { header: 'Change', accessor: fn('(row) => <Sparkline data={row.line} width={160} height={28} />', (row: never) => el('Sparkline', { data: (row as { line: number[] }).line, width: 160, height: 28 })), enableSorting: false }, { header: 'Latest', accessor: 'latest' }] });
+  }
+  if (option.chart === 'DataTable') {
+    const data = says === 'ranking' ? [...rows].sort((a, b) => number(b) - number(a)) : time ? inOrder(rows) : rows;
+    return el('DataTable', { caption: about, data: data.map((row) => Object.fromEntries(facts.fields.map((field) => [field.name, typeof row[field.name] === 'number' ? count(number(row, field.name)) : field.kind === 'time' ? String(row[field.name]).replace('T', ' ') : row[field.name]!]))), pageSize: 6, columns: facts.fields.map((field) => ({ header: field.name, accessor: field.name })) });
+  }
+
+  if (option.chart === 'TimeSeriesChart' || option.chart === 'Sparkline') {
+    const line = (id: string, list: readonly Row[], name = measure) => ({ id, label: id, points: inOrder(list).map((row) => [moment(row[time]), number(row, name)] as const) });
+    const series = names[0] ? groupBy(rows, names[0]).map(([name, list]) => line(name, list)) : numbers.map((name) => line(name, rows, name));
+    if (option.chart === 'Sparkline') {
+      const points = series[0]!.points.map((point) => point[1]);
+      return el('div', { className: 'flex items-center gap-6' }, el('span', { className: 'type-stat' }, write(points.at(-1)!, unit)), el('Sparkline', { data: points, baseline: limit, marker: true, width: 180, height: 40 }));
+    }
+    const trend = on.has('trend') ? [{ id: 'Trend', label: 'Trend', points: rollingMean(series[0]!.points) }] : [];
+    const most = Math.max(...series.flatMap((one) => one.points.map((point) => point[1])), limit ?? -Infinity);
+    const least = Math.min(...values, limit ?? Infinity);
+    const shared = {
+      unit,
+      annotations: on.has('events') && added.event ? [{ time: moment(added.event.time), label: added.event.label }] : undefined,
+      thresholds: limit === undefined ? undefined : [{ value: limit, label: 'Limit', intent: 'warning' }],
+    };
+    if (option.name.startsWith('A small chart')) {
+      const scale = [Math.min(0, least), most * 1.05 || 1];
+      return small(series.map((one) => headed(one.label, el('TimeSeriesChart', { title: one.label, showTitle: false, series: [one], legend: 'none', height: 170, density: 'compact', yDomain: scale, ...shared }))));
+    }
+    const picked = option.name.startsWith('One line') || trend.length > 0;
+    const stacked = option.name.startsWith('Stacked');
+    return el('TimeSeriesChart', {
+      title: about, showTitle: false, series: [...trend, ...series], height: 320, legend: series.length + trend.length > 1 ? 'top' : 'none',
+      variant: stacked ? 'stacked' : undefined, colorStrategy: picked ? 'emphasis' : undefined, emphasisSeriesId: picked ? (trend.length > 0 ? 'Trend' : added.pick ?? series[0]!.id) : undefined,
+      // A line may start above zero, and does where its changes would be too small to see.
+      yDomain: !stacked && least > most * 0.6 ? 'data' : undefined, ...shared,
+    });
+  }
+
+  if (option.chart === 'BarChart') {
+    const bars = (list: readonly Row[], by: string) => list.map((row) => ({ label: String(row[by]), value: count(number(row)) }));
+    const accent = (data: readonly { label: string; value: number }[]) => (on.has('pick') ? data.map((bar) => ({ ...bar, accent: bar.label === (added.pick ?? data[0]?.label) ? 'primary' : 'quiet' })) : data);
+    if (facts.shape === 'grid') {
+      const [group, by] = names.slice(0, 2).sort((a, b) => new Set(given(rows, a)).size - new Set(given(rows, b)).size) as [string, string];
+      return small(groupBy(rows, group).map(([title, list]) => headed(title, el('BarChart', { data: accent(bars(list, by)), responsive: true, height: 190, valueDomain: [Math.min(0, ...values), Math.max(...values, 0) || 1], formatValue: written(unit), ariaLabel: `${about}, ${title}` }))));
+    }
+    let data = bars(time ? inOrder(rows) : rows, names[0] ?? time);
+    const notes: string[] = [];
+    if (!time) data.sort((a, b) => b.value - a.value);
+    const total = sum(values);
+    const share = says === 'part' && total > 0;
+    if (share) data = data.map((bar) => ({ ...bar, value: count((bar.value / total) * 100) }));
+    if (says === 'deviation' && !time && values.every((value) => value >= 0)) {
+      const average = total / values.length;
+      data = data.map((bar) => ({ ...bar, value: count(bar.value - average) }));
+      notes.push(`Each bar is the difference from the average, ${write(average, unit)}.`);
+    }
+    if (data.length > 20) {
+      const rest = data.slice(10);
+      notes.push(share ? `The other ${rest.length} have ${write(sum(rest.map((bar) => bar.value)), '%')} between them.` : `${rest.length} more are not shown.`);
+      data = data.slice(0, 10);
+    }
+    const chart = el('BarChart', { data: accent(data), responsive: true, orientation: !time && data.length > 5 ? 'horizontal' : undefined, height: !time && data.length > 5 ? Math.max(200, data.length * 34) : 300, formatValue: written(share ? '%' : unit), ariaLabel: about });
+    return notes.length > 0 ? el('div', {}, chart, el('p', { className: 'm-0 mt-2 type-note text-content-secondary' }, notes.join(' '))) : chart;
+  }
+
+  if (option.chart === 'ScatterChart') {
+    const [across, up] = numbers as [string, string];
+    const points = rows.map((row, i) => ({ id: names[0] ? String(row[names[0]]) : `Row ${i + 1}`, x: number(row, across), y: number(row, up) }));
+    const top = [...points].sort((a, b) => b.x * b.y - a.x * a.y).map((point) => point.id);
+    return el('ScatterChart', { points: [...new Map(points.map((point) => [point.id, point])).values()], xLabel: across, yLabel: up, height: 320, named: on.has('pick') ? [...new Set([...(added.pick ? [added.pick] : []), ...top])].slice(0, 3) : undefined });
+  }
+  if (option.chart === 'LatencyHistogram') {
+    // Each step is ten times the last where the slowest are far from the rest, so that both can be seen.
+    const wide = values.every((value) => value > 0) && Math.max(...values) > Math.min(...values) * 100;
+    const draw = (list: readonly number[], title: string) => el('LatencyHistogram', { title, samples: list, scale: wide ? 'log' : 'linear', height: 260, formatValue: rough(unit), markers: on.has('marks') ? 'lines' : 'none', slo: limit === undefined ? undefined : { value: limit, label: `Limit ${write(limit, unit)}` }, labels: readings() });
+    return facts.shape === 'repeats' ? small(groupBy(rows, names[0]!).map(([name, list]) => draw(list.map((row) => number(row)), name))) : draw(values, about);
+  }
+  if (option.chart === 'LatencyHeatmap') return el('LatencyHeatmap', { title: about, points: inOrder(rows).map((row) => ({ time: moment(row[time]), value: number(row) })), columns: Math.min(facts.moments, 40), rows: 10, formatValue: rough(unit), percentileOverlay: on.has('marks') ? [50, 95] : undefined, height: 280, labels: readings() });
+  if (option.chart === 'ServiceMap' || option.chart === 'DependencyCircle') {
+    const [from, to] = names as [string, string];
+    const ids = [...new Set(rows.flatMap((row) => [String(row[from]), String(row[to])]))];
+    if (option.chart === 'DependencyCircle') return el('DependencyCircle', { graph: { nodes: ids.map((id) => ({ id })), edges: rows.map((row) => ({ from: String(row[from]), to: String(row[to]) })) } });
+    const links = rows.map((row) => ({ from: String(row[from]), to: String(row[to]), calls: number(row), errors: 0, avgDuration: 0 }));
+    return el('ServiceMap', { title: about, height: 320, graph: { nodes: ids.map((id) => ({ id, requests: sum(links.filter((link) => link.to === id).map((link) => link.calls)), errors: 0, avgDuration: 0 })), edges: links } });
+  }
+  if (option.chart === 'IncidentTimeline') return el('IncidentTimeline', { events: inOrder(rows).map((row, i) => ({ id: String(i + 1), time: moment(row[time]), kind: 'update', title: String(row[names[0] ?? ''] ?? 'Something happened') })) });
+  const target = numbers[1] ? Number(rows[0]![numbers[1]]) : undefined;
+  const value = values[0]!;
+  if (option.chart === 'BulletChart') return el('div', { className: 'flex flex-wrap items-center gap-4' }, el('span', { className: 'type-label' }, `${measure} ${write(value, unit)}`), el('BulletChart', { value, target: target ?? value, bands: [0.6, 0.85, 1.1].map((part) => count(part * Math.max(value, target ?? 0))), width: 280, height: 32 }));
+  if (option.chart === 'Gauge') return el('p', { className: 'm-0' }, `${measure}: `, el('Gauge', { value, target, max: Math.max(100, value, target ?? 0), showValue: true }));
+  return el('StatCard', { title: measure, value: write(value, unit), subtitle: target === undefined ? undefined : `${numbers[1]} ${write(target, unit)}`, change: on.has('change') && added.change ? added.change : says === 'deviation' && target !== undefined ? `${write(value - target, unit)} from ${numbers[1]}` : undefined, changeType: 'neutral' });
+}

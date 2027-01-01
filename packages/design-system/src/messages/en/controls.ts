@@ -297,6 +297,15 @@ export const errorSummary = {
   title: 'There is a problem',
 };
 
+export const wizard = {
+  /** Over the steps where there is no room for their names. */
+  position: (step: number, steps: number, name: string) => `Step ${step} of ${steps}: ${name}`,
+  /** The mark beside a step that has an answer. */
+  answered: 'answered',
+  /** The button to the step before. */
+  back: 'Back',
+};
+
 export const fileDrop = {
   /** In the area, for a field that takes one file, when the author gives no words for it. */
   prompt: 'Choose a file, or drop it here',
