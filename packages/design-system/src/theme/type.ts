@@ -80,7 +80,8 @@ export const STRENGTH_SETTING: Readonly<Record<TypeStrength, string>> = { normal
 
 /**
  * Whether a long word in a heading is hyphenated, by the language of the page. Off unless it is set to
- * `auto`. Only a word of twelve letters or more is, so one that fits on the next line goes there whole.
+ * `auto`. Only a word of twelve letters or more is, so one that fits on the next line goes there whole;
+ * Safari has no such limit.
  */
 export const HEADING_HYPHENS = '--ds-heading-hyphens';
 

@@ -483,7 +483,9 @@ function typeUtilities() {
 }`;
   });
   const strengths = Object.entries(STRENGTH_SETTING).map(([name, setting]) => `@utility type-${name} {\n  font-weight: var(${setting});\n}`);
-  return [...roles, ...strengths].join('\n\n');
+  // Here and not in `styles.css`, which the strict setup leaves out. In code a hyphen reads as part of the name.
+  const code = '@layer base {\n  code, kbd, samp, pre { hyphens: manual; }\n}';
+  return [...roles, ...strengths, code].join('\n\n');
 }
 
 /** The fields of a control step, as the suffixes of its custom properties. */

@@ -644,6 +644,10 @@
   font-weight: var(--ds-weight-bold);
 }
 
+@layer base {
+  code, kbd, samp, pre { hyphens: manual; }
+}
+
 /* Looping animations — `animate-ds-step`, `-step-slow`, `-march`, `-march-slow`, `-blink`, `-spin`, `-spin-slow`, `-pulse`, `-track`.
  * Declared in `src/theme/media.ts` (`LOOPS`); the period is a multiple of
  * the Medium's `considered` duration and the keyframes are invariant.

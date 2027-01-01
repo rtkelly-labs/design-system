@@ -163,15 +163,13 @@ code, pre {
 }
 
 /* As the heading roles do: a word longer than its line breaks, with a hyphen where that is on. In a
- * layer, so a utility can undo it. Never in code, where a hyphen reads as part of the name. */
+ * layer, so a utility can undo it. */
 @layer base {
   h1, h2, h3, h4, h5, h6 {
     overflow-wrap: anywhere;
     hyphens: var(--ds-heading-hyphens, manual);
     hyphenate-limit-chars: 12 4 4;
   }
-
-  code, kbd, samp, pre { hyphens: manual; }
 }
 
 /* Radius, as a token rather than a reset.
