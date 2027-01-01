@@ -77,6 +77,13 @@ export default {
       to: { path: '^src/(stories|slots|conformance)/|^src/index\\.ts$' },
     },
     {
+      name: 'values-and-words-need-no-react',
+      comment: 'The theme and the words are data, which a build script or another framework can read. Importing React ends that.',
+      severity: 'error',
+      from: { path: '^src/(theme|messages)/', pathNot: DESCRIBES },
+      to: { path: 'node_modules/(@types/)?react(-dom)?/' },
+    },
+    {
       name: 'interaction-stays-in-components',
       comment: 'Base UI is an implementation detail of a component (ADR 0021). Below the components nothing should need to know it is there.',
       severity: 'error',

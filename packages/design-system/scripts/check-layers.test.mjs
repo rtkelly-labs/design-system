@@ -22,6 +22,7 @@ const BREAKS = {
   'components-know-no-domain': ['src/components/C.tsx', './docs/Figure'],
   'domains-are-separate': ['src/components/review/D.tsx', '../docs/Figure'],
   'shipped-never-imports-its-checks': ['src/components/E.tsx', '../stories/Fixture'],
+  'values-and-words-need-no-react': ['src/messages/b.ts', 'react'],
   'interaction-stays-in-components': ['src/hooks/useB.ts', '@base-ui/react'],
 };
 
@@ -39,7 +40,9 @@ const ALLOWED = {
   'src/hooks/useC.test.tsx': "import '../components/Button'; import '../stories/Fixture';",
   'node_modules/@base-ui/react/package.json': '{"name":"@base-ui/react","version":"1.0.0","exports":"./index.js"}',
   'node_modules/@base-ui/react/index.js': 'export {};',
-  'package.json': '{"name":"planted","type":"module","dependencies":{"@base-ui/react":"1.0.0"}}',
+  'node_modules/react/package.json': '{"name":"react","version":"19.0.0","exports":"./index.js"}',
+  'node_modules/react/index.js': 'export {};',
+  'package.json': '{"name":"planted","type":"module","dependencies":{"@base-ui/react":"1.0.0","react":"19.0.0"}}',
   'tsconfig.json': '{"compilerOptions":{"module":"esnext","moduleResolution":"bundler","jsx":"react-jsx"},"include":["src"]}',
 };
 
