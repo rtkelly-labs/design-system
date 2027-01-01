@@ -2,7 +2,6 @@
 
 import {
   createContext,
-  Fragment,
   Suspense,
   useCallback,
   useContext,
@@ -19,6 +18,7 @@ import { createPortal } from 'react-dom';
 import { AppsIcon, ArrowLeftIcon, ArrowRightIcon, ChevronDownIcon, CloseIcon, IndexIcon, SlidersIcon } from '../icons';
 import { accentFillClass } from '../lib/accentClasses';
 import { focusFromKey } from '../lib/focusFromKey';
+import { nameBreaks } from '../lib/nameBreaks';
 import { cn, recipe } from '../lib/recipe';
 import { shapeClass } from '../lib/shape';
 import { DisplayPanel, a11yChanged, describeA11y } from './A11ySettings';
@@ -1577,9 +1577,8 @@ export function AppShell(
       <>
         {/* One run of text, so what follows the name is after its last word and takes no width from the others. */}
         <span>
-          {/* A name in code has no spaces, so it may break where its next word starts. */}
           <span data-shape="label" className={face.label({ class: shapeClass('label') })}>
-            {item.label.split(/(?=[A-Z][a-z])/).map((word, index) => <Fragment key={index}>{index > 0 && <wbr />}{word}</Fragment>)}
+            {nameBreaks(item.label)}
           </span>
           {detailOf(shownItem, 'ml-2')}
           {section && <ArrowRightIcon size="sm" className="ml-2 inline-block align-middle" />}

@@ -458,6 +458,9 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-code-filestrips--findings', snapshot: 'filestrips-findings.png' },
   { id: 'components-code-dependencylayers--broken', snapshot: 'dependencylayers-broken.png' },
   { id: 'components-code-dependencylayers--next-layer-only', snapshot: 'dependencylayers-next-layer-only.png' },
+  { id: 'components-data-boxplot--default', snapshot: 'boxplot-default.png' },
+  { id: 'components-data-boxplot--few-numbers', snapshot: 'boxplot-few-numbers.png' },
+  { id: 'components-data-boxplot--one-far-out', snapshot: 'boxplot-one-far-out.png' },
   { id: 'components-data-heatgrid--default', snapshot: 'heatgrid-default.png' },
   { id: 'components-data-heatgrid--hours-of-the-week', snapshot: 'heatgrid-hours-of-the-week.png' },
   { id: 'components-data-heatgrid--long-names', snapshot: 'heatgrid-long-names.png' },
@@ -1023,6 +1026,15 @@ test('FreshnessIndicator stays on its line when it goes stale', { tag: '@chromiu
 test('PullRequestPage is no wider than a narrow page', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'chromium', 'Layout checks run in the chromium project');
   const id = 'saas-pullrequest--sketch-theme';
+  await page.setViewportSize({ width: 305, height: 700 });
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+});
+
+test('FileChangeTree\'s buttons wrap in a narrow sheet', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Layout checks run in the chromium project');
+  const id = 'docs-figures-drawingsheet--strong';
   await page.setViewportSize({ width: 305, height: 700 });
   await page.goto(`/iframe.html?id=${id}&viewMode=story`);
   await waitForStoryReady(page, id);
