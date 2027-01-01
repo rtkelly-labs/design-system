@@ -3,8 +3,11 @@
 import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 import { Slider as BaseSlider } from '@base-ui/react/slider';
 import { recipe } from '../lib/recipe';
+import { rangeSlider as rangeSliderMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 import { FieldFrame, accentStyle } from './fieldFrame';
 import type { FieldProps } from './fieldFrame';
+import { useMessages } from './LocaleProvider';
 
 // The well and fill are `Progress`'s, so a level you set and a level you read
 // are one drawing; the square thumb is what says this one can be moved. The
@@ -82,6 +85,8 @@ export interface RangeSliderProps extends SliderSharedProps {
   onValueCommit?: (value: SliderRange) => void;
   /** What each end is called, read out with its value. `Minimum` and `Maximum` by default. */
   thumbLabels?: readonly [low: string, high: string];
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'rangeSlider'>;
 }
 
 type Values = number | readonly number[];
@@ -181,8 +186,9 @@ export function Slider({ ref, min = 0, defaultValue = min, onValueChange, onValu
  * ```
  */
 export function RangeSlider(
-  { ref, min = 0, max = 100, defaultValue = [min, max], thumbLabels = ['Minimum', 'Maximum'], onValueChange, onValueCommit, ...props }: RangeSliderProps & RefAttributes<HTMLDivElement>,
+  { ref, min = 0, max = 100, defaultValue = [min, max], thumbLabels, labels, onValueChange, onValueCommit, ...props }: RangeSliderProps & RefAttributes<HTMLDivElement>,
 ) {
+  const messages = useMessages('rangeSlider', rangeSliderMessages, labels);
   return (
     <SliderFrame
       ref={ref}
@@ -193,7 +199,7 @@ export function RangeSlider(
       onValueChange={onValueChange as SliderFrameProps['onValueChange']}
       onValueCommit={onValueCommit as SliderFrameProps['onValueCommit']}
       thumbs={(thumbClass) =>
-        thumbLabels.map((name, index) => (
+        (thumbLabels ?? [messages.minimum, messages.maximum]).map((name, index) => (
           <BaseSlider.Thumb key={index} index={index} aria-label={name} data-slot="slider-thumb" className={thumbClass} />
         ))
       }

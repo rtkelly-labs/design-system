@@ -30,6 +30,9 @@ describe('timeRange', () => {
     expect(formatClock(NOW, true)).toBe('14:07:30');
     expect(formatTimestamp(NOW, 'millisecond')).toBe('Oct 22 14:07:30.120');
     expect(formatTimestamp(NOW, 'minute')).toBe('Oct 22 14:07');
+    expect(formatTimestamp(NOW, 'minute', 'de')).toBe('22. Okt. 14:07');
+    expect(formatTimestamp(NOW, 'minute', 'fa')).toMatch(/22 .*14:07$/);
+    expect(formatTimeTick(NOW, 7 * 24 * HOUR, 'de')).toBe('22. Okt.');
     expect(formatTimeTick(NOW, HOUR)).toBe('14:07');
     expect(formatTimeTick(NOW, 60_000)).toBe('14:07:30');
     expect(formatTimeTick(NOW, 7 * 24 * HOUR)).toBe('Oct 22');

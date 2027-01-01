@@ -47,7 +47,7 @@ import {
 import { timeSeriesChart as timeSeriesChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
 import { ChartTooltip } from './ChartTooltip';
-import { useMessages } from './LocaleProvider';
+import { useLocale, useMessages } from './LocaleProvider';
 import { useTimeCursor, useTimeRange } from './TimeRange';
 
 export type { TimeSeries, TimeSeriesCurve, TimeSeriesPoint } from '../lib/timeSeries';
@@ -333,6 +333,7 @@ export function TimeSeriesChart(
     ...props
   }: TimeSeriesChartProps & RefAttributes<HTMLDivElement>,
 ) {
+  const locale = useLocale();
   const messages = useMessages('timeSeriesChart', timeSeriesChartMessages, labels);
   const shared = useTimeRange();
   const sharedCursor = useTimeCursor();
@@ -495,7 +496,7 @@ export function TimeSeriesChart(
 
   const describeValue = (value: number | null, entryUnit: string | undefined) => (value === null ? messages.noValue : withUnit(formatValue(value), entryUnit ?? unit));
   const readoutText = readout
-    ? messages.readout(formatTimestamp(readout.time), readout.rows.map((row) => [row.entry.label, describeValue(row.value, row.entry.unit)] as const))
+    ? messages.readout(formatTimestamp(readout.time, 'second', locale), readout.rows.map((row) => [row.entry.label, describeValue(row.value, row.entry.unit)] as const))
     : '';
 
   const summary = useMemo(() => {
@@ -508,9 +509,9 @@ export function TimeSeriesChart(
       return Number.isFinite(dangerLevel) && stats.max > dangerLevel ? [said, messages.summaryBreach] : [said];
     });
     const lines = thresholds.map((threshold) => messages.summaryThreshold(threshold.intent, threshold.label, withUnit(formatValue(threshold.value), unit)));
-    const notes = annotationsInDomain.map((note) => messages.summaryAnnotation(note.label, formatTimestamp(note.time)));
+    const notes = annotationsInDomain.map((note) => messages.summaryAnnotation(note.label, formatTimestamp(note.time, 'second', locale)));
     return [...parts, ...lines, ...notes].join(' ');
-  }, [hasData, visible, thresholds, annotationsInDomain, dangerLevel, formatValue, unit, messages]);
+  }, [hasData, visible, thresholds, annotationsInDomain, dangerLevel, formatValue, unit, messages, locale]);
 
   // ── Pointer: crosshair and brush ────────────────────────────────────────
   const svgRef = useRef<SVGSVGElement>(null);
@@ -736,7 +737,7 @@ export function TimeSeriesChart(
                     {xTicks.map((tick) => (
                       <g key={`x-${tick}`} data-part="x-tick" transform={`translate(${xScale(tick)} ${innerHeight})`}>
                         <line y1={0} y2={4} className="stroke-edge-strong" />
-                        <text y={compact ? 16 : 18} textAnchor="middle" className={styles.tick()}>{formatTimeTick(tick, span)}</text>
+                        <text y={compact ? 16 : 18} textAnchor="middle" className={styles.tick()}>{formatTimeTick(tick, span, locale)}</text>
                       </g>
                     ))}
                   </g>
@@ -764,7 +765,7 @@ export function TimeSeriesChart(
                 ) : null}
                 {readout && cursorX !== null ? (
                   <foreignObject x={tooltipX} y={0} width={TOOLTIP_WIDTH} height={tooltipHeight} data-part="tooltip" className="pointer-events-none overflow-visible">
-                    <ChartTooltip title={messages.time(formatTimestamp(readout.time))} className="w-full">
+                    <ChartTooltip title={messages.time(formatTimestamp(readout.time, 'second', locale))} className="w-full">
                       {readout.rows.map((row) => (
                         <div key={row.entry.id} className={styles.readout()}>
                           <span className="flex min-w-0 items-center gap-1.5">

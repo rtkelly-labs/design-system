@@ -26,7 +26,7 @@ import {
 } from '../lib/latency';
 import { bucketTimes, formatClock, formatRange, formatTimeTick, normaliseRange, timeTicks, type TimeRange } from '../lib/timeRange';
 import { formatTraceDuration } from '../lib/trace';
-import { useMessages } from './LocaleProvider';
+import { useLocale, useMessages } from './LocaleProvider';
 import { useTimeCursor, useTimeRange } from './TimeRange';
 
 /** Width used before (or without) a measurement — jsdom, a server render. */
@@ -157,6 +157,7 @@ export function LatencyHeatmap(
 ) {
   const id = useId();
   const zoom = useChartZoom();
+  const locale = useLocale();
   const messages = useMessages('latencyHeatmap', latencyHeatmapMessages, labels);
   const layout = LAYOUT[density] ?? LAYOUT.comfortable;
   const MARGIN = layout.margin;
@@ -359,7 +360,7 @@ export function LatencyHeatmap(
 
   const label = title ?? messages.label;
   const summary = [
-    messages.summaryTotal(formatRequests(grid.total, messages.requests), formatRange(range)),
+    messages.summaryTotal(formatRequests(grid.total, messages.requests), formatRange(range, locale)),
     busiest ? messages.summaryBusiest(describeCell(busiest)) : '',
     Number.isFinite(p99) ? messages.summaryP99(formatValue(p99)) : '',
   ].filter(Boolean).join(' ');
@@ -408,7 +409,7 @@ export function LatencyHeatmap(
             {ticks.map((tick) => (
               <g key={tick} transform={`translate(${xScale(tick)},${innerHeight})`}>
                 <line y1={0} y2={4} className="stroke-edge-default" />
-                <text y={layout.tickGap} textAnchor="middle" className="fill-content-muted">{formatTimeTick(tick, timeSpan)}</text>
+                <text y={layout.tickGap} textAnchor="middle" className="fill-content-muted">{formatTimeTick(tick, timeSpan, locale)}</text>
               </g>
             ))}
           </g>

@@ -237,6 +237,7 @@ export * from './components/RunTree';
 // Observability (#407): one time window and hover cursor that every view on a
 // page shares, and the views that follow it. Each works standalone too.
 export * from './lib/timeRange';
+export * from './lib/formatAge';
 export * from './components/TimeRange';
 export * from './lib/severity';
 export * from './components/SeverityBadge';

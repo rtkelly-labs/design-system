@@ -4,6 +4,18 @@
  */
 import { number, plural } from '../plural';
 
+export const avatar = {
+  /** What the image shows, when the author does not say. */
+  image: 'Avatar',
+};
+
+export const rangeSlider = {
+  /** The name of the lower end, when the author does not say. */
+  minimum: 'Minimum',
+  /** The name of the upper end. */
+  maximum: 'Maximum',
+};
+
 export const modal = {
   /** The name of the button in the corner. */
   close: 'Close dialog',
