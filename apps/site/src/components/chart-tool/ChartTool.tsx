@@ -66,7 +66,7 @@ const hasDetail = (asked: Asked) => asked.detail.how.length > 1 || asked.detail.
 const draws = (asked: Asked): readonly Option[] => shortlist(asked.arranged.facts, asked.question.says).options;
 
 /** What is on, without what these rows have no place for. */
-const suiting = (on: ReadonlySet<string>, { arranged }: Asked, chart: string | undefined): ReadonlySet<string> => { const can = extras(arranged.facts, chart).map((extra) => extra.id); return new Set([...on].filter((id) => can.includes(id))); };
+const suiting = (on: ReadonlySet<string>, { arranged, question }: Asked, chart: string | undefined): ReadonlySet<string> => { const can = extras(arranged.facts, question.says, chart).map((extra) => extra.id); return new Set([...on].filter((id) => can.includes(id))); };
 
 /** The limit a person gave, unless they emptied it. */
 const limitOf = (source: Source, question: Question) => { const limit = source.limits[measures(question)]; return limit === '' ? undefined : limit; };
@@ -317,7 +317,7 @@ function Finish({ source, asked, option, on, setOn, add, headline, setHeadline }
   const title = headline ?? asked.found ?? '';
   const plan = { arranged, says: question.says, option, on: suiting(on, asked, option.chart), added, measure };
   const code = codeOf(specOf(plan), title);
-  const more = extras(facts, option.chart).filter((extra) => extra.how && (extra.id !== 'pick' || names.length > 1));
+  const more = extras(facts, question.says, option.chart).filter((extra) => extra.how && (extra.id !== 'pick' || names.length > 1));
   const field: Partial<Record<string, ReactNode>> = {
     limit: <div className="max-w-60"><Input label={`Limit${arranged.unit ? ` (${arranged.unit})` : ''}`} type="number" inputMode="decimal" value={limit} onChange={(event) => add({ limit: event.target.value === '' ? '' : Number(event.target.value) })} /></div>,
     change: <div className="max-w-60"><Input label="Change" placeholder="+3 since last week" value={added.change} onChange={(event) => add({ change: event.target.value })} /></div>,

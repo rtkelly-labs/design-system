@@ -52,6 +52,17 @@ describe('RankChart', () => {
     expect(press('ArrowDown', 'ArrowDown', 'End')).toBe('exports, Mar: no data');
     expect(press('ArrowUp')).toBe('search, Mar: place 2, with 9');
   });
+  it('stays on the same name when the rows come in another order', () => {
+    const { container, rerender } = render(<RankChart label="Errors" moments={moments} rows={rows} />);
+    const grid = screen.getByRole('grid');
+    fireEvent.focus(grid);
+    fireEvent.keyDown(grid, { key: 'Home' });
+    expect(readout(container)).toBe('checkout, Jan: place 2, with 12');
+    rerender(<RankChart label="Errors" moments={moments} rows={[...rows].reverse()} />);
+    expect(readout(container)).toBe('checkout, Jan: place 2, with 12');
+    rerender(<RankChart label="Errors" moments={moments} rows={rows.slice(1)} />);
+    expect(readout(container)).toBe('search, Mar: place 1, with 9');
+  });
   it('has a way to every number with the keyboard, however they come and go', async () => {
     const some = fc.array(fc.array(fc.option(fc.integer({ min: 0, max: 9 })), { minLength: 3, maxLength: 3 }), { minLength: 1, maxLength: 4 }).filter((lists) => lists.flat().some((value) => value !== null));
     await fc.assert(fc.property(some, (lists) => {
