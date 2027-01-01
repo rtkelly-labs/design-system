@@ -231,6 +231,24 @@ export const boxPlot = {
   summary: (rows: number) => `${number(rows)} ${plural(rows, 'row', 'rows')}.`,
 };
 
+export const rankChart = {
+  /** In place of the chart, when there is no number. */
+  empty: 'No data to show.',
+  /** One row at one moment, read out and written under the chart. `value` is written already. */
+  point: (name: string, moment: string, place: number, value: string) => `${name}, ${moment}: place ${number(place)}, with ${value}`,
+  /** A row that has no number at a moment. */
+  none: (name: string, moment: string) => `${name}, ${moment}: no data`,
+  /** Under the chart, when nothing is pointed at: the row that gained the most places. */
+  climbed: (name: string, from: number, to: number) => `Up the most: ${name}, from ${number(from)} to ${number(to)}`,
+  /** The same, for the row the author picked. */
+  moved: (name: string, from: number, to: number) => (from === to ? `${name}: ${number(to)} at both ends` : `${name}: from ${number(from)} to ${number(to)}`),
+  /** The same, when none has gained any. */
+  still: 'None moved up.',
+  /** The chart's description. `finding` is written by `climbed` or `moved`, or is `still`. */
+  summary: (rows: number, moments: number, finding: string) =>
+    `${number(rows)} ${plural(rows, 'row', 'rows')} at ${number(moments)} ${plural(moments, 'moment', 'moments')}. ${finding}`,
+};
+
 export const scatterChart = {
   /** The name of the chart: what is measured up, by what is measured across. */
   title: (yLabel: string, xLabel: string) => `${yLabel} by ${xLabel}`,

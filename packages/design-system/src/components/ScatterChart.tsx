@@ -107,7 +107,8 @@ interface Mark {
 /** As exactly as a side of a square says anything: 96 to 101, and not 96.38 to 101.2. */
 const roundTo = (value: number, side: number) => {
   const step = 10 ** Math.floor(Math.log10(side / 4));
-  return Number((Math.round(value / step) * step).toPrecision(12));
+  // The smallest numbers there are have no step between them.
+  return step > 0 ? Number((Math.round(value / step) * step).toPrecision(12)) : value;
 };
 
 /** From zero to the values, or past zero to the ones on its other side. */
@@ -218,14 +219,14 @@ export function ScatterChart(
 
   const describe = (point: ScatterPoint) => messages.point(point.label ?? point.id, xLabel, formatX(point.x), yLabel, formatY(point.y));
   const selected = points.find((point) => point.id === selectedId);
-  const namedKey = named.join('\n');
+  const namedKey = JSON.stringify(named);
   // In the order the keyboard goes in.
   const marks = useMemo((): Mark[] => {
     const markOf = (point: ScatterPoint): Mark => ({ id: point.id, cx: x(point.x), cy: y(point.y), said: describe(point), point });
     if (!grouped) return points.map(markOf);
     const { squares, alone } = heaps(points.map((point) => ({ x: x(point.x), y: innerHeight - y(point.y) })), SIDE);
     // One that matters is drawn over its square as well.
-    const kept = new Set([...namedKey.split('\n'), selectedId]);
+    const kept = new Set<string | null>([...(JSON.parse(namedKey) as string[]), selectedId]);
     const [wide, tall] = [Math.abs(x.invert(SIDE) - x.invert(0)), Math.abs(y.invert(SIDE) - y.invert(0))];
     return [
       ...squares.map(({ members, ...at }): Mark => {
@@ -233,12 +234,12 @@ export function ScatterChart(
         const heap = { x: at.x, y: innerHeight - at.y - SIDE, members };
         const across = [heap.x, heap.x + SIDE].map((at) => formatX(roundTo(x.invert(at), wide))) as [string, string];
         const up = [heap.y + SIDE, heap.y].map((at) => formatY(roundTo(y.invert(at), tall))) as [string, string];
-        return { id: `square ${heap.x} ${heap.y}`, cx: heap.x + SIDE / 2, cy: heap.y + SIDE / 2, heap, said: messages.square(messages.count(heap.members.length, noun[0], noun[1]), xLabel, across, yLabel, up) };
+        return { id: `${id} ${heap.x} ${heap.y}`, cx: heap.x + SIDE / 2, cy: heap.y + SIDE / 2, heap, said: messages.square(messages.count(heap.members.length, noun[0], noun[1]), xLabel, across, yLabel, up) };
       }),
       ...[...new Set([...alone, ...squares.flatMap((heap) => heap.members.filter((i) => kept.has(points[i]!.id)))])].map((i) => markOf(points[i]!)),
     ].sort((a, b) => a.cx - b.cx || a.cy - b.cy);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `describe` is made from the last ones, and `noun` from its two words
-  }, [points, grouped, namedKey, grouped ? selectedId : null, x, y, innerHeight, noun[0], noun[1], xLabel, yLabel, formatX, formatY, messages]);
+  }, [id, points, grouped, namedKey, grouped ? selectedId : null, x, y, innerHeight, noun[0], noun[1], xLabel, yLabel, formatX, formatY, messages]);
   // The lightest shade would be fainter than one point.
   const starts = useMemo(() => [...new Set(intensityThresholds(marks.flatMap(({ heap }) => heap?.members.length ?? []), 3).map((start) => Math.max(HEAP, start)))], [marks]);
   // Kept while the pointer moves, because there can be thousands. The one it is at is drawn over them.
