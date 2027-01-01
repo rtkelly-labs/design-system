@@ -1163,6 +1163,24 @@ test('Card keeps its size and its text keeps its place at any weight or accent',
   }
 });
 
+// jsdom has no `:focus-visible`, which is how Base UI tells a press from a key.
+test('a toast closed by a press gives focus back to the page, with others still open', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Focus checks run in the chromium project');
+  const id = 'components-feedback-toast--interactive';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const show = page.getByRole('button', { name: 'With action' });
+  await show.click();
+  await show.click();
+  const toasts = page.locator('[data-slot="toast"]');
+  await expect(toasts).toHaveCount(2);
+  await page.keyboard.press('Tab');
+  await expect(toasts.first()).toBeFocused();
+  await toasts.last().locator('[data-slot="toast-close"]').click();
+  await expect(toasts).toHaveCount(1);
+  await expect(show).toBeFocused();
+});
+
 test('NoteBlock keeps an address inside its frame', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
   const id = 'components-content-noteblock--long-address';
