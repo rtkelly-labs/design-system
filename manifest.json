@@ -1,0 +1,16 @@
+{
+  "pr": "884",
+  "head": "e5fadccb1807244ecdc5413606cfcf834acaffe7",
+  "base": "7ae879a78ba1ea8122e5360400067891541b6aa7",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 458,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "wizard-part-of-the-way",
+    "wizard-with-little-room"
+  ],
+  "unavailable": [],
+  "failures": []
+}
