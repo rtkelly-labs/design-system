@@ -142,6 +142,7 @@ export * from './components/Swatch';
 export * from './components/StatCard';
 export * from './components/Table';
 export * from './components/DataTable';
+export * from './components/ItemList';
 export * from './components/Modal';
 export * from './components/AlertDialog';
 export * from './components/Drawer';

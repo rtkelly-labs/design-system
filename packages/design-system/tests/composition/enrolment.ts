@@ -11,7 +11,7 @@ export const DRAWN: Readonly<Record<string, PartName>> = {
   Button: 'button', Input: 'input', Select: 'select', Checkbox: 'checkbox', Switch: 'switch', SegmentedControl: 'segmented-control',
   RadioGroup: 'radio-group', TimeRangePicker: 'time-range', FilterBar: 'filter-bar', Pagination: 'pagination', Tabs: 'tabs',
   Badge: 'badge', Tag: 'tag', IdChip: 'id-chip', StatusMark: 'status-mark', DeltaValue: 'delta-value', FreshnessIndicator: 'freshness',
-  Avatar: 'avatar', Spinner: 'spinner', StatCard: 'stat-card', MetadataGrid: 'metadata', DataTable: 'table', NoteBlock: 'note',
+  Avatar: 'avatar', Spinner: 'spinner', StatCard: 'stat-card', MetadataGrid: 'metadata', DataTable: 'table', ItemList: 'item-list', NoteBlock: 'note',
   EmptyState: 'empty', Progress: 'progress', Sparkline: 'sparkline', HeatGrid: 'heat-grid', BoxPlot: 'box-plot', ResourceState: 'resource', PageState: 'page-state',
 };
 
