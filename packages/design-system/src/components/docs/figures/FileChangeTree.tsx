@@ -194,16 +194,16 @@ export function FileChangeTree(
               </span>
             ))}
           </p>
-          <div role="group" aria-label={viewGroupLabel ?? messages.viewGroup} className="flex border-2 border-edge-default" data-slot="file-change-tree-views">
-            {VIEWS.map((option, index) => (
+          <div role="group" aria-label={viewGroupLabel ?? messages.viewGroup} className="flex flex-wrap pe-0.5 pb-0.5" data-slot="file-change-tree-views">
+            {VIEWS.map((option) => (
               <button
                 key={option}
                 type="button"
                 aria-pressed={view === option}
                 onClick={() => pick(option)}
                 className={cn(
-                  'px-4 py-1.5 text-content-secondary hover:bg-surface-raised',
-                  index > 0 && 'border-s-2 border-edge-default',
+                  // Each has its whole frame, over its neighbour's, so the lines are right when they wrap.
+                  '-me-0.5 -mb-0.5 grow border-2 border-edge-default px-4 py-1.5 text-content-secondary hover:bg-surface-raised',
                   view === option && 'bg-content-primary type-strong text-content-inverse hover:bg-content-primary',
                 )}
               >
