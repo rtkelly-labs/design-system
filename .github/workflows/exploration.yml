@@ -1,7 +1,8 @@
 name: Nightly Exploration
 
-# Random use of every component, each night on `main`, for what no written test
-# asks. What it finds is in the run's summary, in the `exploration-report`
+# Random use of the components, each night on `main`, for what no written test
+# asks: every story of one area, the next area the next night, and a little of
+# every other component. What it finds is in the run's summary, in the `exploration-report`
 # artifact, and in an issue for each new finding that was met more than once.
 #
 # It holds nothing up. Finding something is what it is for, so it is red only
@@ -14,10 +15,13 @@ on:
     - cron: '10 1 * * *'
   workflow_dispatch:
     inputs:
-      seconds:
-        description: 'Seconds to explore each story in each view'
+      area:
+        description: 'Only this area or component, such as Overlays or TreeView. Empty for what tonight has.'
         type: string
-        default: '20'
+      seconds:
+        description: 'Seconds to explore each story of the area in each view'
+        type: string
+        default: '60'
 
 permissions:
   contents: read
@@ -36,6 +40,7 @@ jobs:
       actions: read
     outputs:
       run: ${{ steps.since.outputs.run }}
+      turn: ${{ steps.turn.outputs.turn }}
     steps:
       - name: Checkout Scripts
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -49,6 +54,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node packages/design-system/scripts/since-last-run.mjs --workflow exploration.yml --same-commit
 
+      # The day, decided once so that every shard agrees on it, also when one is run again tomorrow.
+      - name: Whose Turn It Is
+        id: turn
+        run: echo "turn=$(( $(date +%s) / 86400 ))" >> "$GITHUB_OUTPUT"
+
   explore:
     name: exploration of components
     needs: [changed]
@@ -61,9 +71,9 @@ jobs:
     defaults:
       run:
         working-directory: packages/design-system
-    # About 1,070 walks of 20 s over six runners, two at a time, is 30 minutes after the build,
-    # then two more for each finding.
-    timeout-minutes: 60
+    # About 300 walks of 60 s and 340 of 20 s over six runners, two at a time, is 40 minutes after the
+    # build, then two more for each finding. The largest area whole, asked for by hand, is 75.
+    timeout-minutes: 120
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -76,13 +86,16 @@ jobs:
       - name: Build Storybook
         run: pnpm build-storybook
 
-      - name: Explore Every Component
+      - name: Explore an Area
         env:
-          SECONDS_EACH: ${{ inputs.seconds || '20' }}
+          SECONDS_EACH: ${{ inputs.seconds || '60' }}
+          AREA: ${{ inputs.area }}
           SHARD: ${{ matrix.shard }}
-          # Every shard agrees on it, and the next night has the next story of each component.
-          TURN: ${{ github.run_number }}
-        run: pnpm test:explore --every --as ltr,rtl,phone,narrow,sketch,reader --seconds "$SECONDS_EACH" --turn "$TURN" --shard "$SHARD/6" --report-only
+          TURN: ${{ needs.changed.outputs.turn }}
+        run: |
+          what=(--nightly --turn "$TURN")
+          [ -z "$AREA" ] || what=(--area "$AREA")
+          pnpm test:explore "${what[@]}" --as ltr,rtl,phone,narrow,sketch,reader --seconds "$SECONDS_EACH" --shard "$SHARD/6" --report-only
 
       - name: Upload Findings
         if: success() || failure()

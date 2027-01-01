@@ -50,13 +50,44 @@ export const VIEWS = {
 };
 const nameOf = (as) => VIEWS[as]?.name ?? as;
 
+export const walked = (entry) => entry.type === 'story' && !entry.tags?.includes('play-fn');
+
+/** Where most of the states and transitions are, so a cycle begins with them. The other areas follow as Storybook lists them. */
+const FIRST = ['Components/Overlays', 'Components/Actions & Forms', 'Components/Navigation', 'Components/Data'];
+
+/**
+ * The stories in areas of about a night's work each: `{ name, stories }`. A large area is divided between its
+ * components and small ones are put together, so a new area or story finds its own place.
+ */
+export function nights(entries, most = 60) {
+  const areas = [...Map.groupBy(entries.filter(walked), ({ title }) => title.split('/').slice(0, -1).join('/') || title)];
+  const place = ([area]) => (FIRST.includes(area) ? FIRST.indexOf(area) : FIRST.length);
+  const all = [];
+  for (const [area, own] of areas.sort((a, b) => place(a) - place(b))) {
+    const count = Math.ceil(own.length / most);
+    const parts = Array.from({ length: count }, () => []);
+    let before = 0;
+    for (const component of Map.groupBy(own, ({ title }) => title).values()) {
+      parts[Math.floor((before * count) / own.length)].push(...component);
+      before += component.length;
+    }
+    for (const [index, stories] of parts.filter((part) => part.length).entries()) {
+      const name = count > 1 ? `${area}, part ${index + 1}` : area;
+      const last = all.at(-1);
+      if (last && last.stories.length + stories.length <= most) all[all.length - 1] = { name: `${last.name} and ${name}`, stories: [...last.stories, ...stories] };
+      else all.push({ name, stories });
+    }
+  }
+  return all;
+}
+
 /**
  * A story of each component for each view. Every view gets a different one where there are enough, and each
  * turn moves them on by one, so every story is met in every view in time. Not one with a play function,
  * whose presses would be taken for the walk's.
  */
 export function pick(entries, views, turn = 0) {
-  const byComponent = Map.groupBy(entries.filter((entry) => entry.type === 'story' && !entry.tags?.includes('play-fn')), (entry) => entry.title);
+  const byComponent = Map.groupBy(entries.filter(walked), (entry) => entry.title);
   return [...byComponent.values()].flatMap((own) => views.map((as, index) => ({ story: own[(turn + index) % own.length].id, as })));
 }
 
@@ -132,7 +163,7 @@ const duration = (ms) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`
 
 /** One finding as Markdown, for the report and for its issue. */
 export function write(finding, { commit, run } = {}) {
-  const { rule, component, story, as, source, stories, again, tries, seen: values, steps, timeline = [], actions, files = [] } = finding;
+  const { rule, component, story, as, source, stories, again, tries, seen: values, steps, timeline = [], actions, seconds = 30, files = [] } = finding;
   const last = steps.slice(-15);
   const state = Object.entries(values).map(([name, value]) => `${name} = ${clip(JSON.stringify(value, null, 1).replace(/\n\s*/g, ' '), 500)}`);
   const view = VIEWS[as]?.globals ? `&globals=${VIEWS[as].globals}` : '';
@@ -169,7 +200,7 @@ export function write(finding, { commit, run } = {}) {
     '',
     '```bash',
     'pnpm build-storybook',
-    `pnpm test:explore ${story} --as ${as} --seconds 30`,
+    `pnpm test:explore ${story} --as ${as} --seconds ${seconds}`,
     `pnpm storybook   # then /?path=/story/${story}${view}`,
     '```',
     ...(files.length ? ['', `Files: ${files.map((file) => `\`${file}\``).join(', ')}`] : []),
@@ -177,7 +208,7 @@ export function write(finding, { commit, run } = {}) {
 }
 
 /** The whole night: what is new first, then what comes and goes, then what is known. */
-export function report({ findings, runs, known = [], commit, run }) {
+export function report({ findings, runs, known = [], commit, run, area }) {
   const count = (code) => runs.filter((one) => one.code === code && !one.error).length;
   const fresh = findings.filter((finding) => !knownAs(finding, known));
   const old = findings.filter((finding) => knownAs(finding, known));
@@ -186,6 +217,7 @@ export function report({ findings, runs, known = [], commit, run }) {
   return [
     '# Exploration',
     '',
+    ...(area ? [`**${area}**, every story in every view.`, ''] : []),
     `${runs.length} runs over ${new Set(runs.map((one) => one.component)).size} components, ${actions.toLocaleString('en')} random actions. ${count(0)} met nothing, ${count(2)} broke a rule, ${errors.length} could not run.`,
     '',
     ...(fresh.length ? ['| To follow up | Met again | Story |', '|---|---|---|', ...fresh.map((one) => `| ${title(one)} | ${one.again} of ${one.tries} | \`${one.story}\` |`), ''] : ['Nothing new.', '']),

@@ -6,7 +6,7 @@
  *
  * An instrument, not a gate. A run is random, so a clean one says "nothing found in this long". A
  * violation is worth reading, so the story is explored twice more: that says whether it comes back, and
- * photographs it. `exploration.yml` does this to every component each night.
+ * photographs it. `exploration.yml` does this each night, to one area after another.
  *
  *   pnpm build-storybook && pnpm test:explore
  *   pnpm test:explore --seconds 120
@@ -14,6 +14,8 @@
  *   pnpm test:explore --every --as ltr,phone,narrow       one story of every component, in each view
  *   pnpm test:explore --every --turn 3                    another story of each: a turn moves on by one
  *   pnpm test:explore --every --shard 1/4                 a quarter of them
+ *   pnpm test:explore --area overlays                     every story of an area or a component
+ *   pnpm test:explore --nightly --turn 3                  a night: the turn's area, and a little of everything else
  *   pnpm test:explore --storybook <dir>                   another build, to compare
  *   pnpm test:explore --merge <dir>                       one report from the shards' findings
  *
@@ -28,10 +30,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { preview } from 'vite';
-import { group, knownAs, pick, readTrace, report, title, VIEWS } from './exploration-report.mjs';
+import { group, knownAs, nights, pick, readTrace, report, title, VIEWS, walked } from './exploration-report.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const AT_ONCE = 2;
+/** What a night does to the components outside its area, so a new fault in one of them does not wait for its turn. */
+const SWEEP = { views: ['ltr', 'phone'], seconds: 20 };
 
 /**
  * Composites that move their own focus, and stories whose items come and go on their own. Not one
@@ -68,6 +72,8 @@ const { values, positionals } = parseArgs({
     seconds: { type: 'string', default: '30' },
     storybook: { type: 'string', default: 'storybook-static' },
     every: { type: 'boolean', default: false },
+    area: { type: 'string' },
+    nightly: { type: 'boolean', default: false },
     as: { type: 'string', default: 'ltr' },
     shard: { type: 'string', default: '1/1' },
     turn: { type: 'string', default: '0' },
@@ -87,10 +93,10 @@ const context = {
 };
 mkdirSync(OUT, { recursive: true });
 
-function finish(met, runs) {
+function finish(met, runs, area) {
   const findings = group(met);
-  writeFileSync(path.join(OUT, 'findings.json'), `${JSON.stringify({ ...context, met, runs, findings }, null, 2)}\n`);
-  writeFileSync(path.join(OUT, 'report.md'), report({ findings, runs, known, ...context }));
+  writeFileSync(path.join(OUT, 'findings.json'), `${JSON.stringify({ ...context, area, met, runs, findings }, null, 2)}\n`);
+  writeFileSync(path.join(OUT, 'report.md'), report({ findings, runs, known, area, ...context }));
   const fresh = findings.filter((finding) => !knownAs(finding, known));
   console.log(`\n${fresh.length} to follow up:\n${fresh.map((one) => `  ${title(one)}  (${one.again} of ${one.tries} again)`).join('\n')}\n\n${path.relative(process.cwd(), path.join(OUT, 'report.md'))}`);
   return fresh;
@@ -102,7 +108,7 @@ if (values.merge) {
     console.error(`No findings.json under ${values.merge}.`);
     process.exit(1);
   }
-  const fresh = finish(parts.flatMap((part) => part.met), parts.flatMap((part) => part.runs));
+  const fresh = finish(parts.flatMap((part) => part.met), parts.flatMap((part) => part.runs), parts[0].area);
   // The pictures and traces the report names, beside it.
   const all = new Map(readdirSync(values.merge, { recursive: true }).map((file) => [path.basename(file), path.join(values.merge, file)]));
   for (const file of fresh.flatMap((one) => one.files)) if (all.has(file)) copyFileSync(all.get(file), path.join(OUT, file));
@@ -118,7 +124,7 @@ if (missing.length) {
 const { entries } = JSON.parse(readFileSync(path.join(outDir, 'index.json'), 'utf8'));
 
 const stories = positionals.length ? positionals : [...STORIES, ...CONTROLS];
-const unknown = values.every ? [] : stories.filter((story) => !entries[story]);
+const unknown = stories.filter((story) => !entries[story]);
 if (unknown.length) {
   console.error(`No such story: ${unknown.join(', ')}`);
   process.exit(1);
@@ -144,9 +150,24 @@ if (!/^\d+\/\d+$/.test(values.shard) || shard < 1 || shard > shards || !Number.i
   console.error(`--shard ${values.shard} --turn ${values.turn}: a shard is 1/4 to 4/4, and a turn a whole number.`);
   process.exit(1);
 }
-const jobs = (values.every ? pick(Object.values(entries), views, turn) : stories.flatMap((story) => views.map((as) => ({ story, as })))).filter((_, index) => index % shards === shard - 1);
-if (jobs.length === 0) {
-  console.error(`--shard ${values.shard}: nothing to explore.`);
+const all = Object.values(entries);
+let area;
+if (values.nightly) area = nights(all).at(turn % nights(all).length);
+else if (values.area) area = { name: values.area, stories: all.filter((entry) => walked(entry) && entry.title.toLowerCase().includes(values.area.toLowerCase())) };
+const seconds = Number(values.seconds);
+const inEach = (ids) => ids.flatMap((story) => views.map((as) => ({ story, as, seconds })));
+const chosen = () => {
+  if (!area) return values.every ? pick(all, views, turn).map((job) => ({ ...job, seconds })) : inEach(stories);
+  const jobs = inEach(area.stories.map(({ id }) => id));
+  const inArea = new Set(area.stories.map(({ title: component }) => component));
+  return values.nightly ? [...jobs, ...pick(all.filter((entry) => !inArea.has(entry.title)), SWEEP.views, turn).map((job) => ({ ...job, seconds: SWEEP.seconds }))] : jobs;
+};
+const wanted = chosen();
+const jobs = wanted.filter((_, index) => index % shards === shard - 1);
+if (area) console.log(`${area.name}: ${area.stories.length} stories.`);
+// A component with one story has less than every shard could do, and that is no failure.
+if (wanted.length === 0) {
+  console.error(`${values.area ? `--area ${values.area}` : 'This build'}: nothing to explore.`);
   process.exit(1);
 }
 
@@ -161,11 +182,11 @@ const bombadil = (args) => new Promise((resolve) => {
 });
 
 /** One walk. Bombadil exits 0 when nothing was found, 2 on a violation, and anything else when it could not run: then there is an `error`. */
-async function walk({ story, as }, { name, pictures, stop }) {
+async function walk({ story, as, seconds }, { name, pictures, stop }) {
   const trace = path.join(OUT, `${name}.bin`);
   const { code, log } = await bombadil([
     'browser', 'test', '--headless', '--no-sandbox', ...(pictures ? [] : ['--no-screenshots']), ...(stop ? ['--exit-on-violation'] : []),
-    '--time-limit', `${values.seconds}s`, '--output-path-overwrite', '--output-path', trace, ...(VIEWS[as].size ? ['--width', `${VIEWS[as].size[0]}`, '--height', `${VIEWS[as].size[1]}`] : []),
+    '--time-limit', `${seconds}s`, '--output-path-overwrite', '--output-path', trace, ...(VIEWS[as].size ? ['--width', `${VIEWS[as].size[0]}`, '--height', `${VIEWS[as].size[1]}`] : []),
     `${origin}iframe.html?id=${story}&viewMode=story${VIEWS[as].globals ? `&globals=${VIEWS[as].globals}` : ''}`, `tests/exploration/${isControl(story) ? 'controls' : 'focus'}.ts`,
   ]);
   writeFileSync(path.join(OUT, `${name}.log`), log);
@@ -199,7 +220,7 @@ async function explore(job) {
   const { error } = first;
   runs.push({ story, as, component, code: first.code, actions: first.actions, error });
   console.log(`${error ? 'ERROR' : first.code === 0 ? 'clean' : 'FOUND'}  ${name}  ${first.actions} actions${first.found.map(({ rule }) => `\n       ${rule}`).join('')}${error ? `\n       ${error}` : ''}`);
-  if (first.code === 0 && values.every) for (const kind of ['bin', 'log']) rmSync(path.join(OUT, `${name}.${kind}`));
+  if (first.code === 0 && (values.every || area)) for (const kind of ['bin', 'log']) rmSync(path.join(OUT, `${name}.${kind}`));
   if (!first.found.length) return;
   const more = [];
   for (const time of [1, 2]) more.push({ name: `${name}.again-${time}`, ...await walk(job, { name: `${name}.again-${time}`, pictures: true, stop }) });
@@ -210,7 +231,7 @@ async function explore(job) {
     const again = ran.flatMap((run) => run.found.filter(({ rule }) => rule === one.rule).map((found) => ({ ...found, name: run.name, trace: run.trace })));
     const shortest = [{ ...one, name }, ...again].sort((a, b) => a.actions - b.actions)[0];
     const picture = again[0] ? await photograph(again[0].trace, again[0].state, `${name}.${one.rule}`) : null;
-    met.push({ ...shortest, trace: undefined, name: undefined, story, as, component, source: source?.replace(/^\.\//, ''), stories: importPath.replace(/^\.\//, ''), again: again.length, tries: ran.length, files: [`${shortest.name}.bin`, `${shortest.name}.log`, ...(picture ? [picture] : [])] });
+    met.push({ ...shortest, trace: undefined, name: undefined, story, as, seconds: job.seconds, component, source: source?.replace(/^\.\//, ''), stories: importPath.replace(/^\.\//, ''), again: again.length, tries: ran.length, files: [`${shortest.name}.bin`, `${shortest.name}.log`, ...(picture ? [picture] : [])] });
   }
 }
 
@@ -219,6 +240,6 @@ await Promise.all(Array.from({ length: AT_ONCE }, async () => {
   for (let job = queue.shift(); job; job = queue.shift()) await explore(job);
 }));
 await server.close();
-const fresh = finish(met, runs);
+const fresh = finish(met, runs, area?.name);
 const broken = runs.some((run) => run.error);
 process.exit(broken || (fresh.length && !values['report-only']) ? 1 : 0);
