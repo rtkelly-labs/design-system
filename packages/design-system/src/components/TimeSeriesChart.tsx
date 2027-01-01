@@ -45,7 +45,7 @@ import {
 } from '../lib/timeSeries';
 import { timeSeriesChart as timeSeriesChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
-import { HALO, insideTicks, LINE, placeLevels, placeNotes, thinTicks, widest } from '../lib/chartText';
+import { clearOfLines, HALO, insideTicks, LINE, placeLevels, placeNotes, thinTicks, widest } from '../lib/chartText';
 import { useTextWidth } from '../hooks/useTextWidth';
 import { ChartTooltip } from './ChartTooltip';
 import { useMessages } from './LocaleProvider';
@@ -617,6 +617,9 @@ export function TimeSeriesChart(
     texts: [`${t.label} · ${withUnit(formatValue(t.value), unit)}`, `${t.label} · ${formatValue(t.value)}`, t.label],
     weight: t.intent === 'danger' ? 1 : 0,
   })), innerWidth - 8, innerHeight);
+  // The words go along their line to where no series, and no note, runs through them.
+  const drawnLines = [...geometry.flatMap((g) => g.lines), ...sortedNotes.map((note) => [0, innerHeight].map((at) => ({ x: xScale(note.time), y: at })))];
+  const levelEnds = levelAt.map((words) => (words ? clearOfLines(drawnLines, measure(words.text, true), words.y, innerWidth - 4) : 0));
 
   const legendButtons = series.length && (legend === 'top' || legend === 'bottom') ? (
     <div role="group" aria-label={messages.series(label)} data-part="legend" className={styles.legend()}>
@@ -733,7 +736,7 @@ export function TimeSeriesChart(
                   return (
                     <g key={`threshold-${threshold.label}`} data-part="threshold" data-intent={threshold.intent}>
                       <line x1={0} x2={innerWidth} y1={at} y2={at} className={tone.stroke} strokeDasharray="5 4" strokeWidth={1.25} />
-                      {words ? <text x={innerWidth - 4} y={words.y} textAnchor="end" className={cn(styles.mark(), tone.fill, HALO)}>{words.text}</text> : null}
+                      {words ? <text x={levelEnds[index]} y={words.y} textAnchor="end" className={cn(styles.mark(), tone.fill, HALO)}>{words.text}</text> : null}
                     </g>
                   );
                 })}
