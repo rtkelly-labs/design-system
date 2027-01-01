@@ -67,8 +67,8 @@ export function ComponentPage({ page }: { page: ComponentPageDef }) {
           Props
         </AnchorHeading>
         <p>
-          Generated from the package source by react-docgen-typescript, the same extractor Storybook uses. Inherited
-          HTML attributes are passed through to the rendered element and are not listed.
+          Generated from the types in the package source. Inherited HTML attributes are passed
+          through to the rendered element and are not listed.
         </p>
         {page.props.map((name) =>
           page.props.length > 1 ? (

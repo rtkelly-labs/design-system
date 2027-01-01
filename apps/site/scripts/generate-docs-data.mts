@@ -10,18 +10,15 @@
  *      Storybook moves in the site's sidebar with no edit here. What the
  *      catalogue says and draws for each comes from the `.preview.ts` file
  *      beside it (`pnpm check:previews` in the package keeps those current).
- *   2. **The props** — `react-docgen-typescript`, with the exact options
- *      `.storybook/main.ts` hands it (including the `propFilter` that keeps
- *      inherited `HTMLAttributes` out). The same extractor, so the props table
- *      on a site page and the one on the Storybook docs page cannot disagree;
- *      `check:docgen-props` already gates that this extractor finds them.
+ *   2. **The props** — read from the types by `props.mts`, which leaves out
+ *      what an element brings with it, as Storybook's own extractor does.
  *
  *   3. **The manifesto** — `DESIGN.md` §1, through the parser Storybook's
  *      landing page and the manifesto PDF use.
  *
  * Why not read Storybook's `manifests/components.json`? It only exists after a
  * full `build-storybook`, which would put a Storybook build — the longest step
- * in CI — in front of every site build. Running the extractor directly costs a
+ * in CI — in front of every site build. Reading the types here costs a
  * TypeScript program over `src/components` and nothing else.
  *
  * Written to `src/generated/docs-data.json`, which is gitignored: it is a
@@ -31,13 +28,13 @@
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import docgen from 'react-docgen-typescript';
 
 import { slugify } from '@umbound/design-system';
 import { CATALOGUED, CATEGORIES, GROUPS } from '../../../packages/design-system/.storybook/sidebar.ts';
 import { MARKS, type Preview } from '../../../packages/design-system/src/lib/preview.ts';
 import { parseManifesto } from '../../../packages/design-system/src/stories/manifesto/parse.ts';
 import { POSTS } from '../src/content/posts.ts';
+import { readProps, type ComponentDoc } from './props.mts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SITE = path.resolve(HERE, '..');
@@ -105,93 +102,21 @@ titled.sort(
 /* 2. The props                                                        */
 /* ------------------------------------------------------------------ */
 
-const parser = docgen.withCustomConfig(path.join(PKG, 'tsconfig.json'), {
-  // Mirrors `.storybook/main.ts` → `typescript.reactDocgenTypescriptOptions`.
-  shouldExtractLiteralValuesFromEnum: true,
-  shouldRemoveUndefinedFromOptional: true,
-  propFilter: (prop) => !prop.parent?.fileName.includes('node_modules'),
-  savePropValueAsString: true,
-});
-
 const componentFiles = walk(path.join(PKG, 'src/components'), /^[A-Z][A-Za-z]*\.tsx$/).filter(
   (f) => !f.endsWith('.test.tsx'),
 );
 
-/**
- * Components the extractor documents wrongly, read instead through a shim that
- * types a stand-in component with the real props interface.
- *
- * `BarChart` is the one: `BarChart.tsx` re-exports visx's `ParentSize` as
- * `ResponsiveChartContainer`, and react-docgen-typescript — with exactly the
- * options Storybook uses — attributes `ParentSize`'s seven props
- * (`initialSize`, `ignoreDimensions`, …) to `BarChart` and none of its own.
- * `check:docgen-props` counts props rather than checking whose they are, so
- * it passes (issue 312). Delete the entry when the extractor sees
- * `BarChartProps` on the real file.
- */
-const SHIMS: Record<string, { props: string; from: string }> = {
-  BarChart: { props: 'BarChartProps', from: 'src/components/BarChart.tsx' },
-};
-const SHIM_DIR = path.join(SITE, 'node_modules/.cache/docgen-shims');
-mkdirSync(SHIM_DIR, { recursive: true });
-const shimFiles = Object.entries(SHIMS).map(([name, { props, from }]) => {
-  const file = path.join(SHIM_DIR, `${name}.tsx`);
-  const target = path.join(PKG, from).replace(/\.tsx$/, '');
-  writeFileSync(
-    file,
-    `import type { ${props} } from '${target}';\n` +
-      `/** shim */\nexport function ${name}(props: ${props}) { return null; }\n`,
-  );
-  return file;
-});
-
-interface PropRow {
-  name: string;
-  type: string;
-  required: boolean;
-  defaultValue: string | null;
-  description: string;
-}
-interface ComponentDoc {
-  name: string;
-  description: string;
-  file: string;
-  props: PropRow[];
-}
-
-/** A union alias (`ButtonVariant`) is printed as its members, which is what a reader needs. */
-function typeText(type: { name: string; raw?: string; value?: unknown }): string {
-  if (type.name === 'enum' && Array.isArray(type.value) && type.value.length <= 12) {
-    return (type.value as { value: string }[]).map((v) => v.value).join(' | ');
-  }
-  const raw = type.raw ?? type.name;
-  return raw.length < 160 && !raw.includes('\n') ? raw : type.name;
-}
-
 const started = Date.now();
 const docs: Record<string, ComponentDoc> = {};
-const parsed = parser.parse([...componentFiles, ...shimFiles]);
-const isShim = (file: string) => file.startsWith(SHIM_DIR);
-for (const doc of parsed) {
-  if (doc.displayName in SHIMS && !isShim(doc.filePath)) continue;
-  const rows: PropRow[] = Object.values(doc.props)
-    .map((p) => ({
-      name: p.name,
-      type: typeText(p.type),
-      required: p.required,
-      defaultValue: p.defaultValue?.value != null ? String(p.defaultValue.value) : null,
-      description: p.description.trim(),
-    }))
+for (const doc of readProps(componentFiles, path.join(PKG, 'tsconfig.json'))) {
+  // A name two files export is the one that says more.
+  const existing = docs[doc.name];
+  if (existing && existing.props.length >= doc.props.length) continue;
+  docs[doc.name] = {
+    ...doc,
+    file: path.relative(PKG, doc.file),
     // Required first, then alphabetical: the order a reader scans for.
-    .sort((a, b) => Number(b.required) - Number(a.required) || a.name.localeCompare(b.name));
-  const existing = docs[doc.displayName];
-  if (existing && existing.props.length >= rows.length) continue;
-  const shim = SHIMS[doc.displayName];
-  docs[doc.displayName] = {
-    name: doc.displayName,
-    description: (shim ? '' : doc.description).trim(),
-    file: shim ? shim.from : path.relative(PKG, doc.filePath),
-    props: rows,
+    props: doc.props.sort((a, b) => Number(b.required) - Number(a.required) || a.name.localeCompare(b.name)),
   };
 }
 
