@@ -21,3 +21,8 @@ minimumReleaseAge: 0
 # own there, so none are linked.
 skills:
   dirs: []
+
+# ArchUnitTS asks for TypeScript 5 and runs on 6, whose API is the same. This is
+# the copy everything else here reads, in place of a third one.
+overrides:
+  'archunit>typescript': ^6.0.3

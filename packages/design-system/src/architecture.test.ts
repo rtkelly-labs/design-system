@@ -1,8 +1,8 @@
 // @vitest-environment node
-import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import type { FileInfo } from 'archunit';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 /**
  * What kind of file belongs in each folder (ADR 0025), so that a folder's name can be believed.
@@ -10,40 +10,42 @@ import { describe, expect, it } from 'vitest';
  * Which folder may import which is not here. `pnpm check:layers` holds that, from `.dependency-cruiser.mjs`.
  */
 
-const SRC = path.dirname(fileURLToPath(import.meta.url));
+// It looks for a global `expect` as it loads, and this suite has none on purpose (`vitest.config.mts`).
+vi.stubGlobal('expect', expect);
+const { projectFiles } = await import('archunit');
+vi.unstubAllGlobals();
 
-/** The source files under a folder, as `lib/logs.ts`. Tests and previews describe a file, so they are not one. */
-function filesIn(folder: string) {
-  const files = readdirSync(path.join(SRC, folder), { recursive: true, encoding: 'utf8' })
-    .filter((file) => /\.tsx?$/.test(file) && !/\.(test|preview)\.tsx?$/.test(file))
-    .map((file) => path.posix.join(folder, file.split(path.sep).join('/')))
-    .sort();
-  // A folder that moved would pass every rule below.
-  expect(files, `src/${folder} has no source files`).not.toEqual([]);
-  return files;
+const TSCONFIG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'tsconfig.json');
+const DESCRIBES = /\.(test|preview)\.tsx?$/;
+const files = () => projectFiles(TSCONFIG);
+
+/** Each file that breaks the rule, by path. A rule that matched no file at all is a broken rule, and is in the list too. */
+async function broken(rule: { check: () => Promise<readonly object[]> }) {
+  return (await rule.check()).map((each) => ('fileInfo' in each ? (each.fileInfo as FileInfo).path : JSON.stringify(each))).sort();
 }
 
-/** `useRoom` for `hooks/useRoom.tsx`. */
-const ownName = (file: string) => path.basename(file).replace(/\.tsx?$/, '');
-
-function exportsOwnName(file: string) {
-  const name = ownName(file);
-  return new RegExp(`export (?:default )?(?:async )?(?:function|const|class) ${name}\\b|export \\{[^}]*\\b${name}\\b`).test(readFileSync(path.join(SRC, file), 'utf8'));
-}
+/** `useRoom` for `useRoom.tsx`. */
+const ownName = (file: FileInfo) => path.basename(file.path).replace(/\.tsx?$/, '');
+const exportsOwnName = (file: FileInfo) => new RegExp(`export (?:default )?(?:async )?(?:function|const|class) ${ownName(file)}\\b|export \\{[^}]*\\b${ownName(file)}\\b`).test(file.content);
 
 describe('what a folder holds', () => {
-  it('hooks: each file exports the hook it is named for', () => {
-    expect(filesIn('hooks').filter((file) => !ownName(file).startsWith('use') || !exportsOwnName(file))).toEqual([]);
+  // The first rule reads every file in the project, and the rest use what it read. That is not the first rule's time.
+  beforeAll(() => files().inFolder('src/hooks/**').should().haveName(/./).check(), 60_000);
+
+  it('hooks: one hook to a file, named for it', async () => {
+    const rule = files().inFolder('src/hooks/**', { except: { withName: DESCRIBES } }).should().adhereTo((file) => ownName(file).startsWith('use') && exportsOwnName(file), 'A file in hooks exports the hook it is named for.');
+    expect(await broken(rule)).toEqual([]);
   });
 
-  it('components: a file with a component’s name exports that component', () => {
-    const named = filesIn('components').filter((file) => /^[A-Z]\w*\.tsx$/.test(path.basename(file)));
+  it('components: a file with a component’s name exports that component', async () => {
+    const rule = files().inFolder('src/components/**', { except: { withName: DESCRIBES } }).withName(/^[A-Z]\w*\.tsx$/).should().adhereTo(exportsOwnName, 'Button.tsx exports Button.');
     // Named for a subject with several parts. Split or rename one and delete its line.
-    expect(named.filter((file) => !exportsOwnName(file))).toEqual(['components/TimeRange.tsx', 'components/Toast.tsx']);
+    expect(await broken(rule)).toEqual(['src/components/TimeRange.tsx', 'src/components/Toast.tsx']);
   });
 
-  it('lib: draws nothing', () => {
+  it('lib: draws nothing', async () => {
+    const rule = files().inFolder('src/lib/**', { except: { withName: DESCRIBES } }).shouldNot().adhereTo((file) => file.path.endsWith('.tsx'), 'What draws is a component, and belongs in components.');
     // Pieces that several components draw inside themselves, from before the rule. Move one and delete its line.
-    expect(filesIn('lib').filter((file) => file.endsWith('.tsx'))).toEqual(['lib/CodeLines.tsx', 'lib/SymbolDetails.tsx', 'lib/TerminalPieces.tsx']);
+    expect(await broken(rule)).toEqual(['src/lib/CodeLines.tsx', 'src/lib/SymbolDetails.tsx', 'src/lib/TerminalPieces.tsx']);
   });
 });
