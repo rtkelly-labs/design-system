@@ -7,7 +7,9 @@ import { LocaleProvider } from '../src/components/LocaleProvider';
 import { ThemeProvider } from '../src/components/ThemeProvider';
 import { THEME_ATTRIBUTE } from '../src/components/themeInitScript';
 import { pseudoArabic } from '../src/conformance/pseudoArabic';
+import { pseudoGerman } from '../src/conformance/pseudoGerman';
 import { DEFAULT_LEVEL, LEVELS, THEME_LEVELS, isThemeLevel, type ThemeLevel } from '../src/theme/levels';
+import type { MessagesOverride } from '../src/messages/messages';
 import '../src/styles.css';
 import './docs.css';
 
@@ -125,6 +127,9 @@ function ThemedDocsContainer(props: React.PropsWithChildren<DocsContainerProps>)
   );
 }
 
+/** The test translations, by the locale their dates and numbers are in. */
+const TRANSLATIONS: Record<string, MessagesOverride | undefined> = { de: pseudoGerman, ar: pseudoArabic };
+
 /**
  * The toolbar is built from `THEME_LEVELS`, so a new rung of the ladder appears
  * here without this file being edited. The old setup pinned `defaultTheme` to
@@ -161,10 +166,11 @@ const preview: Preview = {
         ],
       },
     },
-    // The components' own words (ADR 0024), in English or in the test
-    // translation. A word still in Latin letters is the story's, or one no
-    // translation can reach. It leaves the direction alone: a real Arabic page
-    // is this and `Right to left` together.
+    // The components' own words (ADR 0024), in English or in a test
+    // translation: German for long words, Arabic for another script. A word
+    // that stays English is the story's, or one no translation can reach. It
+    // leaves the direction alone: a real Arabic page is this and `Right to
+    // left` together.
     language: {
       description: "Language of the components' own words",
       toolbar: {
@@ -173,6 +179,7 @@ const preview: Preview = {
         dynamicTitle: true,
         items: [
           { value: 'en', title: 'English' },
+          { value: 'de', title: 'Test German', right: 'English, as long as German' },
           { value: 'ar', title: 'Test Arabic', right: 'English in Arabic letters' },
         ],
       },
@@ -189,7 +196,7 @@ const preview: Preview = {
     (Story, context) => {
       const selected = context.globals.level;
       const level = isThemeLevel(selected) ? selected : DEFAULT_LEVEL;
-      const arabic = context.globals.language === 'ar';
+      const messages = TRANSLATIONS[context.globals.language as string];
       const direction = context.globals.direction === 'rtl' ? 'rtl' : 'ltr';
 
       // The preview iframe's own <html> carries the attribute so that the page
@@ -210,8 +217,8 @@ const preview: Preview = {
         React.createElement(DirectionProvider, {
           direction,
           children: React.createElement(LocaleProvider, {
-            locale: arabic ? 'ar' : undefined,
-            messages: arabic ? pseudoArabic : undefined,
+            locale: messages && context.globals.language,
+            messages,
             children: React.createElement(Story),
           }),
         }),
