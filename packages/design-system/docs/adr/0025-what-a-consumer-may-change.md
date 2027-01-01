@@ -21,7 +21,7 @@ missing is where that stops.
 3. **`ds-lint` holds this, with the rules for type and colour, and it is in the package.** A rule in a package of its own
    could be at another version than the parts it is about. An app that has the system has its rules, and a new version
    brings the new ones.
-4. **An app runs it in CI at zero.** One that has findings already starts a list with `--adopt`, and the list only shrinks:
+4. **An app runs it in CI at zero.** One that has findings already starts a list with `--adopt`, once for each rule, and the list only shrinks:
    an entry with nothing left fails, and so does one more of the same.
 
 ## Consequences

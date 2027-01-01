@@ -36,8 +36,8 @@
  * `"count"`, exactly that many: one more fails, and so does one fewer.
  *
  * A codebase that has findings already starts with `--adopt "<reason>"`, which writes each one to the file with its
- * count. It does that once for a kind, so that a kind new in a later version can be taken on with `--only`. From then
- * on the file only shrinks: `--prune` takes out what is fixed, and nothing adds to it but a person.
+ * count. It does that once for a rule, so that the rules a later version brings can be taken on the same way, and a new
+ * finding of an old rule cannot. Otherwise the file only shrinks: `--prune` takes out what is fixed.
  *
  * Exits 0 when clean, 1 on a finding, and 2 when it could not do what was asked.
  */
@@ -80,8 +80,8 @@ export interface FileException {
   reason: string;
   /** How many findings it excuses. Without it, every one with this text. */
   count?: number;
-  /** The kind of rule it was adopted under, which is how `--adopt` knows that it has run. */
-  kind?: RuleFamily;
+  /** The rule it was adopted for, which is how `--adopt` knows that it has run. */
+  rule?: string;
 }
 
 const FIXES: Record<string, string> = Object.fromEntries(
@@ -176,9 +176,9 @@ export function applyExceptionsFile(
 /** One entry for each finding of a file with the same text, with how many there are. */
 export function exceptionsFor(findings: readonly LintFinding[], reason: string): FileException[] {
   const entries = new Map<string, FileException & { count: number }>();
-  for (const { file, match, family } of findings) {
+  for (const { file, match, ruleId } of findings) {
     const key = `${file}\n${match.trim()}`;
-    const entry = entries.get(key) ?? { file, match: match.trim(), reason, count: 0, kind: family };
+    const entry = entries.get(key) ?? { file, match: match.trim(), reason, count: 0, rule: ruleId };
     entry.count++;
     entries.set(key, entry);
   }
@@ -247,7 +247,7 @@ const USAGE = [
   `  --only <kind>               check one kind: ${FAMILIES.join(', ')}`,
   '  --roles-only                also refuse a size, weight or face of the scale without a role',
   '  --exceptions-file <json>    the findings that are allowed, each with its reason',
-  '  --adopt "<reason>"          list every finding there is now in that file, once for each kind',
+  '  --adopt "<reason>"          list every finding there is now in that file, once for each rule',
   '  --prune                     take out of that file what is fixed',
   '  --exceptions                also print every exception',
   '  --no-inline-exceptions      refuse a ds-allow-type: comment, so that the file is the only way',
@@ -330,12 +330,14 @@ function lint(argv: readonly string[], log: typeof console.log, error: typeof co
 
   if (adopt !== undefined) {
     const before = existsSync(exceptionsFile!) ? readExceptionsFile(exceptionsFile!) : [];
-    const listed = [...before.map((entry) => entry.kind), ...applyExceptionsFile(findings, before).excused.map((f) => f.family)];
-    const again = families.filter((family) => listed.includes(family));
-    if (again.length) {
-      throw usageError(`--adopt takes a kind once, and ${exceptionsFile} lists ${again.join(' and ')} already. Fix the finding, or add an entry by hand.`);
+    const { remaining, excused: known } = applyExceptionsFile(findings, before);
+    const listed = new Set([...before.map((entry) => entry.rule), ...known.map((f) => f.ruleId)]);
+    const left = remaining.filter((f) => families.includes(f.family));
+    const entries = exceptionsFor(left.filter((f) => !listed.has(f.ruleId)), adopt);
+    if (left.length && !entries.length) {
+      const again = [...new Set(left.map((f) => f.ruleId))];
+      throw usageError(`--adopt takes a rule once, and ${exceptionsFile} lists ${again.join(' and ')} already. Fix the finding, or add an entry by hand.`);
     }
-    const entries = exceptionsFor(findings.filter((f) => families.includes(f.family)), adopt);
     writeExceptionsFile(exceptionsFile!, [...before, ...entries]);
     log(`ds-lint: added ${entries.length} exception(s) to ${exceptionsFile}.`);
   } else if (prune) {

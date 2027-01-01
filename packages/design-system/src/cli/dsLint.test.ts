@@ -150,7 +150,7 @@ describe('main', () => {
     expect(counted(3).code).toBe(1);
   });
 
-  it('lists the findings of a kind once, and then only shrinks the list', () => {
+  it('lists the findings of a rule once, and then only shrinks the list', () => {
     const root = tree({ 'a.css': '.a { font-size: 11px }\n.b { font-size: 11px }\n[data-slot=button] { color: red }' });
     const file = path.join(root, 'exceptions.json');
     const entries = () => JSON.parse(readFileSync(file, 'utf8')) as { match: string; count: number; reason: string }[];
@@ -163,14 +163,23 @@ describe('main', () => {
       { match: 'font-size: 11px', count: 2, reason: 'here before the check' },
       { match: '[data-slot=button] { color }', count: 1 },
     ]);
-    expect(adopt()).toMatchObject({ code: 2, out: expect.stringContaining('lists type and overrides already') });
+    expect(adopt().code).toBe(0);
+    expect(entries()).toHaveLength(2);
 
     // One fixed and one new: the count comes down, the entry with nothing left goes, and the new one still fails.
     writeFileSync(path.join(root, 'a.css'), '.a { font-size: 11px; font-weight: 650 }');
     expect(run('--exceptions-file', file, root).code).toBe(1);
+    const before = entries();
+    expect(adopt().code).toBe(1);
+    expect(entries().slice(0, 2)).toEqual(before);
+    expect(entries()[2]).toMatchObject({ match: 'font-weight: 650', rule: 'cssWeight' });
+    writeFileSync(path.join(root, 'b.css'), '.b { font-size: 12px }');
+    expect(adopt()).toMatchObject({ code: 2, out: expect.stringContaining('lists cssSize already') });
+    rmSync(path.join(root, 'b.css'));
     const pruned = run('--exceptions-file', file, '--prune', root);
-    expect(pruned).toMatchObject({ code: 1, out: expect.stringContaining('font-weight: 650') });
-    expect(entries()).toEqual([{ file: expect.any(String), match: 'font-size: 11px', reason: 'here before the check', count: 1, kind: 'type' }]);
+    expect(pruned.code).toBe(0);
+    const entry = { file: expect.any(String), reason: 'here before the check', count: 1 };
+    expect(entries()).toEqual([{ ...entry, match: 'font-size: 11px', rule: 'cssSize' }, { ...entry, match: 'font-weight: 650', rule: 'cssWeight' }]);
   });
 
   it('says nothing of an entry for a file it was not asked to read', () => {
