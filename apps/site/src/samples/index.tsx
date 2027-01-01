@@ -7,8 +7,13 @@ import EditorWorkbench from '@umbound/design-system-samples/editor';
 import { SampleHost } from '@umbound/design-system-samples/host';
 import InboxApp from '@umbound/design-system-samples/inbox';
 import KanbanBoard from '@umbound/design-system-samples/kanban';
+import { SaasLandingPage } from '@umbound/design-system-samples/landing-page';
+import { ObservabilityConsole } from '@umbound/design-system-samples/observability';
+import { PullRequestPage } from '@umbound/design-system-samples/pull-request';
+import { DEFAULT_PULL_REQUEST, DEFAULT_REVIEW_REPORT } from '@umbound/design-system-samples/review';
 import RepositorySettings from '@umbound/design-system-samples/settings';
-import { DEFAULT_PULL_REQUEST, DEFAULT_REVIEW_REPORT, LinkProvider, ObservabilityConsole, PullRequestPage, ReviewReportPage, SaasLandingPage } from '@umbound/design-system';
+import { LinkProvider } from '@umbound/design-system';
+import { ReviewReportPage } from '@umbound/design-system-report';
 import { SampleLink } from './SampleLink';
 
 /**

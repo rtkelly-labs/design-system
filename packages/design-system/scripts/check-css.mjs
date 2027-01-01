@@ -59,8 +59,8 @@ const THIRD_PARTY = [
 
 /** Counts as of the commit that introduced this rule. */
 const BUDGET = {
-  // Migrated: its four component classes are utilities in Badge, Divider
-  // and ExperimentsView. What is left is document-level and stays.
+  // Migrated: its four component classes are utilities in Badge and
+  // Divider. What is left is document-level and stays.
   'src/styles.css': 0,
   // Down from 455: the bare-tag prose rules and the ~70 declarations of
   // chrome-inside-prose reset are gone, replaced by @tailwindcss/typography

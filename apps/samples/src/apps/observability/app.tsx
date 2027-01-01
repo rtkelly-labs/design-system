@@ -1,11 +1,11 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { OBSERVABILITY_VIEWS, ObservabilityConsole } from '@umbound/design-system';
-import type { ObservabilityView } from '@umbound/design-system';
+import { OBSERVABILITY_VIEWS, ObservabilityConsole } from './ObservabilityConsole';
+import type { ObservabilityView } from './ObservabilityConsole';
 import { BARRED, useBar } from '../../samples/useDesktop';
 
-/** The package's console, with its pages in the desktop's menu where the desktop draws its bar. */
+/** The console, with its pages in the desktop's menu where the desktop draws its bar. */
 export default function Console() {
   const [view, setView] = useState<ObservabilityView>();
   const at = view ?? 'overview';

@@ -27,10 +27,6 @@ export const MANIFEST = {
     kind: 'runtime',
     why: 'Knows which Tailwind utilities conflict, so that a caller\u2019s class wins. Confined to src/lib/recipe.ts, which has its own slot and variant builder, and deliberately absent from the published .d.ts, so it can be replaced without a breaking change. The builder is ours because the libraries that have one cost more, on the path of every component: with tailwind-variants the file is 14.1 KB on version 3 and 28.7 KB on 4, and it is 10.5 KB with this.',
   },
-  '@tanstack/react-hotkeys': {
-    kind: 'runtime',
-    why: 'Keyboard bindings for SlideDeck (#205). Same exemption as react-table and react-virtual: a binding engine with no DOM of its own, no focus model and no ARIA — it listens, matches and fires; the components keep every keystroke\u2019s consequence. The binding tables it feeds are also the single source the docs cheatsheet renders from.',
-  },
   '@tanstack/react-table': {
     kind: 'runtime',
     why: 'Headless data table state engine for DataTable (sorting and pagination; a caller with a table of its own can bring more). Not a counter-example to the one-primitive-library rule: it has no DOM, no focus model and no ARIA, which is why DataTable writes its own semantics — and why neither primitive library replaces it.',
@@ -145,16 +141,15 @@ export const MANIFEST = {
     why: 'Detects unused and unlisted dependencies, files and exports. The usage half of this check; the reason half is this script.',
   },
   storybook: { kind: 'dev', why: 'The docs and review surface, and what both visual suites screenshot.' },
-  tsup: { kind: 'dev', why: 'Writes the JavaScript in `dist/`, one file per source module. The declarations are `scripts/build-types.mjs`.' },
-  rolldown: { kind: 'dev', why: 'Runs `rolldown-plugin-dts`. The version Vite already brings.' },
-  'rolldown-plugin-dts': {
+  tsup: { kind: 'dev', why: 'Runs the build. What it builds, and how, is the preset every published package shares.' },
+  '@umbound/design-system-packaging': {
     kind: 'dev',
-    why: 'Bundles the declarations TypeScript 7 emits into `dist/index.d.ts`. `tsup` has a step for this, but it needs the API that ended with 6.',
+    why: 'This repository\u2019s own build, packed check and staging, the same for every published package (ADR 0022). It is private, and brings the tools that write `dist/` and its declarations.',
   },
   typescript: { kind: 'dev', why: 'The compiler API that typescript-eslint and the scripts read. Held on 6: `import ts from \'typescript\'` gives only the version on 7, whose API is new and under other names. It moves when typescript-eslint and react-docgen-typescript (`apps/site`) do; our own scripts can then import the old API from `@typescript/typescript6`.' },
   '@typescript/native': {
     kind: 'dev',
-    why: 'TypeScript 7 (`npm:typescript@7`), for `pnpm typecheck` and the declarations in `dist/`. Goes away when `typescript` itself moves to 7.',
+    why: 'TypeScript 7 (`npm:typescript@7`), for `pnpm typecheck`. Goes away when `typescript` itself moves to 7.',
   },
   vite: { kind: 'dev', why: 'Underlies the Storybook builder.' },
   vitest: {

@@ -147,6 +147,17 @@ name it after the package's own:
 To draw the same thing twice, use `<ThemeProvider defaultLevel="slate" scoped>`, wait for `document.fonts.ready`, and turn
 off transitions and animations. `scoped` stops the theme following the reader's stored choice or their system.
 
+## Packages beside this one
+
+Components for one use are packages of their own, at the same version as this one. Each README has the line to add to your
+stylesheet.
+
+| | |
+|---|---|
+| [`@umbound/design-system-slides`](https://github.com/umbound/design-system/tree/main/packages/design-system-slides) | presentations: `Slide` and `SlideDeck` |
+| [`@umbound/design-system-site-kit`](https://github.com/umbound/design-system/tree/main/packages/design-system-site-kit) | a website and its blog: `Hero`, `FeatureGrid`, `PricingGrid`, `CTASection`, `BlogPost`, `StatusPage` |
+| [`@umbound/design-system-report`](https://github.com/umbound/design-system/tree/main/packages/design-system-report) | a `.tsx` file to one HTML report or PDF, and `ReviewReportPage` |
+
 ## For agents
 
 The package ships skills in `skills/`: how to use it, and how to judge the result. Every export, prop and token is in

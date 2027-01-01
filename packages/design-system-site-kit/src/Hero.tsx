@@ -1,0 +1,92 @@
+import { useId } from 'react';
+import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
+import { cn, PageTitle } from '@umbound/design-system';
+import type { SectionAlign } from './SectionGrid';
+
+export interface HeroProps
+  extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'children' | 'className'> {
+  /** The page's headline, rendered as its one `<h1>` through `PageTitle`. */
+  title: ReactNode;
+  /** A line under the headline, in the primary accent. */
+  subtitle?: string;
+  /**
+   * A short marker above the headline — normally a `Badge`: a release, a
+   * category, a status.
+   */
+  eyebrow?: ReactNode;
+  /**
+   * The calls to action, in a row under the headline that wraps on a narrow
+   * screen — normally one or two `Button`s, the first the one you want pressed.
+   */
+  actions?: ReactNode;
+  /**
+   * The hero's media, below the actions — a screenshot, a terminal, a code
+   * sample. Give it its own width; the hero does not constrain it.
+   */
+  children?: ReactNode;
+  /** Draw the title in a double-ruled box and not over a line, where the headline is the page's one heavy object. */
+  framed?: boolean;
+  /** Where the headline and actions sit — `center` (the default) or `start`. */
+  align?: SectionAlign;
+  /** Merged into the `<section>`'s classes. */
+  className?: string;
+}
+
+const ALIGN: Record<SectionAlign, { root: string; actions: string }> = {
+  center: { root: 'text-center', actions: 'justify-center' },
+  start: { root: 'text-left', actions: 'justify-start' },
+};
+
+/**
+ * The opening section of a marketing page: an eyebrow, the headline, a line
+ * under it, the calls to action and an optional piece of media.
+ *
+ * Every slot is the caller's. The hero holds no copy, no product name and no
+ * default buttons, so one component opens a product launch and a project site
+ * without either knowing about the other. The headline is the page's `<h1>`,
+ * and it names the section.
+ *
+ * @example
+ * ```tsx
+ * <Hero
+ *   eyebrow={<Badge accent="primary">New</Badge>}
+ *   title="Ship the thing"
+ *   subtitle="One line on why."
+ *   actions={<Button href="/start" variant="tertiary" size="lg">Start</Button>}
+ * />
+ * ```
+ */
+export function Hero(
+  { ref, title, subtitle, eyebrow, actions, children, framed = false, align = 'center', className, ...props }: HeroProps & RefAttributes<HTMLElement>,
+) {
+  const titleId = useId();
+
+  return (
+    <section
+      ref={ref}
+      data-slot="hero"
+      aria-labelledby={titleId}
+      {...props}
+      className={cn('mb-16', ALIGN[align]?.root, className)}
+    >
+      {eyebrow ? (
+        <span data-slot="hero-eyebrow" className="mb-6 inline-block">
+          {eyebrow}
+        </span>
+      ) : null}
+      <PageTitle id={titleId} subtitle={subtitle} framed={framed}>
+        {title}
+      </PageTitle>
+      {actions ? (
+        <div data-slot="hero-actions" className={cn('mt-10 flex flex-wrap gap-5', ALIGN[align]?.actions)}>
+          {actions}
+        </div>
+      ) : null}
+      {children ? (
+        <div data-slot="hero-media" className="mt-14">
+          {children}
+        </div>
+      ) : null}
+    </section>
+  );
+}

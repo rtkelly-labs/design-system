@@ -39,6 +39,41 @@ opens and closes. Do your fetching first and pass the data in.
 and no `--pdf`, and the command says so.
 
 Start from `dist/templates/template.tsx`. `dist/templates/sample.tsx` is a full example. `renderReport()` and
-`renderReports()` do the same from code.
+`renderReports()` do the same from code. The package is ES modules only, and has the same version as
+`@umbound/design-system`: install the two at one version.
+
+## The review report page
+
+`ReviewReportPage` is the document a comparison tool emits for a pull request: the verdict, its provenance, the figures,
+measured drift with its direction, records by identity, then every changed file as a line diff. It takes one object,
+`ReviewReportData`, and is drawn from the design system's review parts. `dist/templates/review.tsx` is one to copy:
+
+```tsx
+import { ReviewReportPage, type ReviewReportData } from '@umbound/design-system-report';
+
+const report: ReviewReportData = {
+  title: 'Parquet.SourceGenerator review',
+  outcome: 'none',
+  verdict: 'Delta only.',
+  provenance: [{ label: 'Baseline role', value: 'merge-base' }],
+  files: [],
+};
+
+export default function Review() {
+  return <ReviewReportPage report={report} />;
+}
+```
+
+It has no client script, so `ds-report` renders it as it is. An app can draw the same page from the same data. There, add
+one line to the stylesheet that imports the design system, so that Tailwind reads this package's classes too:
+
+```css
+@import "@umbound/design-system/styles.css";
+@import "@umbound/design-system-report/styles.css";
+```
+
+A report rendered by `ds-report` does not need the line: its CSS is compiled from its own markup.
+
+In a browser bundle the package is `ReviewReportPage` and nothing else. The generator needs Node.
 
 MIT © Ryan Kelly

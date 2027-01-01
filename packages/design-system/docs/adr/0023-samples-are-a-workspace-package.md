@@ -12,8 +12,8 @@ apps, and the two drifted apart.
 
 1. **`apps/samples` is in the pnpm workspace and links to the package**, with one install and one lockfile for the whole
    repository.
-2. **An app has one source, in `apps/samples`.** The site imports `calendar`, `editor`, `inbox`, `kanban` and `settings`
-   from there. No copy is kept in the site, and no build step makes one.
+2. **An app has one source, in `apps/samples`.** The site imports the ones it shows from there. No copy is kept in the
+   site, and no build step makes one.
 3. **What a link cannot show is checked by packing the package.** `pnpm check:pack` compares the tarball with `files`,
    `exports` and `bin`, then installs it in an empty project and imports it.
 4. **They must build before anything merges.** They are documentation, and the package is what breaks them.

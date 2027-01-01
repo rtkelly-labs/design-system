@@ -36,8 +36,6 @@ const ONE_SIDED: Readonly<Record<string, Reason>> = {
   'docs/figures/Steps.tsx': 'joins two marks',
   'docs/figures/Timeline.tsx': 'joins two marks',
   'review/KeyedDiff.tsx': 'table rule',
-  'review/PullRequestPage.tsx': 'heading rule',
-  'review/ReviewReportPage.tsx': 'table rule',
 };
 
 const COMPONENTS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'components');

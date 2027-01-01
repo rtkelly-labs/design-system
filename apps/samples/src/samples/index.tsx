@@ -1,15 +1,13 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import {
-  DEFAULT_PULL_REQUEST,
-  DEFAULT_REVIEW_REPORT,
-  GeneratedBackground,
-  PullRequestPage,
-  ReviewReportPage,
-  SaasLandingPage,
-  terrainMeshBackground,
-} from '@umbound/design-system';
+import { GeneratedBackground, terrainMeshBackground } from '@umbound/design-system';
+import { ReviewReportPage } from '@umbound/design-system-report';
+import { DEFAULT_PULL_REQUEST, DEFAULT_REVIEW_REPORT } from '@/data/review';
+import { SaasLandingPage } from '@/apps/landing-page/SaasLandingPage';
+import { PullRequestPage } from '@/apps/pull-request/PullRequestPage';
+import { ExperimentsView } from '@/apps/experiments/ExperimentsView';
+import { DesignSandbox } from '@/apps/design-sandbox/DesignSandbox';
 import DocsHomePage from '@/apps/docs-home/page';
 import ThreeSidesPage from '@/apps/three-sides/page';
 import SpiralPage from '@/apps/spiral/page';
@@ -98,6 +96,16 @@ const SAMPLE_PAGES: Record<string, (props: { title?: string }) => ReactNode> = {
     </main>
   ),
   sandbox: () => <Sandbox />,
+  experiments: () => (
+    <main id="main-content">
+      <ExperimentsView />
+    </main>
+  ),
+  'design-sandbox': () => (
+    <main id="main-content">
+      <DesignSandbox />
+    </main>
+  ),
   'atomic-ladder': () => <AtomicLadder />,
   'card-palette': () => <CardStage card="palette" />,
   'card-type': () => <CardStage card="type" />,

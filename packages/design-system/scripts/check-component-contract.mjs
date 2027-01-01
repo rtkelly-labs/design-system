@@ -67,9 +67,9 @@ const PROVIDERS = {
 /** Counts on the day this landed. Lower a line in the same commit as it is paid down; delete at zero. */
 const BUDGET = {
   untested: 0,
-  inlineStyle: 26,
+  inlineStyle: 10,
   classCalc: 1,
-  slotReach: 2,
+  slotReach: 0,
 };
 
 /** Takes content and not composition: whole pages, demos and one internal part. */
@@ -83,13 +83,6 @@ const CLASS_ONLY = ['ref', 'spread'];
  * does not get one.
  */
 const KNOWN_GAPS = {
-  BlogPost: CLOSED,
-  DesignSandbox: CLOSED,
-  ExperimentsView: CLOSED,
-  LoremIpsumPost: CLOSED,
-  SaasLandingPage: CLOSED,
-  Slide: CLOSED,
-  SlideDeck: CLOSED,
 
   // Parts the package keeps to itself.
   FieldItem: CLOSED,

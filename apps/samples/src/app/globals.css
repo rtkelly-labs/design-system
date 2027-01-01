@@ -1,0 +1,6 @@
+/* The one stylesheet here, and it only imports: the design system's, then the line of each package beside it, which has
+ * Tailwind read that package's classes. Styling is utilities on the markup (AGENTS.md, "Styling is Tailwind only"). */
+@import "@umbound/design-system/styles.css";
+@import "@umbound/design-system-report/styles.css";
+@import "@umbound/design-system-site-kit/styles.css";
+@import "@umbound/design-system-slides/styles.css";

@@ -45,8 +45,8 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
 
-      - name: Build the Design System
-        run: pnpm --filter @umbound/design-system build
+      - name: Build the Packages
+        run: pnpm build
 
       - name: Build Storybook
         working-directory: apps/samples

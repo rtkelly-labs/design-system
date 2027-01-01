@@ -1,5 +1,5 @@
 {
-  // What `scripts/build-types.mjs` emits declarations from: the published entry point and what it reaches,
+  // What the shared build (`packages/packaging`) emits declarations from: the published entry point and what it reaches,
   // so a story or a test with a type error does not fail the build.
   "extends": "./tsconfig.json",
   "compilerOptions": {

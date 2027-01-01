@@ -33,7 +33,7 @@ const program = ts.createProgram([ENTRY], {
 });
 const checker = program.getTypeChecker();
 const source = program.getSourceFile(ENTRY);
-if (!source) throw new Error('The design system is not built. Run `pnpm --filter @umbound/design-system build` first.');
+if (!source) throw new Error('The design system is not built. Run `pnpm build` at the repository root first.');
 const exported = new Map(checker.getExportsOfModule(checker.getSymbolAtLocation(source)).map((one) => [one.name, one]));
 
 /** The values a type allows, or `undefined` when it is not a short list of them. */

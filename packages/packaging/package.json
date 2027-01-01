@@ -1,0 +1,31 @@
+{
+  "name": "@umbound/design-system-packaging",
+  "version": "0.0.0",
+  "private": true,
+  "description": "How every published package here is built, packed and staged. Not published.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/preset.d.mts",
+      "default": "./src/preset.mjs"
+    },
+    "./module-graph": "./src/module-graph.mjs",
+    "./packages": "./src/packages.mjs"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "check:deps": "knip --no-progress --include dependencies,unlisted,unresolved"
+  },
+  "dependencies": {
+    "@typescript/native": "npm:typescript@^7.1.2",
+    "esbuild": "0.28.2",
+    "rolldown": "^1.6.0",
+    "rolldown-plugin-dts": "^0.31.3",
+    "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "knip": "^6.59.0",
+    "tsup": "^9.0.0",
+    "vitest": "^5.1.2"
+  }
+}

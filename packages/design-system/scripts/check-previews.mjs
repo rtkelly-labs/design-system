@@ -33,11 +33,8 @@ const EXEMPT = {
   'src/components/calendar.tsx': 'Internal to the date fields.',
   'src/components/docs/DocsLinkProvider.tsx': 'A context provider. It draws nothing.',
   'src/components/docs/mdxComponents.tsx': 'A mapping object handed to MDXProvider, not a component.',
-  'src/components/experiments/DesignSandbox.tsx': 'A bench for trying themes, not a component.',
-  'src/components/experiments/ExperimentsView.tsx': 'A bench for trying ideas, not a component.',
   'src/components/fieldFrame.tsx': 'Internal to the form controls.',
   'src/components/ResetButton.tsx': 'Internal to A11ySettings and DisplaySettings.',
-  'src/components/marketing/SectionGrid.tsx': 'Internal to the marketing sections.',
 };
 
 const files = readdirSync(path.join(ROOT, 'src'), { recursive: true })

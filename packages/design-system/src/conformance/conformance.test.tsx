@@ -36,22 +36,11 @@ type Rule =
   /** The server's markup is what the client draws first. */
   | 'hydrates';
 
-/** Whole pages and demos, which take content and not composition, and a few older components. */
-const CLOSED: Rule[] = ['ref', 'props', 'className', 'style'];
-
 /**
  * What does not hold yet. The list only shrinks: fixing a component fails its test until its entry
  * goes too, and a new component does not get one.
  */
-const KNOWN_GAPS: Record<string, Rule[]> = {
-  BlogPost: CLOSED,
-  DesignSandbox: CLOSED,
-  ExperimentsView: CLOSED,
-  LoremIpsumPost: CLOSED,
-  SaasLandingPage: CLOSED,
-  Slide: CLOSED,
-  SlideDeck: CLOSED,
-};
+const KNOWN_GAPS: Record<string, Rule[]> = {};
 
 /** The first set of props that puts a component's elements in the document. */
 function mountable({ Component, candidates }: Subject): Props | undefined {

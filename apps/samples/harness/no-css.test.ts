@@ -2,7 +2,7 @@
  * Styling here is Tailwind utilities on the markup, nothing else (AGENTS.md,
  * "Styling is Tailwind only"). This fails on any stylesheet file, on a `<style>`
  * element or a stylesheet built in script, and on a CSS rule written out in a
- * string. The package's stylesheet is imported by `src/app/layout.tsx`. What Tailwind cannot express is
+ * string. `src/app/globals.css` is the one stylesheet, and it holds only the packages' imports. What Tailwind cannot express is
  * listed in ALLOWED with its reason; an entry that no longer matches fails too,
  * so the list cannot outlive what it excuses.
  *
@@ -21,6 +21,8 @@ const ROOT = path.join(import.meta.dirname, '..');
 const SKIP_DIRS = new Set(['.next', 'out', 'temp', 'compendium', 'storybook-static', 'results']);
 const SOURCE = /\.(?:[cm]?[jt]sx?|html?)$/;
 const STYLESHEET = /\.(?:css|scss|sass|less|pcss|styl)$/;
+/** Where the packages' stylesheets are imported. A package beside the design system has a line of its own, which only a stylesheet can import. */
+const IMPORTS = 'src/app/globals.css';
 
 // Built by concatenation so this file does not match its own patterns.
 const LT = '<';
@@ -64,6 +66,11 @@ const ALLOWED: ReadonlyArray<{ file: string; match: string; why: string }> = [
     match: '!important',
     why: 'the skeleton rules must override every utility on the captured page, pseudo-elements included, which inline styles cannot reach',
   },
+  {
+    file: 'src/stories/components/StatusPage.stories.tsx',
+    match: "code: { control: 'text' }",
+    why: "not a rule: the control of the story's `code` argument, a prop named as an element is",
+  },
 ];
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -90,8 +97,13 @@ export function findStyles(text: string): Array<{ name: string; text: string }> 
 const files = walk(ROOT);
 
 test('there is no stylesheet file', () => {
-  const stray = files.filter((f) => STYLESHEET.test(f));
+  const stray = files.filter((f) => STYLESHEET.test(f) && f !== IMPORTS);
   assert.deepEqual(stray, [], 'style with Tailwind utilities on the markup, not a stylesheet file (AGENTS.md)');
+});
+
+test('the one stylesheet only imports the packages', () => {
+  const lines = readFileSync(path.join(ROOT, IMPORTS), 'utf8').replaceAll(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((line) => line.trim());
+  assert.deepEqual(lines.filter((line) => !/^@import "@umbound\/design-system(?:-[a-z-]+)?\/styles\.css";$/.test(line)), []);
 });
 
 test('no <style> element, script-built stylesheet or CSS rule in source, beyond the allowlist', () => {

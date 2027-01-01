@@ -1,4 +1,5 @@
-import { ContrastIcon, Feature, FeatureGrid, LayersIcon, PaletteIcon, PointerIcon, SquareIcon } from '@umbound/design-system';
+import { ContrastIcon, LayersIcon, PaletteIcon, PointerIcon, SquareIcon } from '@umbound/design-system';
+import { Feature, FeatureGrid } from '@umbound/design-system-site-kit';
 
 export function Principles() {
   return (

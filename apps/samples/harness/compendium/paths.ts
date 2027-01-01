@@ -932,6 +932,46 @@ export const SAMPLE_PATHS: readonly SamplePathGroup[] = [
     ],
   },
   {
+    slug: 'experiments',
+    paths: [
+      { id: 'default', label: 'The index', description: 'A card for each experiment, with its status and how many parts it holds.', kind: 'default', fullPage: true },
+      {
+        id: 'last',
+        label: 'The last card',
+        description: 'The end of the list, at the top of the window.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('heading', { level: 3 }).last().evaluate((node) => node.scrollIntoView());
+        },
+      },
+    ],
+  },
+  {
+    slug: 'design-sandbox',
+    paths: [
+      { id: 'default', label: 'Components', description: 'Cards, callouts, a form and a table on the level chosen above them.', kind: 'default', fullPage: true },
+      {
+        id: 'slides',
+        label: 'Presentation deck',
+        description: 'A deck of slides in the same page.',
+        kind: 'view',
+        drive: async (page) => {
+          await page.getByRole('button', { name: 'Presentation deck' }).click();
+        },
+      },
+      {
+        id: 'post',
+        label: 'Editorial blog',
+        description: 'A whole post, with a summary, code and a note.',
+        kind: 'view',
+        fullPage: true,
+        drive: async (page) => {
+          await page.getByRole('button', { name: 'Editorial blog' }).click();
+        },
+      },
+    ],
+  },
+  {
     slug: 'atomic-ladder',
     paths: [
       {

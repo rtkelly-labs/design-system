@@ -46,13 +46,10 @@ const SINGLE_PAGES = { Manifesto: 'The landing page. A group of one is not a gro
  * are compositions where a props table would be noise, and saying so is cheap.
  */
 const NO_DOCS_PAGE = {
-  'Blog/LoremIpsumPost': 'A fixture post. Its API is the prose it renders.',
   'Docs/Layout/Portal': 'A composition of the whole docs chrome; the parts carry the docs.',
   'Foundations/Theme Ladder': 'Renders every Level side by side — a specimen, not an API.',
-  'Presentation/SlideDeck': 'A composition. `Slide` carries the props table.',
   'SaaS/AdminDashboard': 'Two applications composed on AppShell; AppShell carries the props table.',
   'SaaS/LandingPage': 'A product mockup, not a published component API.',
-  'Showcase/DesignSandbox': 'An interactive sandbox; it takes no props.',
 };
 
 /**

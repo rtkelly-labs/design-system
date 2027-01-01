@@ -1,18 +1,19 @@
 name: Publish dev version (command)
 
-# Comment `/publish-dev` on a PR to STAGE that branch on npm as
-# `<version>-dev.<pr>.<short-sha>` under the `dev` dist-tag, for trialling
-# design-system changes in a consumer (e.g. the blog) before merging. A staged
-# version is not installable: a maintainer approves it with 2FA first
-# (`npm stage approve <stage-id>`, or the Staged Packages tab on npmjs.com).
-# Then:
+# Comment `/publish-dev` on a PR to STAGE that branch on npm, every published
+# package at `<version>-dev.<pr>.<short-sha>` under the `dev` dist-tag, for
+# trialling design-system changes in a consumer (e.g. the blog) before merging.
+# A staged version is not installable: a maintainer approves each package with
+# 2FA first (`npm stage approve <stage-id>`, or the Staged Packages tab on
+# npmjs.com). Then, for a package:
 #
-#   pnpm add @umbound/design-system@<exact-version>   # pin the build
-#   pnpm add @umbound/design-system@dev               # latest dev build
+#   pnpm add <package>@<exact-version>   # pin the build
+#   pnpm add <package>@dev               # latest dev build
 #
 # npm trusted publishing only trusts publish-package.yml, so this workflow
 # doesn't stage anything itself — it dispatches publish-package.yml on the PR's
-# head branch with dev=true. That workflow comments the stage id on the PR.
+# head branch with dev=true. That workflow comments the stage ids, and the
+# command that installs them, on the PR.
 #
 # Human-gated: only OWNER/MEMBER/COLLABORATOR comments trigger it.
 
@@ -77,35 +78,38 @@ jobs:
           exit 1
 
       - name: Dispatch publish workflow on the PR branch
+        # A branch name is chosen by whoever pushed it, so it reaches the shell
+        # as a variable's value and never as text in the command.
         env:
           GH_TOKEN: ${{ github.token }}
+          PR_REF: ${{ steps.pr.outputs.ref }}
+          PR_NUMBER: ${{ github.event.issue.number }}
         run: |
           gh workflow run publish-package.yml \
-            --repo "${{ github.repository }}" \
-            --ref "${{ steps.pr.outputs.ref }}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --ref "${PR_REF}" \
             -f dev=true \
-            -f pr-number="${{ github.event.issue.number }}"
+            -f pr-number="${PR_NUMBER}"
 
       - name: Report back on the PR
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          PR_REF: ${{ steps.pr.outputs.ref }}
+          PR_SHA: ${{ steps.pr.outputs.sha }}
         with:
           script: |
-            const ref = '${{ steps.pr.outputs.ref }}';
-            const sha = '${{ steps.pr.outputs.sha }}';
+            const ref = process.env.PR_REF;
+            const sha = process.env.PR_SHA;
             const prNum = context.issue.number;
             const runsUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/workflows/publish-package.yml`;
             const body = [
               `### Dev build of \`${ref}\` @ \`${sha}\` is being staged`,
               '',
-              `Watch the [staging workflow](${runsUrl}). If it stages a new version it comments the stage id here.`,
+              `Watch the [staging workflow](${runsUrl}). It stages every published package at one version ending \`-dev.${prNum}.${sha}\`,`,
+              'and comments here with the stage id of each and the command that installs them.',
               'If this commit\'s dev version is already staged or public, there is no new comment: the workflow summary says which.',
-              'The build is not installable until a maintainer approves it with 2FA',
-              '(`npm stage approve <stage-id>`, or the Staged Packages tab on npmjs.com). After that:',
-              '',
-              '```bash',
-              `pnpm add @umbound/design-system@dev            # latest dev build`,
-              `pnpm view @umbound/design-system dist-tags     # find the exact -dev.${prNum}.${sha} version`,
-              '```',
+              'Nothing is installable until a maintainer approves each package with 2FA',
+              '(`npm stage approve <stage-id>`, or the Staged Packages tab on npmjs.com).',
               '',
               'In the blog, pin the exact version in `package.json`, test, and revert before merging.',
             ].join('\n');

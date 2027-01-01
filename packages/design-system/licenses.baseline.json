@@ -10,8 +10,6 @@
   "@fontsource/barlow": "OFL-1.1",
   "@fontsource/jetbrains-mono": "OFL-1.1",
   "@microcharts/react": "MIT",
-  "@tanstack/hotkeys": "MIT",
-  "@tanstack/react-hotkeys": "MIT",
   "@tanstack/react-store": "MIT",
   "@tanstack/react-table": "MIT",
   "@tanstack/react-virtual": "MIT",

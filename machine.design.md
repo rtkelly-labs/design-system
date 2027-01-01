@@ -1,7 +1,7 @@
 ---
 version: "1.0"
 name: "@umbound/design-system"
-description: "Machine-readable design tokens for Google Stitch CLI and automated parsers for rtkelly labs."
+description: "Machine-readable design tokens for Google Stitch CLI and automated parsers for umbound."
 themes:
   default: "slate"
   supported: ["slate", "sketch"]

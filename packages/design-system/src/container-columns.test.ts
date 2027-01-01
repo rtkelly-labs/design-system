@@ -16,10 +16,6 @@ const ASKS_THE_WINDOW: Readonly<Record<string, Reason>> = {
   'AppShell.tsx': 'fills the window',
   'IncidentTimeline.tsx': 'measures its own room',
   'SiteFooter.tsx': 'fills the window',
-  'experiments/DesignSandbox.tsx': 'fills the window',
-  'marketing/SectionGrid.tsx': 'fills the window',
-  'review/PullRequestPage.tsx': 'fills the window',
-  'saas/ObservabilityConsole.tsx': 'fills the window',
 };
 
 const COMPONENTS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'components');

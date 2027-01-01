@@ -1,0 +1,80 @@
+{
+  "name": "@umbound/design-system-site-kit",
+  "version": "0.0.1",
+  "description": "A personal or marketing website and its blog, built on @umbound/design-system: the hero, the feature and pricing grids, the call to action, a post, and the pages for when something is wrong",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "style": "./dist/styles.css",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint --max-warnings 0 . && ds-lint --roles-only --exceptions-file ds-exceptions.json src",
+    "check:pack": "node ../packaging/src/check-pack.mjs",
+    "check:deps": "knip --no-progress --include dependencies,unlisted,unresolved"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/umbound/design-system.git",
+    "directory": "packages/design-system-site-kit"
+  },
+  "keywords": [
+    "design-system",
+    "react",
+    "website",
+    "marketing",
+    "blog",
+    "landing-page",
+    "tailwind"
+  ],
+  "author": "Ryan Kelly",
+  "license": "MIT",
+  "peerDependencies": {
+    "@umbound/design-system": "workspace:^",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@umbound/design-system": "workspace:*",
+    "@umbound/design-system-packaging": "workspace:*",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-you-might-not-need-an-effect": "^1.4.1",
+    "jsdom": "^31.3.0",
+    "knip": "^6.59.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^5.1.2"
+  }
+}

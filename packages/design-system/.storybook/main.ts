@@ -27,7 +27,7 @@ const blogStorybookUrl = process.env.STORYBOOK_REF_BLOG_URL?.trim();
 if (blogStorybookUrl) {
   REFS.blog = {
     // Not "Blog" — this repo already has a top-level `Blog/` group of its own
-    // (BlogPost, LoremIpsumPost), and two sidebar sections by that name read as
+    // (MetadataGrid), and two sidebar sections by that name read as
     // a duplicate rather than as two tiers.
     title: 'ryankelly.dev (site)',
     url: blogStorybookUrl.replace(/\/$/, ''),

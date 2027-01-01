@@ -1,0 +1,5 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["src/check-pack.mjs", "src/version.mjs", "src/publish.mjs"],
+  "project": ["src/**/*.mjs"]
+}

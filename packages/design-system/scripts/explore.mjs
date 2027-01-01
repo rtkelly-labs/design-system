@@ -41,8 +41,6 @@ const STORIES = [
   'components-data-alertlist--selectable',
   'components-data-runtree--replay',
   'components-data-tracewaterfall--replay',
-  'saas-observabilityconsole--service-map-view',
-  'saas-observabilityconsole--traces',
   'components-layout-appshell--default',
   'components-layout-appshell--dock',
 ];

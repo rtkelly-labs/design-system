@@ -18,7 +18,7 @@
  * `tests/visual.spec.ts`, not by id, so a move between categories rewrites the
  * id strings there and regenerates nothing.
  */
-export const GROUPS = ['Guides', 'Foundations', 'Components', 'Docs', 'Blog', 'Presentation', 'SaaS', 'Showcase'] as const;
+export const GROUPS = ['Guides', 'Foundations', 'Components', 'Docs', 'Blog', 'SaaS', 'Showcase'] as const;
 
 export const CATEGORIES: Partial<Record<(typeof GROUPS)[number], readonly string[]>> = {
   Components: [
@@ -31,7 +31,6 @@ export const CATEGORIES: Partial<Record<(typeof GROUPS)[number], readonly string
     'Icons',
     'Data',
     'Code',
-    'Marketing',
     'Reports',
   ],
   Docs: ['Layout', 'Content', 'Figures'],

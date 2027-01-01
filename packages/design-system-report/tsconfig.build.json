@@ -1,5 +1,5 @@
 {
-  // What `tsup.config.ts` emits declarations from: the importable entry and what it reaches.
+  // What the shared build (`packages/packaging`) emits declarations from: the importable entry and what it reaches.
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": false,

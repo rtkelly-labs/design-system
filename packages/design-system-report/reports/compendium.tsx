@@ -69,9 +69,7 @@ const STATIC_CSS =
   '[data-component] .docs-codeblock{position:relative}' +
   '[data-component] .docs-codeblock::after{content:"";position:absolute;inset:-2px;border:2px solid var(--ds-border-strong);pointer-events:none;z-index:2}' +
   '[data-component] .docs-codeblock[data-attached]::after{top:0;border-top-width:0}' +
-  '[data-component] .docs-codeblock-bar{position:relative;z-index:1}' +
-  // A page-scale template (whole-page padding, `py-24`) shows its content, not its margins.
-  '[data-fit]>*{padding-block:1.5rem!important}';
+  '[data-component] .docs-codeblock-bar{position:relative;z-index:1}';
 function PageBox() {
   return <style>{STATIC_CSS}</style>;
 }
@@ -108,9 +106,6 @@ function Sheet({ n, head, children }: { n: number; head: string; children: React
   );
 }
 
-/** Whole-page and whole-band templates: their own page padding is trimmed, so the plate sizes to the content shown. */
-const FIT = new Set(['NotFoundPage', 'ServerErrorPage', 'StatusPage', 'Hero', 'FeatureGrid', 'PricingGrid', 'CTASection']);
-
 /**
  * One state of one component on one rung. This is the unit a diff localises to.
  *
@@ -126,7 +121,7 @@ function Cell({ plate, state, rung, node }: { plate: PlateSpec; state: string; r
         {plate.states.length > 1 && <Kicker>{words(state)}</Kicker>}
       </div>
       <ThemeProvider scoped defaultLevel={rung} className="min-w-0 flex-1 bg-surface-base p-3 text-content-primary">
-        {FIT.has(plate.component) ? <div data-fit>{node}</div> : node}
+        {node}
       </ThemeProvider>
     </div>
   );

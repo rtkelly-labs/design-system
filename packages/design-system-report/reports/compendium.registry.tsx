@@ -76,9 +76,6 @@ import * as SpinnerStories from '../../design-system/src/stories/Spinner.stories
 import * as WorkingLineStories from '../../design-system/src/stories/WorkingLine.stories';
 import * as SkeletonStories from '../../design-system/src/stories/Skeleton.stories';
 import * as EmptyStateStories from '../../design-system/src/stories/EmptyState.stories';
-import * as NotFoundPageStories from '../../design-system/src/stories/NotFoundPage.stories';
-import * as ServerErrorPageStories from '../../design-system/src/stories/ServerErrorPage.stories';
-import * as StatusPageStories from '../../design-system/src/stories/StatusPage.stories';
 import * as ChartTooltipStories from '../../design-system/src/stories/ChartTooltip.stories';
 import * as BarChartStories from '../../design-system/src/stories/BarChart.stories';
 import * as TraceWaterfallStories from '../../design-system/src/stories/TraceWaterfall.stories';
@@ -120,16 +117,7 @@ import * as CommitGraphStories from '../../design-system/src/stories/CommitGraph
 import * as GanttChartStories from '../../design-system/src/stories/GanttChart.stories';
 import * as IndexedSectionStories from '../../design-system/src/stories/IndexedSection.stories';
 import * as TreeDiagramStories from '../../design-system/src/stories/TreeDiagram.stories';
-import * as CTASectionStories from '../../design-system/src/stories/CTASection.stories';
-import * as FeatureGridStories from '../../design-system/src/stories/FeatureGrid.stories';
-import * as HeroStories from '../../design-system/src/stories/Hero.stories';
-import * as PricingGridStories from '../../design-system/src/stories/PricingGrid.stories';
-import * as BlogPostStories from '../../design-system/src/stories/BlogPost.stories';
-import * as ColophonCardStories from '../../design-system/src/stories/ColophonCard.stories';
 import * as MetadataGridStories from '../../design-system/src/stories/MetadataGrid.stories';
-import * as TrackCardStories from '../../design-system/src/stories/TrackCard.stories';
-import * as SlideStories from '../../design-system/src/stories/Slide.stories';
-import * as SlideDeckStories from '../../design-system/src/stories/SlideDeck.stories';
 import * as ReportDocumentStories from '../../design-system/src/stories/ReportDocument.stories';
 import * as StatusMarkStories from '../../design-system/src/stories/StatusMark.stories';
 import * as VerdictBandStories from '../../design-system/src/stories/VerdictBand.stories';
@@ -178,15 +166,12 @@ import { BarChart } from '../../design-system/src/components/BarChart';
 import { buttonStates, checkboxStates, inputStates, radioGroupStates, selectStates, switchStates } from './compendium.states';
 import { ReportDocument, ReportSection } from '../../design-system/src/components/ReportDocument';
 import { DrawingSheet } from '../../design-system/src/components/docs/figures/DrawingSheet';
-import { ReviewReportPage } from '../../design-system/src/components/review/ReviewReportPage';
-import { PullRequestPage } from '../../design-system/src/components/review/PullRequestPage';
-import { DEFAULT_PULL_REQUEST, DEFAULT_REVIEW_REPORT } from '../../design-system/src/components/review/samples';
 import { IndexedSection } from '../../design-system/src/components/docs/figures/IndexedSection';
 import { Glyph } from '../../design-system/src/components/Glyph';
 import { SiteLink } from '../../design-system/src/components/LinkProvider';
 import { DocsLink } from '../../design-system/src/components/docs/DocsLinkProvider';
 
-export const GROUPS = ['Foundations', 'Primitives', 'Content', 'Layout', 'Navigation', 'Forms', 'Feedback', 'Data display', 'Code', 'Figures', 'Marketing', 'Blog', 'Presentation', 'Icons'] as const;
+export const GROUPS = ['Foundations', 'Primitives', 'Content', 'Layout', 'Navigation', 'Forms', 'Feedback', 'Data display', 'Code', 'Figures', 'Blog', 'Icons'] as const;
 export type Group = (typeof GROUPS)[number];
 
 export interface PlateState {
@@ -474,9 +459,6 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'WorkingLine', group: 'Feedback', height: 38, layout: 'side', states: fromStories(WorkingLineStories, ['States']) },
   { component: 'Skeleton', group: 'Feedback', height: 65, layout: 'side', states: fromStories(SkeletonStories, ['Shapes']) },
   { component: 'EmptyState', group: 'Feedback', height: 63, layout: 'side', states: fromStories(EmptyStateStories, ['EmptySearchResult']) },
-  { component: 'NotFoundPage', rungs: ['sketch'], group: 'Feedback', height: 88, layout: 'stack', states: fromStories(NotFoundPageStories, ['Standalone']) },
-  { component: 'ServerErrorPage', rungs: ['sketch'], group: 'Feedback', height: 88, layout: 'stack', states: fromStories(ServerErrorPageStories, ['Standalone']) },
-  { component: 'StatusPage', rungs: ['sketch'], group: 'Feedback', height: 88, layout: 'stack', states: fromStories(StatusPageStories, ['Maintenance']) },
   { component: 'ChartTooltip', group: 'Data display', height: 35, layout: 'side', states: fromStories(ChartTooltipStories, ['Primary']) },
   { component: 'BarChart', group: 'Data display', height: 126, layout: 'side', states: [...fromStories(BarChartStories, ['Vertical']), custom('responsive', () => (<div style={{ height: 280 }}><BarChart responsive data={[{ label: 'Mon', value: 4 }, { label: 'Tue', value: 7 }, { label: 'Wed', value: 5 }]} /></div>))] },
   // The observability set (#407). Each plate is the component's static baseline story.
@@ -521,21 +503,10 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'GanttChart', group: 'Figures', height: 108, layout: 'stack', states: fromStories(GanttChartStories, ['ReleasePlan']) },
   { component: 'IndexedSection', group: 'Figures', height: 76, layout: 'side', states: [...fromStories(IndexedSectionStories, ['Numbered']), custom('strong', () => (<IndexedSection index="02" title="Verification" weight="strong"><p className="m-0 text-content-secondary">All tests pass.</p></IndexedSection>))] },
   { component: 'TreeDiagram', group: 'Figures', height: 53, layout: 'side', states: fromStories(TreeDiagramStories, ['Default']) },
-  { component: 'CTASection', rungs: ['sketch'], group: 'Marketing', height: 58, layout: 'stack', states: fromStories(CTASectionStories, ['Default']) },
-  { component: 'FeatureGrid', rungs: ['sketch'], group: 'Marketing', height: 84, layout: 'stack', states: fromStories(FeatureGridStories, ['Default']) },
-  { component: 'Hero', rungs: ['sketch'], group: 'Marketing', height: 101, layout: 'stack', states: fromStories(HeroStories, ['WithMedia']) },
-  { component: 'PricingGrid', rungs: ['sketch'], group: 'Marketing', height: 113, layout: 'stack', states: fromStories(PricingGridStories, ['TwoTiers']) },
-  { component: 'BlogPost', rungs: ['sketch'], group: 'Blog', height: 111, layout: 'stack', states: fromStories(BlogPostStories, ['Default']) },
-  { component: 'ColophonCard', clips: 'a decorative watermark glyph bleeds off the card', group: 'Blog', height: 71, layout: 'side', states: fromStories(ColophonCardStories, ['Default']) },
   { component: 'MetadataGrid', group: 'Blog', height: 46, layout: 'side', states: fromStories(MetadataGridStories, ['Default']) },
-  { component: 'TrackCard', group: 'Blog', height: 120, layout: 'side', states: fromStories(TrackCardStories, ['Default']) },
-  { component: 'Slide', group: 'Presentation', height: 84, layout: 'side', states: fromStories(SlideStories, ['Default']) },
-  { component: 'SlideDeck', clips: 'chrome badges straddle the slide frame', rungs: ['sketch'], group: 'Presentation', height: 128, layout: 'stack', states: fromStories(SlideDeckStories, ['DefaultDeck']) },
   { component: 'ReportDocument', rungs: ['sketch'], group: 'Content', height: 105, layout: 'side', states: [...fromStories(ReportDocumentStories, ['Minimal', 'Disclosure']), custom('section', () => (<ReportDocument title="Link Audit"><ReportSection title="Findings"><p>None.</p></ReportSection></ReportDocument>))] },
   // The review family — a report comparing a candidate with its baseline.
   // The two whole pages, trimmed to one sheet: a page's parts each have their own plate above, so these show how they compose.
-  { component: 'ReviewReportPage', rungs: ['sketch'], group: 'Data display', height: 222, layout: 'stack', states: [custom('trimmed', () => <ReviewReportPage report={{ ...DEFAULT_REVIEW_REPORT, figures: undefined, measurements: undefined, records: undefined, provenance: DEFAULT_REVIEW_REPORT.provenance.slice(0, 3), files: DEFAULT_REVIEW_REPORT.files.slice(0, 1) }} />)] },
-  { component: 'PullRequestPage', rungs: ['sketch'], group: 'Data display', height: 223, layout: 'stack', states: [custom('trimmed', () => <PullRequestPage pullRequest={{ ...DEFAULT_PULL_REQUEST, conversation: undefined, verdict: undefined, description: DEFAULT_PULL_REQUEST.description.slice(0, 1), checks: DEFAULT_PULL_REQUEST.checks.slice(0, 1), labels: undefined, reviewers: DEFAULT_PULL_REQUEST.reviewers.slice(0, 2), files: DEFAULT_PULL_REQUEST.files.slice(1, 2).map((file) => ({ ...file, hunks: file.hunks.map((hunk) => ({ ...hunk, lines: hunk.lines.slice(3, 9) })) })) }} />)] },
   { component: 'StatusMark', group: 'Data display', height: 74, layout: 'side', states: fromStories(StatusMarkStories, ['AllVocabularies']) },
   { component: 'VerdictBand', group: 'Data display', height: 109, layout: 'stack', states: fromStories(VerdictBandStories, ['Default', 'Fail']) },
   { component: 'ComparisonPoint', group: 'Data display', height: 137, layout: 'side', states: fromStories(ComparisonPointStories, ['MergeBase', 'EarlierRecord', 'NotCompared']) },

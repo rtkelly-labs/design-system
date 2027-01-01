@@ -3,7 +3,8 @@
 import { useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { Button, CloseIcon, DEFAULT_PULL_REQUEST, ShellPanel, Sparkline, cn, useAppShell } from '@umbound/design-system';
+import { Button, CloseIcon, ShellPanel, Sparkline, cn, useAppShell } from '@umbound/design-system';
+import { DEFAULT_PULL_REQUEST } from '../../data/review';
 import type { BarItem } from '../../samples/bridge';
 import { LATEST } from '../blog/posts';
 import { MIN_DAY, TODAY, hhmm } from '../calendar/model';

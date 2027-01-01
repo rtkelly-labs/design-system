@@ -55,8 +55,10 @@ const buildSamples = () => {
 };
 
 if (!process.argv.includes('--no-build')) {
-  // The site resolves the package through its exports map, so `dist/` first.
-  run(['--filter', '@umbound/design-system', 'build']);
+  // The site and the samples resolve each package through its exports map, so `dist/` first: every package they are
+  // built on, in order. Not `pnpm build`, which builds every published package, because Vercel installs only what the
+  // site depends on. The samples are one of those, and their own build is not wanted here.
+  run(['--filter', '@umbound/design-system-site^...', '--filter', '!@umbound/design-system-samples', 'build']);
   run(['--filter', '@umbound/design-system', 'build-storybook'], buildSamples());
   run(['--filter', '@umbound/design-system-site', 'build']);
 }

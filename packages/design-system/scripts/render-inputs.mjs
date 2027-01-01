@@ -86,7 +86,7 @@ export const INERT_PATHS = [
   [new RegExp(`^${PKG}(api|skills|terminal)/`), 'published artefacts no story imports'],
   [new RegExp(`^${PKG}(vitest\\.config\\.mts|eslint\\.config\\.mjs|knip\\.json|licenses\\.baseline\\.json|tsup\\.config\\.ts|tsconfig\\.build\\.json|LICENSE)$`), 'unit, lint or package-build configuration'],
   [new RegExp(`^${PKG}playwright\\.walkthrough\\.config\\.ts$`), 'the walkthrough, which is not a gate'],
-  [/^packages\/design-system-report\//, 'the second package, which depends on this one'],
+  [/^packages\/design-system-[^/]+\//, 'a package built beside this one, which depends on it'],
   [/^(README\.md|DESIGN\.md|LICENSE|vercel\.json|reference\/|docs\/)/, 'repository metadata and prose'],
   // Release train, drift, walkthrough, snapshot commands: none runs the gated
   // suites, so none can change their verdict. `ci.yml` is judged by its text.

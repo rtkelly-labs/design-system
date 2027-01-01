@@ -1,4 +1,5 @@
-import { Button, CodeBlock, CTASection, Hero } from '@umbound/design-system';
+import { Button, CodeBlock } from '@umbound/design-system';
+import { CTASection, Hero } from '@umbound/design-system-site-kit';
 import { SiteChrome } from '@/components/chrome/SiteChrome';
 import { ButtonPlayground } from '@/components/home/ButtonPlayground';
 import { Dashboard } from '@/components/home/Dashboard';

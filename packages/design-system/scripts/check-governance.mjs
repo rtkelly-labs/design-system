@@ -3,7 +3,8 @@
  *
  * Every other gate in this repo audits the design system. This one audits the gates, because the rules that govern them
  * are written in prose and prose does not fail CI: that every action is pinned, every gate is run by a workflow, every
- * command a document names exists, and a `rule N` citation resolves.
+ * command a document names exists, a `rule N` citation resolves, and every published package is built, packed and
+ * versioned the same way.
  *
  * It does not compare a written list of the gates with the ones that run. There is no such list: `--list` prints it.
  *
@@ -26,6 +27,8 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { checkManifests } from '@umbound/design-system-packaging/packages';
 
 import { REPO_ROOT } from './repo-root.mjs';
 
@@ -870,10 +873,28 @@ for (const job of jobsOf('.github/workflows/ci.yml')) {
   }
 }
 
+/* ------------------------------------------------------------------ *
+ * Rule 4 — the published packages are one release.
+ *
+ * Which packages those are, and what each manifest must hold for the one
+ * build, the one packed check and the one staging run to work on it, is
+ * `manifestProblems` in the packaging package, which has the tests. This is
+ * where it fails a pull request: a second package with a version or a build of
+ * its own is otherwise found when its release is staged.
+ * ------------------------------------------------------------------ */
+
+{
+  const published = checkManifests(REPO_ROOT);
+  for (const problem of published.problems) problems.push(`${problem} See docs/adr/0022-what-the-package-ships.md.`);
+  for (const one of published.packages) {
+    note('packages', !published.problems.some((problem) => problem.includes(one.name)), `${one.directory} — ${one.name}@${one.manifest.version}`);
+  }
+}
+
 /* ------------------------------------------------------------------ */
 
 if (listing) {
-  const sections = ['pins', 'ceilings', 'uploads', 'roster', 'names', 'scripts', 'rules', 'citations', 'render', 'verdict'];
+  const sections = ['pins', 'ceilings', 'uploads', 'roster', 'names', 'scripts', 'rules', 'citations', 'render', 'verdict', 'packages'];
   for (const section of sections) {
     const rows = census.filter((row) => row.section === section);
     if (!rows.length) continue;

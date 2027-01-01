@@ -1,10 +1,13 @@
 /* The package contract, exactly as a consumer is told to write it: the full
  * stylesheet (Tailwind, the generated theme.css, prose.css and the fonts) and
  * nothing re-declared. Tailwind scans this app's `src/` automatically; the
- * package's own `@source` covers the compiled components. The sample apps are
+ * package's own `@source` covers the compiled components, and each package
+ * built beside it has a line that does the same for its own. The sample apps are
  * files of `apps/samples`, which the scan does not reach, so they are named. */
 @import "@umbound/design-system/styles.css";
-@source "../../../samples/src/apps/{calendar,editor,inbox,kanban,settings}";
+@import "@umbound/design-system-report/styles.css";
+@import "@umbound/design-system-site-kit/styles.css";
+@source "../../../samples/src/apps/{calendar,editor,inbox,kanban,landing-page,observability,pull-request,settings}";
 @source "../../../samples/src/apps/scroll-cue.tsx";
 @source "../../../samples/src/samples";
 

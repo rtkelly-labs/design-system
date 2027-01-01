@@ -32,6 +32,11 @@ describe('deferred', () => {
     expect(deferred(['apps/samples/src/apps/kanban/board.tsx'])).toEqual({ ...ALL, site: false, samples: false });
   });
 
+  it('runs the site and the samples for the build they are built on, and not for its tests', () => {
+    expect(deferred(['packages/packaging/src/preset.mjs'])).toEqual({ ...ALL, site: false, samples: false });
+    expect(deferred(['packages/packaging/src/publish.test.mjs'])).toEqual(ALL);
+  });
+
   it('runs everything for a change to CI itself, and when the diff is empty', () => {
     expect(deferred(['.github/workflows/ci.yml'])).toEqual(NONE);
     expect(deferred(['packages/design-system/scripts/ci-scope.mjs'])).toEqual(NONE);

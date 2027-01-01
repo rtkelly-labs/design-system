@@ -123,7 +123,7 @@ function projectTag(id: string): { tag?: string } {
  * contrast failure and which is not one: no consumer can reach that combination,
  * because the component never chooses a ground and a Level never mixes.
  *
- * That cost an hour of chasing five "violations" on `SaasLandingPage` whose
+ * That cost an hour of chasing five "violations" on a landing page whose
  * measured colours matched no declared value on either Level. The real defect
  * from the same run — a `<pre>` that scrolls and cannot be focused — was
  * genuine, and is fixed.

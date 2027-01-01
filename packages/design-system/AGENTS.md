@@ -33,6 +33,8 @@ usually takes `--list`. These have names that do not explain them:
 | `pnpm tokens:build` | regenerate `src/theme.css`; needed after any change under `src/theme/` |
 | `pnpm tokens:design` | regenerate the token files and `machine.design.md` |
 | `pnpm changelog` | what a consumer would notice since the last release, or in one: `pnpm changelog v0.20.0` |
+| `pnpm version:set <x.y.z>` | write one version to every published package; from the repository root |
+| `pnpm release:stage --dry-run` | pack each published package as a release would, and print what would be staged; from the root |
 | `pnpm previews:reviewed <Name>` | record that a component's summary and drawing are still right, after its code changed |
 | `pnpm test:compose` | build layouts nobody wrote and measure them; see [`docs/testing.md`](./docs/testing.md) |
 | `pnpm slots:update` | record an intended change to the public `data-slot` names |
@@ -60,7 +62,8 @@ script can.
 1. **Squash Merge Only.**
 2. **Delete Branch on Merge.**
 3. **Linear History**: rebase onto `main`, with no merge commits.
-4. **Publishing**: CI only stages a version. A maintainer approves it with 2FA. Bump `package.json` in the pull request.
+4. **Publishing**: CI only stages a version. A maintainer approves it with 2FA. Every published package has the same
+   version and is released together: bump them all with `pnpm version:set <x.y.z>` in the pull request.
    There is no changelog to edit: a pull request's title and first paragraph are its entry, so write them for a consumer.
    A breaking one has `!` in its title and a paragraph that starts `**Breaking:**` and says what to do. CI refuses it
    without.

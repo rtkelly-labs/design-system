@@ -444,7 +444,7 @@ if (jsonOutput) {
   console.log(JSON.stringify(results, null, 2));
 } else {
   console.log('='.repeat(70));
-  console.log('  RTKELLY LABS DESIGN SYSTEM GUARDRAILS AUDIT');
+  console.log('  UMBOUND DESIGN SYSTEM GUARDRAILS AUDIT');
   console.log(`  Target: ${results.target}`);
   console.log('='.repeat(70));
 

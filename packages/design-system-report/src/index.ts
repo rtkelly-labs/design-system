@@ -3,11 +3,23 @@
  *
  * A separate package on purpose. This needs esbuild, Tailwind's compiler and a
  * TypeScript compiler to do its job; none of that belongs in the dependency
- * graph of an app that installs the design system for its components. Keeping
- * them apart also lets each version on its own clock — a fix here is not a
- * release of the components, and the report is rendered against whichever copy
- * of `@umbound/design-system` the report's own project installs.
+ * graph of an app that installs the design system for its components. The two
+ * are released together at one version, and the report is rendered against the
+ * copy of `@umbound/design-system` the report's own project installs.
  */
+
+// The page a review report is: what `templates/review.tsx` renders, and what an app draws from the same data.
+// It is all a browser gets of this package (`exports`, the `browser` condition): the rest needs Node.
+export { ReviewReportPage } from './ReviewReportPage';
+export type {
+  ReviewColumn,
+  ReviewFileGroup,
+  ReviewMeasurementTable,
+  ReviewRecordTable,
+  ReviewReportData,
+  ReviewReportPageProps,
+  ReviewValue,
+} from './ReviewReportPage';
 
 export { renderReport, renderReports } from './render';
 export type {

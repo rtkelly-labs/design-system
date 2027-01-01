@@ -111,9 +111,10 @@ jobs:
         uses: ./.github/actions/setup
 
       # The report package resolves `@umbound/design-system` through its
-      # `exports` map, so `dist/` has to exist first.
-      - name: Build Package
-        run: pnpm --filter @umbound/design-system build
+      # `exports` map, and a report resolves this package the same way, so each
+      # `dist/` has to exist first.
+      - name: Build Packages
+        run: pnpm build
 
       # Strict, with --pdf: an overflowing sheet or a lint warning fails here.
       - name: Render Manifesto
