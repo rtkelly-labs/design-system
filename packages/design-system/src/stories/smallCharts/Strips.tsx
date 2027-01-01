@@ -247,7 +247,7 @@ export function Strips({ label, bins, strips, ticks = [], marks = [], scale = 'o
                 </div>
                 {first && ticks.length > 0 && (
                   <div aria-hidden="true" className={cn('relative h-5 text-xs leading-5 whitespace-nowrap text-content-secondary tabular-nums', strips.length > 1 && 'mb-2')}>
-                    {ticks.map((t, k) => <span key={t.x} className={cn('absolute border-l border-edge-default pl-1', k % 2 === 1 && 'hidden @md:inline')} style={{ left: at(t.x) }}>{t.label}</span>)}
+                    {ticks.map((t, k) => <span key={t.x} className={cn('absolute border-l border-edge-default pl-1', k % 2 === 1 && 'hidden @md:inline', parseFloat(at(t.x)) > 80 && '@max-md:-translate-x-full @max-md:border-r @max-md:border-l-0 @max-md:pr-1 @max-md:pl-0')} style={{ left: at(t.x) }}>{t.label}</span>)}
                   </div>
                 )}
               </div>
