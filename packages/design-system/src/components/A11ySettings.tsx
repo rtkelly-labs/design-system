@@ -2,6 +2,7 @@
 
 import { cloneElement, useState, useSyncExternalStore } from 'react';
 import type { ButtonHTMLAttributes, HTMLAttributes, MouseEvent, ReactElement, ReactNode, RefAttributes } from 'react';
+import { usePopupRef } from './dialogPopupRef';
 import { AccessibilityIcon } from '../icons';
 import { cn, recipe } from '../lib/recipe';
 import { useA11y, useOptionalA11y } from './A11yProvider';
@@ -97,7 +98,7 @@ const UNDO_MS = 10_000;
 
 export interface DisplayPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'className'> {
   /** The button that opens it: one element that takes a ref and `onClick`. */
-  trigger: ReactElement<ButtonHTMLAttributes<HTMLButtonElement>>;
+  trigger: ReactElement<ButtonHTMLAttributes<HTMLButtonElement> & RefAttributes<HTMLButtonElement>>;
   /** The heading, and the panel's accessible name. The `title` message, "Display", by default. */
   title?: string;
   /** Settings of your own, above the reader's. */
@@ -146,6 +147,7 @@ export function DisplayPanel({
   const theme = useOptionalTheme();
   const toast = useOptionalToast();
   const now = { state: a11y?.state, level: theme?.level, own: own.map(({ value }) => value) };
+  const [opener, attachOpener] = usePopupRef(trigger.props.ref);
   const [open, setOpen] = useState(defaultOpen);
   const [before, setBefore] = useState(now);
 
@@ -208,6 +210,7 @@ export function DisplayPanel({
   return (
     <>
       {cloneElement(trigger, {
+        ref: attachOpener,
         type: trigger.props.type ?? 'button',
         onClick: (event: MouseEvent<HTMLButtonElement>) => {
           trigger.props.onClick?.(event);
@@ -221,6 +224,7 @@ export function DisplayPanel({
         title={title}
         open={open}
         onOpenChange={change}
+        finalFocus={opener}
         footer={<Button variant="primary" onClick={() => change(false)}>{messages.done}</Button>}
         className={className}
         labels={closeLabels}
