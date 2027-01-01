@@ -4,10 +4,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { lintSource, main } from './dsLint';
 
 describe('lintSource', () => {
-  it('runs both families by default, and one when asked', () => {
-    const source = '.a { font-size: 10px; } <p className="text-sm bg-red-500" />';
+  it('runs every family by default, and one when asked', () => {
+    const source = '.a { font-size: 10px; } <p className="text-sm bg-red-500 rounded-full" />';
     const all = lintSource('a.tsx', source).findings.map((f) => f.family);
-    expect(all).toContain('type');
+    expect(new Set(all)).toEqual(new Set(['type', 'tokens', 'form']));
     expect(lintSource('a.tsx', source, ['type']).findings.every((f) => f.family === 'type')).toBe(true);
   });
 
@@ -15,6 +15,7 @@ describe('lintSource', () => {
     const [finding] = lintSource('a.css', '.a { font-weight: 650; }', ['type']).findings;
     expect(finding).toMatchObject({ file: 'a.css', line: 1, ruleId: 'cssWeight' });
     expect(finding.fix).toContain('--ds-weight-');
+    expect(finding.intent).toBe('type');
   });
 });
 
@@ -107,6 +108,14 @@ describe('main', () => {
     expect(out).toContain('ds-allow-type: is not accepted here');
   });
 
+  it('takes a form exception with a reason, and not one without', () => {
+    expect(run('--only', 'form', tree({ 'a.tsx': '<i className="blur-lg" />{/* ds-allow-form: the one light */}' })).code).toBe(0);
+    rmSync(dir, { recursive: true, force: true });
+    const { code, out } = run('--only', 'form', tree({ 'a.tsx': '<i className="blur-lg" />{/* ds-allow-form: */}' }));
+    expect(code).toBe(1);
+    expect(out).toContain('ds-allow-form: needs a reason');
+  });
+
   it('excuses a finding recorded in the exceptions file, and nothing else', () => {
     const root = tree({ 'web/a.css': '.a { font-size: 11px; }\n.b { font-weight: 650; }' });
     const file = path.join(root, 'exceptions.json');
@@ -170,6 +179,19 @@ describe('main', () => {
     says(/nope does not exist/, path.join(root, 'nope'));
     says(/gone\.json does not exist/, '--exceptions-file', path.join(root, 'gone.json'), root);
     says(/bad\.json/, '--exceptions-file', path.join(root, 'bad.json'), root);
+  });
+
+  it('says what the broken rule enforces, and where the reasons are', () => {
+    const { code, out } = run(tree({ 'why.tsx': '<div className="rounded-full" />' }));
+    expect(code).toBe(1);
+    expect(out).toContain('Why: Edges are drawn (DESIGN.md §1)');
+    expect(out).toContain('/DESIGN.md');
+  });
+
+  it('prints every rule when asked', () => {
+    const { code, out } = run('--rules');
+    expect(code).toBe(0);
+    for (const id of ['hex', 'tailwindSize', 'radius']) expect(out).toContain(`[${id}]`);
   });
 
   it('skips a link that leads nowhere', () => {

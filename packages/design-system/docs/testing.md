@@ -63,8 +63,8 @@ and measured again, on seeds the rule was not written from. One that ends the de
 mattering is retired. A decision record is not undone by a result here.
 
 **Take the first of these that can be done**: make it impossible to put the parts together wrongly; lint it, with the same
-function the trial ran; warn while developing; write it down. The rules people follow are in
-[`DESIGN.md`](../../../DESIGN.md) §6 and §10, and one joins them when the owner says so.
+function the trial ran; warn while developing; write it down. `pnpm rules` prints the rules in force, and one joins them
+when the owner says so.
 
 **A known defect is pinned as its smallest layout, not as a seed**, because a seed becomes another walk when a part is
 added.

@@ -126,8 +126,8 @@ function valueCell(column: ReviewColumn, value: ReviewValue | undefined, key: Re
 function MeasurementTable({ table, messages, style }: { table: ReviewMeasurementTable; messages: MessagesOf<'reviewReportPage'>; style: ValueStyle }) {
   const captionId = React.useId();
   return (
-    // A wide table scrolls sideways; the region takes focus so the keyboard can scroll it too. `relative`, or the
-    // words only a screen reader gets are placed by the page, and make the page as wide as the table.
+    // A wide table scrolls sideways; the region takes focus so the keyboard can scroll it too. `relative` holds the
+    // `sr-only` words in it: they are positioned, and without it they stick out of the page and make it as wide as the table.
     <div data-slot="review-report-measurements" role="region" tabIndex={0} aria-labelledby={captionId} className="relative overflow-x-auto border-t-2 border-edge-strong">
       <table className="w-full border-collapse type-data [&_tbody_tr:last-child>*]:border-b-0">
         <caption id={captionId} className="px-3 py-2.5 text-left type-label text-content-muted">{table.caption}</caption>

@@ -207,7 +207,7 @@ export function DeployButton() {
     <div className="border-2 border-edge-strong bg-surface-raised p-6 shadow-hard-md">
       <p className="mb-4 font-mono text-sm text-content-secondary">billing-api 3f9c2e1 is ready</p>
       <Button variant="primary" onClick={() => console.log('deploy')}>
-        DEPLOY
+        Deploy
       </Button>
     </div>
   );

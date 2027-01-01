@@ -11,7 +11,7 @@
  * is not that debt.
  *
  * An exception has two possible homes. By default it is written at the site,
- * `ds-allow-type: <reason>`, printed, and failed without a reason. A consumer
+ * `ds-allow-type: <reason>` or `ds-allow-form: <reason>`, printed, and failed without a reason. A consumer
  * that wants every exception to pass a reviewer instead passes
  * `--no-inline-exceptions` and `--exceptions-file`: the marker then fails, and
  * the only way past a finding is an entry in one file that code review owns.
@@ -20,6 +20,7 @@
  *
  *   ds-lint web                                   every rule over web/
  *   ds-lint --only type web/app.css               one family
+ *   ds-lint --rules                               every rule, and what it enforces
  *   ds-lint --exceptions web                      also print every exception
  *   ds-lint --no-inline-exceptions \
  *           --exceptions-file ds-exceptions.json web
@@ -41,14 +42,17 @@ import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'n
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { TOKEN_RULES, scanTokenRules } from '../lib/tokenRules.ts';
+import { FORM_RULES, formExceptions, scanFormRules } from '../lib/formRules.ts';
+import { DESIGN_DOC, citeIntent, type Intent } from '../lib/intents.ts';
+import { TOKEN_RULES, scanTokenRules, type Finding } from '../lib/tokenRules.ts';
 import { ROLE_ONLY_RULES, TYPE_RULES, scanTypeRules, typeExceptions } from '../lib/typeRules.ts';
 import { withoutNonColours } from './colourContext.ts';
 
 /** The command was asked for something it cannot do. Exits 2, so CI can tell it from a finding. */
 const usageError = (message: string) => Object.assign(new Error(message), { name: 'UsageError' });
 
-export type RuleFamily = 'type' | 'tokens';
+export type RuleFamily = 'type' | 'tokens' | 'form';
+const FAMILIES: readonly RuleFamily[] = ['type', 'tokens', 'form'];
 
 export interface LintFinding {
   file: string;
@@ -57,11 +61,14 @@ export interface LintFinding {
   ruleId: string;
   match: string;
   fix: string;
+  /** What the rule enforces. */
+  intent: Intent;
 }
 
 export interface LintException {
   file: string;
   line: number;
+  family: RuleFamily;
   reason: string;
 }
 
@@ -74,12 +81,17 @@ export interface FileException {
   count?: number;
 }
 
-const FIXES: Record<string, string> = Object.fromEntries(
-  [...TYPE_RULES, ...ROLE_ONLY_RULES, ...TOKEN_RULES].map((rule) => [rule.id, rule.fix]),
-);
+const PUBLISHED = [...TYPE_RULES, ...ROLE_ONLY_RULES, ...TOKEN_RULES, ...FORM_RULES];
+const RULE = new Map<string, { fix: string; intent: Intent }>(PUBLISHED.map((rule) => [rule.id, rule]));
+
+/** What a finding says beside what it found. */
+function pick(ruleId: string): { fix: string; intent: Intent } {
+  const { fix, intent } = RULE.get(ruleId)!;
+  return { fix, intent };
+}
 
 /** Files a rule can be broken in: markup and styles, not data. Not `.md`, where `#525` is an issue and not a colour. */
-const LINTED = /\.(?:[cm]?[jt]sx?|css|html|mdx)$/;
+export const LINTED = /\.(?:[cm]?[jt]sx?|css|html|mdx)$/;
 
 /** Never a consumer's own source. */
 const SKIPPED_DIRS = new Set(['node_modules', 'dist', 'build', 'out', 'coverage', '.git', '.next', 'temp']);
@@ -88,23 +100,20 @@ const SKIPPED_DIRS = new Set(['node_modules', 'dist', 'build', 'out', 'coverage'
 export function lintSource(
   file: string,
   source: string,
-  families: readonly RuleFamily[] = ['type', 'tokens'],
+  families: readonly RuleFamily[] = FAMILIES,
   options: { rolesOnly?: boolean } = {},
 ): { findings: LintFinding[]; exceptions: LintException[] } {
   const findings: LintFinding[] = [];
-  if (families.includes('type')) {
-    for (const f of scanTypeRules(source, options)) {
-      findings.push({ file, line: f.line, family: 'type', ruleId: f.ruleId, match: f.match, fix: FIXES[f.ruleId] });
-    }
-  }
-  if (families.includes('tokens')) {
-    for (const f of scanTokenRules(withoutNonColours(file, source))) {
-      findings.push({ file, line: f.line, family: 'tokens', ruleId: f.ruleId, match: f.match, fix: FIXES[f.ruleId] });
-    }
-  }
-  const exceptions = families.includes('type')
-    ? typeExceptions(source).map((e) => ({ file, ...e }))
-    : [];
+  const add = (family: RuleFamily, found: readonly Finding[]) => {
+    for (const { line, ruleId, match } of found) findings.push({ file, line, family, ruleId, match, ...pick(ruleId) });
+  };
+  if (families.includes('type')) add('type', scanTypeRules(source, options));
+  if (families.includes('tokens')) add('tokens', scanTokenRules(withoutNonColours(file, source)));
+  if (families.includes('form')) add('form', scanFormRules(source));
+  const exceptions: LintException[] = [
+    ...(families.includes('type') ? typeExceptions(source).map((e) => ({ file, family: 'type' as const, ...e })) : []),
+    ...(families.includes('form') ? formExceptions(source).map((e) => ({ file, family: 'form' as const, ...e })) : []),
+  ];
   return { findings, exceptions };
 }
 
@@ -165,11 +174,10 @@ function collect(target: string): string[] {
 }
 
 function parseFamilies(value: string | undefined): RuleFamily[] {
-  const known: RuleFamily[] = ['type', 'tokens'];
   const asked = (value ?? '').split(',').filter(Boolean);
-  const unknown = asked.filter((name) => !known.includes(name as RuleFamily));
+  const unknown = asked.filter((name) => !FAMILIES.includes(name as RuleFamily));
   if (unknown.length || asked.length === 0) {
-    throw usageError(`--only takes ${known.join(' or ')}, comma-separated; got "${value ?? ''}".`);
+    throw usageError(`--only takes ${FAMILIES.join(' or ')}, comma-separated; got "${value ?? ''}".`);
   }
   return asked as RuleFamily[];
 }
@@ -180,8 +188,8 @@ function parseExceptionsPath(value: string | undefined): string {
 }
 
 const USAGE = [
-  'Usage: ds-lint [--only type|tokens] [--roles-only] [--exceptions] [--no-inline-exceptions] [--exceptions-file <json>] <file-or-dir>...',
-  "Runs the design system's published type and colour rules at budget zero.",
+  'Usage: ds-lint [--rules] [--only type|tokens|form] [--roles-only] [--exceptions] [--no-inline-exceptions] [--exceptions-file <json>] <file-or-dir>...',
+  "Runs the design system's published type, colour and form rules at budget zero.",
 ];
 
 /** The command. Returns the exit code rather than exiting, so it can be tested. */
@@ -197,7 +205,7 @@ export function main(argv: readonly string[], log = console.log, error = console
 
 function lint(argv: readonly string[], log: typeof console.log, error: typeof console.error): number {
   const targets: string[] = [];
-  let families: RuleFamily[] = ['type', 'tokens'];
+  let families: readonly RuleFamily[] = FAMILIES;
   let rolesOnly = false;
   let showExceptions = false;
   let inlineAllowed = true;
@@ -211,7 +219,10 @@ function lint(argv: readonly string[], log: typeof console.log, error: typeof co
     else if (arg === '--no-inline-exceptions') inlineAllowed = false;
     else if (arg === '--exceptions-file') exceptionsFile = parseExceptionsPath(argv[++i]);
     else if (arg.startsWith('--exceptions-file=')) exceptionsFile = parseExceptionsPath(arg.slice('--exceptions-file='.length));
-    else if (arg === '--help' || arg === '-h') {
+    else if (arg === '--rules') {
+      for (const rule of PUBLISHED) log(`${rule.label}  [${rule.id}]\n    ${rule.fix}\n    Why: ${citeIntent(rule.intent)}`);
+      return 0;
+    } else if (arg === '--help' || arg === '-h') {
       for (const line of USAGE) log(line);
       return 0;
     } else if (arg.startsWith('-')) throw usageError(`${arg} is not an option. See ds-lint --help.`);
@@ -225,10 +236,10 @@ function lint(argv: readonly string[], log: typeof console.log, error: typeof co
   for (const target of targets) {
     for (const file of collect(target)) {
       const rel = path.relative(process.cwd(), file).split(path.sep).join('/');
-      // Both families are read whatever --only says, so an entry for the other one is not called stale.
+      // Every family is read whatever --only says, so an entry for another one is not called stale.
       const result = lintSource(rel, readFileSync(file, 'utf8'), undefined, { rolesOnly });
       findings.push(...result.findings);
-      if (families.includes('type')) inline.push(...result.exceptions);
+      inline.push(...result.exceptions.filter((e) => families.includes(e.family)));
     }
   }
 
@@ -247,12 +258,12 @@ function lint(argv: readonly string[], log: typeof console.log, error: typeof co
   // brings back the finding it hid, which then needs a step or a file entry.
   const refused = inlineAllowed ? inline.filter((e) => !e.reason) : inline;
 
-  for (const f of findings) error(`${f.file}:${f.line}  ${f.match}  [${f.family}/${f.ruleId}]\n    ${f.fix}`);
+  for (const f of findings) error(`${f.file}:${f.line}  ${f.match}  [${f.family}/${f.ruleId}]\n    ${f.fix}\n    Why: ${citeIntent(f.intent)}`);
   for (const e of refused) {
     error(
       inlineAllowed
-        ? `${e.file}:${e.line}  ds-allow-type: needs a reason after the colon.`
-        : `${e.file}:${e.line}  ds-allow-type: is not accepted here. Use a role${
+        ? `${e.file}:${e.line}  ds-allow-${e.family}: needs a reason after the colon.`
+        : `${e.file}:${e.line}  ds-allow-${e.family}: is not accepted here. ${e.family === 'type' ? 'Use a role' : 'Follow the rule'}${
             exceptionsFile ? `, or record the site in ${exceptionsFile} for review` : ''
           }.`,
     );
@@ -269,7 +280,7 @@ function lint(argv: readonly string[], log: typeof console.log, error: typeof co
     error(
       `\n${findings.length} finding(s), ${refused.length} refused inline exception(s), ${fileProblems.length} exceptions-file problem(s). Budget is zero.`,
     );
-    error('Type and colour are both asked for by role: see the README of @rtkelly-labs/design-system.');
+    error(`The reasons are in ${DESIGN_DOC}`);
     return 1;
   }
   log(`ds-lint: clean (${families.join(', ')}), ${inline.length + excused.length} exception(s).`);
