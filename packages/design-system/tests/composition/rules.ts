@@ -266,7 +266,7 @@ export const RULES = {
   'a-line-may-wrap': {
     guard: 'lint',
     intent: 'line',
-    says: 'An Inline that holds words may wrap. `wrap={false}` is for marks and icon buttons.',
+    says: 'An Inline that holds words may wrap. `wrap={false}` is for what has none, such as icons and icon buttons.',
     from: 'new',
     prevents: /^(overflow|squeeze|overlap|truncation)/,
     breaks: (scene) => nodes(scene, (node) => node.part === 'inline' && valueOf(node, 'wrap') === 'no' && held(node).length > 1 && !held(node).every(isWordless)),

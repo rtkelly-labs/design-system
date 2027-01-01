@@ -51,7 +51,7 @@ function valueOf(element, name) {
 }
 
 /** The words written in an element, as one line. What only a run would tell is left out, so this is the least they can be. */
-const wordsIn = (element) => element.children.map((one) => (one.type === 'JSXText' ? one.value : one.type === 'JSXExpressionContainer' && one.expression.type === 'Literal' ? String(one.expression.value) : '')).join('').replace(/\s+/g, ' ').trim();
+const wordsIn = (element) => element.children.map((one) => (one.type === 'JSXText' ? one.value : one.type === 'JSXExpressionContainer' && one.expression.type === 'Literal' && ['string', 'number'].includes(typeof one.expression.value) ? String(one.expression.value) : '')).join('').replace(/\s+/g, ' ').trim();
 
 /** What a condition can come to, one entry for each branch of a chain. */
 const branches = (node) => (node?.type === 'ConditionalExpression' ? [...branches(node.consequent), ...branches(node.alternate)] : [node]);

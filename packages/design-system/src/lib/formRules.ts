@@ -35,9 +35,16 @@ export interface FormRule {
   fix: string;
 }
 
-/** An element whose whole content is `text`. Not one that shows code, where a character is what it is. */
+/** An element whose whole content is `text`. */
 const holding = (text: string) =>
-  new RegExp(String.raw`<(?!(?:code|pre|kbd|samp|Kbd|InlineCode|CodeBlock)\b)([A-Za-z][\w.]*)\b(?:=>|[^<>])*>\s*(?:${text})\s*</\1\s*>`, 'g');
+  new RegExp(String.raw`<([A-Za-z][\w.]*)\b(?:=>|[^<>])*>\s*(?:${text})\s*</\1\s*>`, 'g');
+
+/** An element that shows code, where a character is what it is. */
+const SHOWS_CODE = /<(code|pre|kbd|samp|Kbd|InlineCode|CodeBlock)\b(?:=>|[^<>])*(?<!\/)>[\s\S]*?<\/\1\s*>/g;
+
+const blankBetween = (text: string) => `>${text.slice(1, -1).replace(/[^\n]/g, ' ')}<`;
+/** The source without the words in its code. The tags stay, since a class on one is still a class. */
+const withoutCode = (source: string) => source.replace(SHOWS_CODE, (element) => element.replace(/>[^<]+</g, blankBetween));
 
 /** The characters that stand in for an icon. By number, because no face the package ships draws the heavy ones. */
 const TICKS = String.raw`[\xD7\u2713-\u2717${String.fromCodePoint(0x2718)}]`;
@@ -52,14 +59,15 @@ export const FORM_RULES: readonly FormRule[] = [
     label: 'Rounded corners',
     intent: 'edges',
     // `rounded-lg` and the rest of the named scale are zero in the theme, so only what escapes it is found.
-    pattern: /(?<![\w-])rounded(?:-(?:[trblse]|[tb][lr]|[se][se]))?-(?:full|\[(?!0)[^\]\s]*\])|\bborder(?:-[a-z-]+)?-radius\s*:(?!\s*(?:0(?![\d.])|var\(--ds-|inherit))[^;}\n]+|\bborder(?:[A-Z]\w+)?Radius\s*[:=]\s*\{?\s*(?:['"`](?!0(?![\d.])|var\(--ds-|inherit)[^'"`\n]+['"`]|(?!0(?![\d.]))[\d.]+)/g,
+    pattern: /(?<![\w-])rounded(?:-(?:[trblse]|[tb][lr]|[se][se]))?-(?:full|\[(?!0(?:px|r?em|%)?\])[^\]\s]*\])|\bborder(?:-[a-z-]+)?-radius\s*:(?!\s*(?:0(?:px|r?em|%)?(?:[\s/]+0(?:px|r?em|%)?)*\s*(?:!important\s*)?(?:[;}]|$)|var\(--ds-|inherit))[^;}\n]+|\bborder(?:[A-Z]\w+)?Radius\s*[:=]\s*\{?\s*(?:['"`](?!0(?:px|r?em|%)?(?:[\s/]+0(?:px|r?em|%)?)*['"`]|var\(--ds-|inherit)[^'"`\n]+['"`]|(?!0(?![\d.]))[\d.]+)/gm,
     fix: 'Corners are square. Leave the radius out.',
   },
   {
     id: 'blur',
     label: 'Blur and glass',
     intent: 'edges',
-    pattern: /(?<![\w-])(?:backdrop-)?blur-(?:xs|sm|md|lg|[23]?xl|\[)[^\s'"`]*|(?<![\w.])blur\(\s*(?!0(?![\d.]))[\d.][^)]*\)/g,
+    // `blur` alone is also an event and a method, so it is found only where a class is written.
+    pattern: /(?<![\w-])(?:backdrop-)?blur-(?:xs|sm|md|lg|[23]?xl|\[(?!0(?:px|r?em)?\]))[^\s'"`]*|(?<![\w-])backdrop-blur(?![\w-])|(?<=\bclass(?:Name)?=\{?['"`](?:[^'"`\n]*[\s:])?)blur(?![\w-])|(?<![\w.])blur\(\s*(?!0(?![\d.]))[\d.][^)]*\)/g,
     fix: 'Nothing is blurred. Put what is behind on a solid ground, such as bg-surface-raised.',
   },
   {
@@ -76,7 +84,7 @@ export const FORM_RULES: readonly FormRule[] = [
     id: 'gradient',
     label: 'Gradient fills',
     intent: 'edges',
-    pattern: /(?<![\w-])bg-(?:gradient-to|linear|radial|conic)-[^\s'"`]+/g,
+    pattern: /(?<![\w-])bg-(?:(?:gradient-to|linear|radial|conic)-[^\s'"`]+|(?:radial|conic)(?![\w-]))/g,
     fix: 'Fill with one role. On sketch a shape is hatched: see `drawing` in the Level.',
   },
   {
@@ -143,7 +151,7 @@ export const FORM_RULES: readonly FormRule[] = [
     id: 'exclamation',
     label: 'Exclamation marks',
     intent: 'plain',
-    pattern: new RegExp(String.raw`${holding('[^<>{}]*[a-z]!').source}|\b(?:title|label|description|heading|message|subtitle|placeholder)\s*[=:]\s*\{?\s*(["'\`])(?:(?!\2)[^\n])*[a-z]!\2`, 'g'),
+    pattern: new RegExp(String.raw`${holding(String.raw`(?:[^<>{}\s][^<>{}]*)?[a-z]!`).source}|\b(?:title|label|description|heading|message|subtitle|placeholder)\s*[=:]\s*\{?\s*(["'\`])(?:(?!\2)[^\n])*[a-z]!\2`, 'g'),
     fix: 'Say what happened, with a full stop or nothing.',
   },
   {
@@ -164,7 +172,7 @@ export const FORM_EXCEPTION_MARKER = 'ds-allow-form:';
 /** Every breach of the form rules in one file's source, exceptions excluded. */
 export function scanFormRules(source: string): Finding<FormRule['id']>[] {
   // `@font-face` names a face so that a stack can use it.
-  const code = source.replace(/@font-face\s*\{[^}]*\}/g, (block) => block.replace(/[^\n]/g, ''));
+  const code = withoutCode(source).replace(/@font-face\s*\{[^}]*\}/g, (block) => block.replace(/[^\n]/g, ''));
   return scanRules(code, FORM_RULES).filter((finding) => !finding.text.includes(FORM_EXCEPTION_MARKER));
 }
 

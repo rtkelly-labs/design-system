@@ -20,13 +20,24 @@ const STRONG = {
   IndexedSection: 'figure the page is about',
   Steps: 'figure the page is about',
 };
-const ALWAYS = { h1: 'title', PageTitle: 'title', TickerTape: 'tape' };
+const ALWAYS = { h1: 'title', PageTitle: 'title', PageHeader: 'title', TickerTape: 'tape' };
 
 const literal = (element, name) => {
   const at = element.openingElement.attributes.find((one) => one.type === 'JSXAttribute' && one.name.name === name);
   const value = at?.value?.type === 'JSXExpressionContainer' ? at.value.expression : at?.value;
   return value?.type === 'Literal' ? value.value : undefined;
 };
+
+const isMap = (node) => node?.type === 'CallExpression' && node.callee.type === 'MemberExpression' && node.callee.property.name === 'map';
+/** What an element can be inside and still be what the function returns. */
+const RETURNED = ['ConditionalExpression', 'LogicalExpression', 'ReturnStatement', 'IfStatement', 'BlockStatement'];
+
+/** True when the element is what a `map` makes, with no element round the `map`. */
+function isMapped(element) {
+  let at = element.parent;
+  while (RETURNED.includes(at?.type)) at = at.parent;
+  return /Function/.test(at?.type ?? '') && isMap(at.parent);
+}
 
 /** One that is repeated is already too many. */
 const weigh = (list) => list.reduce((sum, one) => sum + (one.repeated ? 2 : 1), 0);
@@ -39,6 +50,31 @@ function most(...branches) {
   );
 }
 
+/** `a.b` as text, or `undefined` for anything that is not a plain name. */
+const pathOf = (node) => (node.type === 'Identifier' ? node.name : node.type === 'MemberExpression' && !node.computed && pathOf(node.object) ? `${pathOf(node.object)}.${node.property.name}` : undefined);
+
+/** For `{tab === 'runs' && …}`, the name and the value it has to have. */
+function caseOf(child) {
+  let test = child.type === 'JSXExpressionContainer' ? child.expression : child;
+  if (test.type !== 'LogicalExpression') return undefined;
+  while (test.type === 'LogicalExpression' && test.operator === '&&') test = test.left;
+  const name = test.type === 'BinaryExpression' && test.operator === '===' && test.right.type === 'Literal' ? pathOf(test.left) : undefined;
+  return name && { name, value: test.right.value };
+}
+
+/** What some children can put on screen at once. Those that ask one name for different values are never there together. */
+function loudInAll(children, read) {
+  const names = new Map();
+  const always = [];
+  for (const child of children) {
+    const when = caseOf(child);
+    if (!when) { always.push(...read(child)); continue; }
+    const values = names.get(when.name) ?? names.set(when.name, new Map()).get(when.name);
+    values.set(when.value, [...(values.get(when.value) ?? []), ...read(child)]);
+  }
+  return [...always, ...[...names.values()].flatMap((values) => most(...values.values()))];
+}
+
 /** Every loud element that `node` can put on screen at once, in order. */
 function loudIn(node, kindOf, repeated = false) {
   if (!node || typeof node.type !== 'string') return [];
@@ -46,10 +82,11 @@ function loudIn(node, kindOf, repeated = false) {
   switch (node.type) {
     case 'ConditionalExpression':
       return most(within(node.consequent), within(node.alternate));
-    case 'CallExpression': {
-      const maps = node.callee.type === 'MemberExpression' && node.callee.property.name === 'map';
-      return [...within(node.callee), ...node.arguments.flatMap((one) => within(one, repeated || maps))];
-    }
+    case 'LogicalExpression':
+      // The right of `||` and `??` is there only when the left is not.
+      return node.operator === '&&' ? [...within(node.left), ...within(node.right)] : most(within(node.left), within(node.right));
+    case 'CallExpression':
+      return [...within(node.callee), ...node.arguments.flatMap((one) => within(one, repeated || isMap(node)))];
     case 'BlockStatement':
       // Each return is another way for the function to end.
       return most(...node.body.map((one) => within(one)));
@@ -58,8 +95,10 @@ function loudIn(node, kindOf, repeated = false) {
     case 'JSXElement': {
       const kind = kindOf(node);
       const own = kind ? [{ kind, node, repeated }] : [];
-      return [...own, ...node.openingElement.attributes.flatMap((one) => within(one)), ...node.children.flatMap((one) => within(one))];
+      return [...own, ...node.openingElement.attributes.flatMap((one) => within(one)), ...loudInAll(node.children, (one) => within(one))];
     }
+    case 'JSXFragment':
+      return loudInAll(node.children, (one) => within(one));
     default:
       return Object.entries(node).flatMap(([key, value]) =>
         key === 'parent' ? [] : Array.isArray(value) ? value.flatMap((one) => within(one)) : value && typeof value === 'object' ? within(value) : [],
@@ -80,16 +119,21 @@ export const onceAPage = {
   create(context) {
     // As in the composition rule: `local` is the package itself, and elsewhere a `Card` may be somebody else's.
     const others = new Set();
+    const exported = new Map();
     const kindOf = (element) => {
-      const name = element.openingElement.name.type === 'JSXIdentifier' ? element.openingElement.name.name : '';
-      if (others.has(name)) return undefined;
+      const local = element.openingElement.name.type === 'JSXIdentifier' ? element.openingElement.name.name : '';
+      if (others.has(local)) return undefined;
+      const name = exported.get(local) ?? local;
       if (Object.hasOwn(ALWAYS, name)) return ALWAYS[name];
       return Object.hasOwn(STRONG, name) && literal(element, 'weight') === 'strong' ? STRONG[name] : undefined;
     };
     return {
       ImportDeclaration(node) {
-        if (context.options[0]?.local || node.source.value === '@rtkelly-labs/design-system') return;
-        for (const one of node.specifiers) others.add(one.local.name);
+        const ours = context.options[0]?.local || node.source.value === '@rtkelly-labs/design-system';
+        for (const one of node.specifiers) {
+          if (!ours) others.add(one.local.name);
+          else if (one.type === 'ImportSpecifier') exported.set(one.local.name, one.imported.name);
+        }
       },
       JSXElement(node) {
         for (let up = node.parent; up; up = up.parent) if (up.type === 'JSXElement' || up.type === 'JSXFragment') return;
@@ -102,7 +146,8 @@ export const onceAPage = {
     };
     function report(root) {
       const met = new Set();
-      for (const { kind, node, repeated } of root.type === 'JSXFragment' ? root.children.flatMap((one) => loudIn(one, kindOf)) : loudIn(root, kindOf)) {
+      const mapped = isMapped(root);
+      for (const { kind, node, repeated } of loudIn(root, kindOf, mapped)) {
         if (repeated) context.report({ node: node.openingElement, messageId: 'each', data: { kind, why } });
         else if (met.has(kind)) context.report({ node: node.openingElement, messageId: 'second', data: { kind, why } });
         met.add(kind);

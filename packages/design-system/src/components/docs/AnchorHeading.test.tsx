@@ -76,9 +76,14 @@ describe('AnchorHeading copy feedback', () => {
 
   it('keeps a mark for the failure where prose.css hides the label', async () => {
     writeText.mockRejectedValue(new Error('denied'));
-    const link = await copyLink();
-    // It hides each `span` in the link, so the mark must not be one.
-    expect(link.querySelector(':scope > svg')).not.toBeNull();
+    // It hides each `span` in the link, so the mark must not be one, and has to say it alone.
+    const drawn = (link: Element) => link.querySelector(':scope > svg path')?.getAttribute('d');
+    const { container, unmount } = render(<AnchorHeading level={2} id="idle">Idle</AnchorHeading>);
+    const idle = drawn(container.querySelector('a')!);
+    unmount();
+    const failed = drawn(await copyLink());
+    expect(failed).toBeTruthy();
+    expect(failed).not.toBe(idle);
   });
 
   it.each([

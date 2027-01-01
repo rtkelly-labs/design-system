@@ -146,6 +146,8 @@ describe('the lint rule', () => {
     '<Stack gap="lg"><Stack gap="sm"><p>A</p><p>B</p></Stack><p>C</p></Stack>',
     '<Button>Read the install guide</Button>',
     '<Button>{label}</Button>',
+    // Neither is drawn.
+    '<Button>Read the install guide{false}{null}</Button>',
     // No words, so nothing that a second line would help.
     '<Inline wrap={false}><Button size="icon" aria-label="Previous" /><Button size="icon" aria-label="Next" /></Inline>',
     '<Inline wrap={false}><CheckIcon /><span className="dot" /><Spinner /></Inline>',
