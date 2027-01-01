@@ -3,8 +3,10 @@ import type { Preview } from '@storybook/react-vite';
 import { DocsContainer, type DocsContainerProps } from '@storybook/addon-docs/blocks';
 import { create } from 'storybook/theming';
 import { DirectionProvider } from '../src/components/DirectionProvider';
+import { LocaleProvider } from '../src/components/LocaleProvider';
 import { ThemeProvider } from '../src/components/ThemeProvider';
 import { THEME_ATTRIBUTE } from '../src/components/themeInitScript';
+import { pseudoArabic } from '../src/conformance/pseudoArabic';
 import { DEFAULT_LEVEL, LEVELS, THEME_LEVELS, isThemeLevel, type ThemeLevel } from '../src/theme/levels';
 import '../src/styles.css';
 import './docs.css';
@@ -159,17 +161,35 @@ const preview: Preview = {
         ],
       },
     },
+    // The components' own words (ADR 0024), in English or in the test
+    // translation. A word still in Latin letters is the story's, or one no
+    // translation can reach. It leaves the direction alone: a real Arabic page
+    // is this and `Right to left` together.
+    language: {
+      description: "Language of the components' own words",
+      toolbar: {
+        title: 'Language',
+        icon: 'globe',
+        dynamicTitle: true,
+        items: [
+          { value: 'en', title: 'English' },
+          { value: 'ar', title: 'Test Arabic', right: 'English in Arabic letters' },
+        ],
+      },
+    },
   },
 
   initialGlobals: {
     level: DEFAULT_LEVEL,
     direction: 'ltr',
+    language: 'en',
   },
 
   decorators: [
     (Story, context) => {
       const selected = context.globals.level;
       const level = isThemeLevel(selected) ? selected : DEFAULT_LEVEL;
+      const arabic = context.globals.language === 'ar';
       const direction = context.globals.direction === 'rtl' ? 'rtl' : 'ltr';
 
       // The preview iframe's own <html> carries the attribute so that the page
@@ -187,7 +207,14 @@ const preview: Preview = {
         // `persist` off: a preview surface should not write the host page's
         // stored preference. The toolbar global is the source of truth here.
         { defaultLevel: level, persist: false, followSystem: false },
-        React.createElement(DirectionProvider, { direction }, React.createElement(Story)),
+        React.createElement(DirectionProvider, {
+          direction,
+          children: React.createElement(LocaleProvider, {
+            locale: arabic ? 'ar' : undefined,
+            messages: arabic ? pseudoArabic : undefined,
+            children: React.createElement(Story),
+          }),
+        }),
       );
     },
   ],
