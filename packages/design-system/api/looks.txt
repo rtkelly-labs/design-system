@@ -81,7 +81,7 @@ Pagination	border
 Pipeline	ink
 Popover	border ground ink shadow type
 PricingTier	border ground ink padding-x padding-y
-Prose	border ground ink padding-x padding-y shadow type
+Prose	border ground ink outline padding-x padding-y shadow type
 ProvenanceStrip	border
 PullRequestPage	ink padding-x padding-y type
 Radio	border ground

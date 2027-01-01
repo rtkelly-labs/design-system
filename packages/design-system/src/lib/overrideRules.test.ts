@@ -87,6 +87,7 @@ describe('restyledComponent', () => {
     expect(app('<Go className="w-full bg-surface-raised px-2">a</Go>')).toEqual(['<Button> bg-surface-raised', '<Button> px-2']);
     expect(app('<Card\n  id="a"\n  className="p-4!"\n/>')).toEqual(['<Card> p-4!']);
     expect(app("<Card className={cn('mt-2', open && 'lg:border-2', `pt-1 ${tight ? 'pb-0' : ''}`)} />")).toEqual(['<Card> lg:border-2', '<Card> pt-1', '<Card> pb-0']);
+    expect(app("<Card className={size === 'large' ? 'p-4' : 'p-2'} />")).toEqual(['<Card> p-4', '<Card> p-2']);
     expect(app('<Card onClick={() => a > b} className="[padding:0]" />')).toHaveLength(1);
   });
 

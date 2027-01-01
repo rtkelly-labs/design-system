@@ -53,7 +53,8 @@ function variantsOf(name: string): string[] {
 export function looksOf(name: string): readonly Look[] {
   const variants = variantsOf(name);
   const utility = variants.pop()!.replace(/^!|!$/g, '');
-  if (variants.some((variant) => ELSEWHERE.test(variant))) return [];
+  // What `:has(>svg)` holds is a question about this element, and selects nothing.
+  if (variants.some((variant) => ELSEWHERE.test(variant.replace(/:(?:has|not|is|where)\((?:[^()]|\([^()]*\))*\)/g, '')))) return [];
   const property = /^\[([a-z-]+):/.exec(utility)?.[1];
   if (property) return PROPERTIES.find(([pattern]) => pattern.test(property))?.[1] ?? [];
   if (utility.startsWith('text-')) return PLACED.test(utility) ? [] : SIZE.test(utility) ? ['type'] : ['ink'];

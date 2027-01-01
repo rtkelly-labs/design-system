@@ -15,6 +15,8 @@ it.each([
   ['shadow-hard-md', 'shadow'],
   ['[&:hover]:underline', 'type'],
   ['[[data-barred]_&]:bg-transparent', 'ground'],
+  ['[&:has(>svg)]:p-4', 'padding-x padding-y'],
+  ['[&:not(:hover)_svg]:p-4', ''],
   ['[background-color:red]', 'ground'],
   ['[padding-block:0]', 'padding-y'],
   // Placing, sizing, and what is on something else.

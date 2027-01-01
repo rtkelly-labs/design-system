@@ -241,7 +241,8 @@ function classNameAt(source: string, from: number): { at: number; text: string }
 
 /** The classes written in a `className`: in its strings, and not in one it compares with. */
 function* classesIn(value: string): Generator<{ at: number; name: string }> {
-  for (const { index, 0: text } of value.matchAll(/(?<![=!]=\s*)(?:"[^"\n]*"|'[^'\n]*'|`[^`]*`)/g)) {
+  for (const { index, 0: text } of value.matchAll(/"[^"\n]*"|'[^'\n]*'|`[^`]*`/g)) {
+    if (/[=!]=\s*$/.test(value.slice(0, index))) continue;
     // Of what a template works out, only the strings in it are classes.
     const written = text.slice(1, -1).replace(/\$\{[^}]*\}/g, (one) => one.replace(/("[^"]*"|'[^']*')|\S/g, (_, string?: string) => string ?? ' '));
     for (const match of written.matchAll(CLASS)) yield { at: index + 1 + match.index, name: match[0] };
