@@ -1,7 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
-import { FreshnessIndicator, formatAge } from './FreshnessIndicator';
+import { formatAge } from '../lib/formatAge';
+import { FreshnessIndicator } from './FreshnessIndicator';
+import { LocaleProvider } from './LocaleProvider';
 
 const now = Date.UTC(2026, 9, 22, 14, 0);
 
@@ -42,6 +44,18 @@ describe('FreshnessIndicator', () => {
   it('reads Paused when paused', () => {
     render(<FreshnessIndicator updatedAt={now - 600_000} now={now} paused live />);
     expect(screen.getByText('Paused')).toBeTruthy();
+  });
+
+  it('says its words in the provider\'s language, and its own labels go before them', () => {
+    const messages = { freshnessIndicator: { age: (count: number, unit: string) => `vor ${count} ${unit}`, updated: (age: string) => `Aktualisiert ${age}`, paused: 'Angehalten' } };
+    render(
+      <LocaleProvider messages={messages}>
+        <FreshnessIndicator updatedAt={now - 12_000} now={now} />
+        <FreshnessIndicator updatedAt={now} now={now} paused labels={{ paused: 'Pause' }} />
+      </LocaleProvider>,
+    );
+    expect(screen.getByText('Aktualisiert vor 12 second')).toBeTruthy();
+    expect(screen.getByText('Pause')).toBeTruthy();
   });
 
   it('formats ages by hand', () => {

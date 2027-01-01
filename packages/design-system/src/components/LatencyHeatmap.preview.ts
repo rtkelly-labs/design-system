@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '03f23d96dc3a',
+  reviewed: '4b90d9839515',
   entries: {
     LatencyHeatmap: {
       summary: 'How latency was spread over time, stronger where more requests landed.',

@@ -25,11 +25,16 @@ describe('visibleText', () => {
 
   it('finds a default and a key named like one', () => {
     expect(found("function A({ closeLabel = 'close' }) {}")).toEqual(['default closeLabel: close']);
+    expect(found("function A({ alt = 'Avatar' }) {}")).toEqual(['default alt: Avatar']);
+    expect(found("function A({ thumbLabels = ['Minimum', 'Maximum'] }) {}")).toEqual(['default thumbLabels: Minimum', 'default thumbLabels: Maximum']);
+    expect(found("function A({ thumbLabels = (['Low', 'High'] as const) }) {}")).toEqual(['default thumbLabels: Low', 'default thumbLabels: High']);
+    expect(found("function A({ edgeLabels = 'auto' }) {}")).toEqual([]);
     expect(found("const a = { label: 'go' };")).toEqual(['property label: go']);
   });
 
   it('finds a sentence anywhere', () => {
     expect(found("const a = sorted ? 'Sort ascending' : 'Sort descending';")).toEqual(['sentence sentence: Sort ascending', 'sentence sentence: Sort descending']);
+    expect(found('const a = `Updated ${age}`;')).toEqual(['sentence sentence: Updated …']);
   });
 
   it('passes what has no letter, a message, a class list and an address', () => {

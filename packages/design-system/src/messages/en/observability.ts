@@ -98,6 +98,19 @@ export const dependencyCircle = {
   clear: 'Clear selection',
 };
 
+export const freshnessIndicator = {
+  /** An age under a second. Given to `updated` and `stale`, as `age` is. */
+  justNow: 'just now',
+  /** An age in its largest whole unit. */
+  age: (count: number, unit: 'second' | 'minute' | 'hour' | 'day') => `${count}${unit.charAt(0)} ago`,
+  /** The data is as new as it should be. */
+  updated: (age: string) => `Updated ${age}`,
+  /** It is older than it should be. Best no longer than `updated`, so that the line does not wrap as it goes stale. */
+  stale: (age: string) => `Stale · ${age}`,
+  /** Refreshing is suspended. */
+  paused: 'Paused',
+};
+
 export const gauge = {
   /** The name of the meter. */
   label: 'Progress',
