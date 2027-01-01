@@ -20,6 +20,9 @@ We follow a strict, modern GitHub workflow across our repositories:
      - `fix/<bug-description>`
      - `docs/<doc-update>`
      - `chore/<maintenance-task>`
+   - The required `regression` check cannot run on a pull request from a fork. Open it all the same: once it has been
+     reviewed, a maintainer pushes your branch to this repository, with your commits as they are, and merges it from
+     there.
 
 2. **Linear History & Rebase**:
    - We enforce a strictly linear history on `main`.
@@ -27,6 +30,12 @@ We follow a strict, modern GitHub workflow across our repositories:
      ```bash
      git fetch origin
      git rebase origin/main
+     ```
+   - In a fork, `origin` is your copy. Use this repository instead:
+     ```bash
+     git remote add upstream https://github.com/umbound/design-system.git
+     git fetch upstream
+     git rebase upstream/main
      ```
 
 3. **Code Quality & Testing**:
