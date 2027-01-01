@@ -8,7 +8,7 @@
  * so is a gradient written out in CSS, since hatching is one. What passes is not therefore right.
  */
 
-import type { Intent } from './intents.ts';
+import type { RuleIntent } from './intents.ts';
 import { exceptionsIn, scanRules, type Finding } from './tokenRules.ts';
 
 export interface FormRule {
@@ -29,7 +29,7 @@ export interface FormRule {
     | 'marketing';
   label: string;
   /** What it enforces, and so why. */
-  intent: Intent;
+  intent: RuleIntent;
   /** Global, so callers must use `match`/`matchAll`, which reset `lastIndex`. */
   pattern: RegExp;
   fix: string;

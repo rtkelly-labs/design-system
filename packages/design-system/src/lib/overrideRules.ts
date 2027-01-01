@@ -10,7 +10,7 @@
  * Unlike type and colour these need a declaration's selector, so a stylesheet is read as blocks and not by line.
  */
 
-import type { Intent } from './intents.ts';
+import type { RuleIntent } from './intents.ts';
 import { scanRules, type Finding } from './tokenRules.ts';
 
 export type OverrideRuleId = 'setVariable' | 'restyledPart';
@@ -19,7 +19,7 @@ export interface OverrideRule {
   id: OverrideRuleId;
   label: string;
   /** What in `DESIGN.md` it enforces. */
-  intent: Intent;
+  intent: RuleIntent;
   fix: string;
 }
 

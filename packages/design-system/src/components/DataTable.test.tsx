@@ -12,7 +12,7 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -378,6 +378,23 @@ describe('DataTable', () => {
  * the pre-#245 component — a clickable `<th>` with no button, no `scope`, no
  * `aria-sort`, no caption, no row count, and keys taken from screen position.
  */
+describe('a column that is only TanStack’s', () => {
+  const rows = [{ name: 'alpha', count: 2 }];
+
+  it('draws the cell of one with a header and no id', () => {
+    render(<DataTable columns={[{ header: 'Name', accessorKey: 'name' }, { header: 'Actions', cell: ({ row }) => <button type="button">Remove {row.original.name}</button> }]} data={rows} />);
+    expect(screen.getByRole('button', { name: 'Remove alpha' })).toBeDefined();
+    // It has no value, so there is nothing to sort by.
+    expect(within(screen.getByRole('columnheader', { name: 'Actions' })).queryByRole('button')).toBeNull();
+  });
+
+  it('draws the columns of a group', () => {
+    render(<DataTable columns={[{ header: 'Host', columns: [{ header: 'Name', accessorKey: 'name' }, { header: 'Count', accessorKey: 'count' }] }]} data={rows} />);
+    expect(screen.getByRole('cell', { name: 'alpha' })).toBeDefined();
+    expect(screen.getByRole('cell', { name: '2' })).toBeDefined();
+  });
+});
+
 describe('DataTable semantics', () => {
   const columns = [
     { header: 'Name', accessor: 'name' as const },
