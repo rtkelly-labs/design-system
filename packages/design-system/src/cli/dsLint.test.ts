@@ -150,18 +150,20 @@ describe('main', () => {
     expect(counted(3).code).toBe(1);
   });
 
-  it('starts an exceptions file once, and then only shrinks it', () => {
+  it('lists the findings of a kind once, and then only shrinks the list', () => {
     const root = tree({ 'a.css': '.a { font-size: 11px }\n.b { font-size: 11px }\n[data-slot=button] { color: red }' });
     const file = path.join(root, 'exceptions.json');
     const entries = () => JSON.parse(readFileSync(file, 'utf8')) as { match: string; count: number; reason: string }[];
-    const adopt = () => run('--exceptions-file', file, '--adopt', 'here before the check', root);
+    const adopt = (...only: string[]) => run('--exceptions-file', file, '--adopt', 'here before the check', ...only, root);
 
-    expect(adopt().code).toBe(0);
+    expect(adopt('--only', 'type').code).toBe(0);
+    expect(entries()).toHaveLength(1);
+    expect(adopt('--only', 'overrides').code).toBe(0);
     expect(entries()).toMatchObject([
       { match: 'font-size: 11px', count: 2, reason: 'here before the check' },
       { match: '[data-slot=button] { color }', count: 1 },
     ]);
-    expect(adopt()).toMatchObject({ code: 2, out: expect.stringContaining('is there already') });
+    expect(adopt()).toMatchObject({ code: 2, out: expect.stringContaining('lists type and overrides already') });
 
     // One fixed and one new: the count comes down, the entry with nothing left goes, and the new one still fails.
     writeFileSync(path.join(root, 'a.css'), '.a { font-size: 11px; font-weight: 650 }');

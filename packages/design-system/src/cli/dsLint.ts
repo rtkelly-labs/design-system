@@ -36,7 +36,8 @@
  * `"count"`, exactly that many: one more fails, and so does one fewer.
  *
  * A codebase that has findings already starts with `--adopt "<reason>"`, which writes each one to the file with its
- * count. From then on the file only shrinks: `--prune` takes out what is fixed, and nothing adds to it but a person.
+ * count. It does that once for a kind, so that a kind new in a later version can be taken on with `--only`. From then
+ * on the file only shrinks: `--prune` takes out what is fixed, and nothing adds to it but a person.
  *
  * Exits 0 when clean, 1 on a finding, and 2 when it could not do what was asked.
  */
@@ -237,7 +238,7 @@ const USAGE = [
   `  --only <kind>               check one kind: ${FAMILIES.join(', ')}`,
   '  --roles-only                also refuse a size, weight or face of the scale without a role',
   '  --exceptions-file <json>    the findings that are allowed, each with its reason',
-  '  --adopt "<reason>"          start that file with every finding there is now',
+  '  --adopt "<reason>"          list every finding there is now in that file, once for each kind',
   '  --prune                     take out of that file what is fixed',
   '  --exceptions                also print every exception',
   '  --no-inline-exceptions      refuse a ds-allow-type: comment, so that the file is the only way',
@@ -300,9 +301,6 @@ function lint(argv: readonly string[], log: typeof console.log, error: typeof co
   if ((adopt !== undefined || prune) && exceptionsFile === undefined) {
     throw usageError(`${prune ? '--prune' : '--adopt'} needs --exceptions-file.`);
   }
-  if (adopt !== undefined && existsSync(exceptionsFile!)) {
-    throw usageError(`--adopt starts a file, and ${exceptionsFile} is there already. Fix a finding, or add an entry by hand.`);
-  }
   for (const target of targets) if (!existsSync(target)) throw usageError(`${target} does not exist.`);
 
   let findings: LintFinding[] = [];
@@ -318,9 +316,15 @@ function lint(argv: readonly string[], log: typeof console.log, error: typeof co
   }
 
   if (adopt !== undefined) {
+    const before = existsSync(exceptionsFile!) ? readExceptionsFile(exceptionsFile!) : [];
+    const listed = applyExceptionsFile(findings, before).excused.map((f) => f.family);
+    const again = families.filter((family) => listed.includes(family));
+    if (again.length) {
+      throw usageError(`--adopt takes a kind once, and ${exceptionsFile} lists ${again.join(' and ')} already. Fix the finding, or add an entry by hand.`);
+    }
     const entries = exceptionsFor(findings.filter((f) => families.includes(f.family)), adopt);
-    writeExceptionsFile(exceptionsFile!, entries);
-    log(`ds-lint: wrote ${entries.length} exception(s) to ${exceptionsFile}.`);
+    writeExceptionsFile(exceptionsFile!, [...before, ...entries]);
+    log(`ds-lint: added ${entries.length} exception(s) to ${exceptionsFile}.`);
   } else if (prune) {
     const before = readExceptionsFile(exceptionsFile!);
     const after = pruneExceptions(findings, before);

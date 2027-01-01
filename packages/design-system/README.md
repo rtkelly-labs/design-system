@@ -83,7 +83,8 @@ pnpm exec ds-lint --exceptions-file ds-exceptions.json src
 ```
 
 Each entry names a file, the text found and how many there are. One more fails, and so does an entry that excuses nothing,
-so the list only shrinks. `--prune` takes out what you have fixed.
+so the list only shrinks. `--prune` takes out what you have fixed. `--adopt` lists each kind once: when a new version brings
+a kind of rule, add `--only` with its name.
 
 ## Use colours by their job
 
