@@ -32,6 +32,8 @@ We follow a strict, modern GitHub workflow across our repositories:
 3. **Code Quality & Testing**:
    - Ensure your code passes all local linting, type checks, and automated tests:
      ```bash
+     pnpm install
+     pnpm build
      pnpm lint
      pnpm typecheck
      pnpm test
