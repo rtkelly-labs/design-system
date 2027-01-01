@@ -112,6 +112,7 @@ const parts = {
   progress: { kind: 'block', props: { value: ['9', '48', '100'] }, live: { value: 'same' } },
   sparkline: { kind: 'block', props: {} },
   'heat-grid': { kind: 'block', props: {} },
+  'box-plot': { kind: 'block', props: {} },
   resource: { kind: 'block', props: { state: ['ready', 'loading', 'failed', 'stale'] }, live: { state: 'grows' } },
   'page-state': { kind: 'block', props: { words: WORDS, intent: ['none', 'danger', 'success'] }, live: { intent: 'grows' } },
   prose: { kind: 'block', props: { words: WORDS } },

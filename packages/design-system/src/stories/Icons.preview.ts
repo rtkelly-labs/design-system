@@ -1,7 +1,7 @@
 import type { Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '84a67254e5ae',
+  reviewed: '68508a8b3988',
   entries: {
     Icons: {
       summary: 'Every icon the package draws, in one place.',
