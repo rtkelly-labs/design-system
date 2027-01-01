@@ -1,0 +1,21 @@
+{
+  "pr": "889",
+  "head": "05a6d580335bdaa0d9b860db5c058dfa1cdc93e1",
+  "base": "f2c7481cb719eafadf334b4a0e11d33f8f7746e6",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 480,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "barchart-different-things",
+    "barchart-good-or-bad",
+    "barchart-one-that-matters",
+    "barchart-side-by-side",
+    "barchart-six-parts",
+    "barchart-stacked",
+    "barchart-with-a-target"
+  ],
+  "unavailable": [],
+  "failures": []
+}
