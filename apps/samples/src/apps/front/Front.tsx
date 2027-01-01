@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Button, cn, MobileNav, SiteHeader, SiteNav, SiteNavItem } from '@rtkelly-labs/design-system';
+import { Button, cn, MobileNav, SiteHeader, SiteNav, SiteNavItem } from '@umbound/design-system';
 import { SAMPLES } from '@/samples/registry';
 import { PLACES } from './places';
 import type { Place } from './places';

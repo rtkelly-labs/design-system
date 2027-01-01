@@ -3,7 +3,7 @@
  * here, so the statement, the table and the list of files cannot disagree.
  */
 
-import type { MetricDirection } from '@rtkelly-labs/design-system';
+import type { MetricDirection } from '@umbound/design-system';
 
 export interface FileSize {
   path: string;

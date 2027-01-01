@@ -1,4 +1,4 @@
-import { cn } from '@rtkelly-labs/design-system';
+import { cn } from '@umbound/design-system';
 import { chance } from '../front/chance';
 
 /** From one line to the next. The horizon is at 0, and so is the middle of the sun from side to side. */

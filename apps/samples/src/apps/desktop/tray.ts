@@ -1,6 +1,6 @@
 /** Files given to the desktop and not yet to an app: plain data, so the rules can be tested without a browser. */
 
-import type { StagedFile } from '@rtkelly-labs/design-system';
+import type { StagedFile } from '@umbound/design-system';
 
 export interface TrayFile extends StagedFile {
   file: File;

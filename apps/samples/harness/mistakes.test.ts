@@ -9,7 +9,7 @@ import type { Mistake } from './mistakes.ts';
 
 const ROOT = path.join(import.meta.dirname, '..');
 // The command as an app has it, from the built package.
-const DS_LINT = path.join(ROOT, 'node_modules/@rtkelly-labs/design-system/dist/cli/dsLint.js');
+const DS_LINT = path.join(ROOT, 'node_modules/@umbound/design-system/dist/cli/dsLint.js');
 const AS_IT_IS = 'as-it-is';
 
 function dsLint(cwd: string, ...args: string[]): string {

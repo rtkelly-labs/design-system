@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # What a consumer may change, and how that is held

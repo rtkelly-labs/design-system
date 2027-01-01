@@ -1,4 +1,4 @@
-import { cn } from '@rtkelly-labs/design-system';
+import { cn } from '@umbound/design-system';
 
 /** The disc, in its own units: its centre is 0,0. */
 const R = 400;
