@@ -270,6 +270,7 @@ export * from './components/code/DependencyNeighbours';
 export * from './components/code/FileStrips';
 export * from './components/code/DependencyLayers';
 export * from './components/ScatterChart';
+export * from './components/HeatGrid';
 export * from './components/SplitPane';
 export * from './components/AlertList';
 export * from './components/IncidentTimeline';

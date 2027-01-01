@@ -209,6 +209,7 @@ gauge-bracket	Gauge
 gauge-value	Gauge
 generated-background	GeneratedBackground
 glyph	Glyph
+heat-grid	HeatGrid
 hero	Hero
 hero-actions	Hero
 hero-eyebrow	Hero

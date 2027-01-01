@@ -1,0 +1,77 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import * as fc from 'fast-check';
+import { describe, expect, it, vi } from 'vitest';
+import { HeatGrid, type HeatGridRow } from './HeatGrid';
+
+const columns = ['Mon', 'Tue', 'Wed'];
+const rows: HeatGridRow[] = [{ name: 'checkout', values: [3, 18, 4] }, { name: 'search', values: [0, 2, null] }];
+const readout = (container: HTMLElement) => container.querySelector('[data-part="readout"]')?.textContent;
+
+describe('HeatGrid', () => {
+  it('has a row and a column to every cell, and says so', () => {
+    render(<HeatGrid label="Errors" columns={columns} rows={rows} />);
+    const grid = screen.getByRole('grid', { name: 'Errors', description: '2 rows by 3 columns. Highest: checkout, Tue: 18.' });
+    expect(within(grid).getAllByRole('columnheader').map((head) => head.getAttribute('aria-label'))).toEqual(columns);
+    expect(within(grid).getByRole('gridcell', { name: 'checkout, Tue: 18' }).textContent).toBe('18');
+  });
+  it('has no number, no fill and its own words where there is no data', () => {
+    render(<HeatGrid label="Errors" columns={columns} rows={rows} />);
+    const missing = screen.getByRole('gridcell', { name: 'search, Wed: no data' });
+    expect(missing.textContent).toBe('');
+    expect(missing.className).not.toContain('bg-');
+    expect(screen.getByRole('gridcell', { name: 'search, Mon: 0' }).className).toContain('bg-accent-primary/10');
+  });
+  it('goes through the cells from the highest, and stops at the edges', () => {
+    const onCellSelect = vi.fn();
+    const { container } = render(<HeatGrid label="Errors" columns={columns} rows={rows} onCellSelect={onCellSelect} />);
+    const grid = screen.getByRole('grid');
+    fireEvent.focus(grid);
+    expect(readout(container)).toBe('checkout, Tue: 18');
+    for (const key of ['ArrowUp', 'ArrowDown', 'End', 'ArrowRight']) fireEvent.keyDown(grid, { key });
+    expect(readout(container)).toBe('search, Wed: no data');
+    expect(grid.getAttribute('aria-activedescendant')).toBe(screen.getByRole('gridcell', { name: 'search, Wed: no data' }).id);
+    fireEvent.keyDown(grid, { key: 'Enter' });
+    expect(onCellSelect).toHaveBeenLastCalledWith({ row: 'search', column: 'Wed', value: null });
+    fireEvent.click(screen.getByRole('gridcell', { name: 'checkout, Mon: 3' }));
+    expect(onCellSelect).toHaveBeenLastCalledWith({ row: 'checkout', column: 'Mon', value: 3 });
+  });
+  it('reads out the cell under the pointer, and the highest again when it leaves', () => {
+    const { container } = render(<HeatGrid label="Errors" columns={columns} rows={rows} />);
+    fireEvent.mouseOver(screen.getByRole('gridcell', { name: 'search, Tue: 2' }));
+    expect(readout(container)).toBe('search, Tue: 2');
+    fireEvent.mouseLeave(screen.getByRole('grid'));
+    expect(readout(container)).toBe('Highest: checkout, Tue: 18');
+  });
+  it('has the same shades for the same numbers as another grid with the same ends', () => {
+    const fill = (values: number[]) => {
+      const { unmount } = render(<HeatGrid label="Errors" columns={['a', 'b']} rows={[{ name: 'x', values }]} valueDomain={[0, 100]} />);
+      const color = screen.getByRole('gridcell', { name: 'x, a: 30' }).className;
+      unmount();
+      return color;
+    };
+    expect(fill([30, 31])).toBe(fill([30, 99]));
+  });
+  it('says when there is nothing to show', () => {
+    render(<HeatGrid label="Errors" columns={columns} rows={[{ name: 'checkout', values: [null, null, Number.NaN] }]} />);
+    screen.getByText('No data to show.');
+    expect(screen.queryByRole('grid')).toBeNull();
+  });
+
+  it('draws any numbers, leaves out a name only among numbers or times, and never the cells of a row', async () => {
+    const value = fc.oneof(fc.constant(null), fc.integer({ min: -1_000_000, max: 1_000_000_000 }), fc.double({ noNaN: true, min: -10, max: 10 }));
+    await fc.assert(fc.property(fc.integer({ min: 1, max: 60 }), fc.array(fc.array(value, { maxLength: 60 }), { minLength: 1, maxLength: 6 }), fc.boolean(), (count, lists, times) => {
+      const names = Array.from({ length: count }, (_, i) => (times ? `${i}:00` : `Team ${i}`));
+      const { container, unmount } = render(<HeatGrid label="Any" columns={names} rows={lists.map((values, i) => ({ name: `row ${i}`, values }))} />);
+      const grid = container.querySelector('table');
+      const some = lists.some((list) => list.slice(0, count).some((each) => each !== null));
+      expect(grid !== null).toBe(some);
+      if (grid) {
+        expect(grid.querySelectorAll('[role=gridcell]')).toHaveLength(count * lists.length);
+        const written = [...grid.querySelectorAll('thead th')].filter((head) => head.textContent).length;
+        if (times) expect(written).toBeGreaterThan(0);
+        else expect(written).toBe(count);
+      }
+      unmount();
+    }), { numRuns: 40 });
+  });
+});

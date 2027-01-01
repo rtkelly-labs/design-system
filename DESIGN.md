@@ -124,7 +124,8 @@ bad, so it has no hue.
 
 **The blocks of a chart are coloured by what they say**: different things by hue, steps of one thing by strength, one that
 matters against greys, and good or bad by intent. They can be told apart without the hue, and `src/lib/seriesFills.ts`
-measures it for every reader.
+measures it for every reader. A number on a shade can be read, so no shade is between 45% and the full colour
+(`src/lib/shades.ts`).
 
 **The standard colours are chosen for how they read, and a reader can pick others.** Do not tone one down for a reader
 who has a setting ([ADR 0018](./packages/design-system/docs/adr/0018-accessibility-is-the-readers-choice.md)).
