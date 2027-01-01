@@ -175,9 +175,11 @@ function layOut({ names, slots, ends: barEnds, target, width, height: wanted, or
   const across = orientation === 'horizontal' || !lines || (showValues && !over);
   const printed = (across ? ways.find((way) => room(way) <= width * 0.12) : over) ?? ways[ways.length - 1]!;
 
-  const nameRoom = Math.min(widest(measure, names), width * 0.4);
+  const right = PAD + (showValues ? LABEL_GAP + room(printed) : 8);
+  // A quarter of the width is for the bars, however little there is. The names give way.
+  const nameRoom = Math.max(0, Math.min(widest(measure, names), width * 0.4, width * 0.75 - right - PAD - 10));
   const margin = given ?? (across
-    ? { top: PAD + keyHeight, right: PAD + (showValues ? LABEL_GAP + room(printed) : 8), bottom: PAD + 20, left: PAD + nameRoom + 10 }
+    ? { top: PAD + keyHeight, right, bottom: PAD + 20, left: PAD + nameRoom + 10 }
     : { top, right: PAD, bottom: PAD + 8 + LINE * Math.max(...lines.map((name) => name.length)), left: PAD + axisRoom });
   const height = across ? Math.max(wanted, names.length * (slots > 1 ? slots * BAR / (1 - CLEAR) : ROW) + margin.top + margin.bottom) : Math.max(wanted, least + margin.top + margin.bottom);
   const xMax = Math.max(0, width - margin.left - margin.right);

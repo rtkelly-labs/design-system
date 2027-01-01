@@ -1,3 +1,4 @@
+import * as fc from 'fast-check';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { A11yProvider } from './A11yProvider';
@@ -41,6 +42,20 @@ describe('BarChart', () => {
     const data = [1_840_000, 1_620_000, 2_310_000].map((value, i) => ({ label: 'ABC'[i]!, value }));
     render(<BarChart orientation="horizontal" width={180} data={data} valueDomain={[0, 10_000_000]} />);
     for (const text of ['1.8M', '1.6M', '2.3M']) expect(screen.getByText(text)).toBeDefined();
+  });
+
+  it('keeps a bar to look at, and its value inside, however narrow it is', async () => {
+    await fc.assert(fc.property(fc.integer({ min: 100, max: 320 }), fc.constantFrom(900, 48_000, 1_000_000, 8_400_000_000), fc.boolean(), (width, most, given) => {
+      const { container, unmount } = render(<BarChart width={width} data={[{ label: 'notifications', value: most }, { label: 'web', value: most / 2 }]} valueDomain={given ? [0, most] : undefined} orientation="horizontal" />);
+      const bar = container.querySelector('rect')!;
+      expect(Number(bar.getAttribute('width'))).toBeGreaterThanOrEqual(width * 0.2);
+      const plot = container.querySelector('svg g[transform]')!;
+      const left = Number(/translate\(([\d.]+)/.exec(plot.getAttribute('transform')!)![1]);
+      const values = [...plot.querySelectorAll('text')].filter((text) => /^[\d,.]+[kMG]?$/.test(text.firstChild!.textContent!) && Number(text.getAttribute('x')) > 0 && text.getAttribute('text-anchor') !== 'middle');
+      expect(values.length).toBe(2);
+      for (const value of values) expect(left + Number(value.getAttribute('x')) + aboutWidth(value.textContent!, true)).toBeLessThanOrEqual(width + 1);
+      unmount();
+    }), { numRuns: 60 });
   });
 
   it('prints and reads out values as formatValue gives them', () => {
