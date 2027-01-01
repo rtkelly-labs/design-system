@@ -31,4 +31,15 @@ describe('ChangeSummary', () => {
     render(<ChangeSummary />);
     expect(screen.getByText('Empty diff.')).toBeTruthy();
   });
+
+  it('leaves the order of the tally to its message', () => {
+    const { container } = render(
+      <ChangeSummary
+        direction="lower-is-better"
+        labels={{ tally: (count, word, verdict) => `${verdict === 'better' ? 'besser' : word}: ${count}` }}
+        rows={[{ label: 'bundle', value: '-2 kb', sign: 'remove', relative: -0.14 }]}
+      />,
+    );
+    expect(container.querySelector('[data-slot="change-summary-tally"]')!.textContent).toBe('besser: 1');
+  });
 });

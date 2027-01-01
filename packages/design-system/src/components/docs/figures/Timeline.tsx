@@ -52,8 +52,6 @@ export interface TimelineProps extends React.HTMLAttributes<HTMLDivElement> {
 export const Event = defineFigureItem<TimelineEvent>('Event');
 
 const MARK: Record<TimelineState, string> = { done: '●', now: '●', next: '○' };
-/** The mark and its colour, in words. */
-const SAID: Record<TimelineState, string> = { done: 'done', now: 'happening now', next: 'still to come' };
 
 function stateClass(palette: FigurePalette | undefined, state: TimelineState): string {
   if (state === 'now') return 'text-accent-primary';
@@ -98,7 +96,7 @@ export function Timeline({ ref, label, events: eventsProp, children, palette, cl
                 <div className="col-span-full grid grid-cols-subgrid items-baseline">
                   <span aria-hidden="true" className={cn('select-none text-center leading-none', stateClass(palette, state))}>{MARK[state]}</span>
                   <span className={cn('tabular-nums', state === 'next' ? 'text-content-muted' : 'text-content-primary')}>{event.date}</span>{' '}
-                  <span className={cn('wrap-anywhere', stateClass(palette, state))}>{label}{mixed ? <span className="sr-only">, {SAID[state]}</span> : null}</span>
+                  <span className={cn('wrap-anywhere', stateClass(palette, state))}>{label}{mixed ? <span className="sr-only">{messages[state]}</span> : null}</span>
                 </div>
                 {last ? null : <span aria-hidden="true" className="absolute top-7 bottom-1 left-2.5 border-l border-edge-default" />}
               </li>
