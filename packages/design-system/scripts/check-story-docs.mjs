@@ -173,6 +173,8 @@ const UNSTORIED = {
     'Context only, like `ThemeProvider`: it renders its children and nothing else. `Components/Data/TimeRangePicker` documents it — every story there runs inside one, and `SharedCursor` shows the second, cursor-only context it provides.',
   A11yProvider:
     'Context only, like `ThemeProvider`. `Components/Overlays/A11yMenu` and `Components/Actions & Forms/A11ySettings` document it: every story on both runs inside one.',
+  LocaleProvider:
+    'Context only, no markup. What it changes is the words of whatever is inside it, which `LocaleProvider.test.tsx` reads from a `Modal`; a picture of it would be a picture of that component.',
   ThemeProvider:
     'Renders no markup of its own; what a screenshot of it would show is whatever children it is given. `Foundations/Theme Ladder` documents the behaviour, including `scoped`, which is the part with a visible consequence.',
   DocsLink:

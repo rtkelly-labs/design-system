@@ -9,6 +9,9 @@ import { dialogSurface } from './dialogSurface';
 import { usePopupRef } from './dialogPopupRef';
 import { Button } from './Button';
 import { ButtonGroup } from './ButtonGroup';
+import { useMessages } from './LocaleProvider';
+import { modal as modalMessages } from '../messages/en/controls';
+import type { Labels } from '../messages/messages';
 
 export interface ModalProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children' | 'className'> {
@@ -35,6 +38,8 @@ export interface ModalProps
    * out, focus goes to the dialog itself, so its title is what is announced.
    */
   initialFocus?: RefObject<HTMLElement | null>;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'modal'>;
   /** Added to the dialog itself. A `max-w-*` here wins over its own. */
   className?: string;
 }
@@ -91,11 +96,13 @@ export function Modal(
     footer,
     closeOnBackdropClick = true,
     initialFocus,
+    labels,
     className,
     ...props
   }: ModalProps & RefAttributes<HTMLDivElement>,
 ) {
   const slots = dialogSurface();
+  const messages = useMessages('modal', modalMessages, labels);
   const [popup, attachPopup] = usePopupRef(ref);
 
   const portalTheme = usePortalThemeAttribute();
@@ -145,7 +152,7 @@ export function Modal(
               <Dialog.Close
                 data-slot="modal-close"
                 className={slots.close()}
-                aria-label="Close dialog"
+                aria-label={messages.close}
               >
                 <CloseIcon size="md" />
               </Dialog.Close>
@@ -159,7 +166,7 @@ export function Modal(
             <ButtonGroup data-slot="modal-footer" controlSize="sm" className={slots.footer()}>
               {footer || (
                 <Button onClick={() => onOpenChange(false)}>
-                  Close
+                  {messages.dismiss}
                 </Button>
               )}
             </ButtonGroup>
