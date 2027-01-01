@@ -73,7 +73,7 @@ function Foot({ title, count = { rowCount: RUNS.length }, start, last, busy, ord
 /** What the sort means decides the chart. Drag one to turn its page. */
 export const PagerCharts: Story = {
   render: ({ pager }) => (
-    <div className="grid gap-x-12 gap-y-10 font-sans text-content-primary md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-x-12 gap-y-10 font-sans text-content-primary md:grid-cols-2">
       <Foot pager={pager} title="By a number: the value at each page" order={{ sort: { field: 'duration', dir: 'desc' } }} start={7} />
       <Foot pager={pager} title="By a date: rows in each day" order={{}} start={14} />
       <Foot pager={pager} title="By a category: where each value starts and ends" order={{ sort: { field: 'status', dir: 'asc' } }} start={8} />
