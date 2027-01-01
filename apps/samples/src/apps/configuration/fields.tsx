@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from 'react';
 import type { ClipboardEvent, KeyboardEvent } from 'react';
-import { Button, Fieldset, Input, cn } from '@rtkelly-labs/design-system';
+import { Button, Fieldset, Input, cn } from '@umbound/design-system';
 import { isSecret, parseEnv } from './env';
 
 /**

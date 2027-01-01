@@ -85,6 +85,7 @@ const GLOBALS = [
 ] as const;
 
 type Baseline = {
+  useRealTimers: typeof vi.useRealTimers;
   globals: Map<string, { present: boolean; value: unknown }>;
   descriptors: Map<object, PropertyDescriptorMap>;
   html: ReadonlyArray<readonly [string, string]>;
@@ -92,6 +93,7 @@ type Baseline = {
 };
 const store = globalThis as typeof globalThis & { [KEY]?: Baseline };
 const baseline: Baseline = (store[KEY] ??= {
+  useRealTimers: vi.useRealTimers,
   globals: new Map(
     GLOBALS.map((key) => [key, { present: key in globalThis, value: Reflect.get(globalThis, key) }]),
   ),
@@ -101,6 +103,21 @@ const baseline: Baseline = (store[KEY] ??= {
   html: typeof document === 'undefined' ? [] : attributes(document.documentElement),
   body: typeof document === 'undefined' ? [] : attributes(document.body),
 });
+
+/**
+ * Drain the fake clock before leaving it, wherever a test leaves it.
+ *
+ * jsdom times its rendering with the global `setTimeout` and asks for an update
+ * itself, when the focused element goes for one. Under fake timers that update
+ * waits on the fake clock, and jsdom asks for no other until it runs. Discarded,
+ * it takes `requestAnimationFrame` with it for the rest of the worker, and Base
+ * UI moves focus in a frame. A test's own `afterEach` runs before the one below,
+ * so the drain has to be here.
+ */
+vi.useRealTimers = () => {
+  if (vi.isFakeTimers()) vi.runOnlyPendingTimers();
+  return baseline.useRealTimers.call(vi);
+};
 
 function restoreAttributes(el: Element, original: ReadonlyArray<readonly [string, string]>) {
   for (const name of el.getAttributeNames()) el.removeAttribute(name);
@@ -134,13 +151,7 @@ afterEach(async () => {
   // to restore. Real timers first, then unstub, reinstalls that orphaned fake —
   // a rAF on a clock nothing advances — and Base UI moves Menu and Drawer
   // focus inside a frame, so focus silently stopped moving in every later file.
-  //
-  // A test must not go back to real timers itself in an `afterEach`: that runs
-  // before this, and discards the fake clock with work still on it. jsdom runs
-  // every animation frame from one timeout, so if that was on the discarded
-  // clock, no frame ever runs again in this worker.
   vi.unstubAllGlobals();
-  if (vi.isFakeTimers()) vi.runOnlyPendingTimers();
   vi.useRealTimers();
   await new Promise((resolve) => setTimeout(resolve, 0));
   // Anything `cleanup()` did not own — a portal kept mounted for an exit

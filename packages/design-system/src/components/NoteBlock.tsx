@@ -82,7 +82,7 @@ export function NoteBlock(
         <Icon size="md" color={config.color} />
         {/* DESIGN.md §6: a warning's label is a filled mark, its word on `statusGround.warning`. */}
         <span
-          className={cn('min-w-0 wrap-anywhere type-heading-4', type === 'warning' && ['border-2 px-1', STATUS_FILL.warning])}
+          className={cn('min-w-0 type-heading-4', type === 'warning' && ['border-2 px-1', STATUS_FILL.warning])}
           style={type === 'warning' ? undefined : { color: config.color }}
         >
           {title || messages[type]}

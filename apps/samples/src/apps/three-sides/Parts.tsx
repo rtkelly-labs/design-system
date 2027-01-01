@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { Badge, Button, Checkbox, Input, Progress, SegmentedControl, Sparkline, Switch } from '@rtkelly-labs/design-system';
+import { Badge, Button, Checkbox, Input, Progress, SegmentedControl, Sparkline, Switch } from '@umbound/design-system';
 
 const RUNS = { day: [4, 7, 5, 9, 8, 12, 10], week: [12, 9, 14, 11, 18, 16, 24] };
 

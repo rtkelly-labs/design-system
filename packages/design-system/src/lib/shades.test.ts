@@ -46,6 +46,13 @@ describe('shadeStarts', () => {
     expect(shadeStarts([7, 7])).toEqual([7]);
     expect(shadeStarts([])).toEqual([]);
   });
+  it('tells large numbers apart that are close together', async () => {
+    await fc.assert(fc.property(fc.integer({ min: -Number.MAX_SAFE_INTEGER, max: Number.MAX_SAFE_INTEGER - 1000 }), fc.integer({ min: 1, max: 1000 }), (low, more) => {
+      const starts = shadeStarts([low, low + more]);
+      expect(starts).toEqual([...new Set(starts)].sort((a, b) => a - b));
+      expect(shadeOf(low, starts)).toBeLessThan(shadeOf(low + more, starts));
+    }), { numRuns: 1000 });
+  });
   it('gives as many cells to each, when a few are far larger than the rest', () => {
     const starts = shadeStarts([1, 2, 3, 4, 5, 6, 7, 9000], 'quantile');
     expect(starts).toEqual([1, 3, 5, 7]);

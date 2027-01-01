@@ -52,7 +52,7 @@ function names(value: unknown, into: Set<string>): Set<string> {
 
 export function print(root: Piece): string {
   const used = [...names(root, new Set())].sort();
-  const line = `import { ${used.join(', ')} } from '@rtkelly-labs/design-system';`;
-  const imports = line.length <= WIDE ? line : `import {\n${used.map((name) => `  ${name},\n`).join('')}} from '@rtkelly-labs/design-system';`;
+  const line = `import { ${used.join(', ')} } from '@umbound/design-system';`;
+  const imports = line.length <= WIDE ? line : `import {\n${used.map((name) => `  ${name},\n`).join('')}} from '@umbound/design-system';`;
   return `${imports}\n\n${element(root, 0)}\n`;
 }

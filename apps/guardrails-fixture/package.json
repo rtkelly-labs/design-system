@@ -1,10 +1,10 @@
 {
-  "name": "@rtkelly-labs/guardrails-fixture",
+  "name": "@umbound/guardrails-fixture",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "dependencies": {
-    "@rtkelly-labs/design-system": "workspace:*"
+    "@umbound/design-system": "workspace:*"
   },
   "devDependencies": {
     "@ls-lint/ls-lint": "^2.3.2"

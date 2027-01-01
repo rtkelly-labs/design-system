@@ -10,7 +10,7 @@ import {
   SiteNavItem,
   StatusMark,
   Terminal,
-} from '@rtkelly-labs/design-system';
+} from '@umbound/design-system';
 import { AFTER, BEFORE, FILES, GROWTH, MEASUREMENTS, PERCENT, grown } from './pull-request';
 
 const WIDTH = 'mx-auto w-full max-w-6xl px-4 md:px-6';

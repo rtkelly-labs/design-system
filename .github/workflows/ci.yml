@@ -1231,7 +1231,7 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Build Package
-        run: pnpm --filter @rtkelly-labs/design-system build
+        run: pnpm --filter @umbound/design-system build
 
       # Generate docs data, run unit + MiniSearch oracle/PBT tests, lint
       # (react-hooks, jsx-a11y, typescript-eslint at zero), the package's own
