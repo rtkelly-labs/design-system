@@ -1,11 +1,11 @@
 // @vitest-environment node
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import config from '../.dependency-cruiser.mjs';
 import { compare, violationsIn } from './check-layers.mjs';
+import { REPO_ROOT } from './repo-root.mjs';
 
 /**
  * A rule that matches nothing passes, and looks the same as one that is kept. So each rule is given a file that breaks
@@ -51,7 +51,9 @@ describe('check-layers', () => {
   let found;
 
   beforeAll(async () => {
-    root = mkdtempSync(path.join(tmpdir(), 'layers-'));
+    const temp = path.join(REPO_ROOT, 'temp');
+    mkdirSync(temp, { recursive: true });
+    root = mkdtempSync(path.join(temp, 'layers-'));
     const write = (files) => {
       for (const [file, text] of Object.entries(files)) {
         mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
