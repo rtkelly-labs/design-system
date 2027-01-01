@@ -272,6 +272,7 @@ export * from './components/code/DependencyLayers';
 export * from './components/ScatterChart';
 export * from './components/HeatGrid';
 export * from './components/BoxPlot';
+export * from './components/RankChart';
 export * from './components/SplitPane';
 export * from './components/AlertList';
 export * from './components/IncidentTimeline';
