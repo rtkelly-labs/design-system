@@ -1536,6 +1536,33 @@ test.describe('Dock', () => {
   });
 });
 
+test('LogViewer keeps focus when the line that has it is scrolled away', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Focus checks run in the chromium project');
+  const id = 'components-data-logviewer--large';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const box = page.locator('[data-slot="log-viewer-scroll"]');
+  await box.getByRole('button').last().press('Home');
+  const first = box.locator('[aria-posinset="1"] button').first();
+  await expect(first).toBeFocused();
+  await box.evaluate((element) => { element.scrollTop = element.scrollHeight / 2; });
+  await expect(first).toHaveCount(0);
+  await expect(box).toBeFocused();
+  // It stays where it was scrolled to, and the next key goes on from the line.
+  expect(await box.evaluate((element) => element.scrollTop)).toBeGreaterThan(1000);
+  await page.keyboard.press('ArrowDown');
+  const second = box.locator('[aria-posinset="2"] button').first();
+  await expect(second).toBeFocused();
+  // Away and back again: the line is drawn, and `Tab` still leaves the list rather than going to it.
+  await box.evaluate((element) => { element.scrollTop = element.scrollHeight / 2; });
+  await expect(box).toBeFocused();
+  await box.evaluate((element) => { element.scrollTop = 0; });
+  await expect(second).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(box.locator(':focus')).toHaveCount(0);
+  await expect(box).not.toBeFocused();
+});
+
 /**
  * A control in error has a red border, so its focus ring is red and joins it:
  * one outline, not a blue ring round a red border. Reached with `Tab`, and read
