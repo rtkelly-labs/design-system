@@ -26,7 +26,12 @@ async function broken(rule: { check: () => Promise<readonly object[]> }) {
 
 /** `useRoom` for `useRoom.tsx`. */
 const ownName = (file: FileInfo) => path.basename(file.path).replace(/\.tsx?$/, '');
-const exportsOwnName = (file: FileInfo) => new RegExp(`export (?:default )?(?:async )?(?:function|const|class) ${ownName(file)}\\b|export \\{[^}]*\\b${ownName(file)}\\b`).test(file.content);
+/** Whether the file's own name is one it exports, and not only one it mentions: `export { Button as Base }` exports `Base`. */
+function exportsOwnName(file: FileInfo) {
+  const name = ownName(file);
+  const code = file.content.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '');
+  return new RegExp(`\\bexport\\s+(?:default\\s+)?(?:async\\s+)?(?:function|const|class)\\s+${name}\\b|\\bexport\\s*\\{[^}]*\\b${name}\\s*[,}]`).test(code);
+}
 
 describe('what a folder holds', () => {
   // The first rule reads every file in the project, and the rest use what it read. That is not the first rule's time.
