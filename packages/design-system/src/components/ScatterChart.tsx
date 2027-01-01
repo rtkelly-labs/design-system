@@ -6,6 +6,9 @@ import { useControllableState } from '../hooks/useControllableState';
 import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
 import { cn, recipe } from '../lib/recipe';
+import { scatterChart as scatterChartMessages } from '../messages/en/observability';
+import type { Labels } from '../messages/messages';
+import { useMessages } from './LocaleProvider';
 
 /** Width used before (or without) a measurement: jsdom, a server render. */
 const FALLBACK_WIDTH = 640;
@@ -51,7 +54,7 @@ export interface ScatterChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   defaultSelectedId?: string | null;
   /** Called with the id that a click, Enter or Space selects, or `null` when Escape clears it. */
   onSelectedChange?: (id: string | null) => void;
-  /** What a point is, one and several. Default `point` and `points`. */
+  /** What a point is, one and several. Default: the `nounOne` and `nounSeveral` messages, `point` and `points`. */
   noun?: readonly [one: string, several: string];
   /** Format a horizontal value. Default: with thousands separators. */
   formatX?: (value: number) => string;
@@ -59,8 +62,10 @@ export interface ScatterChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   formatY?: (value: number) => string;
   /** Height of the chart in pixels. Default 280. */
   height?: number;
-  /** The chart's accessible name. Default: the two axes, such as `Commits by Lines`. */
+  /** The chart's accessible name. Default: the `title` message, the two axes, such as `Commits by Lines`. */
   title?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'scatterChart'>;
 }
 
 /** A value under one keeps three digits that say something, or a small one would read as 0. */
@@ -117,16 +122,20 @@ export function ScatterChart(
     selectedId: selectedProp,
     defaultSelectedId = null,
     onSelectedChange,
-    noun = ['point', 'points'],
+    noun: nounProp,
     formatX = format,
     formatY = format,
     height: outerHeight = 280,
-    title = `${yLabel} by ${xLabel}`,
+    title: titleProp,
+    labels,
     className,
     ...props
   }: ScatterChartProps & RefAttributes<HTMLDivElement>,
 ) {
   const id = useId();
+  const messages = useMessages('scatterChart', scatterChartMessages, labels);
+  const noun = nounProp ?? [messages.nounOne, messages.nounSeveral];
+  const title = titleProp ?? messages.title(yLabel, xLabel);
   const styles = scatterChart();
   const zoom = useChartZoom();
   const [measureRef, measured] = useMeasuredWidth(FALLBACK_WIDTH);
@@ -171,7 +180,7 @@ export function ScatterChart(
     return { x: across.scale.range([0, inner]), y: up.scale.range([innerHeight, 0]), xTicks: across.ticks, yTicks: up.ticks, left: leftSide, innerWidth: inner };
   }, [domains, width, innerHeight, formatX, formatY]);
 
-  const describe = (point: ScatterPoint) => `${point.label ?? point.id}. ${xLabel}: ${formatX(point.x)}. ${yLabel}: ${formatY(point.y)}`;
+  const describe = (point: ScatterPoint) => messages.point(point.label ?? point.id, xLabel, formatX(point.x), yLabel, formatY(point.y));
   const selected = points.find((point) => point.id === selectedId);
   // Kept while the pointer moves, because there can be thousands. The one it is at is drawn over them.
   const marks = useMemo(
@@ -193,14 +202,14 @@ export function ScatterChart(
           className={point === selected ? 'fill-accent-primary' : 'fill-content-secondary'}
         />
       )),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `describe` is made from the last four
-    [points, selected, x, y, id, xLabel, yLabel, formatX, formatY],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `describe` is made from the last five
+    [points, selected, x, y, id, xLabel, yLabel, formatX, formatY, messages],
   );
 
   if (!points.length) {
     return (
       <div ref={ref} data-slot="scatter-chart" data-empty="" {...props} className={styles.root({ className })}>
-        <p className={styles.empty()}>{`No ${noun[1]} to draw.`}</p>
+        <p className={styles.empty()}>{messages.empty(noun[1])}</p>
       </div>
     );
   }
@@ -208,7 +217,7 @@ export function ScatterChart(
   const indexOf = (pointId: string | null) => points.findIndex((point) => point.id === pointId);
   const active = points[indexOf(activeId)] ?? selected ?? points[points.length - 1]!;
   const shown = points[indexOf(hoverId)] ?? (focused ? active : selected);
-  const many = `${format(points.length)} ${points.length === 1 ? noun[0] : noun[1]}`;
+  const many = messages.count(points.length, noun[0], noun[1]);
 
   const nearest = (event: MouseEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -249,7 +258,7 @@ export function ScatterChart(
 
   return (
     <div ref={ref} data-slot="scatter-chart" {...props} className={styles.root({ className })}>
-      <p id={`${id}-summary`} className="sr-only">{`${many}. ${xLabel} across, ${yLabel} up.${selected ? ` Selected: ${describe(selected)}` : ''}`}</p>
+      <p id={`${id}-summary`} className="sr-only">{messages.summary(many, xLabel, yLabel, selected ? describe(selected) : undefined)}</p>
       <div ref={measureRef} className={styles.frame()}>
         <svg
           role="grid"

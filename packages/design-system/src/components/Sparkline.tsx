@@ -5,6 +5,9 @@ import { scaleLinear } from '@visx/scale';
 import type { SVGProps, RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import { type AccentToken, accentVar } from '../lib/theme';
+import { sparkline as sparklineMessages } from '../messages/en/observability';
+import type { Labels } from '../messages/messages';
+import { useMessages } from './LocaleProvider';
 
 export interface SparklineProps extends Omit<SVGProps<SVGSVGElement>, 'data'> {
   /** Ordered series of numerical values to plot across the trend line. */
@@ -29,6 +32,8 @@ export interface SparklineProps extends Omit<SVGProps<SVGSVGElement>, 'data'> {
    * if there is one.
    */
   ariaLabel?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'sparkline'>;
 }
 
 /**
@@ -57,10 +62,12 @@ export function Sparkline(
     accent = 'primary',
     showArea = true,
     ariaLabel,
+    labels,
     className,
     ...props
   }: SparklineProps & RefAttributes<SVGSVGElement>,
 ) {
+  const messages = useMessages('sparkline', sparklineMessages, labels);
   const strokeColor = accentVar(accent);
 
   if (!data || data.length === 0) {
@@ -72,7 +79,7 @@ export function Sparkline(
         height={height}
         viewBox={`0 0 ${width} ${height}`}
         role="img"
-        aria-label={ariaLabel ?? 'Empty sparkline'}
+        aria-label={ariaLabel ?? messages.empty}
         className={cn('inline-block overflow-visible', className)}
         {...props}
       >
@@ -119,7 +126,7 @@ export function Sparkline(
       height={height}
       viewBox={`0 0 ${width} ${height}`}
       role="img"
-      aria-label={ariaLabel ?? `Trend from ${first} to ${last}${baseline === undefined ? '' : `, baseline ${baseline}`}`}
+      aria-label={ariaLabel ?? messages.trend(first, last, baseline)}
       className={cn('inline-block overflow-visible', className)}
       {...props}
     >

@@ -1,6 +1,8 @@
 import type { HTMLAttributes, RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import type { AccentToken } from '../lib/theme';
+import { telemetryGauge as telemetryGaugeMessages } from '../messages/en/observability';
+import { withLabels, type Labels } from '../messages/messages';
 import { Gauge, type GaugeVariant } from './Gauge';
 
 export type TelemetryMachineState =
@@ -14,7 +16,7 @@ export type TelemetryMachineState =
 export interface TelemetryGaugeProps extends HTMLAttributes<HTMLDivElement> {
   /** Current machine operating state. */
   state?: TelemetryMachineState;
-  /** Custom label override for state pill. Defaults to the state name. The pill draws it in capitals. */
+  /** Custom label override for state pill. Defaults to the state name, from the `state` message. The pill draws it in capitals. */
   stateLabel?: string;
   /** Current value between min and max (0..100). */
   value: number;
@@ -30,12 +32,13 @@ export interface TelemetryGaugeProps extends HTMLAttributes<HTMLDivElement> {
   compact?: boolean;
   /** Accent role override for the meter. */
   accent?: AccentToken;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'telemetryGauge'>;
 }
 
 interface StateBadgeConfig {
   bg: string;
   text: string;
-  label: string;
   accent: AccentToken;
 }
 
@@ -43,37 +46,31 @@ const STATE_BADGE_STYLES: Record<TelemetryMachineState, StateBadgeConfig> = {
   cruise: {
     bg: 'bg-intent-success',
     text: 'text-content-inverse',
-    label: 'Cruise',
     accent: 'success',
   },
   braking: {
     bg: 'bg-intent-warning',
     text: 'text-content-inverse',
-    label: 'Braking',
     accent: 'warning',
   },
   halted: {
     bg: 'bg-intent-danger',
     text: 'text-content-inverse',
-    label: 'Halted',
     accent: 'danger',
   },
   spooling: {
     bg: 'bg-accent-primary',
     text: 'text-content-inverse',
-    label: 'Spooling',
     accent: 'primary',
   },
   idle: {
     bg: 'bg-surface-sunken',
     text: 'text-content-muted',
-    label: 'Idle',
     accent: 'quiet',
   },
   online: {
     bg: 'bg-intent-success',
     text: 'text-content-inverse',
-    label: 'Online',
     accent: 'success',
   },
 };
@@ -102,12 +99,16 @@ export function TelemetryGauge(
       gaugeVariant = 'block',
       compact = false,
       accent,
+      labels,
       className,
       ...props
     }: TelemetryGaugeProps & RefAttributes<HTMLDivElement>,
 ) {
-  const badgeConfig = STATE_BADGE_STYLES[state] ?? STATE_BADGE_STYLES.cruise;
-  const displayLabel = stateLabel ?? badgeConfig.label;
+  const messages = withLabels(telemetryGaugeMessages, labels);
+  // A state it does not know is drawn as cruise.
+  const known = STATE_BADGE_STYLES[state] ? state : 'cruise';
+  const badgeConfig = STATE_BADGE_STYLES[known];
+  const displayLabel = stateLabel ?? messages.state(known);
   const displayMetric = metricLabel ?? `${Math.round(value)}%`;
 
   return (

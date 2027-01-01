@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'b0df37ef51f6',
+  reviewed: 'b4b296ea8ad9',
   entries: {
     StatusPage: {
       summary: 'A whole page for one system state, such as offline, maintenance or no access.',

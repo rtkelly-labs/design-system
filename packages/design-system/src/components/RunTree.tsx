@@ -7,9 +7,13 @@ import { nearestShown, useRovingFocus } from '../hooks/useRovingFocus';
 import { recipe } from '../lib/recipe';
 import { buildRunTree, visibleRunNodes, type RunNode, type RunNodeStatus } from '../lib/runTree';
 import { buildTrace, formatTraceCost, formatTraceDuration, formatTraceTokens, type BuildTraceOptions, type TraceModel, type TraceSpanInput } from '../lib/trace';
+import { runTree as runTreeMessages } from '../messages/en/traces';
+import type { Labels, MessagesOf } from '../messages/messages';
+import { useMessages } from './LocaleProvider';
 import { Spinner } from './Spinner';
 
-const STATUS_WORD: Record<RunNodeStatus, string> = { running: 'running', waiting: 'needs you', done: 'done', failed: 'failed' };
+/** Which message is the word for a status. */
+const STATUS_WORD = { running: 'statusRunning', waiting: 'statusWaiting', done: 'statusDone', failed: 'statusFailed' } as const satisfies Record<RunNodeStatus, keyof MessagesOf<'runTree'>>;
 
 const runTree = recipe({
   slots: {
@@ -72,8 +76,10 @@ export interface RunTreeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSe
   defaultCollapsed?: readonly string[];
   /** Called with the new folded set when a branch is folded or unfolded. */
   onCollapsedChange?: (ids: string[]) => void;
-  /** Accessible name for the tree. Default `Agents`. */
+  /** Accessible name for the tree. Default: the `label` message, `Agents`. */
   label?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'runTree'>;
 }
 
 /**
@@ -106,7 +112,8 @@ export function RunTree(
     collapsed: collapsedProp,
     defaultCollapsed = [],
     onCollapsedChange,
-    label = 'Agents',
+    label,
+    labels,
     className,
     ...props
   }: RunTreeProps & RefAttributes<HTMLDivElement>,
@@ -117,6 +124,7 @@ export function RunTree(
   const collapsed = useMemo(() => new Set(collapsedList), [collapsedList]);
   const rows = useMemo(() => visibleRunNodes(tree, collapsed), [tree, collapsed]);
   const styles = runTree();
+  const messages = useMessages('runTree', runTreeMessages, labels);
 
   // A row hidden by a fold, controlled or not, hands the tab stop to its nearest visible ancestor.
   const { tabStop, moveTo, itemProps } = useRovingFocus<HTMLDivElement>((activeId) =>
@@ -163,20 +171,20 @@ export function RunTree(
       <div data-slot="run-tree-header" className={styles.header()}>
         {summary.cost !== undefined ? <span data-slot="run-tree-total" className={styles.total()}>{formatTraceCost(summary.cost, currency)}</span> : null}
         <span data-slot="run-tree-count" className={styles.count()}>
-          {summary.agents} {summary.agents === 1 ? 'agent' : 'agents'}
+          {messages.agents(summary.agents)}
         </span>
         {summary.running ? (
           <span data-slot="run-tree-running" className={styles.running()}>
             <Spinner size="sm" accent="current" label="" aria-hidden="true" />
-            {summary.running} running
+            {messages.running(summary.running)}
           </span>
         ) : null}
-        {summary.waiting ? <span data-slot="run-tree-waiting" className={styles.waiting()}><HandIcon /> {summary.waiting} needs you</span> : null}
+        {summary.waiting ? <span data-slot="run-tree-waiting" className={styles.waiting()}><HandIcon /> {messages.waiting(summary.waiting)}</span> : null}
       </div>
       {rows.length ? (
         <div
           role="tree"
-          aria-label={label}
+          aria-label={label ?? messages.label}
           data-slot="run-tree-items"
           className={styles.tree()}
         >
@@ -216,24 +224,24 @@ export function RunTree(
                     </span>{' '}
                     <span data-slot="run-tree-task" className={styles.task()}>
                       {node.task}
-                      {node.toolCalls ? ` · ${node.toolCalls} tool ${node.toolCalls === 1 ? 'call' : 'calls'}` : ''}
-                      {!open && node.descendants ? <span data-slot="run-tree-folded" className={styles.folded()}> · +{node.descendants} {node.descendants === 1 ? 'agent' : 'agents'}</span> : null}
-                      {node.errors ? <span data-slot="run-tree-errors" className={styles.errors()}> · {node.errors} failed below</span> : null}
+                      {node.toolCalls ? ` · ${messages.toolCalls(node.toolCalls)}` : ''}
+                      {!open && node.descendants ? <span data-slot="run-tree-folded" className={styles.folded()}> · {messages.folded(node.descendants)}</span> : null}
+                      {node.errors ? <span data-slot="run-tree-errors" className={styles.errors()}> · {messages.failedBelow(node.errors)}</span> : null}
                     </span>
                   </span>
                 </span>{' '}
                 <span data-slot="run-tree-state" className={styles.state({ status: node.status })}>
                   {/* Separate elements, so the flex gap separates mark and word. */}
                   {node.status === 'running' ? <Spinner size="sm" accent="current" still label="" aria-hidden="true" /> : <span>{node.status === 'waiting' ? <HandIcon /> : node.status === 'done' ? <CheckIcon /> : <FailedIcon />}</span>}
-                  <span>{STATUS_WORD[node.status]}</span>
+                  <span>{messages[STATUS_WORD[node.status]]}</span>
                 </span>{' '}
                 <span data-slot="run-tree-cost" className={styles.money()}>
                   {node.cost !== undefined ? <span data-slot="run-tree-amount" className={styles.cost()}>{formatTraceCost(node.cost, currency)}</span> : null}{' '}
                   <span data-slot="run-tree-time" className={styles.time()}>
                     {formatTraceDuration(node.duration)}
-                    {node.tokens ? ` · ${formatTraceTokens(node.tokens)} tokens` : ''}
+                    {node.tokens ? ` · ${messages.tokens(formatTraceTokens(node.tokens))}` : ''}
                     {/* The row takes its name from its text, because the width decides how much of the task is in it. */}
-                    {node.cost !== undefined && node.partial ? <span className="sr-only">, cost so far</span> : null}
+                    {node.cost !== undefined && node.partial ? <span className="sr-only">{messages.costSoFar}</span> : null}
                   </span>
                 </span>
               </div>
@@ -241,7 +249,7 @@ export function RunTree(
           })}
         </div>
       ) : (
-        <p data-slot="run-tree-empty" className={styles.empty()}>No agents in this run.</p>
+        <p data-slot="run-tree-empty" className={styles.empty()}>{messages.empty}</p>
       )}
     </div>
   );

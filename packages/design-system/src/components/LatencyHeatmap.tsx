@@ -6,6 +6,8 @@ import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
 import { recipe } from '../lib/recipe';
 import type { Density } from '../lib/theme';
+import { latencyHeatmap as latencyHeatmapMessages } from '../messages/en/observability';
+import type { Labels } from '../messages/messages';
 import {
   formatCount,
   formatLatencyRange,
@@ -24,6 +26,7 @@ import {
 } from '../lib/latency';
 import { bucketTimes, formatClock, formatRange, formatTimeTick, normaliseRange, timeTicks, type TimeRange } from '../lib/timeRange';
 import { formatTraceDuration } from '../lib/trace';
+import { useMessages } from './LocaleProvider';
 import { useTimeCursor, useTimeRange } from './TimeRange';
 
 /** Width used before (or without) a measurement — jsdom, a server render. */
@@ -87,7 +90,7 @@ export interface LatencyHeatmapProps extends HTMLAttributes<HTMLDivElement> {
   max?: number;
   /** Height of the chart in pixels. Default 240. */
   height?: number;
-  /** The chart's accessible name, also shown above it. Default `Latency heatmap` (not shown). */
+  /** The chart's accessible name, also shown above it. Default: the `label` message, `Latency heatmap` (not shown). */
   title?: string;
   /** Called with the cell a click, Enter or Space selects — "show traces in this bucket". Selection is outlined only when this is given. */
   onCellSelect?: (cell: LatencyCell) => void;
@@ -109,6 +112,8 @@ export interface LatencyHeatmapProps extends HTMLAttributes<HTMLDivElement> {
   density?: Density;
   /** Percentiles drawn as lines through each column's own percentile, e.g. `[50, 99]`. Default none. */
   percentileOverlay?: readonly number[];
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'latencyHeatmap'>;
 }
 
 /**
@@ -145,12 +150,14 @@ export function LatencyHeatmap(
     showLegend = true,
     density = 'comfortable',
     percentileOverlay,
+    labels,
     className,
     ...props
   }: LatencyHeatmapProps & RefAttributes<HTMLDivElement>,
 ) {
   const id = useId();
   const zoom = useChartZoom();
+  const messages = useMessages('latencyHeatmap', latencyHeatmapMessages, labels);
   const layout = LAYOUT[density] ?? LAYOUT.comfortable;
   const MARGIN = layout.margin;
   const height = (heightProp ?? layout.height) / zoom;
@@ -325,7 +332,7 @@ export function LatencyHeatmap(
                 key={column}
                 id={`${id}-c${column}-${row}`}
                 role="gridcell"
-                aria-label={`${describeCell(cell)} UTC`}
+                aria-label={messages.cell(describeCell(cell))}
                 data-level={level}
                 x={column * cellWidth}
                 y={offset * cellHeight}
@@ -339,22 +346,22 @@ export function LatencyHeatmap(
         </g>
       );
     });
-  }, [grid, id, cellWidth, cellHeight, gapX, gapY, thresholds, describeCell]);
+  }, [grid, id, cellWidth, cellHeight, gapX, gapY, thresholds, describeCell, messages]);
 
   if (!range || !grid || !grid.total) {
     return (
       <div ref={ref} data-slot="latency-heatmap" data-empty="" {...props} className={styles.root({ className })}>
         {title ? <p className={styles.title()}>{title}</p> : null}
-        <p className={styles.empty()}>No samples.</p>
+        <p className={styles.empty()}>{messages.empty}</p>
       </div>
     );
   }
 
-  const label = title ?? 'Latency heatmap';
+  const label = title ?? messages.label;
   const summary = [
-    `${formatRequests(grid.total)} between ${formatRange(range)} UTC.`,
-    busiest ? `Busiest cell: ${describeCell(busiest)}.` : '',
-    Number.isFinite(p99) ? `Overall p99 ${formatValue(p99)}.` : '',
+    messages.summaryTotal(formatRequests(grid.total), formatRange(range)),
+    busiest ? messages.summaryBusiest(describeCell(busiest)) : '',
+    Number.isFinite(p99) ? messages.summaryP99(formatValue(p99)) : '',
   ].filter(Boolean).join(' ');
 
   const rectFor = (position: CellPosition) => ({ x: position.column * cellWidth, y: (rows - 1 - position.row) * cellHeight, width: cellWidth, height: cellHeight });
@@ -426,7 +433,7 @@ export function LatencyHeatmap(
                 <g key={overlay.p} data-part="percentile-overlay" data-percentile={overlay.p}>
                   <path d={d} fill="none" strokeWidth={1.5} strokeLinejoin="round" className={OVERLAY_STROKES[index % OVERLAY_STROKES.length]} />
                   {lastColumn >= 0 ? (
-                    <text x={innerWidth + 2} y={innerHeight - overlay.rows[lastColumn]! * cellHeight} dominantBaseline="central" className="fill-content-secondary">{`p${overlay.p}`}</text>
+                    <text x={innerWidth + 2} y={innerHeight - overlay.rows[lastColumn]! * cellHeight} dominantBaseline="central" className="fill-content-secondary">{messages.percentile(overlay.p)}</text>
                   ) : null}
                 </g>
               );
@@ -440,7 +447,7 @@ export function LatencyHeatmap(
       </div>
       <div className={styles.footer()}>
         <p aria-hidden="true" data-part="readout" className={styles.readout()}>
-          {shown ? describeCell(shown) : `${formatRequests(grid.total)}${Number.isFinite(p99) ? ` · p99 ${formatValue(p99)}` : ''}${brushable ? ' · drag to zoom' : ''}`}
+          {shown ? describeCell(shown) : messages.readout(formatRequests(grid.total), Number.isFinite(p99) ? formatValue(p99) : null, brushable)}
         </p>
         {showLegend ? (
           <div aria-hidden="true" data-part="legend" className={styles.legend()}>
@@ -450,7 +457,7 @@ export function LatencyHeatmap(
                 <rect key={index} data-threshold={threshold} x={index * 14} y={0} width={13} height={10} fillOpacity={stepOpacity(index + 1, thresholds.length)} className="fill-accent-primary" />
               ))}
             </svg>
-            <span>{formatCount(grid.max)} per cell</span>
+            <span>{messages.perCell(formatCount(grid.max))}</span>
           </div>
         ) : null}
       </div>

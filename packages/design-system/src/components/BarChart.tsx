@@ -17,6 +17,9 @@ import {
   useState,
 } from 'react';
 import { cn } from '../lib/recipe';
+import { barChart as barChartMessages } from '../messages/en/observability';
+import type { Labels } from '../messages/messages';
+import { useMessages } from './LocaleProvider';
 import { type AccentToken, accentVar } from '../lib/theme';
 
 
@@ -51,7 +54,7 @@ export interface BarChartProps extends Omit<SVGProps<SVGSVGElement>, 'data'> {
   valueDomain?: readonly [min: number, max: number];
   /** How a value is printed on its bar and read out (default as it is, with a true minus). */
   formatValue?: (value: number) => string;
-  /** Custom fallback message when dataset is empty (default 'NO DATA'). */
+  /** Custom fallback message when dataset is empty. Default: the `empty` message, `No data`. */
   emptyMessage?: string;
   /** What the chart is of, for a screen reader. The bars and their values are read after it, so leave them out. */
   ariaLabel?: string;
@@ -64,6 +67,8 @@ export interface BarChartProps extends Omit<SVGProps<SVGSVGElement>, 'data'> {
    * pointer cursor or hover change.
    */
   onBarClick?: (datum: BarChartDatum, index: number) => void;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'barChart'>;
 }
 
 /** What the axis leaves for a label when it places one, in px. The label's own size is its role's. */
@@ -128,10 +133,11 @@ function BarChartCanvas({
   showValues = true,
   valueDomain,
   formatValue = String,
-  emptyMessage = 'No data',
+  emptyMessage,
   ariaLabel,
   margin: customMargin,
   onBarClick,
+  labels,
   className,
   svgRef,
   ...props
@@ -139,6 +145,7 @@ function BarChartCanvas({
   const zoom = useChartZoom();
   const width = outerWidth / zoom;
   const height = outerHeight / zoom;
+  const messages = useMessages('barChart', barChartMessages, labels);
   // Roving tabindex: one bar is the tab stop, the arrows move it.
   const [active, setActive] = useState(0);
   const bars = useRef<(SVGRectElement | null)[]>([]);
@@ -159,7 +166,7 @@ function BarChartCanvas({
         data-slot="barchart"
         {...chartFrame(zoom, width, height)}
         role="img"
-        aria-label={ariaLabel ?? 'Empty chart'}
+        aria-label={ariaLabel ?? messages.emptyLabel}
         className={cn(
           'w-full max-w-full overflow-visible border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base',
           CHART_TEXT,
@@ -175,7 +182,7 @@ function BarChartCanvas({
           fill="var(--ds-text-muted)"
           className="type-label tabular-nums"
         >
-          {emptyMessage}
+          {emptyMessage ?? messages.empty}
         </text>
       </svg>
     );
@@ -259,7 +266,7 @@ function BarChartCanvas({
       // `img` hides its children from assistive technology. That hides the
       // printed values too, so a picture is described by them.
       role={interactive ? 'group' : 'img'}
-      aria-label={ariaLabel ?? `Bar chart with ${data.length} categories`}
+      aria-label={ariaLabel ?? messages.label(data.length)}
       aria-describedby={interactive ? undefined : valuesId}
       className={cn(
         'w-full max-w-full overflow-visible border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base',

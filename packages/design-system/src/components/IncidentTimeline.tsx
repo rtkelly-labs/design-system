@@ -3,9 +3,11 @@
 import { useMemo, type HTMLAttributes, type ReactNode, type RefAttributes } from 'react';
 import { useRoom } from '../hooks/useRoom';
 import { cn, recipe } from '../lib/recipe';
-import { sentence } from '../lib/sentence';
 import { formatRangeDuration, formatTimestamp } from '../lib/timeRange';
 import type { AlertSeverity } from '../lib/severity';
+import { incidentTimeline as incidentTimelineMessages } from '../messages/en/observability';
+import type { Labels } from '../messages/messages';
+import { useMessages } from './LocaleProvider';
 import { SeverityBadge } from './SeverityBadge';
 
 /** What happened at one point in an incident. */
@@ -119,8 +121,10 @@ export interface IncidentTimelineProps extends Omit<HTMLAttributes<HTMLDivElemen
   order?: 'oldest-first' | 'newest-first';
   /** Makes each event's title a button, called with the event when pressed. */
   onEventSelect?: (event: IncidentEvent) => void;
-  /** Accessible name for the list of events. Default `Incident timeline`. */
+  /** Accessible name for the list of events. Default: the `label` message, `Incident timeline`. */
   label?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'incidentTimeline'>;
 }
 
 const dash = (ms: number | null) => (ms === null ? '—' : formatRangeDuration(ms));
@@ -136,8 +140,9 @@ const dash = (ms: number | null) => (ms === null ? '—' : formatRangeDuration(m
  * nothing is interactive unless `onEventSelect` is given.
  */
 export function IncidentTimeline(
-  { ref, events, title, severity, now, order = 'oldest-first', onEventSelect, label = 'Incident timeline', className, ...props }: IncidentTimelineProps & RefAttributes<HTMLDivElement>,
+  { ref, events, title, severity, now, order = 'oldest-first', onEventSelect, label, className, labels, ...props }: IncidentTimelineProps & RefAttributes<HTMLDivElement>,
 ) {
+  const messages = useMessages('incidentTimeline', incidentTimelineMessages, labels);
   const summary = useMemo(() => summariseIncident(events, now), [events, now]);
   const chronological = useMemo(() => [...events].sort((a, b) => a.time - b.time), [events]);
   const shown = order === 'newest-first' ? [...chronological].reverse() : chronological;
@@ -147,16 +152,16 @@ export function IncidentTimeline(
   const styles = incidentTimeline();
 
   const state = summary.status === 'resolved' ? 'resolved' : 'firing';
-  const status = summary.status === 'resolved'
-    ? 'Resolved'
-    : `Ongoing${summary.duration === null ? '' : ` · ${formatRangeDuration(summary.duration)}`}`;
+  const lasted = summary.duration === null ? null : formatRangeDuration(summary.duration);
+  const status = summary.status === 'resolved' ? messages.badgeResolved : messages.badgeOngoing(lasted);
 
+  // The first is the status, which has a colour of its own.
   const stats: Array<[string, string]> = [
-    ['Status', summary.status === 'ongoing' && summary.duration !== null ? `ongoing · ${formatRangeDuration(summary.duration)}` : summary.status],
-    ['To acknowledge', dash(summary.timeToAcknowledge)],
-    ['To mitigate', dash(summary.timeToMitigate)],
-    ['To resolve', dash(summary.timeToResolve)],
-    ['Duration', dash(summary.duration)],
+    [messages.status, summary.status === 'resolved' ? messages.statusResolved : messages.statusOngoing(lasted)],
+    [messages.toAcknowledge, dash(summary.timeToAcknowledge)],
+    [messages.toMitigate, dash(summary.timeToMitigate)],
+    [messages.toResolve, dash(summary.timeToResolve)],
+    [messages.duration, dash(summary.duration)],
   ];
 
   return (
@@ -170,10 +175,10 @@ export function IncidentTimeline(
       <div>
         {probe}
         <dl data-slot="incident-timeline-summary" className={styles.summary({ class: !wide && 'sm:grid-cols-2' })}>
-          {stats.map(([name, value]) => (
-            <div key={name} className={styles.stat()}>
+          {stats.map(([name, value], index) => (
+            <div key={index} className={styles.stat()}>
               <dt className={styles.statLabel()}>{name}</dt>
-              <dd className={cn(styles.statValue(), name === 'Status' && (summary.status === 'resolved' ? 'text-intent-success' : 'text-intent-danger'))}>
+              <dd className={cn(styles.statValue(), index === 0 && (summary.status === 'resolved' ? 'text-intent-success' : 'text-intent-danger'))}>
                 {value}
               </dd>
             </div>
@@ -181,9 +186,9 @@ export function IncidentTimeline(
         </dl>
       </div>
       {shown.length === 0 ? (
-        <p className={styles.empty()}>No events yet.</p>
+        <p className={styles.empty()}>{messages.empty}</p>
       ) : (
-        <ol aria-label={label} className={styles.list()}>
+        <ol aria-label={label ?? messages.label} className={styles.list()}>
           {shown.map((event, index) => {
             const previous = shown[index - 1];
             const gap = previous ? Math.abs(event.time - previous.time) : null;
@@ -194,7 +199,7 @@ export function IncidentTimeline(
                   <div className={styles.gapRow()}>
                     <span aria-hidden="true" />
                     <span aria-hidden="true" className={styles.rail()}><span className={styles.railLine()} /></span>
-                    <span data-slot="incident-timeline-gap" className={styles.gapLabel()}><span className="sr-only">Gap </span>+{formatRangeDuration(gap)}</span>
+                    <span data-slot="incident-timeline-gap" className={styles.gapLabel()}><span className="sr-only">{`${messages.gap} `}</span>+{formatRangeDuration(gap)}</span>
                   </div>
                 )}
                 <time dateTime={new Date(event.time).toISOString()} className={styles.time()}>{formatTimestamp(event.time)}</time>
@@ -203,7 +208,7 @@ export function IncidentTimeline(
                   {isLast ? null : <span className={styles.railLine()} />}
                 </span>
                 <div className={styles.body()}>
-                  <span className={styles.kind()}>{sentence(event.kind)}</span>
+                  <span className={styles.kind()}>{messages.kind(event.kind)}</span>
                   {onEventSelect ? (
                     <button type="button" className={styles.eventButton()} onClick={() => onEventSelect(event)}>{event.title}</button>
                   ) : (

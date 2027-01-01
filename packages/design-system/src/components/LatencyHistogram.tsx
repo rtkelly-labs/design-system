@@ -22,6 +22,9 @@ import {
   type LatencyBucket,
 } from '../lib/latency';
 import { formatTraceDuration } from '../lib/trace';
+import { latencyHistogram as latencyHistogramMessages } from '../messages/en/observability';
+import type { Labels } from '../messages/messages';
+import { useMessages } from './LocaleProvider';
 
 /** Width used before (or without) a measurement — jsdom, a server render. */
 const FALLBACK_WIDTH = 640;
@@ -74,7 +77,7 @@ const latencyHistogram = recipe({
 export interface LatencySlo {
   /** The threshold, in milliseconds. */
   value: number;
-  /** The line's label. Default `SLO <value>`. */
+  /** The line's label. Default: the `slo` message, `SLO <value>`. */
   label?: string;
 }
 
@@ -99,7 +102,7 @@ export interface LatencyHistogramProps extends HTMLAttributes<HTMLDivElement> {
   max?: number;
   /** Height of the chart in pixels. Default 189, or 138 when `compact`, and a line more for each label past three. */
   height?: number;
-  /** The chart's accessible name, also shown above it. Default `Latency distribution` (not shown). */
+  /** The chart's accessible name, also shown above it. Default: the `label` message, `Latency distribution` (not shown). */
   title?: string;
   /** Format a latency for labels. Default `formatTraceDuration` (`412ms`, `1.24s`). */
   formatValue?: (ms: number) => string;
@@ -111,6 +114,8 @@ export interface LatencyHistogramProps extends HTMLAttributes<HTMLDivElement> {
   markers?: 'lines' | 'labels' | 'none';
   /** `compact` tightens margins and type and lowers the default height to 120. Default `comfortable`. */
   density?: Density;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'latencyHistogram'>;
 }
 
 /**
@@ -142,12 +147,14 @@ export function LatencyHistogram(
     cumulative = false,
     markers: markerStyle = 'lines',
     density = 'comfortable',
+    labels: words,
     className,
     ...props
   }: LatencyHistogramProps & RefAttributes<HTMLDivElement>,
 ) {
   const id = useId();
   const zoom = useChartZoom();
+  const messages = useMessages('latencyHistogram', latencyHistogramMessages, words);
   const layout = LAYOUT[density] ?? LAYOUT.comfortable;
   const bucketing = binning ?? scale;
   const styles = latencyHistogram();
@@ -248,22 +255,22 @@ export function LatencyHistogram(
     return (
       <div ref={ref} data-slot="latency-histogram" data-empty="" {...props} className={styles.root({ className })}>
         {title ? <p className={styles.title()}>{title}</p> : null}
-        <p className={styles.empty()}>No samples.</p>
+        <p className={styles.empty()}>{messages.empty}</p>
       </div>
     );
   }
 
-  const markerText = markers.map((marker) => `p${marker.p} ${formatValue(marker.value)}`).join(', ');
+  const markerText = (marker: { p: number; value: number }) => messages.marker(marker.p, formatValue(marker.value));
   const summary = [
-    `${formatRequests(total)}.`,
-    markerText ? `${markerText}.` : '',
-    slo && overSlo !== null ? `${formatShare(overSlo)} over the ${formatValue(slo.value)} objective.` : '',
+    messages.summaryTotal(formatRequests(total)),
+    markers.length ? messages.summaryMarkers(markers.map(markerText)) : '',
+    slo && overSlo !== null ? messages.summaryOverSlo(formatShare(overSlo), formatValue(slo.value)) : '',
   ].filter(Boolean).join(' ');
   const cdfPath = cumulativePath(buckets, total, (value) => xScale(value), innerHeight);
   const sloX = sloShown ? xScale(sloShown.value) : null;
-  const sloText = sloShown ? (sloShown.label ?? `SLO ${formatValue(sloShown.value)}`) : '';
+  const sloText = sloShown ? (sloShown.label ?? messages.slo(formatValue(sloShown.value))) : '';
   const labels = [
-    ...drawnMarkers.map((marker, index) => ({ key: index, text: `p${marker.p} ${formatValue(marker.value)}`, x: xScale(Math.max(lo, Math.min(hi, marker.value))) })),
+    ...drawnMarkers.map((marker, index) => ({ key: index, text: markerText(marker), x: xScale(Math.max(lo, Math.min(hi, marker.value))) })),
     ...(sloX === null ? [] : [{ key: -1, text: sloText, x: sloX }]),
   ].map((entry) => ({ ...entry, flip: false })).sort((a, b) => b.x - a.x);
   // From the right-hand edge inwards: a label opens to the left when it would run off the plot, or into a
@@ -279,7 +286,7 @@ export function LatencyHistogram(
   labels.sort((a, b) => (a.flip === b.flip ? (a.flip ? b.x - a.x : a.x - b.x) : a.flip ? -1 : 1));
   const flips = (key: number) => labels.some((entry) => entry.key === key && entry.flip);
   const labelTop = (key: number) => 4 + labels.findIndex((entry) => entry.key === key) * rowStep;
-  const label = title ?? 'Latency distribution';
+  const label = title ?? messages.label;
 
   return (
     <div ref={ref} data-slot="latency-histogram" {...props} className={styles.root({ className })}>
@@ -376,7 +383,7 @@ export function LatencyHistogram(
                 <g key={marker.p} data-part="percentile" data-percentile={marker.p}>
                   <line x1={x} x2={x} y1={top} y2={markerStyle === 'labels' ? MARGIN.top : MARGIN.top + innerHeight} className="stroke-content-primary" strokeWidth={1} />
                   <text x={flip ? x - 4 : x + 4} y={top} dominantBaseline="hanging" textAnchor={flip ? 'end' : 'start'} className="fill-content-primary">
-                    {`p${marker.p} ${formatValue(marker.value)}`}
+                    {markerText(marker)}
                   </text>
                 </g>
               );
@@ -393,7 +400,7 @@ export function LatencyHistogram(
         </svg>
       </div>
       <p aria-hidden="true" data-part="readout" className={styles.readout()}>
-        {shown !== null && buckets[shown] ? describe(buckets[shown]) : `${formatRequests(total)}${markerText ? ` · ${markerText.replace(/, /g, ' · ')}` : ''}${slo && overSlo !== null ? ` · ${formatShare(overSlo)} over SLO` : ''}`}
+        {shown !== null && buckets[shown] ? describe(buckets[shown]) : messages.readout(formatRequests(total), markers.map(markerText), slo && overSlo !== null ? formatShare(overSlo) : null)}
       </p>
     </div>
   );

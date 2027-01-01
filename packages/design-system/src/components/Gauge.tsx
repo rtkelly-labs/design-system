@@ -2,6 +2,8 @@ import type { HTMLAttributes, RefAttributes } from 'react';
 import { accentTextClass } from '../lib/accentClasses';
 import { cn } from '../lib/recipe';
 import type { AccentToken } from '../lib/theme';
+import { gauge as gaugeMessages } from '../messages/en/observability';
+import { withLabels, type Labels } from '../messages/messages';
 
 export type GaugeVariant =
   | 'block'
@@ -10,8 +12,10 @@ export type GaugeVariant =
 
 export interface GaugeProps
   extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
-  /** Accessible label describing what the meter measures (default 'Progress'). */
+  /** Accessible label describing what the meter measures. Default: the `label` message, `Progress`. */
   label?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'gauge'>;
   /** Current value between min and max. */
   value: number;
   /** Minimum value range (default 0). */
@@ -86,7 +90,8 @@ function GaugeBracket({ children }: { children: string }) {
 export function Gauge(
     {
       ref,
-      label = 'Progress',
+      label,
+      labels,
       value,
       min = 0,
       max = 100,
@@ -101,6 +106,7 @@ export function Gauge(
       ...props
     }: GaugeProps & RefAttributes<HTMLSpanElement>,
   ) {
+    const messages = withLabels(gaugeMessages, labels);
     const span = Math.max(0.0001, max - min);
     const clampedValue = Math.min(max, Math.max(min, value));
     const ratio = Math.min(1, Math.max(0, (clampedValue - min) / span));
@@ -126,7 +132,7 @@ export function Gauge(
       <span
         ref={ref}
         role="meter"
-        aria-label={label ?? (props['aria-label'] || 'Progress')}
+        aria-label={label ?? (props['aria-label'] || messages.label)}
         aria-valuenow={clampedValue}
         aria-valuemin={min}
         aria-valuemax={max}

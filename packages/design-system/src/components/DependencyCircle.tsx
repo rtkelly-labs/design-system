@@ -6,6 +6,9 @@ import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
 import { useRovingFocus } from '../hooks/useRovingFocus';
 import { circlePoint, layoutDependencyCircle, linkThickness, type DependencyCircleLink, type DependencyCircleSlot, type DependencyGraph } from '../lib/dependencyGraph';
 import { recipe } from '../lib/recipe';
+import { dependencyCircle as dependencyCircleMessages } from '../messages/en/observability';
+import type { Labels, MessagesOf } from '../messages/messages';
+import { useMessages } from './LocaleProvider';
 
 /** 13-unit Barlow for a node and 14-unit bold for a heading, so a character is about this wide. */
 const CHAR = { node: 6.8, group: 7.8 };
@@ -48,8 +51,6 @@ type LinkTone = 'plain' | 'selected' | 'mutual';
 const STROKE: Record<LinkTone, string> = { plain: 'stroke-edge-default', selected: 'stroke-accent-primary', mutual: 'stroke-intent-danger' };
 const FILL: Record<LinkTone, string> = { plain: 'fill-edge-default', selected: 'fill-accent-primary', mutual: 'fill-intent-danger' };
 
-const count = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
-
 interface Neighbour { id: string; label: string; links: number; inferred: boolean }
 
 function KeyLine({ className, width, dashed = false }: { className: string; width: number; dashed?: boolean }) {
@@ -61,15 +62,15 @@ function KeyLine({ className, width, dashed = false }: { className: string; widt
 }
 
 /** Names the marks that are on screen, and no others. */
-function CircleKey({ links, mutual, grouped, selecting }: { links: readonly DependencyCircleLink[]; mutual: boolean; grouped: boolean; selecting: boolean }) {
+function CircleKey({ links, mutual, grouped, selecting, messages }: { links: readonly DependencyCircleLink[]; mutual: boolean; grouped: boolean; selecting: boolean; messages: MessagesOf<'dependencyCircle'> }) {
   const styles = dependencyCircle();
   return (
-    <ul data-slot="dependency-circle-key" aria-label="Key" className={styles.key()}>
-      {links.length ? <li className={styles.keyItem()}><KeyLine className={STROKE.plain} width={1.5} />Uses{selecting ? '' : '. Select a name to see which way'}</li> : null}
-      {selecting ? <li className={styles.keyItem()}><KeyLine className={STROKE.selected} width={2} />To or from the selection</li> : null}
-      {mutual ? <li className={styles.keyItem()}><KeyLine className={STROKE.mutual} width={2} />Use each other</li> : null}
-      {links.some((link) => link.inferred) ? <li className={styles.keyItem()}><KeyLine className={STROKE.plain} width={1.5} dashed />Not confirmed</li> : null}
-      {grouped ? <li className={styles.keyItem()}><KeyLine className="stroke-edge-strong" width={5} />One group</li> : null}
+    <ul data-slot="dependency-circle-key" aria-label={messages.key} className={styles.key()}>
+      {links.length ? <li className={styles.keyItem()}><KeyLine className={STROKE.plain} width={1.5} />{messages.keyUses(selecting)}</li> : null}
+      {selecting ? <li className={styles.keyItem()}><KeyLine className={STROKE.selected} width={2} />{messages.keySelected}</li> : null}
+      {mutual ? <li className={styles.keyItem()}><KeyLine className={STROKE.mutual} width={2} />{messages.keyMutual}</li> : null}
+      {links.some((link) => link.inferred) ? <li className={styles.keyItem()}><KeyLine className={STROKE.plain} width={1.5} dashed />{messages.keyInferred}</li> : null}
+      {grouped ? <li className={styles.keyItem()}><KeyLine className="stroke-edge-strong" width={5} />{messages.keyGroup}</li> : null}
     </ul>
   );
 }
@@ -88,8 +89,10 @@ export interface DependencyCircleProps extends Omit<HTMLAttributes<HTMLDivElemen
    * neighbour of the selection. With a group selected, the ids are groups'. Show a `DependencyLink` for it.
    */
   onLinkSelect?: (link: { from: string; to: string }) => void;
-  /** Accessible name for the drawing. Default `Dependency circle`. */
+  /** Accessible name for the drawing. Default: the `title` message, `Dependency circle`. */
   title?: string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'dependencyCircle'>;
 }
 
 /**
@@ -107,8 +110,9 @@ export interface DependencyCircleProps extends Omit<HTMLAttributes<HTMLDivElemen
  * selects and Escape clears. It draws in full without client script, selection included.
  */
 export function DependencyCircle(
-  { ref, graph, selectedId: selectedProp, defaultSelectedId = null, onSelectedChange, onLinkSelect, title = 'Dependency circle', className, ...props }: DependencyCircleProps & RefAttributes<HTMLDivElement>,
+  { ref, graph, selectedId: selectedProp, defaultSelectedId = null, onSelectedChange, onLinkSelect, title, className, labels, ...props }: DependencyCircleProps & RefAttributes<HTMLDivElement>,
 ) {
+  const messages = useMessages('dependencyCircle', dependencyCircleMessages, labels);
   const layout = useMemo(() => layoutDependencyCircle(graph), [graph]);
   const { slots, links, arcs, radius } = layout;
   const slotById = useMemo(() => new Map(slots.map((slot) => [slot.id, slot])), [slots]);
@@ -125,7 +129,7 @@ export function DependencyCircle(
   if (!slots.length) {
     return (
       <div ref={ref} data-slot="dependency-circle" {...props} className={styles.root({ className })}>
-        <p className={styles.muted()}>No dependencies to draw.</p>
+        <p className={styles.muted()}>{messages.empty}</p>
       </div>
     );
   }
@@ -166,16 +170,18 @@ export function DependencyCircle(
   const label = (id: string) => slotById.get(id)!.label;
   const pairs = links.filter((link) => link.mutual && link.from < link.to);
   const summary = [
-    `${count(nodes.length, 'item')}${arcs.length ? ` in ${count(arcs.length, 'group')}` : ''}, ${count(links.length, 'link')}.`,
-    pairs.length ? `Use each other: ${pairs.map((link) => `${label(link.from)} and ${label(link.to)}`).join(', ')}.` : 'No two items use each other.',
+    messages.summaryCounts(nodes.length, arcs.length, links.length),
+    pairs.length ? messages.summaryMutual(pairs.map((link) => [label(link.from), label(link.to)] as const)) : messages.summaryNoMutual,
   ].join(' ');
 
-  const describe = (slot: DependencyCircleSlot) => [
-    slot.label,
-    ...(slot.kind === 'group' ? [`group of ${nodes.filter((node) => node.group === slot.id).length}`] : slot.group !== undefined ? [`in ${label(slot.group)}`] : []),
-    `uses ${neighbours(slot, 'uses').length}`,
-    `used by ${neighbours(slot, 'usedBy').length}`,
-  ].join(', ');
+  const sizeOf = (group: string) => nodes.filter((node) => node.group === group).length;
+  const describe = (slot: DependencyCircleSlot) => {
+    const uses = neighbours(slot, 'uses').length;
+    const usedBy = neighbours(slot, 'usedBy').length;
+    return slot.kind === 'group'
+      ? messages.group(slot.label, sizeOf(slot.id), uses, usedBy)
+      : messages.item(slot.label, slot.group === undefined ? undefined : label(slot.group), uses, usedBy);
+  };
 
   const onKeyDown = (event: KeyboardEvent<SVGGElement>, index: number) => {
     const step = (by: number) => moveTo(slots[(index + by + slots.length) % slots.length]!.id);
@@ -225,7 +231,7 @@ export function DependencyCircle(
               <button type="button" data-slot="dependency-circle-details-link" className={styles.link()} onClick={() => setSelectedId(item.id)}>
                 <span className="min-w-0 wrap-anywhere">{item.label}</span>
                 {item.links > 1 || item.inferred ? (
-                  <span className="shrink-0 text-content-muted">{[item.links > 1 && count(item.links, 'link'), item.inferred && 'inferred'].filter(Boolean).join(', ')}</span>
+                  <span className="shrink-0 text-content-muted">{messages.neighbour(item.links, item.inferred)}</span>
                 ) : null}
               </button>
               {onLinkSelect ? (
@@ -233,10 +239,10 @@ export function DependencyCircle(
                   type="button"
                   data-slot="dependency-circle-link-lines"
                   className={styles.lines()}
-                  aria-label={`Lines where ${label(linkTo(item.id).from)} uses ${label(linkTo(item.id).to)}`}
+                  aria-label={messages.linesLabel(label(linkTo(item.id).from), label(linkTo(item.id).to))}
                   onClick={() => onLinkSelect(linkTo(item.id))}
                 >
-                  Lines
+                  {messages.lines}
                 </button>
               ) : null}
             </li>
@@ -255,7 +261,7 @@ export function DependencyCircle(
             <svg
               data-slot="dependency-circle-canvas"
               role="group"
-              aria-label={title}
+              aria-label={title ?? messages.title}
               aria-describedby={`${uid}-summary`}
               {...chartFrame(zoom, width, height)}
               viewBox={`${left} ${top} ${width} ${height}`}
@@ -321,19 +327,19 @@ export function DependencyCircle(
               </g>
             </svg>
           </div>
-          <CircleKey links={links} mutual={pairs.length > 0} grouped={arcs.length > 0} selecting={selected !== undefined} />
+          <CircleKey links={links} mutual={pairs.length > 0} grouped={arcs.length > 0} selecting={selected !== undefined} messages={messages} />
         </div>
         {selected ? (
-          <section data-slot="dependency-circle-details" aria-label={`${selected.label} details`} className={styles.details()}>
+          <section data-slot="dependency-circle-details" aria-label={messages.details(selected.label)} className={styles.details()}>
             <div>
               <p className={styles.name()}>{selected.label}</p>
               <p className={styles.kind()}>
-                {selected.kind === 'group' ? `Group of ${nodes.filter((node) => node.group === selected.id).length}` : selected.group !== undefined ? `In ${label(selected.group)}` : null}
+                {selected.kind === 'group' ? messages.groupOf(sizeOf(selected.id)) : selected.group !== undefined ? messages.inGroup(label(selected.group)) : null}
               </p>
             </div>
-            {direction('Uses', neighbours(selected, 'uses'), selected.kind === 'group' ? 'Nothing outside the group.' : 'Nothing.', (id) => ({ from: selected.id, to: id }))}
-            {direction('Used by', neighbours(selected, 'usedBy'), selected.kind === 'group' ? 'Nothing outside the group.' : 'Nothing.', (id) => ({ from: id, to: selected.id }))}
-            <button type="button" className={styles.clear()} onClick={() => setSelectedId(null)}>Clear selection</button>
+            {direction(messages.uses, neighbours(selected, 'uses'), selected.kind === 'group' ? messages.nothingOutside : messages.nothing, (id) => ({ from: selected.id, to: id }))}
+            {direction(messages.usedBy, neighbours(selected, 'usedBy'), selected.kind === 'group' ? messages.nothingOutside : messages.nothing, (id) => ({ from: id, to: selected.id }))}
+            <button type="button" className={styles.clear()} onClick={() => setSelectedId(null)}>{messages.clear}</button>
           </section>
         ) : null}
       </div>

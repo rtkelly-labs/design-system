@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '948bbac8f3d6',
+  reviewed: '769fd6e6cfc3',
   entries: {
     TelemetryGauge: {
       summary: 'A gauge with its label, state and reading in one strip.',
