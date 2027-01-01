@@ -129,7 +129,7 @@ export function visibleText(file, source) {
     } else if ((ts.isBindingElement(node) || ts.isParameter(node)) && node.initializer) {
       const name = nameOf(node.name) ?? '';
       // `thumbLabels = ['Minimum', 'Maximum']` is words, and `edgeLabels = 'auto'` is a choice.
-      const list = /Labels$/.test(name) && ts.isArrayLiteralExpression(node.initializer);
+      const list = /Labels$/.test(name) && ts.isArrayLiteralExpression(ts.skipOuterExpressions(node.initializer));
       if (READ_ATTRIBUTES.has(name) || READ_NAME.test(name) || list) for (const literal of literalsOf(node.initializer)) report('default', name, literal);
     } else if (ts.isPropertyAssignment(node)) {
       const name = nameOf(node.name) ?? '';

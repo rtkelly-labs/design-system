@@ -27,6 +27,7 @@ describe('visibleText', () => {
     expect(found("function A({ closeLabel = 'close' }) {}")).toEqual(['default closeLabel: close']);
     expect(found("function A({ alt = 'Avatar' }) {}")).toEqual(['default alt: Avatar']);
     expect(found("function A({ thumbLabels = ['Minimum', 'Maximum'] }) {}")).toEqual(['default thumbLabels: Minimum', 'default thumbLabels: Maximum']);
+    expect(found("function A({ thumbLabels = (['Low', 'High'] as const) }) {}")).toEqual(['default thumbLabels: Low', 'default thumbLabels: High']);
     expect(found("function A({ edgeLabels = 'auto' }) {}")).toEqual([]);
     expect(found("const a = { label: 'go' };")).toEqual(['property label: go']);
   });
