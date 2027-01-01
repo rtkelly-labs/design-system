@@ -29,9 +29,10 @@ export const INTENTS = {
   space: { says: 'Space first, and a box last', section: 10 },
 } as const satisfies Record<string, IntentEntry>;
 
-export type Intent = keyof typeof INTENTS;
+/** What a rule is for. Not `Intent` in `theme.ts`, which is what a colour says: both are public. */
+export type RuleIntent = keyof typeof INTENTS;
 
 export const DESIGN_DOC = 'https://github.com/umbound/design-system/blob/main/DESIGN.md';
 
 /** `Edges are drawn (DESIGN.md §1)`, for the end of a message. */
-export const citeIntent = (intent: Intent) => `${INTENTS[intent].says} (DESIGN.md §${INTENTS[intent].section})`;
+export const citeIntent = (intent: RuleIntent) => `${INTENTS[intent].says} (DESIGN.md §${INTENTS[intent].section})`;

@@ -18,13 +18,13 @@
  * is a rule that silently stops matching the original.
  */
 
-import type { Intent } from './intents.ts';
+import type { RuleIntent } from './intents.ts';
 
 export interface TokenRule {
   id: 'hex' | 'rawPalette' | 'legacyAlias' | 'darkVariant';
   label: string;
   /** What it enforces, and so why. */
-  intent: Intent;
+  intent: RuleIntent;
   /** Global, so callers must use `match`/`matchAll`, which reset `lastIndex`. */
   pattern: RegExp;
   fix: string;

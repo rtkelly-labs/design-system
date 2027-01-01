@@ -67,7 +67,7 @@ export { FORM_RULES, FORM_EXCEPTION_MARKER, scanFormRules, formExceptions } from
 export type { FormRule } from './lib/formRules';
 // What a rule enforces, for a tool that prints its findings.
 export { INTENTS, citeIntent } from './lib/intents';
-export type { Intent } from './lib/intents';
+export type { RuleIntent } from './lib/intents';
 export * from './components/Avatar';
 export * from './components/PageTitle';
 export * from './components/PageHeader';
