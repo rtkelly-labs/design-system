@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '6c9c7c7dd213',
+  reviewed: 'ba8a1c163b83',
   entries: {
     HeatGrid: {
       summary: 'Two sets of names and a number for each pair, the larger the stronger.',
