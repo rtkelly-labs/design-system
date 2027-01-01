@@ -1,0 +1,25 @@
+{
+  "pr": "883",
+  "head": "281c561ba75ca0c8fd607520fcd075959fc5c453",
+  "base": "2b331e48583e178edb97fe13ad2b1eca281bdb97",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 472,
+  "baseStatus": "rendered",
+  "changed": [
+    "barchart-negative",
+    "barchart-negative-horizontal",
+    "barchart-part-way",
+    "barchart-responsive",
+    "barchart-vertical",
+    "code-inspector-hotspots",
+    "latencyhistogram-checkout",
+    "observabilityconsole-checkout-incident",
+    "scatterchart-hotspots",
+    "scatterchart-requests",
+    "timeserieschart-latency"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
