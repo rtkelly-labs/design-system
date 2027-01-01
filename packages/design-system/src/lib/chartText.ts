@@ -188,6 +188,28 @@ export function placeLevels(measure: TextWidth, levels: readonly Level[], width:
   return levels.map(() => undefined);
 }
 
+/**
+ * Where words on one line of text end, as far to the right as they are clear of every line that is drawn. `y` is the line
+ * the words stand on. Where there is no such place, they end at the edge.
+ */
+export function clearOfLines(lines: readonly (readonly { x: number; y: number }[])[], wide: number, y: number, edge: number): number {
+  const [top, bottom] = [y - 12, y + 4];
+  // Each stretch of a line that is as high as the words, the last to end first.
+  const busy = lines.flatMap((line) => line.slice(1).flatMap((to, i) => {
+    const from = line[i]!;
+    if (Math.max(from.y, to.y) < top || Math.min(from.y, to.y) > bottom) return [];
+    const along = from.y === to.y ? [0, 1] : [top, bottom].map((at) => Math.max(0, Math.min(1, (at - from.y) / (to.y - from.y))));
+    const ends = along.map((share) => from.x + share * (to.x - from.x));
+    return [[Math.min(...ends) - 4, Math.max(...ends) + 4] as const];
+  })).sort((a, b) => b[1] - a[1]);
+  let right = edge;
+  for (const [from, to] of busy) {
+    if (to <= right - wide) break;
+    right = Math.min(right, from);
+  }
+  return right >= wide ? right : edge;
+}
+
 /** A name on one line or two, or nothing when it takes more. It breaks after a space, hyphen, slash, dot or underscore. */
 function breakName(measure: TextWidth, name: string, room: number): string[] | undefined {
   if (measure(name) <= room) return [name];
