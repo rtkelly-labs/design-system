@@ -34,6 +34,7 @@ export interface DeltaValueProps extends Omit<React.HTMLAttributes<HTMLSpanEleme
 }
 
 const TWO_PLACES = { maximumFractionDigits: 2 };
+const PERCENT = { style: 'percent', maximumFractionDigits: 1 } as const;
 
 function signed(value: number, format: (value: number) => string): string {
   if (value > 0) return `+${format(value)}`;
@@ -127,7 +128,7 @@ export function DeltaValue(
 
   const trend = deltaTrend(change, direction);
   const size = deltaSignificance(before === 0 ? undefined : change / Math.abs(before), significance);
-  const rel = relative ? (before === 0 ? messages.notApplicable : `${signed((change / Math.abs(before)) * 100, (v) => formatNumber(Number(v.toFixed(1)), locale, TWO_PLACES))}%`) : null;
+  const rel = relative ? (before === 0 ? messages.notApplicable : signed(change / Math.abs(before), (ratio) => formatNumber(ratio, locale, PERCENT))) : null;
   return (
     <span ref={ref} data-slot="delta-value" data-state="changed" data-trend={trend} data-significance={size} {...rest} className={cn(base, 'text-content-primary', className)}>
       <span className="text-content-secondary">{withUnit(before)}</span>
