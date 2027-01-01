@@ -56,13 +56,13 @@ describe('client boundary', () => {
     expect(
       clientReasons(parse(`function go() {} export function A() { return <button onClick={go} />; }`)),
     ).toEqual(['passes go to onClick']);
-    expect(clientReasons(parse(`import { Axis } from '@visx/axis';`))).toEqual(['imports @visx/axis']);
+    expect(clientReasons(parse(`import { GridRows } from '@visx/grid';`))).toEqual(['imports @visx/grid']);
     // Passed through from props, `useId`, and a type-only import are all fine
     // on the server.
     expect(
       clientReasons(
         parse(
-          `import type { Axis } from '@visx/axis'; export function A({ onClick }) { const id = useId(); return <button id={id} onClick={onClick} />; }`,
+          `import type { GridRows } from '@visx/grid'; export function A({ onClick }) { const id = useId(); return <button id={id} onClick={onClick} />; }`,
         ),
       ),
     ).toEqual([]);

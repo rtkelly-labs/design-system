@@ -11,6 +11,8 @@ const ROOT = path.join(import.meta.dirname, '..');
 // The command as an app has it, from the built package.
 const DS_LINT = path.join(ROOT, 'node_modules/@umbound/design-system/dist/cli/dsLint.js');
 const AS_IT_IS = 'as-it-is';
+/** A comparison with another commit's package, which has that commit's rules and not these. */
+const planting = process.env.SAMPLES_PACKAGE_SHA ? test.skip : test;
 
 function dsLint(cwd: string, ...args: string[]): string {
   const run = spawnSync(process.execPath, [DS_LINT, ...args], { cwd, encoding: 'utf8', maxBuffer: 2 ** 28 });
@@ -53,7 +55,7 @@ MISTAKES.forEach((mistake, index) => {
 
 /** The rules that found something in each file, one for each finding. */
 const found = new Map<string, string[]>();
-for (const [, file, rule] of dsLint(dir, '.').matchAll(/^(\S+):\d+ {2}.* {2}\[\w+\/(\w+)\]$/gm)) {
+for (const [, file, rule] of (planting === test ? dsLint(dir, '.') : '').matchAll(/^(\S+):\d+ {2}.* {2}\[\w+\/(\w+)\]$/gm)) {
   found.set(file, [...(found.get(file) ?? []), rule]);
 }
 
@@ -71,7 +73,7 @@ test('there are sample pages to plant in', () => assert.ok(pages.length > 20, `$
 
 MISTAKES.forEach((mistake, index) => {
   const where = 'css' in mistake ? ['planted.css'] : pages.map(({ page }) => page);
-  test(`${mistake.state}: ${planted(mistake).replace(/\s+/g, ' ')}`, () => {
+  planting(`${mistake.state}: ${planted(mistake).replace(/\s+/g, ' ')}`, () => {
     if (mistake.state === 'held') {
       const missed = where.filter((page) => !extra(index, page).includes(mistake.rule));
       assert.deepEqual(missed, [], `${mistake.rule} does not find it in these pages`);
@@ -82,7 +84,7 @@ MISTAKES.forEach((mistake, index) => {
   });
 });
 
-test('every rule has a mistake that it finds', () => {
+planting('every rule has a mistake that it finds', () => {
   const list = dsLint(ROOT, '--rules').split(/\n(?=\S)/).filter((group) => !group.startsWith('type, with --roles-only'));
   const rules = list.flatMap((group) => [...group.matchAll(/^ {2}(\w+): /gm)].map(([, id]) => id));
   const held = new Set(MISTAKES.flatMap((m) => (m.state === 'held' ? [m.rule] : [])));

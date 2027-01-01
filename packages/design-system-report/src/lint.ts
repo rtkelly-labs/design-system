@@ -28,7 +28,7 @@ interface StaticRule {
   fix: string;
 }
 
-const STATIC_RULES: readonly StaticRule[] = [
+export const STATIC_RULES: readonly StaticRule[] = [
   {
     id: 'nondeterministic',
     label: 'Value that changes between runs',

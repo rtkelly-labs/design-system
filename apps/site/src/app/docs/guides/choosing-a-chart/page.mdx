@@ -1,0 +1,62 @@
+import { ChartTool } from '@/components/chart-tool/ChartTool';
+import { ChartSubjects, MissingCharts } from '@/components/chart-tool/ChartNotes';
+import { ChartTree } from '@/components/chart-tool/ChartTree';
+import { examples } from '@/lib/charts/examples';
+import { Post, postMetadata } from '@/components/docs/Post';
+
+export const metadata = postMetadata('/docs/guides/choosing-a-chart');
+
+<Post href="/docs/guides/choosing-a-chart">
+
+<div className="not-prose"><ChartTool /></div>
+
+## How it decides
+
+[From Data to Viz](https://www.data-to-viz.com/), by Yan Holtz and Conor Healy, shaped this page more than anything else.
+Its poster starts from the kind of data you have and branches down to a few charts. This is that idea made interactive:
+it follows the branches for you with your own rows, and shows what each question would draw before you pick one.
+
+It reads what each column is, asks what you want to know, and counts how many things there are to draw. That ends in a
+short list and not in one answer, because the last choice is yours. There is no model behind it: the same file always
+gives the same questions.
+
+### What your data is about
+
+People ask different things of different data, so the questions depend on the names of the columns. What matters most is
+which number stands for several readings. Most requests are fast and a few are very slow, so an average of them
+[describes nobody](https://clickhouse.com/resources/engineering/percentiles-vs-averages), and sales are added up where
+durations never are.
+
+<ChartSubjects />
+
+- **Percentiles need enough readings.** The tool warns below ten readings past the line, which is
+  [the rule CloudWatch uses](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/percentiles-with-low-samples.html):
+  200 readings for the 95th percentile and 1,000 for the 99th.
+- **Percentiles can’t be averaged.** A column that already holds them is offered its highest value.
+- **Lines show when, and a histogram shows what shape.** A
+  [heatmap shows both](https://www.datadoghq.com/blog/engineering/how-we-built-the-datadog-heatmap-to-visualize-distributions-over-time-at-arbitrary-scale/),
+  such as two groups of requests that one line would hide.
+
+### The whole tree
+
+No data to hand? Start from the kind you will have, and follow it down. In each group the usual choice comes first. Pick a
+chart that is underlined to open it in the tool with example data.
+
+<ChartTree examples={examples()} />
+
+## What is missing
+
+The tree also says which charts would be worth building.
+
+<MissingCharts />
+
+## Where it comes from
+
+- [From Data to Viz](https://www.data-to-viz.com/) is where the tree comes from. The charts at its ends are the ones this design system has or lacks.
+- [The FT’s Visual Vocabulary](https://github.com/ft-interactive/visual-vocabulary) has the nine things a chart can say.
+- [AVA](https://www.npmjs.com/package/@antv/ava) is a set of open-source rules. The limits of 20 bars and 6 parts are its limits. The others here are first guesses.
+- [Amar, Eagan and Stasko](https://perso.telecom-paris.fr/eagan/media/papers/amar05.pdf) sorted about 200 real questions about data into ten kinds.
+- [Grafana’s advice on dashboards](https://grafana.com/docs/grafana/latest/visualizations/dashboards/build-dashboards/best-practices/) has what to ask of a service: its rate, its errors and its duration.
+- [GOV.UK’s question pages](https://design-system.service.gov.uk/patterns/question-pages) are why it asks one thing at a time.
+
+</Post>

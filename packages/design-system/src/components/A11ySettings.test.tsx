@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { FormEvent, ReactNode } from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import type { FormEvent, ReactNode, RefCallback } from 'react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { A11yMenu, A11ySettings, DisplayPanel, describeA11y } from './A11ySettings';
 import { A11yProvider } from './A11yProvider';
@@ -55,7 +55,7 @@ describe('the theme', () => {
     expect(screen.getAllByRole('radiogroup')[0]).toBe(themes());
     fireEvent.click(within(themes()).getByRole('radio', { name: 'Sketch' }));
     expect(level()).toBe('sketch');
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Back to standard' }).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Back to standard' }).getAttribute('aria-disabled')).toBe('true');
     fireEvent.click(screen.getByRole('radio', { name: 'High' }));
     fireEvent.click(screen.getByRole('button', { name: 'Back to standard' }));
     expect(level()).toBe('sketch');
@@ -105,6 +105,13 @@ describe('the panel', () => {
     setUp();
     render(<DisplayPanel defaultOpen trigger={<button type="button">Look</button>} labels={{ close: 'Schließen' }} />);
     expect(screen.getByRole('button', { name: 'Schließen' })).toBeTruthy();
+  });
+
+  it.each([['a popover', () => {}], ['a phone\'s dialog', onPhone]])('gives focus to its button when %s that was open from the start closes', async (_, setUp) => {
+    setUp();
+    render(<DisplayPanel defaultOpen trigger={<button type="button">Look</button>} labels={{ close: 'Shut' }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Shut' }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Look' })));
   });
 
   const pick = (group: string, choice: string) => fireEvent.click(within(screen.getByRole('radiogroup', { name: group })).getByRole('radio', { name: choice }));
@@ -163,6 +170,26 @@ describe('the panel', () => {
     render(<form onSubmit={sent}><DisplayPanel trigger={<button>Look</button>} /></form>);
     fireEvent.click(screen.getByRole('button', { name: 'Look' }));
     expect(sent).not.toHaveBeenCalled();
+  });
+
+  it('runs the cleanup that the ref of its button gave back, on a phone', () => {
+    onPhone();
+    const cleanup = vi.fn();
+    const ref = vi.fn(() => cleanup);
+    const { unmount } = render(<DisplayPanel trigger={<button ref={ref}>Look</button>} />);
+    unmount();
+    expect(cleanup).toHaveBeenCalledOnce();
+    expect(ref).not.toHaveBeenCalledWith(null);
+  });
+
+  it('clears a ref of its button that gave back something other than a cleanup, on a phone', () => {
+    onPhone();
+    const seen: unknown[] = [];
+    // As an arrow without braces does in JavaScript: what it assigned is what it returns.
+    const ref = ((node: HTMLButtonElement | null) => { seen.push(node); return node; }) as unknown as RefCallback<HTMLButtonElement>;
+    const { unmount } = render(<DisplayPanel trigger={<button ref={ref}>Look</button>} />);
+    unmount();
+    expect(seen).toEqual([expect.any(HTMLButtonElement), null]);
   });
 
   it('says nothing when it is closed as it was opened', async () => {
