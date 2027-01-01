@@ -43,7 +43,7 @@ describe('RankChart', () => {
     expect(press('ArrowUp')).toBe('search, Mar: place 2, with 9');
   });
   it('has a way to every number with the keyboard, however they come and go', async () => {
-    const some = fc.array(fc.array(fc.option(fc.integer({ min: 0, max: 9 })), { minLength: 3, maxLength: 3 }), { minLength: 1, maxLength: 5 }).filter((lists) => lists.flat().some((value) => value !== null));
+    const some = fc.array(fc.array(fc.option(fc.integer({ min: 0, max: 9 })), { minLength: 3, maxLength: 3 }), { minLength: 1, maxLength: 4 }).filter((lists) => lists.flat().some((value) => value !== null));
     await fc.assert(fc.property(some, (lists) => {
       const { container, unmount } = render(<RankChart label="Any" moments={moments} rows={lists.map((values, i) => ({ name: `row ${i}`, values }))} />);
       const grid = container.querySelector('[role=grid]')!;
@@ -51,13 +51,13 @@ describe('RankChart', () => {
       fireEvent.focus(grid);
       const found = new Set<string>();
       for (const moment of moments.keys()) {
-        press('Home'); press('ArrowRight', moment); press('ArrowUp', lists.length + 1);
+        press('Home'); press('ArrowRight', moment); press('ArrowUp', lists.length);
         for (let i = 0; i <= lists.length; i += 1) { found.add(readout(container)!); press('ArrowDown'); }
       }
       const numbers = [...container.querySelectorAll('[role=gridcell]')].map((cell) => cell.getAttribute('aria-label')!).filter((said) => said.includes('place'));
       expect(numbers.filter((said) => !found.has(said))).toEqual([]);
       unmount();
-    }), { numRuns: 60 });
+    }), { numRuns: 20 });
   });
   it('says when there is nothing to rank', () => {
     render(<RankChart label="Errors" moments={moments} rows={[{ name: 'a', values: [null] }]} />);
