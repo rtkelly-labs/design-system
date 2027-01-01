@@ -29,8 +29,11 @@ import { PLATES } from './compendium.registry';
 import { COMPARISONS, stripStateOnlyAttrs } from './compendium.states';
 import { showsComponent, slotLabel } from './compendium.slots';
 import { FACES } from './compendium.faces';
+import { COMMAND } from './compendium.printing';
+import { USAGE } from '../src/usage';
 
 const seen = vi.hoisted(() => new Set<unknown>());
+vi.mock('@umbound/design-system', () => import('../../design-system/src/index'));
 vi.mock('react/jsx-runtime', async (importOriginal) => {
   const real = await importOriginal<typeof import('react/jsx-runtime')>();
   const wrap = (fn: (...a: never[]) => unknown) => (type: unknown, ...rest: never[]) => (seen.add(type), fn(type as never, ...rest));
@@ -205,5 +208,17 @@ describe('compendium: the typefaces', () => {
 
   it('shows every face the theme has', () => {
     expect(new Set(FACES.map((f) => f.name))).toEqual(new Set(roles.values()));
+  });
+});
+
+describe('compendium: the printing', () => {
+  it('prints the command that renders this file', () => {
+    expect(COMMAND.startsWith('ds-report reports/compendium.tsx ')).toBe(true);
+  });
+
+  it('uses only options the help describes', () => {
+    const options = COMMAND.split(' ').filter((word) => word.startsWith('-'));
+    expect(options.length).toBeGreaterThan(0);
+    expect(options.filter((option) => !new RegExp(`\\s${option}[\\s,]`).test(USAGE))).toEqual([]);
   });
 });

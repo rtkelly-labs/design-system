@@ -45,6 +45,7 @@ describe('shadeStarts', () => {
     expect(shadeStarts([0.1, 0.4])).toEqual([0.08, 0.16, 0.24, 0.32]);
     expect(shadeStarts([7, 7])).toEqual([7]);
     expect(shadeStarts([])).toEqual([]);
+    expect(shadeStarts([-0, 0])).toEqual([0]);
   });
   it('tells large numbers apart that are close together', async () => {
     expect(shadeStarts([-6921260482433170, -6921260482433165])).toEqual([-6921260482433170, -6921260482433165]);
@@ -55,10 +56,22 @@ describe('shadeStarts', () => {
       expect(shadeOf(low, starts)).toBeLessThan(shadeOf(low + more, starts));
     }), { numRuns: 1000 });
   });
+  it('has the lightest and the strongest for the least and the most, whatever they are', async () => {
+    expect([shadeStarts([0, Number.MIN_VALUE]), shadeStarts([-1e308, 1e308])]).toEqual([[0, Number.MIN_VALUE], [-1e308, 1e308]]);
+    const often = fc.oneof({ weight: 4, arbitrary: fc.constant(0) }, { weight: 1, arbitrary: fc.integer({ min: 1, max: 900 }) });
+    await fc.assert(fc.property(fc.array(often, { minLength: 2, maxLength: 60 }), (list) => {
+      const starts = shadeStarts(list, 'quantile');
+      const different = new Set(list).size;
+      expect(starts).toHaveLength(Math.min(different, SHADES.length));
+      if (different > 1) expect(shadeOf(Math.min(...list), starts)).toBeLessThan(shadeOf(Math.max(...list), starts));
+    }));
+  });
   it('gives as many cells to each, when a few are far larger than the rest', () => {
     const starts = shadeStarts([1, 2, 3, 4, 5, 6, 7, 9000], 'quantile');
     expect(starts).toEqual([1, 3, 5, 7]);
-    expect(shadeStarts([0, 0, 0, 0, 0, 9], 'quantile')).toEqual([0]);
+    // Most of the cells are zero.
+    expect(shadeStarts([0, 0, 0, 0, 0, 9], 'quantile')).toEqual([0, 9]);
+    expect(shadeStarts([0, 0, 0, 0, 0, 0, 0, 5, 40, 900], 'quantile')).toEqual([0, 5, 40, 900]);
   });
   it('goes up, covers every value, and uses the lightest and the strongest', async () => {
     await fc.assert(fc.property(values, scale, (list, how) => {
