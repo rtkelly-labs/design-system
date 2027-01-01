@@ -74,6 +74,7 @@ export function Sparkline(
     return (
       <svg
         ref={ref}
+        direction="ltr"
         data-slot="sparkline"
         width={width}
         height={height}
@@ -121,6 +122,7 @@ export function Sparkline(
   return (
     <svg
       ref={ref}
+      direction="ltr"
       data-slot="sparkline"
       width={width}
       height={height}

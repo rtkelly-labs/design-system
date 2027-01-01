@@ -66,7 +66,7 @@ const prose = recipe({
         'high-contrast:prose-code:[&:not(pre_*)]:outline-1 high-contrast:prose-code:[&:not(pre_*)]:outline-edge-subtle',
         'prose-code:before:content-none prose-code:after:content-none',
 
-        'prose-blockquote:border-l-4 prose-blockquote:bg-surface-raised prose-blockquote:px-5 prose-blockquote:py-3 [&_blockquote>:first-child]:mt-0 [&_blockquote>:last-child]:mb-0',
+        'prose-blockquote:border-s-4 prose-blockquote:bg-surface-raised prose-blockquote:px-5 prose-blockquote:py-3 [&_blockquote>:first-child]:mt-0 [&_blockquote>:last-child]:mb-0',
         'prose-hr:border-t prose-hr:border-edge-subtle sketch:prose-hr:border-dashed',
         'prose-img:border-2 prose-img:border-edge-strong',
         'prose-kbd:border-2 prose-kbd:border-edge-strong prose-kbd:shadow-hard-sm',

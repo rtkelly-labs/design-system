@@ -124,7 +124,7 @@ const TAB = 'pb-3 pt-1 large-targets:pt-4 text-content-primary no-underline deco
 /** A comment is a quoted voice, not a panel: a rule beside it, the author above it, no box. */
 function Comment({ author, meta, children }: { author: string; meta?: string; children: ReactNode }) {
   return (
-    <article className="flex flex-col gap-1.5 border-l-2 border-edge-subtle pl-4">
+    <article className="flex flex-col gap-1.5 border-s-2 border-edge-subtle ps-4">
       <header className="flex flex-wrap items-baseline gap-x-2 type-note">
         <span className="type-strong text-content-primary">{author}</span>
         {meta ? <span className="text-content-muted">{meta}</span> : null}
@@ -216,7 +216,7 @@ export function PullRequestPage(
             <code className="border border-edge-subtle bg-surface-sunken px-1.5 type-code">{pr.base}</code> · {pr.opened}
           </span>
         </div>
-        <section data-slot="pull-request-status" aria-label={messages.mergeStatus} className={cn('flex flex-col gap-2.5 border-l-4 bg-surface-sunken px-4 py-3', TONE_RULE[headline.tone])}>
+        <section data-slot="pull-request-status" aria-label={messages.mergeStatus} className={cn('flex flex-col gap-2.5 border-s-4 bg-surface-sunken px-4 py-3', TONE_RULE[headline.tone])}>
           <p className={cn('m-0 type-heading-3', STATUS_TONE_TEXT[headline.tone])}>{headline.title}</p>
           <p className="m-0 type-data text-content-secondary">{mergeSummary(pr, failing, messages)}</p>
           {pr.state === 'open' || pr.state === 'draft' ? (

@@ -56,7 +56,7 @@ export function Swatch(
         style={value === null ? undefined : { backgroundColor: value }}
       />
       <span data-slot="swatch-label" className={value === null ? 'sr-only' : 'flex min-w-0 flex-col'}>
-        <span className="truncate type-code text-content-secondary">{name}</span>
+        <span className="truncate type-code text-content-secondary"><bdi>{name}</bdi></span>
         {detail && <span className="truncate type-code text-content-muted">{detail}</span>}
       </span>
     </div>

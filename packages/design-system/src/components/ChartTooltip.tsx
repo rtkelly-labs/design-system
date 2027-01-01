@@ -36,6 +36,7 @@ export function ChartTooltip(
     const content = (
       <div
         ref={ref}
+        dir="ltr"
         data-slot="chart-tooltip"
         className={cn('pointer-events-none inline-block align-top', className)}
         {...props}

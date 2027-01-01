@@ -709,7 +709,7 @@ export function MotionSpecimen() {
             </span>
             <div className="relative h-8 flex-1 border-2 border-edge-subtle bg-surface-sunken">
               <div
-                className="absolute top-0 left-0 h-full w-8 border-2 border-edge-strong bg-accent-primary"
+                className="absolute top-0 start-0 h-full w-8 border-2 border-edge-strong bg-accent-primary"
                 /*
                  * `left` rather than a transform: the travel has to be the
                  * track's width minus the chip's, and a transform's percentages

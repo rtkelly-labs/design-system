@@ -51,20 +51,20 @@ const CONTROL_SIZE: Record<TableDensity, 'sm' | 'md'> = { comfortable: 'md', com
 const tableStyles = recipe({
   slots: {
     container: 'relative w-full overflow-x-auto border bg-surface-base',
-    table: 'w-full caption-bottom text-left type-data border-collapse shape:table-fixed',
+    table: 'w-full caption-bottom text-start type-data border-collapse shape:table-fixed',
     header: 'bg-surface-raised border-b',
     // DESIGN.md §6: a table header is never strong — not upper-case, not bracketed, not in an accent,
     // at any weight or appearance. Bold on every header was bold on every table. Body face, per
     // DESIGN.md §7's type budget.
-    head: `h-control px-4 py-1.5 text-left align-middle type-label text-content-secondary border-r last:border-r-0 ${SHAPE_CELL}`,
-    rowHead: `h-control px-4 py-1.5 text-left align-middle type-data type-strong text-content-primary border-r last:border-r-0 ${SHAPE_CELL}`,
+    head: `h-control px-4 py-1.5 text-start align-middle type-label text-content-secondary border-e last:border-e-0 ${SHAPE_CELL}`,
+    rowHead: `h-control px-4 py-1.5 text-start align-middle type-data type-strong text-content-primary border-e last:border-e-0 ${SHAPE_CELL}`,
     body: 'divide-y [&_tr:last-child]:border-0',
     // A selected row (`data-state="selected"`) is marked by a 4px accent edge on its leading cell, per
     // DESIGN.md §5: an accent fill or edge, never one surface against another —
     // `surface.raised` on `surface.base` is under 1.1:1. An edge rather than a fill, because many rows
     // are selected at once and a column of accent fills would be the loudest thing on the page.
     row: 'border-b transition-colors hover:bg-surface-raised data-[state=selected]:[&>:first-child]:shadow-[inset_4px_0_0_0_var(--ds-accent-primary)]',
-    cell: `h-control px-4 py-1.5 align-middle type-data text-content-primary border-r last:border-r-0 ${SHAPE_CELL}`,
+    cell: `h-control px-4 py-1.5 align-middle type-data text-content-primary border-e last:border-e-0 ${SHAPE_CELL}`,
     footer: 'bg-surface-raised border-t type-data type-strong text-content-primary',
     caption: 'mt-3 type-note text-content-muted text-center',
   },
@@ -79,34 +79,34 @@ const tableStyles = recipe({
       grid: {
         container: 'border-edge-default strong:border-2 strong:border-edge-strong',
         header: 'border-edge-default strong:border-b-2 strong:border-edge-strong',
-        head: 'border-edge-default strong:border-r-2 strong:last:border-r-0 strong:border-edge-strong',
-        rowHead: 'border-edge-default strong:border-r-2 strong:last:border-r-0 strong:border-edge-strong',
+        head: 'border-edge-default strong:border-e-2 strong:last:border-e-0 strong:border-edge-strong',
+        rowHead: 'border-edge-default strong:border-e-2 strong:last:border-e-0 strong:border-edge-strong',
         body: 'divide-edge-default strong:divide-y-2 strong:divide-edge-strong',
         row: 'border-edge-default strong:border-b-2 strong:border-edge-strong',
-        cell: 'border-edge-default strong:border-r-2 strong:last:border-r-0 strong:border-edge-strong',
+        cell: 'border-edge-default strong:border-e-2 strong:last:border-e-0 strong:border-edge-strong',
         footer: 'border-edge-default strong:border-t-2 strong:border-edge-strong',
       },
       quiet: {
         container: 'border-0 bg-transparent',
         header: 'bg-transparent border-b border-edge-subtle',
-        head: 'text-content-secondary border-r-0',
-        rowHead: 'border-r-0',
+        head: 'text-content-secondary border-e-0',
+        rowHead: 'border-e-0',
         body: 'divide-y divide-edge-subtle',
         row: 'border-b border-edge-subtle',
-        cell: 'border-r-0',
+        cell: 'border-e-0',
         footer: 'bg-transparent border-t border-edge-subtle',
-        caption: 'text-left',
+        caption: 'text-start',
       },
       index: {
         container: 'border-0 bg-transparent',
         header: 'bg-transparent border-b border-edge-subtle',
-        head: 'text-content-secondary border-r-0',
-        rowHead: 'border-l-2 border-accent-primary border-r-0 pl-3',
+        head: 'text-content-secondary border-e-0',
+        rowHead: 'border-s-2 border-accent-primary border-e-0 ps-3',
         body: 'divide-y divide-edge-subtle',
         row: 'border-b border-edge-subtle',
-        cell: 'border-r-0',
+        cell: 'border-e-0',
         footer: 'bg-transparent border-t border-edge-subtle',
-        caption: 'text-left',
+        caption: 'text-start',
       },
     },
     density: {

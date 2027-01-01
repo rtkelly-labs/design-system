@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '1affd2925a9d',
+  reviewed: '8f56a7de9430',
   entries: {
     AlertList: {
       summary: 'Every alert in one list, the most urgent first, with counts that filter it.',

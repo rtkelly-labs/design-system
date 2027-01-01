@@ -30,13 +30,13 @@ const toolCall = recipe({
   slots: {
     root: 'flex min-w-0 flex-col border border-edge-subtle bg-surface-base text-content-primary',
     trigger:
-      'grid w-full min-w-0 cursor-pointer grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] items-center gap-2 px-2 py-1.5 text-left type-data hover:bg-surface-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
+      'grid w-full min-w-0 cursor-pointer grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] items-center gap-2 px-2 py-1.5 text-start type-data hover:bg-surface-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
     chevron: 'text-content-muted',
     // A tool name is an identifier, so it is mono (DESIGN.md §7, §9).
     name: 'type-code type-strong whitespace-nowrap',
     summary: 'truncate text-content-secondary',
     state: 'inline-flex items-center gap-1 type-label whitespace-nowrap',
-    time: 'min-w-[4ch] text-right type-note tabular-nums text-content-muted',
+    time: 'min-w-[4ch] text-end type-note tabular-nums text-content-muted',
     panel: '@container flex flex-col gap-2 px-2 pb-2',
     wells: 'grid min-w-0 gap-2 @xl:grid-cols-2',
     well: 'flex min-w-0 flex-col bg-surface-sunken',

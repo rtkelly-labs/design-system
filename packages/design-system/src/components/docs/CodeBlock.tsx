@@ -113,7 +113,7 @@ export function CodeBlock({
   );
 
   return (
-    <div data-slot="code-block"
+    <div dir="ltr" data-slot="code-block"
       ref={ref}
       className={cn('docs-codeblock', className)}
       style={isAttached ? { ...ATTACHED_STYLE, ...style } : style}

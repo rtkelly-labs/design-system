@@ -265,7 +265,7 @@ export const Panes: Story = {
   render: (args) => (
     <AppShell {...args}>
       <ShellPage title="Proofs" count={5} layout="panes" titlePlacement="content">
-        <div className="flex w-full shrink-0 flex-col border-edge-strong lg:w-72 lg:border-r-2">
+        <div className="flex w-full shrink-0 flex-col border-edge-strong lg:w-72 lg:border-e-2">
           <ShellPageTitle />
           <ul className="m-0 min-h-0 flex-1 list-none overflow-y-auto p-0">
             {JOBS.map((job, index) => (

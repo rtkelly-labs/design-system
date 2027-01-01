@@ -56,8 +56,8 @@ describe('Drawer', () => {
     // The inner edge is the left one, and the outer edges carry no border:
     // a drawer flush with three sides of the viewport has three edges nobody
     // can see.
-    expect(drawer.className).toContain('border-l-4');
-    expect(drawer.className).toContain('border-r-0');
+    expect(drawer.className).toContain('border-s-4');
+    expect(drawer.className).toContain('border-e-0');
     // Full height, not the modal's `max-h-[90vh]` — the centring allowance has
     // to be gone or the panel floats off both ends.
     expect(drawer.className).toContain('h-full');
@@ -76,8 +76,8 @@ describe('Drawer', () => {
 
     expect(drawer.getAttribute('data-placement')).toBe('left');
     expect(viewport.className).toContain('justify-start');
-    expect(drawer.className).toContain('border-r-4');
-    expect(drawer.className).toContain('border-l-0');
+    expect(drawer.className).toContain('border-e-4');
+    expect(drawer.className).toContain('border-s-0');
   });
 
   /*

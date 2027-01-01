@@ -163,6 +163,7 @@ function BarChartCanvas({
     return (
       <svg
         ref={svgRef}
+        direction="ltr"
         data-slot="barchart"
         {...chartFrame(zoom, width, height)}
         role="img"
@@ -260,6 +261,7 @@ function BarChartCanvas({
   return (
     <svg
       ref={svgRef}
+      direction="ltr"
       data-slot="barchart"
       {...chartFrame(zoom, width, height)}
       // A picture until the bars take input; then a group of buttons, since an

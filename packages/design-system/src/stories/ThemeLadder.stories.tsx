@@ -131,8 +131,8 @@ export const ContrastMatrix: Story = {
                   {rows.map((r) => (
                     <tr key={r.pair} className="border-b border-edge-subtle">
                       <td className="p-2">{r.pair}</td>
-                      <td className="p-2 text-right tabular-nums">{r.ratio.toFixed(2)}:1</td>
-                      <td className="p-2 text-right tabular-nums text-content-muted">
+                      <td className="p-2 text-end tabular-nums">{r.ratio.toFixed(2)}:1</td>
+                      <td className="p-2 text-end tabular-nums text-content-muted">
                         min {r.minimum}
                       </td>
                     </tr>

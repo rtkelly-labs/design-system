@@ -164,7 +164,7 @@ export function DocsHeader({
             <SearchIcon size="sm" />
             <span className="docs-header-search-label">{messages.search}</span>{' '}
             {searchShortcut && (
-              <kbd className="docs-header-kbd type-note">{searchShortcut}</kbd>
+              <kbd dir="ltr" className="docs-header-kbd type-note">{searchShortcut}</kbd>
             )}
           </button>
         )}

@@ -264,7 +264,7 @@ export function ServiceMap(
 
   if (!layout.nodes.length) {
     return (
-      <div ref={ref} data-slot="service-map" {...props} className={styles.root({ className })}>
+      <div ref={ref} dir="ltr" data-slot="service-map" {...props} className={styles.root({ className })}>
         <p className={styles.empty()}>{messages.empty}</p>
       </div>
     );
@@ -295,7 +295,7 @@ export function ServiceMap(
   );
 
   return (
-    <div ref={ref} data-slot="service-map" {...props} className={styles.root({ className })}>
+    <div ref={ref} dir="ltr" data-slot="service-map" {...props} className={styles.root({ className })}>
       <p id={summaryId} className="sr-only">{summary}</p>
       <div className={styles.layout()}>
         <svg

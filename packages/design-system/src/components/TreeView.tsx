@@ -10,6 +10,7 @@ import { booleanControl } from './booleanControl';
 import { useMessages } from './LocaleProvider';
 import { treeView as treeViewMessages } from '../messages/en/controls';
 import type { Labels } from '../messages/messages';
+import { inlineKey } from '../lib/direction';
 
 export interface TreeViewItem {
   /** Unique in the whole tree, not only among its siblings. */
@@ -89,11 +90,11 @@ const treeView = recipe({
     root: 'flex w-full min-w-0 flex-col text-content-primary',
     // Chosen is the edge and the weight, as a selected `Table` row's is; `RunTree` draws its rows the same.
     row:
-      'flex min-h-control-sm min-w-0 cursor-pointer items-center gap-1.5 border-l-4 border-transparent pr-2 pl-1 type-data select-none '
+      'flex min-h-control-sm min-w-0 cursor-pointer items-center gap-1.5 border-s-4 border-transparent pe-2 ps-1 type-data select-none '
       + '[--ds-focus-offset:-2px] hover:bg-surface-raised aria-selected:border-accent-primary aria-selected:type-strong '
-      + 'forced-colors:border-l-[Canvas] forced-colors:aria-selected:border-l-[Highlight] '
+      + 'forced-colors:border-s-[Canvas] forced-colors:aria-selected:border-s-[Highlight] '
       + 'aria-disabled:cursor-not-allowed aria-disabled:text-content-muted touch-targets:min-h-11',
-    guide: 'ml-2 w-2 shrink-0 self-stretch border-l border-edge-subtle',
+    guide: 'ms-2 w-2 shrink-0 self-stretch border-s border-edge-subtle',
     toggle: 'flex size-4 shrink-0 items-center justify-center text-content-secondary',
     icon: 'flex shrink-0 items-center text-content-secondary',
     // The box is what a click on the row ticks, so it takes no press of its own.
@@ -298,7 +299,7 @@ export function TreeView(
 
   const onKeyDown = (event: KeyboardEvent, { item, parentId, note }: Row, index: number) => {
     const isOpen = isBranch(item) && open.has(item.id);
-    switch (event.key) {
+    switch (inlineKey(event)) {
       case 'ArrowDown': moveTo(rows[index + 1]?.item.id); break;
       case 'ArrowUp': moveTo(rows[index - 1]?.item.id); break;
       case 'Home': moveTo(rows[0]?.item.id); break;

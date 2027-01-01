@@ -38,6 +38,7 @@ const spinner = recipe({
      * `Skeleton` is the component where the preference removes the motion
      * outright, because there the motion carries nothing.
      */
+    // `left`, not `start`: the keyframes step it round from this corner, the same way in both directions.
     quarter: 'absolute top-0 left-0 block size-1/2',
     cell: 'block size-full bg-current sketch:hidden',
     hatch: 'hidden size-full sketch:block',

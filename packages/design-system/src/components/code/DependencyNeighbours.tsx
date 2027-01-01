@@ -24,7 +24,7 @@ const neighbourhood = recipe({
     heading: 'm-0 h-7 text-content-secondary',
     list: 'm-0 flex list-none flex-col gap-1 p-0',
     row: 'm-0 flex min-w-0 gap-1 p-0 @2xl:h-8',
-    neighbour: 'flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 border border-edge-default bg-surface-base px-2 py-1 text-left hover:border-edge-strong hover:bg-surface-sunken',
+    neighbour: 'flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 border border-edge-default bg-surface-base px-2 py-1 text-start hover:border-edge-strong hover:bg-surface-sunken',
     name: 'min-w-0 wrap-anywhere @2xl:truncate',
     lines: 'shrink-0 cursor-pointer border border-edge-subtle bg-surface-base px-2 py-1 text-content-secondary hover:border-edge-strong hover:bg-surface-sunken',
     connectors: 'hidden @2xl:block',

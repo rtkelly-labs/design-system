@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '9170118e3302',
+  reviewed: 'fc3d9f22b003',
   entries: {
     Decision: {
       summary: 'A choice laid out as options with their costs, and the one recommended.',

@@ -163,7 +163,7 @@ export function DiffView(
 
   if (!collapsible) {
     return (
-      <section ref={ref} id={anchor} aria-label={path} data-slot="diff-view" {...rest} className={cn(styles.root(), className)}>
+      <section ref={ref} id={anchor} aria-label={path} dir="ltr" data-slot="diff-view" {...rest} className={cn(styles.root(), className)}>
         <div className={cn(styles.summary(), 'cursor-auto border-b border-edge-subtle bg-surface-raised')}>{summary}</div>
         {body}
       </section>
@@ -174,6 +174,7 @@ export function DiffView(
       ref={ref as React.Ref<HTMLDetailsElement>}
       id={anchor}
       open={defaultOpen}
+      dir="ltr"
       data-slot="diff-view"
       {...(rest as React.HTMLAttributes<HTMLDetailsElement>)}
       className={cn('group', styles.root(), className)}

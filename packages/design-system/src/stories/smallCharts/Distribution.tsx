@@ -72,7 +72,7 @@ function Box({ sorted, say, label, noun }: { sorted: readonly number[]; say: (va
   const [low, high] = [five[0]!, five[4]!];
   const at = (value: number) => `${((value - low) / (high - low || 1)) * 100}%`;
   return (
-    <figure aria-label={label} className="@container font-sans text-sm">
+    <figure dir="ltr" aria-label={label} className="@container font-sans text-sm">
       <div aria-hidden="true" className="relative h-9">
         <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-edge-default before:absolute before:-top-2 before:left-0 before:h-4.5 before:w-0.5 before:bg-edge-default after:absolute after:-top-2 after:right-0 after:h-4.5 after:w-0.5 after:bg-edge-default" />
         <span className="absolute inset-y-1 bg-edge-default" style={{ left: at(five[1]!), width: `calc(${at(five[3]!)} - ${at(five[1]!)})` }} />

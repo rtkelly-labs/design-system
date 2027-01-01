@@ -102,7 +102,7 @@ export function Steps({ ref, label, weight, stateLabels, children, className, la
                 <span data-slot="steps-marker" className={cn('flex h-7 min-w-7 shrink-0 items-center justify-center px-0.5 leading-none tabular-nums strong:border-2 strong:type-strong', BOX[state ?? 'plain'])}>
                   {marker ?? (state === 'done' ? <><span className="strong:hidden">{index + 1}</span><CheckIcon className="quiet:hidden" /></> : index + 1)}
                 </span>
-                {last ? null : <span className={cn('flex-1 border-l border-edge-default quiet:my-1 strong:border-l-2', state === 'done' && 'strong:border-accent-primary', (state === 'now' || state === 'next') && 'border-dashed')} />}
+                {last ? null : <span className={cn('flex-1 border-s border-edge-default quiet:my-1 strong:border-s-2', state === 'done' && 'strong:border-accent-primary', (state === 'now' || state === 'next') && 'border-dashed')} />}
               </div>
               <div className={cn('flex min-w-0 flex-col gap-1', !last && 'pb-5')}>
                 <p className="flex min-h-7 items-center gap-2 text-pretty text-content-primary strong:type-strong">

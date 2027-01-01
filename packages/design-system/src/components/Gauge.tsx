@@ -136,6 +136,7 @@ export function Gauge(
         aria-valuenow={clampedValue}
         aria-valuemin={min}
         aria-valuemax={max}
+        dir="ltr"
         data-slot="gauge"
         className={cn(
           'inline-flex items-center font-mono [word-spacing:0] text-xs select-none tracking-tight',

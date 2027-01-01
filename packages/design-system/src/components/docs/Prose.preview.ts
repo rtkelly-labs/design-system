@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'fe618ed7252e',
+  reviewed: '76c620a58ca2',
   entries: {
     Prose: {
       summary: 'Sets the type of an article: headings, lists, quotes and links.',

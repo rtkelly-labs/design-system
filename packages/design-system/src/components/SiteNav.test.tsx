@@ -100,7 +100,7 @@ describe('SiteNav', () => {
     const nav = screen.getByRole('navigation', { name: 'Footer' });
     expect(nav.getAttribute('data-orientation')).toBe('vertical');
     expect(within(nav).getByRole('list').className).toContain('flex-col');
-    expect(screen.getByRole('link', { name: 'A' }).className).toContain('border-l-4');
+    expect(screen.getByRole('link', { name: 'A' }).className).toContain('border-s-4');
   });
 
   it('still calls an item onClick', () => {

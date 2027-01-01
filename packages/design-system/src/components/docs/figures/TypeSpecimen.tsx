@@ -52,7 +52,7 @@ function sampleOf(messages: MessagesOf<'typeSpecimen'>, role: TypeRole): string 
 }
 
 const ROLES = Object.keys(TYPE_ROLES) as TypeRole[];
-const CELL = 'border-t border-edge-subtle py-2 pr-4 text-left align-top';
+const CELL = 'border-t border-edge-subtle py-2 pe-4 text-start align-top';
 /** A set's name as a heading: sentence case, like the text round it. */
 const heading = (set: string) => set.charAt(0).toUpperCase() + set.slice(1);
 
@@ -67,8 +67,8 @@ export function TypeSpecimen({ ref, sets, samples, label: labelProp, className, 
       <table aria-label={label} className="w-full table-fixed border-collapse">
         <thead className={sets?.length ? undefined : 'sr-only'}>
           <tr>
-            <th scope="col" className="w-[8.5rem] pb-2 pr-4 text-left align-baseline type-label text-content-muted">{messages.role}</th>
-            {columns.map((set, i) => <th key={set ?? i} scope="col" className="pb-2 pr-4 text-left align-baseline type-label text-content-muted">{set ? heading(set) : messages.sample}</th>)}
+            <th scope="col" className="w-[8.5rem] pb-2 pe-4 text-start align-baseline type-label text-content-muted">{messages.role}</th>
+            {columns.map((set, i) => <th key={set ?? i} scope="col" className="pb-2 pe-4 text-start align-baseline type-label text-content-muted">{set ? heading(set) : messages.sample}</th>)}
           </tr>
         </thead>
         <tbody>

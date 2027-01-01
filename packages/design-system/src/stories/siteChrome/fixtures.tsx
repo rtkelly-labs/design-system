@@ -186,7 +186,7 @@ export function navItems(nav: readonly NavFixture[]) {
 export function footerNav(columns: readonly FooterColumnFixture[]) {
   return columns.map((column) => (
     <div key={column.label} className="min-w-32">
-      <h2 className="mb-2 pl-4 text-xs font-bold text-content-muted">
+      <h2 className="mb-2 ps-4 text-xs font-bold text-content-muted">
         {column.label}
       </h2>
       <SiteNav label={column.label} orientation="vertical">

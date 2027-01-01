@@ -11,7 +11,7 @@ import { recipe } from '../lib/recipe';
 export const optionList = recipe({
   slots: {
     trigger:
-      'flex items-center justify-between gap-3 text-left data-[disabled]:cursor-not-allowed '
+      'flex items-center justify-between gap-3 text-start data-[disabled]:cursor-not-allowed '
       + 'data-[disabled]:border-edge-subtle data-[disabled]:bg-surface-sunken data-[disabled]:text-content-muted',
     value: 'truncate data-[placeholder]:text-content-muted',
     icon: 'flex shrink-0 text-content-secondary',

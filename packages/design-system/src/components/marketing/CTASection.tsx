@@ -39,7 +39,7 @@ const ctaSection = recipe({
     },
     align: {
       center: { root: 'text-center', body: 'mx-auto', actions: 'justify-center' },
-      start: { root: 'text-left', actions: 'justify-start' },
+      start: { root: 'text-start', actions: 'justify-start' },
     },
   },
   defaultVariants: { accent: 'primary', align: 'center' },

@@ -63,11 +63,11 @@ export interface SiteHeaderProps
 const siteHeader = recipe({
   slots: {
     root: 'relative border-b-2 border-edge-strong bg-surface-raised font-sans text-content-primary print:hidden',
-    skip: 'sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-top '
+    skip: 'sr-only focus:not-sr-only focus:absolute focus:top-2 focus:start-2 focus:z-top '
       + 'focus:border-2 focus:border-edge-strong focus:bg-surface-base focus:px-4 focus:py-2 '
       + 'focus:type-strong focus:text-content-primary',
     bar: 'mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 md:px-6',
-    brand: 'mr-auto inline-flex items-center gap-2 type-heading-3 large-targets:min-h-11 large-targets:min-w-11 '
+    brand: 'me-auto inline-flex items-center gap-2 type-heading-3 large-targets:min-h-11 large-targets:min-w-11 '
       + 'text-content-primary no-underline hover:text-accent-primary',
     nav: 'hidden',
     mobile: '',

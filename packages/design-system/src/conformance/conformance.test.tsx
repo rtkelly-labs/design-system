@@ -67,7 +67,7 @@ function mountable({ Component, candidates }: Subject): Props | undefined {
   });
 }
 
-const isPadding = (name: string) => /^p[xytrbl]?-/.test(name);
+const isPadding = (name: string) => /^p[xytrblse]?-/.test(name);
 
 const complaints = () => {
   const said: string[] = [];

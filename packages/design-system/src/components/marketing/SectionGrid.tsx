@@ -40,7 +40,7 @@ const sectionGrid = recipe({
   variants: {
     align: {
       center: { header: 'text-center', description: 'mx-auto' },
-      start: { header: 'text-left' },
+      start: { header: 'text-start' },
     },
     columns: {
       2: { grid: 'md:grid-cols-2' },

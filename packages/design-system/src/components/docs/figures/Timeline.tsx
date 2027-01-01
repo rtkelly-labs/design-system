@@ -103,7 +103,7 @@ export function Timeline({ ref, label, events: eventsProp, children, palette, cl
                   <span className={cn('tabular-nums', state === 'next' ? 'text-content-muted' : 'text-content-primary')}>{event.date}</span>{' '}
                   <span className={cn('wrap-anywhere', stateClass(palette, state))}>{before ? <span className="sr-only">{before}</span> : null}{label}{after ? <span className="sr-only">{after}</span> : null}</span>
                 </div>
-                {last ? null : <span aria-hidden="true" className="absolute top-7 bottom-1 left-2.5 border-l border-edge-default" />}
+                {last ? null : <span aria-hidden="true" className="absolute top-7 bottom-1 start-2.5 border-s border-edge-default" />}
               </li>
             );
           })}

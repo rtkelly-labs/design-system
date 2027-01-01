@@ -218,7 +218,7 @@ export function DataRows({ weight: own, statusWeight, sortedWeight }: DataRowsPr
   // the pointer, on the keyboard, on a touch screen, and once a row is selected.
   const waits = !strong && picked.size === 0;
   const box = waits ? 'opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100' : undefined;
-  const gutter = cn('relative w-0 border-r-0', !strong && 'pl-0 shadow-none!');
+  const gutter = cn('relative w-0 border-e-0', !strong && 'ps-0 shadow-none!');
   return (
     <Table
       label="Runs" density={density ?? (strong ? 'comfortable' : 'compact')} aria-rowcount={found.length + 1} appearance={strong ? 'grid' : 'quiet'}
@@ -227,13 +227,13 @@ export function DataRows({ weight: own, statusWeight, sortedWeight }: DataRowsPr
       <TableHeader className={strong ? 'bg-content-primary' : undefined}>
         <TableRow className="group/row hover:bg-transparent">
           <TableHead className={gutter}><Checkbox className={box} aria-label="Select the runs on this page" checked={rows.length > 0 && onPage === rows.length} indeterminate={onPage > 0 && onPage < rows.length} disabled={rows.length === 0} onCheckedChange={(on) => pick(rows.map((r) => r.id), on)} /></TableHead>
-          <TableHead className={cn('border-r-0', strong && 'text-sm text-content-inverse')}>Run</TableHead>
+          <TableHead className={cn('border-e-0', strong && 'text-sm text-content-inverse')}>Run</TableHead>
           {columns.map((c) => {
             const dir = query.sort?.field === c.key ? query.sort.dir : undefined;
             const Mark = dir === 'asc' ? ArrowUpIcon : dir === 'desc' ? ArrowDownIcon : SortIcon;
             const filled = strong && dir !== undefined;
             return (
-              <TableHead key={c.key} aria-sort={dir && (dir === 'asc' ? 'ascending' : 'descending')} className={cn('group relative border-r-0', c.right && 'text-right', strong && 'text-sm text-content-inverse', filled && 'bg-accent-primary')}>
+              <TableHead key={c.key} aria-sort={dir && (dir === 'asc' ? 'ascending' : 'descending')} className={cn('group relative border-e-0', c.right && 'text-end', strong && 'text-sm text-content-inverse', filled && 'bg-accent-primary')}>
                 <button type="button" onClick={() => sortBy(c.key)} className={cn('inline-flex cursor-pointer items-center gap-1 align-middle whitespace-nowrap after:absolute after:inset-0', strong ? 'underline-offset-4 hover:underline' : 'hover:text-content-primary', !strong && dir && 'text-content-primary', c.right && 'flex-row-reverse')}>
                   {c.label}<Mark size="sm" className={dir ? (strong ? undefined : 'text-accent-primary') : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'} />
                 </button>
@@ -246,12 +246,12 @@ export function DataRows({ weight: own, statusWeight, sortedWeight }: DataRowsPr
         {rows.map((r, i) => (
           <TableRow key={r.id} className="group/row" aria-rowindex={(page - 1) * size + i + 2} data-state={picked.has(r.id) ? 'selected' : undefined}>
             <TableCell className={gutter}>
-              {waits && <span aria-hidden="true" className="absolute inset-y-0 left-0 flex items-center text-content-muted group-hover/row:opacity-0 group-has-focus-visible/row:opacity-0 pointer-coarse:hidden">{n((page - 1) * size + i + 1)}</span>}
+              {waits && <span aria-hidden="true" className="absolute inset-y-0 start-0 flex items-center text-content-muted group-hover/row:opacity-0 group-has-focus-visible/row:opacity-0 pointer-coarse:hidden">{n((page - 1) * size + i + 1)}</span>}
               <Checkbox className={box} aria-label={`Select ${r.id}`} checked={picked.has(r.id)} onCheckedChange={(on) => pick([r.id], on)} />
             </TableCell>
-            <TableHead scope="row" className={cn('border-r-0 whitespace-nowrap', strong ? 'text-base' : 'font-normal')}>{r.id}</TableHead>
+            <TableHead scope="row" className={cn('border-e-0 whitespace-nowrap', strong ? 'text-base' : 'font-normal')}>{r.id}</TableHead>
             {columns.map((c) => (
-              <TableCell key={c.key} className={cn('border-r-0 whitespace-nowrap', c.right && 'text-right', strong && 'text-base', c.key === sorted && 'font-bold')}>
+              <TableCell key={c.key} className={cn('border-e-0 whitespace-nowrap', c.right && 'text-end', strong && 'text-base', c.key === sorted && 'font-bold')}>
                 {c.key === drawn ? <Bar share={r[drawn] / most}>{c.cell(r, status)}</Bar> : c.cell(r, status)}
               </TableCell>
             ))}
