@@ -25,6 +25,22 @@ describe('BoxPlot', () => {
     expect(container.querySelectorAll('circle')).toHaveLength(0);
     screen.getByText('+2, to 12,000');
   });
+  it('counts what is past either end, a dot of a row with no box too', () => {
+    const { rerender } = render(<BoxPlot label="Waits" rows={[{ label: 'Web', values: [-9000, ...nine, 12_000] }]} />);
+    screen.getByText('+1, to 12,000 · +1, down to −9,000');
+    rerender(<BoxPlot label="Waits" valueDomain={[2, 4]} rows={[{ label: 'Docs', values: [1, 2, 3, 5] }]} />);
+    screen.getByText('+1, to 5 · +1, down to 1');
+  });
+  it('reads out a large number in full', () => {
+    render(<BoxPlot label="Waits" rows={[{ label: 'Web', values: [1_234_567, 1_234_568, 1_234_569] }]} />);
+    screen.getByRole('gridcell', { name: 'Web: median 1,234,568, of 1,234,567, 1,234,568, 1,234,569.' });
+  });
+  it('has no data for a summary with no numbers, and draws the others', () => {
+    const { container } = render(<BoxPlot label="Waits" rows={[{ label: 'Web', values: nine }, { label: 'None', summary: { low: NaN, q1: NaN, median: NaN, q3: NaN, high: NaN } }]} />);
+    screen.getByRole('gridcell', { name: 'None: no data' });
+    expect(parts(container, 'box')).toHaveLength(1);
+    expect(container.innerHTML).not.toContain('NaN');
+  });
   it('says what a dot is when only some rows have a box', () => {
     const few = { label: 'Docs', values: [1, 3] };
     const { container, rerender } = render(<BoxPlot label="Waits" rows={[{ label: 'Web', values: nine }, few]} />);
@@ -61,7 +77,7 @@ describe('BoxPlot', () => {
   });
 
   it('draws or counts every number that is far out, whatever they are', async () => {
-    const number = fc.oneof(fc.integer({ min: -100, max: 100 }), fc.integer({ min: 0, max: 50_000_000 }));
+    const number = fc.oneof(fc.integer({ min: -100, max: 100 }), fc.integer({ min: -50_000_000, max: 0 }), fc.integer({ min: 0, max: 50_000_000 }));
     await fc.assert(fc.property(fc.array(fc.array(number, { maxLength: 40 }), { minLength: 1, maxLength: 5 }), (lists) => {
       const rows: BoxPlotRow[] = lists.map((values, i) => ({ label: `row ${i}`, values }));
       const { container, unmount } = render(<BoxPlot label="Any" rows={rows} />);
@@ -69,7 +85,7 @@ describe('BoxPlot', () => {
         const values = lists[i]!;
         const said = / ([\d,]+) of [\d,]+ (?:is|are) far out/.exec(row.querySelector('[role=gridcell]')!.getAttribute('aria-label')!)?.[1];
         const far = values.length === 0 ? 0 : values.length < 8 ? values.length : Number((said ?? '0').replaceAll(',', ''));
-        const counted = Number(/\+([\d,]+), to/.exec(row.textContent)?.[1]?.replaceAll(',', '') ?? 0);
+        const counted = [...row.textContent.matchAll(/\+([\d,]+), (?:down )?to/g)].reduce((sum, [, count]) => sum + Number(count!.replaceAll(',', '')), 0);
         expect(row.querySelectorAll('circle').length + counted).toBe(far);
         expect(row.innerHTML).not.toContain('NaN');
       }
