@@ -276,11 +276,16 @@ export function LogViewer(
   };
 
   // ---- Roving focus ----------------------------------------------------
-  const [activeId, setActiveId] = useState<string | null>(null);
+  const [active, setActive] = useState<LogEntry | null>(null);
+  const foundIndex = active === null ? -1 : rows.findIndex((entry) => entry.id === active.id);
+  // Where the active line was, when it has been filtered out: how many lines come before it.
+  const gap = active !== null && foundIndex === -1
+    ? rows.filter((entry) => (order === 'asc' ? entry.time <= active.time : entry.time >= active.time)).length
+    : null;
   const activeIndex = (() => {
-    const found = activeId === null ? -1 : rows.findIndex((entry) => entry.id === activeId);
-    if (found !== -1) return found;
+    if (foundIndex !== -1) return foundIndex;
     if (!rows.length) return -1;
+    if (gap !== null) return Math.min(gap, rows.length - 1);
     return follow ? (order === 'asc' ? rows.length - 1 : 0) : 0;
   })();
   const rowRefs = useRef(new Map<string, HTMLButtonElement>());
@@ -299,7 +304,7 @@ export function LogViewer(
     const target = rows[Math.max(0, Math.min(rows.length - 1, index))];
     if (!target) return;
     pendingFocus.current = target.id;
-    setActiveId(target.id);
+    setActive(target);
     if (virtual) virtualizer.scrollToIndex(rows.indexOf(target), { align: 'auto' });
     const node = rowRefs.current.get(target.id);
     if (node) {
@@ -386,11 +391,11 @@ export function LogViewer(
           aria-label={describeLogEntry(entry, messages.timeZone)}
           className={styles.summary()}
           onClick={() => {
-            setActiveId(entry.id);
+            setActive(entry);
             setOpen(entry.id, !open);
           }}
           onFocus={() => {
-            setActiveId(entry.id);
+            setActive(entry);
             hover(entry);
           }}
           onKeyDown={(event) => onRowKeyDown(event, index, entry)}
@@ -473,7 +478,10 @@ export function LogViewer(
         }}
         onKeyDown={(event) => {
           // While the box holds the stop, it steers as the active line would.
-          if (event.target === event.currentTarget && activeIndex !== -1) onRowKeyDown(event, activeIndex, rows[activeIndex]);
+          if (event.target !== event.currentTarget || activeIndex === -1) return;
+          // From a line that is gone, down is the line after it and up the one before.
+          const from = gap === null ? activeIndex : event.key === 'ArrowDown' || event.key === 'PageDown' ? gap - 1 : gap;
+          onRowKeyDown(event, from, rows[activeIndex]);
         }}
       >
         {showHeader ? (

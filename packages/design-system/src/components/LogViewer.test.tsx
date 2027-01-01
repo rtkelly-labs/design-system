@@ -109,6 +109,21 @@ describe('LogViewer', () => {
     expect(buttons[0].getAttribute('aria-expanded')).toBe('true');
   });
 
+  it.each(['asc', 'desc'] as const)('goes on from a focused line that is filtered out, %s', (order) => {
+    const lines = ['a', 'b', 'c', 'd', 'e'].map((id, index) => ({ id, time: NOW + index, severity: 'info' as const, message: `line ${id}` }));
+    const focusedLine = () => document.activeElement?.closest('[data-slot="log-viewer-row"]')?.textContent?.match(/line ./)?.[0];
+    for (const [key, next] of [['ArrowDown', order === 'asc' ? 'line e' : 'line c'], ['ArrowUp', order === 'asc' ? 'line c' : 'line e']]) {
+      const { container, rerender, unmount } = render(<LogViewer entries={lines} order={order} />);
+      act(() => screen.getByRole('button', { name: /line d/ }).focus());
+      rerender(<LogViewer entries={lines.filter(({ id }) => id !== 'd')} order={order} />);
+      const box = container.querySelector('[data-slot="log-viewer-scroll"]')!;
+      expect(document.activeElement).toBe(box);
+      fireEvent.keyDown(box, { key });
+      expect(focusedLine()).toBe(next);
+      unmount();
+    }
+  });
+
   it('states why it is empty', () => {
     const { rerender } = render(<LogViewer entries={[]} />);
     expect(screen.getByText(/No log lines in this range\./)).toBeTruthy();
