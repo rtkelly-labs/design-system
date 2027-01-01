@@ -31,7 +31,7 @@ export function Sun({ className, horizon = HORIZON, paper = 'hatch' }: { classNa
           <path d="M0 0V14" className="stroke-accent-primary" strokeWidth="5" />
         </pattern>
       </defs>
-      <circle r={R} strokeWidth="18" className="fill-none stroke-accent-primary opacity-55 blur-lg sketch:hidden" />
+      <circle r={R} strokeWidth="18" className="fill-none stroke-accent-primary opacity-55 blur-lg sketch:hidden" />{/* ds-allow-form: the one light that may glow */}
       <circle r={R} className="fill-surface-base" />
       {paper === 'hatch' && <circle r={R} fill="url(#horizon-hatch)" className="slate:hidden" />}
       {paper === 'tint' && <circle r={R} className="fill-accent-primary/25 slate:hidden" />}

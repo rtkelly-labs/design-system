@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo } from 'react';
 import type { HTMLAttributes, MouseEvent, ReactNode, RefAttributes } from 'react';
-import { CheckIcon, LinkIcon } from '../../icons';
+import { CheckIcon, FailedIcon, LinkIcon } from '../../icons';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
 import { childrenToText, slugify } from '../../lib/slug';
 import { HEADING_EMPHASIS, accentVar } from '../../lib/theme';
@@ -132,8 +132,7 @@ export function AnchorHeading({
             </>
           ) : failed ? (
             <>
-              {/* `prose.css` hides the label in a narrow column, so the mark has to stay. */}
-              <span aria-hidden="true" className="inline!">✕</span>
+              <FailedIcon size="sm" />
               <span>{messages.failed}</span>
             </>
           ) : (

@@ -51,9 +51,9 @@ describe('AlertList', () => {
       expect(screen.getByRole('list').className).not.toContain('@container');
       const rule = screen.getByText(name);
       const row = screen.getByText('firing for 12m').parentElement!;
-      // The break points inside it leave the name whole.
+      // The name is whole, and can break between its words.
       expect(rule.textContent).toBe(name);
-      expect(rule.querySelectorAll('wbr')).toHaveLength(5);
+      expect(rule.innerHTML.split('<wbr>')).toEqual(['Checkout', 'Inventory', 'Sync', 'Over', 'Ten', 'Minutes']);
       if (width === 360) {
         expect(row.className).not.toContain('sm:grid-cols-');
       } else {

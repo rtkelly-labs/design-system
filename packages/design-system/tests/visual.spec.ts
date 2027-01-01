@@ -125,6 +125,7 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-overlays-contextmenu--nested-areas', snapshot: 'contextmenu-nested-areas.png' },
   // `fullPage`: the report frame is a page, and the part most likely to drift
   // — the header strip against the body rhythm — is only visible whole.
+  { id: 'components-reports-reportdocument--name-as-title', snapshot: 'reportdocument-name-as-title.png' },
   {
     id: 'components-reports-reportdocument--quality-gate',
     snapshot: 'reportdocument-quality-gate.png',
@@ -924,6 +925,15 @@ test.describe('Design System Visual Regression - Interaction states', () => {
   }
 });
 
+test('SlideDeck is no wider than a narrow page', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Layout checks run in the chromium project');
+  const id = 'presentation-slidedeck--with-speaker-notes';
+  await page.setViewportSize({ width: 305, height: 700 });
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+});
+
 test.describe('Design System Visual Regression - Components', () => {
   for (const { id, snapshot, fullPage, scrollUnderHeader } of CASES) {
     test(`${id}`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
@@ -995,6 +1005,15 @@ test('FreshnessIndicator stays on its line when it goes stale', { tag: '@chromiu
   const heights = await page.getByTestId('row').evaluateAll((rows) => rows.map((row) => Math.round(row.getBoundingClientRect().height)));
   expect(heights).toHaveLength(2);
   expect(heights[1]).toBe(heights[0]);
+});
+
+test('PullRequestPage is no wider than a narrow page', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Layout checks run in the chromium project');
+  const id = 'saas-pullrequest--sketch-theme';
+  await page.setViewportSize({ width: 305, height: 700 });
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 });
 
 test.describe('Dividers', () => {
@@ -1163,6 +1182,16 @@ test('NoteBlock keeps an address inside its frame', { tag: '@chromium-only' }, a
   expect(past).toEqual([0, 0]);
 });
 
+test('ExperimentsView is no wider than a narrow page', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Layout checks run in the chromium project');
+  await page.setViewportSize({ width: 305, height: 700 });
+  for (const id of ['showcase-experimentsview--custom-catalogue', 'showcase-experimentsview--default']) {
+    await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+    await waitForStoryReady(page, id);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  }
+});
+
 test.describe('Narrow containers', () => {
   for (const entry of NARROW_CASES) {
     test(`${entry.story} — text fits at ${entry.width}px`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
@@ -1201,11 +1230,14 @@ test.describe('Narrow containers', () => {
         await root.evaluate((el) => { el.parentElement!.style.cssText = ''; });
       }
       if (!entry.phone) await root.evaluate((el, width) => { el.style.width = width + 'px'; }, entry.width);
-      await expect.poll(() => root.evaluate(async (el, { required, minWidth, width }) => {
+      await expect.poll(() => root.evaluate(async (el, { required, minWidth, width, phone }) => {
         await document.fonts.ready;
         const issues: string[] = [];
         const bounds = el.getBoundingClientRect();
         if (bounds.width > width + 1) issues.push(`container grew to ${bounds.width}px`);
+        // Something may stick out of the page and not show: a table's `sr-only` words did.
+        const page = document.documentElement;
+        if (phone && page.scrollWidth > page.clientWidth) issues.push(`page scrolls sideways to ${page.scrollWidth}px`);
         const labels = el.querySelectorAll<HTMLElement>(required);
         if (!labels.length) issues.push(`missing ${required}`);
         for (const label of labels) {
@@ -1426,6 +1458,46 @@ test('TimeRangePicker keeps every preset inside a narrow pane', { tag: '@chromiu
   });
   expect(past).toBe(0);
   expect(clipped).toBe(0);
+});
+
+test('Menu gives focus back when it was opened again before it had closed', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Focus checks run in the chromium project');
+  const id = 'components-overlays-menu--actions';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  // The exit is as long as it is for a reader, or there is no time to open it again.
+  await page.addStyleTag({ content: '[data-slot="menu"] { transition: opacity 300ms !important; } [data-slot="menu"][data-ending-style] { opacity: 0; }' });
+  const opener = page.getByRole('button', { name: 'Actions' });
+  await opener.press('ArrowDown');
+  await expect(page.getByRole('menuitem').first()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await opener.press('ArrowDown');
+  await expect(page.getByRole('menuitem').first()).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});
+
+for (const [when, isReopened] of [['', false], [' after it was opened again and an item chosen', true]] as const) test(`Menu does not take focus back from a Tab that leaves the page${when}`, { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Focus checks run in the chromium project');
+  const id = 'components-overlays-menu--actions';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  await page.addStyleTag({ content: '[data-slot="menu"] { transition: opacity 300ms !important; } [data-slot="menu"][data-ending-style] { opacity: 0; }' });
+  const opener = page.getByRole('button', { name: 'Actions' });
+  await opener.press('ArrowDown');
+  await expect(page.getByRole('menuitem').first()).toBeFocused();
+  await page.keyboard.press('Tab');
+  if (isReopened) {
+    await opener.press('ArrowDown');
+    await expect(page.getByRole('menuitem').first()).toBeFocused();
+    await page.keyboard.press('Enter');
+  }
+  // A browser without a window has nothing past the last stop and goes round to the first. With one, focus is off the page.
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await page.waitForTimeout(200);
+  await expect(opener).not.toBeFocused();
 });
 
 test.describe('Dock', () => {
