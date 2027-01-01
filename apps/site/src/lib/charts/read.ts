@@ -1,6 +1,8 @@
 import type { Facts, Field, Kind, Row, Shape } from './tree.ts';
 
-const TIME = /^\d{4}-\d{2}(-\d{2}([T ]\d{2}:\d{2}.*)?)?$|^\d{2}:\d{2}$/;
+const TIME = /^\d{4}-\d{2}(-\d{2}([T ]\d{2}:\d{2}(:\d{2}([.,]\d+)?)?\s?(Z|UTC|GMT|[+-]\d{2}(:?\d{2})?)?)?)?$|^\d{2}:\d{2}$/;
+/** Written like a moment, and one there is: not the 45th of a month. */
+const isTime = (value: unknown) => TIME.test(String(value)) && Number.isFinite(moment(value));
 /** A number that is a moment: seconds or milliseconds since 1970. */
 const CLOCK = /(^|[\s_-])(ts|time|timestamp|date|at|created|started|finished)$/i;
 const epoch = (value: number) => (value > 1e9 && value < 4e9 ? value * 1000 : value > 1e12 && value < 4e12 ? value : undefined);
@@ -12,12 +14,14 @@ export type Kinds = Readonly<Record<string, Kind | 'skip'>>;
 export const given = (rows: readonly Row[], name: string) => rows.map((row) => row[name]).filter((value) => value !== null && value !== undefined && value !== '');
 
 const isNumber = (value: unknown) => String(value ?? '').trim() !== '' && Number.isFinite(Number(value));
+/** A number that `cell` did not leave as it was written, as it does `007` and a long id. */
+const isAmount = (value: unknown) => isNumber(value) && !(typeof value === 'string' && /^\s*-?(0\d|\d{16,}\s*$)/.test(value));
 
 function kindOf(name: string, values: readonly (string | number | null | undefined)[]): Kind {
   const years = /^year$/i.test(name);
-  if (values.length > 0 && values.every((value) => TIME.test(String(value)) || (years && /^[1-9]\d{3}$/.test(String(value))))) return 'time';
+  if (values.length > 0 && values.every((value) => isTime(value) || (years && /^[1-9]\d{3}$/.test(String(value))))) return 'time';
   if (PLACE.test(name)) return 'place';
-  const numbers = values.length > 0 && !CODE.test(name) && values.every(isNumber);
+  const numbers = values.length > 0 && !CODE.test(name) && values.every(isAmount);
   // `404` is a name for what happened, and not an amount.
   return numbers && !(/status/i.test(name) && values.every((value) => Number.isInteger(Number(value)) && Number(value) >= 100 && Number(value) < 600)) ? 'number' : 'name';
 }
@@ -39,7 +43,8 @@ export function moment(text: unknown): number {
   const value = String(text).replace(' ', 'T');
   if (/^\d{2}:\d{2}$/.test(value)) return Date.parse(`2026-01-01T${value}Z`);
   if (/^\d{4}$/.test(value)) return Date.UTC(Number(value), 0);
-  return Date.parse(/T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(value) ? `${value}Z` : value);
+  const [, clock, zone] = /^(.*T\d{2}:\d{2}(?::\d{2}(?:[.,]\d+)?)?)\s?(?:Z|UTC|GMT|([+-]\d{2}(?::?\d{2})?))?$/.exec(value) ?? [];
+  return Date.parse(clock === undefined ? value : clock.replace(',', '.') + (zone ? `${zone.slice(0, 3)}:${zone.slice(3).replace(':', '') || '00'}` : 'Z'));
 }
 
 /** Counts what there is in rows that are laid out as `shape`. Every row is an object with the same keys. */
@@ -73,10 +78,13 @@ export function parseRows(text: string): Row[] {
   const clean = text.replace(/^\uFEFF/, '').trim();
   if (clean.startsWith('[')) {
     const list = JSON.parse(clean) as unknown[];
-    return list.filter((item): item is Record<string, unknown> => typeof item === 'object' && item !== null)
-      .map((item) => Object.fromEntries(Object.entries(item).map(([name, value]) => [name, typeof value === 'number' ? value : cell(String(value ?? ''))])));
+    const items = list.filter((item): item is Record<string, unknown> => typeof item === 'object' && item !== null);
+    // A key that is missing from some of them is still a column.
+    const names = [...new Set(items.flatMap((item) => Object.keys(item)))];
+    return items.map((item) => Object.fromEntries(names.map((name) => [name, typeof item[name] === 'number' ? item[name] : cell(String(item[name] ?? ''))])));
   }
-  const [head = ''] = clean.split('\n', 1);
+  // A comma inside a quoted name is not what separates the names.
+  const [head = ''] = clean.replace(/"(?:[^"]|"")*"/g, '').split('\n', 1);
   const mark = [',', ';', '\t'].reduce((best, next) => (head.split(next).length > head.split(best).length ? next : best));
   const lines: string[][] = [[]];
   let word = '';
@@ -94,7 +102,17 @@ export function parseRows(text: string): Row[] {
     } else word += letter;
   }
   const [names = [], ...body] = lines.filter((line) => line.some((value) => value !== ''));
-  return body.map((line) => Object.fromEntries(names.map((name, at) => [name || `Column ${at + 1}`, cell(line[at] ?? '')])));
+  // Two columns with one name are still two columns.
+  const taken = new Set(names);
+  const used = new Set<string>();
+  const columns = names.map((given, at) => {
+    const name = given || `Column ${at + 1}`;
+    let own = name;
+    for (let n = 2; used.has(own) || (own !== given && taken.has(own)); n += 1) own = `${name} (${n})`;
+    used.add(own);
+    return own;
+  });
+  return body.map((line) => Object.fromEntries(columns.map((name, at) => [name, cell(line[at] ?? '')])));
 }
 
 /** Something in a column that can be read two ways, and the ways. */
@@ -125,13 +143,21 @@ export function read(raw: readonly Row[], answers: Readonly<Record<string, Answe
       const month = slashed.some((found) => Number(found[2]) > 12);
       const monthFirst = month && !day ? true : !month && !day && answer === 'month-first';
       if (!day && !month) doubts.push({ column: name, about: `${String(values[0])} could be read two ways.`, choices: [{ label: 'Day first', answer: 'day-first' }, { label: 'Month first', answer: 'month-first' }] });
-      fixes.set(name, (value) => { const found = SLASHED.exec(String(value)); return found ? `${found[3]}-${two(found[monthFirst ? 1 : 2]!)}-${two(found[monthFirst ? 2 : 1]!)}` : null; });
-    } else if (answer === undefined && values.length > 0 && CLOCK.test(name) && values.every((value) => isNumber(value) && epoch(Number(value)) !== undefined)) {
+      fixes.set(name, (value) => { const found = SLASHED.exec(String(value)); const day = found && `${found[3]}-${two(found[monthFirst ? 1 : 2]!)}-${two(found[monthFirst ? 2 : 1]!)}`; return day && isTime(day) ? day : null; });
+    } else if ((answer === 'time' || (answer === undefined && CLOCK.test(name))) && values.length > 0 && values.every((value) => isNumber(value) && epoch(Number(value)) !== undefined)) {
       fixes.set(name, (value) => (value === null ? null : new Date(epoch(Number(value))!).toISOString().slice(0, 19)));
     } else if (values.length > 0 && values.every((value) => SPELLED.test(String(value)) && !Number.isNaN(Date.parse(`${String(value)} UTC`)))) {
       const whole = values.some((value) => /^\d/.test(String(value)));
       fixes.set(name, (value) => (value === null ? null : new Date(`${/^\d/.test(String(value)) ? '' : '1 '}${String(value)} UTC`).toISOString().slice(0, whole ? 10 : 7)));
+    } else if (values.some(isTime) && (answer === 'time' || (answer === undefined && values.filter(isTime).length >= values.length * 0.8))) {
+      const odd = values.filter((value) => !isTime(value));
+      if (odd.length > 0) doubts.push({ column: name, about: `Nearly all times, but ${odd.length === 1 ? 'one cell says' : `${odd.length} cells say things like`} “${String(odd[0])}”.`, choices: [{ label: 'Times, and leave those out', answer: 'time' }, { label: 'Names', answer: 'name' }] });
+      // Written one way, so that the order of the words is the order of the moments.
+      const plainly = values.every((value) => !isTime(value) || !/[ ,Z+]|:\d{2}.*-|[A-Z]{3}$/.test(String(value)));
+      fixes.set(name, (value) => (!isTime(value) ? null : plainly ? value : new Date(moment(value)).toISOString().slice(0, /\d[T ]\d/.test(String(value)) ? 23 : String(value).length).replace(/\.000$/, '')));
     } else {
+      // A column with no time in it stays what it was.
+      if (answer === 'time' && !(/^year$/i.test(name) && kindOf(name, values) === 'time')) { delete forced[name]; doubts.push({ column: name, about: `Nothing in it can be read as a time, such as “${String(values[0] ?? '')}”.`, choices: [{ label: 'Leave it as it was', answer: 'time' }, { label: 'Do not use it', answer: 'skip' }] }); }
       const words = values.filter((value) => !isNumber(value));
       let numeric = answer === 'number';
       if (words.length > 0 && words.length <= values.length * 0.2 && !CODE.test(name)) {

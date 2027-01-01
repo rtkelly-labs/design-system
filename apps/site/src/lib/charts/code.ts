@@ -1,10 +1,10 @@
 import { isSpec, isWritten, type Spec } from './spec.ts';
 
-const PACKAGE = '@rtkelly-labs/design-system';
+const PACKAGE = '@umbound/design-system';
 /** The most items of a list that are printed. */
-const MOST = 200;
+export const MOST = 200;
 const KEY = /^[A-Za-z_$][\w$]*$/;
-const text = (value: string) => `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n')}'`;
+const text = (value: string) => `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n').replace(/\r/g, '\\r').replace(/[\u2028\u2029]/g, (letter) => `\\u${letter.charCodeAt(0).toString(16)}`)}'`;
 
 /** A value as code on one line, or on several where it would be long. */
 function literal(value: unknown, indent: string): string {
@@ -27,6 +27,8 @@ function literal(value: unknown, indent: string): string {
   }
   return `${open.trim()}\n${parts(deeper).map((part) => `${deeper}${part},`).join('\n')}${more}\n${indent}${close.trim()}`;
 }
+/** The functions in a value, as they are written. */
+const written = (value: unknown): string[] => (isWritten(value) ? [value.code] : typeof value === 'object' && value !== null ? Object.values(value).flatMap(written) : []);
 const hasFunction = (value: unknown): boolean => isWritten(value) ? value.code.includes('=>') : typeof value === 'object' && value !== null && Object.values(value).some(hasFunction);
 const words = (value: string) => (/[{}<>&]|^\s|\s$/.test(value) ? `{${text(value)}}` : value);
 
@@ -42,7 +44,7 @@ export function codeOf(spec: Spec, title: string): string {
     if (/^[A-Z]/.test(el)) used.add(el);
     const attributes = Object.entries(props).map(([name, value]) => {
       if (hasFunction(value)) client = true;
-      for (const [, tag] of JSON.stringify(value, (_, one: unknown) => (isWritten(one) ? one.code : one))?.matchAll(/<([A-Z]\w+) /g) ?? []) used.add(tag!);
+      for (const [, tag] of written(value).join(' ').matchAll(/<([A-Z]\w+) /g)) used.add(tag!);
       if (typeof value === 'string' && !/["{}&\\\n]/.test(value)) return `${name}="${value}"`;
       if (value === true) return name;
       const inline = literal(value, `${indent}  `);

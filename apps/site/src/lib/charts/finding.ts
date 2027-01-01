@@ -40,9 +40,12 @@ export function finding({ rows, facts, unit, partial }: Arranged, says: Says): s
     // A step with a few readings in it says little.
     const [top] = steps.filter((step) => step.size >= rows.length / steps.length / 2).sort((a, b) => b.middle - a.middle || a.at.localeCompare(b.at, 'en'));
     const usual = median(values);
-    return top && usual > 0 && top.middle > usual * 1.2 ? `${every === 'day' || every === 'month' ? writeTime(top.at) : `The ${every} from ${writeTime(top.at)}`} was highest: half were over ${say(top.middle)}` : undefined;
+    return top && usual > 0 && top.middle > usual * 1.2 ? `${every === 'day' || every === 'month' ? writeTime(top.at) : `The ${every} from ${writeTime(top.at)}`} was highest: half were ${say(top.middle)} or more` : undefined;
   }
-  if (says === 'distribution') return facts.shape === 'repeats' || rows.length < 10 ? undefined : `Half are under ${say(median(values))}, and one in ten is over ${say(quantile(values, 0.9))}`;
+  if (says === 'distribution') {
+    const [middle, high] = [say(median(values)), say(quantile(values, 0.9))];
+    return facts.shape === 'repeats' || rows.length < 10 || middle === high ? undefined : `Half are ${middle} or less, and one in ten is ${high} or more`;
+  }
   if (facts.shape === 'figure') {
     const gap = says === 'deviation' && numbers[1] ? values[0]! - Number(rows[0]![numbers[1]]) : 0;
     return gap === 0 ? undefined : `${plain(measure)} is ${say(Math.abs(gap))} ${gap < 0 ? 'below' : 'above'} ${plain(numbers[1])}`;
@@ -59,8 +62,14 @@ export function finding({ rows, facts, unit, partial }: Arranged, says: Says): s
       return { name, points: whole, first: mean(whole.slice(0, few).map((point) => point.value)), last: mean(whole.slice(-few).map((point) => point.value)) };
     });
     if (says !== 'change') {
-      const [top, next] = [...ends].sort((a, b) => b.last - a.last);
-      const all = sum(ends.map((end) => end.last));
+      // Only the moments that every line has can be compared, and only when they reach the end.
+      const times = [...new Set(ends.flatMap((end) => end.points.map((point) => point.at)))].sort();
+      const both = times.filter((at) => ends.every((end) => end.points.some((point) => point.at === at)));
+      if (both.length === 0 || both.at(-1) !== times.at(-1)) return undefined;
+      const few = new Set(both.slice(-Math.max(1, Math.floor(both.length / 6))));
+      const lasts = ends.map(({ name, points }) => ({ name, last: mean(points.filter((point) => few.has(point.at)).map((point) => point.value)) }));
+      const [top, next] = lasts.sort((a, b) => b.last - a.last);
+      const all = sum(lasts.map((end) => end.last));
       if (!next || !top || top.last === next.last || all <= 0) return undefined;
       return says === 'ranking' ? `${top.name} ends first` : `${top.name} ends with ${Math.round((top.last / all) * 100)}% of the total`;
     }
@@ -70,7 +79,7 @@ export function finding({ rows, facts, unit, partial }: Arranged, says: Says): s
     const moved = Math.abs(most.last - most.first);
     // A spike that is over by the end would be missed by looking at the ends.
     const [spike] = ends.map(({ name, points }) => ({ name, usual: median(points.map((point) => point.value)), peak: points.reduce((high, point) => (point.value > high.value ? point : high)) })).sort((a, b) => b.peak.value - b.usual - (a.peak.value - a.usual));
-    if (spike && spike.usual > 0 && spike.peak.value > spike.usual * 1.5 && spike.peak.value - spike.usual > moved * 3) return `${called(spike.name)} peaked at ${say(spike.peak.value)}, ${spike.peak.at.includes(':') ? 'at' : 'on'} ${writeTime(spike.peak.at)}`;
+    if (spike && spike.usual > 0 && spike.peak.value > spike.usual * 1.5 && spike.peak.value - spike.usual > moved * 3) return `${called(spike.name)} peaked at ${say(spike.peak.value)}, ${spike.peak.at.includes(':') ? 'at' : 'on'} ${writeTime(spike.peak.at, sorted.map((row) => String(row[time])))}`;
     const usual = median(most.points.map((point) => point.value));
     if (lines.length === 1 && usual > 0 && moved < usual * 0.05) return `${called(most.name)} stayed near ${say(usual)}`;
     const [from, to] = [say(most.first), say(most.last)];
