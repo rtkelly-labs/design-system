@@ -47,7 +47,7 @@ export const barChart: ComponentPageDef = {
       id: 'target',
       title: 'A target',
       description:
-        '`target` draws a line across every bar and names it in the key. It is always on the axis, so a target that nothing reaches still shows.',
+        '`target` draws a line across every bar and names it in the key. The axis grows to reach it, unless you set `valueDomain`, so a target that nothing reaches still shows.',
       file: 'bar-chart/target.tsx',
     },
     {

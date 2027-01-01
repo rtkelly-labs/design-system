@@ -458,6 +458,10 @@ const CASES: readonly VisualCase[] = [
   { id: 'components-code-filestrips--findings', snapshot: 'filestrips-findings.png' },
   { id: 'components-code-dependencylayers--broken', snapshot: 'dependencylayers-broken.png' },
   { id: 'components-code-dependencylayers--next-layer-only', snapshot: 'dependencylayers-next-layer-only.png' },
+  { id: 'components-data-heatgrid--default', snapshot: 'heatgrid-default.png' },
+  { id: 'components-data-heatgrid--hours-of-the-week', snapshot: 'heatgrid-hours-of-the-week.png' },
+  { id: 'components-data-heatgrid--long-names', snapshot: 'heatgrid-long-names.png' },
+  { id: 'components-data-heatgrid--with-missing-cells', snapshot: 'heatgrid-with-missing-cells.png' },
   { id: 'components-data-scatterchart--hotspots', snapshot: 'scatterchart-hotspots.png' },
   { id: 'components-data-scatterchart--requests', snapshot: 'scatterchart-requests.png' },
   { id: 'components-layout-splitpane--horizontal', snapshot: 'splitpane-horizontal.png' },
@@ -1530,6 +1534,29 @@ test('Menu gives focus back when it was opened again before it had closed', { ta
   await expect(page.getByRole('menuitem').first()).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});
+
+test('Popover gives focus back when it was opened again before it had closed', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Focus checks run in the chromium project');
+  const id = 'components-overlays-popover--interactive';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  await page.addStyleTag({ content: '[data-slot="popover"] { transition: opacity 300ms !important; } [data-slot="popover"][data-ending-style] { opacity: 0; }' });
+  const opener = page.getByRole('button', { name: 'What is a Level?' });
+  const close = page.locator('[data-slot="popover-close"]');
+  const at = (await opener.boundingBox())!;
+  await opener.press('Enter');
+  await expect(close).toBeFocused();
+  const opened = () => page.getByRole('dialog').evaluate((popup) => Promise.all(popup.getAnimations().map(({ finished }) => finished)));
+  await opened();
+  await page.keyboard.press('Tab');
+  // By a press: Base UI then gives focus to the popup that it has taken off the page.
+  await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+  await expect(close).toBeFocused();
+  await opened();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(opener).toBeFocused();
 });
 

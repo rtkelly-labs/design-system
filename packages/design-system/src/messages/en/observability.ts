@@ -203,6 +203,24 @@ export const latencyHistogram = {
     [requests, ...markers, ...(overSlo === null ? [] : [`${overSlo} over SLO`])].join(' · '),
 };
 
+export const heatGrid = {
+  /** In place of the grid, when it has no number. */
+  empty: 'No data to show.',
+  /** One cell, read out and written under the grid. `value` is written already, or by `missing`. */
+  cell: (row: string, column: string, value: string) => `${row}, ${column}: ${value}`,
+  /** In place of a value there is none of. */
+  missing: 'no data',
+  /** Under the grid, when no cell is pointed at. `cell` is written by `cell`. */
+  highest: (cell: string) => `Highest: ${cell}`,
+  /** The grid's description. `highest` is written by `highest`. */
+  summary: (rows: number, columns: number, highest: string) =>
+    `${number(rows)} ${plural(rows, 'row', 'rows')} by ${number(columns)} ${plural(columns, 'column', 'columns')}. ${highest}.`,
+  /** What one shade is for, in the key. Both ends are written already. */
+  range: (from: string, to: string) => `${from} to ${to}`,
+  /** What the strongest shade is for, in the key. */
+  over: (from: string) => `${from} and over`,
+};
+
 export const scatterChart = {
   /** The name of the chart: what is measured up, by what is measured across. */
   title: (yLabel: string, xLabel: string) => `${yLabel} by ${xLabel}`,
