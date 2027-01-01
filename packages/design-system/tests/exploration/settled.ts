@@ -31,7 +31,7 @@ export function clock(window: Window): number {
 
 /** What is on its way in or out, and drawn. A closed panel that is kept on the page has the mark and is not. */
 const CHANGING = '[data-starting-style], [data-ending-style]';
-const isDrawn = (at: Element) => at.closest('[hidden]') === null && at.checkVisibility();
+export const isDrawn = (at: Element) => at.closest('[hidden]') === null && at.checkVisibility();
 const inTransition = (document: Document) => [...document.querySelectorAll(CHANGING)].some(isDrawn);
 
 /**
@@ -124,7 +124,8 @@ export const lost = extract(({ document, window }) => {
       const from = event.relatedTarget as Element | null;
       // From the one beside it, or one that is leaving, what was true of that one is true of this.
       const beside = from?.closest(POPUP) && (popup?.parentElement?.contains(from) || from.closest('[data-ending-style]'));
-      if (popup && !popup.contains(from) && !beside) started.fromPage = from === null;
+      // Base UI's guards stand outside the popup, and Tab goes round by way of them.
+      if (popup && !popup.contains(from) && !beside && !from?.matches('[data-base-ui-focus-guard]')) started.fromPage = from === null;
     });
     window.addEventListener('submit', (event) => event.preventDefault());
     window.addEventListener('click', (event) => {
@@ -160,6 +161,13 @@ export const lost = extract(({ document, window }) => {
   return explored.at === null ? null : { from: explored.had, for: Math.round(spent - explored.at) };
 });
 
+/** The page has only now drawn the story, and what opens or takes focus as it does was not taken from anyone. */
+export const arriving = extract(({ document, window }) => {
+  const kept = window as unknown as { arrived?: number };
+  if (document.querySelector('#storybook-root')?.childElementCount) kept.arrived ??= window.performance.now();
+  return kept.arrived === undefined || window.performance.now() - kept.arrived < SETTLE;
+});
+
 /** Focus that is on something a screen reader has been told is not there, and for how long. */
 export const buried = extract(({ document, window }) => {
   const kept = window as unknown as { buriedAt?: number | null };
@@ -170,7 +178,8 @@ export const buried = extract(({ document, window }) => {
     kept.buriedAt = null;
     return null;
   }
-  if (inTransition(document)) kept.buriedAt = null;
+  // A dialog that is open from the start takes focus as it loads, and a Tab may come first.
+  if (inTransition(document) || arriving.current) kept.buriedAt = null;
   kept.buriedAt ??= clock(window);
   return { on: at.outerHTML.slice(0, 160), for: Math.round(clock(window) - kept.buriedAt) };
 });
@@ -189,10 +198,3 @@ export const moving = extract(({ document, window }) => {
 
 /** While focus is out of place the walk keeps still, or its next Tab would put right what the component did not. */
 export const keepStill = () => [lost.current, buried.current].some((at) => at !== null && at.for <= 3 * PROMPT);
-
-/** The page has only now drawn the story, and what opens or takes focus as it does was not taken from anyone. */
-export const arriving = extract(({ document, window }) => {
-  const kept = window as unknown as { arrived?: number };
-  if (document.querySelector('#storybook-root')?.childElementCount) kept.arrived ??= window.performance.now();
-  return kept.arrived === undefined || window.performance.now() - kept.arrived < SETTLE;
-});

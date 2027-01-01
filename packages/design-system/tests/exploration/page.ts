@@ -5,7 +5,7 @@
 
 import { always, eventually, now } from '@antithesishq/bombadil';
 import { extract } from '@antithesishq/bombadil/browser';
-import { buried, clock, late, POPUP, PROMPT, SETTLE } from './settled.ts';
+import { buried, clock, isDrawn, late, POPUP, PROMPT, SETTLE } from './settled.ts';
 
 const soon = (holds: () => boolean) => always(now(holds).or(eventually(holds).within(SETTLE, 'milliseconds')));
 
@@ -63,8 +63,8 @@ const unnamed = extract(({ document }) => {
     .filter((at) => {
       const by = (at.getAttribute('aria-labelledby') ?? '').split(/\s+/).map(label).join('');
       const labels = [...((at as HTMLInputElement).labels ?? [])].map(said).join('');
-      // A `<title>` is never drawn, and is a name all the same.
-      const drawn = [...at.querySelectorAll('svg title')].filter((inside) => !inside.closest('[aria-hidden="true"]')).map((inside) => inside.textContent ?? '').join('');
+      // A `<title>` is never drawn, and is a name all the same where its picture is.
+      const drawn = [...at.querySelectorAll('svg title')].filter((inside) => !inside.closest('[aria-hidden="true"]') && inside.closest('svg')!.checkVisibility({ visibilityProperty: true })).map((inside) => inside.textContent ?? '').join('');
       const value = at.matches('input[type="submit"], input[type="button"], input[type="reset"]') ? (at as HTMLInputElement).value : '';
       const text = at.matches('input, select, textarea') ? '' : said(at);
       return !`${at.getAttribute('aria-label') ?? ''}${by}${labels}${drawn}${value}${text}${at.title}${at.getAttribute('placeholder') ?? ''}`.trim();
@@ -100,7 +100,8 @@ const untrue = extract(({ document, window }) => {
   const now = clock(window);
   const wrong = [...document.querySelectorAll('[aria-expanded][aria-controls]')].flatMap((at) => {
     const opens = document.getElementById(at.getAttribute('aria-controls')!);
-    if (!opens || at.closest('[aria-hidden="true"], [inert]')) return [];
+    // One that is in something closed says nothing to anyone.
+    if (!opens || !isDrawn(at) || at.closest('[aria-hidden="true"], [inert]')) return [];
     const open = at.getAttribute('aria-expanded') === 'true';
     const there = !opens.hasAttribute('hidden') && opens.checkVisibility({ visibilityProperty: true });
     // A sidebar that is closed may leave a rail, so only a popup has to be gone.
