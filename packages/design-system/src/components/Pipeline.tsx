@@ -477,7 +477,7 @@ export function Pipeline(
   return (
     <div ref={ref} data-slot="pipeline" data-state={stages.length ? combineStates(stages.map(itemState)) : undefined} {...props} className={styles.root({ dense, className })}>
       {stages.length === 0 ? (
-        <p className="type-body text-content-muted">{empty ?? messages.empty}</p>
+        <p className="type-body text-content-muted">{empty === undefined ? messages.empty : empty}</p>
       ) : (
         <ol aria-label={label ?? messages.label} className={styles.list()}>
           {stages.map((item, index) => {
