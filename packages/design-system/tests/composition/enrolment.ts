@@ -19,7 +19,7 @@ const why = (reason: string, names: string) => Object.fromEntries(names.split(' 
 
 /** Not something a page puts beside something else. */
 export const LEFT_OUT: Readonly<Record<string, string>> = {
-  ...why('A whole page, or the frame of one. It composes; it is not composed.', 'ReportDocument ReviewReportPage PullRequestPage AppShell DisplaySettings StatusPage NotFoundPage ServerErrorPage BlogPost LoremIpsumPost ExperimentsView DesignSandbox SaasLandingPage ObservabilityConsole DocsLayout Slide SlideDeck DrawingSheet'),
+  ...why('A whole page, or the frame of one. It composes; it is not composed.', 'ReportDocument ReviewReportPage PullRequestPage AppShell Wizard DisplaySettings StatusPage NotFoundPage ServerErrorPage BlogPost LoremIpsumPost ExperimentsView DesignSandbox SaasLandingPage ObservabilityConsole DocsLayout Slide SlideDeck DrawingSheet'),
   ...why('It floats over the page, so it takes no room in it.', 'Modal AlertDialog Drawer Tooltip Popover SymbolPopover Menu ContextMenu CommandPalette ChartTooltip A11yMenu DisplayPanel'),
   ...why('A page has one, at an edge of it.', 'SiteHeader SiteNav MobileNav SiteFooter DocsHeader DocsSidebar DocPager Breadcrumbs TableOfContents TickerTape'),
   ...why('A full-width band of a landing page.', 'Hero FeatureGrid PricingGrid CTASection'),
