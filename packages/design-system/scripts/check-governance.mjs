@@ -607,15 +607,16 @@ for (const job of ALL_JOBS) {
         `pinned Playwright image, which carries Chromium; a second install is a second Chromium.`,
     );
   }
-  if (!texts.some((text) => RENDERS.test(text))) continue;
-
   const c = texts.findIndex((text) => /^ {4}container:\s*$/.test(text));
   const image = c < 0 ? null : /^ {6}image:\s*(\S+)\s*$/.exec(texts[c + 1] ?? '')?.[1];
   const options = c < 0 ? '' : /^ {6}options:\s*(.+)$/.exec(texts[c + 2] ?? '')?.[1] ?? '';
   const parsed = image && RENDER_IMAGE.exec(image);
+  const renders = texts.some((text) => RENDERS.test(text));
+  // `RENDERS` cannot know every command, so naming a Playwright image counts as well.
+  if (!renders && !texts.some((text) => /^[^#]*mcr\.microsoft\.com\/playwright/.test(text))) continue;
   if (!parsed) {
     problems.push(
-      `${at}: job \`${job.id}\` renders but does not run in the pinned image. Declare ` +
+      `${at}: job \`${job.id}\` renders or names a Playwright image, but does not run in the pinned one. Declare ` +
         `\`container: image: mcr.microsoft.com/playwright:v<version>-noble@sha256:<digest>\` — ` +
         `rule 5: a baseline is only comparable with one written in the same environment.`,
     );
@@ -629,6 +630,10 @@ for (const job of ALL_JOBS) {
         `the same version — bump both together.`,
     );
   }
+  images.set(image, [...(images.get(image) ?? []), `${job.file} ${job.id}`]);
+  note('render', true, `${at} — ${job.id}: v${parsed[1]} @ ${parsed[2].slice(0, 12)}`);
+  // What follows is what a job that renders needs.
+  if (!renders) continue;
   if (!texts.some((text) => /^\s*run:\s*git config --global --add safe\.directory "\$GITHUB_WORKSPACE"\s*$/.test(text))) {
     problems.push(
       `${at}: job \`${job.id}\` runs in a container without marking the workspace a safe ` +
@@ -642,7 +647,6 @@ for (const job of ALL_JOBS) {
   if (!texts.some((text) => /^ {8}shell:\s*bash\s*$/.test(text))) {
     problems.push(`${at}: job \`${job.id}\` needs \`defaults.run.shell: bash\` — container jobs default to sh, but the render scripts use Bash.`);
   }
-  images.set(image, [...(images.get(image) ?? []), `${job.file} ${job.id}`]);
   for (const text of texts) {
     if (/key=(?:visual-verdict|walkthrough-report)-|\s--image\s/.test(text) && !text.includes(parsed[2])) {
       problems.push(
@@ -651,7 +655,6 @@ for (const job of ALL_JOBS) {
       );
     }
   }
-  note('render', true, `${at} — ${job.id}: v${parsed[1]} @ ${parsed[2].slice(0, 12)}`);
 }
 if (images.size > 1) {
   problems.push(
