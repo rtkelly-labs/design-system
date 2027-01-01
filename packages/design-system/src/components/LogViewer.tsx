@@ -490,6 +490,8 @@ export function LogViewer(
         onKeyDown={(event) => {
           // While the box holds the stop, it steers as the active line would.
           if (event.target !== event.currentTarget || activeIndex === -1) return;
+          // A line that is gone has nothing to open or close, and its neighbour was not asked to.
+          if (gap !== null && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) return;
           // From a line that is gone, down is the line after it and up the one before.
           const from = gap === null ? activeIndex : event.key === 'ArrowDown' || event.key === 'PageDown' ? gap - 1 : gap;
           onRowKeyDown(event, from, rows[activeIndex]);

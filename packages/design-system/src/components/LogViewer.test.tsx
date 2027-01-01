@@ -141,6 +141,17 @@ describe('LogViewer', () => {
     }
   });
 
+  it.each([['ArrowRight', 'false'], ['ArrowLeft', 'true']])('leaves the other lines as they are when the focused one was filtered out, %s', (key, expanded) => {
+    const lines = ['a', 'b', 'c'].map((id) => ({ id, time: NOW, severity: 'info' as const, message: `line ${id}` }));
+    const { container, rerender } = render(<LogViewer entries={lines} />);
+    const line = (id: string) => screen.getByRole('button', { name: new RegExp(`line ${id}`) });
+    if (expanded === 'true') for (const id of ['a', 'c']) fireEvent.click(line(id));
+    act(() => line('b').focus());
+    rerender(<LogViewer entries={lines.filter(({ id }) => id !== 'b')} />);
+    fireEvent.keyDown(container.querySelector('[data-slot="log-viewer-scroll"]')!, { key });
+    expect(['a', 'c'].map((id) => line(id).getAttribute('aria-expanded'))).toEqual([expanded, expanded]);
+  });
+
   it('stays one tab stop while it stands in for a focused line that was filtered out', () => {
     const lines = ['a', 'b', 'c'].map((id) => ({ id, time: NOW, severity: 'info' as const, message: `line ${id}` }));
     const { container, rerender } = render(<LogViewer entries={lines} />);
