@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'abb84cf2d283',
+  reviewed: '9c13b7caf653',
   entries: {
     DisplaySettings: {
       summary: "A page of every reader's setting: the look, accessibility beside a live sample, and pages with their own settings.",

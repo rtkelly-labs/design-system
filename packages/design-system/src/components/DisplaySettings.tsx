@@ -61,7 +61,8 @@ const CODE: readonly (readonly [colour: string | null, code: string])[] = [
 function Sample({ className, messages }: { className: string; messages: MessagesOf<'displaySettings'> }) {
   return (
     <div role="group" aria-label={messages.sample} data-slot="display-settings-sample" className={className}>
-      <pre className="m-0 overflow-x-auto border border-edge-subtle bg-code-ground p-3 type-code">
+      {/* Larger text on a phone makes it scroll, which the keyboard can only do from inside it. */}
+      <pre role="region" tabIndex={0} aria-label={messages.sampleCode} className="m-0 overflow-x-auto border border-edge-subtle bg-code-ground p-3 type-code">
         <span className="text-syntax-comment">{messages.sampleComment}</span>
         {'\n'}
         {CODE.map(([colour, code], at) => (colour ? <span key={at} className={colour}>{code}</span> : code))}
