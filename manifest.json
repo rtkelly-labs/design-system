@@ -1,0 +1,22 @@
+{
+  "pr": "946",
+  "head": "9111f96fbe4bf7fac1462823a2336b995f072f0e",
+  "base": "f19185cc2bf5019b85ac2cef89af3d2ff5fc0f74",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 525,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "calendargrid-a-year",
+    "calendargrid-default",
+    "calendargrid-with-little-room",
+    "heatgrid-both-ways-from-zero",
+    "scatterchart-sizes",
+    "slopechart-close-together",
+    "slopechart-default",
+    "slopechart-with-little-room"
+  ],
+  "unavailable": [],
+  "failures": []
+}
