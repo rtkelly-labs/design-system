@@ -12,6 +12,7 @@ import { cn, recipe } from '../lib/recipe';
 import { ShadeKey } from '../lib/ShadeKey';
 import { SHADE_FILLS, shadeOf } from '../lib/shades';
 import { HEAP, heaps, type Square } from '../lib/squares';
+import { acrossTrend, trendOf } from '../lib/trend';
 import { scatterChart as scatterChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
 import { formatNumber } from '../lib/format';
@@ -37,6 +38,7 @@ const scatterChart = recipe({
     chart: 'block max-w-full cursor-crosshair overflow-visible focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
     footer: 'flex flex-wrap items-center justify-between gap-x-4 gap-y-1',
     readout: 'm-0 min-h-[1.5em] text-content-secondary',
+    trend: 'm-0 flex items-center gap-2 text-content-secondary',
     empty: 'm-0 border border-dashed border-edge-default px-3 py-6 text-center text-content-muted',
   },
 });
@@ -64,6 +66,11 @@ export interface ScatterChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 
    * they are. Use it from a few hundred points, when they cover each other. Default false.
    */
   grouped?: boolean;
+  /**
+   * Draws the line that most points are near, and says which way it goes. A few points far from the rest hardly move it.
+   * Where there is no clear direction it says so and draws no line. Default false.
+   */
+  trend?: boolean;
   /** The id of the selected point, or `null` for none. Pass it to control the selection. */
   selectedId?: string | null;
   /** The id selected at first, for uncontrolled use. */
@@ -131,6 +138,8 @@ const extent = (values: readonly number[]): [number, number] => {
  * to the ends, Enter or Space selects and Escape clears. The point under the pointer or the
  * keyboard is read out below the chart, because names on every point would cover each other.
  *
+ * With `trend`, a line shows whether the two go together. That does not say that one is the reason for the other.
+ *
  * With `grouped`, a heap of points is one square. It is read out with how many it has, and cannot be selected.
  *
  * For one measure use `BarChart`, and for one over time `TimeSeriesChart`.
@@ -154,6 +163,7 @@ export function ScatterChart(
     yLabel,
     named = [],
     grouped = false,
+    trend = false,
     selectedId: selectedProp,
     defaultSelectedId = null,
     onSelectedChange,
@@ -217,6 +227,11 @@ export function ScatterChart(
     }
     return { x: across.scale, y: up.scale, xTicks: across.ticks, yTicks: up.ticks, left: leftSide, innerWidth: inner(right) };
   }, [domains, width, innerHeight, givenFormatX, givenFormatY, measure, locale]);
+
+  const direction = useMemo(() => (trend ? trendOf(points) : undefined), [trend, points]);
+  const ends = direction && acrossTrend(direction, [points[0]!.x, points[points.length - 1]!.x], y.domain() as [number, number]);
+  const line = ends && { x1: x(ends[0].x), y1: y(ends[0].y), x2: x(ends[1].x), y2: y(ends[1].y) };
+  const direct = trend ? messages.trend(xLabel, yLabel, direction ? (direction.slope > 0 ? 'up' : 'down') : 'none') : undefined;
 
   const describe = (point: ScatterPoint) => messages.point(point.label ?? point.id, xLabel, formatX(point.x), yLabel, formatY(point.y));
   const selected = points.find((point) => point.id === selectedId);
@@ -314,11 +329,13 @@ export function ScatterChart(
 
   // The selected one first, then in the order they were given.
   const labelled = [selected, ...named.map((name) => points.find((point) => point.id === name))].filter((point, i, all): point is ScatterPoint => point !== undefined && all.indexOf(point) === i);
-  const spots = placeNames(measure, labelled.map((point) => ({ text: point.label ?? point.id, x: x(point.x), y: y(point.y) })), marks.map(({ cx, cy }) => ({ x: cx, y: cy })), innerWidth, innerHeight);
+  // Names keep off the line as they do off the points.
+  const onLine = line ? Array.from({ length: 101 }, (_, i) => ({ x: line.x1 + ((line.x2 - line.x1) * i) / 100, y: line.y1 + ((line.y2 - line.y1) * i) / 100 })) : [];
+  const spots = placeNames(measure, labelled.map((point) => ({ text: point.label ?? point.id, x: x(point.x), y: y(point.y) })), [...marks.map(({ cx, cy }) => ({ x: cx, y: cy })), ...onLine], innerWidth, innerHeight);
 
   return (
     <div ref={ref} data-slot="scatter-chart" {...props} dir="ltr" className={styles.root({ className })}>
-      <p id={`${id}-summary`} className="sr-only">{messages.summary(many, xLabel, yLabel, selected ? describe(selected) : undefined)}</p>
+      <p id={`${id}-summary`} className="sr-only">{messages.summary(many, xLabel, yLabel, selected ? describe(selected) : undefined, direct)}</p>
       <div ref={measureRef} className={styles.frame()}>
         <svg
           role="grid"
@@ -360,6 +377,13 @@ export function ScatterChart(
           <g role="row" transform={`translate(${left},${MARGIN.top})`}>
             {drawn}
           </g>
+          {line ? (
+            <g aria-hidden="true" data-part="trend" transform={`translate(${left},${MARGIN.top})`}>
+              {/* An edge of its own, so that it is seen over squares of any shade. It would cut a point in two. */}
+              {grouped ? <line {...line} strokeWidth={5} className="stroke-surface-base" /> : null}
+              <line {...line} strokeWidth={2} className="stroke-content-primary" />
+            </g>
+          ) : null}
           {shown ? (
             <rect
               aria-hidden="true"
@@ -387,6 +411,12 @@ export function ScatterChart(
       </div>
       <div className={styles.footer()}>
         <p dir="auto" aria-hidden="true" data-part="readout" className={styles.readout()}><Isolated text={shown ? shown.said : many} names={shown?.point ? [shown.point.label ?? shown.point.id] : []} /></p>
+        {direct ? (
+          <p aria-hidden="true" data-part="trend-key" className={styles.trend()}>
+            {line ? <svg width={16} height={8} className="shrink-0"><line x2={16} y1={4} y2={4} strokeWidth={2} className="stroke-content-primary" /></svg> : null}
+            <span dir="auto">{direct}</span>
+          </p>
+        ) : null}
         {starts.length > 0 ? <ShadeKey starts={starts} written={starts.map((start) => formatNumber(start, locale))} range={messages.range} over={messages.over} /> : null}
       </div>
     </div>

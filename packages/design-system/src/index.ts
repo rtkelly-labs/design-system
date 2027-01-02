@@ -251,6 +251,7 @@ export * from './components/TimeRange';
 export * from './lib/severity';
 export * from './components/SeverityBadge';
 export * from './components/TimeSeriesChart';
+export { usualRange } from './lib/usual';
 export * from './lib/latency';
 export * from './lib/between';
 export * from './components/LatencyHistogram';
