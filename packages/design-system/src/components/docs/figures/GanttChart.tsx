@@ -11,8 +11,8 @@ import { cn } from '../../../lib/recipe';
 import { ganttChart as ganttChartMessages } from '../../../messages/en/figures';
 import { withLabels } from '../../../messages/messages';
 import type { Labels } from '../../../messages/messages';
+import { DAY } from '../../../constants/time';
 
-const DAY_MS = 86_400_000;
 const MAX_RANGE_DAYS = 3660;
 const MAX_COLUMNS = 120;
 
@@ -97,16 +97,16 @@ export function GanttChart({ ref, items, range, columns = 48, className, labels,
     .filter((item): item is GanttItem & { startTime: number; endTime: number } => item.startTime !== null && item.endTime !== null && item.startTime <= item.endTime);
   const rangeStart = range ? parseDate(range.start) : (valid.length ? Math.min(...valid.map((item) => item.startTime)) : null);
   const rangeEnd = range ? parseDate(range.end) : (valid.length ? Math.max(...valid.map((item) => item.endTime)) : null);
-  const days = rangeStart == null || rangeEnd == null ? 0 : Math.floor((rangeEnd - rangeStart) / DAY_MS) + 1;
+  const days = rangeStart == null || rangeEnd == null ? 0 : Math.floor((rangeEnd - rangeStart) / DAY) + 1;
   const visible = rangeStart == null || rangeEnd == null ? [] : valid.filter((item) => item.endTime >= rangeStart && item.startTime <= rangeEnd);
   const empty = !visible.length || rangeStart == null || rangeEnd == null || rangeStart > rangeEnd || days > MAX_RANGE_DAYS;
   const cells = Math.max(1, Math.min(MAX_COLUMNS, Math.round(Number.isFinite(columns) ? columns : 48)));
 
   if (empty) return <section data-slot="gantt-chart" ref={ref} aria-label={messages.label} {...rest} className={cn('type-data text-content-primary', className)}><p className="text-content-muted">{items.length ? messages.noneInRange : messages.noItems}</p><p className="sr-only">{messages.empty}</p></section>;
 
-  const span = rangeEnd! - rangeStart! + DAY_MS;
+  const span = rangeEnd! - rangeStart! + DAY;
   const summary = messages.range(iso(rangeStart!), iso(rangeEnd!));
-  const ticks = Array.from({ length: days }, (_, i) => rangeStart! + i * DAY_MS)
+  const ticks = Array.from({ length: days }, (_, i) => rangeStart! + i * DAY)
     .filter((time) => { const day = new Date(time).getUTCDate(); return days <= 42 ? new Date(time).getUTCDay() === 1 : day === 1; });
   if (!ticks.includes(rangeStart!)) ticks.unshift(rangeStart!);
   const tickLabels = new Map<number, { label: string; from: string }>();
@@ -129,7 +129,7 @@ export function GanttChart({ ref, items, range, columns = 48, className, labels,
       <ul aria-label={messages.items} className="col-span-full grid grid-cols-subgrid gap-y-2">
         {visible.map((item, row) => {
           const start = Math.max(rangeStart!, item.startTime);
-          const end = Math.min(rangeEnd! + DAY_MS, item.endTime + DAY_MS);
+          const end = Math.min(rangeEnd! + DAY, item.endTime + DAY);
           const from = Math.max(0, Math.floor((start - rangeStart!) / span * cells));
           const to = Math.min(cells, Math.max(from + 1, Math.ceil((end - rangeStart!) / span * cells)));
           const width = Math.max(1, to - from);

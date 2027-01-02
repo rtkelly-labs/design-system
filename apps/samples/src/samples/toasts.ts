@@ -1,6 +1,4 @@
-import type { Intent, Said } from './bridge';
-
-const INTENTS: readonly string[] = ['info', 'success', 'warning', 'danger'] satisfies Intent[];
+import { INTENTS, type Intent, type Said } from './bridge.ts';
 
 /**
  * Calls back with every toast this page shows from now on.

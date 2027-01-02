@@ -1,5 +1,6 @@
 import type { HTMLAttributes, RefAttributes } from 'react';
 import { recipe } from '../lib/recipe';
+import { DAY, HOUR, MINUTE } from '../constants/time';
 
 export interface FreshnessIndicatorProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
   /** When the data was last refreshed, as epoch milliseconds. */
@@ -18,9 +19,6 @@ export interface FreshnessIndicatorProps extends Omit<HTMLAttributes<HTMLSpanEle
 export type FreshnessState = 'fresh' | 'stale' | 'paused';
 
 const SECOND = 1000;
-const MINUTE = 60 * SECOND;
-const HOUR = 60 * MINUTE;
-const DAY = 24 * HOUR;
 
 /** `12s`, `3m`, `2h`, `4d` — an age in its largest whole unit; `just now` under a second. */
 export function formatAge(ms: number): string {
@@ -64,7 +62,7 @@ const freshness = recipe({
  * `prefers-reduced-motion`. It is decoration; the words carry the state.
  */
 export function FreshnessIndicator(
-  { ref, updatedAt, now, staleAfter = 60_000, live = false, paused = false, className, ...props }: FreshnessIndicatorProps & RefAttributes<HTMLSpanElement>,
+  { ref, updatedAt, now, staleAfter = MINUTE, live = false, paused = false, className, ...props }: FreshnessIndicatorProps & RefAttributes<HTMLSpanElement>,
 ) {
   const age = Math.max(0, now - updatedAt);
   const state: FreshnessState = paused ? 'paused' : age > staleAfter ? 'stale' : 'fresh';

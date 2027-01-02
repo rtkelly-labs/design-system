@@ -1,3 +1,5 @@
+import { DAY, HOUR } from '../../constants/time';
+
 /** How a column of numbers is laid along an axis. */
 export interface Scale {
   type?: 'number' | 'date';
@@ -22,8 +24,6 @@ export interface ValueAxis {
   takes: (value: number) => boolean;
 }
 
-const HOUR = 3_600_000;
-export const DAY = 24 * HOUR;
 const DATE_STEPS = [HOUR, 3 * HOUR, 6 * HOUR, 12 * HOUR, DAY, 7 * DAY, 28 * DAY, 91 * DAY, 364 * DAY];
 const shortDay = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const dayAndTime = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });

@@ -1,12 +1,14 @@
 'use client';
 
 import { scaleLinear } from '@visx/scale';
-import { useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type RefAttributes , forwardRef, useCallback} from 'react';
+import { useCallback, useMemo, useState, type HTMLAttributes, type MouseEvent, type RefAttributes } from 'react';
+import { pointIn, stepAlong, useChartCursor } from '../hooks/useChartCursor';
 import { useControllableState } from '../hooks/useControllableState';
-import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
-import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
+import { CHART_TEXT, chartFrame, useChartRoom } from '../hooks/useChartZoom';
 import { useTextWidth } from '../hooks/useTextWidth';
-import { axisNumbers, fitTicks, HALO, placeNames, widest } from '../lib/chartText';
+import { ChartEmpty, ChartFigure, ChartTicks } from '../lib/ChartFigure';
+import { chartParts } from '../lib/chartParts';
+import { axisNumbers, fitTicks, HALO, placeNames, plainNumber, widest } from '../lib/chartText';
 import { intensityThresholds } from '../lib/latency';
 import { cn, recipe } from '../lib/recipe';
 import { ShadeKey } from '../lib/ShadeKey';
@@ -18,8 +20,6 @@ import type { Labels } from '../messages/messages';
 import { formatNumber } from '../lib/format';
 import { useLocale, useMessages } from './LocaleProvider';
 
-/** Width used before (or without) a measurement: jsdom, a server render. */
-const FALLBACK_WIDTH = 640;
 /** The least there is around the plot. Long numbers on an axis take more at its sides. */
 const MARGIN = { top: 26, right: 20, bottom: 42, left: 52 };
 const POINT = 8;
@@ -31,14 +31,10 @@ const SIDE = 12;
 const LONE = 5;
 
 const scatterChart = recipe({
+  extend: chartParts,
   slots: {
-    root: 'flex min-w-0 flex-col gap-1 type-note tabular-nums text-content-primary',
-    frame: 'w-full min-w-0',
-    chart: 'block max-w-full cursor-crosshair overflow-visible focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
-    footer: 'flex flex-wrap items-center justify-between gap-x-4 gap-y-1',
-    readout: 'm-0 min-h-[1.5em] text-content-secondary',
+    chart: 'cursor-crosshair',
     trend: 'm-0 flex items-center gap-2 text-content-secondary',
-    empty: 'm-0 border border-dashed border-edge-default px-3 py-6 text-center text-content-muted',
   },
 });
 
@@ -90,9 +86,6 @@ export interface ScatterChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   labels?: Labels<'scatterChart'>;
 }
 
-/** A value under one keeps three digits that say something, or a small one would read as 0. */
-const SMALL = { maximumSignificantDigits: 3 };
-const format = (value: number, locale?: string) => formatNumber(value, locale, Math.abs(value) < 1 ? SMALL : undefined);
 
 /** A point's square, larger for one that stands out. */
 const square = (cx: number, cy: number, large: boolean, small = false) => {
@@ -176,29 +169,25 @@ export function ScatterChart(
     ...props
   }: ScatterChartProps & RefAttributes<HTMLDivElement>,
 ) {
-  const id = useId();
+  const cursor = useChartCursor<string, Mark>();
+  const { id, moveTo } = cursor;
   const messages = useMessages('scatterChart', scatterChartMessages, labels);
   const locale = useLocale();
   const measure = useTextWidth();
-  const written = useCallback((value: number) => format(value, locale), [locale]);
+  const written = useCallback((value: number) => plainNumber(value, locale), [locale]);
   const formatX = givenFormatX ?? written;
   const formatY = givenFormatY ?? written;
   const noun = nounProp ?? [messages.nounOne, messages.nounSeveral];
   const title = titleProp ?? messages.title(yLabel, xLabel);
   const styles = scatterChart();
-  const zoom = useChartZoom();
-  const [measureRef, measured] = useMeasuredWidth(FALLBACK_WIDTH);
-  const width = Math.floor(measured / zoom);
+  const { ref: frameRef, width, zoom } = useChartRoom();
   const height = outerHeight / zoom;
   const [selectedId, setSelectedId] = useControllableState<string | null>(selectedProp, defaultSelectedId, onSelectedChange);
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const [hoverId, setHoverId] = useState<string | null>(null);
-  const [focused, setFocused] = useState(false);
   // The keyboard goes on from the selected point, whoever selected it.
   const [followed, setFollowed] = useState(selectedId);
   if (selectedId !== followed) {
     setFollowed(selectedId);
-    if (selectedId !== null) setActiveId(selectedId);
+    if (selectedId !== null) moveTo(selectedId);
   }
 
   // The order the keyboard goes in.
@@ -208,11 +197,10 @@ export function ScatterChart(
   );
   const domains = useMemo(() => ({ x: extent(points.map((point) => point.x)), y: extent(points.map((point) => point.y)) }), [points]);
   const innerHeight = Math.max(10, height - MARGIN.top - MARGIN.bottom);
-  const { x, y, xTicks, yTicks, left, innerWidth } = useMemo(() => {
+  const { x, y, xTicks, yTicks, writeX, writeY, left, innerWidth } = useMemo(() => {
     const fit = (domain: [number, number], along: 'x' | 'y', length: number, write: ((value: number) => string) | undefined) => {
       const fitted = fitTicks(measure, () => scaleLinear<number>({ domain, range: along === 'x' ? [0, length] : [length, 0] }), (ticks) => write ?? axisNumbers(ticks, locale), along, length);
-      const ticks = fitted.ticks.map((value) => ({ value, label: fitted.write(value) }));
-      return { scale: fitted.scale, ticks, widest: widest(measure, ticks.map((tick) => tick.label)) };
+      return { ...fitted, widest: widest(measure, fitted.ticks.map(fitted.write)) };
     };
     const up = fit(domains.y, 'y', innerHeight, givenFormatY);
     const leftSide = Math.max(MARGIN.left, up.widest + 12);
@@ -224,7 +212,7 @@ export function ScatterChart(
       right = across.widest / 2;
       across = fit(domains.x, 'x', inner(right), givenFormatX);
     }
-    return { x: across.scale, y: up.scale, xTicks: across.ticks, yTicks: up.ticks, left: leftSide, innerWidth: inner(right) };
+    return { x: across.scale, y: up.scale, xTicks: across.ticks, yTicks: up.ticks, writeX: across.write, writeY: up.write, left: leftSide, innerWidth: inner(right) };
   }, [domains, width, innerHeight, givenFormatX, givenFormatY, measure, locale]);
 
   const direction = useMemo(() => (trend ? trendOf(points) : undefined), [trend, points]);
@@ -277,25 +265,28 @@ export function ScatterChart(
   );
 
   if (!points.length) {
-    return (
-      <div ref={ref} data-slot="scatter-chart" data-empty="" {...props} className={styles.root({ className })}>
-        <p className={styles.empty()}>{messages.empty(noun[1])}</p>
-      </div>
-    );
+    return <ChartEmpty ref={ref} data-slot="scatter-chart" {...props} className={styles.root({ className })} styles={styles}>{messages.empty(noun[1])}</ChartEmpty>;
   }
 
-  const find = (markId: string | null) => marks.find((mark) => mark.id === markId);
-  const chosen = find(selectedId);
-  // A point that is no longer drawn by itself is in a square.
-  const active = find(activeId) ?? marks.find(({ heap }) => heap?.members.some((i) => points[i]!.id === activeId)) ?? chosen ?? marks[marks.length - 1]!;
-  const shown = find(hoverId) ?? (focused ? active : chosen);
+  // A point that is not drawn by itself is in a square.
+  const find = (markId: string | null) => marks.find((mark) => mark.id === markId) ?? marks.find(({ heap }) => heap?.members.some((i) => points[i]!.id === markId));
+  const chosen = marks.find((mark) => mark.id === selectedId);
+  const { at, shown: read, grid } = cursor.among({
+    find,
+    rest: (chosen ?? marks[marks.length - 1]!).id,
+    idOf: (mark) => `${id}-p${marks.indexOf(mark)}`,
+    go: (key, from) => {
+      const to = stepAlong(key, marks.indexOf(from), marks.length - 1, 'x');
+      return to === undefined ? undefined : marks[to]!.id;
+    },
+    select: (mark) => { if (mark.point) setSelectedId(mark.id); },
+  });
+  const shown = read ?? chosen;
   const many = messages.count(points.length, noun[0], noun[1]);
 
   const nearest = (event: MouseEvent<SVGSVGElement>) => {
-    const box = event.currentTarget.getBoundingClientRect();
-    const ratio = box.width > 0 ? width / box.width : 1;
-    const px = (event.clientX - box.left) * ratio - left;
-    const py = (event.clientY - box.top) * ratio - MARGIN.top;
+    const pointer = pointIn(event, width);
+    const [px, py] = [pointer.x - left, pointer.y - MARGIN.top];
     let best: Mark | undefined;
     let least = REACH;
     for (const mark of marks) {
@@ -305,27 +296,6 @@ export function ScatterChart(
     return best;
   };
 
-  const onKeyDown = (event: KeyboardEvent<SVGSVGElement>) => {
-    const index = marks.indexOf(active);
-    const go = (to: number) => { setHoverId(null); setActiveId(marks[Math.max(0, Math.min(marks.length - 1, to))]!.id); };
-    switch (event.key) {
-      case 'ArrowRight': go(index + 1); break;
-      case 'ArrowLeft': go(index - 1); break;
-      case 'Home': go(0); break;
-      case 'End': go(marks.length - 1); break;
-      case 'Enter':
-      case ' ': if (active.point) setSelectedId(active.id); break;
-      case 'Escape':
-        if (!selected) return;
-        // The keyboard stays where it is.
-        setActiveId(active.id);
-        setSelectedId(null);
-        break;
-      default: return;
-    }
-    event.preventDefault();
-  };
-
   // The selected one first, then in the order they were given.
   const labelled = [selected, ...named.map((name) => points.find((point) => point.id === name))].filter((point, i, all): point is ScatterPoint => point !== undefined && all.indexOf(point) === i);
   // Names keep off the line as they do off the points.
@@ -333,91 +303,90 @@ export function ScatterChart(
   const spots = placeNames(measure, labelled.map((point) => ({ text: point.label ?? point.id, x: x(point.x), y: y(point.y) })), [...marks.map(({ cx, cy }) => ({ x: cx, y: cy })), ...onLine], innerWidth, innerHeight);
 
   return (
-    <div ref={ref} data-slot="scatter-chart" {...props} className={styles.root({ className })}>
-      <p id={`${id}-summary`} className="sr-only">{messages.summary(many, xLabel, yLabel, selected ? describe(selected) : undefined, direct)}</p>
-      <div ref={measureRef} className={styles.frame()}>
-        <svg
-          role="grid"
-          tabIndex={0}
-          aria-label={title}
-          aria-describedby={`${id}-summary`}
-          aria-activedescendant={focused ? `${id}-p${marks.indexOf(active)}` : undefined}
-          {...chartFrame(zoom, width, height)}
-          className={styles.chart({ class: CHART_TEXT })}
-          onKeyDown={onKeyDown}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          onMouseMove={(event) => setHoverId(nearest(event)?.id ?? null)}
-          onMouseLeave={() => setHoverId(null)}
-          onClick={(event) => {
-            const mark = nearest(event);
-            if (!mark) return;
-            setActiveId(mark.id);
-            if (mark.point) setSelectedId(mark.id);
-          }}
-        >
-          <g aria-hidden="true" transform={`translate(${left},${MARGIN.top})`}>
-            <text x={-left} y={-14} className="fill-content-secondary">{yLabel}</text>
-            <text x={innerWidth} y={innerHeight + 36} textAnchor="end" className="fill-content-secondary">{xLabel}</text>
-            {yTicks.map((tick) => (
-              <g key={tick.value}>
-                <line x1={0} x2={innerWidth} y1={y(tick.value)} y2={y(tick.value)} className="stroke-edge-subtle" />
-                <text x={-8} y={y(tick.value)} textAnchor="end" dominantBaseline="central" className="fill-content-muted">{tick.label}</text>
-              </g>
-            ))}
-            {xTicks.map((tick) => (
-              <g key={tick.value} transform={`translate(${x(tick.value)},${innerHeight})`}>
-                <line y2={4} className="stroke-edge-default" />
-                <text y={18} textAnchor="middle" className="fill-content-muted">{tick.label}</text>
-              </g>
-            ))}
-            <path d={`M0 0V${innerHeight}H${innerWidth}`} fill="none" className="stroke-edge-default" />
-          </g>
-          <g role="row" transform={`translate(${left},${MARGIN.top})`}>
-            {drawn}
-          </g>
-          {line ? (
-            <g aria-hidden="true" data-part="trend" transform={`translate(${left},${MARGIN.top})`}>
-              {/* An edge of its own, so that it is seen over squares of any shade. It would cut a point in two. */}
-              {grouped ? <line {...line} strokeWidth={5} className="stroke-surface-base" /> : null}
-              <line {...line} strokeWidth={2} className="stroke-content-primary" />
-            </g>
+    <ChartFigure
+      ref={ref}
+      data-slot="scatter-chart"
+      {...props}
+      className={styles.root({ className })}
+      chartId={id}
+      styles={styles}
+      frameRef={frameRef}
+      summary={messages.summary(many, xLabel, yLabel, selected ? describe(selected) : undefined, direct)}
+      readout={shown ? shown.said : many}
+      legend={direct || starts.length > 0 ? (
+        <>
+          {direct ? (
+            <p aria-hidden="true" data-part="trend-key" className={styles.trend()}>
+              {line ? <svg width={16} height={8} className="shrink-0"><line x2={16} y1={4} y2={4} strokeWidth={2} className="stroke-content-primary" /></svg> : null}
+              {direct}
+            </p>
           ) : null}
-          {shown ? (
-            <rect
-              aria-hidden="true"
-              data-part="active"
-              transform={`translate(${left},${MARGIN.top})`}
-              {...(shown.heap ? { x: shown.heap.x, y: shown.heap.y, width: SIDE - 1, height: SIDE - 1 } : square(shown.cx, shown.cy, true))}
-              strokeWidth={1.5}
-              className={cn('stroke-content-primary', shown.heap ? 'fill-none' : shown === chosen ? 'fill-accent-primary' : 'fill-content-secondary')}
-            />
-          ) : null}
-          <g aria-hidden="true" data-part="names" transform={`translate(${left},${MARGIN.top})`}>
-            {labelled.map((point, index) => {
-              const spot = spots[index];
-              if (!spot) return null;
-              return (
-                <g key={point.id}>
-                  {/* A name that had to move is joined to its point. */}
-                  {spot.y === y(point.y) && Math.abs(spot.x - x(point.x)) < 11 ? null : <line x1={x(point.x)} y1={y(point.y)} x2={spot.x + (spot.anchor === 'end' ? 3 : -3)} y2={spot.y} className="stroke-content-secondary" />}
-                  <text x={spot.x} y={spot.y} dominantBaseline="central" textAnchor={spot.anchor} className={cn('fill-content-primary', HALO, point === selected && 'type-strong')}>{spot.text}</text>
-                </g>
-              );
-            })}
+          {starts.length > 0 ? <ShadeKey starts={starts} written={starts.map((start) => formatNumber(start, locale))} range={messages.range} over={messages.over} /> : null}
+        </>
+      ) : null}
+    >
+      <svg
+        role="grid"
+        {...grid}
+        aria-label={title}
+        {...chartFrame(zoom, width, height)}
+        className={styles.chart({ class: CHART_TEXT })}
+        onKeyDown={(event) => {
+          if (event.key !== 'Escape' || !selected) return grid.onKeyDown(event);
+          // The keyboard stays where it is.
+          moveTo(at.id);
+          setSelectedId(null);
+          event.preventDefault();
+        }}
+        onMouseMove={(event) => cursor.point(nearest(event)?.id)}
+        onClick={(event) => {
+          const mark = nearest(event);
+          if (!mark) return;
+          moveTo(mark.id);
+          if (mark.point) setSelectedId(mark.id);
+        }}
+      >
+        <g aria-hidden="true" transform={`translate(${left},${MARGIN.top})`}>
+          <text x={-left} y={-14} className="fill-content-secondary">{yLabel}</text>
+          <text x={innerWidth} y={innerHeight + 36} textAnchor="end" className="fill-content-secondary">{xLabel}</text>
+          <ChartTicks side="left" ticks={yTicks} at={y} write={writeY} across={innerWidth} />
+          <ChartTicks side="bottom" ticks={xTicks} at={x} write={writeX} length={innerHeight} />
+          <path d={`M0 0V${innerHeight}H${innerWidth}`} fill="none" className="stroke-edge-default" />
+        </g>
+        <g role="row" transform={`translate(${left},${MARGIN.top})`}>
+          {drawn}
+        </g>
+        {line ? (
+          <g aria-hidden="true" data-part="trend" transform={`translate(${left},${MARGIN.top})`}>
+            {/* An edge of its own, so that it is seen over squares of any shade. It would cut a point in two. */}
+            {grouped ? <line {...line} strokeWidth={5} className="stroke-surface-base" /> : null}
+            <line {...line} strokeWidth={2} className="stroke-content-primary" />
           </g>
-        </svg>
-      </div>
-      <div className={styles.footer()}>
-        <p aria-hidden="true" data-part="readout" className={styles.readout()}>{shown ? shown.said : many}</p>
-        {direct ? (
-          <p aria-hidden="true" data-part="trend-key" className={styles.trend()}>
-            {line ? <svg width={16} height={8} className="shrink-0"><line x2={16} y1={4} y2={4} strokeWidth={2} className="stroke-content-primary" /></svg> : null}
-            {direct}
-          </p>
         ) : null}
-        {starts.length > 0 ? <ShadeKey starts={starts} written={starts.map((start) => formatNumber(start, locale))} range={messages.range} over={messages.over} /> : null}
-      </div>
-    </div>
+        {shown ? (
+          <rect
+            aria-hidden="true"
+            data-part="active"
+            transform={`translate(${left},${MARGIN.top})`}
+            {...(shown.heap ? { x: shown.heap.x, y: shown.heap.y, width: SIDE - 1, height: SIDE - 1 } : square(shown.cx, shown.cy, true))}
+            strokeWidth={1.5}
+            className={cn('stroke-content-primary', shown.heap ? 'fill-none' : shown === chosen ? 'fill-accent-primary' : 'fill-content-secondary')}
+          />
+        ) : null}
+        <g aria-hidden="true" data-part="names" transform={`translate(${left},${MARGIN.top})`}>
+          {labelled.map((point, index) => {
+            const spot = spots[index];
+            if (!spot) return null;
+            return (
+              <g key={point.id}>
+                {/* A name that had to move is joined to its point. */}
+                {spot.y === y(point.y) && Math.abs(spot.x - x(point.x)) < 11 ? null : <line x1={x(point.x)} y1={y(point.y)} x2={spot.x + (spot.anchor === 'end' ? 3 : -3)} y2={spot.y} className="stroke-content-secondary" />}
+                <text x={spot.x} y={spot.y} dominantBaseline="central" textAnchor={spot.anchor} className={cn('fill-content-primary', HALO, point === selected && 'type-strong')}>{spot.text}</text>
+              </g>
+            );
+          })}
+        </g>
+      </svg>
+    </ChartFigure>
   );
 }

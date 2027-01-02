@@ -10,7 +10,7 @@ export interface Trend { slope: number; start: number }
 interface At { x: number; y: number }
 
 /** Fewer than this can line up by chance. */
-const FEWEST = 8;
+const FEWEST_FOR_TREND = 8;
 /** Each is compared with every other, so of more than this one is taken from each of as many equal parts, left to right. */
 const MOST = 400;
 /** How many more pairs have to go one way than the other, as a part of all of them. Any less says too little about one point. */
@@ -34,7 +34,7 @@ export function trendOf(points: readonly At[]): Trend | undefined {
     }
   }
   const chance = Math.sqrt((n * (n - 1) * (2 * n + 5)) / 18);
-  if (n < FEWEST || Math.abs(balance) < CLEAR * slopes.length || Math.abs(balance) < SURE * chance) return undefined;
+  if (n < FEWEST_FOR_TREND || Math.abs(balance) < CLEAR * slopes.length || Math.abs(balance) < SURE * chance) return undefined;
   const slope = percentile(slopes, 50);
   const start = percentile(some.map((point) => point.y - slope * point.x), 50);
   return slope !== 0 && Number.isFinite(slope) && Number.isFinite(start) ? { slope, start } : undefined;

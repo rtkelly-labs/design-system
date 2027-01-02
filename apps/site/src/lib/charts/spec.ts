@@ -8,6 +8,7 @@ import type { Arranged } from './questions.ts';
 import { fewestFirst, moment } from './read.ts';
 import type { Option, Row, Says } from './tree.ts';
 import { inSteps, shortTimes, write } from './words.ts';
+import { DAY } from '../../constants/time.ts';
 
 /** A function, and how it is written in code. */
 export type Written<Args extends never[] = never[], Out = unknown> = ((...args: Args) => Out) & { code: string };
@@ -28,7 +29,6 @@ const el = (name: string, props: Spec['props'], ...children: (Spec | string)[]):
 export interface Added { pick?: string; limit?: number; change?: string; event?: { time: string; label: string } }
 export interface Plan { arranged: Arranged; says: Says; option: Option; on: ReadonlySet<string>; added: Added; /** What is measured, in words: `95th percentile of ms`. */ measure: string }
 
-const DAY = 86_400_000;
 /** To four figures, or to a whole number where that is more. */
 const count = (value: number) => (Math.abs(value) >= 1000 ? Math.round(value) : Number(value.toPrecision(4)));
 /** Written out for code: `12%` or `120 ms`. */

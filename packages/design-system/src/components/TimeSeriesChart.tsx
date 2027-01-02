@@ -15,8 +15,8 @@ import {
   type RefAttributes,
 } from 'react';
 import { useControllableState } from '../hooks/useControllableState';
-import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
-import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
+import { CHART_TEXT, chartFrame, useChartRoom } from '../hooks/useChartZoom';
+import { chartParts } from '../lib/chartParts';
 import { cn, recipe } from '../lib/recipe';
 import type { Density } from '../lib/theme';
 import { formatTimeTick, formatTimestamp, timeTicks, type TimeRange } from '../lib/timeRange';
@@ -107,8 +107,6 @@ export type TimeSeriesLegend = (typeof TIME_SERIES_VARIANTS.legend)[number];
 /** How series are coloured. */
 export type TimeSeriesColorStrategy = (typeof TIME_SERIES_VARIANTS.colorStrategy)[number];
 
-/** Width used until the container is measured (and always, in jsdom). */
-const FALLBACK_WIDTH = 640;
 /** A drag narrower than this many pixels is a click, not a zoom. */
 const MIN_BRUSH = 4;
 const TOOLTIP_WIDTH = 196;
@@ -173,10 +171,9 @@ const MARK_TONES = {
 } as const;
 
 const timeSeriesChart = recipe({
+  extend: chartParts,
   slots: {
-    root: 'flex min-w-0 flex-col gap-2 type-note tabular-nums text-content-primary',
-    title: 'type-label text-content-secondary',
-    frame: 'w-full min-w-0',
+    root: 'gap-2',
     plot: 'relative block w-full touch-pan-y touch-pinch-zoom select-none',
     svg: 'block max-w-full overflow-visible',
     tick: 'fill-content-muted type-note tabular-nums',
@@ -184,7 +181,7 @@ const timeSeriesChart = recipe({
     legend: 'flex flex-wrap gap-1.5',
     toggle: 'inline-flex cursor-pointer items-center gap-1.5 border border-edge-default px-2 py-0.5 roomy:min-h-control-xs text-content-primary transition-colors hover:bg-surface-raised motion-reduce:transition-none aria-[pressed=false]:text-content-muted aria-[pressed=false]:line-through',
     key: 'inline-flex items-center gap-1.5 px-1 text-content-secondary',
-    readout: 'flex items-center justify-between gap-3 tabular-nums',
+    value: 'flex items-center justify-between gap-3 tabular-nums',
   },
   variants: {
     zoomable: { true: { plot: 'cursor-crosshair' } },
@@ -394,10 +391,8 @@ export function TimeSeriesChart(
   );
 
   const margin = plotMargin(compact, showAxes, inline, annotationsInDomain.length > 0);
-  const zoom = useChartZoom();
-  const [parentRef, measured] = useMeasuredWidth(FALLBACK_WIDTH);
+  const { ref: frameRef, width, zoom } = useChartRoom();
   const measure = useTextWidth();
-  const width = Math.floor(measured / zoom);
   const height = outerHeight / zoom;
   const stacked = useMemo(() => (variant === 'stacked' ? stackSeries(visible.map((entry) => entry.drawn)) : null), [variant, visible]);
 
@@ -680,7 +675,7 @@ export function TimeSeriesChart(
     >
       {title && showTitle ? <p className={styles.title()}>{title}</p> : null}
       {legend === 'top' ? legendButtons : null}
-      <div ref={parentRef} className={styles.frame()}>
+      <div ref={frameRef} className={styles.frame()}>
         {!hasData || !domain ? (
           <svg role="img" aria-label={messages.emptyLabel(label)} {...chartFrame(zoom, width, height)} className={styles.svg({ class: CHART_TEXT })}>
             <rect x={0.5} y={0.5} width={width - 1} height={height - 1} className="fill-none stroke-edge-subtle" strokeDasharray="4 3" />
@@ -830,7 +825,7 @@ export function TimeSeriesChart(
                     <ChartTooltip title={messages.time(formatTimestamp(readout.time))} className="w-full">
                       {readout.rows.map((row) => (
                         <Fragment key={row.entry.id}>
-                        <div className={styles.readout()}>
+                        <div className={styles.value()}>
                           <span className="flex min-w-0 items-center gap-1.5">
                             <Swatch tone={row.entry.tone} />
                             <span className="truncate">{row.entry.label}</span>

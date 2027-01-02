@@ -2,6 +2,10 @@
 
 import { useReaderTextBoost } from '../components/A11yProvider';
 import { TYPE_ROLES } from '../theme/type';
+import { useMeasuredWidth } from './useMeasuredWidth';
+
+/** How wide a chart is until it is measured, and always where nothing can be: a print, or a server render. */
+const UNMEASURED = 640;
 
 /**
  * On the drawing: its text keeps its own size, because the whole of it is drawn larger. The type role is here
@@ -15,6 +19,13 @@ export const CHART_TEXT = 'type-note tabular-nums [--ds-text-boost:0rem]';
  * had. Its labels keep the room they were given, and nothing in it has to know the size of its text.
  */
 export const useChartZoom = (): number => 1 + useReaderTextBoost() / (TYPE_ROLES.note.size.page[0] * 16);
+
+/** The room a chart has: `ref` goes on the element that holds it, and it lays itself out `width` wide. */
+export function useChartRoom() {
+  const zoom = useChartZoom();
+  const [ref, measured] = useMeasuredWidth(UNMEASURED);
+  return { ref, zoom, width: Math.floor(measured / zoom) };
+}
 
 /** What goes on the `<svg>` of a chart laid out at `width` by `height`. */
 export const chartFrame = (zoom: number, width: number, height: number) => ({

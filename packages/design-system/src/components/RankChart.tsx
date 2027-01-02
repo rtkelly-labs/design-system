@@ -1,9 +1,11 @@
 'use client';
 
-import { type HTMLAttributes, type KeyboardEvent, type MouseEvent, type RefAttributes, useId, useMemo, useState } from 'react';
-import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
-import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
+import { type HTMLAttributes, type MouseEvent, type RefAttributes, useMemo } from 'react';
+import { type Cell, pointIn, stepAlong, useChartCursor } from '../hooks/useChartCursor';
+import { CHART_TEXT, chartFrame, useChartRoom } from '../hooks/useChartZoom';
 import { useTextWidth } from '../hooks/useTextWidth';
+import { ChartEmpty, ChartFigure } from '../lib/ChartFigure';
+import { chartParts } from '../lib/chartParts';
 import { cutName, exact, HALO, widest, withMinus } from '../lib/chartText';
 import { gained, neighbour, ranks } from '../lib/ranks';
 import { cn, recipe } from '../lib/recipe';
@@ -11,8 +13,6 @@ import { rankChart as rankChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
 import { useLocale, useMessages } from './LocaleProvider';
 
-/** Width used before (or without) a measurement: jsdom, a server render. */
-const FALLBACK_WIDTH = 640;
 /** From one place to the next. */
 const ROW = 26;
 const TOP = 4;
@@ -27,12 +27,9 @@ const PLACE = 19;
 const ROOMY = 56;
 
 const rankChart = recipe({
+  extend: chartParts,
   slots: {
-    root: 'flex min-w-0 flex-col gap-1 type-note tabular-nums text-content-primary',
-    frame: 'w-full min-w-0',
-    chart: 'block max-w-full cursor-default overflow-visible focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
-    readout: 'm-0 min-h-[1.5em] text-content-secondary',
-    empty: 'm-0 border border-dashed border-edge-default px-3 py-6 text-center text-content-muted',
+    chart: 'cursor-default',
   },
 });
 
@@ -86,28 +83,20 @@ export interface RankChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
  * ```
  */
 export function RankChart({ ref, label, moments, rows, lowestFirst = false, emphasis, formatValue, labels, className, ...props }: RankChartProps & RefAttributes<HTMLDivElement>) {
-  const id = useId();
+  // By name, because the rows can come in another order.
+  const cursor = useChartCursor<readonly [name: string, moment: number], Cell>();
+  const { id } = cursor;
   const messages = useMessages('rankChart', rankChartMessages, labels);
   const locale = useLocale();
   const measure = useTextWidth();
-  const zoom = useChartZoom();
-  const [frameRef, measured] = useMeasuredWidth(FALLBACK_WIDTH);
-  const width = Math.floor(measured / zoom);
+  const { ref: frameRef, width, zoom } = useChartRoom();
   const styles = rankChart();
-  // By name, because the rows can come in another order.
-  const [active, setActive] = useState<readonly [name: string, moment: number]>();
-  const [hover, setHover] = useState<readonly [name: string, moment: number]>();
-  const [focused, setFocused] = useState(false);
 
   const places = useMemo(() => ranks(rows.map((row) => row.values), moments.length, lowestFirst), [rows, moments.length, lowestFirst]);
   const deepest = places.flat().reduce<number>((most, place) => Math.max(most, place ?? 0), 0);
 
   if (deepest === 0) {
-    return (
-      <div ref={ref} data-slot="rank-chart" data-empty="" {...props} className={styles.root({ className })}>
-        <p className={styles.empty()}>{messages.empty}</p>
-      </div>
-    );
+    return <ChartEmpty ref={ref} data-slot="rank-chart" {...props} className={styles.root({ className })} styles={styles}>{messages.empty}</ChartEmpty>;
   }
 
   const last = moments.length - 1;
@@ -148,45 +137,30 @@ export function RankChart({ ref, label, moments, rows, lowestFirst = false, emph
   const resting = moved ? messages[picked === undefined ? 'climbed' : 'moved'](names[subject]!, moved.first[1], moved.last[1]) : messages.still;
 
   const leader = places.findIndex((row) => row[last] === 1);
-  const start = [subject < 0 ? Math.max(0, leader) : subject, last] as const;
-  const spot = (held: typeof active): readonly [number, number] | undefined => (held && held[1] <= last && names.includes(held[0]) ? [names.indexOf(held[0]), held[1]] : undefined);
-  const at = spot(active) ?? start;
-  const pointed = spot(hover);
-  const shown = pointed ?? (focused ? at : undefined);
-
-  const under = (event: MouseEvent<SVGSVGElement>): typeof hover => {
-    const box = event.currentTarget.getBoundingClientRect();
-    const ratio = box.width > 0 ? width / box.width : 1;
-    const moment = Math.round((((event.clientX - box.left) * ratio - left) / innerWidth) * last);
-    const clamped = Math.max(0, Math.min(last, Number.isFinite(moment) ? moment : last));
-    const place = Math.floor(((event.clientY - box.top) * ratio - TOP) / ROW) + 1;
-    const row = places.findIndex((each) => each[clamped] === place);
-    return row < 0 ? undefined : [names[row]!, clamped];
-  };
-  const onKeyDown = (event: KeyboardEvent) => {
-    const [row, moment] = at;
-    const go = (toRow: number, toMoment: number) => {
-      setHover(undefined);
-      setActive([names[toRow]!, Math.max(0, Math.min(last, toMoment))]);
-    };
-    const step = (by: number) => {
+  const { shown, grid } = cursor.among({
+    find: ([name, moment]) => (moment <= last && names.includes(name) ? [names.indexOf(name), moment] : undefined),
+    rest: [names[subject < 0 ? Math.max(0, leader) : subject]!, last],
+    idOf: ([row, moment]) => `${id}-${row}-${moment}`,
+    go: (key, [row, moment]) => {
+      const along = stepAlong(key, moment, last, 'x');
+      if (along !== undefined) return [names[row]!, along];
+      const by = { ArrowDown: 1, ArrowUp: -1 }[key];
+      if (by === undefined) return undefined;
       const place = places[row]![moment];
       const taken = places.map((each) => each[moment]).filter((each) => typeof each === 'number');
       // A row with none here is between the last place and the first.
       const to = typeof place === 'number' ? place + by : by > 0 ? 1 : taken.length;
       const next = places.findIndex((each) => each[moment] === to);
-      go(next < 0 ? row : next, moment);
-    };
-    switch (event.key) {
-      case 'ArrowRight': go(row, moment + 1); break;
-      case 'ArrowLeft': go(row, moment - 1); break;
-      case 'ArrowDown': step(1); break;
-      case 'ArrowUp': step(-1); break;
-      case 'Home': go(row, 0); break;
-      case 'End': go(row, last); break;
-      default: return;
-    }
-    event.preventDefault();
+      return [names[next < 0 ? row : next]!, moment];
+    },
+  });
+  const under = (event: MouseEvent<SVGSVGElement>): readonly [string, number] | undefined => {
+    const pointer = pointIn(event, width);
+    const moment = Math.round(((pointer.x - left) / innerWidth) * last);
+    const clamped = Math.max(0, Math.min(last, Number.isFinite(moment) ? moment : last));
+    const place = Math.floor((pointer.y - TOP) / ROW) + 1;
+    const row = places.findIndex((each) => each[clamped] === place);
+    return row < 0 ? undefined : [names[row]!, clamped];
   };
 
   /** A row's name as it fits beside a mark: up to the next mark at the same place, and half of that when one is named there too. */
@@ -208,62 +182,55 @@ export function RankChart({ ref, label, moments, rows, lowestFirst = false, emph
   const painted = rows.map((_, i) => i).sort((a, b) => Number(coloured(a)) - Number(coloured(b)));
 
   return (
-    <div ref={ref} data-slot="rank-chart" {...props} className={styles.root({ className })}>
-      <p id={`${id}-summary`} className="sr-only">{messages.summary(rows.length, moments.length, resting)}</p>
-      <div ref={frameRef} className={styles.frame()}>
-        <svg
-          role="grid"
-          tabIndex={0}
-          aria-label={label}
-          aria-describedby={`${id}-summary`}
-          aria-activedescendant={focused ? `${id}-${at[0]}-${at[1]}` : undefined}
-          {...chartFrame(zoom, width, TOP + innerHeight + BOTTOM)}
-          className={styles.chart({ class: CHART_TEXT })}
-          onKeyDown={onKeyDown}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          onMouseMove={(event) => setHover(under(event))}
-          onMouseLeave={() => setHover(undefined)}
-        >
-          <g aria-hidden="true" transform={`translate(${left},${TOP})`}>
-            {Array.from({ length: deepest }, (_, i) => i + 1).map((place) => (
-              // A row in colour has its place in its mark.
-              places.some((row, i) => row[0] === place && coloured(i)) ? null : <text key={place} x={-GAP} y={y(place)} textAnchor="end" dominantBaseline="central" className="fill-content-muted">{place}</text>
-            ))}
-            {moments.map((moment, i) => (
-              <g key={moment} transform={`translate(${x(i)},0)`}>
-                <line y2={innerHeight} className={shown?.[1] === i ? 'stroke-edge-strong' : 'stroke-edge-subtle'} />
-                {(last - i) % every === 0 ? <text y={innerHeight + 17} textAnchor="middle" className={shown?.[1] === i ? 'fill-content-primary' : 'fill-content-muted'}>{moment}</text> : null}
-              </g>
-            ))}
-          </g>
-          {painted.map((row) => {
-            const strong = coloured(row);
-            const here = shown?.[0] === row;
-            const line = here ? 'stroke-content-primary' : strong ? 'stroke-accent-primary' : 'stroke-content-muted';
-            const fill = here ? 'fill-content-primary' : strong ? 'fill-accent-primary' : 'fill-content-muted';
-            const end = ends(row);
-            const name = cn('pointer-events-none', HALO, here || strong ? 'fill-content-primary' : 'fill-content-secondary', strong && 'type-strong');
-            return (
-              <g key={names[row]} role="row" aria-label={names[row]} data-emphasis={strong || undefined} transform={`translate(${left},${TOP})`}>
-                <path aria-hidden="true" d={pathOf(row)} fill="none" strokeWidth={strong ? 3 : here ? 2.5 : 1.5} className={line} />
-                {places[row]!.map((place, moment) => {
-                  const side = strong && place !== null ? PLACE : MARK;
-                  return (
-                    <g key={moment} id={`${id}-${row}-${moment}`} role="gridcell" aria-label={describe([row, moment])}>
-                      {place === null ? null : <rect x={x(moment) - side / 2} y={y(place) - side / 2} width={side} height={side} className={fill} />}
-                      {place !== null && strong ? <text aria-hidden="true" x={x(moment)} y={y(place)} textAnchor="middle" dominantBaseline="central" className="type-strong fill-content-inverse">{place}</text> : null}
-                    </g>
-                  );
-                })}
-                {end ? <text aria-hidden="true" x={x(end.last[0]) + GAP + (strong ? 3 : 0)} y={y(end.last[1])} dominantBaseline="central" className={name}>{nameBeside(row, end.last[0], 1)}</text> : null}
-                {end && both ? <text aria-hidden="true" x={end.first[0] === 0 ? -GAP - numbers - GAP : x(end.first[0]) - GAP} y={y(end.first[1])} textAnchor="end" dominantBaseline="central" className={name}>{nameBeside(row, end.first[0], -1)}</text> : null}
-              </g>
-            );
-          })}
-        </svg>
-      </div>
-      <p aria-hidden="true" data-part="readout" className={styles.readout()}>{shown ? describe(shown) : resting}</p>
-    </div>
+    <ChartFigure
+      ref={ref}
+      data-slot="rank-chart"
+      {...props}
+      className={styles.root({ className })}
+      chartId={id}
+      styles={styles}
+      frameRef={frameRef}
+      summary={messages.summary(rows.length, moments.length, resting)}
+      readout={shown ? describe(shown) : resting}
+    >
+      <svg role="grid" {...grid} aria-label={label} {...chartFrame(zoom, width, TOP + innerHeight + BOTTOM)} className={styles.chart({ class: CHART_TEXT })} onMouseMove={(event) => cursor.point(under(event))}>
+        <g aria-hidden="true" transform={`translate(${left},${TOP})`}>
+          {Array.from({ length: deepest }, (_, i) => i + 1).map((place) => (
+            // A row in colour has its place in its mark.
+            places.some((row, i) => row[0] === place && coloured(i)) ? null : <text key={place} x={-GAP} y={y(place)} textAnchor="end" dominantBaseline="central" className="fill-content-muted">{place}</text>
+          ))}
+          {moments.map((moment, i) => (
+            <g key={moment} transform={`translate(${x(i)},0)`}>
+              <line y2={innerHeight} className={shown?.[1] === i ? 'stroke-edge-strong' : 'stroke-edge-subtle'} />
+              {(last - i) % every === 0 ? <text y={innerHeight + 17} textAnchor="middle" className={shown?.[1] === i ? 'fill-content-primary' : 'fill-content-muted'}>{moment}</text> : null}
+            </g>
+          ))}
+        </g>
+        {painted.map((row) => {
+          const strong = coloured(row);
+          const here = shown?.[0] === row;
+          const line = here ? 'stroke-content-primary' : strong ? 'stroke-accent-primary' : 'stroke-content-muted';
+          const fill = here ? 'fill-content-primary' : strong ? 'fill-accent-primary' : 'fill-content-muted';
+          const end = ends(row);
+          const name = cn('pointer-events-none', HALO, here || strong ? 'fill-content-primary' : 'fill-content-secondary', strong && 'type-strong');
+          return (
+            <g key={names[row]} role="row" aria-label={names[row]} data-emphasis={strong || undefined} transform={`translate(${left},${TOP})`}>
+              <path aria-hidden="true" d={pathOf(row)} fill="none" strokeWidth={strong ? 3 : here ? 2.5 : 1.5} className={line} />
+              {places[row]!.map((place, moment) => {
+                const side = strong && place !== null ? PLACE : MARK;
+                return (
+                  <g key={moment} id={`${id}-${row}-${moment}`} role="gridcell" aria-label={describe([row, moment])}>
+                    {place === null ? null : <rect x={x(moment) - side / 2} y={y(place) - side / 2} width={side} height={side} className={fill} />}
+                    {place !== null && strong ? <text aria-hidden="true" x={x(moment)} y={y(place)} textAnchor="middle" dominantBaseline="central" className="type-strong fill-content-inverse">{place}</text> : null}
+                  </g>
+                );
+              })}
+              {end ? <text aria-hidden="true" x={x(end.last[0]) + GAP + (strong ? 3 : 0)} y={y(end.last[1])} dominantBaseline="central" className={name}>{nameBeside(row, end.last[0], 1)}</text> : null}
+              {end && both ? <text aria-hidden="true" x={end.first[0] === 0 ? -GAP - numbers - GAP : x(end.first[0]) - GAP} y={y(end.first[1])} textAnchor="end" dominantBaseline="central" className={name}>{nameBeside(row, end.first[0], -1)}</text> : null}
+            </g>
+          );
+        })}
+      </svg>
+    </ChartFigure>
   );
 }

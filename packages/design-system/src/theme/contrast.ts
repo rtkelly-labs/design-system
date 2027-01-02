@@ -23,7 +23,7 @@
  */
 
 import type { Delta, DeltaGround, Emphasis, FilledIntent, Hue, Intent, Syntax, SyntaxHueRef, TextTone } from '../lib/theme';
-import { READER_COLOR_SETS } from './levels.ts';
+import { PALETTE_HUES, READER_COLOR_SETS } from './levels.ts';
 import type { LevelDefinition, ReaderColorSet, ThemeLevel } from './levels';
 import { readerLadder } from './preferences.ts';
 
@@ -208,19 +208,6 @@ function oklabChroma(value: string): number {
   const [, a, b] = oklab(value);
   return Math.hypot(a, b);
 }
-
-const PALETTE_HUES_ORDER = [
-  'red',
-  'orange',
-  'yellow',
-  'green',
-  'teal',
-  'cyan',
-  'blue',
-  'violet',
-  'magenta',
-  'pink',
-] as const satisfies readonly Hue[];
 
 export const MINIMUM_RATIO = {
   text: 4.5,
@@ -448,7 +435,7 @@ export function auditContrast(
       }
       // ADR 0001: gate `palette` once per Hue rather than once per Role that
       // consumes it. Separate the palette, not each of its consumers.
-      for (const hue of PALETTE_HUES_ORDER) {
+      for (const hue of PALETTE_HUES) {
         check(`palette.${hue} on ${groundName}`, def.palette[hue], ground, floor.hue);
         check(
           `palette.bright.${hue} on ${groundName}`,

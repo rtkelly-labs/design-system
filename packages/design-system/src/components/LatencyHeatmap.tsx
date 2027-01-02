@@ -1,9 +1,11 @@
 'use client';
 
 import { scaleLinear } from '@visx/scale';
-import { useCallback, useEffect, useId, useMemo, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type RefAttributes } from 'react';
-import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
-import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
+import { useCallback, useEffect, useMemo, useState, type HTMLAttributes, type MouseEvent, type RefAttributes } from 'react';
+import { pointIn, stepInGrid, useChartCursor } from '../hooks/useChartCursor';
+import { CHART_TEXT, chartFrame, useChartRoom } from '../hooks/useChartZoom';
+import { ChartEmpty, ChartFigure, ChartTicks } from '../lib/ChartFigure';
+import { chartParts } from '../lib/chartParts';
 import { LINE } from '../lib/chartText';
 import { recipe } from '../lib/recipe';
 import type { Density } from '../lib/theme';
@@ -30,9 +32,8 @@ import { nudgeLabels } from '../lib/timeSeries';
 import { formatTraceDuration } from '../lib/trace';
 import { useMessages } from './LocaleProvider';
 import { useTimeCursor, useTimeRange } from './TimeRange';
+import { MINUTE } from '../constants/time';
 
-/** Width used before (or without) a measurement — jsdom, a server render. */
-const FALLBACK_WIDTH = 640;
 const LAYOUT = {
   comfortable: { margin: { top: 8, right: 20, bottom: 26, left: 58 }, height: 240, tickGap: 18 },
   compact: { margin: { top: 8, right: 20, bottom: 21, left: 52 }, height: 160, tickGap: 16 },
@@ -59,15 +60,10 @@ function stepOpacity(level: number, steps: number): number {
 }
 
 const latencyHeatmap = recipe({
+  extend: chartParts,
   slots: {
-    root: 'flex min-w-0 flex-col gap-1 type-note tabular-nums text-content-primary',
-    title: 'type-label text-content-secondary',
-    frame: 'w-full min-w-0',
-    chart: 'block max-w-full cursor-crosshair select-none overflow-visible focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
-    footer: 'flex flex-wrap items-center justify-between gap-x-4 gap-y-1',
-    readout: 'min-h-[1.5em] tabular-nums text-content-secondary',
+    chart: 'cursor-crosshair select-none',
     legend: 'flex items-center gap-1.5 text-content-muted',
-    empty: 'border border-dashed border-edge-default px-3 py-6 text-center text-content-muted',
   },
 });
 
@@ -157,16 +153,15 @@ export function LatencyHeatmap(
     ...props
   }: LatencyHeatmapProps & RefAttributes<HTMLDivElement>,
 ) {
-  const id = useId();
-  const zoom = useChartZoom();
+  const marks = useChartCursor<CellPosition>();
+  const { id, hover } = marks;
   const messages = useMessages('latencyHeatmap', latencyHeatmapMessages, labels);
   const layout = LAYOUT[density] ?? LAYOUT.comfortable;
   const MARGIN = layout.margin;
+  const { ref: frameRef, width, zoom } = useChartRoom();
   const height = (heightProp ?? layout.height) / zoom;
   const steps = Math.max(3, Math.min(9, Math.round(Number.isFinite(colorSteps) ? colorSteps : 6)));
   const styles = latencyHeatmap();
-  const [measureRef, measured] = useMeasuredWidth(FALLBACK_WIDTH);
-  const width = Math.floor(measured / zoom);
   const shared = useTimeRange();
   const sharedCursor = useTimeCursor();
 
@@ -225,9 +220,6 @@ export function LatencyHeatmap(
   const gapY = Math.min(gap, cellHeight / 2, gap === 1 && cellHeight <= 4 ? 0 : Number.POSITIVE_INFINITY);
   const xScale = useMemo(() => scaleLinear<number>({ domain: range ? [range.from, range.to] : [0, 1], range: [0, innerWidth] }), [range, innerWidth]);
 
-  const [hover, setHover] = useState<CellPosition | null>(null);
-  const [focusCell, setFocusCell] = useState<CellPosition | null>(null);
-  const [focused, setFocused] = useState(false);
   const [selected, setSelected] = useState<CellPosition | null>(null);
   const [drag, setDrag] = useState<{ start: number; end: number } | null>(null);
   const brushable = zoomable && Boolean(shared || onRangeSelect);
@@ -240,18 +232,17 @@ export function LatencyHeatmap(
     return () => window.removeEventListener('mouseup', cancel);
   }, [drag]);
 
-  const cellOf = (position: CellPosition | null) => (grid && position ? grid.cells[position.column * grid.rows + position.row] ?? null : null);
+  const cellOf = (position: CellPosition | null | undefined) => (grid && position ? grid.cells[position.column * grid.rows + position.row] ?? null : null);
   const centre = (column: number) => (grid ? (grid.cells[column * grid.rows]!.timeRange.from + grid.cells[column * grid.rows]!.timeRange.to) / 2 : 0);
   const setCursor = sharedCursor?.setCursor;
 
-  const positionAt = useCallback((event: MouseEvent<SVGSVGElement>) => {
-    const box = event.currentTarget.getBoundingClientRect();
-    const x = (event.clientX - box.left) * (box.width > 0 ? width / box.width : 1) - MARGIN.left;
-    const y = (event.clientY - box.top) * (box.height > 0 ? height / box.height : 1) - MARGIN.top;
+  const positionAt = (event: MouseEvent<SVGSVGElement>) => {
+    const pointer = pointIn(event, width);
+    const [x, y] = [pointer.x - MARGIN.left, pointer.y - MARGIN.top];
     const column = Math.max(0, Math.min(columns - 1, Math.floor(x / cellWidth)));
     const row = rows - 1 - Math.floor(y / cellHeight);
     return { column, row, inside: x >= 0 && x <= innerWidth && y >= 0 && y <= innerHeight && row >= 0 && row < rows };
-  }, [width, height, columns, rows, cellWidth, cellHeight, innerWidth, innerHeight, MARGIN]);
+  };
 
   const select = (position: CellPosition) => {
     const cell = cellOf(position);
@@ -269,8 +260,8 @@ export function LatencyHeatmap(
   const onMouseMove = (event: MouseEvent<SVGSVGElement>) => {
     const at = positionAt(event);
     if (drag) setDrag({ ...drag, end: at.column });
-    if (!at.inside) { setHover(null); setCursor?.(null); return; }
-    setHover({ column: at.column, row: at.row });
+    if (!at.inside) { marks.point(undefined); setCursor?.(null); return; }
+    marks.point({ column: at.column, row: at.row });
     setCursor?.(centre(at.column));
   };
   const onMouseUp = (event: MouseEvent<SVGSVGElement>) => {
@@ -285,40 +276,13 @@ export function LatencyHeatmap(
       onRangeSelect?.(zoomed);
       return;
     }
-    if (at.inside) { setFocusCell({ column: at.column, row: at.row }); select({ column: at.column, row: at.row }); }
+    if (at.inside) { marks.moveTo({ column: at.column, row: at.row }); select({ column: at.column, row: at.row }); }
   };
-  const onMouseLeave = () => { setHover(null); setCursor?.(null); };
-
-  const onKeyDown = (event: KeyboardEvent<SVGSVGElement>) => {
-    const current = focusCell ?? (busiest ? { column: busiest.column, row: busiest.row } : { column: 0, row: 0 });
-    let next = current;
-    switch (event.key) {
-      case 'ArrowRight': next = { ...current, column: Math.min(columns - 1, current.column + 1) }; break;
-      case 'ArrowLeft': next = { ...current, column: Math.max(0, current.column - 1) }; break;
-      case 'ArrowUp': next = { ...current, row: Math.min(rows - 1, current.row + 1) }; break;
-      case 'ArrowDown': next = { ...current, row: Math.max(0, current.row - 1) }; break;
-      case 'Home': next = { ...current, column: 0 }; break;
-      case 'End': next = { ...current, column: columns - 1 }; break;
-      case 'PageUp': next = { ...current, row: rows - 1 }; break;
-      case 'PageDown': next = { ...current, row: 0 }; break;
-      case 'Enter':
-      case ' ':
-        select(current);
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
-    setHover(null);
-    setFocusCell(next);
-    setCursor?.(centre(next.column));
-  };
-
   const timeSpan = range ? range.to - range.from : 0;
   const columnSpan = timeSpan / columns;
   const describeCell = useCallback((cell: LatencyCell) => {
     // Seconds only when a column is not a whole number of minutes.
-    const seconds = columnSpan < 60_000 || Math.abs(columnSpan / 60_000 - Math.round(columnSpan / 60_000)) > 1e-6;
+    const seconds = columnSpan < MINUTE || Math.abs(columnSpan / MINUTE - Math.round(columnSpan / MINUTE)) > 1e-6;
     return `${formatClock(cell.timeRange.from, seconds)}–${formatClock(cell.timeRange.to, seconds)} · ${formatLatencyRange(cell.latencyRange.from, cell.latencyRange.to, formatValue)} · ${formatRequests(cell.count, messages.requests)}`;
   }, [columnSpan, formatValue, messages.requests]);
 
@@ -355,15 +319,9 @@ export function LatencyHeatmap(
   }, [grid, id, cellWidth, cellHeight, gapX, gapY, thresholds, describeCell, messages]);
 
   if (!range || !grid || !grid.total) {
-    return (
-      <div ref={ref} data-slot="latency-heatmap" data-empty="" {...props} className={styles.root({ className })}>
-        {title ? <p className={styles.title()}>{title}</p> : null}
-        <p className={styles.empty()}>{messages.empty}</p>
-      </div>
-    );
+    return <ChartEmpty ref={ref} data-slot="latency-heatmap" {...props} className={styles.root({ className })} styles={styles} title={title}>{messages.empty}</ChartEmpty>;
   }
 
-  const label = title ?? messages.label;
   const summary = [
     messages.summaryTotal(formatRequests(grid.total, messages.requests), formatRange(range)),
     busiest ? messages.summaryBusiest(describeCell(busiest)) : '',
@@ -371,8 +329,19 @@ export function LatencyHeatmap(
   ].filter(Boolean).join(' ');
 
   const rectFor = (position: CellPosition) => ({ x: position.column * cellWidth, y: (rows - 1 - position.row) * cellHeight, width: cellWidth, height: cellHeight });
-  const activeFocus = focused ? focusCell : null;
-  const shown = cellOf(hover ?? activeFocus ?? (onCellSelect ? selected : null));
+  const { shown: read, reached, grid: held } = marks.among({
+    find: (at) => (cellOf(at) ? at : undefined),
+    rest: busiest ?? { column: 0, row: 0 },
+    idOf: ({ column, row }) => `${id}-c${column}-${row}`,
+    go: (key, { column, row }) => {
+      // Its rows are counted from the lowest.
+      const to = stepInGrid(key, [rows - 1 - row, column], [rows, columns]);
+      if (to) setCursor?.(centre(to[1]));
+      return to && { row: rows - 1 - to[0], column: to[1] };
+    },
+    select,
+  });
+  const shown = cellOf(read ?? (onCellSelect ? selected : null));
   const cursorTime = sharedCursor ? sharedCursor.cursor : hover ? centre(hover.column) : null;
   const cursorX = cursorTime !== null && cursorTime >= range.from && cursorTime <= range.to ? xScale(cursorTime) : null;
   const ticks = timeTicks(range, Math.max(2, Math.floor(innerWidth / 90)));
@@ -380,90 +349,75 @@ export function LatencyHeatmap(
   const brush = drag && brushable && drag.end !== drag.start ? { from: Math.min(drag.start, drag.end), to: Math.max(drag.start, drag.end) } : null;
 
   return (
-    <div ref={ref} data-slot="latency-heatmap" {...props} className={styles.root({ className })}>
-      {title ? <p aria-hidden="true" className={styles.title()}>{title}</p> : null}
-      <p id={`${id}-summary`} className="sr-only">{summary}</p>
-      <div ref={measureRef} className={styles.frame()}>
-        <svg
-          role="grid"
-          tabIndex={0}
-          aria-label={label}
-          aria-describedby={`${id}-summary`}
-          aria-activedescendant={activeFocus ? `${id}-c${activeFocus.column}-${activeFocus.row}` : undefined}
-          {...chartFrame(zoom, width, height)}
-          className={styles.chart({ class: CHART_TEXT })}
-          onKeyDown={onKeyDown}
-          onFocus={() => {
-            setFocused(true);
-            if (!focusCell && busiest) setFocusCell({ column: busiest.column, row: busiest.row });
-          }}
-          onBlur={() => { setFocused(false); setCursor?.(null); }}
-          onMouseDown={onMouseDown}
-          onMouseMove={onMouseMove}
-          onMouseUp={onMouseUp}
-          onMouseLeave={onMouseLeave}
-        >
-          <g aria-hidden="true" transform={`translate(${MARGIN.left},${MARGIN.top})`}>
-            <rect x={0} y={0} width={innerWidth} height={innerHeight} fill="none" className="stroke-edge-subtle" />
-            {grid.edges.map((edge, index) => (index % labelEvery === 0 || index === rows ? (
-              <g key={index} transform={`translate(0,${innerHeight - index * cellHeight})`}>
-                <line x1={-4} x2={0} className="stroke-edge-default" />
-                <text x={-6} textAnchor="end" dominantBaseline="central" className="fill-content-muted">{formatValue(edge)}</text>
-              </g>
-            ) : null))}
-            {ticks.map((tick) => (
-              <g key={tick} transform={`translate(${xScale(tick)},${innerHeight})`}>
-                <line y1={0} y2={4} className="stroke-edge-default" />
-                <text y={layout.tickGap} textAnchor="middle" className="fill-content-muted">{formatTimeTick(tick, timeSpan)}</text>
-              </g>
+    <ChartFigure
+      ref={ref}
+      data-slot="latency-heatmap"
+      {...props}
+      className={styles.root({ className })}
+      chartId={id}
+      styles={styles}
+      title={title}
+      frameRef={frameRef}
+      summary={summary}
+      readout={shown ? describeCell(shown) : messages.readout(formatRequests(grid.total, messages.requests), Number.isFinite(p99) ? formatValue(p99) : null, brushable)}
+      legend={showLegend ? (
+        <div aria-hidden="true" data-part="legend" className={styles.legend()}>
+          <span>{formatCount(thresholds[0] ?? 1)}</span>
+          <svg width={thresholds.length * 14} height={10} viewBox={`0 0 ${thresholds.length * 14} 10`}>
+            {thresholds.map((threshold, index) => (
+              <rect key={index} data-threshold={threshold} x={index * 14} y={0} width={13} height={10} fillOpacity={stepOpacity(index + 1, thresholds.length)} className="fill-accent-primary" />
             ))}
-          </g>
-          <g transform={`translate(${MARGIN.left},${MARGIN.top})`}>{cellLayer}</g>
-          <g aria-hidden="true" transform={`translate(${MARGIN.left},${MARGIN.top})`} pointerEvents="none">
-            {brush ? (
-              <rect data-part="brush" x={brush.from * cellWidth} y={0} width={(brush.to - brush.from + 1) * cellWidth} height={innerHeight} fillOpacity={0.12} className="fill-accent-primary stroke-accent-primary" />
-            ) : null}
-            {overlays.map((overlay, index) => {
-              let d = '';
-              let open = false;
-              overlay.rows.forEach((row, column) => {
-                if (!Number.isFinite(row)) { open = false; return; }
-                const x = (column + 0.5) * cellWidth;
-                const y = innerHeight - row * cellHeight;
-                d += `${open ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`;
-                open = true;
-              });
-              const named = overlayEnds.findIndex((end) => end.p === overlay.p);
-              return (
-                <g key={overlay.p} data-part="percentile-overlay" data-percentile={overlay.p}>
-                  <path d={d} fill="none" strokeWidth={1.5} strokeLinejoin="round" className={OVERLAY_STROKES[index % OVERLAY_STROKES.length]} />
-                  {named >= 0 ? <text x={innerWidth + 2} y={overlayAt[named]} dominantBaseline="central" className="fill-content-secondary">{messages.percentile(overlay.p)}</text> : null}
-                </g>
-              );
-            })}
-            {cursorX !== null ? <line data-part="cursor" x1={cursorX} x2={cursorX} y1={0} y2={innerHeight} strokeWidth={1} className="stroke-content-secondary" /> : null}
-            {hover ? <rect data-part="hover" {...rectFor(hover)} fill="none" strokeWidth={1} className="stroke-content-secondary" /> : null}
-            {onCellSelect && selected ? <rect data-part="selected" {...rectFor(selected)} fill="none" strokeWidth={2} className="stroke-content-primary" /> : null}
-            {activeFocus ? <rect data-part="focus" {...rectFor(activeFocus)} fill="none" strokeWidth={1.5} strokeDasharray="3 2" className="stroke-content-primary" /> : null}
-          </g>
-        </svg>
-      </div>
-      <div className={styles.footer()}>
-        <p aria-hidden="true" data-part="readout" className={styles.readout()}>
-          {shown ? describeCell(shown) : messages.readout(formatRequests(grid.total, messages.requests), Number.isFinite(p99) ? formatValue(p99) : null, brushable)}
-        </p>
-        {showLegend ? (
-          <div aria-hidden="true" data-part="legend" className={styles.legend()}>
-            <span>{formatCount(thresholds[0] ?? 1)}</span>
-            <svg width={thresholds.length * 14} height={10} viewBox={`0 0 ${thresholds.length * 14} 10`}>
-              {thresholds.map((threshold, index) => (
-                <rect key={index} data-threshold={threshold} x={index * 14} y={0} width={13} height={10} fillOpacity={stepOpacity(index + 1, thresholds.length)} className="fill-accent-primary" />
-              ))}
-            </svg>
-            <span>{messages.perCell(formatCount(grid.max))}</span>
-          </div>
-        ) : null}
-      </div>
-    </div>
+          </svg>
+          <span>{messages.perCell(formatCount(grid.max))}</span>
+        </div>
+      ) : null}
+    >
+      <svg
+        role="grid"
+        {...held}
+        aria-label={title ?? messages.label}
+        {...chartFrame(zoom, width, height)}
+        className={styles.chart({ class: CHART_TEXT })}
+        onBlur={() => { held.onBlur(); setCursor?.(null); }}
+        onMouseDown={onMouseDown}
+        onMouseMove={onMouseMove}
+        onMouseUp={onMouseUp}
+        onMouseLeave={() => { held.onMouseLeave(); setCursor?.(null); }}
+      >
+        <g aria-hidden="true" transform={`translate(${MARGIN.left},${MARGIN.top})`}>
+          <rect x={0} y={0} width={innerWidth} height={innerHeight} fill="none" className="stroke-edge-subtle" />
+          <ChartTicks side="left" ticks={grid.edges.map((_, index) => index).filter((index) => index % labelEvery === 0 || index === rows)} at={(index) => innerHeight - index * cellHeight} write={(index) => formatValue(grid.edges[index]!)} />
+          <ChartTicks side="bottom" ticks={ticks} at={xScale} write={(tick) => formatTimeTick(tick, timeSpan)} length={innerHeight} gap={layout.tickGap} />
+        </g>
+        <g transform={`translate(${MARGIN.left},${MARGIN.top})`}>{cellLayer}</g>
+        <g aria-hidden="true" transform={`translate(${MARGIN.left},${MARGIN.top})`} pointerEvents="none">
+          {brush ? (
+            <rect data-part="brush" x={brush.from * cellWidth} y={0} width={(brush.to - brush.from + 1) * cellWidth} height={innerHeight} fillOpacity={0.12} className="fill-accent-primary stroke-accent-primary" />
+          ) : null}
+          {overlays.map((overlay, index) => {
+            let d = '';
+            let open = false;
+            overlay.rows.forEach((row, column) => {
+              if (!Number.isFinite(row)) { open = false; return; }
+              const x = (column + 0.5) * cellWidth;
+              const y = innerHeight - row * cellHeight;
+              d += `${open ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`;
+              open = true;
+            });
+            const named = overlayEnds.findIndex((end) => end.p === overlay.p);
+            return (
+              <g key={overlay.p} data-part="percentile-overlay" data-percentile={overlay.p}>
+                <path d={d} fill="none" strokeWidth={1.5} strokeLinejoin="round" className={OVERLAY_STROKES[index % OVERLAY_STROKES.length]} />
+                {named >= 0 ? <text x={innerWidth + 2} y={overlayAt[named]} dominantBaseline="central" className="fill-content-secondary">{messages.percentile(overlay.p)}</text> : null}
+              </g>
+            );
+          })}
+          {cursorX !== null ? <line data-part="cursor" x1={cursorX} x2={cursorX} y1={0} y2={innerHeight} strokeWidth={1} className="stroke-content-secondary" /> : null}
+          {hover ? <rect data-part="hover" {...rectFor(hover)} fill="none" strokeWidth={1} className="stroke-content-secondary" /> : null}
+          {onCellSelect && selected ? <rect data-part="selected" {...rectFor(selected)} fill="none" strokeWidth={2} className="stroke-content-primary" /> : null}
+          {reached ? <rect data-part="focus" {...rectFor(reached)} fill="none" strokeWidth={1.5} strokeDasharray="3 2" className="stroke-content-primary" /> : null}
+        </g>
+      </svg>
+    </ChartFigure>
   );
 }

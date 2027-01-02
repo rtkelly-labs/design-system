@@ -1,11 +1,13 @@
 'use client';
 
 import { scaleLinear } from '@visx/scale';
-import { type HTMLAttributes, type KeyboardEvent, type RefAttributes, useId, useMemo, useState } from 'react';
-import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
-import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
+import { type HTMLAttributes, type RefAttributes, useMemo } from 'react';
+import { stepAlong, useChartCursor } from '../hooks/useChartCursor';
+import { CHART_TEXT, chartFrame, useChartRoom } from '../hooks/useChartZoom';
 import { useTextWidth } from '../hooks/useTextWidth';
-import { type BoxSummary, boxDomain, FEWEST, numbersOf, summarise } from '../lib/boxes';
+import { ChartEmpty, ChartFigure, ChartTicks } from '../lib/ChartFigure';
+import { chartParts } from '../lib/chartParts';
+import { type BoxSummary, boxDomain, FEWEST_FOR_BOX, numbersOf, summarise } from '../lib/boxes';
 import { axisNumbers, cutName, exact, fitTicks, widest, withMinus } from '../lib/chartText';
 import { recipe } from '../lib/recipe';
 import { fillColor } from '../lib/seriesFills';
@@ -13,8 +15,6 @@ import { boxPlot as boxPlotMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
 import { useLocale, useMessages } from './LocaleProvider';
 
-/** Width used before (or without) a measurement: jsdom, a server render. */
-const FALLBACK_WIDTH = 640;
 /** From one row to the next, and the height of a box in it. */
 const ROW = 30;
 const BOX = 14;
@@ -27,15 +27,7 @@ const DOT = 3;
 /** Strong enough to see, and light enough for the median's line to stand out on it. It hides the axis's lines. */
 const FILL = fillColor({ role: 'var(--ds-accent-primary)', share: 0.45, lines: 0, readerLines: 0 });
 
-const boxPlot = recipe({
-  slots: {
-    root: 'flex min-w-0 flex-col gap-1 type-note tabular-nums text-content-primary',
-    frame: 'w-full min-w-0',
-    chart: 'block max-w-full overflow-visible focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
-    readout: 'm-0 min-h-[1.5em] text-content-secondary',
-    empty: 'm-0 border border-dashed border-edge-default px-3 py-6 text-center text-content-muted',
-  },
-});
+const boxPlot = recipe({ extend: chartParts });
 
 export interface BoxPlotRow {
   /** Each row's is its own. */
@@ -89,31 +81,23 @@ export interface BoxPlotProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chil
  * ```
  */
 export function BoxPlot({ ref, label, rows, valueLabel, valueDomain, formatValue, labels, className, ...props }: BoxPlotProps & RefAttributes<HTMLDivElement>) {
-  const id = useId();
+  const cursor = useChartCursor<number>();
+  const { id } = cursor;
   const messages = useMessages('boxPlot', boxPlotMessages, labels);
   const locale = useLocale();
   const measure = useTextWidth();
-  const zoom = useChartZoom();
-  const [frameRef, measured] = useMeasuredWidth(FALLBACK_WIDTH);
-  const width = Math.floor(measured / zoom);
+  const { ref: frameRef, width, zoom } = useChartRoom();
   const styles = boxPlot();
-  const [active, setActive] = useState(0);
-  const [hover, setHover] = useState<number>();
-  const [focused, setFocused] = useState(false);
 
   const drawn = useMemo(() => rows.map(({ label: name, values, summary }) => {
     const box = summary ? numbersOf(summary) : summarise(values ?? []);
-    const few = !summary && box !== undefined && box.count! < FEWEST ? values!.filter(Number.isFinite).sort((a, b) => a - b) : undefined;
+    const few = !summary && box !== undefined && box.count! < FEWEST_FOR_BOX ? values!.filter(Number.isFinite).sort((a, b) => a - b) : undefined;
     return { name, box, few };
   }), [rows]);
   const boxes = drawn.flatMap(({ box }) => box ?? []);
 
   if (boxes.length === 0) {
-    return (
-      <div ref={ref} data-slot="box-plot" data-empty="" {...props} className={styles.root({ className })}>
-        <p className={styles.empty()}>{messages.empty}</p>
-      </div>
-    );
+    return <ChartEmpty ref={ref} data-slot="box-plot" {...props} className={styles.root({ className })} styles={styles}>{messages.empty}</ChartEmpty>;
   }
 
   // Six digits are enough of a fraction, such as a third, and a whole number keeps all of its own.
@@ -142,72 +126,57 @@ export function BoxPlot({ ref, label, rows, valueLabel, valueDomain, formatValue
     if (few) return messages.few(name, write(box.median), few.map(write).join(', '));
     return messages.row(name, write(box.median), write(box.q1), write(box.q3), box.outside?.length ?? 0, box.count);
   };
-  const at = Math.min(active, rows.length - 1);
-  const shown = hover !== undefined && hover < rows.length ? hover : focused ? at : undefined;
-
-  const onKeyDown = (event: KeyboardEvent) => {
-    const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: rows.length - 1 }[event.key];
-    if (to === undefined) return;
-    event.preventDefault();
-    setHover(undefined);
-    setActive(Math.max(0, Math.min(rows.length - 1, to)));
-  };
+  const { shown, grid } = cursor.among({
+    find: (row) => (row < rows.length ? row : undefined),
+    rest: 0,
+    idOf: (row) => `${id}-${row}`,
+    go: (key, from) => stepAlong(key, from, rows.length - 1, 'y'),
+  });
 
   return (
-    <div ref={ref} data-slot="box-plot" {...props} className={styles.root({ className })}>
-      <p id={`${id}-summary`} className="sr-only">{messages.summary(rows.length)}</p>
-      <div ref={frameRef} className={styles.frame()}>
-        <svg
-          role="grid"
-          tabIndex={0}
-          aria-label={label}
-          aria-describedby={`${id}-summary`}
-          aria-activedescendant={focused ? `${id}-${at}` : undefined}
-          {...chartFrame(zoom, width, height)}
-          className={styles.chart({ class: CHART_TEXT })}
-          onKeyDown={onKeyDown}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          onMouseLeave={() => setHover(undefined)}
-        >
-          <g aria-hidden="true" transform={`translate(${left},${TOP})`}>
-            {ticks.map((tick) => (
-              <g key={tick} transform={`translate(${x(tick)},0)`}>
-                <line y2={innerHeight + 4} className="stroke-edge-subtle" />
-                <text y={innerHeight + 18} textAnchor="middle" className="fill-content-muted">{withMinus(writeTick(tick))}</text>
-              </g>
-            ))}
-            {valueLabel ? <text x={innerWidth} y={innerHeight + 36} textAnchor="end" className="fill-content-secondary">{valueLabel}</text> : null}
-          </g>
-          {/* A `valueDomain` can end in the middle of a box. Two more at each side are for the lines at the very edge. */}
-          <clipPath id={`${id}-plot`}><rect x={-2} y={-ROW / 2} width={innerWidth + 4} height={ROW} /></clipPath>
-          {drawn.map((row, i) => {
-            const { name, box, few } = row;
-            const dots = (few ?? box?.outside ?? []).filter(inside);
-            return (
-              <g key={name} role="row" transform={`translate(0,${TOP + i * ROW})`} onMouseEnter={() => setHover(i)}>
-                {/* All of the row is there to point at, and its name says what is drawn over it. */}
-                <rect id={`${id}-${i}`} role="gridcell" aria-label={describe(row)} width={width} height={ROW} fillOpacity={shown === i ? 1 : 0} className="fill-surface-raised" />
-                <g aria-hidden="true">
-                  <text x={left - GAP} y={ROW / 2} textAnchor="end" dominantBaseline="central" className={shown === i ? 'fill-content-primary' : 'fill-content-secondary'}>{cutName(measure, name, left - GAP + 1)}</text>
-                  <g transform={`translate(${left},${ROW / 2})`}>
-                    {box && !few ? (
-                      <g clipPath={`url(#${id}-plot)`}>
-                        <path data-part="whiskers" d={`M${x(box.low)} -4V4M${x(box.low)} 0H${x(box.q1)}M${x(box.q3)} 0H${x(box.high)}M${x(box.high)} -4V4`} fill="none" strokeWidth={1.5} className="stroke-content-secondary" />
-                        <rect data-part="box" x={x(box.q1)} y={-BOX / 2} width={Math.max(1, x(box.q3) - x(box.q1))} height={BOX} fill={FILL} />
-                      </g>
-                    ) : null}
-                    {dots.map((value, at) => <circle key={at} cx={x(value)} r={DOT} fillOpacity={0.55} className="fill-content-secondary" />)}
-                    {box && inside(box.median) ? <line data-part="median" x1={x(box.median)} x2={x(box.median)} y1={-BOX / 2 - 3} y2={BOX / 2 + 3} strokeWidth={2.5} className="stroke-content-primary" /> : null}
-                    {past[i] ? <text x={innerWidth + GAP} dominantBaseline="central" className="fill-content-secondary">{past[i]}</text> : null}
-                  </g>
+    <ChartFigure
+      ref={ref}
+      data-slot="box-plot"
+      {...props}
+      className={styles.root({ className })}
+      chartId={id}
+      styles={styles}
+      frameRef={frameRef}
+      summary={messages.summary(rows.length)}
+      readout={shown === undefined ? (drawn.every(({ box, few }) => !box || few) ? messages.howFew : messages.how(drawn.some(({ box, few }) => !few && box?.outside?.length), counted.length > 0, drawn.some(({ few }) => few))) : describe(drawn[shown]!)}
+    >
+      <svg role="grid" {...grid} aria-label={label} {...chartFrame(zoom, width, height)} className={styles.chart({ class: CHART_TEXT })}>
+        <g aria-hidden="true" transform={`translate(${left},${TOP})`}>
+          <ChartTicks side="bottom" ticks={ticks} at={x} write={(tick) => withMinus(writeTick(tick))} across={innerHeight} length={innerHeight} />
+          {valueLabel ? <text x={innerWidth} y={innerHeight + 36} textAnchor="end" className="fill-content-secondary">{valueLabel}</text> : null}
+        </g>
+        {/* A `valueDomain` can end in the middle of a box. Two more at each side are for the lines at the very edge. */}
+        <clipPath id={`${id}-plot`}><rect x={-2} y={-ROW / 2} width={innerWidth + 4} height={ROW} /></clipPath>
+        {drawn.map((row, i) => {
+          const { name, box, few } = row;
+          const dots = (few ?? box?.outside ?? []).filter(inside);
+          return (
+            <g key={name} role="row" transform={`translate(0,${TOP + i * ROW})`} onMouseEnter={() => cursor.point(i)}>
+              {/* All of the row is there to point at, and its name says what is drawn over it. */}
+              <rect id={`${id}-${i}`} role="gridcell" aria-label={describe(row)} width={width} height={ROW} fillOpacity={shown === i ? 1 : 0} className="fill-surface-raised" />
+              <g aria-hidden="true">
+                <text x={left - GAP} y={ROW / 2} textAnchor="end" dominantBaseline="central" className={shown === i ? 'fill-content-primary' : 'fill-content-secondary'}>{cutName(measure, name, left - GAP + 1)}</text>
+                <g transform={`translate(${left},${ROW / 2})`}>
+                  {box && !few ? (
+                    <g clipPath={`url(#${id}-plot)`}>
+                      <path data-part="whiskers" d={`M${x(box.low)} -4V4M${x(box.low)} 0H${x(box.q1)}M${x(box.q3)} 0H${x(box.high)}M${x(box.high)} -4V4`} fill="none" strokeWidth={1.5} className="stroke-content-secondary" />
+                      <rect data-part="box" x={x(box.q1)} y={-BOX / 2} width={Math.max(1, x(box.q3) - x(box.q1))} height={BOX} fill={FILL} />
+                    </g>
+                  ) : null}
+                  {dots.map((value, at) => <circle key={at} cx={x(value)} r={DOT} fillOpacity={0.55} className="fill-content-secondary" />)}
+                  {box && inside(box.median) ? <line data-part="median" x1={x(box.median)} x2={x(box.median)} y1={-BOX / 2 - 3} y2={BOX / 2 + 3} strokeWidth={2.5} className="stroke-content-primary" /> : null}
+                  {past[i] ? <text x={innerWidth + GAP} dominantBaseline="central" className="fill-content-secondary">{past[i]}</text> : null}
                 </g>
               </g>
-            );
-          })}
-        </svg>
-      </div>
-      <p aria-hidden="true" data-part="readout" className={styles.readout()}>{shown === undefined ? (drawn.every(({ box, few }) => !box || few) ? messages.howFew : messages.how(drawn.some(({ box, few }) => !few && box?.outside?.length), counted.length > 0, drawn.some(({ few }) => few))) : describe(drawn[shown]!)}</p>
-    </div>
+            </g>
+          );
+        })}
+      </svg>
+    </ChartFigure>
   );
 }

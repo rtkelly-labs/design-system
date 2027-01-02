@@ -5,7 +5,7 @@
 import { percentiles } from './latency';
 
 /** Fewer than this have no quarters worth drawing, so each is drawn instead. */
-export const FEWEST = 8;
+export const FEWEST_FOR_BOX = 8;
 
 export interface BoxSummary {
   /** The smallest that is not far out. */

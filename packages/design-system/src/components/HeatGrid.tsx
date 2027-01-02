@@ -1,10 +1,12 @@
 'use client';
 
-import { memo, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type RefAttributes, useId, useMemo, useState } from 'react';
-import { useChartZoom } from '../hooks/useChartZoom';
-import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
+import { memo, type HTMLAttributes, type MouseEvent, type RefAttributes, useMemo } from 'react';
+import { type Cell, stepInGrid, useChartCursor } from '../hooks/useChartCursor';
+import { useChartRoom } from '../hooks/useChartZoom';
 import { useTextWidth } from '../hooks/useTextWidth';
-import { axisNumbers, breakNames, cutName, exact, type TextWidth, valueNumbers, widest, withMinus } from '../lib/chartText';
+import { ChartEmpty, ChartFigure } from '../lib/ChartFigure';
+import { chartParts } from '../lib/chartParts';
+import { axisNumbers, breakNames, cutName, exact, SPACE, type TextWidth, valueNumbers, widest, withMinus } from '../lib/chartText';
 import { cn, recipe } from '../lib/recipe';
 import { ShadeKey } from '../lib/ShadeKey';
 import { SHADES, type ShadeScale, shadeOf, shadeStarts } from '../lib/shades';
@@ -12,30 +14,24 @@ import { heatGrid as heatGridMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
 import { useLocale, useMessages } from './LocaleProvider';
 
-/** Width used before (or without) a measurement: jsdom, a server render. */
-const FALLBACK_WIDTH = 640;
 /** The least a column is, for its name to be written down it. Where names can be left out, it is `NARROWEST`. */
 const LEAST = 17;
 const NARROWEST = 6;
 /** The most a name written down a column takes of the height. */
 const TURNED = 120;
-/** Between a row's name and its cells. */
-const GAP = 8;
 
 const heatGrid = recipe({
+  extend: chartParts,
   slots: {
     // The page's own colour under the shades, which are measured over it.
-    root: 'flex min-w-0 flex-col gap-2 bg-surface-base type-note tabular-nums text-content-primary',
+    root: 'gap-2 bg-surface-base',
     // The words of a cell for a screen reader are placed in it, so they scroll with it.
-    frame: 'relative min-w-0 overflow-x-auto',
+    frame: 'relative overflow-x-auto',
     grid: 'table-fixed border-separate border-spacing-px cursor-default focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
     column: 'overflow-visible p-0 pb-1 text-center align-bottom type-normal text-content-secondary',
     row: 'h-6 p-0 whitespace-nowrap text-left type-normal text-content-secondary',
     // The fill is what the cell says, so it stays where the reader's system replaces colours.
     cell: 'h-6 overflow-hidden p-0 text-center whitespace-nowrap forced-color-adjust-none',
-    footer: 'flex flex-wrap items-center justify-between gap-x-4 gap-y-1',
-    readout: 'm-0 min-h-[1.5em] text-content-secondary',
-    empty: 'm-0 border border-dashed border-edge-default px-3 py-6 text-center text-content-muted',
   },
 });
 
@@ -92,7 +88,7 @@ const FOLLOWS = /^\d[\d\s:.,/–-]*(am|pm|h)?$|^\d{1,2} (Jan(uary)?|Feb(ruary)?|
 
 /** What fits: the names over the columns across, then down, and the numbers in the cells or not at all. */
 function layOut(measure: TextWidth, width: number, rows: readonly string[], columns: readonly string[], values: readonly number[], ways: readonly ((value: number) => string)[]): Layout {
-  const names = Math.min(widest(measure, rows) + GAP, width * 0.35);
+  const names = Math.min(widest(measure, rows) + SPACE, width * 0.35);
   // Numbers and times follow on from each other, so a reader can tell what one that is left out would say.
   const follow = columns.every((column) => FOLLOWS.test(column));
   const cell = Math.max(follow ? NARROWEST : LEAST, (width - names - columns.length - 2) / columns.length);
@@ -100,7 +96,7 @@ function layOut(measure: TextWidth, width: number, rows: readonly string[], colu
   const lines = breakNames(measure, columns, cell);
   if (lines) return { names, cell, heads: lines, turned: false, write };
   if (follow) {
-    const every = Math.ceil((widest(measure, columns) + GAP) / (cell + 1));
+    const every = Math.ceil((widest(measure, columns) + SPACE) / (cell + 1));
     return { names, cell, heads: columns.map((column, i) => (i % every === 0 ? [column] : undefined)), turned: false, write };
   }
   return { names, cell, heads: columns.map((column) => [cutName(measure, column, TURNED)]), turned: true, write };
@@ -131,17 +127,13 @@ function layOut(measure: TextWidth, width: number, rows: readonly string[], colu
  * ```
  */
 export function HeatGrid({ ref, label, columns, rows, scale = 'even', valueDomain, formatValue, onCellSelect, labels, className, ...props }: HeatGridProps & RefAttributes<HTMLDivElement>) {
-  const id = useId();
+  const cursor = useChartCursor<Cell>();
+  const { id } = cursor;
   const messages = useMessages('heatGrid', heatGridMessages, labels);
   const locale = useLocale();
   const measure = useTextWidth();
-  const zoom = useChartZoom();
-  const [frameRef, measured] = useMeasuredWidth(FALLBACK_WIDTH);
-  const width = measured / zoom;
+  const { ref: frameRef, width, zoom } = useChartRoom();
   const styles = heatGrid();
-  const [active, setActive] = useState<readonly [row: number, column: number]>();
-  const [hover, setHover] = useState<readonly [row: number, column: number]>();
-  const [focused, setFocused] = useState(false);
 
   const values = useMemo(() => rows.flatMap((row) => row.values.slice(0, columns.length)).filter((value): value is number => value !== null && Number.isFinite(value)), [rows, columns]);
   const [low, high] = [valueDomain?.[0], valueDomain?.[1]];
@@ -159,104 +151,87 @@ export function HeatGrid({ ref, label, columns, rows, scale = 'even', valueDomai
   }, [columns, formatValue, locale, messages]);
 
   if (values.length === 0) {
-    return (
-      <div ref={ref} data-slot="heat-grid" data-empty="" {...props} className={styles.root({ className })}>
-        <p className={styles.empty()}>{messages.empty}</p>
-      </div>
-    );
+    return <ChartEmpty ref={ref} data-slot="heat-grid" {...props} className={styles.root({ className })} styles={styles}>{messages.empty}</ChartEmpty>;
   }
 
   const least = layout.names + columns.length * (layout.cell + 1) + 2;
   const most = values.reduce((a, b) => Math.max(a, b));
   const top = rows.findIndex((row) => row.values.slice(0, columns.length).includes(most));
-  const highest = [top, rows[top]!.values.indexOf(most)] as const;
-  const at = active && rows[active[0]] && active[1] < columns.length ? active : highest;
-  const shown = hover && rows[hover[0]] && hover[1] < columns.length ? hover : focused ? at : undefined;
+  const highest: Cell = [top, rows[top]!.values.indexOf(most)];
   const named = messages.highest(describe(rows[top]!, highest[1]));
   const writeStart = formatValue ?? (scale === 'even' ? axisNumbers(starts, locale) : valueNumbers(starts, locale)[0]!);
 
-  const cellAt = (event: MouseEvent): readonly [number, number] | undefined => {
+  const cellAt = (event: MouseEvent): Cell | undefined => {
     const cell = (event.target as Element).closest<HTMLTableCellElement>('[role=gridcell]');
     return cell ? [(cell.parentElement as HTMLTableRowElement).rowIndex - 1, cell.cellIndex - 1] : undefined;
   };
-  const select = ([row, column]: readonly [number, number]) => onCellSelect?.({ row: rows[row]!.name, column: columns[column]!, value: rows[row]!.values[column] ?? null });
-  const onKeyDown = (event: KeyboardEvent) => {
-    const [row, column] = at;
-    const go = (toRow: number, toColumn: number) => {
-      setHover(undefined);
-      const next = [Math.max(0, Math.min(rows.length - 1, toRow)), Math.max(0, Math.min(columns.length - 1, toColumn))] as const;
-      setActive(next);
+  const select = onCellSelect && (([row, column]: Cell) => onCellSelect({ row: rows[row]!.name, column: columns[column]!, value: rows[row]!.values[column] ?? null }));
+  const idOf = ([row, column]: Cell) => `${id}-${row}-${column}`;
+  const { shown, grid } = cursor.among({
+    find: (cell) => (rows[cell[0]] && cell[1] < columns.length ? cell : undefined),
+    rest: highest,
+    idOf,
+    go: (key, from) => {
+      const to = stepInGrid(key, from, [rows.length, columns.length]);
       // The grid scrolls where it is wider than its room.
-      document.getElementById(`${id}-${next[0]}-${next[1]}`)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-    };
-    switch (event.key) {
-      case 'ArrowRight': go(row, column + 1); break;
-      case 'ArrowLeft': go(row, column - 1); break;
-      case 'ArrowDown': go(row + 1, column); break;
-      case 'ArrowUp': go(row - 1, column); break;
-      case 'Home': go(row, 0); break;
-      case 'End': go(row, columns.length - 1); break;
-      case 'PageUp': go(0, column); break;
-      case 'PageDown': go(rows.length - 1, column); break;
-      case 'Enter':
-      case ' ': select(at); break;
-      default: return;
-    }
-    event.preventDefault();
-  };
+      if (to) document.getElementById(idOf(to))?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+      return to;
+    },
+    select,
+  });
 
   return (
-    <div ref={ref} data-slot="heat-grid" {...props} className={styles.root({ className })}>
-      <p id={`${id}-summary`} className="sr-only">{messages.summary(rows.length, columns.length, named)}</p>
-      <div ref={frameRef} className={styles.frame()}>
-        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- a table keeps its row and column semantics, as the date picker's does */}
-        <table role="grid"
-          tabIndex={0}
-          aria-label={label}
-          aria-describedby={`${id}-summary`}
-          aria-activedescendant={focused ? `${id}-${at[0]}-${at[1]}` : undefined}
-          // Wider than its room only when its cells are as narrow as they can be. A page that is not measured, such as a print, has all of it.
-          width={least > width + 1 ? least * zoom : '100%'}
-          className={styles.grid({ class: onCellSelect && 'cursor-pointer' })}
-          onKeyDown={onKeyDown}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          onMouseOver={(event) => setHover(cellAt(event))}
-          onMouseLeave={() => setHover(undefined)}
-          onClick={(event) => {
-            const cell = cellAt(event);
-            if (!cell) return;
-            setActive(cell);
-            select(cell);
-          }}
-        >
-          <thead>
-            <tr>
-              <td aria-hidden="true" width={layout.names * zoom} />
-              {columns.map((column, i) => {
-                const lines = layout.heads[i];
-                return (
-                  <th key={i} scope="col" aria-label={column} className={styles.column({ class: cn(shown?.[1] === i && 'text-content-primary') })}>
-                    <span aria-hidden="true" className={layout.turned ? 'inline-block rotate-180 [writing-mode:vertical-rl]' : 'whitespace-nowrap'}>
-                      {lines?.map((line, at) => <span key={at} className="block">{line}</span>)}
-                    </span>
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row, i) => (
-              <Row key={i} id={`${id}-${i}`} row={row} columns={columns.length} starts={starts} name={cutName(measure, row.name, layout.names - GAP)} write={layout.write} describe={describe} active={shown?.[0] === i ? shown[1] : undefined} />
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div className={styles.footer()}>
-        <p aria-hidden="true" data-part="readout" className={styles.readout()}>{shown ? describe(rows[shown[0]]!, shown[1]) : named}</p>
-        <ShadeKey starts={starts} written={starts.map((start) => withMinus(writeStart(start)))} range={messages.range} over={messages.over} />
-      </div>
-    </div>
+    <ChartFigure
+      ref={ref}
+      data-slot="heat-grid"
+      {...props}
+      className={styles.root({ className })}
+      chartId={id}
+      styles={styles}
+      frameRef={frameRef}
+      summary={messages.summary(rows.length, columns.length, named)}
+      readout={shown ? describe(rows[shown[0]]!, shown[1]) : named}
+      legend={<ShadeKey starts={starts} written={starts.map((start) => withMinus(writeStart(start)))} range={messages.range} over={messages.over} />}
+    >
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- a table keeps its row and column semantics, as the date picker's does */}
+      <table role="grid"
+        {...grid}
+        onFocus={grid.onFocus}
+        onKeyDown={grid.onKeyDown}
+        aria-label={label}
+        // Wider than its room only when its cells are as narrow as they can be. A page that is not measured, such as a print, has all of it.
+        width={least > width + 1 ? least * zoom : '100%'}
+        className={styles.grid({ class: onCellSelect && 'cursor-pointer' })}
+        onMouseOver={(event) => cursor.point(cellAt(event))}
+        onClick={(event) => {
+          const cell = cellAt(event);
+          if (!cell) return;
+          cursor.moveTo(cell);
+          select?.(cell);
+        }}
+      >
+        <thead>
+          <tr>
+            <td aria-hidden="true" width={layout.names * zoom} />
+            {columns.map((column, i) => {
+              const lines = layout.heads[i];
+              return (
+                <th key={i} scope="col" aria-label={column} className={styles.column({ class: cn(shown?.[1] === i && 'text-content-primary') })}>
+                  <span aria-hidden="true" className={layout.turned ? 'inline-block rotate-180 [writing-mode:vertical-rl]' : 'whitespace-nowrap'}>
+                    {lines?.map((line, at) => <span key={at} className="block">{line}</span>)}
+                  </span>
+                </th>
+              );
+            })}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, i) => (
+            <Row key={i} id={`${id}-${i}`} row={row} columns={columns.length} starts={starts} name={cutName(measure, row.name, layout.names - SPACE)} write={layout.write} describe={describe} active={shown?.[0] === i ? shown[1] : undefined} />
+          ))}
+        </tbody>
+      </table>
+    </ChartFigure>
   );
 }
 

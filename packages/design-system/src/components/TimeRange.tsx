@@ -17,6 +17,7 @@ import { useMessages } from './LocaleProvider';
 import { timeRange as timeRangeMessages } from '../messages/en/controls';
 import { withLabels } from '../messages/messages';
 import type { Labels } from '../messages/messages';
+import { HOUR } from '../constants/time';
 
 export interface TimeRangeState {
   /** The page's clock, as the provider was given it. */
@@ -94,7 +95,7 @@ export function TimeRangeProvider({ now, defaultPresetId = '1h', range: rangePro
   );
   const initial = presets.find((preset) => preset.id === defaultPresetId) ?? presets[0];
   const [owned, setOwned] = useState<{ range: TimeRange; presetId: string | null }>(() => ({
-    range: initial ? presetRange(initial, now) : { from: now - 3_600_000, to: now },
+    range: initial ? presetRange(initial, now) : { from: now - HOUR, to: now },
     presetId: initial?.id ?? null,
   }));
   const [cursor, setCursor] = useState<number | null>(null);
