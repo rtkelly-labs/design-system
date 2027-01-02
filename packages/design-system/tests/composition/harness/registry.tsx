@@ -4,7 +4,7 @@ import { Fragment, type ReactNode } from 'react';
 import {
   Avatar, Badge, BoxPlot, Button, Card, Checkbox, DataTable, DeltaValue, DumbbellChart, EmptyState, FieldAction, Fieldset, FilterBar, FreshnessIndicator, FunnelChart, HeatGrid, IdChip,
   Inline, Input, ItemList, ItemListGroup, ItemListItem, MetadataGrid, NoteBlock, PageState, Pagination, Progress, Radio, RadioGroup, RankChart, ResourceState, SegmentedControl, Select, SettingsIcon,
-  Sparkline, Spinner, Stack, StatCard, StatusMark, Switch, Tabs, TabsList, TabsTab, Tag, TimeRangePicker, TimeRangeProvider, Toolbar,
+  Sparkline, Spinner, Stack, StatCard, StatusMark, Switch, Tabs, TabsList, TabsTab, Tag, TimeRangePicker, TimeRangeProvider, Toolbar, WaterfallChart,
 } from '../../../src/index';
 import type { AccentToken, CompositionGap, ControlSize, InlineAlign, InlineJustify } from '../../../src/index';
 import { valueOf, type PartName, type SceneNode, type Words } from '../vocabulary';
