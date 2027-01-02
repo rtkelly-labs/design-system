@@ -117,34 +117,6 @@ const componentFiles = walk(path.join(PKG, 'src/components'), /^[A-Z][A-Za-z]*\.
   (f) => !f.endsWith('.test.tsx'),
 );
 
-/**
- * Components the extractor documents wrongly, read instead through a shim that
- * types a stand-in component with the real props interface.
- *
- * `BarChart` is the one: `BarChart.tsx` re-exports visx's `ParentSize` as
- * `ResponsiveChartContainer`, and react-docgen-typescript — with exactly the
- * options Storybook uses — attributes `ParentSize`'s seven props
- * (`initialSize`, `ignoreDimensions`, …) to `BarChart` and none of its own.
- * `check:docgen-props` counts props rather than checking whose they are, so
- * it passes (issue 312). Delete the entry when the extractor sees
- * `BarChartProps` on the real file.
- */
-const SHIMS: Record<string, { props: string; from: string }> = {
-  BarChart: { props: 'BarChartProps', from: 'src/components/BarChart.tsx' },
-};
-const SHIM_DIR = path.join(SITE, 'node_modules/.cache/docgen-shims');
-mkdirSync(SHIM_DIR, { recursive: true });
-const shimFiles = Object.entries(SHIMS).map(([name, { props, from }]) => {
-  const file = path.join(SHIM_DIR, `${name}.tsx`);
-  const target = path.join(PKG, from).replace(/\.tsx$/, '');
-  writeFileSync(
-    file,
-    `import type { ${props} } from '${target}';\n` +
-      `/** shim */\nexport function ${name}(props: ${props}) { return null; }\n`,
-  );
-  return file;
-});
-
 interface PropRow {
   name: string;
   type: string;
@@ -170,10 +142,8 @@ function typeText(type: { name: string; raw?: string; value?: unknown }): string
 
 const started = Date.now();
 const docs: Record<string, ComponentDoc> = {};
-const parsed = parser.parse([...componentFiles, ...shimFiles]);
-const isShim = (file: string) => file.startsWith(SHIM_DIR);
+const parsed = parser.parse(componentFiles);
 for (const doc of parsed) {
-  if (doc.displayName in SHIMS && !isShim(doc.filePath)) continue;
   const rows: PropRow[] = Object.values(doc.props)
     .map((p) => ({
       name: p.name,
@@ -186,11 +156,10 @@ for (const doc of parsed) {
     .sort((a, b) => Number(b.required) - Number(a.required) || a.name.localeCompare(b.name));
   const existing = docs[doc.displayName];
   if (existing && existing.props.length >= rows.length) continue;
-  const shim = SHIMS[doc.displayName];
   docs[doc.displayName] = {
     name: doc.displayName,
-    description: (shim ? '' : doc.description).trim(),
-    file: shim ? shim.from : path.relative(PKG, doc.filePath),
+    description: doc.description.trim(),
+    file: path.relative(PKG, doc.filePath),
     props: rows,
   };
 }

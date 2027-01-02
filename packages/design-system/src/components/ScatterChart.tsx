@@ -1,6 +1,7 @@
 'use client';
 
-import { scaleLinear } from '@visx/scale';
+import { extent } from 'd3-array';
+import { scaleLinear } from 'd3-scale';
 import { useCallback, useMemo, useState, type HTMLAttributes, type MouseEvent, type RefAttributes } from 'react';
 import { pointIn, stepAlong, useChartCursor } from '../hooks/useChartCursor';
 import { useControllableState } from '../hooks/useControllableState';
@@ -112,10 +113,8 @@ const roundTo = (value: number, side: number) => {
 };
 
 /** From zero to the values, or past zero to the ones on its other side. */
-const extent = (values: readonly number[]): [number, number] => {
-  let low = 0;
-  let high = 0;
-  for (const value of values) { if (value < low) low = value; if (value > high) high = value; }
+const fromZero = (values: readonly number[]): [number, number] => {
+  const [low, high] = extent([0, ...values]) as [number, number];
   return [low, high === low ? low + 1 : high];
 };
 
@@ -195,11 +194,11 @@ export function ScatterChart(
     () => given.filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y)).sort((a, b) => a.x - b.x || a.y - b.y),
     [given],
   );
-  const domains = useMemo(() => ({ x: extent(points.map((point) => point.x)), y: extent(points.map((point) => point.y)) }), [points]);
+  const domains = useMemo(() => ({ x: fromZero(points.map((point) => point.x)), y: fromZero(points.map((point) => point.y)) }), [points]);
   const innerHeight = Math.max(10, height - MARGIN.top - MARGIN.bottom);
   const { x, y, xTicks, yTicks, writeX, writeY, left, innerWidth } = useMemo(() => {
     const fit = (domain: [number, number], along: 'x' | 'y', length: number, write: ((value: number) => string) | undefined) => {
-      const fitted = fitTicks(measure, () => scaleLinear<number>({ domain, range: along === 'x' ? [0, length] : [length, 0] }), (ticks) => write ?? axisNumbers(ticks, locale), along, length);
+      const fitted = fitTicks(measure, () => scaleLinear(domain, along === 'x' ? [0, length] : [length, 0]), (ticks) => write ?? axisNumbers(ticks, locale), along, length);
       return { ...fitted, widest: widest(measure, fitted.ticks.map(fitted.write)) };
     };
     const up = fit(domains.y, 'y', innerHeight, givenFormatY);

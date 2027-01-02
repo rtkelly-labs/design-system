@@ -4,9 +4,9 @@ export const barChart: ComponentPageDef = {
   slug: 'bar-chart',
   name: 'BarChart',
   lede:
-    'A categorical bar chart drawn with visx. Its SVG is deterministic, with 2px edges, fills taken from roles, and mono axis labels. It redraws for the level through CSS custom properties, so switching the theme needs no re-render.',
+    'A categorical bar chart. Its SVG is deterministic, with 2px edges, fills taken from roles, and mono axis labels. It redraws for the level through CSS custom properties, so switching the theme needs no re-render.',
   props: ['BarChart'],
-  keywords: 'chart graph bars visx svg data visualisation visualization horizontal responsive accent grouped stacked series target',
+  keywords: 'chart graph bars svg data visualisation visualization horizontal responsive accent grouped stacked series target',
   examples: [
     {
       id: 'basic',

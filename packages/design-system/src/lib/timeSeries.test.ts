@@ -96,12 +96,13 @@ describe('timeSeries', () => {
   it('builds paths per run and curve', () => {
     const run = [{ x: 0, y: 0 }, { x: 10, y: 10 }, { x: 20, y: 0 }];
     expect(linePath([run])).toBe('M0,0L10,10L20,0');
-    expect(linePath([run], 'step')).toBe('M0,0L5,0L5,10L10,10L15,10L15,0L20,0');
+    expect(linePath([run], 'step')).toBe('M0,0L5,0L5,10L15,10L15,0L20,0');
     const monotone = linePath([run], 'monotone');
     expect(monotone.startsWith('M0,0C')).toBe(true);
     // A peak gets a flat tangent: no overshoot above y=10.
     expect(monotone).toContain(',10,10');
-    expect(linePath([[{ x: 0, y: 0 }], [{ x: 5, y: 5 }, { x: 6, y: 6 }]])).toBe('M0,0M5,5L6,6');
+    // Closed, so that a reading between two gaps is a dot and not nothing.
+    expect(linePath([[{ x: 0, y: 0 }], [{ x: 5, y: 5 }, { x: 6, y: 6 }]])).toBe('M0,0ZM5,5L6,6');
     expect(areaPath([[{ x: 0, y0: 10, y1: 2 }, { x: 10, y0: 10, y1: 4 }]])).toBe('M0,2L10,4L10,10L0,10Z');
   });
 
@@ -211,7 +212,7 @@ describe('pointsAlong', () => {
     await fc.assert(fc.property(run, fc.constantFrom('linear' as const, 'step' as const, 'monotone' as const), (points, curve) => {
       const along = pointsAlong([points], curve, 800)[0]!;
       // Every corner and end that is in the path, without the handles of its curves.
-      const drawn = [...linePath([points], curve).matchAll(/(?:[ML]|C(?:[^,]+,){4})([^,MLC]+),([^,MLC]+)/g)].map(([, x, y]) => [Number(x), Number(y)] as const);
+      const drawn = [...linePath([points], curve).matchAll(/(?:[ML]|C(?:[^,]+,){4})([^,MLCZ]+),([^,MLCZ]+)/g)].map(([, x, y]) => [Number(x), Number(y)] as const);
       for (const [x, y] of drawn) expect(Math.min(...along.map((point) => Math.hypot(point.x - x, point.y - y)))).toBeLessThan(0.02);
       for (const [k, to] of points.slice(1).entries()) {
         const from = points[k]!;

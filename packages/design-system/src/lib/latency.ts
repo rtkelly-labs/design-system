@@ -20,6 +20,7 @@
  * Everything here is pure: no clock, no randomness.
  */
 
+import { bisector, bisectRight, extent, quantileSorted } from 'd3-array';
 import type { TimeRange } from './timeRange';
 import { formatTraceDuration } from './trace';
 
@@ -109,17 +110,7 @@ export function linearBuckets(min: number, max: number, count: number): number[]
 /** The index of the bucket `value` falls in, clamped to the ends. -1 when there are no buckets. */
 export function bucketIndex(value: number, edges: readonly number[]): number {
   const last = edges.length - 2;
-  if (last < 0) return -1;
-  if (value < edges[1]!) return 0;
-  if (value >= edges[last]!) return last;
-  let lo = 0;
-  let hi = last;
-  while (lo < hi) {
-    const mid = (lo + hi + 1) >> 1;
-    if (edges[mid]! <= value) lo = mid;
-    else hi = mid - 1;
-  }
-  return lo;
+  return last < 0 ? -1 : Math.max(0, Math.min(last, bisectRight(edges, value) - 1));
 }
 
 /**
@@ -143,13 +134,7 @@ function sorted(samples: readonly number[]): number[] {
   return samples.filter(finite).sort((a, b) => a - b);
 }
 
-function interpolate(ordered: readonly number[], p: number): number {
-  if (!ordered.length || !finite(p)) return Number.NaN;
-  const rank = (Math.max(0, Math.min(100, p)) / 100) * (ordered.length - 1);
-  const below = Math.floor(rank);
-  const above = Math.min(ordered.length - 1, below + 1);
-  return ordered[below]! + (ordered[above]! - ordered[below]!) * (rank - below);
-}
+const interpolate = (ordered: number[], p: number): number => quantileSorted(ordered, p / 100) ?? Number.NaN;
 
 /**
  * The `p`th percentile (0–100) of `samples`, by linear interpolation between
@@ -201,14 +186,8 @@ export function shareAbove(samples: readonly number[], threshold: number): numbe
 
 /** The smallest and largest finite, positive value; null when there is none. */
 export function latencyExtent(values: Iterable<number>): { min: number; max: number } | null {
-  let min = Number.POSITIVE_INFINITY;
-  let max = Number.NEGATIVE_INFINITY;
-  for (const value of values) {
-    if (!finite(value) || value <= 0) continue;
-    if (value < min) min = value;
-    if (value > max) max = value;
-  }
-  return max >= min ? { min, max } : null;
+  const [min, max] = extent(values, (value) => (finite(value) && value > 0 ? value : undefined));
+  return min === undefined ? null : { min, max };
 }
 
 /**
@@ -231,6 +210,9 @@ export function logTicks(min: number, max: number, target = 6): number[] {
   }
   return [];
 }
+
+/** The first bucket that starts past a time. */
+const columnAfter = bisector<TimeRange, number>(({ from }) => from).right;
 
 /**
  * Place `points` on a time × latency grid. A point outside every time bucket
@@ -255,14 +237,8 @@ export function heatmapCells(points: readonly LatencyPoint[], timeBuckets: reado
   for (const point of points) {
     if (!point || !finite(point.time) || !finite(point.value)) continue;
     if (point.time < first || point.time > end) continue;
-    let lo = 0;
-    let hi = columns - 1;
-    while (lo < hi) {
-      const mid = (lo + hi + 1) >> 1;
-      if (timeBuckets[mid]!.from <= point.time) lo = mid;
-      else hi = mid - 1;
-    }
-    const cell = cells[lo * rows + bucketIndex(point.value, latencyEdges)]!;
+    const column = columnAfter(timeBuckets, point.time) - 1;
+    const cell = cells[column * rows + bucketIndex(point.value, latencyEdges)]!;
     cell.count += 1;
     total += 1;
     if (cell.count > max) max = cell.count;

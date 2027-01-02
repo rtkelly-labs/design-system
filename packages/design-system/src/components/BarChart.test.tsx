@@ -107,7 +107,7 @@ describe('BarChart', () => {
       <BarChart data={SAMPLE_DATA} onBarClick={onBarClick} />,
     );
 
-    const bars = container.querySelectorAll('rect.visx-bar');
+    const bars = container.querySelectorAll('[data-part="bar"]');
     expect(bars.length).toBe(3);
 
     fireEvent.click(bars[1]);
@@ -119,7 +119,7 @@ describe('BarChart', () => {
       <BarChart data={SAMPLE_DATA} orientation="horizontal" />,
     );
 
-    const bars = container.querySelectorAll('rect.visx-bar');
+    const bars = container.querySelectorAll('[data-part="bar"]');
     expect(bars.length).toBe(3);
     const [alpha, beta, gamma] = [...bars].map((bar) => Number(bar.getAttribute('width')));
     // The bars run along the page, each as long as its value.
@@ -132,12 +132,12 @@ describe('BarChart', () => {
     const data = [{ label: 'up', value: 10 }, { label: 'down', value: -10 }];
     const box = (bar: Element, at: string) => Number(bar.getAttribute(at));
 
-    const vertical = render(<BarChart data={data} />).container.querySelectorAll('rect.visx-bar');
+    const vertical = render(<BarChart data={data} />).container.querySelectorAll('[data-part="bar"]');
     expect(box(vertical[1], 'height')).toBeGreaterThan(0);
     expect(box(vertical[1], 'height')).toBeCloseTo(box(vertical[0], 'height'));
     expect(box(vertical[1], 'y')).toBeCloseTo(box(vertical[0], 'y') + box(vertical[0], 'height'));
 
-    const horizontal = render(<BarChart data={data} orientation="horizontal" />).container.querySelectorAll('rect.visx-bar');
+    const horizontal = render(<BarChart data={data} orientation="horizontal" />).container.querySelectorAll('[data-part="bar"]');
     expect(box(horizontal[1], 'width')).toBeGreaterThan(0);
     expect(box(horizontal[0], 'x')).toBeCloseTo(box(horizontal[1], 'x') + box(horizontal[1], 'width'));
   });
@@ -145,7 +145,7 @@ describe('BarChart', () => {
   it('keeps negative bars on their own side when there is hardly room to draw', () => {
     const data = [{ label: 'up', value: 10 }, { label: 'down', value: -10 }];
     for (const size of [{ height: 80 }, { orientation: 'horizontal', width: 170 }] as const) {
-      const [up, down] = render(<BarChart data={data} {...size} />).container.querySelectorAll('rect.visx-bar');
+      const [up, down] = render(<BarChart data={data} {...size} />).container.querySelectorAll('[data-part="bar"]');
       const horizontal = 'width' in size;
       const at = (bar: Element) => Number(bar.getAttribute(horizontal ? 'x' : 'y'));
       expect(Number(down.getAttribute(horizontal ? 'width' : 'height'))).toBeGreaterThan(0);
@@ -172,7 +172,7 @@ describe('BarChart', () => {
   it('gives a series one colour, in every bar and in the key, whatever order the rows are in', () => {
     const { container } = render(<BarChart data={PARTS} />);
     const fill = (of: Element | null | undefined) => of?.getAttribute('fill');
-    const bars = [...container.querySelectorAll('rect.visx-bar')].map(fill);
+    const bars = [...container.querySelectorAll('[data-part="bar"]')].map(fill);
     const key = [...container.querySelectorAll('[data-part="key"]')].map((entry) => fill(entry.querySelector('rect')));
     expect(key[0]).not.toBe(key[1]);
     expect(bars).toEqual([key[0], key[1], key[1], key[0]]);
@@ -187,7 +187,7 @@ describe('BarChart', () => {
   it('keeps a target on the axis, and says what it is', () => {
     const { container } = render(<BarChart data={SAMPLE_DATA} target={{ value: 400, label: 'Target' }} />);
     const line = container.querySelector('[data-part="target"]')!;
-    const bar = container.querySelectorAll('rect.visx-bar')[1]!;
+    const bar = container.querySelectorAll('[data-part="bar"]')[1]!;
     expect(Number(line.getAttribute('y1'))).toBeGreaterThanOrEqual(0);
     expect(Number(line.getAttribute('y1'))).toBeLessThan(Number(bar.getAttribute('y')));
     expect(inKey(container)).toEqual(['Target: 400']);
@@ -198,7 +198,7 @@ describe('BarChart', () => {
     const label = (value: number, props: Partial<BarChartProps>) => {
       const { container } = render(<BarChart data={[{ label: 'up', value: -value }, { label: 'down', value }]} {...props} />);
       // The value is the text beside its bar; the axes print theirs elsewhere.
-      const bar = container.querySelectorAll('rect.visx-bar')[1];
+      const bar = container.querySelectorAll('[data-part="bar"]')[1];
       const text = container.querySelectorAll('[data-part="value"]')[1]!;
       return { bar, text, x: Number(text.getAttribute('x')), y: Number(text.getAttribute('y')) };
     };
@@ -226,7 +226,7 @@ describe('BarChart', () => {
 
   it('scales a chart whose values are all negative, or all zero', () => {
     const heights = (values: number[]) =>
-      [...render(<BarChart data={values.map((value, i) => ({ label: `c${i}`, value }))} />).container.querySelectorAll('rect.visx-bar')]
+      [...render(<BarChart data={values.map((value, i) => ({ label: `c${i}`, value }))} />).container.querySelectorAll('[data-part="bar"]')]
         .map((bar) => Number(bar.getAttribute('height')));
     const [small, large] = heights([-2, -8]);
     expect(small).toBeGreaterThan(0);
@@ -238,9 +238,9 @@ describe('BarChart', () => {
     const { container } = render(<BarChart data={SAMPLE_DATA} />);
 
     expect(container.querySelector('svg')?.getAttribute('role')).toBe('img');
-    const bar = container.querySelector('rect.visx-bar');
+    const bar = container.querySelector('[data-part="bar"]');
     expect(bar?.getAttribute('tabindex')).toBeNull();
-    expect(bar?.getAttribute('class')).not.toContain('cursor-pointer');
+    expect(bar?.getAttribute('class') ?? '').not.toContain('cursor-pointer');
   });
 
   it('describes a picture by its bars, whatever it is called', () => {
@@ -320,7 +320,7 @@ describe('BarChart', () => {
   it('turns sideways when the names do not fit under the bars, and keeps them whole', () => {
     const services = ['checkout-api', 'notifications', 'identity', 'image-resizer'].map((label, i) => ({ label, value: 10 - i }));
     const across = (width: number) => {
-      const bars = [...render(<BarChart data={services} width={width} />).container.querySelectorAll('rect.visx-bar')];
+      const bars = [...render(<BarChart data={services} width={width} />).container.querySelectorAll('[data-part="bar"]')];
       return new Set(bars.map((bar) => bar.getAttribute('x'))).size === 1;
     };
     expect(across(640)).toBe(false);

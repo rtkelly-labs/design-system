@@ -1,12 +1,9 @@
 'use client';
 
-import { GridColumns, GridRows } from '@visx/grid';
-import { Group } from '@visx/group';
+import { scaleBand, scaleLinear } from 'd3-scale';
 import { CHART_TEXT, chartFrame, useChartZoom } from '../hooks/useChartZoom';
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth';
 import { useTextWidth } from '../hooks/useTextWidth';
-import { scaleBand, scaleLinear } from '@visx/scale';
-import { Bar } from '@visx/shape';
 import {
   type KeyboardEvent,
   type Ref,
@@ -158,7 +155,7 @@ function layOut({ names, slots, ends: barEnds, target, width, height: wanted, or
   const atLeast = (side: 'top' | 'right' | 'bottom' | 'left', needed: number) => Math.max(given?.[side] ?? 0, needed);
 
   const axisFor = (plot: number, along: 'x' | 'y', range: [number, number]) =>
-    fitTicks(measure, () => scaleLinear<number>({ domain, range }), (ticks) => axisNumbers(ticks, locale), along, plot, { nice: !valueDomain });
+    fitTicks(measure, () => scaleLinear(domain, range), (ticks) => axisNumbers(ticks, locale), along, plot, { nice: !valueDomain });
   const top = atLeast('top', PAD + keyHeight + (showValues ? 16 : 6));
   const bottomFor = (rows: number) => atLeast('bottom', PAD + 8 + LINE * rows);
   // What the axis takes beside upright bars. How much is under it is not known yet, so it is the widest for names of one
@@ -295,11 +292,7 @@ function BarChartCanvas({
     width, height: outerHeight / zoom, orientation, showValues, valueDomain, formatValue, margin: customMargin, measure, locale,
   });
 
-  const categoryScale = scaleBand<string>({
-    domain: categories,
-    range: isHorizontal ? [0, yMax] : [0, xMax],
-    padding: CLEAR,
-  });
+  const categoryScale = scaleBand(categories, [0, isHorizontal ? yMax : xMax]).padding(CLEAR);
   const thick = categoryScale.bandwidth() / slots;
   const along = ({ category, slot }: { category: number; slot: number }) => (categoryScale(categories[category]!) ?? 0) + slot * thick;
   /** A bar's box, whichever way it runs. */
@@ -369,7 +362,7 @@ function BarChartCanvas({
   const barProps = (d: BarChartDatum, index: number) =>
     interactive
       ? {
-          innerRef: (el: SVGRectElement | null) => {
+          ref: (el: SVGRectElement | null) => {
             bars.current[index] = el;
           },
           role: 'button',
@@ -425,33 +418,20 @@ function BarChartCanvas({
           </g>
         );
       })}
-      <Group left={margin.left} top={margin.top}>
-        {showGrid &&
-          (isHorizontal ? (
-            <GridColumns
-              scale={valueScale}
-              tickValues={ticks}
-              height={yMax}
-              stroke="var(--ds-border-subtle)"
-              strokeWidth={1}
-            />
-          ) : (
-            <GridRows
-              scale={valueScale}
-              tickValues={ticks}
-              width={xMax}
-              stroke="var(--ds-border-subtle)"
-              strokeWidth={1}
-            />
-          ))}
+      <g transform={`translate(${margin.left}, ${margin.top})`}>
+        {showGrid && ticks.map((tick) => {
+          const at = valueScale(tick);
+          const ends = isHorizontal ? { x1: at, x2: at, y1: 0, y2: yMax } : { x1: 0, x2: xMax, y1: at, y2: at };
+          return <line key={tick} data-part={isHorizontal ? 'grid-column' : 'grid-row'} {...ends} stroke="var(--ds-border-subtle)" strokeWidth={1} shapeRendering="crispEdges" />;
+        })}
 
         {data.map((d, index) => (
-          <Group key={`bar-${d.label}-${index}`}>
+          <g key={`bar-${d.label}-${index}`}>
             {/* On hover, the whole name and the exact value. */}
             <title>{said(d)}</title>
-            <Bar {...boxOf(places[index]!)} fill={fillOf(d)} stroke="var(--ds-border-strong)" strokeWidth={2} {...barProps(d, index)} />
+            <rect data-part="bar" {...boxOf(places[index]!)} fill={fillOf(d)} stroke="var(--ds-border-strong)" strokeWidth={2} {...barProps(d, index)} />
             {texture(d.series, boxOf(places[index]!))}
-          </Group>
+          </g>
         ))}
 
         {/* Zero is no longer an edge of the plot, so it is drawn as the line the bars leave from. */}
@@ -477,13 +457,13 @@ function BarChartCanvas({
             ? <text key={tick} x={valueScale(tick)} y={yMax + 8} textAnchor="middle" dominantBaseline="hanging">{writeTick(tick)}</text>
             : <text key={tick} x={-8} y={valueScale(tick)} textAnchor="end" dominantBaseline="central">{writeTick(tick)}</text>)}
         </g>
-      </Group>
+      </g>
     </svg>
   );
 }
 
 /**
- * Brutalist categorical bar chart built with Visx primitives.
+ * Brutalist categorical bar chart.
  *
  * Emits high-contrast, deterministic SVG geometry with 2px borders, theme-driven fills,
  * and monospace axis coordinates. Supports vertical and horizontal layouts and

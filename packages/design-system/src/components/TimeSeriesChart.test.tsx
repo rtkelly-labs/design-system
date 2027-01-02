@@ -230,7 +230,9 @@ describe('TimeSeriesChart', () => {
       expect(linear).not.toContain('C');
       expect(monotone).toContain('C');
       expect(step).not.toBe(linear);
-      expect(step.match(/L/g)!.length).toBe(linear.match(/L/g)!.length * 3);
+      // Every line of a step runs along the chart or straight up it.
+      const corners = [...step.matchAll(/[ML]([^,MLZ]+),([^,MLZ]+)/g)].map(([, x, y]) => [x, y]);
+      expect(corners.slice(1).every(([x, y], i) => x === corners[i]![0] || y === corners[i]![1])).toBe(true);
     });
 
     it('applies stroke width, fill opacity and point markers', () => {

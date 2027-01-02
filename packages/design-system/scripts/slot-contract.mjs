@@ -60,7 +60,6 @@ export const ALIASES = {
   ServerErrorPage: { kind: 'delegate', slot: 'status-page', reason: 'StatusPage with the 500 copy.' },
   LoremIpsumPost: { kind: 'delegate', slot: 'blog-post', reason: 'A fixture post; renders BlogPost.' },
   CodeTabs: { kind: 'delegate', slot: 'tabs', reason: 'Renders Tabs, so the root is tabs and its parts are tabs-*.' },
-  ResponsiveChartContainer: { kind: 'data-carrier', reason: 'A re-export of visx ParentSize, not an element of ours.' },
   CodeBlockAttachment: { kind: 'data-carrier', reason: 'A context object CodeTabs provides to CodeBlock; renders nothing.' },
   Path: { kind: 'data-carrier', reason: 'An MDX item FlowDiagram reads as data.' },
   Event: { kind: 'data-carrier', reason: 'An MDX item Timeline reads as data.' },

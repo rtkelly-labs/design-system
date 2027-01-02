@@ -6,6 +6,8 @@
  * Nothing here reads the clock or the DOM, so every function is a pure
  * function of its arguments and can be tested without a browser.
  */
+import { bisectLeft, bisector, extent } from 'd3-array';
+import { area, curveLinear, curveMonotoneX, curveStep, line } from 'd3-shape';
 import { normaliseRange, type TimeRange } from './timeRange';
 
 /** One sample: epoch milliseconds and a value, or `null` for a gap. */
@@ -58,18 +60,10 @@ export function cleanPoints(points: ReadonlyArray<TimeSeriesPoint>): ReadonlyArr
     .sort((a, b) => a[0] - b[0]);
 }
 
-/** The first and last sample time across every series, or null with no samples. */
-function dataExtent(series: ReadonlyArray<{ points: ReadonlyArray<TimeSeriesPoint> }>): TimeRange | null {
-  let from = Infinity;
-  let to = -Infinity;
-  for (const { points } of series) {
-    for (const [time] of points) {
-      if (!Number.isFinite(time)) continue;
-      if (time < from) from = time;
-      if (time > to) to = time;
-    }
-  }
-  return from <= to ? { from, to } : null;
+/** The least and the most of what is finite, or `undefined` when nothing is. */
+function finiteExtent(values: Iterable<number>): [least: number, most: number] | undefined {
+  const [least, most] = extent(values, (value) => (Number.isFinite(value) ? value : undefined));
+  return least === undefined ? undefined : [least, most];
 }
 
 /** Half the width given to a domain that would otherwise be a single instant. */
@@ -84,23 +78,14 @@ export function resolveTimeDomain(
   shared: TimeRange | null | undefined,
   series: ReadonlyArray<{ points: ReadonlyArray<TimeSeriesPoint> }>,
 ): TimeRange | null {
-  const range = normaliseRange(explicit) ?? normaliseRange(shared) ?? dataExtent(series);
-  if (!range) return null;
-  if (range.to > range.from) return range;
-  return { from: range.from - MIN_HALF_SPAN, to: range.to + MIN_HALF_SPAN };
+  const given = normaliseRange(explicit) ?? normaliseRange(shared);
+  const [from, to] = given ? [given.from, given.to] : (finiteExtent(series.flatMap(({ points }) => points.map(([time]) => time))) ?? []);
+  if (from === undefined || to === undefined) return null;
+  return to > from ? { from, to } : { from: from - MIN_HALF_SPAN, to: to + MIN_HALF_SPAN };
 }
 
 /** Index of the first point with `time >= target`, or `points.length`. */
-export function lowerBound(points: ReadonlyArray<Timed>, target: number): number {
-  let lo = 0;
-  let hi = points.length;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (points[mid]![0] < target) lo = mid + 1;
-    else hi = mid;
-  }
-  return lo;
-}
+export const lowerBound = bisector<Timed, number>(([time]) => time).left;
 
 /** The points inside `range`. */
 export function pointsInRange<Point extends Timed>(points: ReadonlyArray<Point>, range: TimeRange): ReadonlyArray<Point> {
@@ -122,29 +107,17 @@ export function clipPoints(points: ReadonlyArray<TimeSeriesPoint>, range: TimeRa
   return points.slice(start, Math.min(points.length, end + 1));
 }
 
+/** Of the place where `time` would go among `count` in order and the one before it, the nearer. Earlier wins a tie, and -1 is for none. */
+const nearer = (after: number, count: number, at: (index: number) => number, time: number) =>
+  after === count || (after > 0 && time - at(after - 1) <= at(after) - time) ? after - 1 : after;
+
 /** Index of the point nearest `time` (earlier wins a tie), or -1 with no points. */
-export function nearestIndex(points: ReadonlyArray<TimeSeriesPoint>, time: number): number {
-  if (!points.length) return -1;
-  const after = lowerBound(points, time);
-  if (after === 0) return 0;
-  if (after === points.length) return points.length - 1;
-  return time - points[after - 1]![0] <= points[after]![0] - time ? after - 1 : after;
-}
+export const nearestIndex = (points: ReadonlyArray<TimeSeriesPoint>, time: number): number =>
+  nearer(lowerBound(points, time), points.length, (index) => points[index]![0], time);
 
 /** Index of the value in sorted `times` nearest `time` (earlier wins a tie), or -1 when empty. */
-export function nearestTimeIndex(times: readonly number[], time: number): number {
-  if (!times.length) return -1;
-  let lo = 0;
-  let hi = times.length;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (times[mid]! < time) lo = mid + 1;
-    else hi = mid;
-  }
-  if (lo === 0) return 0;
-  if (lo === times.length) return times.length - 1;
-  return time - times[lo - 1]! <= times[lo]! - time ? lo - 1 : lo;
-}
+export const nearestTimeIndex = (times: readonly number[], time: number): number =>
+  nearer(bisectLeft(times, time), times.length, (index) => times[index]!, time);
 
 /** Every distinct sample time across `series`, sorted. */
 export function unionTimes(series: ReadonlyArray<ReadonlyArray<TimeSeriesPoint>>): number[] {
@@ -212,17 +185,10 @@ export function summarisePoints(points: ReadonlyArray<TimeSeriesPoint>): SeriesS
  * The y domain before rounding: from zero, or from the minimum when values go
  * negative, to the largest value or threshold. Never zero-height.
  */
-export function valueDomain(values: Iterable<number>, thresholds: Iterable<number> = []): [number, number] {
-  let min = 0;
-  let max = -Infinity;
-  for (const value of values) {
-    if (!Number.isFinite(value)) continue;
-    if (value < min) min = value;
-    if (value > max) max = value;
-  }
-  for (const value of thresholds) if (Number.isFinite(value) && value > max) max = value;
-  if (!Number.isFinite(max) || max <= min) max = min + 1;
-  return [min, max];
+export function valueDomain(values: readonly number[], thresholds: readonly number[] = []): [number, number] {
+  const [min] = finiteExtent([0, ...values])!;
+  const [, max] = finiteExtent([...values, ...thresholds]) ?? [0, min];
+  return [min, max > min ? max : min + 1];
 }
 
 /** `950`, `1.25k`, `3.4M`, `0.042`: a compact value label, three significant digits. */
@@ -261,39 +227,8 @@ export interface PlotBand {
   y1: number;
 }
 
-const r = (value: number) => Math.round(value * 100) / 100;
-
-const sign = (value: number) => (value < 0 ? -1 : 1);
-
-/**
- * Tangents for a monotone cubic through `points` — the Steffen/Fritsch–Carlson
- * rule d3's `curveMonotoneX` uses, so the curve never overshoots a sample.
- */
-function monotoneTangents(points: readonly PlotPoint[]): number[] {
-  const n = points.length;
-  const slopes: number[] = [];
-  for (let k = 0; k < n - 1; k += 1) {
-    const h = points[k + 1]!.x - points[k]!.x;
-    slopes.push(h === 0 ? 0 : (points[k + 1]!.y - points[k]!.y) / h);
-  }
-  const tangents: number[] = new Array<number>(n).fill(0);
-  for (let k = 1; k < n - 1; k += 1) {
-    const h0 = points[k]!.x - points[k - 1]!.x;
-    const h1 = points[k + 1]!.x - points[k]!.x;
-    const s0 = slopes[k - 1]!;
-    const s1 = slopes[k]!;
-    const p = h0 + h1 === 0 ? 0 : (s0 * h1 + s1 * h0) / (h0 + h1);
-    tangents[k] = (sign(s0) + sign(s1)) * Math.min(Math.abs(s0), Math.abs(s1), 0.5 * Math.abs(p)) || 0;
-  }
-  // Ends: one-sided, as d3's slope2.
-  const end = (k: number, neighbour: number, slope: number) => {
-    const h = points[neighbour]!.x - points[k]!.x;
-    return h === 0 ? tangents[neighbour]! : (3 * slope - tangents[neighbour]!) / 2;
-  };
-  tangents[0] = end(0, 1, slopes[0]!);
-  tangents[n - 1] = end(n - 1, n - 2, slopes[n - 2]!);
-  return tangents;
-}
+/** d3's monotone cubic never goes past a sample. */
+const CURVES = { linear: curveLinear, monotone: curveMonotoneX, step: curveStep } as const satisfies Record<TimeSeriesCurve, unknown>;
 
 /**
  * Places along each run as `linePath` draws it, with a curve cut at least every 4px of the chart's width. A curve only rises or
@@ -301,68 +236,41 @@ function monotoneTangents(points: readonly PlotPoint[]): number[] {
  */
 export function pointsAlong(segments: ReadonlyArray<readonly PlotPoint[]>, curve: TimeSeriesCurve, width: number): PlotPoint[][] {
   return segments.map((points) => {
-    const tangents = curve === 'monotone' && points.length > 2 ? monotoneTangents(points) : undefined;
-    return points.flatMap((b, k) => {
-      const a = points[k - 1];
-      if (a && curve === 'step') return [a.y, b.y].map((y) => ({ x: (a.x + b.x) / 2, y })).concat(b);
-      if (!a || !tangents) return [b];
-      const h = (b.x - a.x) / 3;
-      // The reading before the chart's first, or after its last, can be very far from it.
-      const first = Math.max(a.x, 0);
-      const count = Math.max(0, Math.ceil((Math.min(b.x, width + 4) - first) / 4));
-      return Array.from({ length: count }, (_, i) => {
-        const t = (first + 4 * i - a.x) / (b.x - a.x);
-        const s = 1 - t;
-        return { x: a.x + t * (b.x - a.x), y: s ** 3 * a.y + 3 * s * s * t * (a.y + tangents[k - 1]! * h) + 3 * s * t * t * (b.y - tangents[k]! * h) + t ** 3 * b.y };
-      }).concat(b);
-    });
+    const along: PlotPoint[] = [];
+    const to = (x: number, y: number) => { along.push({ x, y }); };
+    const pen = {
+      moveTo: to,
+      lineTo: to,
+      closePath() {},
+      bezierCurveTo(_x1: number, y1: number, _x2: number, y2: number, x: number, y: number) {
+        const a = along.at(-1)!;
+        // The reading before the chart's first, or after its last, can be very far from it.
+        const first = Math.max(a.x, 0);
+        for (let at = first; at < Math.min(x, width + 4); at += 4) {
+          // The handles are a third of the way along, so the way along is the same as the way across.
+          const t = (at - a.x) / (x - a.x);
+          const s = 1 - t;
+          to(at, s ** 3 * a.y + 3 * s * s * t * y1 + 3 * s * t * t * y2 + t ** 3 * y);
+        }
+        to(x, y);
+      },
+    };
+    // Only what a curve asks of a canvas.
+    line<PlotPoint>(({ x }) => x, ({ y }) => y).curve(CURVES[curve]).context(pen as unknown as CanvasRenderingContext2D)([...points]);
+    return along;
   });
 }
 
-/** Path commands through one unbroken run of points, starting with `start`. */
-function segmentCommands(points: readonly PlotPoint[], curve: TimeSeriesCurve, start: 'M' | 'L'): string {
-  if (!points.length) return '';
-  const first = points[0]!;
-  let d = `${start}${r(first.x)},${r(first.y)}`;
-  if (points.length === 1) return d;
-  if (curve === 'step') {
-    for (let k = 1; k < points.length; k += 1) {
-      const a = points[k - 1]!;
-      const b = points[k]!;
-      const mid = r((a.x + b.x) / 2);
-      d += `L${mid},${r(a.y)}L${mid},${r(b.y)}L${r(b.x)},${r(b.y)}`;
-    }
-    return d;
-  }
-  if (curve === 'monotone' && points.length > 2) {
-    const tangents = monotoneTangents(points);
-    for (let k = 1; k < points.length; k += 1) {
-      const a = points[k - 1]!;
-      const b = points[k]!;
-      const h = (b.x - a.x) / 3;
-      d += `C${r(a.x + h)},${r(a.y + tangents[k - 1]! * h)},${r(b.x - h)},${r(b.y - tangents[k]! * h)},${r(b.x)},${r(b.y)}`;
-    }
-    return d;
-  }
-  for (let k = 1; k < points.length; k += 1) d += `L${r(points[k]!.x)},${r(points[k]!.y)}`;
-  return d;
-}
-
-/** An SVG path through each unbroken run; runs are separate sub-paths, so gaps stay gaps. */
+/** An SVG path through each unbroken run; runs are separate sub-paths, so gaps stay gaps. A run of one is a dot. */
 export function linePath(segments: ReadonlyArray<readonly PlotPoint[]>, curve: TimeSeriesCurve = 'linear'): string {
-  return segments.map((segment) => segmentCommands(segment, curve, 'M')).join('');
+  const path = line<PlotPoint>(({ x }) => x, ({ y }) => y).curve(CURVES[curve]).digits(2);
+  return segments.map((points) => path([...points]) ?? '').join('');
 }
 
 /** A closed band per unbroken run: along the tops, back along the bottoms. */
 export function areaPath(segments: ReadonlyArray<readonly PlotBand[]>, curve: TimeSeriesCurve = 'linear'): string {
-  return segments
-    .filter((segment) => segment.length > 0)
-    .map((segment) => {
-      const top = segment.map((band) => ({ x: band.x, y: band.y1 }));
-      const bottom = segment.map((band) => ({ x: band.x, y: band.y0 })).reverse();
-      return `${segmentCommands(top, curve, 'M')}${segmentCommands(bottom, curve, 'L')}Z`;
-    })
-    .join('');
+  const path = area<PlotBand>(({ x }) => x, ({ y0 }) => y0, ({ y1 }) => y1).curve(CURVES[curve]).digits(2);
+  return segments.map((bands) => path([...bands]) ?? '').join('');
 }
 
 /** Split `items` into runs where `defined` holds; an undefined item ends a run. */
@@ -397,30 +305,17 @@ export function nudgeLabels(wanted: readonly number[], gap: number, min: number,
 }
 
 /** The y domain fitted to the values alone, padded 5% each way. Never zero-height. */
-export function fittedDomain(values: Iterable<number>): [number, number] {
-  let min = Infinity;
-  let max = -Infinity;
-  for (const value of values) {
-    if (!Number.isFinite(value)) continue;
-    if (value < min) min = value;
-    if (value > max) max = value;
-  }
-  if (min > max) return [0, 1];
+export function fittedDomain(values: readonly number[]): [number, number] {
+  const ends = finiteExtent(values);
+  if (!ends) return [0, 1];
+  const [min, max] = ends;
   if (min === max) return [min - 1, max + 1];
   const pad = (max - min) * 0.05;
   return [min - pad, max + pad];
 }
 
 /** The y domain of a log scale: positive values (and thresholds) only. Never zero-height. */
-export function logDomain(values: Iterable<number>, thresholds: Iterable<number> = []): [number, number] {
-  let min = Infinity;
-  let max = -Infinity;
-  for (const value of [...values, ...thresholds]) {
-    if (!Number.isFinite(value) || value <= 0) continue;
-    if (value < min) min = value;
-    if (value > max) max = value;
-  }
-  if (min > max) return [1, 10];
-  if (min === max) return [min / 10, max * 10];
-  return [min, max];
+export function logDomain(values: readonly number[], thresholds: readonly number[] = []): [number, number] {
+  const [min, max] = finiteExtent([...values, ...thresholds].filter((value) => value > 0)) ?? [1, 10];
+  return min === max ? [min / 10, max * 10] : [min, max];
 }

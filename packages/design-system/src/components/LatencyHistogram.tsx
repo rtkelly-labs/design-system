@@ -1,6 +1,7 @@
 'use client';
 
-import { scaleLinear, scaleLog } from '@visx/scale';
+import { extent } from 'd3-array';
+import { scaleLinear, scaleLog } from 'd3-scale';
 import { useEffect, useMemo, type HTMLAttributes, type MouseEvent, type RefAttributes } from 'react';
 import { pointIn, stepAlong, useChartCursor } from '../hooks/useChartCursor';
 import { CHART_TEXT, chartFrame, useChartRoom } from '../hooks/useChartZoom';
@@ -165,16 +166,14 @@ export function LatencyHistogram(
     if (!values.length) return [];
     if (bucketing === 'linear') {
       // A linear axis starts at zero; a log axis cannot, so linear bins on it start at the fastest sample.
-      // A loop, not Math.min(...values): a day of raw samples overruns the argument limit.
-      let low = Infinity;
-      let high = -Infinity;
-      for (const value of values) { if (value < low) low = value; if (value > high) high = value; }
+      // Not Math.min(...values): a day of raw samples overruns the argument limit.
+      const [low, high] = extent(values) as [number, number];
       const lo = min ?? (scale === 'linear' ? Math.min(0, low) : low);
       const hi = max ?? high;
       return histogram(values, linearBuckets(lo, hi, bins));
     }
-    const extent = latencyExtent(values);
-    return histogram(values, latencyBuckets(min ?? extent?.min ?? 1, max ?? extent?.max ?? 1000, bins));
+    const ends = latencyExtent(values);
+    return histogram(values, latencyBuckets(min ?? ends?.min ?? 1, max ?? ends?.max ?? 1000, bins));
   }, [bucketsProp, samples, bucketing, scale, bins, min, max]);
 
   const total = buckets.reduce((sum, bucket) => sum + bucket.count, 0);
@@ -214,11 +213,11 @@ export function LatencyHistogram(
   const innerHeight = Math.max(MIN_PLOT, height - MARGIN.top - MARGIN.bottom);
   const useLog = scale === 'log' && lo > 0;
   const xScale = useMemo(
-    () => (useLog ? scaleLog<number>({ domain: [lo, hi], range: [0, innerWidth] }) : scaleLinear<number>({ domain: [lo, hi], range: [0, innerWidth] })),
+    () => (useLog ? scaleLog : scaleLinear)([lo, hi], [0, innerWidth]),
     [useLog, lo, hi, innerWidth],
   );
   const maxCount = Math.max(1, ...buckets.map((bucket) => bucket.count));
-  const { scale: yScale, ticks: yTicks } = useMemo(() => fitTicks(measure, () => scaleLinear<number>({ domain: [0, maxCount], range: [innerHeight, 0] }), () => formatCount, 'y', innerHeight, { whole: true }), [maxCount, innerHeight, measure]);
+  const { scale: yScale, ticks: yTicks } = useMemo(() => fitTicks(measure, () => scaleLinear([0, maxCount], [innerHeight, 0]), () => formatCount, 'y', innerHeight, { whole: true }), [maxCount, innerHeight, measure]);
   const xTicks = clearTicks(measure, (count) => (useLog ? logTicks(lo, hi, count) : xScale.ticks(count)), xScale, formatValue, 10);
 
   const bucketAt = (event: MouseEvent<SVGSVGElement>) => {

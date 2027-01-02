@@ -1,6 +1,6 @@
 'use client';
 
-import { scaleLinear } from '@visx/scale';
+import { scaleLinear } from 'd3-scale';
 import { useCallback, useEffect, useMemo, useState, type HTMLAttributes, type MouseEvent, type RefAttributes } from 'react';
 import { pointIn, stepInGrid, useChartCursor } from '../hooks/useChartCursor';
 import { CHART_TEXT, chartFrame, useChartRoom } from '../hooks/useChartZoom';
@@ -27,8 +27,8 @@ import {
   type LatencyCell,
   type LatencyPoint,
 } from '../lib/latency';
-import { bucketTimes, formatClock, formatRange, formatTimeTick, normaliseRange, timeTicks, type TimeRange } from '../lib/timeRange';
-import { nudgeLabels } from '../lib/timeSeries';
+import { bucketTimes, formatClock, formatRange, formatTimeTick, timeTicks, type TimeRange } from '../lib/timeRange';
+import { nudgeLabels, resolveTimeDomain } from '../lib/timeSeries';
 import { formatTraceDuration } from '../lib/trace';
 import { useMessages } from './LocaleProvider';
 import { useTimeCursor, useTimeRange } from './TimeRange';
@@ -165,19 +165,10 @@ export function LatencyHeatmap(
   const shared = useTimeRange();
   const sharedCursor = useTimeCursor();
 
-  const range = useMemo<TimeRange | null>(() => {
-    const explicit = normaliseRange(rangeProp) ?? shared?.range ?? null;
-    if (explicit) return explicit;
-    let from = Number.POSITIVE_INFINITY;
-    let to = Number.NEGATIVE_INFINITY;
-    for (const point of points) {
-      if (!Number.isFinite(point.time)) continue;
-      if (point.time < from) from = point.time;
-      if (point.time > to) to = point.time;
-    }
-    if (to < from) return null;
-    return to === from ? { from: from - 30_000, to: to + 30_000 } : { from, to };
-  }, [rangeProp, shared?.range, points]);
+  const range = useMemo(
+    () => resolveTimeDomain(rangeProp, shared?.range, [{ points: points.map(({ time, value }) => [time, value]) }]),
+    [rangeProp, shared?.range, points],
+  );
 
   const columns = Math.max(1, Math.floor(columnsProp));
   const rows = Math.max(1, Math.floor(rowsProp));
@@ -218,7 +209,7 @@ export function LatencyHeatmap(
   // The default gap of 1 drops away on cells too small to spare it.
   const gapX = Math.min(gap, cellWidth / 2, gap === 1 && cellWidth <= 4 ? 0 : Number.POSITIVE_INFINITY);
   const gapY = Math.min(gap, cellHeight / 2, gap === 1 && cellHeight <= 4 ? 0 : Number.POSITIVE_INFINITY);
-  const xScale = useMemo(() => scaleLinear<number>({ domain: range ? [range.from, range.to] : [0, 1], range: [0, innerWidth] }), [range, innerWidth]);
+  const xScale = useMemo(() => scaleLinear(range ? [range.from, range.to] : [0, 1], [0, innerWidth]), [range, innerWidth]);
 
   const [selected, setSelected] = useState<CellPosition | null>(null);
   const [drag, setDrag] = useState<{ start: number; end: number } | null>(null);

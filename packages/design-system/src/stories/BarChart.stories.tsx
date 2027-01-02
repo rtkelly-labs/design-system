@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import { BarChart, type BarChartDatum } from '../components/BarChart';
 import { barsBetween } from '../lib/between';
-import { ResponsiveChartContainer } from '../components/ResponsiveChartContainer';
 import { ThemeProvider } from '../components/ThemeProvider';
 
 const SAMPLE_DATA: BarChartDatum[] = [
@@ -17,7 +16,6 @@ const meta: Meta<typeof BarChart> = {
   title: 'Components/Data/BarChart',
   component: BarChart,
   // The width tracker `responsive` uses, exported for a custom chart: a part of BarChart.
-  subcomponents: { ResponsiveChartContainer },
   tags: ['autodocs', 'stable'],
 };
 
@@ -167,16 +165,6 @@ export const Responsive: Story = {
     height: 240,
     responsive: true,
   },
-};
-
-/** `ResponsiveChartContainer` gives a chart its parent's width, where more than the drawing depends on it. Here it is how many bars there are. `initialSize` is what it draws with before it has measured, such as on a server. */
-export const ByWidth: Story = {
-  render: (args) => (
-    <div className="h-64 max-w-80">
-      <ResponsiveChartContainer initialSize={{ width: 320, height: 256 }}>{({ width }) => <BarChart {...args} width={width} data={SAMPLE_DATA.slice(0, width < 400 ? 3 : 5)} />}</ResponsiveChartContainer>
-    </div>
-  ),
-  args: { height: 240 },
 };
 
 /** With `onBarClick` the chart is one tab stop and the arrows move between bars. */

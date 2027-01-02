@@ -22,7 +22,7 @@ describe('Sparkline', () => {
   it('applies accent tokens to line stroke', () => {
     const { container } = render(<Sparkline data={[5, 10, 15]} accent="danger" />);
 
-    const path = container.querySelector('path.visx-linepath');
+    const path = container.querySelector('path[data-part="line"]');
     expect(path?.getAttribute('stroke')).toBe('var(--ds-intent-danger)');
   });
 
@@ -31,7 +31,8 @@ describe('Sparkline', () => {
 
   it('draws neither a baseline nor a marker unless asked', () => {
     const { container } = render(<Sparkline data={[5, 10, 15]} />);
-    expect(container.querySelector('[data-part]')).toBeNull();
+    expect(part(container, 'baseline')).toBeNull();
+    expect(part(container, 'marker')).toBeNull();
     expect(container.querySelector('svg')?.getAttribute('aria-label')).toBe('Trend from 5 to 15');
   });
 
@@ -79,7 +80,7 @@ describe('Sparkline', () => {
 
   it('draws the marker over the line, and the line over the baseline', () => {
     const { container } = render(<Sparkline data={[5, 10, 15]} baseline={8} marker />);
-    const order = [...container.querySelectorAll('[data-part], .visx-linepath')].map((el) => el.getAttribute('data-part') ?? 'line');
-    expect(order).toEqual(['baseline', 'line', 'marker']);
+    const order = [...container.querySelectorAll('[data-part]')].map((el) => el.getAttribute('data-part'));
+    expect(order).toEqual(['area', 'baseline', 'line', 'marker']);
   });
 });

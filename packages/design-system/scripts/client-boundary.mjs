@@ -55,14 +55,8 @@ import { ROOT, reachableModules } from './module-graph.mjs';
  * Packages whose components or hooks need a client runtime and which do not
  * mark their own modules `'use client'`. Measured, not assumed: each of these
  * calls hooks in its published build and none carries the directive.
- * `@visx/scale` and `@visx/group` are hook-free and deliberately absent.
  */
 export const CLIENT_PACKAGES = [
-  '@visx/grid',
-  '@visx/responsive',
-  '@visx/shape',
-  '@visx/text',
-  '@visx/tooltip',
   '@tanstack/react-table',
   '@tanstack/react-virtual',
   '@tanstack/react-hotkeys',

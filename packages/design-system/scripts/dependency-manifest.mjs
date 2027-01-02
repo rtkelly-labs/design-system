@@ -47,29 +47,17 @@ export const MANIFEST = {
     kind: 'runtime',
     why: 'The primitive layer — the one permitted focus-management implementation, and why it is this one: docs/adr/0021-one-interaction-library.md. Runtime rather than peer because a consumer should get working components without opting in. Brings 9 packages, all MIT (verified at 1.8.0, not just the 1.7.0 the evaluation measured).',
   },
-  '@visx/grid': {
+  'd3-array': {
     kind: 'runtime',
-    why: 'Rendering-only SVG grid geometry (GridRows, GridColumns) for composed brutalist charts; no interaction primitives. See ADR 0005.',
+    why: 'Extents, quantiles and searches in sorted readings for the charts. Arithmetic only. See ADR 0005.',
   },
-  '@visx/group': {
+  'd3-scale': {
     kind: 'runtime',
-    why: 'Rendering-only SVG transform grouping (<Group>) used across chart primitives; no interaction primitives. See ADR 0005.',
+    why: 'Turns values into places in a chart, and picks round ticks: linear, log, time and band. Arithmetic only. See ADR 0005.',
   },
-  '@visx/responsive': {
+  'd3-shape': {
     kind: 'runtime',
-    why: 'Fluid responsive sizing (<ParentSize>) for composed chart layout adaptation; no focus or interaction model. See ADR 0005.',
-  },
-  '@visx/scale': {
-    kind: 'runtime',
-    why: 'D3-backed coordinate projection (scaleBand, scaleLinear, scaleLog, scaleTime) mapping domains to SVG pixels; rendering math only. The log and time scales arrived with the observability charts (#407): latency spans orders of magnitude, and a time axis needs calendar-aware ticks. See ADR 0005.',
-  },
-  '@visx/shape': {
-    kind: 'runtime',
-    why: 'Rendering-only SVG element geometry (Bar, LinePath, AreaClosed) for brutalist chart shapes; no focus, popup, or application interaction. See ADR 0005.',
-  },
-  '@visx/tooltip': {
-    kind: 'runtime',
-    why: 'Coordinate-aware tooltip positioning (useTooltip, TooltipWithBounds) without focus or popup management; ChartTooltip supplies the Card presentation. See ADR 0005.',
+    why: 'The paths of lines and areas, with curves that never go past a reading. It returns a string and draws nothing. See ADR 0005.',
   },
   '@microcharts/react': {
     kind: 'runtime',
@@ -105,6 +93,9 @@ export const MANIFEST = {
     why: 'Validator and publisher for the skills/ tree (#206 spike). No runtime surface: it generates, validates and staleness-checks SKILL.md files at build time, and its edit-package-json wiring (files + keywords) is committed, not re-run. Its own dependencies (@clack, cac, yaml…) never ship.',
   },
   '@tailwindcss/vite': { kind: 'dev', why: 'Compiles Tailwind inside the Storybook build.' },
+  '@types/d3-array': { kind: 'dev', why: 'Types for d3-array, which the published declarations do not name.' },
+  '@types/d3-scale': { kind: 'dev', why: 'Types for d3-scale, which the published declarations do not name.' },
+  '@types/d3-shape': { kind: 'dev', why: 'Types for d3-shape, which the published declarations do not name.' },
   '@types/react': { kind: 'dev', why: 'Types for the react peer.' },
   '@types/react-dom': { kind: 'dev', why: 'Types for the react-dom peer.' },
   eslint: {

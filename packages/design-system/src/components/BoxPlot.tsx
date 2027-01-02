@@ -1,6 +1,6 @@
 'use client';
 
-import { scaleLinear } from '@visx/scale';
+import { scaleLinear } from 'd3-scale';
 import { type HTMLAttributes, type RefAttributes, useMemo } from 'react';
 import { stepAlong, useChartCursor } from '../hooks/useChartCursor';
 import { CHART_TEXT, chartFrame, useChartRoom } from '../hooks/useChartZoom';
@@ -118,7 +118,7 @@ export function BoxPlot({ ref, label, rows, valueLabel, valueDomain, formatValue
   const innerWidth = Math.max(10, width - left - right);
   const innerHeight = rows.length * ROW;
   const height = TOP + innerHeight + BOTTOM + (valueLabel ? 16 : 0);
-  const { scale: x, ticks, write: writeTick } = fitTicks(measure, () => scaleLinear<number>({ domain: [...domain], range: [0, innerWidth] }), (at) => formatValue ?? axisNumbers(at, locale), 'x', innerWidth, { nice: !valueDomain && counted.length === 0 });
+  const { scale: x, ticks, write: writeTick } = fitTicks(measure, () => scaleLinear(domain, [0, innerWidth]), (at) => formatValue ?? axisNumbers(at, locale), 'x', innerWidth, { nice: !valueDomain && counted.length === 0 });
   const inside = (value: number) => value >= x.domain()[0]! && value <= x.domain()[1]!;
 
   const describe = ({ name, box, few }: (typeof drawn)[number]) => {

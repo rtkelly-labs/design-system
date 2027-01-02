@@ -1,6 +1,6 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { scaleLinear } from '@visx/scale';
+import { scaleLinear } from 'd3-scale';
 import { aboutWidth, axisNumbers, breakNames, clearOfLines, clearTicks, cutName, exact, fitTicks, LINE, placeLevels, placeNames, placeNotes, type TextWidth, thinTicks, valueNumbers, valuesAlong, widest } from './chartText';
 
 const size = fc.integer({ min: 120, max: 900 });
@@ -97,7 +97,7 @@ describe('chartText', () => {
     await fc.assert(fc.property(fc.tuple(amount, amount), size, fc.constantFrom('x' as const, 'y' as const), (ends, length, along) => {
       const low = Math.min(0, ...ends);
       const high = Math.max(0, ...ends) || 1;
-      const { scale, ticks, write } = fitTicks(aboutWidth, () => scaleLinear<number>({ domain: [low, high], range: along === 'x' ? [0, length] : [length, 0] }), axisNumbers, along, length);
+      const { scale, ticks, write } = fitTicks(aboutWidth, () => scaleLinear([low, high], along === 'x' ? [0, length] : [length, 0]), axisNumbers, along, length);
       expect(ticks.length).toBeGreaterThan(0);
       expect(ticks.length).toBeLessThanOrEqual(5);
       ticks.forEach((tick, i) => {

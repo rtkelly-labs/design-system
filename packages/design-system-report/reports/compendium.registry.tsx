@@ -483,7 +483,7 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'ServerErrorPage', rungs: ['sketch'], group: 'Feedback', height: 88, layout: 'stack', states: fromStories(ServerErrorPageStories, ['Standalone']) },
   { component: 'StatusPage', rungs: ['sketch'], group: 'Feedback', height: 88, layout: 'stack', states: fromStories(StatusPageStories, ['Maintenance']) },
   { component: 'ChartTooltip', group: 'Data display', height: 35, layout: 'side', states: fromStories(ChartTooltipStories, ['Primary']) },
-  { component: 'BarChart', group: 'Data display', height: 126, layout: 'side', states: fromStories(BarChartStories, ['Vertical', 'ByWidth']) },
+  { component: 'BarChart', group: 'Data display', height: 126, layout: 'side', states: fromStories(BarChartStories, ['Vertical']) },
   // The observability set (#407). Each plate is the component's static baseline story.
   { component: 'TimeRangePicker', group: 'Data display', height: 25, layout: 'side', states: fromStories(TimeRangePickerStories, ['LastHour']) },
   { component: 'TimeSeriesChart', group: 'Data display', height: 66, layout: 'side', states: fromStories(TimeSeriesChartStories, ['Latency']) },

@@ -1,6 +1,6 @@
 'use client';
 
-import { scaleLinear, scaleLog, scaleTime } from '@visx/scale';
+import { scaleLinear, scaleLog, scaleTime } from 'd3-scale';
 import {
   Fragment,
   useCallback,
@@ -415,7 +415,8 @@ export function TimeSeriesChart(
       const nTicks = Math.max(2, Math.min(4, Math.floor(plot / 50)));
       if (log) {
         const positive = explicit && explicit[0] > 0 ? explicit : null;
-        const scale = scaleLog<number>({ domain: positive ?? logDomain(values, levels), range: [plot, 0], nice: !positive });
+        const scale = scaleLog(positive ?? logDomain(values, levels), [plot, 0]);
+        if (!positive) scale.nice();
         const ticksAll = scale.ticks(nTicks);
         const ticks = thinTicks(ticksAll.length > nTicks + 2 ? ticksAll.filter(isDecade) : ticksAll, scale);
         return {
@@ -425,11 +426,8 @@ export function TimeSeriesChart(
           baseline: plot,
         };
       }
-      const scale = scaleLinear<number>({
-        domain: explicit ?? (yDomain === 'data' ? fittedDomain(values) : valueDomain(values, levels)),
-        range: [plot, 0],
-        nice: !explicit,
-      });
+      const scale = scaleLinear(explicit ?? (yDomain === 'data' ? fittedDomain(values) : valueDomain(values, levels)), [plot, 0]);
+      if (!explicit) scale.nice();
       const [low, high] = scale.domain() as [number, number];
       return { pos: (value: number) => scale(value), ticks: thinTicks(scale.ticks(nTicks), scale), baseline: scale(Math.max(low, Math.min(high, 0))) };
     };
@@ -448,7 +446,7 @@ export function TimeSeriesChart(
   const innerHeight = Math.max(1, height - margin.top - margin.bottom);
 
   const xScale = useMemo(
-    () => scaleTime<number>({ domain: domain ? [domain.from, domain.to] : [0, 1], range: [0, innerWidth] }),
+    () => scaleTime(domain ? [domain.from, domain.to] : [0, 1], [0, innerWidth]),
     [domain, innerWidth],
   );
 

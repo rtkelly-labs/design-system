@@ -1,7 +1,8 @@
 'use client';
 
-import { AreaClosed, LinePath } from '@visx/shape';
-import { scaleLinear } from '@visx/scale';
+import { extent } from 'd3-array';
+import { scaleLinear } from 'd3-scale';
+import { area, line } from 'd3-shape';
 import type { SVGProps, RefAttributes } from 'react';
 import { cn } from '../lib/recipe';
 import { type AccentToken, accentVar } from '../lib/theme';
@@ -97,20 +98,14 @@ export function Sparkline(
   }
 
   const judged = baseline === undefined ? data : [...data, baseline];
-  const minVal = Math.min(...judged);
-  const maxVal = Math.max(...judged);
+  const [minVal, maxVal] = extent(judged) as [number, number];
   // Room for half the marker, so it stays inside the box.
   const padding = marker ? 4 : 2;
 
-  const xScale = scaleLinear<number>({
-    domain: [0, Math.max(1, data.length - 1)],
-    range: [padding, width - padding],
-  });
-
-  const yScale = scaleLinear<number>({
-    domain: minVal === maxVal ? [minVal - 1, maxVal + 1] : [minVal, maxVal],
-    range: [height - padding, padding],
-  });
+  const xScale = scaleLinear([0, Math.max(1, data.length - 1)], [padding, width - padding]);
+  const yScale = scaleLinear(minVal === maxVal ? [minVal - 1, maxVal + 1] : [minVal, maxVal], [height - padding, padding]);
+  const x = (_: number, index: number) => xScale(index);
+  const y = (value: number) => yScale(value);
 
   const first = data[0]!;
   const last = data[data.length - 1]!;
@@ -131,14 +126,7 @@ export function Sparkline(
       {...props}
     >
       {showArea && data.length > 1 && (
-        <AreaClosed
-          data={data}
-          x={(_, i) => xScale(i) ?? 0}
-          y={(d) => yScale(d) ?? 0}
-          yScale={yScale}
-          fill={strokeColor}
-          fillOpacity={0.12}
-        />
+        <path data-part="area" d={area<number>(x, height - padding, y)(data) ?? ''} fill={strokeColor} fillOpacity={0.12} />
       )}
 
       {baseline !== undefined && (
@@ -156,10 +144,10 @@ export function Sparkline(
       )}
 
       {!(marker && data.length === 1) && (
-        <LinePath
-          data={data}
-          x={(_, i) => xScale(i) ?? 0}
-          y={(d) => yScale(d) ?? 0}
+        <path
+          data-part="line"
+          d={line<number>(x, y)(data) ?? ''}
+          fill="none"
           stroke={strokeColor}
           strokeWidth={2}
           strokeLinecap="square"

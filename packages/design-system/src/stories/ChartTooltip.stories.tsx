@@ -11,7 +11,7 @@ const meta: Meta<typeof ChartTooltip> = {
 export default meta;
 type Story = StoryObj<typeof ChartTooltip>;
 
-/** A title and one reading. With no `top` and `left` it sits in the flow, as here. */
+/** A title and one reading. */
 export const Primary: Story = {
   args: {
     title: 'HTTP 200',

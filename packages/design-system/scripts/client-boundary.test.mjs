@@ -56,13 +56,13 @@ describe('client boundary', () => {
     expect(
       clientReasons(parse(`function go() {} export function A() { return <button onClick={go} />; }`)),
     ).toEqual(['passes go to onClick']);
-    expect(clientReasons(parse(`import { GridRows } from '@visx/grid';`))).toEqual(['imports @visx/grid']);
+    expect(clientReasons(parse(`import { useTable } from '@tanstack/react-table';`))).toEqual(['imports @tanstack/react-table']);
     // Passed through from props, `useId`, and a type-only import are all fine
     // on the server.
     expect(
       clientReasons(
         parse(
-          `import type { GridRows } from '@visx/grid'; export function A({ onClick }) { const id = useId(); return <button id={id} onClick={onClick} />; }`,
+          `import type { Table } from '@tanstack/react-table'; export function A({ onClick }) { const id = useId(); return <button id={id} onClick={onClick} />; }`,
         ),
       ),
     ).toEqual([]);
