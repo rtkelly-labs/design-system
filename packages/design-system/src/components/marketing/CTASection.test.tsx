@@ -33,6 +33,6 @@ describe('CTASection', () => {
     expect(root()).toContain('shadow-hard-accent-primary');
     rerender(<CTASection title="Ask" accent="secondary" align="start" />);
     expect(root()).toContain('shadow-hard-accent-secondary');
-    expect(root()).toContain('text-left');
+    expect(root()).toContain('text-start');
   });
 });

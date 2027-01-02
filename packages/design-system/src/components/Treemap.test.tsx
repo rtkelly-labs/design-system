@@ -6,6 +6,17 @@ import { Treemap } from './Treemap';
 const readout = (container: HTMLElement) => container.querySelector('[data-part=readout]')!.textContent;
 
 describe('Treemap', () => {
+  it('stays left to right, and keeps each name apart from the words of the sentence', () => {
+    const { container } = render(<div dir="rtl"><Treemap label="Bill" items={[{ label: 'Postgres', value: 60, group: 'Data' }, { label: 'Web', value: 30, group: 'Compute' }]} /></div>);
+    expect(container.querySelector<HTMLElement>('[data-slot]')!.dir).toBe('ltr');
+    const line = container.querySelector<HTMLElement>('[data-part=readout]')!;
+    expect(line.dir).toBe('auto');
+    expect([...line.querySelectorAll('bdi')].map((each) => each.textContent)).toEqual(['Postgres', 'Data']);
+    const grid = screen.getByRole('grid');
+    fireEvent.focus(grid);
+    fireEvent.keyDown(grid, { key: 'ArrowRight' });
+    expect(readout(container)).toMatch(/^Web/);
+  });
   it('reads out each box with its group and its share', () => {
     render(<Treemap label="Bill" items={[{ label: 'Cache', value: 10, group: 'Data' }, { label: 'Postgres', value: 60, group: 'Data' }, { label: 'Web', value: 30, group: 'Compute' }]} />);
     screen.getByRole('grid', { name: 'Bill', description: '3 boxes. The largest: Postgres, Data: 60, 60% of all' });

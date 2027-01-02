@@ -165,7 +165,7 @@ function Row({ judged, scale, total = false, messages }: { judged: Judged; scale
   const bar = !total && row.relative != null && sign !== 'keep' ? Math.max(0.04, Math.min(1, Math.abs(row.relative) / scale)) : 0;
   return (
     <li
-      className={cn(GRID, 'gap-y-1', heavy && '-ml-2 border-l-4 pl-1', heavy && edge)}
+      className={cn(GRID, 'gap-y-1', heavy && '-ms-2 border-s-4 ps-1', heavy && edge)}
       data-trend={trend}
       data-significance={directed ? size : undefined}
       aria-label={messages.row(total ? messages.total : messages[verdict], lineText(row), row.relative != null ? percent(row.relative) : undefined)}
@@ -173,8 +173,8 @@ function Row({ judged, scale, total = false, messages }: { judged: Judged; scale
       <span aria-hidden="true" className={cn('select-none text-center type-note', sign === 'keep' ? 'text-content-muted' : tone)}>{mark}</span>
       <span className={cn(directed ? 'text-content-primary' : tone, heavy && 'type-strong', directed && size === 'noise' && 'text-content-secondary')}>{row.label}</span>
       <span className="flex items-baseline justify-end gap-2 whitespace-nowrap tabular-nums">
-        <span className={cn(tone, heavy && 'type-heading-3')}>{row.value}</span>
-        {row.relative != null ? <span className={cn('type-note', directed && size !== 'noise' ? tone : 'text-content-muted')}>{percent(row.relative)}</span> : null}
+        <span className={cn(tone, heavy && 'type-heading-3')}><bdi>{row.value}</bdi></span>
+        {row.relative != null ? <span className={cn('type-note', directed && size !== 'noise' ? tone : 'text-content-muted')}><bdi>{percent(row.relative)}</bdi></span> : null}
       </span>
       {bar > 0 ? (
         <svg aria-hidden="true" viewBox="0 0 100 1" preserveAspectRatio="none" className="col-start-2 col-end-4 block h-1.5 w-full fill-surface-sunken">

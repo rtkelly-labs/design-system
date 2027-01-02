@@ -51,7 +51,7 @@ export function Decision(
       </div>
       <div className="grid @xl:grid-cols-2">
         {options.map((o, i) => (
-          <div key={`${o.title}-${i}`} data-slot="decision-option" className={cn('flex flex-col gap-2 border-b border-edge-subtle px-4 py-3 @xl:odd:border-r', o.picked && 'bg-surface-sunken')}>
+          <div key={`${o.title}-${i}`} data-slot="decision-option" className={cn('flex flex-col gap-2 border-b border-edge-subtle px-4 py-3 @xl:odd:border-e', o.picked && 'bg-surface-sunken')}>
             <p className="m-0 flex items-baseline justify-between gap-2 type-heading-4 text-content-primary">
               <span>{o.title}</span>
               {o.picked && <span className="border-2 border-intent-success px-1 type-status text-intent-success">{messages.recommended}</span>}

@@ -69,7 +69,7 @@ suite('what is explored', () => {
 
   it('asks Storybook only for what its toolbar can do', () => {
     const preview = readFileSync('.storybook/preview.ts', 'utf8');
-    for (const view of ['sketch', 'reader']) expect(preview).toMatch(new RegExp(`^ {4}${VIEWS[view].globals.split(':')[0]}: \\{`, 'm'));
+    for (const view of ['rtl', 'sketch', 'reader']) expect(preview).toMatch(new RegExp(`^ {4}${VIEWS[view].globals.split(':')[0]}: \\{`, 'm'));
   });
 });
 

@@ -4,6 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { FunnelChart } from './FunnelChart';
 
 describe('FunnelChart', () => {
+  it('stays left to right, and keeps each name and signed number apart from the words of the sentence', () => {
+    const { container } = render(<div dir="rtl"><FunnelChart label="Sign-up" steps={[{ label: 'Visited', value: 100 }, { label: 'Signed up', value: 20 }]} /></div>);
+    expect(container.querySelector<HTMLElement>('[data-slot]')!.dir).toBe('ltr');
+    const readout = container.querySelector<HTMLElement>('[data-part=readout]')!;
+    expect(readout.dir).toBe('auto');
+    expect([...readout.querySelectorAll('bdi')].map((each) => each.textContent)).toEqual(['Visited', 'Signed up']);
+  });
   it('reads out what is left of the step before and of the first', () => {
     render(<FunnelChart label="Sign-ups" steps={[{ label: 'Visited', value: 1000 }, { label: 'Signed up', value: 200 }, { label: 'Paid', value: 50 }]} />);
     screen.getByRole('grid', { name: 'Sign-ups', description: '3 steps. Most are lost from Visited to Signed up: 80%' });

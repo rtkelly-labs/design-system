@@ -72,7 +72,7 @@ export function IndexedSection(
       <header data-slot="indexed-section-header" className={cn('flex items-stretch', look.header)}>
         <span
           data-slot="indexed-section-index"
-          className="flex items-center pr-3 type-heading-3 text-content-primary strong:min-w-12 strong:justify-center strong:bg-content-primary strong:px-3 strong:text-content-inverse"
+          className="flex items-center pe-3 type-heading-3 text-content-primary strong:min-w-12 strong:justify-center strong:bg-content-primary strong:px-3 strong:text-content-inverse"
         >
           {index}
         </span>
@@ -84,7 +84,7 @@ export function IndexedSection(
           {title}
         </Heading>
         {actions != null ? (
-          <div data-slot="indexed-section-actions" className="flex items-center gap-2 pl-3 strong:pr-3">
+          <div data-slot="indexed-section-actions" className="flex items-center gap-2 ps-3 strong:pe-3">
             {actions}
           </div>
         ) : null}

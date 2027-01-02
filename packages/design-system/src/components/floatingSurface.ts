@@ -82,11 +82,11 @@ export const menuSurface = recipe({
 export const floatingParts = recipe({
   slots: {
     header:
-      'flex min-h-10 items-center justify-between gap-3 border-b-2 border-edge-strong bg-surface-base pl-4 touch-targets:min-h-12',
+      'flex min-h-10 items-center justify-between gap-3 border-b-2 border-edge-strong bg-surface-base ps-4 touch-targets:min-h-12',
     title: 'py-2 type-heading-4 text-content-primary',
     // The header's whole corner, as the index shell's control is its bar's. At least 44px on touch.
     close:
-      'flex w-10 shrink-0 cursor-pointer items-center justify-center self-stretch border-0 border-l-2 border-edge-strong bg-transparent '
+      'flex w-10 shrink-0 cursor-pointer items-center justify-center self-stretch border-0 border-s-2 border-edge-strong bg-transparent '
       + 'p-0 text-content-primary [--ds-focus-offset:-2px] touch-targets:w-11 hover:bg-content-primary hover:text-surface-base hover:outline-current!',
     body: 'px-4 py-3 type-body text-content-primary',
     // A highlighted item is marked by the accent *fill* and the inverse ink —
@@ -94,7 +94,7 @@ export const floatingParts = recipe({
     // every Level. Not a surface pair: `DESIGN.md` §5 is
     // why a raised-against-base highlight is ruled out.
     item:
-      'flex w-full cursor-default select-none items-center gap-2 px-3 py-1.5 text-left type-data large-targets:min-h-11 '
+      'flex w-full cursor-default select-none items-center gap-2 px-3 py-1.5 text-start type-data large-targets:min-h-11 '
       + 'text-content-primary data-[highlighted]:bg-accent-primary data-[highlighted]:text-content-inverse',
     // A disabled item is muted ink, and stays muted when the arrow keys land
     // on it: the highlight is the page ground (`text.muted on surface.base`)

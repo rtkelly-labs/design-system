@@ -158,7 +158,7 @@ export const ExperimentsView: React.FC<ExperimentsViewProps> = ({
                 <h3 className="m-0 min-w-0 wrap-break-word text-content-primary type-heading-3">
                   {onSelectExperiment ? (
                     // Its hit area is the card, over the text too. The name is the control, so that is all a screen reader says.
-                    <button type="button" className="cursor-pointer text-left after:absolute after:inset-0 after:z-1" onClick={() => onSelectExperiment(exp.id)}>
+                    <button type="button" className="cursor-pointer text-start after:absolute after:inset-0 after:z-1" onClick={() => onSelectExperiment(exp.id)}>
                       {exp.name}
                     </button>
                   ) : exp.name}

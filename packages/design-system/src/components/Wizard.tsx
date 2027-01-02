@@ -42,8 +42,8 @@ const wizard = recipe({
     root: '@container text-content-primary',
     grid: 'grid gap-6 @3xl:grid-cols-[14rem_minmax(0,1fr)] @3xl:gap-12',
     list: 'm-0 flex list-none gap-1 p-0 @3xl:flex-col @3xl:gap-0',
-    item: 'flex-1 border-t-4 @3xl:flex-none @3xl:border-t-0 @3xl:border-l-4',
-    row: 'flex w-full items-start gap-3 px-0 py-3 text-left @3xl:px-4',
+    item: 'flex-1 border-t-4 @3xl:flex-none @3xl:border-t-0 @3xl:border-s-4',
+    row: 'flex w-full items-start gap-3 px-0 py-3 text-start @3xl:px-4',
     words: 'sr-only @3xl:not-sr-only @3xl:block',
     main: 'flex min-w-0 flex-col',
     // Scrolled to on each step, and it stops below a fixed header.

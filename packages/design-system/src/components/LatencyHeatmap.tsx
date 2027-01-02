@@ -280,11 +280,12 @@ export function LatencyHeatmap(
   };
   const timeSpan = range ? range.to - range.from : 0;
   const columnSpan = timeSpan / columns;
-  const describeCell = useCallback((cell: LatencyCell) => {
+  const placeOf = useCallback((cell: LatencyCell) => {
     // Seconds only when a column is not a whole number of minutes.
     const seconds = columnSpan < MINUTE || Math.abs(columnSpan / MINUTE - Math.round(columnSpan / MINUTE)) > 1e-6;
-    return `${formatClock(cell.timeRange.from, seconds)}–${formatClock(cell.timeRange.to, seconds)} · ${formatLatencyRange(cell.latencyRange.from, cell.latencyRange.to, formatValue)} · ${formatRequests(cell.count, messages.requests)}`;
-  }, [columnSpan, formatValue, messages.requests]);
+    return `${formatClock(cell.timeRange.from, seconds)}–${formatClock(cell.timeRange.to, seconds)} · ${formatLatencyRange(cell.latencyRange.from, cell.latencyRange.to, formatValue)}`;
+  }, [columnSpan, formatValue]);
+  const describeCell = useCallback((cell: LatencyCell) => `${placeOf(cell)} · ${formatRequests(cell.count, messages.requests)}`, [placeOf, messages.requests]);
 
   // The cell layer is the expensive part — hundreds of rects — so it is built
   // once per grid and geometry, not on every hover.
@@ -319,7 +320,7 @@ export function LatencyHeatmap(
   }, [grid, id, cellWidth, cellHeight, gapX, gapY, thresholds, describeCell, messages]);
 
   if (!range || !grid || !grid.total) {
-    return <ChartEmpty ref={ref} data-slot="latency-heatmap" {...props} className={styles.root({ className })} styles={styles} title={title}>{messages.empty}</ChartEmpty>;
+    return <ChartEmpty ref={ref} data-slot="latency-heatmap" {...props} dir="ltr" className={styles.root({ className })} styles={styles} title={title}>{messages.empty}</ChartEmpty>;
   }
 
   const summary = [
@@ -353,13 +354,14 @@ export function LatencyHeatmap(
       ref={ref}
       data-slot="latency-heatmap"
       {...props}
+      dir="ltr"
       className={styles.root({ className })}
       chartId={id}
       styles={styles}
       title={title}
       frameRef={frameRef}
       summary={summary}
-      readout={shown ? describeCell(shown) : messages.readout(formatRequests(grid.total, messages.requests), Number.isFinite(p99) ? formatValue(p99) : null, brushable)}
+      readout={shown ? <>{placeOf(shown)} · <bdi>{formatRequests(shown.count, messages.requests)}</bdi></> : messages.readout(formatRequests(grid.total, messages.requests), Number.isFinite(p99) ? formatValue(p99) : null, brushable)}
       legend={showLegend ? (
         <div aria-hidden="true" data-part="legend" className={styles.legend()}>
           <span>{formatCount(thresholds[0] ?? 1)}</span>
@@ -368,7 +370,7 @@ export function LatencyHeatmap(
               <rect key={index} data-threshold={threshold} x={index * 14} y={0} width={13} height={10} fillOpacity={stepOpacity(index + 1, thresholds.length)} className="fill-accent-primary" />
             ))}
           </svg>
-          <span>{messages.perCell(formatCount(grid.max))}</span>
+          <span dir="auto">{messages.perCell(formatCount(grid.max))}</span>
         </div>
       ) : null}
     >

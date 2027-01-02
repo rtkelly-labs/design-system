@@ -39,6 +39,7 @@ export function ChartTooltip(
         data-slot="chart-tooltip"
         className={cn('pointer-events-none inline-block align-top', className)}
         {...props}
+        dir="ltr"
       >
         <Card
           variant="panel"
@@ -47,13 +48,15 @@ export function ChartTooltip(
         >
           {title && (
             <div
+              dir="auto"
               data-slot="chart-tooltip-title"
               className="mb-1 border-b border-edge-subtle pb-1 type-label text-content-muted"
             >
               {title}
             </div>
           )}
-          <div data-slot="chart-tooltip-body" className="space-y-0.5 text-content-primary">
+          {/* What is in it is the caller's, so each piece of it runs its own way and the layout does not. */}
+          <div data-slot="chart-tooltip-body" className="space-y-0.5 text-content-primary [unicode-bidi:plaintext] [&_*]:[unicode-bidi:plaintext]">
             {children}
           </div>
         </Card>

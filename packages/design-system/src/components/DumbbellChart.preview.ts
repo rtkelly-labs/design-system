@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'c2d4d7bfa1d2',
+  reviewed: '3d1d4ef7ec6c',
   entries: {
     DumbbellChart: {
       summary: 'Two numbers for each name, and how far apart they are, such as before and after.',

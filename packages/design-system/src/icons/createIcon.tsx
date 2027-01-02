@@ -15,6 +15,12 @@ export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'children' | 'r
 
 export type Icon = FunctionComponent<IconProps & RefAttributes<SVGSVGElement>>;
 
+/**
+ * The icons that point along the line of text: back and forward, previous and next, into and out of.
+ * Right to left they point the other way. Inside a chart or code, pinned `dir="ltr"`, they do not.
+ */
+const MIRRORED = new Set(['ArrowLeft', 'ArrowRight', 'ChevronLeft', 'ChevronRight']);
+
 function build(name: string, d: string, drawn: boolean, lead?: string): Icon {
   const Component: Icon = ({ ref, size, label, className, ...props }) => (
     <svg
@@ -28,7 +34,7 @@ function build(name: string, d: string, drawn: boolean, lead?: string): Icon {
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
-      className={cn('inline-block shrink-0 align-[-0.275em]', className)}
+      className={cn('inline-block shrink-0 align-[-0.275em]', MIRRORED.has(name) && 'rtl:-scale-x-100', className)}
       {...props}
     >
       {lead && <path data-part="lead" d={lead} stroke="currentColor" />}

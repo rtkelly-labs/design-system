@@ -140,7 +140,7 @@ const timeRangePicker = recipe({
     presets: 'flex max-w-full items-stretch border border-edge-default',
     // The space each side of a preset is a column that can shrink, and not padding, which cannot: in a narrow pane
     // the presets close up, to 4px each side, before any of them leaves it. `before` fills the first column.
-    preset: 'inline-grid cursor-pointer whitespace-nowrap before:content-[""] items-center border-l border-edge-default tabular-nums text-content-secondary first:border-l-0 hover:bg-surface-raised hover:text-content-primary aria-pressed:bg-accent-primary aria-pressed:text-content-inverse',
+    preset: 'inline-grid cursor-pointer whitespace-nowrap before:content-[""] items-center border-s border-edge-default tabular-nums text-content-secondary first:border-s-0 hover:bg-surface-raised hover:text-content-primary aria-pressed:bg-accent-primary aria-pressed:text-content-inverse',
     range: 'tabular-nums text-content-secondary',
     custom: 'border border-accent-primary px-1.5 py-0.5 text-accent-primary',
     reset: 'cursor-pointer underline decoration-dotted underline-offset-2 text-content-secondary hover:text-content-primary',

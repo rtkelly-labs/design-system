@@ -75,7 +75,7 @@ export function Plot({ bins = [], lit, domain, floor = 0, className, ...data }: 
       const path = bins.map((b, i) => { const v = data.values[i]; if (v === undefined) { pen = 'M'; return ''; } const step = `${pen}${(b.x0 + b.x1) / 2} ${y(v)}`; pen = 'L'; return step; }).join('');
       const value = lit === undefined ? undefined : data.values[lit];
       return (
-        <span aria-hidden="true" className={cn('relative block size-full', className)}>
+        <span dir="ltr" aria-hidden="true" className={cn('relative block size-full', className)}>
           <svg viewBox="0 0 1 1" preserveAspectRatio="none" className="block size-full overflow-visible"><path d={path} fill="none" vectorEffect="non-scaling-stroke" className="stroke-content-secondary stroke-2" /></svg>
           {value !== undefined && <span className="absolute size-2.5 -translate-1/2 bg-accent-primary outline-2 outline-surface-base" style={{ left: at((bins[lit!]!.x0 + bins[lit!]!.x1) / 2), top: at(y(value)) }} />}
         </span>
@@ -95,12 +95,12 @@ export function Plot({ bins = [], lit, domain, floor = 0, className, ...data }: 
       return !value || value <= 0 ? null : <rect key={i} {...box(i)} y="0" height="1" className={i === lit ? 'fill-accent-primary' : SHADES[Math.min(4, Math.ceil((value / high) * 5) - 1)]} />;
     }));
     case 'events': return (
-      <span aria-hidden="true" className={cn('relative block size-full', className)}>
+      <span dir="ltr" aria-hidden="true" className={cn('relative block size-full', className)}>
         {data.marks.map((m) => <span key={m.x + m.label} className={cn('absolute inset-y-0 w-0.5 before:absolute before:top-0 before:-left-1 before:size-2.5 before:bg-inherit', EVENT[m.tone ?? 'none'])} style={{ left: at(m.x) }} />)}
       </span>
     );
     case 'spans': return (
-      <span aria-hidden="true" className={cn('relative block size-full', className)}>
+      <span dir="ltr" aria-hidden="true" className={cn('relative block size-full', className)}>
         {data.spans.map((s) => (
           <span key={s.label + s.x0} className="absolute inset-y-0 border-r-2 border-surface-base bg-surface-sunken" style={{ left: at(s.x0), width: at(s.x1 - s.x0) }}>
             {/* A name that does not fit wraps under the edge and is not seen, so it is never cut short. */}

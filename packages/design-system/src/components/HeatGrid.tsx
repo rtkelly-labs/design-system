@@ -29,7 +29,7 @@ const heatGrid = recipe({
     frame: 'relative overflow-x-auto',
     grid: 'table-fixed border-separate border-spacing-px cursor-default focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
     column: 'overflow-visible p-0 pb-1 text-center align-bottom type-normal text-content-secondary',
-    row: 'h-6 p-0 whitespace-nowrap text-left type-normal text-content-secondary',
+    row: 'h-6 p-0 whitespace-nowrap text-start type-normal text-content-secondary',
     // The fill is what the cell says, so it stays where the reader's system replaces colours.
     cell: 'h-6 overflow-hidden p-0 text-center whitespace-nowrap forced-color-adjust-none',
   },

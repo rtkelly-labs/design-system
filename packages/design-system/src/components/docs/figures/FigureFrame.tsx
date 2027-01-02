@@ -150,7 +150,7 @@ export function FigureProse({ ref, className, ...props }: React.ComponentProps<'
         '[&_p]:m-0 [&_p]:text-pretty',
         '[&_ul]:m-0 [&_ul]:flex [&_ul]:list-none [&_ul]:flex-col [&_ul]:gap-1 [&_ul]:p-0',
         '[&_ol]:m-0 [&_ol]:flex [&_ol]:list-none [&_ol]:flex-col [&_ol]:gap-1 [&_ol]:p-0',
-        '[&_li]:relative [&_li]:pl-4 [&_li]:before:absolute [&_li]:before:left-0 [&_li]:before:text-content-muted [&_li]:before:content-[\'-\']',
+        '[&_li]:relative [&_li]:ps-4 [&_li]:before:absolute [&_li]:before:start-0 [&_li]:before:text-content-muted [&_li]:before:content-[\'-\']',
         '[&_a]:text-content-primary [&_a]:underline [&_a]:decoration-dashed [&_a]:underline-offset-[0.2em]',
         '[&_code]:type-strong [&_code]:text-content-primary',
         '[&_pre]:m-0 [&_pre]:whitespace-pre-wrap [&_pre_code]:type-normal [&_pre_code]:text-inherit',
@@ -170,7 +170,7 @@ export function FigureRule({ ref, className, ...props }: React.ComponentProps<'d
 
 /** A vertical line inside a documentation visual. */
 export function FigureRuleY({ ref, className, ...props }: React.ComponentProps<'div'>) {
-  return <div ref={ref} data-slot="figure-rule-y" aria-hidden="true" className={cn('w-px self-stretch border-l border-edge-subtle', className)} {...props} />;
+  return <div ref={ref} data-slot="figure-rule-y" aria-hidden="true" className={cn('w-px self-stretch border-s border-edge-subtle', className)} {...props} />;
 }
 
 /** A full-width character track used by uptime and related figures. */

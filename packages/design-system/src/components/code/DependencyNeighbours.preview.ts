@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'ef52a525b12c',
+  reviewed: '92c443687f43',
   entries: {
     DependencyNeighbours: {
       summary: 'One thing, what uses it on the left, and what it uses on the right.',

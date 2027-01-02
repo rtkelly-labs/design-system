@@ -8,6 +8,7 @@ import { useTextWidth } from '../hooks/useTextWidth';
 import { ChartEmpty, ChartFigure } from '../lib/ChartFigure';
 import { chartParts } from '../lib/chartParts';
 import { cutName, inFull, LINE, percent, SPACE, widest } from '../lib/chartText';
+import { Isolated } from '../lib/readout';
 import { cn, recipe } from '../lib/recipe';
 import { type Flow, type FlowBand, type FlowNode, layOutFlows } from '../lib/sankey';
 import { sankeyChart as sankeyChartMessages } from '../messages/en/observability';
@@ -90,7 +91,7 @@ export function SankeyChart({ ref, label, flows, emphasis, formatValue, labels, 
   }, [flows]);
 
   if (bands.length === 0) {
-    return <ChartEmpty ref={ref} data-slot="sankey-chart" {...props} className={styles.root({ className })} styles={styles}>{loops > 0 ? `${messages.empty} ${messages.loops(loops)}` : messages.empty}</ChartEmpty>;
+    return <ChartEmpty ref={ref} data-slot="sankey-chart" {...props} dir="ltr" className={styles.root({ className })} styles={styles}>{loops > 0 ? `${messages.empty} ${messages.loops(loops)}` : messages.empty}</ChartEmpty>;
   }
 
   const nodes = columns.flat();
@@ -100,6 +101,10 @@ export function SankeyChart({ ref, label, flows, emphasis, formatValue, labels, 
   const describe = (mark: FlowNode | FlowBand) => ('name' in mark
     ? messages.node(mark.name, write(mark.value), ends(mark.into, 'from'), ends(mark.out, 'to'))
     : messages.flow(mark.from.name, mark.to.name, write(mark.value), percent(mark.value, mark.from.value, locale)));
+  /** The caller's names in that, in the order they are said. A flow says where it is from twice. */
+  const namesIn = (mark: FlowNode | FlowBand) => ('name' in mark
+    ? [mark.name, ...mark.into.map((band) => band.from.name), ...mark.out.map((band) => band.to.name)]
+    : [mark.from.name, mark.to.name, mark.from.name]);
   const finding = [messages.most(describe(bands[0]!)), loops > 0 ? messages.loops(loops) : ''].filter(Boolean).join('. ');
 
   // The names of the first column and the last are outside, and the others are over the bands.
@@ -135,12 +140,13 @@ export function SankeyChart({ ref, label, flows, emphasis, formatValue, labels, 
       ref={ref}
       data-slot="sankey-chart"
       {...props}
+      dir="ltr"
       className={styles.root({ className })}
       chartId={id}
       styles={styles}
       frameRef={frameRef}
       summary={messages.summary(nodes.length, bands.length, finding)}
-      readout={shown ? describe(shown) : finding}
+      readout={<Isolated text={shown ? describe(shown) : finding} names={namesIn(shown ?? bands[0]!)} />}
     >
       <svg role="grid" {...grid} aria-label={label} {...chartFrame(zoom, width, height)} className={styles.chart({ class: CHART_TEXT })}>
         {/* Each is read out with the names at its ends. */}

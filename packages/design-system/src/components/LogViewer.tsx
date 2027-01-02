@@ -91,7 +91,7 @@ const logViewer = recipe({
 function Highlighted({ text, query, className }: { text: string; query?: string; className?: string }) {
   const parts = highlightLogText(text, query);
   return (
-    <span className={className}>
+    <span dir="auto" className={className}>
       {parts.map((part, index) =>
         part.match ? (
           <mark key={index} className={logViewer().mark()}>{part.text}</mark>
@@ -410,7 +410,7 @@ export function LogViewer(
           <span aria-hidden="true" className={styles.toggle()}>{open ? <ChevronDownIcon /> : <ChevronRightIcon />}</span>
           <time dateTime={new Date(entry.time).toISOString()} className={styles.time()}>{stamp}</time>{' '}
           <span className={styles.severity()}><SeverityBadge severity={entry.severity} className="px-1 py-0 border" /></span>{' '}
-          {hasServices ? <span className={styles.service()} title={entry.service}>{entry.service ?? ''}</span> : null}{' '}
+          {hasServices ? <span dir="auto" className={styles.service()} title={entry.service}>{entry.service ?? ''}</span> : null}{' '}
           <Highlighted text={entry.message} query={query} className={styles.body()} />
         </button>
         {open ? (
@@ -420,13 +420,13 @@ export function LogViewer(
               <dl className={styles.fields()}>
                 {fields.map(([key, value]) => (
                   <div key={key} className="contents">
-                    <dt className={styles.key()}>{key}</dt>
-                    <dd className={styles.value()}>{String(value)}</dd>
+                    <dt className={styles.key()}><bdi>{key}</bdi></dt>
+                    <dd className={styles.value()}><bdi>{String(value)}</bdi></dd>
                   </div>
                 ))}
                 {entry.traceId ? (
                   <div className="contents">
-                    <dt className={styles.key()}>{messages.traceId}</dt>
+                    <dt className={styles.key()}><bdi>{messages.traceId}</bdi></dt>
                     <dd className={styles.value()}>
                       {entry.traceId}
                       {onTraceSelect ? (
@@ -436,7 +436,7 @@ export function LogViewer(
                           className={styles.traceButton()}
                           onClick={() => onTraceSelect(entry.traceId as string, entry)}
                         >
-                          {messages.viewTrace}
+                          <bdi>{messages.viewTrace}</bdi>
                         </button>
                       ) : null}
                     </dd>
@@ -444,7 +444,7 @@ export function LogViewer(
                 ) : null}
                 {entry.spanId ? (
                   <div className="contents">
-                    <dt className={styles.key()}>{messages.spanId}</dt>
+                    <dt className={styles.key()}><bdi>{messages.spanId}</bdi></dt>
                     <dd className={styles.value()}>{entry.spanId}</dd>
                   </div>
                 ) : null}
@@ -460,7 +460,7 @@ export function LogViewer(
   const empty = emptyText ?? (filteredOut ? messages.noMatch : messages.empty);
 
   return (
-    <div ref={ref} data-slot="log-viewer" data-follow={follow || undefined} {...props} className={styles.root({ className })}>
+    <div ref={ref} data-slot="log-viewer" data-follow={follow || undefined} {...props} dir="ltr" className={styles.root({ className })}>
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- scroll tracks tail mode, mouseleave releases the shared cursor, focus and keys stand in for an active line the window has not drawn */}
       <div
         ref={scrollRef}
@@ -500,14 +500,14 @@ export function LogViewer(
         {showHeader ? (
           <div aria-hidden="true" data-slot="log-viewer-header" className={styles.header()}>
             <span />
-            <span>{messages.columnTime}</span>
-            <span>{messages.columnLevel}</span>
-            {hasServices ? <span>{messages.columnService}</span> : null}
-            <span>{messages.columnMessage}</span>
+            <span dir="auto">{messages.columnTime}</span>
+            <span dir="auto">{messages.columnLevel}</span>
+            {hasServices ? <span dir="auto">{messages.columnService}</span> : null}
+            <span dir="auto">{messages.columnMessage}</span>
           </div>
         ) : null}
         {rows.length === 0 ? (
-          <p data-slot="log-viewer-empty" className={styles.empty()}>{empty}</p>
+          <p dir="auto" data-slot="log-viewer-empty" className={styles.empty()}>{empty}</p>
         ) : (
           <div role="list" className={styles.list()}>
             {virtual ? (
@@ -523,7 +523,7 @@ export function LogViewer(
         )}
       </div>
       {follow && !pinned && rows.length ? (
-        <button type="button" data-slot="log-viewer-jump" className={styles.jump()} onClick={jumpToLatest}>
+        <button type="button" dir="auto" data-slot="log-viewer-jump" className={styles.jump()} onClick={jumpToLatest}>
           {messages.jump(newCount)}
         </button>
       ) : null}

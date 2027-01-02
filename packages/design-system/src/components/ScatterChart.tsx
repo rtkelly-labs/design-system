@@ -18,6 +18,7 @@ import { acrossTrend, trendOf } from '../lib/trend';
 import { scatterChart as scatterChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
 import { formatNumber } from '../lib/format';
+import { Isolated } from '../lib/readout';
 import { useLocale, useMessages } from './LocaleProvider';
 
 /** The least there is around the plot. Long numbers on an axis take more at its sides. */
@@ -288,7 +289,7 @@ export function ScatterChart(
   );
 
   if (!points.length) {
-    return <ChartEmpty ref={ref} data-slot="scatter-chart" {...props} className={styles.root({ className })} styles={styles}>{messages.empty(noun[1])}</ChartEmpty>;
+    return <ChartEmpty ref={ref} data-slot="scatter-chart" {...props} dir="ltr" className={styles.root({ className })} styles={styles}>{messages.empty(noun[1])}</ChartEmpty>;
   }
 
   // A point that is not drawn by itself is in a square.
@@ -333,23 +334,24 @@ export function ScatterChart(
       ref={ref}
       data-slot="scatter-chart"
       {...props}
+      dir="ltr"
       className={styles.root({ className })}
       chartId={id}
       styles={styles}
       frameRef={frameRef}
       summary={messages.summary(many, xLabel, yLabel, selected ? describe(selected) : undefined, direct)}
-      readout={shown ? shown.said : many}
+      readout={<Isolated text={shown ? shown.said : many} names={shown?.point ? [shown.point.label ?? shown.point.id] : []} />}
       legend={direct || starts.length > 0 || largest > 0 ? (
         <>
           {direct ? (
             <p aria-hidden="true" data-part="trend-key" className={styles.trend()}>
               {line ? <svg width={16} height={8} className="shrink-0"><line x2={16} y1={4} y2={4} strokeWidth={2} className="stroke-content-primary" /></svg> : null}
-              {direct}
+              <span dir="auto">{direct}</span>
             </p>
           ) : null}
           {largest > 0 ? (
             <p aria-hidden="true" data-part="size-key" className={styles.trend()}>
-              {sizeLabel}
+              <span dir="auto">{sizeLabel}</span>
               {/* A quarter of the largest in one digit: 0.9M and not 0.925M. */}
               {[Number((largest / 4).toPrecision(1)), largest].map((size) => (
                 <span key={size} className={styles.size()}>

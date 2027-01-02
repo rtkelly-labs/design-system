@@ -62,7 +62,7 @@ export function FunnelChart({ ref, label, steps, formatValue, labels, className,
   const first = values[0] ?? 0;
 
   if (first === 0) {
-    return <ChartEmpty ref={ref} data-slot="funnel-chart" {...props} className={styles.root({ className })} styles={styles}>{messages.empty}</ChartEmpty>;
+    return <ChartEmpty ref={ref} data-slot="funnel-chart" {...props} dir="ltr" className={styles.root({ className })} styles={styles}>{messages.empty}</ChartEmpty>;
   }
 
   const write = inFull(locale, formatValue);
@@ -93,6 +93,7 @@ export function FunnelChart({ ref, label, steps, formatValue, labels, className,
         return at === 1 || values[at - 1] === 0 ? messages.second(name, value, share(values[at]!, first)) : messages.step(name, value, share(values[at]!, values[at - 1]!), share(values[at]!, first));
       }}
       resting={finding}
+      named={most > 0 ? [most - 1, most] : []}
       summary={messages.summary(steps.length, finding)}
       domain={[0, values.reduce((a, b) => Math.max(a, b))]}
       axis={false}

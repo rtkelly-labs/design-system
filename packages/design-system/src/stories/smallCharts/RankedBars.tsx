@@ -53,7 +53,7 @@ export function RankedBars({ label, items, format = plain, show = 'value', again
   };
   const grid = 'grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-1 @xs:grid-cols-[minmax(0,8rem)_minmax(0,1fr)_minmax(3.5rem,auto)]';
   return (
-    <div role="group" aria-label={label} className="@container font-sans text-sm">
+    <div dir="ltr" role="group" aria-label={label} className="@container font-sans text-sm">
       <ul>
         {shown.map((i) => (
           <li key={i.key}>

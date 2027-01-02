@@ -108,7 +108,7 @@ export function CodeBlock({
       aria-label={messages.copyCode}
     >
       {copied ? <CheckIcon size="sm" /> : failed ? <FailedIcon size="sm" /> : <CopyIcon size="sm" />}
-      <span aria-hidden="true">{copied ? messages.copied : failed ? messages.failed : messages.copy}</span>
+      <span dir="auto" aria-hidden="true">{copied ? messages.copied : failed ? messages.failed : messages.copy}</span>
     </button>
   );
 
@@ -119,6 +119,7 @@ export function CodeBlock({
       style={isAttached ? { ...ATTACHED_STYLE, ...style } : style}
       data-attached={isAttached ? 'true' : undefined}
       {...props}
+      dir="ltr"
     >
       {bar && (
         <div className="docs-codeblock-bar bg-surface-sunken">

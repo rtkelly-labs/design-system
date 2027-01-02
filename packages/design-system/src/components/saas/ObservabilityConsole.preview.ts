@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '7e3b43fef0ab',
+  reviewed: '749a606be837',
   entries: {
     ObservabilityConsole: {
       summary: 'An operations console: latency, alerts, logs and traces on one time range.',

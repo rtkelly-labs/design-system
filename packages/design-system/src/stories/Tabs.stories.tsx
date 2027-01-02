@@ -125,16 +125,16 @@ export const Vertical: Story = {
           <TabsTab value="audit">Audit log</TabsTab>
           <TabsTab value="retention">Retention</TabsTab>
         </TabsList>
-        <TabsPanel value="members" className="border-2 border-l-0 border-edge-strong bg-surface-base p-5 font-sans text-sm text-content-secondary">
+        <TabsPanel value="members" className="border-2 border-s-0 border-edge-strong bg-surface-base p-5 font-sans text-sm text-content-secondary">
           Twelve people, two of them pending an invitation.
         </TabsPanel>
-        <TabsPanel value="roles" className="border-2 border-l-0 border-edge-strong bg-surface-base p-5 font-sans text-sm text-content-secondary">
+        <TabsPanel value="roles" className="border-2 border-s-0 border-edge-strong bg-surface-base p-5 font-sans text-sm text-content-secondary">
           Owner, maintainer and reader, and what each one may delete.
         </TabsPanel>
-        <TabsPanel value="audit" className="border-2 border-l-0 border-edge-strong bg-surface-base p-5 font-sans text-sm text-content-secondary">
+        <TabsPanel value="audit" className="border-2 border-s-0 border-edge-strong bg-surface-base p-5 font-sans text-sm text-content-secondary">
           Every privileged action, with the actor and the hour it happened.
         </TabsPanel>
-        <TabsPanel value="retention" className="border-2 border-l-0 border-edge-strong bg-surface-base p-5 font-sans text-sm text-content-secondary">
+        <TabsPanel value="retention" className="border-2 border-s-0 border-edge-strong bg-surface-base p-5 font-sans text-sm text-content-secondary">
           How long a deleted record stays recoverable before it is gone.
         </TabsPanel>
       </>

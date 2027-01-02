@@ -50,20 +50,20 @@ const pipeline = recipe({
     list: 'm-0 flex list-none flex-col p-0',
     stage: 'grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3',
     rail: 'flex flex-col items-center',
-    line: 'w-0 flex-1 border-l-4',
+    line: 'w-0 flex-1 border-s-4',
     marker: 'inline-flex size-6 shrink-0 items-center justify-center border-2',
     body: 'flex min-w-0 flex-col gap-2 pb-6',
     head: 'flex min-h-6 min-w-0 flex-wrap items-baseline gap-x-2',
     // A compact title is a label, which does not break a long word by itself.
     title: 'type-heading-3 min-w-0 wrap-anywhere',
     state: 'type-label',
-    detail: 'type-note ml-auto tabular-nums text-content-muted',
+    detail: 'type-note ms-auto tabular-nums text-content-muted',
     content: 'type-body min-w-0 text-content-secondary',
-    steps: 'm-0 flex list-none flex-col gap-1 border-l-2 border-edge-subtle p-0 pl-3',
+    steps: 'm-0 flex list-none flex-col gap-1 border-s-2 border-edge-subtle p-0 ps-3',
     step: 'grid grid-cols-[0.875rem_minmax(0,1fr)_auto] items-baseline gap-x-2',
     stepMark: 'mt-0.5 inline-flex size-3.5 items-center justify-center self-start border-2',
     stepTitle: 'type-note min-w-0 wrap-anywhere',
-    stepDetail: 'type-note text-right tabular-nums text-content-muted',
+    stepDetail: 'type-note text-end tabular-nums text-content-muted',
     stepSummary: 'cursor-pointer underline-offset-2 hover:underline',
     stepContent: 'type-note min-w-0 pt-1 pb-2 text-content-secondary',
     foldSummary: 'type-note cursor-pointer text-content-secondary underline-offset-2 hover:underline',
@@ -79,7 +79,7 @@ const pipeline = recipe({
     laneStages: 'relative flex flex-1 flex-col',
     count: 'type-note tabular-nums text-content-muted',
     // Underlined at rest: a dense stage with more to say has to look like it.
-    preview: 'cursor-pointer text-left underline decoration-dotted underline-offset-4 hover:decoration-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
+    preview: 'cursor-pointer text-start underline decoration-dotted underline-offset-4 hover:decoration-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary',
     // Side by side, the lanes meet in a bar; this is the trunk from there to the next stage.
     rejoin: 'hidden h-5 w-6 flex-col items-center',
     laneRail: 'hidden w-6 shrink-0 flex-col items-center',
@@ -87,12 +87,12 @@ const pipeline = recipe({
     // The trunk beside a lane, and the way off it, when the lanes are listed one under another. Every
     // branch leaves a sound trunk, level with its first marker and below its name; the trunk turns
     // broken or dotted only after the last way off.
-    trunk: 'absolute -left-6.5 border-l-4',
-    tick: 'absolute top-2.5 -left-6 w-6 border-t-4',
+    trunk: 'absolute -start-6.5 border-s-4',
+    tick: 'absolute top-2.5 -start-6 w-6 border-t-4',
     // From one lane's centre to the next's, when they are side by side.
     bar: 'absolute hidden border-t-4',
-    split: 'top-0 left-2.5 -right-7.5',
-    join: 'bottom-0 left-2.5 -right-7.5',
+    split: 'top-0 start-2.5 -end-7.5',
+    join: 'bottom-0 start-2.5 -end-7.5',
     // A branch's last stage only has a line where there is a join for it to run to.
     lastLine: 'hidden',
   },
@@ -135,9 +135,9 @@ const pipeline = recipe({
         list: '@[36rem]/pipeline:flex-row',
         stage: '@[36rem]/pipeline:flex @[36rem]/pipeline:min-w-0 @[36rem]/pipeline:grow-(--pipeline-room) @[36rem]/pipeline:basis-0 @[36rem]/pipeline:flex-col @[36rem]/pipeline:gap-y-2',
         rail: '@[36rem]/pipeline:w-full @[36rem]/pipeline:flex-row',
-        line: '@[36rem]/pipeline:h-0 @[36rem]/pipeline:w-auto @[36rem]/pipeline:border-t-4 @[36rem]/pipeline:border-l-0',
-        body: '@[36rem]/pipeline:pr-4 @[36rem]/pipeline:pb-0',
-        detail: '@[36rem]/pipeline:ml-0',
+        line: '@[36rem]/pipeline:h-0 @[36rem]/pipeline:w-auto @[36rem]/pipeline:border-t-4 @[36rem]/pipeline:border-s-0',
+        body: '@[36rem]/pipeline:pe-4 @[36rem]/pipeline:pb-0',
+        detail: '@[36rem]/pipeline:ms-0',
         fork: '@[36rem]/pipeline:flex @[36rem]/pipeline:min-w-0 @[36rem]/pipeline:grow-(--pipeline-room) @[36rem]/pipeline:basis-29 @[36rem]/pipeline:[container-type:normal]',
         forkBody: '@[36rem]/pipeline:flex @[36rem]/pipeline:min-w-0 @[36rem]/pipeline:flex-1',
         forkGutter: '@[36rem]/pipeline:hidden',
@@ -145,13 +145,13 @@ const pipeline = recipe({
         lane: '@[36rem]/pipeline:flex-row @[36rem]/pipeline:not-last:pb-5',
         laneHead: '@[36rem]/pipeline:w-24 @[36rem]/pipeline:shrink-0 @[36rem]/pipeline:flex-col @[36rem]/pipeline:gap-y-2',
         laneRail: '@[36rem]/pipeline:flex @[36rem]/pipeline:h-(--pipeline-marker) @[36rem]/pipeline:w-full @[36rem]/pipeline:flex-row',
-        laneTitle: '@[36rem]/pipeline:pr-3 @[36rem]/pipeline:pl-3 @[36rem]/pipeline:pb-0',
+        laneTitle: '@[36rem]/pipeline:pe-3 @[36rem]/pipeline:ps-3 @[36rem]/pipeline:pb-0',
         laneStages: '@[36rem]/pipeline:min-w-0 @[36rem]/pipeline:flex-row',
         trunk: '@[36rem]/pipeline:hidden',
         tick: '@[36rem]/pipeline:hidden',
-        bar: '@[36rem]/pipeline:top-(--pipeline-bar-top) @[36rem]/pipeline:bottom-(--pipeline-bar-end) @[36rem]/pipeline:block @[36rem]/pipeline:border-t-0 @[36rem]/pipeline:border-l-4',
-        split: '@[36rem]/pipeline:right-auto @[36rem]/pipeline:left-0',
-        join: '@[36rem]/pipeline:right-0 @[36rem]/pipeline:left-auto',
+        bar: '@[36rem]/pipeline:top-(--pipeline-bar-top) @[36rem]/pipeline:bottom-(--pipeline-bar-end) @[36rem]/pipeline:block @[36rem]/pipeline:border-t-0 @[36rem]/pipeline:border-s-4',
+        split: '@[36rem]/pipeline:end-auto @[36rem]/pipeline:start-0',
+        join: '@[36rem]/pipeline:end-0 @[36rem]/pipeline:start-auto',
         rejoin: '@[36rem]/pipeline:flex @[36rem]/pipeline:h-(--pipeline-marker) @[36rem]/pipeline:w-5 @[36rem]/pipeline:flex-row',
         lastLine: '@[36rem]/pipeline:block',
       },
@@ -160,9 +160,9 @@ const pipeline = recipe({
         list: '@[60rem]/pipeline:flex-row',
         stage: '@[60rem]/pipeline:flex @[60rem]/pipeline:min-w-0 @[60rem]/pipeline:grow-(--pipeline-room) @[60rem]/pipeline:basis-0 @[60rem]/pipeline:flex-col @[60rem]/pipeline:gap-y-2',
         rail: '@[60rem]/pipeline:w-full @[60rem]/pipeline:flex-row',
-        line: '@[60rem]/pipeline:h-0 @[60rem]/pipeline:w-auto @[60rem]/pipeline:border-t-4 @[60rem]/pipeline:border-l-0',
-        body: '@[60rem]/pipeline:pr-4 @[60rem]/pipeline:pb-0',
-        detail: '@[60rem]/pipeline:ml-0',
+        line: '@[60rem]/pipeline:h-0 @[60rem]/pipeline:w-auto @[60rem]/pipeline:border-t-4 @[60rem]/pipeline:border-s-0',
+        body: '@[60rem]/pipeline:pe-4 @[60rem]/pipeline:pb-0',
+        detail: '@[60rem]/pipeline:ms-0',
         fork: '@[60rem]/pipeline:flex @[60rem]/pipeline:min-w-0 @[60rem]/pipeline:grow-(--pipeline-room) @[60rem]/pipeline:basis-29 @[60rem]/pipeline:[container-type:normal]',
         forkBody: '@[60rem]/pipeline:flex @[60rem]/pipeline:min-w-0 @[60rem]/pipeline:flex-1',
         forkGutter: '@[60rem]/pipeline:hidden',
@@ -170,13 +170,13 @@ const pipeline = recipe({
         lane: '@[60rem]/pipeline:flex-row @[60rem]/pipeline:not-last:pb-5',
         laneHead: '@[60rem]/pipeline:w-24 @[60rem]/pipeline:shrink-0 @[60rem]/pipeline:flex-col @[60rem]/pipeline:gap-y-2',
         laneRail: '@[60rem]/pipeline:flex @[60rem]/pipeline:h-(--pipeline-marker) @[60rem]/pipeline:w-full @[60rem]/pipeline:flex-row',
-        laneTitle: '@[60rem]/pipeline:pr-3 @[60rem]/pipeline:pl-3 @[60rem]/pipeline:pb-0',
+        laneTitle: '@[60rem]/pipeline:pe-3 @[60rem]/pipeline:ps-3 @[60rem]/pipeline:pb-0',
         laneStages: '@[60rem]/pipeline:min-w-0 @[60rem]/pipeline:flex-row',
         trunk: '@[60rem]/pipeline:hidden',
         tick: '@[60rem]/pipeline:hidden',
-        bar: '@[60rem]/pipeline:top-(--pipeline-bar-top) @[60rem]/pipeline:bottom-(--pipeline-bar-end) @[60rem]/pipeline:block @[60rem]/pipeline:border-t-0 @[60rem]/pipeline:border-l-4',
-        split: '@[60rem]/pipeline:right-auto @[60rem]/pipeline:left-0',
-        join: '@[60rem]/pipeline:right-0 @[60rem]/pipeline:left-auto',
+        bar: '@[60rem]/pipeline:top-(--pipeline-bar-top) @[60rem]/pipeline:bottom-(--pipeline-bar-end) @[60rem]/pipeline:block @[60rem]/pipeline:border-t-0 @[60rem]/pipeline:border-s-4',
+        split: '@[60rem]/pipeline:end-auto @[60rem]/pipeline:start-0',
+        join: '@[60rem]/pipeline:end-0 @[60rem]/pipeline:start-auto',
         rejoin: '@[60rem]/pipeline:flex @[60rem]/pipeline:h-(--pipeline-marker) @[60rem]/pipeline:w-5 @[60rem]/pipeline:flex-row',
         lastLine: '@[60rem]/pipeline:block',
       },
@@ -224,7 +224,7 @@ function Step({ step, styles, messages }: { step: PipelineStep; styles: Styles; 
           <div className={styles.stepContent()}>{step.content}</div>
         </details>
       )}
-      {step.detail === undefined ? null : <span className={styles.stepDetail()}>{step.detail}</span>}
+      {step.detail === undefined ? null : <span className={styles.stepDetail()}><bdi>{step.detail}</bdi></span>}
     </li>
   );
 }
@@ -272,7 +272,7 @@ function Preview({ stage, stepLimit, styles, messages }: { stage: PipelineStage;
           <BasePopover.Popup data-slot="pipeline-preview" data-state={stage.state} className={surface.popup()}>
             <div className={parts.header({ class: 'justify-start gap-0' })}>
               <Marker state={stage.state} dense styles={styles} />
-              <BasePopover.Title className={parts.title({ class: 'pl-2' })} render={<p />}>
+              <BasePopover.Title className={parts.title({ class: 'ps-2' })} render={<p />}>
                 {stage.title}
                 <span className="sr-only">, {messages[STATE_WORD[stage.state]]}</span>
               </BasePopover.Title>
@@ -317,7 +317,7 @@ function Stage({ stage, line, room, end, spread, stepLimit, dense, styles, messa
             <span className={styles.count()}>{stage.steps.filter((step) => step.state === 'done').length}/{stage.steps.filter((step) => step.state !== 'skipped').length}</span>
           ) : null}
           <span className={styles.state({ state: stage.state })}>{messages[STATE_WORD[stage.state]]}</span>
-          {stage.detail === undefined ? null : <span className={styles.detail()}>{stage.detail}</span>}
+          {stage.detail === undefined ? null : <span className={styles.detail()}><bdi>{stage.detail}</bdi></span>}
         </div>
         {dense || stage.content === undefined ? null : <div className={styles.content()}>{stage.content}</div>}
         {!dense && stage.steps?.length ? <Steps steps={stage.steps} limit={stepLimit} styles={styles} messages={messages} /> : null}

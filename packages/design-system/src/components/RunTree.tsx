@@ -11,6 +11,7 @@ import { runTree as runTreeMessages } from '../messages/en/traces';
 import type { Labels, MessagesOf } from '../messages/messages';
 import { useLocale, useMessages } from './LocaleProvider';
 import { Spinner } from './Spinner';
+import { inlineKey } from '../lib/direction';
 
 /** Which message is the word for a status. */
 const STATUS_WORD = { running: 'statusRunning', waiting: 'statusWaiting', done: 'statusDone', failed: 'statusFailed' } as const satisfies Record<RunNodeStatus, keyof MessagesOf<'runTree'>>;
@@ -26,9 +27,9 @@ const runTree = recipe({
     // The one emphasised count is the one that needs a person (DESIGN.md §9).
     waiting: 'type-strong text-intent-warning',
     tree: 'flex flex-col py-1',
-    row: 'grid cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 border-l-4 border-transparent py-1.5 pr-3 pl-2.5 hover:bg-surface-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
+    row: 'grid cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 border-s-4 border-transparent py-1.5 pe-3 ps-2.5 hover:bg-surface-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-primary',
     who: 'flex min-w-0 items-center gap-1.5',
-    guide: 'h-8 w-3 flex-none border-l-2 border-edge-subtle',
+    guide: 'h-8 w-3 flex-none border-s-2 border-edge-subtle',
     toggle: 'w-4 flex-none text-content-muted',
     label: 'flex min-w-0 flex-col',
     name: 'type-data type-strong',
@@ -141,7 +142,7 @@ export function RunTree(
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>, node: RunNode) => {
     const index = rows.findIndex((row) => row.id === node.id);
     const open = node.children.length > 0 && !collapsed.has(node.id);
-    switch (event.key) {
+    switch (inlineKey(event)) {
       case 'ArrowDown': moveTo(rows[index + 1]?.id); break;
       case 'ArrowUp': moveTo(rows[index - 1]?.id); break;
       case 'Home': moveTo(rows[0]?.id); break;

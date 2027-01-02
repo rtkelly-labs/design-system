@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'ee3a536d6f77',
+  reviewed: '571d6a68b5c5',
   entries: {
     IncidentTimeline: {
       summary: 'What happened in an incident, in order, with the time between events.',

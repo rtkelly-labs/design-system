@@ -21,6 +21,13 @@ describe('HeatGrid', () => {
     expect(missing.className).not.toContain('bg-');
     expect(screen.getByRole('gridcell', { name: 'search, Mon: 0' }).className).toContain('bg-accent-primary/10');
   });
+  it('goes the way an arrow points where the page is right to left', () => {
+    const { container } = render(<div style={{ direction: 'rtl' }}><HeatGrid label="Errors" columns={columns} rows={rows} /></div>);
+    const grid = screen.getByRole('grid');
+    fireEvent.focus(grid);
+    fireEvent.keyDown(grid, { key: 'ArrowLeft' });
+    expect(readout(container)).toBe('checkout, Wed: 4');
+  });
   it('goes through the cells from the highest, and stops at the edges', () => {
     const onCellSelect = vi.fn();
     const { container } = render(<HeatGrid label="Errors" columns={columns} rows={rows} onCellSelect={onCellSelect} />);

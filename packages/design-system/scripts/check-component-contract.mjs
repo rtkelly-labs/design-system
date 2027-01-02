@@ -60,6 +60,7 @@ const PROVIDERS = {
   'ThemeProvider.tsx': 'A context provider. Its children render, it does not.',
   'A11yProvider.tsx': 'A context provider. Its children render, it does not.',
   'LocaleProvider.tsx': 'A context provider. Its children render, it does not.',
+  'DirectionProvider.tsx': 'A context provider. Its children render, it does not.',
   'docs/DocsLinkProvider.tsx': 'A context provider for the link component.',
   'docs/mdxComponents.tsx': 'A mapping object handed to MDXProvider, not a component.',
 };

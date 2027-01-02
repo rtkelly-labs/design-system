@@ -96,6 +96,13 @@
   }
 }
 
+/* `rtl:` is Tailwind's own, stopped at a `dir="ltr"`. Tailwind's matches
+ * anything under a `dir="rtl"`, and so reaches into a chart or a code block
+ * that is pinned left to right on a right-to-left page (ADR 0025). Not
+ * `:dir(rtl)`, which says exactly this: the build rewrites it as a list of
+ * languages for the browsers that lack it, and a page's `lang` is not its `dir`. */
+@custom-variant rtl (&:where([dir="rtl"], [dir="rtl"] *):not(:where([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)));
+
 /* ==========================================================================
    Utility surface
    ==========================================================================

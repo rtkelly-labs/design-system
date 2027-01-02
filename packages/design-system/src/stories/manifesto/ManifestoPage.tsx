@@ -32,7 +32,7 @@ export function BeliefText({ belief, className }: { belief: Belief; className: s
         <Inline text={belief.body} />
       </p>
       {belief.list ? (
-        <ol className={`${className} list-decimal pl-6`}>
+        <ol className={`${className} list-decimal ps-6`}>
           {belief.list.map((item) => (
             <li key={item.name}>
               <strong className="text-content-primary">{item.name}</strong>

@@ -10,7 +10,7 @@ import { recipe } from '../lib/recipe';
 // Not exported from the package, for the reason `floatingSurface.ts` gives.
 export const fieldGroup = recipe({
   slots: {
-    group: 'flex w-full',
+    group: 'group/field flex w-full',
     input: 'min-w-0',
     buttons: 'flex shrink-0 justify-end',
     button:
@@ -18,7 +18,10 @@ export const fieldGroup = recipe({
       + '[--ds-focus-offset:-2px] hover:text-content-primary disabled:cursor-not-allowed disabled:text-content-muted',
   },
   variants: {
-    /** How many there is room for. */
-    holds: { 1: { input: 'pr-10', buttons: '-ml-10 w-10' }, 2: { input: 'pr-20', buttons: '-ml-20 w-20' } },
+    /** How many there is room for. The side is the group's, where the buttons are: a caller's `dir` is the input's alone. */
+    holds: {
+      1: { input: 'group-not-rtl/field:pr-10 group-rtl/field:pl-10', buttons: '-ms-10 w-10' },
+      2: { input: 'group-not-rtl/field:pr-20 group-rtl/field:pl-20', buttons: '-ms-20 w-20' },
+    },
   },
 });

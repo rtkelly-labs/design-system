@@ -90,7 +90,7 @@ export function ColophonCard(
       {/* Background oversized section watermark */}
       <div
         data-slot="colophon-card-watermark"
-        className="absolute -right-2 -bottom-6 type-stat text-9xl leading-none text-content-primary/5 select-none pointer-events-none"
+        className="absolute -end-2 -bottom-6 type-stat text-9xl leading-none text-content-primary/5 select-none pointer-events-none"
         aria-hidden="true"
       >
         {sectionMarker}

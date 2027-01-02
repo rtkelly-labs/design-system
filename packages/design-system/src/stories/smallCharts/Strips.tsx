@@ -176,7 +176,7 @@ export function Strips({ label, bins, strips, ticks = [], marks = [], scale = 'o
   const told = (i: number) => [bins[i]!.name, ...strips.map((s) => `${s.name ?? (typeof s.label === 'string' ? s.label : '')} ${valueText(s, bins[i]!, i)}`.trim())].filter(Boolean).join(', ');
 
   return (
-    <div role="group" aria-label={label} className={cn('@container w-full font-sans', !strong && 'text-sm')}>
+    <div dir="ltr" role="group" aria-label={label} className={cn('@container w-full font-sans', !strong && 'text-sm')}>
       <div className={cn('grid grid-cols-[minmax(0,1fr)_auto]', bare ? undefined : '@2xl:grid-cols-[minmax(7rem,auto)_minmax(0,1fr)_auto]', strong ? 'gap-x-6' : 'gap-x-4')}>
         {marks.length > 0 && (
           <div aria-hidden="true" className={cn('relative col-span-2 h-5 text-xs leading-5 whitespace-nowrap', !bare && '@2xl:col-span-1 @2xl:col-start-2')}>

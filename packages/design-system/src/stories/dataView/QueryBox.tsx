@@ -83,7 +83,7 @@ function ClauseEditor({ clause, field, rows, query, fields, now, onChange }: {
           {DATE_PRESETS.map((p) => (
             <button
               key={p.value} type="button" aria-pressed={clause.values[0] === p.value} onClick={() => onChange({ ...clause, values: [p.value] })}
-              className="h-control cursor-pointer px-2 text-left text-sm hover:bg-surface-sunken aria-pressed:bg-accent-primary aria-pressed:font-bold aria-pressed:text-content-inverse"
+              className="h-control cursor-pointer px-2 text-start text-sm hover:bg-surface-sunken aria-pressed:bg-accent-primary aria-pressed:font-bold aria-pressed:text-content-inverse"
             >
               {p.label}
             </button>
@@ -110,10 +110,10 @@ function ClauseEditor({ clause, field, rows, query, fields, now, onChange }: {
 const STYLES = {
   quiet: {
     group: 'min-h-control border-b border-edge-default has-[input:focus-visible]:border-accent-primary has-[input:focus-visible]:shadow-[0_1px_0_0_var(--ds-accent-primary)]',
-    mark: 'items-center self-start h-control pr-2.5 text-content-muted',
+    mark: 'items-center self-start h-control pe-2.5 text-content-muted',
     line: 'gap-x-1 gap-y-1 py-1.5',
     chip: 'group/chip inline-flex h-7 max-w-full items-center',
-    chipText: 'cursor-pointer truncate text-left underline decoration-edge-default decoration-dotted decoration-1 underline-offset-[5px] hover:decoration-accent-primary hover:decoration-solid aria-expanded:decoration-accent-primary aria-expanded:decoration-solid',
+    chipText: 'cursor-pointer truncate text-start underline decoration-edge-default decoration-dotted decoration-1 underline-offset-[5px] hover:decoration-accent-primary hover:decoration-solid aria-expanded:decoration-accent-primary aria-expanded:decoration-solid',
     // The cross waits for the pointer or the keyboard, and is always there on a touch screen.
     chipClose: 'inline-flex size-6 cursor-pointer items-center justify-center text-content-muted opacity-0 group-hover/chip:opacity-100 group-focus-within/chip:opacity-100 pointer-coarse:opacity-100 hover:text-intent-danger',
     input: 'h-7 min-w-[16ch] text-base',
@@ -126,8 +126,8 @@ const STYLES = {
     mark: 'w-10 items-center justify-center bg-accent-primary text-content-inverse sm:w-16',
     line: 'gap-2 px-2 py-2.5 sm:px-3',
     chip: 'inline-flex h-10 max-w-full items-stretch border-2 border-edge-strong bg-surface-base',
-    chipText: 'inline-flex min-w-0 cursor-pointer items-stretch text-left hover:bg-surface-sunken aria-expanded:bg-surface-sunken',
-    chipClose: 'inline-flex w-8 shrink-0 sm:w-9 cursor-pointer items-center justify-center border-l-2 border-edge-strong hover:bg-status-ground-danger hover:text-status-ink-danger',
+    chipText: 'inline-flex min-w-0 cursor-pointer items-stretch text-start hover:bg-surface-sunken aria-expanded:bg-surface-sunken',
+    chipClose: 'inline-flex w-8 shrink-0 sm:w-9 cursor-pointer items-center justify-center border-s-2 border-edge-strong hover:bg-status-ground-danger hover:text-status-ink-danger',
     input: 'h-10 min-w-[12ch] text-xl font-semibold placeholder:font-semibold',
     popup: 'border-2 border-edge-strong shadow-hard-lg text-base!',
     item: 'min-h-12 data-[highlighted]:bg-accent-primary data-[highlighted]:text-content-inverse data-[highlighted]:**:text-content-inverse',

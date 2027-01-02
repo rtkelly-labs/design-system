@@ -43,7 +43,7 @@ const hero = recipe({
   variants: {
     align: {
       center: { root: 'text-center', actions: 'justify-center' },
-      start: { root: 'text-left', actions: 'justify-start' },
+      start: { root: 'text-start', actions: 'justify-start' },
     },
   },
   defaultVariants: { align: 'center' },

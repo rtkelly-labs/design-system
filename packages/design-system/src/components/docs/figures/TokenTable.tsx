@@ -32,7 +32,7 @@ export interface TokenTableProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const CELL = 'border-b border-edge-subtle px-3 py-2 align-top';
-const HEAD = 'border-b-2 border-edge-strong px-3 pb-2 text-left type-label text-content-muted';
+const HEAD = 'border-b-2 border-edge-strong px-3 pb-2 text-start type-label text-content-muted';
 
 function Chip({ value, none }: { value: string | null | undefined; none: string }) {
   if (value === undefined) return null;
@@ -64,7 +64,7 @@ export function TokenTable(
         <tbody>
           {rows.map((r, ri) => (
             <tr key={`${r.token}-${ri}`}>
-              <th scope="row" className={cn(CELL, 'text-left type-code type-strong text-content-primary')}>{r.token}</th>
+              <th scope="row" className={cn(CELL, 'text-start type-code type-strong text-content-primary')}>{r.token}</th>
               {hasBefore && <td className={CELL}><Chip value={r.before} none={messages.none} /></td>}
               <td className={CELL}><Chip value={r.after} none={messages.none} /></td>
               {measures.map((m, i) => <td key={m} className={cn(CELL, 'type-note tabular-nums text-content-secondary')}>{r.values?.[i] ?? <><span aria-hidden="true">—</span><span className="sr-only">{messages.notMeasured}</span></>}</td>)}

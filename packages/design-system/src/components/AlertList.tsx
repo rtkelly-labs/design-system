@@ -90,7 +90,7 @@ const alertList = recipe({
   slots: {
     root: 'flex min-w-0 flex-col border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base type-data text-content-primary',
     header: 'flex flex-wrap items-center gap-2 border-b strong:border-b-2 border-edge-subtle strong:border-edge-strong bg-surface-raised px-3 py-2',
-    heading: 'mr-auto type-group text-content-secondary',
+    heading: 'me-auto type-group text-content-secondary',
     filter: cn(
       'inline-flex items-center gap-1.5 border-2 border-edge-default bg-surface-base px-2 py-0.5 roomy:min-h-control-xs type-label text-content-secondary transition-colors not-aria-pressed:hover:border-edge-strong motion-reduce:transition-none aria-pressed:border-accent-primary aria-pressed:bg-accent-primary aria-pressed:text-content-inverse aria-pressed:*:text-inherit',
       FOCUS,
@@ -102,7 +102,7 @@ const alertList = recipe({
     // The row gap applies only between them once wrapped, and leaves room for the text's focus outline.
     row: 'flex min-w-0 flex-wrap items-stretch gap-y-1.5 border-b border-edge-subtle pb-1.5 last:border-b-0',
     // The basis is the least the text keeps beside actions, about 10rem here. It is the same for every row, so a list moves its actions together.
-    main: '-mb-1.5 grid min-w-0 grow basis-48 grid-cols-1 items-center gap-x-3 gap-y-1 border-l-4 border-transparent px-3 py-2 text-left',
+    main: '-mb-1.5 grid min-w-0 grow basis-48 grid-cols-1 items-center gap-x-3 gap-y-1 border-s-4 border-transparent px-3 py-2 text-start',
     badge: 'mb-1 self-start',
     body: 'flex min-w-0 flex-col gap-0.5',
     title: 'flex min-w-0 flex-wrap items-baseline gap-x-2',
@@ -121,9 +121,9 @@ const alertList = recipe({
     wide: {
       true: {
         main: 'sm:basis-132 sm:grid-cols-[minmax(0,1fr)_auto_auto_11rem]',
-        value: 'sm:wrap-normal sm:text-right',
+        value: 'sm:wrap-normal sm:text-end',
         trend: 'sm:block',
-        duration: 'sm:text-right',
+        duration: 'sm:text-end',
       },
     },
     selectable: { true: { main: cn('cursor-pointer transition-colors hover:bg-surface-raised motion-reduce:transition-none', FOCUS) } },
@@ -254,8 +254,11 @@ export function AlertList(
         {alert.summary ? <span data-slot="alert-list-summary" className={styles.summary()}>{alert.summary}</span> : null}
       </span>
       <span data-slot="alert-list-value" className={styles.value()}>
-        {alert.value ?? ''}
-        {alert.value && alert.threshold ? <span className="text-content-muted"> / {alert.threshold}</span> : null}
+        {/* A pair in a fixed order, and each of the two with a unit that runs its own way. */}
+        <span dir="ltr">
+          <bdi>{alert.value ?? ''}</bdi>
+          {alert.value && alert.threshold ? <span className="text-content-muted"> / <bdi>{alert.threshold}</bdi></span> : null}
+        </span>
       </span>
       <span className={styles.trend()}>
         {alert.trend?.length ? (

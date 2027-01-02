@@ -18,7 +18,7 @@ describe('Swatch', () => {
     const { container } = render(<Swatch name="None" value={null} />);
     expect(well(container).className).toContain('border-dashed');
     expect(well(container).style.backgroundColor).toBe('');
-    expect(screen.getByText('None').parentElement?.className).toBe('sr-only');
+    expect(screen.getByText('None').closest('[data-slot="swatch-label"]')?.className).toBe('sr-only');
   });
 
   it('is as wide as its column when stacked', () => {

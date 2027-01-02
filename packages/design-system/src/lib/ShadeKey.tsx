@@ -4,7 +4,7 @@ import { SHADES, SHADES_UNDER, shadeOf } from './shades';
 const shadeKey = recipe({
   slots: {
     root: 'm-0 flex list-none flex-wrap gap-x-3 gap-y-1 p-0 text-content-secondary',
-    swatch: 'mr-1.5 inline-block size-3 align-[-0.125em]',
+    swatch: 'me-1.5 inline-block size-3 align-[-0.125em]',
     beside: 'inline-block size-3 align-[-0.125em]',
   },
 });
@@ -27,7 +27,7 @@ export function ShadeKey({ starts, written, range, over, under }: {
         <li key={start} className="whitespace-nowrap">
           {under === undefined ? null : <span className={styles.beside({ class: SHADES_UNDER[shadeOf(start, starts)] })} />}
           <span className={styles.swatch({ class: SHADES[shadeOf(start, starts)] })} />
-          {i + 1 < starts.length ? range(written[i]!, written[i + 1]!) : over(written[i]!)}
+          <bdi>{i + 1 < starts.length ? range(written[i]!, written[i + 1]!) : over(written[i]!)}</bdi>
         </li>
       ))}
       {under === undefined ? null : <li className="whitespace-nowrap"><span className={styles.swatch({ class: SHADES_UNDER[SHADES_UNDER.length - 1] })} />{under}</li>}

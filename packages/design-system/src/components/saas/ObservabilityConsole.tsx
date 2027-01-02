@@ -114,7 +114,7 @@ function Overview({ onOpenTrace, onOpenAlerts }: { onOpenTrace: (id: string) => 
         <section aria-label="Alerts summary" className={OPEN_SECTION}>
           <div className="flex items-baseline justify-between gap-2">
             <h2 className={HEADING}>Alerts</h2>
-            <button type="button" onClick={onOpenAlerts} className="cursor-pointer type-note text-accent-primary underline underline-offset-2">All alerts →</button>
+            <button type="button" onClick={onOpenAlerts} className="cursor-pointer type-note text-accent-primary underline underline-offset-2">All alerts <span className="inline-block rtl:-scale-x-100">→</span></button>
           </div>
           <AlertList alerts={OBSERVABILITY_ALERTS} now={EXAMPLE_NOW} heading="Active and recent" />
         </section>
@@ -163,7 +163,7 @@ function Traces({ traceId, onOpenTrace }: { traceId: string | null; onOpenTrace:
                 type="button"
                 aria-pressed={candidate.traceId === trace.traceId}
                 onClick={() => onOpenTrace(candidate.traceId)}
-                className={cn('w-full cursor-pointer border border-edge-subtle px-3 py-1 text-left type-code hover:bg-surface-raised', candidate.traceId === trace.traceId && 'bg-surface-raised shadow-[inset_4px_0_0_0_var(--ds-accent-primary)]')}
+                className={cn('w-full cursor-pointer border border-edge-subtle px-3 py-1 text-start type-code hover:bg-surface-raised', candidate.traceId === trace.traceId && 'bg-surface-raised shadow-[inset_4px_0_0_0_var(--ds-accent-primary)]')}
               >
                 {candidate.traceId.slice(0, 12)}… · {(candidate.spans[0]!.end! - candidate.spans[0]!.start)}ms
               </button>

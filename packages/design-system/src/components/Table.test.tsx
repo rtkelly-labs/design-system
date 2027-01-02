@@ -124,9 +124,9 @@ describe('Table grid weight', () => {
     expect(box).toContain('border');
     expect(box).not.toContain('border-2');
     expect(box).toContain('strong:border-2');
-    expect(cell).toContain('border-r');
-    expect(cell).not.toContain('border-r-2');
-    expect(cell).toContain('strong:border-r-2');
+    expect(cell).toContain('border-e');
+    expect(cell).not.toContain('border-e-2');
+    expect(cell).toContain('strong:border-e-2');
   });
 });
 

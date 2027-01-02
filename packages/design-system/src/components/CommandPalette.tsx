@@ -208,7 +208,7 @@ export function CommandPalette(
                     {command.icon ? <span aria-hidden="true" className={styles.icon()}>{command.icon}</span> : null}
                     <span className={styles.label()}>{command.label}</span>
                     {command.shortcut ? (
-                      <span className={styles.keys()}>
+                      <span dir="ltr" className={styles.keys()}>
                         {command.shortcut.map((key) => <kbd key={key} className={styles.key()}>{key}</kbd>)}
                       </span>
                     ) : null}

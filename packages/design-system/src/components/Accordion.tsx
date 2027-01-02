@@ -14,7 +14,7 @@ const accordion = recipe({
     item: 'border-t border-edge-subtle strong:border-t-2 strong:border-edge-strong',
     heading: 'm-0',
     trigger:
-      'group flex min-h-control w-full cursor-pointer items-center justify-between gap-3 border-0 bg-transparent px-0 py-2 text-left '
+      'group flex min-h-control w-full cursor-pointer items-center justify-between gap-3 border-0 bg-transparent px-0 py-2 text-start '
       + 'type-body type-strong text-control text-content-primary touch-targets:min-h-11 hover:text-accent-primary '
       + 'data-[disabled]:cursor-not-allowed data-[disabled]:text-content-muted',
     icon: 'size-control-glyph shrink-0 group-data-[panel-open]:rotate-180',

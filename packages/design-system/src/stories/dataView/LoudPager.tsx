@@ -54,7 +54,7 @@ export function LoudFoot({ currentPage: page, totalPages, hasNext, pageSize, row
     </div>
   );
   const steps = (
-    <nav aria-label={label} className="flex gap-3 pr-1 pb-1">
+    <nav aria-label={label} className="flex gap-3 pe-1 pb-1">
       <button type="button" aria-label="Previous page" title="Previous page" aria-disabled={page <= 1 || undefined} onClick={page <= 1 ? undefined : () => onPageChange(page - 1)} className={cn(STEP, 'bg-surface-base hover:bg-surface-sunken')}><ChevronLeftIcon size="xl" /></button>
       <button type="button" aria-label="Next page" title="Next page" aria-disabled={!hasNext || undefined} onClick={hasNext ? () => onPageChange(page + 1) : undefined} className={cn(STEP, 'bg-accent-primary text-content-inverse')}><ChevronRightIcon size="xl" /></button>
     </nav>

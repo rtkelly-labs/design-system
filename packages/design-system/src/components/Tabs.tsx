@@ -19,6 +19,7 @@ import { NerdIcon } from './NerdIcon';
 import { useMessages } from './LocaleProvider';
 import { tabs as tabsMessages } from '../messages/en/controls';
 import type { Labels, MessagesOf } from '../messages/messages';
+import { inlineKey } from '../lib/direction';
 
 /**
  * The tab model this package has proven, promoted out of the one component
@@ -64,7 +65,7 @@ const tabs_ = recipe({
     root: 'min-w-0 max-w-full',
     strip: 'relative z-10 flex border strong:border-2 border-edge-default strong:border-edge-strong',
     caption: 'truncate type-note text-content-secondary',
-    actions: 'ml-auto flex shrink-0 items-center gap-1 self-center pl-2',
+    actions: 'ms-auto flex shrink-0 items-center gap-1 self-center ps-2',
     list: 'flex items-end',
     // Focus is the global outline, pulled inside: the strip scrolls, so it clips anything drawn
     // outside a tab. `!` because the global rule is unlayered and beats a plain utility.
@@ -75,7 +76,7 @@ const tabs_ = recipe({
     // Siblings, not nested: a button inside `role="tab"` is invalid HTML.
     frame: 'group/tab relative inline-flex shrink-0 items-stretch',
     // Above the tab it overlays: a selected `merged` tab is `relative z-10` on an opaque fill.
-    close: 'absolute right-1 top-1/2 z-20 flex size-5 -translate-y-1/2 items-center justify-center text-content-muted after:absolute after:-inset-0.5 large-targets:right-0 hover:bg-surface-sunken hover:text-content-primary',
+    close: 'absolute end-1 top-1/2 z-20 flex size-5 -translate-y-1/2 items-center justify-center text-content-muted after:absolute after:-inset-0.5 large-targets:end-0 hover:bg-surface-sunken hover:text-content-primary',
     // Square, as every mark here is: the radius is zero everywhere (DESIGN.md).
     dirty: 'size-2 bg-content-primary',
   },
@@ -120,7 +121,7 @@ const tabs_ = recipe({
         // The frame is the control's height, its border inside it, so a segmented control stands level with a button of its step.
         list: 'h-control gap-0 border strong:border-2 border-edge-default strong:border-edge-strong',
         // Height, inset and type all from the control step, so its labels match a button's beside it.
-        tab: 'border-r strong:border-r-2 border-edge-default strong:border-edge-strong h-full px-control text-control last:border-r-0',
+        tab: 'border-e strong:border-e-2 border-edge-default strong:border-edge-strong h-full px-control text-control last:border-e-0',
       },
     },
     /*
@@ -137,7 +138,7 @@ const tabs_ = recipe({
         root: 'flex items-start',
         strip: 'flex-col items-stretch self-stretch overflow-x-visible',
         list: 'flex-col items-stretch',
-        tab: 'w-full text-left',
+        tab: 'w-full text-start',
       },
     },
     selected: {
@@ -206,51 +207,51 @@ const tabs_ = recipe({
     // Vertical: the seam a variant draws along the bottom of a tab moves to its
     // trailing edge, so the strip reads as a column rather than a row that has
     // been rotated and left with a dangling rule.
-    { variant: 'merged', orientation: 'vertical', class: { tab: 'mb-0 strong:mb-0 -mr-px strong:-mr-0.5' } },
+    { variant: 'merged', orientation: 'vertical', class: { tab: 'mb-0 strong:mb-0 -me-px strong:-me-0.5' } },
     {
       variant: 'merged',
       orientation: 'vertical',
       selected: true,
-      class: { tab: 'border-b-2 border-r-0' },
+      class: { tab: 'border-b-2 border-e-0' },
     },
     {
       variant: 'underline',
       orientation: 'vertical',
-      class: { tab: 'mb-0 strong:mb-0 border-b-0 border-r-4' },
+      class: { tab: 'mb-0 strong:mb-0 border-b-0 border-e-4' },
     },
     {
       variant: 'underline',
       orientation: 'vertical',
       selected: true,
-      class: { tab: 'border-r-[var(--tabs-accent)]' },
+      class: { tab: 'border-e-[var(--tabs-accent)]' },
     },
     {
       variant: 'underline',
       orientation: 'vertical',
       selected: false,
-      class: { tab: 'border-r-transparent' },
+      class: { tab: 'border-e-transparent' },
     },
     {
       variant: 'segmented',
       orientation: 'vertical',
-      class: { tab: 'border-b-2 border-r-0 last:border-b-0' },
+      class: { tab: 'border-b-2 border-e-0 last:border-b-0' },
     },
     {
       variant: 'editor',
       orientation: 'vertical',
-      class: { tab: 'mb-0 strong:mb-0 border-y-0 border-x-0 border-l strong:border-l-2' },
+      class: { tab: 'mb-0 strong:mb-0 border-y-0 border-x-0 border-s strong:border-s-2' },
     },
     {
       variant: 'editor',
       orientation: 'vertical',
       selected: true,
-      class: { tab: 'border-l-[var(--tabs-accent)]' },
+      class: { tab: 'border-s-[var(--tabs-accent)]' },
     },
     {
       variant: 'editor',
       orientation: 'vertical',
       selected: false,
-      class: { tab: 'border-l-transparent' },
+      class: { tab: 'border-s-transparent' },
     },
   ],
 });
@@ -488,18 +489,19 @@ function moveBetweenTabs(
   const [back, forward] =
     orientation === 'vertical' ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight'];
   const last = list.length - 1;
+  const key = inlineKey(event);
   const next =
-    event.key === forward
+    key === forward
       ? index === last
         ? 0
         : index + 1
-      : event.key === back
+      : key === back
         ? index === 0
           ? last
           : index - 1
-        : event.key === 'Home'
+        : key === 'Home'
           ? 0
-          : event.key === 'End'
+          : key === 'End'
             ? last
             : null;
 
@@ -691,7 +693,7 @@ export function TabsTab(
         moveBetweenTabs(event, context.orientation, context.select);
       }}
       // A closable tab keeps its trailing inset clear for the close button.
-      className={cn(styles.tab(), onClose && 'pr-7 large-targets:pr-12', className)}
+      className={cn(styles.tab(), onClose && 'pe-7 large-targets:pe-12', className)}
     >
       {children}
       {dirty ? <span id={dirtyId} className="sr-only">{messages.unsaved}</span> : null}

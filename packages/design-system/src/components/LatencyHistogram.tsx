@@ -232,7 +232,7 @@ export function LatencyHistogram(
   const describe = (bucket: LatencyBucket) => `${formatLatencyRange(bucket.from, bucket.to, formatValue)} · ${formatRequests(bucket.count, messages.requests)}`;
 
   if (!total) {
-    return <ChartEmpty ref={ref} data-slot="latency-histogram" {...props} className={styles.root({ className })} styles={styles} title={title}>{messages.empty}</ChartEmpty>;
+    return <ChartEmpty ref={ref} data-slot="latency-histogram" {...props} dir="ltr" className={styles.root({ className })} styles={styles} title={title}>{messages.empty}</ChartEmpty>;
   }
 
   const { shown, reached, grid } = cursor.among({
@@ -274,13 +274,14 @@ export function LatencyHistogram(
       ref={ref}
       data-slot="latency-histogram"
       {...props}
+      dir="ltr"
       className={styles.root({ className })}
       chartId={id}
       styles={styles}
       title={title}
       frameRef={frameRef}
       summary={summary}
-      readout={shown === undefined ? messages.readout(formatRequests(total, messages.requests), markers.map(markerText), slo && overSlo !== null ? formatShare(overSlo) : null) : describe(buckets[shown]!)}
+      readout={shown === undefined ? messages.readout(formatRequests(total, messages.requests), markers.map(markerText), slo && overSlo !== null ? formatShare(overSlo) : null) : <>{formatLatencyRange(buckets[shown]!.from, buckets[shown]!.to, formatValue)} · <bdi>{formatRequests(buckets[shown]!.count, messages.requests)}</bdi></>}
     >
       <svg role="grid" {...grid} aria-label={title ?? messages.label} {...chartFrame(zoom, width, height)} className={styles.chart({ class: CHART_TEXT })} onMouseMove={(event) => cursor.point(bucketAt(event))}>
         <g aria-hidden="true" transform={`translate(${MARGIN.left},${MARGIN.top})`}>

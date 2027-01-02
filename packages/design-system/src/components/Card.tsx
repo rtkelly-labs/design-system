@@ -138,7 +138,7 @@ const card = recipe({
       },
     },
     striped: {
-      true: { frame: 'border-l-4', pad: 'pl-[1.3125rem]', bar: 'pl-[0.8125rem]' },
+      true: { frame: 'border-s-4', pad: 'ps-[1.3125rem]', bar: 'ps-[0.8125rem]' },
     },
   },
 });
@@ -272,7 +272,7 @@ export function Card({
               className="inline-block type-body type-strong large-targets:py-2.5 text-accent-primary no-underline! transition-transform duration-150 ease-[ease]"
               aria-label={messages.learnMoreAbout(title)}
             >
-              {`${messages.learnMore} →`}
+              {messages.learnMore} <span className="inline-block rtl:-scale-x-100">→</span>
             </a>
           )}
         </div>

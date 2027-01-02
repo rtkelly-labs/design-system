@@ -1,7 +1,7 @@
 import type { Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'c138a43fec0b',
+  reviewed: 'a3d566fe9f69',
   entries: {
     TableOfContents: {
       summary: 'The headings on this page, with the one being read marked.',

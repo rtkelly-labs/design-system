@@ -58,6 +58,15 @@ function Flow({ names, onPick }: { names: readonly string[]; onPick?: (name: str
 
 describe('useChartCursor', () => {
   const flow = () => screen.getByRole('grid');
+
+  it('goes the way the chart runs: the next mark is at the left where it follows a right-to-left page', () => {
+    render(<div style={{ direction: 'rtl' }}><Flow names={['visits', 'trials', 'paid']} /></div>);
+    fireEvent.focus(flow());
+    fireEvent.keyDown(flow(), { key: 'ArrowRight' });
+    expect(screen.getByText('visits')).toBeTruthy();
+    fireEvent.keyDown(flow(), { key: 'ArrowLeft' });
+    expect(screen.getByText('trials')).toBeTruthy();
+  });
   const read = () => screen.getByRole('status').textContent;
   const reached = () => flow().getAttribute('aria-activedescendant');
 

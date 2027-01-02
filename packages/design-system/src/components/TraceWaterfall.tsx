@@ -263,14 +263,14 @@ export function TraceWaterfall(
 
   if (!model.spans.length) {
     return (
-      <div ref={ref} data-slot="trace-waterfall" {...props} className={styles.root({ className })}>
-        <p className={styles.empty()}>{messages.empty}</p>
+      <div ref={ref} data-slot="trace-waterfall" {...props} dir="ltr" className={styles.root({ className })}>
+        <p dir="auto" className={styles.empty()}>{messages.empty}</p>
       </div>
     );
   }
 
   return (
-    <div ref={ref} data-slot="trace-waterfall" data-live={model.inFlightCount > 0 || undefined} {...props} className={styles.root({ className })}>
+    <div ref={ref} data-slot="trace-waterfall" data-live={model.inFlightCount > 0 || undefined} {...props} dir="ltr" className={styles.root({ className })}>
       <p className="sr-only">{summary}</p>
       <div aria-hidden="true" data-part="axis" className={styles.axis()}>
         <span>{messages.span}</span>
@@ -284,7 +284,7 @@ export function TraceWaterfall(
         </span>
         <span className="text-right">{formatTraceDuration(extent)}</span>
       </div>
-      {rows.length ? null : <p className={styles.empty()}>{messages.noMatch}</p>}
+      {rows.length ? null : <p dir="auto" className={styles.empty()}>{messages.noMatch}</p>}
       <div role="tree" aria-label={label ?? messages.label} className={styles.tree()}>
         {rows.map((span) => {
           const selected = span.id === selectedId;
@@ -318,8 +318,8 @@ export function TraceWaterfall(
                 <span aria-hidden="true" data-part="toggle" className={styles.toggle()}>{hasChildren ? (open ? <ChevronDownIcon /> : <ChevronRightIcon />) : null}</span>
                 {span.critical ? <DiamondIcon className="fill-current text-accent-primary" /> : null}
                 {agentic && span.agentKind ? <AgentKindIcon kind={span.agentKind} className={styles.kind()} /> : null}
-                <span className={styles.name({ critical: span.critical })} title={`${span.name} · ${span.model ?? span.service}`}>{span.name}</span>
-                {marks.map((mark) => <Fragment key={mark}>{' '}<span data-part="mark" className={styles.mark()}>{mark}</span></Fragment>)}
+                <span dir="auto" className={styles.name({ critical: span.critical })} title={`${span.name} · ${span.model ?? span.service}`}>{span.name}</span>
+                {marks.map((mark) => <Fragment key={mark}>{' '}<span data-part="mark" className={styles.mark()}><bdi>{mark}</bdi></span></Fragment>)}
               </span>{' '}
               <svg aria-hidden="true" viewBox={`0 0 ${SCALE} 12`} preserveAspectRatio="none" className={styles.bar()}>
                 {axis.slice(1).map((tick, index) => {
@@ -344,7 +344,7 @@ export function TraceWaterfall(
               </svg>
               <span className={styles.duration({ error: span.status === 'error' })}>
                 {agentic && waitingOnPerson(span) ? (
-                  <span className="text-intent-warning">{messages.needsYou}</span>
+                  <span className="text-intent-warning"><bdi>{messages.needsYou}</bdi></span>
                 ) : (
                   <>
                     {formatTraceDuration(span.duration)}{span.inFlight ? '…' : ''}

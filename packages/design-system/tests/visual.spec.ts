@@ -1299,6 +1299,20 @@ test('ExperimentsView is no wider than a narrow page', { tag: '@chromium-only' }
   }
 });
 
+test('an arrow points along the line right to left, and not inside what stays left to right', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
+  const id = 'components-icons-icons--in-text';
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await waitForStoryReady(page, id);
+  const line = page.locator('p', { hasText: 'Read the guide' }).first();
+  const turned = () => line.locator('svg').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a * (parseFloat(getComputedStyle(el).scale) || 1) < 0);
+  expect(await turned()).toBe(false);
+  await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+  expect(await turned()).toBe(true);
+  await line.evaluate((el) => { el.dir = 'ltr'; });
+  expect(await turned()).toBe(false);
+});
+
 test('a German title breaks at a syllable once hyphens are on, and never in code', { tag: '@chromium-only' }, async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'chromium', 'Geometry checks run in the chromium project');
   const id = 'foundations-type-roles--hyphens';

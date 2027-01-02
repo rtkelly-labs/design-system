@@ -10,6 +10,9 @@ const grid = () => screen.getByRole('grid');
 const description = (element: Element) => document.getElementById(element.getAttribute('aria-describedby') ?? '')?.textContent;
 const active = (element: Element) => document.getElementById(element.getAttribute('aria-activedescendant') ?? '')?.getAttribute('aria-label');
 
+/** The line under the chart, whole: the count in it is an element of its own. */
+const readout = () => document.querySelector('[data-part="readout"]')!.textContent;
+
 describe('LatencyHistogram', () => {
   it('sorts the raw samples for percentiles once, not on every hover', () => {
     render(<LatencyHistogram samples={samples} />);
@@ -114,18 +117,18 @@ describe('LatencyHistogram', () => {
     expect(active(chart)).toBe('20–40ms · 9 requests');
     fireEvent.keyDown(chart, { key: 'ArrowRight' });
     expect(active(chart)).toBe('40–80ms · 1 request');
-    expect(screen.getByText('40–80ms · 1 request')).toBeTruthy();
+    expect(readout()).toBe('40–80ms · 1 request');
     fireEvent.keyDown(chart, { key: 'Home' });
-    expect(screen.getByText('10–20ms · 5 requests')).toBeTruthy();
+    expect(readout()).toBe('10–20ms · 5 requests');
   });
 
   it('reads out the bar under the pointer', () => {
     // Linear 0–100 over the 580px plot (640 fallback minus margins), so x = 44 + value × 5.8.
     render(<LatencyHistogram buckets={[{ from: 0, to: 50, count: 3 }, { from: 50, to: 100, count: 7 }]} scale="linear" percentiles={[]} />);
     fireEvent.mouseMove(grid(), { clientX: 52 + 75 * 5.66, clientY: 60 });
-    expect(screen.getByText('50–100ms · 7 requests')).toBeTruthy();
+    expect(readout()).toBe('50–100ms · 7 requests');
     fireEvent.mouseLeave(grid());
-    expect(screen.queryByText('50–100ms · 7 requests')).toBeNull();
+    expect(readout()).not.toContain('50–100ms');
   });
 
   it('bins logarithmically by default and linearly on request', () => {

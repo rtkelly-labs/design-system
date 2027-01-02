@@ -54,7 +54,7 @@ export function ShareBar({ label, rows, size = 'tall', width = 'share', centre, 
   const [left, right] = centre ? [Math.max(...shown.map(lead)), Math.max(...shown.map((r) => 1 - lead(r)))] : [0, 1];
   const look = (p: Part, i: number) => (p.tone ? TONES[p.tone] : SHADES[Math.min(i, SHADES.length - 1)]);
   return (
-    <figure aria-label={label} className="@container font-sans text-sm">
+    <figure dir="ltr" aria-label={label} className="@container font-sans text-sm">
       <div className={cn('grid items-center gap-x-4', size === 'tall' ? 'gap-y-2' : 'gap-y-1.5', many ? 'grid-cols-[minmax(5rem,auto)_minmax(0,1fr)]' : 'grid-cols-[minmax(0,1fr)]')}>
         {shown.map((r) => {
           const span = centre ? 1 / (left + right) : width === 'amount' ? r.total / longest : 1;

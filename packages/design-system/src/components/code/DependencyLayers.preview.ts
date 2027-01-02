@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'b112d7bc0a85',
+  reviewed: '32feecaa9e05',
   entries: {
     DependencyLayers: {
       summary: 'Layers in order, and only the links that break their rule.',

@@ -63,26 +63,26 @@ export const InUI: Story = {
 
       <div className="flex flex-wrap items-center gap-3">
         <Button>
-          <NerdIcon name="terminal" accent="primary" className="mr-1.5" />
+          <NerdIcon name="terminal" accent="primary" className="me-1.5" />
           Deploy replica
         </Button>
         <Button variant="tertiary">
-          <NerdIcon name="trash" accent="danger" className="mr-1.5" />
+          <NerdIcon name="trash" accent="danger" className="me-1.5" />
           Purge pod
         </Button>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <Badge accent="primary">
-          <NerdIcon name="git-branch" className="mr-1" />
+          <NerdIcon name="git-branch" className="me-1" />
           feat/nerd-fonts-iconography
         </Badge>
         <Badge accent="info">
-          <NerdIcon name="docker" className="mr-1" />
+          <NerdIcon name="docker" className="me-1" />
           v1.28.4-edge
         </Badge>
         <Badge accent="success">
-          <NerdIcon name="check" className="mr-1" />
+          <NerdIcon name="check" className="me-1" />
           HEALTHY
         </Badge>
       </div>
@@ -99,11 +99,11 @@ export const TableSortDemo: Story = {
       </h3>
       <div role="region" aria-label="Table sort headers" tabIndex={0} className="overflow-x-auto border-2 border-edge-strong bg-surface-base">
         <div className="flex border-b-2 border-edge-strong bg-surface-raised text-xs font-bold">
-          <div className="px-4 py-2.5 flex-1 border-r-2 border-edge-strong flex items-center justify-between">
+          <div className="px-4 py-2.5 flex-1 border-e-2 border-edge-strong flex items-center justify-between">
             <span>Repository</span>
             <NerdIcon name="sort" accent="muted" size="sm" />
           </div>
-          <div className="px-4 py-2.5 w-32 border-r-2 border-edge-strong flex items-center justify-between text-accent-primary">
+          <div className="px-4 py-2.5 w-32 border-e-2 border-edge-strong flex items-center justify-between text-accent-primary">
             <span>Commits</span>
             <NerdIcon name="sort-asc" accent="primary" size="sm" />
           </div>

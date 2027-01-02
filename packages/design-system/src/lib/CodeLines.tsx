@@ -66,7 +66,7 @@ export function CodeLines({ label, excerpts, marks = [], wrap = false, picksOnly
   const shown = excerpts.map(codeLines).filter((lines) => lines.length > 0);
   return (
     // It takes focus so that the keyboard can scroll a long line into view.
-    <div role="region" aria-label={label} tabIndex={0} className="@container overflow-x-auto bg-code-ground">
+    <div dir="ltr" role="region" aria-label={label} tabIndex={0} className="@container overflow-x-auto bg-code-ground">
       <table className="w-full border-collapse type-code [word-spacing:0]">
         <caption className="sr-only">{label}</caption>
         {shown.map((lines, index) => {
@@ -78,7 +78,7 @@ export function CodeLines({ label, excerpts, marks = [], wrap = false, picksOnly
                 <tr data-part="gap">
                   <td className="border-y border-r border-edge-subtle bg-surface-raised px-2.5 text-right text-content-muted"><span aria-hidden="true">…</span></td>
                   <td className="border-y border-edge-subtle bg-surface-raised px-2.5 type-data text-content-muted">
-                    {first > before + 1 ? messages.notShown(first - before - 1) : null}
+                    {first > before + 1 ? <bdi>{messages.notShown(first - before - 1)}</bdi> : null}
                   </td>
                 </tr>
               ) : null}
@@ -112,7 +112,7 @@ export function CodeLines({ label, excerpts, marks = [], wrap = false, picksOnly
                       <tr key={`note-${at}`} data-part="note" data-tone={mark.tone ?? 'selected'}>
                         <td colSpan={2} className={cn('border-l-3 bg-surface-sunken p-0', mark.tone === 'plain' ? 'border-l-transparent' : BAR[mark.tone ?? 'selected'])}>
                           {/* Held at the left edge, so a note can be read while the long lines beside it scroll. */}
-                          <div className={cn('sticky left-0 w-[calc(100cqw-3px)] whitespace-normal px-2.5 py-1.5 type-note', mark.tone === 'finding' ? 'text-intent-danger' : 'text-content-secondary')}>{mark.note}</div>
+                          <div dir="auto" className={cn('sticky left-0 w-[calc(100cqw-3px)] whitespace-normal px-2.5 py-1.5 type-note', mark.tone === 'finding' ? 'text-intent-danger' : 'text-content-secondary')}>{mark.note}</div>
                         </td>
                       </tr>
                     ))}

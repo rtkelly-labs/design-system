@@ -28,6 +28,21 @@ describe('TreeView', () => {
     expect(at('docs')).toEqual(['1', '2', '4', 'false']);
   });
 
+  it('opens towards the end of the line, which right to left is the left arrow', () => {
+    render(<Files />);
+    // jsdom does not take `direction` from `dir`.
+    screen.getByRole('tree').style.direction = 'rtl';
+    row('src').focus();
+    press('ArrowLeft');
+    expect(row('src').getAttribute('aria-expanded')).toBe('true');
+    press('ArrowLeft');
+    expect(focused()).toBe('lib');
+    press('ArrowRight');
+    expect(focused()).toBe('src');
+    press('ArrowRight');
+    expect(row('src').getAttribute('aria-expanded')).toBe('false');
+  });
+
   it('is one tab stop, on the chosen item or the branch it is folded in', () => {
     render(<Files defaultSelectedId="deep" />);
     expect(screen.getAllByRole('treeitem').filter((item) => item.tabIndex === 0)).toEqual([row('src')]);

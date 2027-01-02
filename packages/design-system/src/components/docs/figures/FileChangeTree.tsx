@@ -110,10 +110,10 @@ function Entries({ nodes, view, changeLabels }: { nodes: FileChangeNode[]; view:
         const marked = view === 'changes' && node.change != null;
         const change = marked ? node.change : undefined;
         return (
-          <li key={`${node.name}-${index}`} className="relative pl-6" data-slot="file-change-tree-entry">
+          <li key={`${node.name}-${index}`} className="relative ps-6" data-slot="file-change-tree-entry">
             {/* The elbow: a stem down to this row, then a tick across to it. The last row's stem stops at its tick. */}
-            <span aria-hidden="true" className={cn('absolute left-0 top-0 border-l strong:border-l-2 border-edge-default strong:border-edge-strong', last ? 'h-[0.8em]' : '-bottom-3')} />
-            <span aria-hidden="true" className="absolute left-0 top-[0.8em] w-4 border-t strong:border-t-2 border-edge-default strong:border-edge-strong" />
+            <span aria-hidden="true" className={cn('absolute start-0 top-0 border-s strong:border-s-2 border-edge-default strong:border-edge-strong', last ? 'h-[0.8em]' : '-bottom-3')} />
+            <span aria-hidden="true" className="absolute start-0 top-[0.8em] w-4 border-t strong:border-t-2 border-edge-default strong:border-edge-strong" />
             <div className="flex items-start gap-2">
               {/* On the first line of a name that wraps, where the elbow meets it. */}
               {change ? <span className="flex h-lh shrink-0 items-center"><ChangeMark change={change} /></span> : null}
@@ -165,8 +165,8 @@ export function FileChangeTree(
               {connected ? (
                 <span aria-hidden="true" className="relative hidden h-6 @xl:block">
                   {/* The shared bar, carried half a gap past each side so neighbours meet; the ends stop at the drop. */}
-                  <span className={cn('absolute top-0 border-t strong:border-t-2 border-edge-default strong:border-edge-strong', first ? 'left-1/2' : '-left-3', last ? 'right-1/2' : '-right-3')} />
-                  <span className="absolute left-1/2 top-0 h-full border-l strong:border-l-2 border-edge-default strong:border-edge-strong" />
+                  <span className={cn('absolute top-0 border-t strong:border-t-2 border-edge-default strong:border-edge-strong', first ? 'start-1/2' : '-start-3', last ? 'end-1/2' : '-end-3')} />
+                  <span className="absolute start-1/2 top-0 h-full border-s strong:border-s-2 border-edge-default strong:border-edge-strong" />
                 </span>
               ) : null}
               <div className="flex items-center justify-center gap-2 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base px-3 py-2 type-strong text-content-primary" data-slot="file-change-tree-root">
@@ -176,7 +176,7 @@ export function FileChangeTree(
               </div>
               {column.note != null ? <p data-slot="file-change-tree-note" className="m-0 mt-2 text-pretty type-note text-content-secondary">{column.note}</p> : null}
               {(column.children?.length ?? 0) > 0 ? (
-                <div className="ml-4 mt-4">
+                <div className="ms-4 mt-4">
                   <Entries nodes={column.children ?? []} view={view} changeLabels={changes} />
                 </div>
               ) : null}

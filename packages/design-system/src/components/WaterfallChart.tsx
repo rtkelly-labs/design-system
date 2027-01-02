@@ -85,7 +85,7 @@ export function WaterfallChart({ ref, label, steps, valueLabel, formatValue, lab
   });
 
   if (drawn.length === 0) {
-    return <ChartEmpty ref={ref} data-slot="waterfall-chart" {...props} className={styles.root({ className })} styles={styles}>{messages.empty}</ChartEmpty>;
+    return <ChartEmpty ref={ref} data-slot="waterfall-chart" {...props} dir="ltr" className={styles.root({ className })} styles={styles}>{messages.empty}</ChartEmpty>;
   }
 
   const write = inFull(locale, formatValue);
@@ -120,6 +120,7 @@ export function WaterfallChart({ ref, label, steps, valueLabel, formatValue, lab
         return kind === 'total' ? messages.total(name, write(to)) : messages.step(name, change(write)(by), write(to));
       }}
       resting={finding}
+      named={largest ? [drawn.indexOf(largest)] : []}
       summary={messages.summary(steps.length, finding)}
       domain={low === high ? [0, 1] : [low, high]}
       formatValue={formatValue}

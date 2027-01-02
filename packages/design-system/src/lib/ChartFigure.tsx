@@ -8,11 +8,17 @@ interface Shared extends Omit<HTMLAttributes<HTMLDivElement>, 'title'>, RefAttri
   title?: string;
 }
 
+/**
+ * A chart that is pinned left to right has words that are not, and each runs its own way (ADR 0025).
+ * In one that follows the page, they follow it too.
+ */
+const ownWay = (dir: string | undefined) => (dir === 'ltr' ? 'auto' : undefined);
+
 /** A chart with nothing to draw, and why. */
 export const ChartEmpty = ({ styles, title, children, ...props }: Shared) => (
   <div data-empty="" {...props}>
-    {title ? <p className={styles.title()}>{title}</p> : null}
-    <p className={styles.empty()}>{children}</p>
+    {title ? <p dir={ownWay(props.dir)} className={styles.title()}>{title}</p> : null}
+    <p dir={ownWay(props.dir)} className={styles.empty()}>{children}</p>
   </div>
 );
 
@@ -24,17 +30,17 @@ export interface ChartFigureProps extends Shared {
   /** What a screen reader is told of the whole chart. */
   summary: string;
   /** The line under the chart: the mark that is pointed at, or what to know with none. */
-  readout: string;
+  readout: ReactNode;
   /** Beside the line: what the colours or the lines mean. */
   legend?: ReactNode;
 }
 
 /** Everything of a chart but its drawing, which is what it holds. */
 export function ChartFigure({ chartId, styles, title, frameRef, summary, readout, legend, children, ...props }: ChartFigureProps) {
-  const line = <p aria-hidden="true" data-part="readout" className={styles.readout()}>{readout}</p>;
+  const line = <p dir={ownWay(props.dir)} aria-hidden="true" data-part="readout" className={styles.readout()}>{readout}</p>;
   return (
     <div {...props}>
-      {title ? <p aria-hidden="true" className={styles.title()}>{title}</p> : null}
+      {title ? <p dir={ownWay(props.dir)} aria-hidden="true" className={styles.title()}>{title}</p> : null}
       <p id={`${chartId}-summary`} className="sr-only">{summary}</p>
       <div ref={frameRef} className={styles.frame()}>{children}</div>
       {legend ? <div className={styles.footer()}>{line}{legend}</div> : line}

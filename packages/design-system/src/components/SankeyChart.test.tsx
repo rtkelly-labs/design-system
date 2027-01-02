@@ -7,6 +7,18 @@ const flows = [{ from: 'Search', to: 'Docs', value: 420 }, { from: 'Search', to:
 const readout = (container: HTMLElement) => container.querySelector('[data-part=readout]')!.textContent;
 
 describe('SankeyChart', () => {
+  it('stays left to right, and keeps each name apart from the words of the sentence', () => {
+    const { container } = render(<div dir="rtl"><SankeyChart label="Visits" flows={flows} /></div>);
+    expect(container.querySelector<HTMLElement>('[data-slot]')!.dir).toBe('ltr');
+    const line = container.querySelector<HTMLElement>('[data-part=readout]')!;
+    expect(line.dir).toBe('auto');
+    expect([...line.querySelectorAll('bdi')].map((each) => each.textContent)).toEqual(['Search', 'Docs', 'Search']);
+    const grid = screen.getByRole('grid');
+    fireEvent.focus(grid);
+    fireEvent.keyDown(grid, { key: 'ArrowRight' });
+    expect(readout(container)).toMatch(/^Docs/);
+    expect([...line.querySelectorAll('bdi')].map((each) => each.textContent)).toEqual(['Docs', 'Search', 'Left', 'Pricing']);
+  });
   it('reads out each name with what comes in and what goes out', () => {
     render(<SankeyChart label="Visits" flows={flows} />);
     screen.getByRole('grid', { name: 'Visits', description: '4 names and 4 flows. The largest: Search to Docs: 420, which is 84% of Search' });

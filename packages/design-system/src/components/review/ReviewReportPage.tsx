@@ -98,11 +98,11 @@ const DIRECTION_MARK: Record<MetricDirection, string> = { 'lower-is-better': 'â†
 
 function ColumnHead({ column, messages }: { column: ReviewColumn; messages: MessagesOf<'reviewReportPage'> }) {
   return (
-    <th scope="col" className="whitespace-nowrap border-b border-edge-default px-3 py-2 text-right type-label text-content-muted">
+    <th scope="col" className="whitespace-nowrap border-b border-edge-default px-3 py-2 text-end type-label text-content-muted">
       {column.label}
       {column.direction ? (
         <>
-          <span aria-hidden="true" className="pl-1">{DIRECTION_MARK[column.direction]}</span>
+          <span aria-hidden="true" className="ps-1">{DIRECTION_MARK[column.direction]}</span>
           <span className="sr-only">{`, ${messages.direction(column.direction)}`}</span>
         </>
       ) : null}
@@ -130,10 +130,10 @@ function MeasurementTable({ table, messages, style }: { table: ReviewMeasurement
     // `sr-only` words in it: they are positioned, and without it they stick out of the page and make it as wide as the table.
     <div data-slot="review-report-measurements" role="region" tabIndex={0} aria-labelledby={captionId} className="relative overflow-x-auto border-t-2 border-edge-strong">
       <table className="w-full border-collapse type-data [&_tbody_tr:last-child>*]:border-b-0">
-        <caption id={captionId} className="px-3 py-2.5 text-left type-label text-content-muted">{table.caption}</caption>
+        <caption id={captionId} className="px-3 py-2.5 text-start type-label text-content-muted">{table.caption}</caption>
         <thead>
           <tr>
-            <th scope="col" className="border-b border-edge-default px-3 py-2 text-left type-label text-content-muted">{table.identityLabel}</th>
+            <th scope="col" className="border-b border-edge-default px-3 py-2 text-start type-label text-content-muted">{table.identityLabel}</th>
             {table.columns.map((column) => (
               <ColumnHead key={column.label} column={column} messages={messages} />
             ))}
@@ -142,9 +142,9 @@ function MeasurementTable({ table, messages, style }: { table: ReviewMeasurement
         <tbody>
           {table.rows.map((row) => (
             <tr key={row.identity}>
-              <th scope="row" className="border-b border-edge-subtle px-3 py-2 text-left type-code text-content-primary">{row.identity}</th>
+              <th scope="row" className="border-b border-edge-subtle px-3 py-2 text-start type-code text-content-primary">{row.identity}</th>
               {table.columns.map((column, c) => (
-                <td key={column.label} className="border-b border-edge-subtle px-3 py-2 text-right">{valueCell(column, row.values[c], c, style)}</td>
+                <td key={column.label} className="border-b border-edge-subtle px-3 py-2 text-end">{valueCell(column, row.values[c], c, style)}</td>
               ))}
             </tr>
           ))}
@@ -195,9 +195,9 @@ export function ReviewReportPage(
       {report.figures && report.figures.length > 0 ? (
         <dl data-slot="review-report-figures" className="m-0 grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] border-y border-edge-subtle">
           {report.figures.map((figure) => (
-            <div key={figure.label} className="flex flex-col-reverse gap-1.5 border-l border-dashed border-edge-subtle px-4 py-3.5 first:border-l-0 first:pl-0">
+            <div key={figure.label} className="flex flex-col-reverse gap-1.5 border-s border-dashed border-edge-subtle px-4 py-3.5 first:border-s-0 first:ps-0">
               {figure.note ? <dd className="m-0 type-note text-content-secondary">{figure.note}</dd> : null}
-              <dd className="m-0 type-stat">{figure.value}</dd>
+              <dd className="m-0 type-stat"><bdi>{figure.value}</bdi></dd>
               <dt className="type-label text-content-muted">{figure.label}</dt>
             </div>
           ))}
@@ -217,7 +217,7 @@ export function ReviewReportPage(
             <MeasurementTable key={table.caption} table={table} messages={messages} style={style} />
           ))}
           {report.caveats?.map((caveat) => (
-            <div key={caveat.title} data-slot="review-report-caveat" className="flex flex-col gap-1.5 border-l-4 border-accent-quiet bg-surface-sunken px-4 py-3">
+            <div key={caveat.title} data-slot="review-report-caveat" className="flex flex-col gap-1.5 border-s-4 border-accent-quiet bg-surface-sunken px-4 py-3">
               <p className="m-0 type-label text-content-primary">{caveat.title}</p>
               <div className="type-data text-content-secondary">{caveat.body}</div>
             </div>

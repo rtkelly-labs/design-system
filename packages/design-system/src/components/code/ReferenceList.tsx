@@ -12,9 +12,9 @@ const referenceList = recipe({
     total: 'm-0 pb-2 type-note text-content-secondary',
     list: 'm-0 list-none border-b border-edge-subtle p-0',
     file: 'group border-t border-edge-subtle',
-    summary: 'flex cursor-pointer list-none items-center gap-2 py-2 pr-1 type-data type-strong hover:bg-surface-sunken [&::-webkit-details-marker]:hidden',
+    summary: 'flex cursor-pointer list-none items-center gap-2 py-2 pe-1 type-data type-strong hover:bg-surface-sunken [&::-webkit-details-marker]:hidden',
     chevron: 'shrink-0 text-content-muted',
-    count: 'ml-auto shrink-0 type-normal tabular-nums text-content-muted',
+    count: 'ms-auto shrink-0 type-normal tabular-nums text-content-muted',
     body: 'pb-2',
   },
 });

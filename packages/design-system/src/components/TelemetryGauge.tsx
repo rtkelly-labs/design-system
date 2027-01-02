@@ -120,10 +120,12 @@ export function TelemetryGauge(
         className,
       )}
       {...props}
+      dir="ltr"
     >
       {/* State badge pill */}
       {!compact && (
         <span
+          dir="auto"
           data-slot="telemetry-gauge-pill"
           className={cn(
             'px-1.5 py-0.5 type-status',
@@ -137,6 +139,7 @@ export function TelemetryGauge(
 
       {/* Numeric readout */}
       <span
+        dir="auto"
         data-slot="telemetry-gauge-metric"
         className="type-label tabular-nums text-content-primary min-w-[32px] text-right"
       >

@@ -9,6 +9,7 @@ import { useTextWidth } from '../hooks/useTextWidth';
 import { ChartFigure, ChartTicks } from './ChartFigure';
 import type { chartParts } from './chartParts';
 import { axisNumbers, cutName, fitTicks, widest, withMinus } from './chartText';
+import { Isolated } from './readout';
 
 /** Under the plot, for the axis. */
 const BOTTOM = 26;
@@ -33,6 +34,10 @@ interface RowChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | '
   describe: (row: number) => string;
   /** Under the chart, when no row is pointed at. */
   resting: string;
+  /** The rows that `resting` names. */
+  named?: readonly number[];
+  /** The caller's other words in those sentences, such as what each of two marks is. */
+  words?: readonly string[];
   summary: string;
   legend?: ReactNode;
   /** What the axis runs between. */
@@ -59,8 +64,10 @@ interface RowChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | '
  * Names down the side and one axis of numbers under them: the chart that a box, two joined squares and a step of a
  * total are all drawn in. A name is beside its marks and never turned, so it holds on a phone. Each row is one thing to
  * point at and to hear, and Up, Down, Home and End go through them.
+ *
+ * It stays left to right, and the line under it runs the way its own words do (ADR 0025).
  */
-export function RowChart({ styles, label, names, describe, resting, summary, legend, domain, nice = true, axis = true, formatValue, valueLabel, ends = [], height: row = 30, top = 6, draw, ...props }: RowChartProps) {
+export function RowChart({ styles, label, names, describe, resting, named = [], words = [], summary, legend, domain, nice = true, axis = true, formatValue, valueLabel, ends = [], height: row = 30, top = 6, draw, ...props }: RowChartProps) {
   const cursor = useChartCursor<number>();
   const { id } = cursor;
   const locale = useLocale();
@@ -85,8 +92,11 @@ export function RowChart({ styles, label, names, describe, resting, summary, leg
     go: (key, at) => stepAlong(key, at, names.length - 1, 'y'),
   });
 
+  // A name is not in the language of the sentence. The end of a row can be a number with a sign, which would go to the other side of it.
+  const theirs = (shown === undefined ? named : [shown]).flatMap((row) => [names[row]!, ends[row] ?? '']);
+
   return (
-    <ChartFigure {...props} chartId={id} styles={styles} frameRef={frameRef} summary={summary} legend={legend} readout={shown === undefined ? resting : describe(shown)}>
+    <ChartFigure {...props} dir="ltr" chartId={id} styles={styles} frameRef={frameRef} summary={summary} legend={legend} readout={<Isolated text={shown === undefined ? resting : describe(shown)} names={[...theirs, ...words]} />}>
       <svg role="grid" {...grid} aria-label={label} {...chartFrame(zoom, width, top + down + (axis ? BOTTOM + (valueLabel ? 16 : 0) : 0))} className={styles.chart({ class: CHART_TEXT })}>
         {axis ? (
           <g aria-hidden="true" transform={`translate(${left},${top})`}>

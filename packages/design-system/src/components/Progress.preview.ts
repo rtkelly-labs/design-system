@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '7a53d7a3248d',
+  reviewed: '9f20c5ae752d',
   entries: {
     Progress: {
       summary: 'How far along something is, or that it is under way.',

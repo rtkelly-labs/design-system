@@ -8,6 +8,7 @@ import { ChartEmpty, ChartFigure } from '../lib/ChartFigure';
 import { chartParts } from '../lib/chartParts';
 import { cutName, HALO, LINE, SPACE, valueNumbers, widest } from '../lib/chartText';
 import { type Pair, readPairs } from '../lib/pairs';
+import { Isolated } from '../lib/readout';
 import { cn, recipe } from '../lib/recipe';
 import { nudgeLabels } from '../lib/timeSeries';
 import { slopeChart as slopeChartMessages } from '../messages/en/observability';
@@ -81,10 +82,10 @@ export function SlopeChart({ ref, label, rows, fromLabel, toLabel, emphasis, for
   const measure = useTextWidth();
   const { ref: frameRef, width, zoom } = useChartRoom();
   const styles = slopeChart();
-  const { pairs, write, describe, most, finding, domain, empty } = readPairs(rows, [fromLabel, toLabel], { locale, formatValue }, messages);
+  const { pairs, write, signed, describe, most, finding, domain, empty } = readPairs(rows, [fromLabel, toLabel], { locale, formatValue }, messages);
 
   if (empty) {
-    return <ChartEmpty ref={ref} data-slot="slope-chart" {...props} className={styles.root({ className })} styles={styles}>{messages.empty}</ChartEmpty>;
+    return <ChartEmpty ref={ref} data-slot="slope-chart" {...props} dir="ltr" className={styles.root({ className })} styles={styles}>{messages.empty}</ChartEmpty>;
   }
 
   const coloured = (row: number) => (emphasis ? emphasis.includes(pairs[row]!.name) : row === most);
@@ -121,6 +122,8 @@ export function SlopeChart({ ref, label, rows, fromLabel, toLabel, emphasis, for
       return to === undefined ? undefined : pairs[onRight[to]!]!.name;
     },
   });
+  /** What is the caller's in the sentence under the chart, and the number with a sign. */
+  const namesIn = (row: number) => [pairs[row]!.name, fromLabel, toLabel, pairs[row]!.by === undefined ? '' : signed(pairs[row]!.by)];
   /** The line nearest over or under the pointer. */
   const under = (event: MouseEvent<SVGSVGElement>) => {
     const pointer = pointIn(event, width);
@@ -142,12 +145,13 @@ export function SlopeChart({ ref, label, rows, fromLabel, toLabel, emphasis, for
       ref={ref}
       data-slot="slope-chart"
       {...props}
+      dir="ltr"
       className={styles.root({ className })}
       chartId={id}
       styles={styles}
       frameRef={frameRef}
       summary={messages.summary(rows.length, finding)}
-      readout={shown === undefined ? finding : describe(shown)}
+      readout={<Isolated text={shown === undefined ? finding : describe(shown)} names={(shown ?? most) === undefined ? [] : namesIn((shown ?? most)!)} />}
     >
       <svg role="grid" {...grid} aria-label={label} {...chartFrame(zoom, width, TOP + deep + LINE / 2)} className={styles.chart({ class: CHART_TEXT })} onMouseMove={(event) => cursor.point(under(event))}>
         <g aria-hidden="true">
@@ -175,12 +179,13 @@ export function SlopeChart({ ref, label, rows, fromLabel, toLabel, emphasis, for
                   if (!end) return null;
                   const [x, way] = i === 0 ? [0, -1] as const : [across, 1] as const;
                   const number = <tspan className="type-strong">{say(row, end.value)}</tspan>;
-                  const named = cutName(measure, name, rooms[i]!, strong);
+                  // By itself, or a number after an Arabic name is drawn on the other side of it.
+                  const named = <tspan className="[unicode-bidi:isolate]">{cutName(measure, name, rooms[i]!, strong)}</tspan>;
                   return (
                     <g key={i}>
                       {Math.abs(end.said - end.at) > 2 ? <line x1={x + way * (END / 2 + 1)} x2={x + way * (GAP - 3)} y1={end.at} y2={end.said} className="stroke-content-muted" /> : null}
                       <text x={x + way * GAP} y={end.said} textAnchor={i === 0 ? 'end' : 'start'} dominantBaseline="central" className={words}>
-                        {i === 0 ? <>{both || to === undefined ? `${named}  ` : ''}{number}</> : <>{number}{`  ${named}`}</>}
+                        {i === 0 ? <>{both || to === undefined ? <>{named}{'  '}</> : null}{number}</> : <>{number}{'  '}{named}</>}
                       </text>
                     </g>
                   );

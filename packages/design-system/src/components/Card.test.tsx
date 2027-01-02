@@ -82,9 +82,9 @@ describe('Card weight', () => {
 
   it('keeps the accent stripe at either weight', () => {
     const { container, rerender } = render(<Card variant="panel" accent="danger">x</Card>);
-    expect([...root(container).classList]).toEqual(expect.arrayContaining(['border-l-4', 'border-l-intent-danger']));
+    expect([...root(container).classList]).toEqual(expect.arrayContaining(['border-s-4', 'border-s-intent-danger']));
     rerender(<Card variant="panel" weight="strong" accent="danger">x</Card>);
-    expect([...root(container).classList]).toEqual(expect.arrayContaining(['border-l-4', 'border-l-intent-danger']));
+    expect([...root(container).classList]).toEqual(expect.arrayContaining(['border-s-4', 'border-s-intent-danger']));
   });
 });
 

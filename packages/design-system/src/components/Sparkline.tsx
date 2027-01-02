@@ -82,6 +82,7 @@ export function Sparkline(
         aria-label={ariaLabel ?? messages.empty}
         className={cn('inline-block overflow-visible', className)}
         {...props}
+        direction="ltr"
       >
         <line
           x1={0}
@@ -129,6 +130,7 @@ export function Sparkline(
       aria-label={ariaLabel ?? messages.trend(first, last, baseline)}
       className={cn('inline-block overflow-visible', className)}
       {...props}
+      direction="ltr"
     >
       {showArea && data.length > 1 && (
         <AreaClosed

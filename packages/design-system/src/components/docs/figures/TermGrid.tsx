@@ -40,7 +40,7 @@ export function TermGrid(
     <div data-slot="term-grid" ref={ref} role="group" aria-label={label ?? messages.label} {...rest} className={cn('@container min-w-0 max-w-full [contain-intrinsic-inline-size:36rem]', className)}>
       <dl className="m-0 grid @xl:grid-cols-2">
         {terms.map((t, i) => (
-          <div key={`${t.term}-${i}`} className="flex flex-col gap-1 border-b border-edge-subtle p-4 @xl:odd:border-r">
+          <div key={`${t.term}-${i}`} className="flex flex-col gap-1 border-b border-edge-subtle p-4 @xl:odd:border-e">
             <dt className="type-heading-4 text-content-primary">{t.term}</dt>
             {t.children && <dd className="m-0 type-data text-content-secondary [&_p]:m-0">{t.children}</dd>}
             {t.scale && <dd className="m-0 type-note text-content-muted">{t.scale}</dd>}

@@ -81,8 +81,8 @@ export function FileStrips(
   const anyFinding = files.some((file) => file.marks.some((mark) => mark.tone === 'finding'));
   const longest = Math.max(1, ...files.map((file) => file.lines));
   return (
-    <div ref={ref} data-slot="file-strips" {...props} className={styles.root({ className })}>
-      <p id={id} className={styles.caption()}>
+    <div ref={ref} data-slot="file-strips" {...props} dir="ltr" className={styles.root({ className })}>
+      <p id={id} dir="auto" className={styles.caption()}>
         {files.length ? messages.caption(longest) : messages.empty}
       </p>
       {files.length ? (
@@ -108,7 +108,7 @@ export function FileStrips(
                   <span className={styles.count()}>
                     {file.marks.length}
                     <span className="sr-only">{` ${messages.noun(file.marks.length, noun)}`}</span>
-                    {findings ? <>, <span className={styles.findings()}>{messages.findings(findings)}</span></> : null}
+                    {findings ? <>, <span dir="auto" className={styles.findings()}>{messages.findings(findings)}</span></> : null}
                     <span className="sr-only">{messages.inLines(file.lines)}</span>
                   </span>
                 </span>

@@ -35,6 +35,7 @@ import type { SegmentedControlChoice } from './SegmentedControl';
 import { useMessages } from './LocaleProvider';
 import { appShell as appShellMessages } from '../messages/en/shell';
 import type { Labels, MessagesOf } from '../messages/messages';
+import { inlineKey } from '../lib/direction';
 
 /** A choice about the application itself, for the menu's footer. It takes effect at once, and the application keeps it. */
 export interface AppShellSetting {
@@ -317,25 +318,25 @@ const shell = recipe({
      * Over the open index it is only its mark: the row's line runs under it.
      */
     corner:
-      'group/corner absolute top-0 left-0 z-top flex size-14 cursor-pointer items-center justify-center border-0 border-r border-b strong:border-r-2 strong:border-b-2 '
+      'group/corner absolute top-0 start-0 z-top flex size-14 cursor-pointer items-center justify-center border-0 border-e border-b strong:border-e-2 strong:border-b-2 '
       + 'border-edge-default strong:border-edge-strong bg-surface-base text-content-primary not-aria-expanded:hover:bg-surface-sunken '
       + 'aria-expanded:border-transparent aria-expanded:bg-transparent hover:outline-current! aria-expanded:outline-current! [--ds-focus-offset:-6px]',
     // The first line of the mark is the group you are in, in its colour.
     mark: '',
-    index: 'absolute inset-y-0 left-0 flex w-(--shell-aside) flex-col',
+    index: 'absolute inset-y-0 start-0 flex w-(--shell-aside) flex-col',
     // Its line meets the page's. While you type it is in the group's colour, which is the field's focus ring.
-    searchRow: 'flex h-14 shrink-0 border-b strong:border-b-2 border-edge-default strong:border-edge-strong pr-6 pl-14',
+    searchRow: 'flex h-14 shrink-0 border-b strong:border-b-2 border-edge-default strong:border-edge-strong pe-6 ps-14',
     // The outline is there and clear, for a forced palette, which draws it and drops the line's colour.
     search:
       'h-full w-full border-0 bg-transparent px-2 type-body text-content-primary '
       + 'placeholder:text-content-muted focus-visible:-outline-offset-2! focus-visible:outline-transparent!',
     // Both scrollers keep a focused entry clear of the line that says there is more.
-    nav: 'grid min-h-0 flex-1 scroll-pb-14 content-start gap-x-4 overflow-y-auto py-6 pr-6 pl-13',
+    nav: 'grid min-h-0 flex-1 scroll-pb-14 content-start gap-x-4 overflow-y-auto py-6 pe-6 ps-13',
     groups: 'grid min-w-0 grid-cols-1 content-start gap-x-4 gap-y-8 sm:grid-cols-2',
     // The landing page of a section, in the index's place.
     landing:
-      'flex min-h-0 flex-1 scroll-pb-14 flex-col overflow-y-auto py-6 pr-6 pl-13 transition-transform '
-      + 'duration-(--ds-duration-considered) ease-brutalist starting:translate-x-12 motion-reduce:transition-none',
+      'flex min-h-0 flex-1 scroll-pb-14 flex-col overflow-y-auto py-6 pe-6 ps-13 transition-transform '
+      + 'duration-(--ds-duration-considered) ease-brutalist starting:translate-x-12 rtl:starting:-translate-x-12 motion-reduce:transition-none',
     // The way back is quiet. Where you are is the loud part, over the group's colour.
     out:
       'flex min-h-11 shrink-0 cursor-pointer items-center gap-2 self-start border-0 bg-transparent px-3 type-body '
@@ -352,30 +353,30 @@ const shell = recipe({
     beside: 'grid content-start gap-x-4',
     parts: 'grid content-start gap-x-4 sm:grid-cols-[11rem_minmax(0,1fr)]',
     part:
-      'flex min-h-9 w-full cursor-pointer items-baseline large-targets:min-h-11 large-targets:items-center justify-between gap-2 border-0 border-l-4 border-transparent bg-transparent '
-      + 'py-1.5 pr-2 pl-2 text-left type-body text-content-primary [--ds-focus-offset:-2px] hover:bg-surface-base '
+      'flex min-h-9 w-full cursor-pointer items-baseline large-targets:min-h-11 large-targets:items-center justify-between gap-2 border-0 border-s-4 border-transparent bg-transparent '
+      + 'py-1.5 pe-2 ps-2 text-start type-body text-content-primary [--ds-focus-offset:-2px] hover:bg-surface-base '
       + 'aria-selected:bg-surface-base aria-selected:type-strong',
     partCount: 'type-data text-content-muted',
     // In a narrow index the parts give way to the pages of the one chosen.
     partTitle: 'mx-3 mb-2 type-heading-3 sm:hidden',
     overview: 'mt-8 px-3',
     // Pages a search finds inside a section, under it.
-    inside: 'mt-1 mb-3 ml-3 list-none border-l-2 p-0',
+    inside: 'mt-1 mb-3 ms-3 list-none border-s-2 p-0',
     via: 'type-note',
     preview: 'sticky top-0 hidden self-start border border-edge-default bg-surface-base md:[@media(hover:hover)]:block',
     frame: 'relative h-44 overflow-hidden border-b border-edge-default',
-    art: 'absolute top-0 left-0 w-max max-w-104 min-w-24 origin-top-left',
+    art: 'absolute top-0 start-0 w-max max-w-104 min-w-24 origin-top-left rtl:origin-top-right [--way:1] rtl:[--way:-1]',
     // Where the panel has no room, a list with previews is tiles: at least two across, each with its picture over its name.
     pictures: 'm-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(7rem,50%-0.375rem),1fr))] gap-3 p-0 px-3 max-[24rem]:gap-2',
     // The link is the whole tile, with room kept for the picture, which lies over it: a link cannot hold what may have links in it.
     picture:
       'pointer-events-none absolute inset-x-px top-px flex aspect-4/3 items-center justify-center overflow-hidden border-b border-edge-default bg-surface-base '
       + 'text-content-muted strong:inset-x-0.5 strong:top-0.5',
-    options: 'flex items-center border-b border-edge-default pl-3 type-note',
+    options: 'flex items-center border-b border-edge-default ps-3 type-note',
     option: 'min-w-0 flex-1 truncate',
     optionCount: 'px-2 text-content-muted tabular-nums',
     step:
-      'flex size-8 shrink-0 cursor-pointer items-center justify-center border-0 border-l border-edge-default bg-transparent p-0 '
+      'flex size-8 shrink-0 cursor-pointer items-center justify-center border-0 border-s border-edge-default bg-transparent p-0 '
       + 'text-content-primary hover:bg-content-primary hover:text-surface-base',
     about: 'p-3',
     aboutLabel: 'm-0 type-heading-3',
@@ -393,20 +394,20 @@ const shell = recipe({
     // A page's own content, on the line its entries' labels start on.
     panel: 'px-3 py-2 type-body',
     entry:
-      'flex min-h-11 w-full items-center gap-3 border-0 bg-transparent px-3 py-1 text-left type-body [@media(pointer:fine)]:min-h-9 large-targets:min-h-11! '
+      'flex min-h-11 w-full items-center gap-3 border-0 bg-transparent px-3 py-1 text-start type-body [@media(pointer:fine)]:min-h-9 large-targets:min-h-11! '
       + 'cursor-pointer text-content-primary no-underline hover:bg-surface-base aria-[current=page]:type-strong aria-[current=true]:type-strong',
     // In a launcher an entry is a flat tile. Its border is there for the hover, the search and the
     // current page, whose line is what says so without the colour.
     tile:
       'relative flex size-full min-w-0 cursor-pointer flex-col justify-between gap-1 overflow-hidden border-2 border-transparent bg-surface-raised p-2 '
-      + 'text-left text-content-primary no-underline hover:border-edge-default',
+      + 'text-start text-content-primary no-underline hover:border-edge-default',
     tileIcon: 'size-7',
     // The name is first for whoever hears it, and under the figure for whoever sees it.
     tileBody: 'flex min-w-0 flex-col gap-0.5',
     tileName: 'line-clamp-2 max-w-full type-label wrap-anywhere',
     figure: 'line-clamp-2 type-stat leading-tight wrap-anywhere',
     tileText: 'line-clamp-2 type-note wrap-anywhere',
-    tileDetail: 'absolute top-1.5 right-1.5',
+    tileDetail: 'absolute top-1.5 end-1.5',
     // At least two across, whatever the width and the text size, because a wide tile is two.
     tiles:
       'm-0 grid list-none auto-rows-[minmax(5.25rem,auto)] grid-cols-[repeat(auto-fill,minmax(min(5.25rem,50%-0.25rem),1fr))] gap-2 p-0 px-3 '
@@ -445,14 +446,14 @@ const shell = recipe({
     // Laid over the last of what shows, so the list does not change length when it comes and goes.
     more:
       'absolute inset-x-0 bottom-0 flex min-h-11 cursor-pointer items-center gap-2 border-0 border-t border-edge-default '
-      + 'bg-surface-sunken pr-6 pl-16 text-left type-note text-content-secondary hover:text-content-primary',
-    status: 'pr-12 pl-16 type-note text-content-secondary not-empty:pb-6',
+      + 'bg-surface-sunken pe-6 ps-16 text-start type-note text-content-secondary hover:text-content-primary',
+    status: 'pe-12 ps-16 type-note text-content-secondary not-empty:pb-6',
     sheet:
       'absolute inset-0 bg-surface-base transition-transform duration-(--ds-duration-considered) ease-brutalist '
       + 'motion-reduce:transition-none',
     // The sheet's edge, out of view until the sheet moves.
-    edge: 'absolute inset-y-0 -left-px w-px bg-edge-default strong:-left-0.5 strong:w-0.5 strong:bg-edge-strong',
-    back: 'absolute inset-y-0 right-0 left-(--shell-aside) z-overlay cursor-pointer border-0 bg-transparent',
+    edge: 'absolute inset-y-0 -start-px w-px bg-edge-default strong:-start-0.5 strong:w-0.5 strong:bg-edge-strong',
+    back: 'absolute inset-y-0 end-0 start-(--shell-aside) z-overlay cursor-pointer border-0 bg-transparent',
   },
   variants: {
     // Entries beside a list of parts: many, so small.
@@ -466,7 +467,7 @@ const shell = recipe({
     menu: {
       index: {},
       // Four small tiles to a row, so it needs less width, and the page keeps the rest.
-      launcher: { root: '[--shell-aside:min(100%-4.5rem,30rem)]', nav: 'pr-3 pl-2', groups: 'sm:grid-cols-1' },
+      launcher: { root: '[--shell-aside:min(100%-4.5rem,30rem)]', nav: 'pe-3 ps-2', groups: 'sm:grid-cols-1' },
     },
     // A figure needs the room of four tiles, a few words that of two, in which the picture is beside them.
     size: {
@@ -487,7 +488,7 @@ const shell = recipe({
       },
     },
     open: {
-      true: { sheet: 'translate-x-(--shell-aside)' },
+      true: { sheet: 'translate-x-(--shell-aside) rtl:-translate-x-(--shell-aside)' },
       // Hidden only once the sheet is back over it, and shown at once: a
       // field that is still `visibility: hidden` cannot take focus.
       // Printed closed, there is only the page, at its full length. Printed
@@ -496,7 +497,7 @@ const shell = recipe({
         root: 'print:h-auto print:overflow-visible',
         corner: 'print:hidden',
         sheet: 'print:static',
-        group: '-translate-x-8',
+        group: '-translate-x-8 rtl:translate-x-8',
         index: 'invisible print:hidden transition-[visibility] duration-(--ds-duration-considered) motion-reduce:transition-none',
       },
     },
@@ -711,16 +712,16 @@ function Dock({ label, pages, elsewhere, activeId, highlight, onChoose, onMenu, 
                   {/* The colour is the name's. The picture keeps the ink. */}
                   <Picture item={item} className={cn('size-6', !filled && 'text-content-primary')} />
                   <span className="max-w-full truncate">{item.label}</span>
-                  {item.noteIntent && <span className="absolute top-1 right-3"><Count item={item} /></span>}
+                  {item.noteIntent && <span className="absolute top-1 end-3"><Count item={item} /></span>}
                 </SiteLink>
               </li>
             );
           })}
-          <li className="border-l border-edge-default">
+          <li className="border-s border-edge-default">
             <button ref={menuRef} type="button" aria-label={allName} aria-expanded={false} className={styles.dockEntry()} onClick={onMenu}>
               <AppsIcon className="size-6" />
               <span aria-hidden="true">{messages.all}</span>{' '}
-              {elsewhere && <span className="absolute top-1 right-3" aria-hidden="true"><Count item={elsewhere} /></span>}
+              {elsewhere && <span className="absolute top-1 end-3" aria-hidden="true"><Count item={elsewhere} /></span>}
             </button>
           </li>
         </ul>
@@ -853,12 +854,12 @@ const foot = recipe({
     // Opens something, so it answers the pointer and stays lit while what it opened is showing.
     opens: 'cursor-pointer hover:bg-content-primary hover:text-surface-base data-popup-open:bg-content-primary data-popup-open:text-surface-base',
     chip: 'px-1.5 type-strong',
-    corner: 'group/foot flex h-14 shrink-0 cursor-pointer items-center self-start border-0 bg-transparent p-0 text-left',
+    corner: 'group/foot flex h-14 shrink-0 cursor-pointer items-center self-start border-0 bg-transparent p-0 text-start',
     // The top corner's twin, in the corner below it.
     square:
-      'flex size-14 shrink-0 items-center justify-center border-t border-r strong:border-t-2 strong:border-r-2 border-edge-default strong:border-edge-strong bg-surface-base text-content-primary '
+      'flex size-14 shrink-0 items-center justify-center border-t border-e strong:border-t-2 strong:border-e-2 border-edge-default strong:border-edge-strong bg-surface-base text-content-primary '
       + 'group-hover/foot:bg-surface-sunken group-hover/foot:text-accent-primary group-data-popup-open/foot:text-accent-primary',
-    summary: 'flex items-center gap-3 pl-2 type-body text-content-secondary group-hover/foot:text-content-primary',
+    summary: 'flex items-center gap-3 ps-2 type-body text-content-secondary group-hover/foot:text-content-primary',
     row: 'flex flex-wrap items-baseline justify-between gap-x-4',
     detail: 'mt-1 basis-full type-note text-content-secondary',
   },
@@ -914,7 +915,7 @@ function FooterBar({ settings, facts, a11y, open, messages }: FooterProps & { op
         />
       )}
       {facts.map((fact, at) => {
-        const far = at === 0 && 'ml-auto';
+        const far = at === 0 && 'ms-auto';
         const shown = (
           <>
             {fact.label}
@@ -1001,7 +1002,8 @@ function Fitted({ children, className, gap, least = 0 }: { children: ReactNode; 
     const fit = () => {
       const scale = Math.max(least, Math.min(1, (into.clientWidth - gap * 2) / from.scrollWidth, (into.clientHeight - gap * 2) / from.scrollHeight));
       const middle = (room: number, size: number) => Math.max(gap, (room - size * scale) / 2);
-      from.style.transform = `translate(${middle(into.clientWidth, from.scrollWidth)}px, ${middle(into.clientHeight, from.scrollHeight)}px) scale(${scale})`;
+      // Right to left it is laid out from the other edge, so it comes in from there. In CSS, so that it follows a page that turns.
+      from.style.transform = `translate(calc(${middle(into.clientWidth, from.scrollWidth)}px * var(--way)), ${middle(into.clientHeight, from.scrollHeight)}px) scale(${scale})`;
     };
     fit();
     // What is drawn may arrive late, or change size once it has its data.
@@ -1483,6 +1485,7 @@ export function AppShell(
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     const from = event.target as HTMLElement;
+    const key = inlineKey(event);
     // What a narrow index has put away takes no focus.
     const all = (selector: string) => [...(nav.current?.querySelectorAll<HTMLElement>(selector) ?? [])].filter((one) => one.checkVisibility?.() ?? true);
     const entries = all('[data-slot="app-shell-item"]:not([tabindex="-1"])');
@@ -1511,17 +1514,17 @@ export function AppShell(
     if (index < 0) return;
     const item = everything.find((one) => one.id === from.dataset.id);
     if (from.dataset.tile !== undefined) {
-      const to = beside(list, index, event.key);
+      const to = beside(list, index, key);
       // Among pictures left and right move along a row, and past its start or into a section they do as in a list.
       const along = to?.dataset.tile === 'picture' && to !== from && Math.abs(to.getBoundingClientRect().top - from.getBoundingClientRect().top) <= 1;
       const inAndOut = from.dataset.tile === 'picture'
-        && ((event.key === 'ArrowLeft' && !along) || (event.key === 'ArrowRight' && item && isSection(item)));
+        && ((key === 'ArrowLeft' && !along) || (key === 'ArrowRight' && item && isSection(item)));
       if (to !== undefined && !inAndOut) {
         go(to ?? field.current);
         return;
       }
     }
-    switch (event.key) {
+    switch (key) {
       case 'ArrowDown': go(list[Math.min(index + 1, list.length - 1)]); break;
       case 'ArrowUp': go(index === 0 ? field.current : list[index - 1]); break;
       case 'Home': go(list[0]); break;
@@ -1580,8 +1583,8 @@ export function AppShell(
           <span data-shape="label" className={face.label({ class: shapeClass('label') })}>
             {nameBreaks(item.label)}
           </span>
-          {detailOf(shownItem, 'ml-2')}
-          {section && <ArrowRightIcon size="sm" className="ml-2 inline-block align-middle" />}
+          {detailOf(shownItem, 'ms-2')}
+          {section && <ArrowRightIcon size="sm" className="ms-2 inline-block align-middle" />}
         </span>
         {via && <span className={styles.via()}>{via}</span>}
         {show.includes('description') && item.description && <span className={styles.description()}>{item.description}</span>}
@@ -1880,15 +1883,15 @@ const ShellPageContext = createContext<ShellPageContextValue | null>(null);
 const page = recipe({
   slots: {
     root: 'h-full print:h-auto print:overflow-visible',
-    header: 'z-raised flex h-14 shrink-0 items-center gap-4 border-b strong:border-b-2 border-edge-default strong:border-edge-strong bg-surface-base pr-6 pl-18 print:static print:pl-6 '
+    header: 'z-raised flex h-14 shrink-0 items-center gap-4 border-b strong:border-b-2 border-edge-default strong:border-edge-strong bg-surface-base pe-6 ps-18 print:static print:ps-6 '
       // With a dock there is no corner to leave room for.
-      + 'group-data-docked/shell:lg:[@media(hover:hover)]:pl-6',
+      + 'group-data-docked/shell:lg:[@media(hover:hover)]:ps-6',
     title: 'min-w-0 truncate type-heading-3 text-content-primary',
-    count: 'ml-2 type-body text-content-muted tabular-nums',
+    count: 'ms-2 type-body text-content-muted tabular-nums',
     // One line, scrolled sideways when it does not fit: a second line would cover the page.
     // Its focus ring is drawn inside, because the window's edge would cut it off.
     context: 'flex min-w-0 flex-1 items-center gap-3 self-stretch overflow-x-auto whitespace-nowrap focus-visible:-outline-offset-2! *:shrink-0',
-    actions: 'ml-auto flex shrink-0 items-center gap-2',
+    actions: 'ms-auto flex shrink-0 items-center gap-2',
     body: '',
   },
   variants: {
@@ -1913,10 +1916,10 @@ const page = recipe({
         // The title goes with the page, and the page leaves the icon a margin
         // of its own all the way down. That margin is what nothing scrolls
         // under; without it the icon would cover whatever passed.
-        header: 'lg:static lg:pl-20',
+        header: 'lg:static lg:ps-20',
         // Large, it is the page's one statement, so it is in capitals (DESIGN.md §7). In a bar it is a label.
         title: 'lg:type-heading-1',
-        body: 'lg:ml-14 group-data-docked/shell:lg:[@media(hover:hover)]:ml-0',
+        body: 'lg:ms-14 group-data-docked/shell:lg:[@media(hover:hover)]:ms-0',
       },
     },
     { chrome: 'icon', layout: 'panes', class: { title: 'lg:type-heading-3' } },

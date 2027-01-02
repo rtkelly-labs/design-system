@@ -113,14 +113,14 @@ const FILL_HOVER: Record<CanonicalAccent, string> = {
 
 /** The stripe down a card's left edge. */
 const STRIPE: Record<CanonicalAccent, string> = {
-  'accent-primary': 'border-l-accent-primary',
-  'accent-secondary': 'border-l-accent-secondary',
-  'accent-tertiary': 'border-l-accent-tertiary',
-  'accent-quiet': 'border-l-accent-quiet',
-  'intent-info': 'border-l-intent-info',
-  'intent-success': 'border-l-intent-success',
-  'intent-warning': 'border-l-intent-warning',
-  'intent-danger': 'border-l-intent-danger',
+  'accent-primary': 'border-s-accent-primary',
+  'accent-secondary': 'border-s-accent-secondary',
+  'accent-tertiary': 'border-s-accent-tertiary',
+  'accent-quiet': 'border-s-accent-quiet',
+  'intent-info': 'border-s-intent-info',
+  'intent-success': 'border-s-intent-success',
+  'intent-warning': 'border-s-intent-warning',
+  'intent-danger': 'border-s-intent-danger',
 };
 
 const HOVER_EDGE: Record<CanonicalAccent, string> = {

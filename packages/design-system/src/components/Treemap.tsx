@@ -7,6 +7,7 @@ import { useTextWidth } from '../hooks/useTextWidth';
 import { ChartEmpty, ChartFigure } from '../lib/ChartFigure';
 import { chartParts } from '../lib/chartParts';
 import { breakNames, cutName, inFull, LINE, percent, SPACE, type TextWidth, valueNumbers } from '../lib/chartText';
+import { Isolated } from '../lib/readout';
 import { cn, recipe } from '../lib/recipe';
 import { SHADE_FILLS, shadeOf, shadeStarts } from '../lib/shades';
 import { besideOf, type Box, squarify } from '../lib/treemap';
@@ -145,7 +146,7 @@ export function Treemap({ ref, label, items, formatValue, labels, className, ...
   }, [items, width, height, messages]);
 
   if (tiles.length === 0) {
-    return <ChartEmpty ref={ref} data-slot="treemap" {...props} className={styles.root({ className })} styles={styles}>{messages.empty}</ChartEmpty>;
+    return <ChartEmpty ref={ref} data-slot="treemap" {...props} dir="ltr" className={styles.root({ className })} styles={styles}>{messages.empty}</ChartEmpty>;
   }
 
   const write = inFull(locale, formatValue);
@@ -173,12 +174,13 @@ export function Treemap({ ref, label, items, formatValue, labels, className, ...
       ref={ref}
       data-slot="treemap"
       {...props}
+      dir="ltr"
       className={styles.root({ className })}
       chartId={id}
       styles={styles}
       frameRef={frameRef}
       summary={messages.summary(tiles.length, finding)}
-      readout={shown ? describe(shown) : finding}
+      readout={<Isolated text={shown ? describe(shown) : finding} names={[(shown ?? tiles[0]!).name, (shown ?? tiles[0]!).group ?? '']} />}
     >
       <svg role="grid" {...grid} aria-label={label} {...chartFrame(zoom, width, height)} className={styles.chart({ class: CHART_TEXT })}>
         {groups.map(({ name, headed, x, y, width: wide }) => (headed

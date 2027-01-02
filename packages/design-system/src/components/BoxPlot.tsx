@@ -107,7 +107,7 @@ export function BoxPlot({ ref, label, rows, shape = 'box', valueLabel, valueDoma
   }, [drawn, domain]);
 
   if (boxes.length === 0) {
-    return <ChartEmpty ref={ref} data-slot="box-plot" {...props} className={styles.root({ className })} styles={styles}>{messages.empty}</ChartEmpty>;
+    return <ChartEmpty ref={ref} data-slot="box-plot" {...props} dir="ltr" className={styles.root({ className })} styles={styles}>{messages.empty}</ChartEmpty>;
   }
 
   const write = inFull(locale, formatValue);

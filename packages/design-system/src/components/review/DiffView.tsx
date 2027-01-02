@@ -98,7 +98,7 @@ export function DiffView(
 
   const body =
     hunks.length === 0 ? (
-      <p className="m-0 px-3 py-3 type-data text-content-muted">{messages.empty}</p>
+      <p dir="auto" className="m-0 px-3 py-3 type-data text-content-muted">{messages.empty}</p>
     ) : (
       // A long line scrolls sideways; the region takes focus so the keyboard can scroll it too.
       <div className={styles.scroll()} tabIndex={0} role="region" aria-label={messages.region(path)}>
@@ -128,11 +128,11 @@ export function DiffView(
                       <div className="sticky left-0 w-[100cqw] px-2.5 py-2">
                         <div className="flex max-w-3xl flex-col gap-1.5 whitespace-normal border-l-2 border-accent-primary bg-surface-raised px-3 py-2.5">
                           <p className="m-0 flex flex-wrap items-baseline gap-x-2 type-note">
-                            <span className="type-strong text-content-primary">{comment.author}</span>
-                            {comment.meta ? <span className="text-content-muted">{comment.meta}</span> : null}
+                            <span className="type-strong text-content-primary"><bdi>{comment.author}</bdi></span>
+                            {comment.meta ? <bdi className="text-content-muted">{comment.meta}</bdi> : null}
                             <span className="sr-only">{messages.commented(line.kind === 'removed', line.newNumber ?? line.oldNumber)}</span>
                           </p>
-                          <div className="type-body text-content-primary [overflow-wrap:anywhere]">{comment.body}</div>
+                          <div dir="auto" className="type-body text-content-primary [overflow-wrap:anywhere]">{comment.body}</div>
                         </div>
                       </div>
                     </td>
@@ -163,7 +163,7 @@ export function DiffView(
 
   if (!collapsible) {
     return (
-      <section ref={ref} id={anchor} aria-label={path} data-slot="diff-view" {...rest} className={cn(styles.root(), className)}>
+      <section ref={ref} id={anchor} aria-label={path} data-slot="diff-view" {...rest} dir="ltr" className={cn(styles.root(), className)}>
         <div className={cn(styles.summary(), 'cursor-auto border-b border-edge-subtle bg-surface-raised')}>{summary}</div>
         {body}
       </section>
@@ -176,6 +176,7 @@ export function DiffView(
       open={defaultOpen}
       data-slot="diff-view"
       {...(rest as React.HTMLAttributes<HTMLDetailsElement>)}
+      dir="ltr"
       className={cn('group', styles.root(), className)}
     >
       <summary className={styles.summary()}>{summary}</summary>

@@ -67,10 +67,10 @@ export function DumbbellChart({ ref, label, rows, fromLabel, toLabel, valueLabel
   const messages = useMessages('dumbbellChart', dumbbellChartMessages, labels);
   const locale = useLocale();
   const styles = dumbbellChart();
-  const { pairs, describe, finding, domain, empty } = readPairs(rows, [fromLabel, toLabel], { locale, formatValue }, messages);
+  const { pairs, describe, most, finding, domain, empty } = readPairs(rows, [fromLabel, toLabel], { locale, formatValue }, messages);
 
   if (empty) {
-    return <ChartEmpty ref={ref} data-slot="dumbbell-chart" {...props} className={styles.root({ className })} styles={styles}>{messages.empty}</ChartEmpty>;
+    return <ChartEmpty ref={ref} data-slot="dumbbell-chart" {...props} dir="ltr" className={styles.root({ className })} styles={styles}>{messages.empty}</ChartEmpty>;
   }
 
   const draw = (at: number, { x, inside, clip }: RowPlot) => {
@@ -96,6 +96,8 @@ export function DumbbellChart({ ref, label, rows, fromLabel, toLabel, valueLabel
       names={pairs.map(({ name }) => name)}
       describe={describe}
       resting={finding}
+      named={most === undefined ? [] : [most]}
+      words={[fromLabel, toLabel]}
       summary={messages.summary(rows.length, finding)}
       domain={valueDomain ?? domain}
       nice={!valueDomain}

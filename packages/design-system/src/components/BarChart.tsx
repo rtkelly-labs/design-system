@@ -267,6 +267,7 @@ function BarChartCanvas({
           className,
         )}
         {...props}
+        direction="ltr"
       >
         <text
           x={width / 2}
@@ -406,6 +407,7 @@ function BarChartCanvas({
         className,
       )}
       {...props}
+      direction="ltr"
     >
       {!interactive && <desc id={valuesId}>{[...data.map(said), ...(aimed ? [aimed] : [])].join(', ')}</desc>}
       {keyed.length > 1 && (

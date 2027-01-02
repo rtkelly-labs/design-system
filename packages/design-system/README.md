@@ -158,6 +158,27 @@ name it after the package's own:
 }
 ```
 
+## Right to left
+
+Layout, arrow keys and the arrows that point along a line follow the page's direction. Set it on `<html>`, and tell the
+widgets, which cannot read it:
+
+```tsx
+<html dir="rtl">
+  <body>
+    <DirectionProvider direction="rtl">
+      <App />
+    </DirectionProvider>
+  </body>
+</html>
+```
+
+Charts, code, logs and diffs stay left to right.
+
+The `rtl:` variant reads a `dir="rtl"` above it, and stops at a `dir="ltr"`. It does not see a direction the browser works
+out, so text under `dir="auto"` runs its own way and an `rtl:` class in it does nothing. Where a class has to follow the
+text, set `dir` to the direction.
+
 A long word in a heading breaks where its line ends. To break it at a syllable, with a hyphen, set the page's `lang` and
 turn hyphens on. The browser does the splitting, and leaves a language it has no word list for as it was:
 

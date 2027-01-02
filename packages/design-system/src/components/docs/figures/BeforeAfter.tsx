@@ -92,9 +92,9 @@ export function BeforeAfter({ ref, label, fromLabel, toLabel, items: itemsProp, 
         <div className="grid grid-cols-[minmax(0,1fr)_fit-content(30%)_auto_fit-content(30%)] gap-x-3 gap-y-2">
           <div className="col-span-full mb-1 grid grid-cols-subgrid items-end">
             <span />
-            <span className="text-right text-content-muted">{fromLabel}</span>
+            <span className="text-end text-content-muted">{fromLabel}</span>
             <span />
-            <span className="text-right text-content-muted">{toLabel}</span>
+            <span className="text-end text-content-muted">{toLabel}</span>
           </div>
           <ul className="col-span-full grid grid-cols-subgrid gap-y-2" aria-label={label ?? messages.label}>
             {items.map((row, index) => {
@@ -104,9 +104,9 @@ export function BeforeAfter({ ref, label, fromLabel, toLabel, items: itemsProp, 
               return (
                 <li className="col-span-full grid grid-cols-subgrid items-baseline" key={`${row.label}-${index}`} aria-label={messages.row(row.label, row.fromDisplay, row.toDisplay)}>
                   <span className="text-content-primary wrap-anywhere">{row.label}</span>
-                  <span className="text-right tabular-nums text-content-muted">{row.fromDisplay}</span>
-                  <span aria-hidden="true" className={cn('select-none text-center', tone)}>{up || down ? '→' : '–'}</span>
-                  <span className={cn('text-right tabular-nums', tone)}>{row.toDisplay}</span>
+                  <span className="text-end tabular-nums text-content-muted"><bdi>{row.fromDisplay}</bdi></span>
+                  <span aria-hidden="true" className={cn('select-none text-center rtl:-scale-x-100', tone)}>{up || down ? '→' : '–'}</span>
+                  <span className={cn('text-end tabular-nums', tone)}><bdi>{row.toDisplay}</bdi></span>
                 </li>
               );
             })}

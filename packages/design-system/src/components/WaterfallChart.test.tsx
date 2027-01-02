@@ -8,6 +8,13 @@ const bars = (container: HTMLElement) => [...container.querySelectorAll<SVGRectE
 }));
 
 describe('WaterfallChart', () => {
+  it('stays left to right, and keeps each name and signed number apart from the words of the sentence', () => {
+    const { container } = render(<div dir="rtl"><WaterfallChart label="Revenue" steps={[{ label: 'January', change: 100, total: true }, { label: 'Cancelled', change: -50 }]} /></div>);
+    expect(container.querySelector<HTMLElement>('[data-slot]')!.dir).toBe('ltr');
+    const readout = container.querySelector<HTMLElement>('[data-part=readout]')!;
+    expect(readout.dir).toBe('auto');
+    expect([...readout.querySelectorAll('bdi')].map((each) => each.textContent)).toEqual(['Cancelled', '−50']);
+  });
   it('adds the totals up from the steps, and reads each out', () => {
     render(<WaterfallChart label="Revenue" steps={[{ label: 'January', change: 100, total: true }, { label: 'New', change: 30 }, { label: 'Cancelled', change: -50 }, { label: 'February', total: true }]} />);
     screen.getByRole('grid', { name: 'Revenue', description: '4 steps. Moved it the most: Cancelled, −50' });

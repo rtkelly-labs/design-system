@@ -42,7 +42,7 @@ export function ColumnSummary({ column, values, noun, size = 'header' }: ColumnS
   const list = inOrder(numbers);
   const axis = measured ? axisOf(numbers, { ...scale, most: 32 }) : undefined;
   return (
-    <div className="flex min-w-24 flex-col gap-1 font-sans text-xs font-normal text-content-secondary">
+    <div dir="ltr" className="flex min-w-24 flex-col gap-1 font-sans text-xs font-normal text-content-secondary">
       <span className="flex h-6 items-end">
         {axis ? <Plot kind="bars" bins={axis.bins} values={group(numbers, (v) => v, axis).map((g) => g.length)} className="border-b border-edge-default" /> : few && <span className="w-full"><ShareBar label={column.label} size="thin" legend={false} rows={[{ key: 'all', parts }]} /></span>}
       </span>

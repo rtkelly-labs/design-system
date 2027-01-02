@@ -7,6 +7,15 @@ const ends = { label: 'Services', fromLabel: '2025', toLabel: '2026' };
 const readout = (container: HTMLElement) => container.querySelector('[data-part=readout]')!.textContent;
 
 describe('SlopeChart', () => {
+  it('stays left to right, and keeps each name and signed number apart from the words of the sentence', () => {
+    const { container } = render(<div dir="rtl"><SlopeChart {...ends} rows={[{ label: 'Go', from: 9, to: 14 }, { label: 'Ruby', from: 26, to: 11 }]} /></div>);
+    expect(container.querySelector<HTMLElement>('[data-slot]')!.dir).toBe('ltr');
+    const line = container.querySelector<HTMLElement>('[data-part=readout]')!;
+    expect(line.dir).toBe('auto');
+    expect([...line.querySelectorAll('bdi')].map((each) => each.textContent)).toEqual(['Ruby', '2025', '2026', '−15']);
+    // An Arabic name in the same text as its number would put the number on its far side.
+    expect(container.querySelector('[data-emphasis] tspan[class*="unicode-bidi:isolate"]')?.textContent).toBe('Ruby');
+  });
   it('reads out both numbers, and picks the one that changed the most', () => {
     const { container } = render(<SlopeChart {...ends} rows={[{ label: 'Go', from: 9, to: 14 }, { label: 'Ruby', from: 26, to: 11 }]} />);
     screen.getByRole('grid', { name: 'Services', description: '2 rows. Changed the most: Ruby: 2025 26, 2026 11 (−15)' });
@@ -56,6 +65,8 @@ describe('SlopeChart', () => {
     rerender(<SlopeChart {...ends} rows={[{ label: 'Rate', from: 1234.001, to: 1234.002 }]} />);
     for (const text of ['1,234.001', '1,234.002']) number(text);
     screen.getByRole('gridcell', { name: 'Rate: 2025 1,234.001, 2026 1,234.002 (+0.001)' });
+    // As the sentence has it, so that its sign stays with it among words that run the other way.
+    screen.getByText('+0.001', { selector: 'bdi' });
     // Digits that a computer made up tell nothing apart.
     rerender(<SlopeChart {...ends} rows={[{ label: 'Same', from: 0.3, to: 0.1 + 0.2 }]} />);
     expect(screen.getAllByText('0.3')).toHaveLength(2);

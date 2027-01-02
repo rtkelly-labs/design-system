@@ -63,22 +63,22 @@ export function KeyedDiff(
   const captionId = React.useId();
   return (
     // A wide table scrolls sideways; the region takes focus so the keyboard can scroll it too.
-    <div ref={ref} data-slot="keyed-diff" role="region" tabIndex={0} aria-labelledby={captionId} {...rest} className={cn('relative overflow-x-auto border-t-2 border-edge-strong', className)}>
+    <div ref={ref} data-slot="keyed-diff" role="region" tabIndex={0} aria-labelledby={captionId} {...rest} dir="ltr" className={cn('relative overflow-x-auto border-t-2 border-edge-strong', className)}>
       <table className="w-full border-collapse type-data [&_tbody_tr:last-child>*]:border-b-0">
-        <caption id={captionId} className="px-3 py-2.5 text-left type-label text-content-muted">{caption}</caption>
+        <caption dir="auto" id={captionId} className="px-3 py-2.5 text-left type-label text-content-muted">{caption}</caption>
         <thead>
           <tr>
-            <th scope="col" className={head}>{messages.change}</th>
-            <th scope="col" className={head}>{identityLabel ?? messages.identity}</th>
+            <th dir="auto" scope="col" className={head}>{messages.change}</th>
+            <th dir="auto" scope="col" className={head}>{identityLabel ?? messages.identity}</th>
             {columns.map((column) => (
-              <th key={column} scope="col" className={cn(head, 'text-right')}>{column}</th>
+              <th dir="auto" key={column} scope="col" className={cn(head, 'text-right')}>{column}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={2 + columns.length} className={cn(cell, 'text-content-muted')}>{emptyText === undefined ? messages.empty : emptyText}</td>
+              <td dir="auto" colSpan={2 + columns.length} className={cn(cell, 'text-content-muted')}>{emptyText === undefined ? messages.empty : emptyText}</td>
             </tr>
           ) : (
             rows.map((row, index) => {
@@ -87,13 +87,13 @@ export function KeyedDiff(
                 <tr key={row.id ?? index} data-change={row.change}>
                   <td className={cn(cell, 'whitespace-nowrap type-status', look.tone)}>
                     <span aria-hidden="true" className="pr-1.5">{look.glyph}</span>
-                    {words[row.change]}
+                    <bdi>{words[row.change]}</bdi>
                   </td>
                   <th scope="row" className={cn(cell, 'text-left type-code text-content-primary [overflow-wrap:anywhere]', row.change === 'removed' && 'line-through')}>
                     {row.identity}
                   </th>
                   {columns.map((column, c) => (
-                    <td key={column} className={cn(cell, 'text-right tabular-nums')}>{row.cells?.[c]}</td>
+                    <td dir="auto" key={column} className={cn(cell, 'text-right tabular-nums')}>{row.cells?.[c]}</td>
                   ))}
                 </tr>
               );

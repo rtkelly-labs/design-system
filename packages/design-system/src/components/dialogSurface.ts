@@ -67,7 +67,7 @@ export const dialogSurface = recipe({
       'px-6 py-4 type-heading-3 text-content-primary',
     // The header's whole corner, as on `floatingSurface`.
     close:
-      'flex w-15 shrink-0 cursor-pointer items-center justify-center self-stretch border-0 border-l-2 border-edge-strong bg-transparent '
+      'flex w-15 shrink-0 cursor-pointer items-center justify-center self-stretch border-0 border-s-2 border-edge-strong bg-transparent '
       + 'p-0 text-content-primary [--ds-focus-offset:-2px] hover:bg-content-primary hover:text-surface-base hover:outline-current!',
     body: 'p-6 type-body text-content-primary',
     // The footer is a row of the composition layer (ADR 0012): its step is
@@ -98,11 +98,13 @@ export const dialogSurface = recipe({
         viewport: 'items-stretch justify-start p-0',
         popup:
           'flex h-full max-h-full max-w-sm flex-col overflow-y-hidden '
-          + 'border-y-0 border-l-0 border-r-4 '
+          + 'border-y-0 border-s-0 border-e-4 '
           // `transition`, not the base's `transition-opacity`: the drawer moves
           // as well as fades, and a translate with no transition on it would
           // land instantly and leave only the fade visible.
-          + 'transition data-[starting-style]:-translate-x-full data-[ending-style]:-translate-x-full',
+          // `left` is the edge reading starts from, so right to left it is the other one.
+          + 'transition data-[starting-style]:-translate-x-full data-[ending-style]:-translate-x-full '
+          + 'rtl:data-[starting-style]:translate-x-full rtl:data-[ending-style]:translate-x-full',
         // The panel is as tall as the viewport, so the body takes the slack
         // and scrolls inside it. Scrolling the whole popup instead would take
         // the title and the close control off-screen with the content.
@@ -112,14 +114,15 @@ export const dialogSurface = recipe({
         viewport: 'items-stretch justify-end p-0',
         popup:
           'flex h-full max-h-full max-w-sm flex-col overflow-y-hidden '
-          + 'border-y-0 border-r-0 border-l-4 '
+          + 'border-y-0 border-e-0 border-s-4 '
           // The hard shadow falls down and to the right, so on a drawer flush
           // with the right edge it paints off-screen and draws nothing. The
           // 4px inner border is the separation instead. `shadow-none` clears it
           // only because `lib/recipe.ts` declares the hard-shadow scale to the
           // merger — the case its `mergeConfig` comment calls out.
           + 'shadow-none '
-          + 'transition data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full',
+          + 'transition data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full '
+          + 'rtl:data-[starting-style]:-translate-x-full rtl:data-[ending-style]:-translate-x-full',
         body: 'flex-1 overflow-y-auto',
       },
     },

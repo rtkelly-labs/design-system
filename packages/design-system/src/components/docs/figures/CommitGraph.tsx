@@ -133,9 +133,9 @@ export function CommitGraph(
   const { rows, lanes } = layoutCommitGraph(commits, { trunk });
   const width = EDGE * 2 + Math.max(0, lanes - 1) * LANE;
   return (
-    <FigureBody data-slot="commit-graph" ref={ref} {...rest} className={cn('type-data text-content-primary', className)}>
+    <FigureBody data-slot="commit-graph" ref={ref} {...rest} dir="ltr" className={cn('type-data text-content-primary', className)}>
       {rows.length === 0 ? (
-        <p className="m-0 text-content-muted">{emptyMessage ?? messages.empty}</p>
+        <p dir="auto" className="m-0 text-content-muted">{emptyMessage ?? messages.empty}</p>
       ) : (
         <ol aria-label={label ?? messages.label} className="m-0 list-none p-0">
           {rows.map((row, index) => {
@@ -147,7 +147,7 @@ export function CommitGraph(
                 <Lines row={row} width={width} />
                 <div className="min-w-0 py-1.5">
                   <p className="m-0 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 leading-5 [overflow-wrap:anywhere]">
-                    <span className={cn('min-w-0', commit.state === 'missing' && 'text-content-muted', !commit.subject && 'type-code', commit.state === 'current' && 'type-strong')}>
+                    <span dir="auto" className={cn('min-w-0', commit.state === 'missing' && 'text-content-muted', !commit.subject && 'type-code', commit.state === 'current' && 'type-strong')}>
                       {commit.href ? (
                         <a href={commit.href} className="text-inherit underline decoration-edge-default underline-offset-2 hover:decoration-current">{commit.subject || id}</a>
                       ) : (commit.subject || id)}
@@ -158,7 +158,7 @@ export function CommitGraph(
                     {commit.subject ? <span className="type-code text-content-muted">{id}</span> : null}
                   </p>
                   {words ? <span className="sr-only">{words}</span> : null}
-                  {commit.note != null ? <div data-slot="commit-graph-note" className="break-words text-pretty leading-5 text-content-secondary">{commit.note}</div> : null}
+                  {commit.note != null ? <div dir="auto" data-slot="commit-graph-note" className="break-words text-pretty leading-5 text-content-secondary">{commit.note}</div> : null}
                 </div>
               </li>
             );

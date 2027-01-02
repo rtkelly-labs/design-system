@@ -11,6 +11,7 @@ import { floatingSurface } from './floatingSurface';
 import { useLocale, useMessages } from './LocaleProvider';
 import { calendar as calendarMessages } from '../messages/en/controls';
 import type { Labels } from '../messages/messages';
+import { inlineKey } from '../lib/direction';
 
 // The calendar behind `DatePicker`, `DateTimePicker` and `DateRangePicker`. Not exported from the
 // package, for the reason `floatingSurface.ts` gives.
@@ -148,7 +149,7 @@ export function Calendar(
       PageUp: () => addMonths(cursor, event.shiftKey ? -12 : -1),
       PageDown: () => addMonths(cursor, event.shiftKey ? 12 : 1),
     };
-    const next = steps[event.key]?.();
+    const next = steps[inlineKey(event)]?.();
     if (!next) return;
     event.preventDefault();
     moveTo(clampDate(next, min, max), 'key');

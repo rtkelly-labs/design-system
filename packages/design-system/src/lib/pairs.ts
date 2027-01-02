@@ -31,9 +31,10 @@ export function readPairs(rows: readonly Pair[], [fromLabel, toLabel]: readonly 
   /** How each number is written: with more digits than usual where two in one row would read the same. */
   const write = !formatValue && pairs.some(({ from, to, by }) => by && short(from!) === short(to!) && full(from!) !== full(to!)) ? full : short;
   const numbers = pairs.flatMap(({ from, to }) => [from, to]).filter((value) => value !== undefined);
+  const signed = change(short);
   const describe = (at: number) => {
     const { name, from, to, by } = pairs[at]!;
-    if (by !== undefined) return messages.row(name, fromLabel, write(from!), toLabel, write(to!), change(short)(by));
+    if (by !== undefined) return messages.row(name, fromLabel, write(from!), toLabel, write(to!), signed(by));
     return from === undefined && to === undefined ? messages.none(name) : messages.half(name, to === undefined ? fromLabel : toLabel, write((from ?? to)!));
   };
   const furthest = pairs.reduce((best, { by }, i) => (Math.abs(by ?? 0) > Math.abs(pairs[best]!.by ?? 0) ? i : best), 0);
@@ -44,6 +45,8 @@ export function readPairs(rows: readonly Pair[], [fromLabel, toLabel]: readonly 
   return {
     pairs,
     write,
+    /** How far apart the two of a row are, with its sign, as `describe` writes it. */
+    signed,
     describe,
     /** The row that changed the most, if any has. */
     most,

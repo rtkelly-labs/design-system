@@ -51,18 +51,18 @@ export function DrawingSheet({ ref, columns = 4, rows = 3, weight, children, cla
         className,
       )}
     >
-      {top > 0 && side > 0 ? <span aria-hidden="true" className="border-b strong:border-b-2 border-r strong:border-r-2 border-edge-default strong:border-edge-strong" /> : null}
+      {top > 0 && side > 0 ? <span aria-hidden="true" className="border-b strong:border-b-2 border-e strong:border-e-2 border-edge-default strong:border-edge-strong" /> : null}
       {top > 0 ? (
         <div aria-hidden="true" data-slot="drawing-sheet-columns" className="flex select-none border-b strong:border-b-2 border-edge-default strong:border-edge-strong type-note text-content-muted">
           {Array.from({ length: top }, (_, index) => (
-            <span key={index} className={cn('flex-1 py-1 text-center', index > 0 && 'border-l border-edge-subtle')}>
+            <span key={index} className={cn('flex-1 py-1 text-center', index > 0 && 'border-s border-edge-subtle')}>
               {index + 1}
             </span>
           ))}
         </div>
       ) : null}
       {side > 0 ? (
-        <div aria-hidden="true" data-slot="drawing-sheet-rows" className="flex select-none flex-col border-r strong:border-r-2 border-edge-default strong:border-edge-strong type-note text-content-muted">
+        <div aria-hidden="true" data-slot="drawing-sheet-rows" className="flex select-none flex-col border-e strong:border-e-2 border-edge-default strong:border-edge-strong type-note text-content-muted">
           {Array.from({ length: side }, (_, index) => (
             <span key={index} className={cn('flex flex-1 items-center justify-center', index > 0 && 'border-t border-edge-subtle')}>
               {sheetRowLabel(index)}

@@ -6,6 +6,13 @@ import { DumbbellChart } from './DumbbellChart';
 const ends = { label: 'Load time', fromLabel: 'Before', toLabel: 'After' };
 
 describe('DumbbellChart', () => {
+  it('stays left to right, and keeps each name and signed number apart from the words of the sentence', () => {
+    const { container } = render(<div dir="rtl"><DumbbellChart {...ends} rows={[{ label: 'Search', from: 3.1, to: 1.4 }, { label: 'Home', from: 1, to: 1 }]} /></div>);
+    expect(container.querySelector<HTMLElement>('[data-slot]')!.dir).toBe('ltr');
+    const readout = container.querySelector<HTMLElement>('[data-part=readout]')!;
+    expect(readout.dir).toBe('auto');
+    expect([...readout.querySelectorAll('bdi')].map((each) => each.textContent)).toEqual(['Search', 'Before', 'After', '−1.7']);
+  });
   it('reads out both numbers and how far apart they are', () => {
     render(<DumbbellChart {...ends} rows={[{ label: 'Search', from: 3.1, to: 1.4 }, { label: 'Home', from: 1, to: 1 }]} />);
     screen.getByRole('grid', { name: 'Load time', description: '2 rows. Changed the most: Search: Before 3.1, After 1.4 (−1.7)' });

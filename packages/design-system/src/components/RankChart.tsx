@@ -9,6 +9,7 @@ import { chartParts } from '../lib/chartParts';
 import { cutName, exact, HALO, widest, withMinus } from '../lib/chartText';
 import { gained, neighbour, ranks } from '../lib/ranks';
 import { cn, recipe } from '../lib/recipe';
+import { Isolated } from '../lib/readout';
 import { rankChart as rankChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
 import { useLocale, useMessages } from './LocaleProvider';
@@ -96,7 +97,7 @@ export function RankChart({ ref, label, moments, rows, lowestFirst = false, emph
   const deepest = places.flat().reduce<number>((most, place) => Math.max(most, place ?? 0), 0);
 
   if (deepest === 0) {
-    return <ChartEmpty ref={ref} data-slot="rank-chart" {...props} className={styles.root({ className })} styles={styles}>{messages.empty}</ChartEmpty>;
+    return <ChartEmpty ref={ref} data-slot="rank-chart" {...props} dir="ltr" className={styles.root({ className })} styles={styles}>{messages.empty}</ChartEmpty>;
   }
 
   const last = moments.length - 1;
@@ -186,12 +187,13 @@ export function RankChart({ ref, label, moments, rows, lowestFirst = false, emph
       ref={ref}
       data-slot="rank-chart"
       {...props}
+      dir="ltr"
       className={styles.root({ className })}
       chartId={id}
       styles={styles}
       frameRef={frameRef}
       summary={messages.summary(rows.length, moments.length, resting)}
-      readout={shown ? describe(shown) : resting}
+      readout={<Isolated text={shown ? describe(shown) : resting} names={shown ? [names[shown[0]]!, moments[shown[1]]!] : [names[subject] ?? '']} />}
     >
       <svg role="grid" {...grid} aria-label={label} {...chartFrame(zoom, width, TOP + innerHeight + BOTTOM)} className={styles.chart({ class: CHART_TEXT })} onMouseMove={(event) => cursor.point(under(event))}>
         <g aria-hidden="true" transform={`translate(${left},${TOP})`}>

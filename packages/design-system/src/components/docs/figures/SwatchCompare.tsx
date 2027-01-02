@@ -69,7 +69,7 @@ export function SwatchCompare(
         <tbody>
           {rows.map((row, ri) => (
             <tr key={`${row.label}-${ri}`}>
-              <th scope="row" className="pr-3 text-left type-strong text-content-muted">{row.label}</th>
+              <th scope="row" className="pe-3 text-start type-strong text-content-muted">{row.label}</th>
               {columns.map((c, i) => {
                 const value = row.values[i] ?? null;
                 return (

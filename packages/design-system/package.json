@@ -61,6 +61,8 @@
     "lint:fix": "eslint src --fix",
     "check:css": "node scripts/check-css.mjs",
     "check:css:list": "node scripts/check-css.mjs --list",
+    "check:direction": "node scripts/check-direction.mjs",
+    "check:direction:list": "node scripts/check-direction.mjs --list",
     "check:lint-budget": "node scripts/check-lint-budget.mjs",
     "check:lint-budget:list": "node scripts/check-lint-budget.mjs --list",
     "check:licences": "node scripts/check-licences.mjs",

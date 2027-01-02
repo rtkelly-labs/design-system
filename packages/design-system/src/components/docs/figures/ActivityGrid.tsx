@@ -102,7 +102,7 @@ function makeWeeks(data: ActivityDay[], weekStartsOn: 0 | 1): Cell[][] {
 }
 
 function Legend({ glyphs, palette, messages }: { glyphs: readonly string[]; palette?: FigurePalette; messages: MessagesOf<'activityGrid'> }) {
-  return <p className="flex items-center gap-2 text-content-muted"><span>{messages.less}</span><span aria-hidden="true" className="flex select-none">{glyphs.map((glyph, index) => <span className={cn('w-[1ch] text-center', colorClass(Math.round(index / Math.max(glyphs.length - 1, 1) * 4), palette))} key={`${glyph}-${index}`}>{glyph}</span>)}</span><span>{messages.more}</span></p>;
+  return <p className="flex items-center gap-2 text-content-muted"><bdi>{messages.less}</bdi><span aria-hidden="true" className="flex select-none">{glyphs.map((glyph, index) => <span className={cn('w-[1ch] text-center', colorClass(Math.round(index / Math.max(glyphs.length - 1, 1) * 4), palette))} key={`${glyph}-${index}`}>{glyph}</span>)}</span><bdi>{messages.more}</bdi></p>;
 }
 
 /** Renders dated counts as a bounded, UTC-stable contribution grid. */
@@ -117,14 +117,14 @@ export function ActivityGrid({ ref, data, weekStartsOn = 0, max, legend = true, 
   // Every other row is named. A number is a day of the week, from 0 for Sunday.
   const weekdayLabels = weekStartsOn === 1 ? [1, null, 3, null, 5, null, null] : [null, 2, null, 4, null, 6, null];
 
-  if (!valid.length || !weeks.length) return <section data-slot="activity-grid" ref={ref} aria-label={messages.label} {...rest} className={cn('type-data text-content-primary', className)}><p className="text-content-muted">{valid.length ? messages.tooLarge : messages.empty}</p><p className="sr-only">{summary}</p></section>;
+  if (!valid.length || !weeks.length) return <section data-slot="activity-grid" ref={ref} aria-label={messages.label} {...rest} dir="ltr" className={cn('type-data text-content-primary', className)}><p dir="auto" className="text-content-muted">{valid.length ? messages.tooLarge : messages.empty}</p><p className="sr-only">{summary}</p></section>;
 
-  return <section data-slot="activity-grid" ref={ref} aria-label={messages.label} {...rest} className={cn('flex w-fit max-w-full min-w-0 flex-col gap-3 type-data text-content-primary', className)}>
+  return <section data-slot="activity-grid" ref={ref} aria-label={messages.label} {...rest} dir="ltr" className={cn('flex w-fit max-w-full min-w-0 flex-col gap-3 type-data text-content-primary', className)}>
     <p className="sr-only">{messages.summaryWithRange(total, valid.length, valid.reduce((a, b) => a.date < b.date ? a : b).date, valid.reduce((a, b) => a.date > b.date ? a : b).date)}</p>
     <div className="overflow-x-auto" role="img" aria-label={summary}>
       <div className="min-w-max">
-        <div className="flex" aria-hidden="true"><span className="mr-1 w-[2em] shrink-0" />{weeks.map((week, i) => { const firstOfMonth = week.find((cell) => cell.inRange && cell.date.slice(-2) === '01'); return <span className="w-[2ch] shrink-0 text-content-muted" key={i}>{firstOfMonth ? messages.month(Number(firstOfMonth.date.slice(5, 7)) - 1) : ''}</span>; })}</div>
-        <div className="flex gap-1"><div className="flex w-[2em] shrink-0 flex-col" aria-hidden="true">{weekdayLabels.map((day, i) => <span className="flex h-[1.2em] items-center text-content-muted" key={i}><span className="type-note leading-none">{day == null ? '' : messages.weekday(day)}</span></span>)}</div><div className="flex gap-1">{weeks.map((week) => <div className="flex flex-col" key={week[0].date}>{week.map((cell) => { const level = cell.inRange ? intensity(cell.count, peak) : 0; return <span aria-hidden="true" title={cell.inRange ? messages.day(cell.date, cell.count) : undefined} className={cn('flex h-[1.2em] w-[2ch] items-center justify-center leading-none', cell.inRange ? colorClass(level, palette) : 'text-transparent')} key={cell.date}>{cell.inRange ? renderGlyph(level, glyphSet) : (glyphSet[0] ?? '·')}</span>; })}</div>)}</div></div>
+        <div className="flex" aria-hidden="true"><span className="mr-1 w-[2em] shrink-0" />{weeks.map((week, i) => { const firstOfMonth = week.find((cell) => cell.inRange && cell.date.slice(-2) === '01'); return <span className="w-[2ch] shrink-0 text-content-muted" key={i}>{firstOfMonth ? <bdi>{messages.month(Number(firstOfMonth.date.slice(5, 7)) - 1)}</bdi> : null}</span>; })}</div>
+        <div className="flex gap-1"><div className="flex w-[2em] shrink-0 flex-col" aria-hidden="true">{weekdayLabels.map((day, i) => <span className="flex h-[1.2em] items-center text-content-muted" key={i}><span className="type-note leading-none">{day == null ? null : <bdi>{messages.weekday(day)}</bdi>}</span></span>)}</div><div className="flex gap-1">{weeks.map((week) => <div className="flex flex-col" key={week[0].date}>{week.map((cell) => { const level = cell.inRange ? intensity(cell.count, peak) : 0; return <span aria-hidden="true" title={cell.inRange ? messages.day(cell.date, cell.count) : undefined} className={cn('flex h-[1.2em] w-[2ch] items-center justify-center leading-none', cell.inRange ? colorClass(level, palette) : 'text-transparent')} key={cell.date}>{cell.inRange ? renderGlyph(level, glyphSet) : (glyphSet[0] ?? '·')}</span>; })}</div>)}</div></div>
       </div>
     </div>
     {legend ? <div className="flex justify-end"><Legend glyphs={glyphSet} palette={palette} messages={messages} /></div> : null}

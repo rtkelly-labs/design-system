@@ -144,7 +144,7 @@ const toast = recipe({
      * order is visual order, so Tab walks them in the order they are seen.
      */
     viewport:
-      'fixed right-4 bottom-4 left-4 z-top flex flex-col gap-3 sm:left-auto sm:w-full sm:max-w-sm',
+      'fixed end-4 bottom-4 start-4 z-top flex flex-col gap-3 sm:start-auto sm:w-full sm:max-w-sm',
     /*
      * Enter and exit are `data-starting-style` / `data-ending-style`, as the
      * dialogs' are: a short rise in, a short slide out, over `--duration-quick`
@@ -162,7 +162,7 @@ const toast = recipe({
       'flex items-start gap-3 border-2 bg-surface-base p-4 font-sans '
       + 'transition duration-quick ease-brutalist '
       + 'data-[starting-style]:translate-y-2 data-[starting-style]:opacity-0 '
-      + 'data-[ending-style]:translate-x-4 data-[ending-style]:opacity-0 '
+      + 'data-[ending-style]:translate-x-4 rtl:data-[ending-style]:-translate-x-4 data-[ending-style]:opacity-0 '
       + 'data-[limited]:hidden motion-reduce:transition-none',
     icon: 'mt-0.5 h-4 w-4 shrink-0',
     content: 'flex min-w-0 flex-1 flex-col gap-1',

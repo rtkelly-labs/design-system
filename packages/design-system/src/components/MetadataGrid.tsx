@@ -79,7 +79,7 @@ export function MetadataGrid(
         className={cn('@container min-w-0 max-w-full [contain-intrinsic-inline-size:28rem]', className)}
         {...props}
       >
-        <div className="grid grid-cols-2 @md:grid-cols-4 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base type-data break-words hyphens-auto text-content-primary divide-y strong:divide-y-2 @md:divide-y-0 strong:@md:divide-y-0 @md:divide-x strong:@md:divide-x-2 divide-edge-default strong:divide-edge-strong [&>*:nth-child(even)]:border-l strong:[&>*:nth-child(even)]:border-l-2 [&>*:nth-child(even)]:border-edge-default strong:[&>*:nth-child(even)]:border-edge-strong @md:[&>*:nth-child(even)]:border-l-0 strong:@md:[&>*:nth-child(even)]:border-l-0 strong:shadow-hard-sm">
+        <div className="grid grid-cols-2 @md:grid-cols-4 border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base type-data break-words hyphens-auto text-content-primary divide-y strong:divide-y-2 @md:divide-y-0 strong:@md:divide-y-0 @md:divide-x strong:@md:divide-x-2 divide-edge-default strong:divide-edge-strong [&>*:nth-child(even)]:border-s strong:[&>*:nth-child(even)]:border-s-2 [&>*:nth-child(even)]:border-edge-default strong:[&>*:nth-child(even)]:border-edge-strong @md:[&>*:nth-child(even)]:border-s-0 strong:@md:[&>*:nth-child(even)]:border-s-0 strong:shadow-hard-sm">
         {items ? (
           items.map((item, idx) => (
             <div
@@ -98,11 +98,11 @@ export function MetadataGrid(
                   href={item.href}
                   className="type-data type-strong text-accent-secondary hover:underline truncate large-targets:min-h-11 large-targets:content-center"
                 >
-                  {item.value}
+                  <bdi>{item.value}</bdi>
                 </a>
               ) : (
                 <span className="type-data type-strong text-content-primary">
-                  {item.value}
+                  <bdi>{item.value}</bdi>
                 </span>
               )}
             </div>
@@ -124,7 +124,7 @@ export function MetadataGrid(
                 data-slot="metadata-grid-value"
                 className="type-data type-strong text-content-primary"
               >
-                {published ?? '—'}
+                <bdi>{published ?? '—'}</bdi>
               </span>
             </div>
 
@@ -143,7 +143,7 @@ export function MetadataGrid(
                 data-slot="metadata-grid-value"
                 className="type-data type-strong text-accent-primary"
               >
-                {readTime ?? '—'}
+                <bdi>{readTime ?? '—'}</bdi>
               </span>
             </div>
 

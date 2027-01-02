@@ -196,6 +196,8 @@ export type {
   LinkProviderProps,
   SiteLinkProps,
 } from './components/LinkProvider';
+export { DirectionProvider } from './components/DirectionProvider';
+export type { Direction, DirectionProviderProps } from './components/DirectionProvider';
 export * from './components/SiteHeader';
 export * from './components/SiteNav';
 export * from './components/MobileNav';

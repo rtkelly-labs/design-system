@@ -1,6 +1,7 @@
 'use client';
 
 import { type KeyboardEvent, type MouseEvent, useId, useState } from 'react';
+import { inlineKey } from '../lib/direction';
 
 const BACK = { x: 'ArrowLeft', y: 'ArrowUp' };
 const ON = { x: 'ArrowRight', y: 'ArrowDown' };
@@ -80,7 +81,8 @@ export function useChartCursor<Key, Mark = Key>() {
         onBlur: () => setFocused(false),
         onMouseLeave: () => setHover(undefined),
         onKeyDown: (event: KeyboardEvent) => {
-          const to = go(event.key, at);
+          // The next mark is at the left where a chart follows a right-to-left page.
+          const to = go(inlineKey(event), at);
           if (to !== undefined) setActive(() => to);
           else if (select && (event.key === 'Enter' || event.key === ' ')) select(at);
           else return;

@@ -102,7 +102,7 @@ export function GanttChart({ ref, items, range, columns = 48, className, labels,
   const empty = !visible.length || rangeStart == null || rangeEnd == null || rangeStart > rangeEnd || days > MAX_RANGE_DAYS;
   const cells = Math.max(1, Math.min(MAX_COLUMNS, Math.round(Number.isFinite(columns) ? columns : 48)));
 
-  if (empty) return <section data-slot="gantt-chart" ref={ref} aria-label={messages.label} {...rest} className={cn('type-data text-content-primary', className)}><p className="text-content-muted">{items.length ? messages.noneInRange : messages.noItems}</p><p className="sr-only">{messages.empty}</p></section>;
+  if (empty) return <section data-slot="gantt-chart" ref={ref} aria-label={messages.label} {...rest} dir="ltr" className={cn('type-data text-content-primary', className)}><p dir="auto" className="text-content-muted">{items.length ? messages.noneInRange : messages.noItems}</p><p className="sr-only">{messages.empty}</p></section>;
 
   const span = rangeEnd! - rangeStart! + DAY;
   const summary = messages.range(iso(rangeStart!), iso(rangeEnd!));
@@ -122,7 +122,7 @@ export function GanttChart({ ref, items, range, columns = 48, className, labels,
   }
   labelsThatFit(tickLabels, cells);
 
-  return <section data-slot="gantt-chart" ref={ref} aria-label={messages.label} {...rest} className={cn('flex min-w-0 flex-col gap-3 type-data text-content-primary', className)}>
+  return <section data-slot="gantt-chart" ref={ref} aria-label={messages.label} {...rest} dir="ltr" className={cn('flex min-w-0 flex-col gap-3 type-data text-content-primary', className)}>
     <p className="sr-only">{summary}</p>
     {/* One grid for the rows and the dates: the names take what they need, up to two fifths. */}
     <div className="grid grid-cols-[fit-content(40%)_minmax(0,1fr)] gap-3">
@@ -137,12 +137,12 @@ export function GanttChart({ ref, items, range, columns = 48, className, labels,
           const progress = hasProgress ? Math.max(0, Math.min(1, item.complete!)) : 1;
           const done = Math.round(width * progress);
           return <li aria-label={messages.item(item.label, item.start, item.end, hasProgress ? Math.round(progress * 100) : undefined)} className="col-span-full grid grid-cols-subgrid items-center" key={`${item.label}-${item.start}-${row}`}>
-            <span className="wrap-anywhere">{item.label}</span><span aria-hidden="true" className="flex min-w-0 select-none">{Array.from({ length: cells }, (_, index) => { const inside = index >= from && index < to; const completed = inside && index < from + done; return <span className={cn('min-w-0 flex-1 overflow-hidden text-center', completed ? 'text-accent-primary' : inside ? 'text-content-secondary' : 'text-content-muted')} key={index}>{completed ? '█' : inside ? '░' : '·'}</span>; })}</span>
+            <span dir="auto" className="wrap-anywhere">{item.label}</span><span aria-hidden="true" className="flex min-w-0 select-none">{Array.from({ length: cells }, (_, index) => { const inside = index >= from && index < to; const completed = inside && index < from + done; return <span className={cn('min-w-0 flex-1 overflow-hidden text-center', completed ? 'text-accent-primary' : inside ? 'text-content-secondary' : 'text-content-muted')} key={index}>{completed ? '█' : inside ? '░' : '·'}</span>; })}</span>
           </li>;
         })}
       </ul>
       <div aria-hidden="true" className="col-span-full grid grid-cols-subgrid"><span />
-        <div className="@container flex h-[2.5em] border-t border-dashed border-edge-subtle">{Array.from({ length: cells }, (_, index) => <span className="relative min-w-0 flex-1" key={index}>{tickLabels.has(index) ? <span className={cn('absolute top-1 whitespace-nowrap type-note text-content-secondary', atTheEnd(index, cells) ? 'right-0' : 'left-0', tickLabels.get(index)!.from)}>{tickLabels.get(index)!.label}</span> : null}</span>)}</div>
+        <div className="@container flex h-[2.5em] border-t border-dashed border-edge-subtle">{Array.from({ length: cells }, (_, index) => <span className="relative min-w-0 flex-1" key={index}>{tickLabels.has(index) ? <span dir="auto" className={cn('absolute top-1 whitespace-nowrap type-note text-content-secondary', atTheEnd(index, cells) ? 'right-0' : 'left-0', tickLabels.get(index)!.from)}>{tickLabels.get(index)!.label}</span> : null}</span>)}</div>
       </div>
     </div>
   </section>;

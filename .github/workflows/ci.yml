@@ -324,6 +324,11 @@ jobs:
       - name: CSS Surface
         run: pnpm check:css
 
+      # Layout, keys and pointers follow the reading direction (ADR 0025). A
+      # physical utility, or an arrow key read without the direction, fails here.
+      - name: Reading Direction
+        run: pnpm check:direction
+
       # A ratchet at zero. The generator has referenced this command since the
       # compat aliases were written; it did not exist until 0.5.0, so the exit
       # condition for deleting them was unmeasurable. Now a new hue-named call

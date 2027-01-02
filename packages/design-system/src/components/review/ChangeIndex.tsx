@@ -82,7 +82,7 @@ export function ChangeIndex(
                       href={file.href ?? `#${diffAnchor(file.path)}`}
                       data-slot="change-index-file"
                       data-path={file.path}
-                      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-1.5 pl-4 pr-0 large-targets:min-h-11 text-content-primary no-underline hover:bg-surface-sunken focus-visible:bg-surface-sunken @xl:grid-cols-[minmax(0,1fr)_auto_auto]"
+                      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-1.5 ps-4 pe-0 large-targets:min-h-11 text-content-primary no-underline hover:bg-surface-sunken focus-visible:bg-surface-sunken @xl:grid-cols-[minmax(0,1fr)_auto_auto]"
                     >
                       <span className="min-w-0 type-code"><PathLabel path={file.path} /></span>
                       <ChangeCount added={file.added} removed={file.removed} labels={{ spoken: messages.lines }} />

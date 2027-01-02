@@ -82,7 +82,7 @@ export function TickerTape(
       aria-label={title}
       data-slot="ticker-tape"
       className={cn(
-        sticky ? 'fixed top-0 right-0 left-0 z-50 shadow-hard-md' : 'relative',
+        sticky ? 'fixed top-0 end-0 start-0 z-50 shadow-hard-md' : 'relative',
         '@container border-y border-edge-default bg-surface-base type-data text-content-primary',
         className,
       )}
@@ -92,7 +92,7 @@ export function TickerTape(
       <div className="flex flex-wrap items-stretch @[40rem]:flex-nowrap">
         <div
           data-slot="ticker-tape-title"
-          className="flex min-w-0 items-center gap-3 px-3 py-2 type-strong @[40rem]:shrink-0 @[40rem]:border-r @[40rem]:border-edge-default"
+          className="flex min-w-0 items-center gap-3 px-3 py-2 type-strong @[40rem]:shrink-0 @[40rem]:border-e @[40rem]:border-edge-default"
         >
           {title}
           {count > 1 && (
@@ -126,7 +126,7 @@ export function TickerTape(
         </div>
 
         {count > 1 && (
-          <div data-slot="ticker-tape-controls" className="ml-auto flex shrink-0 items-center gap-1 px-2">
+          <div data-slot="ticker-tape-controls" className="ms-auto flex shrink-0 items-center gap-1 px-2">
             <Button type="button" size="icon-xs" aria-label={playing ? messages.pause : messages.play} onClick={() => setChoice(!playing)}>
               <NerdIcon name={playing ? 'pause' : 'play'} size="xs" />
             </Button>
@@ -137,7 +137,7 @@ export function TickerTape(
         )}
 
         {endAddon && (
-          <div data-slot="ticker-tape-addon" className="hidden shrink-0 items-stretch border-l border-edge-subtle @[56rem]:flex">
+          <div data-slot="ticker-tape-addon" className="hidden shrink-0 items-stretch border-s border-edge-subtle @[56rem]:flex">
             {endAddon}
           </div>
         )}

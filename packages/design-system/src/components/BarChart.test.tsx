@@ -16,6 +16,11 @@ const SAMPLE_DATA: BarChartDatum[] = [
 describe('BarChart', () => {
   const heights = (container: HTMLElement) => [...container.querySelectorAll('rect')].map((bar) => Number(bar.getAttribute('height')));
 
+  it.each([[[]], [SAMPLE_DATA]])('stays left to right, whatever it is given', (data) => {
+    const { container } = render(<BarChart data={data} direction="rtl" />);
+    expect(container.querySelector('svg')!.getAttribute('direction')).toBe('ltr');
+  });
+
   it('keeps its axis when the data moves, given a valueDomain', () => {
     const half = SAMPLE_DATA.map((bar) => ({ ...bar, value: bar.value / 2 }));
     const at = (data: BarChartDatum[], valueDomain?: [number, number]) => heights(render(<BarChart data={data} valueDomain={valueDomain} />).container);

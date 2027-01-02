@@ -70,6 +70,17 @@ describe('DeltaValue', () => {
     expect(text(<DeltaValue before={200} after={210} relative />)).toContain('(+5%)');
   });
 
+  it('keeps its hidden words from choosing the direction of a cell it is in', () => {
+    const labels = { to: 'إلى', trend: () => 'أسوأ', unchanged: 'بلا تغيير', notMeasured: 'لم يقس' };
+    const loose = (shown: React.ReactElement) => {
+      const { container } = render(shown);
+      return [...container.querySelectorAll('.sr-only')].filter((word) => word.querySelector('bdi')?.textContent !== word.textContent);
+    };
+    expect(loose(<DeltaValue before={1} after={2} direction="lower-is-better" labels={labels} />)).toEqual([]);
+    expect(loose(<DeltaValue before={2} after={2} labels={labels} />)).toEqual([]);
+    expect(loose(<DeltaValue labels={labels} />)).toEqual([]);
+  });
+
   it('prints the unit on both sides', () => {
     expect(text(<DeltaValue before={31} after={33} unit="kB" />)).toBe('31 kB→to33 kB+2');
   });

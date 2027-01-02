@@ -72,7 +72,7 @@ const chips = recipe({
     root: 'flex w-full min-w-0 flex-col gap-1.5',
     list: 'flex flex-wrap gap-1.5',
     chip:
-      'inline-flex min-w-0 max-w-full items-center border border-edge-default bg-surface-raised pl-2 type-note text-content-primary '
+      'inline-flex min-w-0 max-w-full items-center border border-edge-default bg-surface-raised ps-2 type-note text-content-primary '
       + '[--ds-focus-offset:0px] data-[disabled]:border-edge-subtle data-[disabled]:text-content-muted',
     text: 'min-w-0 truncate py-1',
     remove:
