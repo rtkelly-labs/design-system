@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
 import { HeatGrid } from '../components/HeatGrid';
+import { correlations } from '../lib/correlation';
 
 const meta: Meta<typeof HeatGrid> = {
   title: 'Components/Data/HeatGrid',
@@ -75,6 +76,20 @@ export const AFewFarLarger: Story = {
       { name: 'PUT /profile', values: [12, 19, 8, 3] },
     ],
   },
+};
+
+/** Eight services, measured five ways. Errors go up with how long requests take, and down with how much is tested. */
+const measures = [
+  { name: 'Response time', values: [120, 340, 95, 410, 220, 180, 510, 90] },
+  { name: 'Errors', values: [14, 41, 9, 52, 30, 12, 60, 8] },
+  { name: 'Tests', values: [88, 52, 91, 40, 61, 79, 45, 93] },
+  { name: 'Lines changed', values: [300, 420, 800, 390, 150, 620, 510, 260] },
+  { name: 'People', values: [4, 9, 3, 8, 7, 4, 6, 5] },
+];
+
+/** How far each two measures go together, with `correlations`. Under zero, one goes down as the other goes up. */
+export const BothWaysFromZero: Story = {
+  args: { label: 'How far the measures of each service go together', columns: measures.map(({ name }) => name), rows: correlations(measures), scale: 'diverging', valueDomain: [-1, 1] },
 };
 
 /** A month that has not happened yet has no number, which is not the same as none of them left. */

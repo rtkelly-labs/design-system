@@ -107,6 +107,23 @@ export const Trend: Story = {
   parameters: { layout: 'padded' },
 };
 
+/** A third number as the size of a square. Checkout is slow and has many errors, and few requests, so Search matters more. */
+export const Sizes: Story = {
+  args: {
+    title: 'Errors by response time, and how many requests',
+    xLabel: 'Milliseconds',
+    yLabel: 'Errors in a thousand',
+    sizeLabel: 'Requests a day',
+    noun: ['service', 'services'],
+    named: ['Search', 'Checkout', 'Sign-in'],
+    points: [
+      { id: 'Search', x: 410, y: 6.1, size: 2_400_000 }, { id: 'Checkout', x: 620, y: 8.4, size: 90_000 }, { id: 'Sign-in', x: 140, y: 1.2, size: 1_100_000 }, { id: 'Catalogue', x: 190, y: 2.4, size: 1_900_000 },
+      { id: 'Basket', x: 230, y: 3.1, size: 420_000 }, { id: 'Reviews', x: 350, y: 2.2, size: 260_000 }, { id: 'Images', x: 90, y: 0.4, size: 3_700_000 }, { id: 'Email', x: 480, y: 3.9, size: 40_000 },
+    ],
+  },
+  parameters: { layout: 'padded' },
+};
+
 /** The trend is asked for and there is none, so no line is drawn and the words say so. */
 export const NoTrend: Story = {
   args: {

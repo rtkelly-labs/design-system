@@ -22,6 +22,9 @@ describe('squarify', () => {
       });
     }));
   });
+  it('has room for very large values', () => {
+    expect(squarify([4e307, 4e307], space)).toEqual([{ x: 0, y: 0, width: 320, height: 360 }, { x: 320, y: 0, width: 320, height: 360 }]);
+  });
   it('makes boxes that are near to square', () => {
     for (const { width, height } of squarify([6, 6, 4, 3, 2, 2, 1], { ...space, width: 600, height: 400 })) expect(Math.max(width / height, height / width)).toBeLessThan(3);
   });

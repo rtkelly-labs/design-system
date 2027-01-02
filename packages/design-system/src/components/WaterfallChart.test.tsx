@@ -16,7 +16,21 @@ describe('WaterfallChart', () => {
   it('goes under zero, and a step of nothing is still seen', () => {
     const { container } = render(<WaterfallChart label="Profit" steps={[{ label: 'Sales', change: 10 }, { label: 'Costs', change: -30 }, { label: 'Tax', change: 0 }]} />);
     screen.getByRole('gridcell', { name: 'Costs: −30, which makes −20' });
+    expect(bars(container)).toHaveLength(3);
     for (const { start, end } of bars(container)) expect(end - start).toBeGreaterThanOrEqual(1);
+  });
+  it('comes to nothing where decimals do, and keeps a total that is only small', () => {
+    const { rerender } = render(<WaterfallChart label="Any" steps={[{ label: 'a', change: 0.1 }, { label: 'b', change: 0.2 }, { label: 'c', change: -0.3 }, { label: 'Total', total: true }]} />);
+    screen.getByRole('gridcell', { name: 'Total: 0' });
+    rerender(<WaterfallChart label="Any" steps={[{ label: 'a', change: 1e-20 }, { label: 'Total', total: true }]} formatValue={String} />);
+    screen.getByRole('gridcell', { name: 'Total: 1e-20' });
+    rerender(<WaterfallChart label="Any" steps={[{ label: 'a', change: 1e13 }, { label: 'b', change: -9_999_999_999_999 }, { label: 'Total', total: true }]} />);
+    screen.getByRole('gridcell', { name: 'Total: 1' });
+  });
+  it('writes one sign where the format has one too', () => {
+    render(<WaterfallChart label="Any" steps={[{ label: 'a', change: 5 }, { label: 'b', change: -8 }]} formatValue={new Intl.NumberFormat('en-US', { signDisplay: 'always' }).format} />);
+    screen.getByRole('gridcell', { name: 'a: +5, which makes +5' });
+    screen.getByRole('gridcell', { name: 'b: −8, which makes −3' });
   });
   it('has a key for what is drawn and no more', () => {
     const { container } = render(<WaterfallChart label="Revenue" steps={[{ label: 'New', change: 30 }]} />);
@@ -30,6 +44,7 @@ describe('WaterfallChart', () => {
     await fc.assert(fc.property(fc.array(fc.integer({ min: -1000, max: 1000 }).filter((change) => Math.abs(change) > 20), { minLength: 2, maxLength: 8 }), (changes) => {
       const { container, unmount } = render(<WaterfallChart label="Any" steps={changes.map((change, i) => ({ label: `step ${i}`, change }))} />);
       const drawn = bars(container).map(({ kind, start, end }) => (kind === 'less' ? [end, start] : [start, end]));
+      expect(drawn).toHaveLength(changes.length);
       drawn.slice(1).forEach(([from], i) => expect(from).toBeCloseTo(drawn[i]![1]!, 1));
       unmount();
     }), { numRuns: 60 });
