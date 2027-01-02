@@ -246,7 +246,6 @@ function BarChartCanvas({
     return (
       <svg
         ref={svgRef}
-        direction="ltr"
         data-slot="barchart"
         {...chartFrame(zoom, width, outerHeight / zoom)}
         role="img"
@@ -257,6 +256,7 @@ function BarChartCanvas({
           className,
         )}
         {...props}
+        direction="ltr"
       >
         <text
           x={width / 2}
@@ -379,7 +379,6 @@ function BarChartCanvas({
   return (
     <svg
       ref={svgRef}
-      direction="ltr"
       data-slot="barchart"
       {...chartFrame(zoom, width, height)}
       // A picture until the bars take input; then a group of buttons, since an
@@ -394,6 +393,7 @@ function BarChartCanvas({
         className,
       )}
       {...props}
+      direction="ltr"
     >
       {!interactive && <desc id={valuesId}>{[...data.map(said), ...(aimed ? [aimed] : [])].join(', ')}</desc>}
       {keyed.length > 1 && (

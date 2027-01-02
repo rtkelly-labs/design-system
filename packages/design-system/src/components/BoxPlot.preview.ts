@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'a98198dae3be',
+  reviewed: 'e9a2721a11fa',
   entries: {
     BoxPlot: {
       summary: 'How numbers are spread out for each name, and the ones that are far out.',

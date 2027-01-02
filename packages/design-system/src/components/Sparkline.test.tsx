@@ -3,6 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { Sparkline } from './Sparkline';
 
 describe('Sparkline', () => {
+  it.each([[[]], [[1, 2]]])('stays left to right, whatever it is given: %j', (data) => {
+    const { container } = render(<Sparkline data={data} direction="rtl" />);
+    expect(container.querySelector('svg')!.getAttribute('direction')).toBe('ltr');
+  });
+
   it('renders SVG with data points', () => {
     const { container } = render(<Sparkline data={[10, 20, 15, 30, 25]} />);
 
