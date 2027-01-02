@@ -24,7 +24,7 @@ import { useLocale, useMessages } from './LocaleProvider';
 import { type BarEnd, KEY_ROW, placeBars, placeKey, SWATCH } from '../lib/bars';
 import { fillColor, lineColor, type SeriesColorStrategy, seriesFills, TEXTURES } from '../lib/seriesFills';
 import { type AccentToken, accentVar } from '../lib/theme';
-import { exact, axisNumbers, breakNames, cutName, fitTicks, HALO, LINE, type TextWidth, valueNumbers, widest, withMinus } from '../lib/chartText';
+import { exact, axisNumbers, breakNames, cutName, fitTicks, HALO, LINE, type TextWidth, valueNumbers, valuesAlong, widest, withMinus } from '../lib/chartText';
 
 export interface BarChartDatum {
   label: string;
@@ -82,7 +82,8 @@ export interface BarChartProps extends Omit<SVGProps<SVGSVGElement>, 'data' | 't
   /**
    * What the value axis runs between, as given. Without it the axis fits the data, so it changes when the data does;
    * set it when the bars move, or when two charts are compared. Zero is always on it, because bars leave from there.
-   * Room is kept for the longest label, so give moving bars a `formatValue` that prints no value longer than the ends.
+   * Bars that move keep the way they run, and a value loses decimals before it touches another. With a `formatValue` of
+   * your own, give one that prints no value longer than the ends.
    */
   valueDomain?: readonly [min: number, max: number];
   /**
@@ -94,7 +95,7 @@ export interface BarChartProps extends Omit<SVGProps<SVGSVGElement>, 'data' | 't
   emptyMessage?: string;
   /** What the chart is of, for a screen reader. The bars and their values are read after it, so leave them out. */
   ariaLabel?: string;
-  /** Inset padding between outer canvas and plotting coordinates. */
+  /** The least space round the plot. A side is wider where the names or numbers on it need more. */
   margin?: { top: number; right: number; bottom: number; left: number };
   /**
    * Makes the bars interactive. Each bar becomes a button named "LABEL: VALUE":
@@ -153,34 +154,41 @@ function layOut({ names, slots, ends: barEnds, target, width, height: wanted, or
   const domain = valueEnds(valueDomain || target === undefined ? ends : [...values, target]);
   const ways = formatValue ? [(value: number) => withMinus(formatValue(value))] : valueNumbers(ends, locale, valueDomain !== undefined);
   const room = (way: (value: number) => string) => widest(measure, [...values, ...(valueDomain ?? [])].map(way), true);
+  const least = keyHeight > 0 ? LEAST : 0;
+  const atLeast = (side: 'top' | 'right' | 'bottom' | 'left', needed: number) => Math.max(given?.[side] ?? 0, needed);
 
   const axisFor = (plot: number, along: 'x' | 'y', range: [number, number]) =>
     fitTicks(measure, () => scaleLinear<number>({ domain, range }), (ticks) => axisNumbers(ticks, locale), along, plot, { nice: !valueDomain });
-  const top = PAD + keyHeight + (showValues ? 16 : 6);
-  const least = keyHeight > 0 ? LEAST : 0;
+  const top = atLeast('top', PAD + keyHeight + (showValues ? 16 : 6));
+  const bottomFor = (rows: number) => atLeast('bottom', PAD + 8 + LINE * rows);
   // What the axis takes beside upright bars. How much is under it is not known yet, so it is the widest for names of one
   // line or two, with and without values under negative bars.
-  const under = [1, 2].flatMap((rows) => [LINE * rows, LINE * rows + LABEL_GAP + LABEL_HEIGHT]);
+  const under = [1, 2].flatMap((rows) => [bottomFor(rows), bottomFor(rows) + LABEL_GAP + LABEL_HEIGHT]);
   const axisRoom = 10 + Math.max(...under.map((room) => {
-    const plot = Math.max(least, wanted - top - PAD - 8 - room);
+    const plot = Math.max(least, wanted - top - room);
     const { ticks, write } = axisFor(plot, 'y', [plot, 0]);
     return widest(measure, ticks.map(write));
   }));
   // From the middle of one name to the next: the scale keeps some of one clear at the ends.
-  const step = (width - 2 * PAD - axisRoom) / (names.length + CLEAR);
+  const beside = { left: atLeast('left', PAD + axisRoom), right: atLeast('right', PAD) };
+  const step = (width - beside.left - beside.right) / (names.length + CLEAR);
   // A bar alone can print over the clear space beside it.
   const pitch = slots > 1 ? (step * (1 - CLEAR)) / slots : step;
   const lines = breakNames(measure, names, step);
   const over = ways.find((way) => room(way) + 6 <= pitch);
-  const across = orientation === 'horizontal' || !lines || (showValues && !over);
-  const printed = (across ? ways.find((way) => room(way) <= width * 0.12) : over) ?? ways[ways.length - 1]!;
+  const shortest = ways[ways.length - 1]!;
+  // On a given axis, by the longest value there could be on it and not by the bars of this moment: they may be moving.
+  const fits = valueDomain && !formatValue ? widest(measure, valuesAlong(valueDomain).map(shortest), true) + 6 <= pitch : over !== undefined;
+  const across = orientation === 'horizontal' || !lines || (showValues && !fits);
+  const printed = (across ? ways.find((way) => room(way) <= width * 0.12) : over) ?? shortest;
 
-  const right = PAD + (showValues ? LABEL_GAP + room(printed) : 8);
+  const right = atLeast('right', PAD + (showValues ? LABEL_GAP + room(printed) : 8));
   // A quarter of the width is for the bars, however little there is. The names give way.
-  const nameRoom = Math.max(0, Math.min(widest(measure, names), width * 0.4, width * 0.75 - right - PAD - 10));
-  const margin = given ?? (across
-    ? { top: PAD + keyHeight, right, bottom: PAD + 20, left: PAD + nameRoom + 10 }
-    : { top, right: PAD, bottom: PAD + 8 + LINE * Math.max(...lines.map((name) => name.length)), left: PAD + axisRoom });
+  // They have all of a left margin that is given.
+  const nameRoom = Math.max(0, Math.min(widest(measure, names), Math.max((given?.left ?? 0) - PAD - 10, Math.min(width * 0.4, width * 0.75 - right - PAD - 10))));
+  const margin = across
+    ? { top: atLeast('top', PAD + keyHeight), right, bottom: atLeast('bottom', PAD + 20), left: atLeast('left', PAD + nameRoom + 10) }
+    : { top, ...beside, bottom: bottomFor(Math.max(...lines.map((name) => name.length))) };
   const height = across ? Math.max(wanted, names.length * (slots > 1 ? slots * BAR / (1 - CLEAR) : ROW) + margin.top + margin.bottom) : Math.max(wanted, least + margin.top + margin.bottom);
   const xMax = Math.max(0, width - margin.left - margin.right);
   const yMax = Math.max(0, height - margin.top - margin.bottom);
