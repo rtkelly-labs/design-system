@@ -120,8 +120,8 @@ router:
 ## Another language
 
 The package says everything in English, and every word of it can be replaced. `en` is the whole catalogue and `Messages` is
-its type. A message is a string, or a function from its values to a string, so the words can come from whatever i18n
-library the application has, or from an object written by hand:
+its type. A message is a string, or a function from its values to a string. The values are one object, and each has a
+name, so the words can come from whatever i18n library the application has, or from an object written by hand:
 
 ```tsx
 'use client';
@@ -129,6 +129,7 @@ import { LocaleProvider, type MessagesOverride } from '@umbound/design-system';
 
 const german: MessagesOverride = {
   modal: { close: 'Dialog schließen', dismiss: 'Schließen' },
+  combobox: { remove: ({ label }) => `${label} entfernen` },
 };
 
 export function Language({ children }: { children: React.ReactNode }) {
@@ -146,6 +147,26 @@ export function Language({ children }: { children: React.ReactNode }) {
 - A component drawn on the server reads no provider, so it takes `labels`, and `locale` where it writes a number or a
   date, each time.
 - The provider goes in a `'use client'` file, because a message can be a function.
+
+With an i18n library, hold its `t` to `MessageValues`, which says what each message is given. A name that is wrong, in the
+message or in its values, does not typecheck:
+
+```tsx
+import type { MessageName, MessagesOverride, MessageValues } from '@umbound/design-system';
+import i18next from 'i18next';
+
+const t: <Name extends MessageName>(name: Name, values: MessageValues[Name]) => string =
+  (name: string, values: object) => i18next.t(name, { ...values });
+
+const translated: MessagesOverride = {
+  combobox: { remove: (values) => t('combobox.remove', values) },
+  runTree: { tokenCount: (values) => t('runTree.tokenCount', values) },
+};
+```
+
+TypeScript cannot see two things. A file of JSON is only strings to it, so draw the components in a test with each
+language. And it lets an object into a template string, where it says `[object Object]`: turn on `typescript-eslint`'s
+`restrict-template-expressions`, and take the values apart in the parameter, as above.
 
 Barlow draws Latin and Vietnamese, and JetBrains Mono adds Cyrillic and Greek. For another script, load a face for it and
 name it after the package's own:

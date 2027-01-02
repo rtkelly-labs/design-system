@@ -24,9 +24,9 @@ describe('Timeline', () => {
   });
 
   it.each([
-    ['after', (label: string, state: string) => `${label} (${state})`, 'Umzug (now)'],
-    ['before', (label: string, state: string) => `${state}: ${label}`, 'now: Umzug'],
-    ['without', (_: string, state: string) => state, 'Umzug now'],
+    ['after', ({ label, state }: { label: string; state: string }) => `${label} (${state})`, 'Umzug (now)'],
+    ['before', ({ label, state }: { label: string; state: string }) => `${state}: ${label}`, 'now: Umzug'],
+    ['without', ({ state }: { state: string }) => state, 'Umzug now'],
   ])('writes an event as its message does, with the state %s the label', (_, event, text) => {
     render(<Timeline labels={{ event }} events={[{ date: '10:00', label: 'Umzug', state: 'now' }]} />);
     expect(screen.getByRole('listitem').textContent).toBe(`●10:00 ${text}`);

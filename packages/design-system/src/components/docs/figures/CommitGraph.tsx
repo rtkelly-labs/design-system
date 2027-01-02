@@ -103,7 +103,7 @@ function parentsInWords({ parents }: CommitGraphRow<CommitGraphCommit>, next: Co
   if (parents.length === 0) return next ? messages.noParent : null;
   if (parents.length === 1 && parents[0] === next?.commit.id) return null;
   const ids = parents.map(shortCommitId);
-  return parents.length > 1 ? messages.merges(ids) : messages.follows(ids);
+  return parents.length > 1 ? messages.merges({ ids }) : messages.follows({ ids });
 }
 
 /**

@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '256a5dc72c84',
+  reviewed: 'acd913a5a0d8',
   entries: {
     SankeyChart: {
       summary: 'Where something goes, in bands as wide as how much of it there is.',

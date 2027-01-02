@@ -98,7 +98,7 @@ export function DumbbellChart({ ref, label, rows, fromLabel, toLabel, valueLabel
       resting={finding}
       named={most === undefined ? [] : [most]}
       words={[fromLabel, toLabel]}
-      summary={messages.summary(rows.length, finding)}
+      summary={messages.summary({ rows: rows.length, finding })}
       domain={valueDomain ?? domain}
       nice={!valueDomain}
       formatValue={formatValue}

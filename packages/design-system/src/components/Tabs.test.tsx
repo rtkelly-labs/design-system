@@ -610,15 +610,15 @@ describe('a closable tab', () => {
 });
 
 describe('the name of a tab\'s close, from its message', () => {
-  const close = (closeTab: (tab: string) => string) => render(
+  const close = (closeTab: (values: { tab: string }) => string) => render(
     <Tabs defaultValue="a" labels={{ closeTab }}>
       <TabsList label="Open editors"><TabsTab value="a" onClose={vi.fn()}><strong>a.ts</strong></TabsTab></TabsList>
     </Tabs>,
   );
 
   it.each([
-    ['after the tab', (tab: string) => `${tab} schließen`, 'a.ts schließen'],
-    ['around the tab', (tab: string) => `Fermer ${tab} maintenant`, 'Fermer a.ts maintenant'],
+    ['after the tab', ({ tab }: { tab: string }) => `${tab} schließen`, 'a.ts schließen'],
+    ['around the tab', ({ tab }: { tab: string }) => `Fermer ${tab} maintenant`, 'Fermer a.ts maintenant'],
     ['without the tab', () => 'Fermer', 'Fermer'],
   ])('puts the words %s', (_, closeTab, name) => {
     close(closeTab);

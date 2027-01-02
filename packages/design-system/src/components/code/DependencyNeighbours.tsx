@@ -85,7 +85,7 @@ export function DependencyNeighbours(
   if (!around) {
     return (
       <div ref={ref} data-slot="dependency-neighbours" {...props} className={styles.root({ className })}>
-        <p className={styles.note()}>{graph.nodes.length ? messages.unknown(centreId) : messages.empty}</p>
+        <p className={styles.note()}>{graph.nodes.length ? messages.unknown({ id: centreId }) : messages.empty}</p>
       </div>
     );
   }
@@ -114,7 +114,7 @@ export function DependencyNeighbours(
                   {item.inferred ? <span className="shrink-0 text-content-muted">{messages.notConfirmed}</span> : null}
                 </button>
                 {onLinkSelect ? (
-                  <button type="button" className={styles.lines()} aria-label={messages.linesWhere(from.label, to.label)} onClick={() => onLinkSelect({ from: from.id, to: to.id })}>{messages.lines}</button>
+                  <button type="button" className={styles.lines()} aria-label={messages.linesWhere({ from: from.label, to: to.label })} onClick={() => onLinkSelect({ from: from.id, to: to.id })}>{messages.lines}</button>
                 ) : null}
               </li>
             );
@@ -127,14 +127,14 @@ export function DependencyNeighbours(
   return (
     <div ref={ref} data-slot="dependency-neighbours" {...props} className={styles.root({ className })}>
       <div className={styles.body()}>
-        {side(messages.usedBy(usedBy.length), messages.usedByList(node.label), usedBy, (item) => ({ from: item, to: node }))}
+        {side(messages.usedBy({ count: usedBy.length }), messages.usedByList({ name: node.label }), usedBy, (item) => ({ from: item, to: node }))}
         <Connectors items={usedBy} towards="centre" className={styles.connectors()} />
-        <div ref={centreRef} tabIndex={-1} role="group" aria-label={messages.centre(node.label, uses.length, usedBy.length)} data-slot="dependency-neighbours-centre" data-id={node.id} className={styles.centre()}>
+        <div ref={centreRef} tabIndex={-1} role="group" aria-label={messages.centre({ name: node.label, uses: uses.length, usedBy: usedBy.length })} data-slot="dependency-neighbours-centre" data-id={node.id} className={styles.centre()}>
           <p className={styles.centreName()}>{node.label}</p>
-          {node.group === undefined ? null : <p className={styles.note()}>{messages.inGroup(node.group)}</p>}
+          {node.group === undefined ? null : <p className={styles.note()}>{messages.inGroup({ group: node.group })}</p>}
         </div>
         <Connectors items={uses} towards="items" className={styles.connectors()} />
-        {side(messages.uses(uses.length), messages.usesList(node.label), uses, (item) => ({ from: node, to: item }))}
+        {side(messages.uses({ count: uses.length }), messages.usesList({ name: node.label }), uses, (item) => ({ from: node, to: item }))}
       </div>
       {all.some((item) => item.mutual || item.inferred) ? (
         <ul aria-label={messages.key} className={styles.key()}>

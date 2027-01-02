@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '0e9ea29d8d8d',
+  reviewed: 'd4a5fccd5f3e',
   entries: {
     BarChart: {
       summary: 'Compares amounts across a few categories, above and below zero.',

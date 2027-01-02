@@ -159,7 +159,7 @@ export function DocsHeader({
             type="button"
             onClick={onSearch}
             className="docs-header-search type-label"
-            aria-label={searchShortcut ? messages.searchNameShortcut(searchShortcut) : messages.searchName}
+            aria-label={searchShortcut ? messages.searchNameShortcut({ shortcut: searchShortcut }) : messages.searchName}
           >
             <SearchIcon size="sm" />
             <span className="docs-header-search-label">{messages.search}</span>{' '}
@@ -184,7 +184,7 @@ export function DocsHeader({
               <button
                 type="button"
                 className="docs-header-icon-btn"
-                aria-label={messages.themeLevel(LEVELS[theme.level].label)}
+                aria-label={messages.themeLevel({ current: LEVELS[theme.level].label })}
               >
                 <PaletteIcon size="md" />
               </button>

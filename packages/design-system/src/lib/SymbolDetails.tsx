@@ -20,11 +20,11 @@ export function SymbolDetails({ symbol, labels }: { symbol: CodeSymbol; labels?:
   const messages = withLabels(symbolDetailsMessages, labels);
   const { kind, container, signature, summary, path, line, href, uses } = symbol;
   const file = path?.slice(path.lastIndexOf('/') + 1);
-  const place = file && (line === undefined ? file : messages.place(file, line));
-  const used = uses && (uses.count === 0 ? messages.unused : messages.uses(uses.count, uses.files));
+  const place = file && (line === undefined ? file : messages.place({ file, line }));
+  const used = uses && (uses.count === 0 ? messages.unused : messages.uses({ count: uses.count, files: uses.files }));
   return (
     <div className={styles.root()}>
-      <p className={styles.kind()}>{container ? messages.kindIn(kind, container) : kind}</p>
+      <p className={styles.kind()}>{container ? messages.kindIn({ kind, container }) : kind}</p>
       {signature ? <pre className={styles.signature()}>{signature}</pre> : null}
       {summary ? <p className={styles.summary()}>{summary}</p> : null}
       {place || used ? (

@@ -127,7 +127,7 @@ export function Sparkline(
       height={height}
       viewBox={`0 0 ${width} ${height}`}
       role="img"
-      aria-label={ariaLabel ?? messages.trend(first, last, baseline)}
+      aria-label={ariaLabel ?? messages.trend({ first, last, baseline })}
       className={cn('inline-block overflow-visible', className)}
       {...props}
       direction="ltr"

@@ -46,7 +46,7 @@ function withoutBackground(node: React.ReactNode): React.ReactNode {
 /** What a reader is told on reaching a slide: where it is, and its title if it has one. */
 function announcementOf(node: React.ReactNode, index: number, total: number, messages: MessagesOf<'slideDeck'>): string {
   const title = React.isValidElement(node) ? (node.props as Partial<SlideProps>).title : undefined;
-  return messages.announce(index + 1, total, title || undefined);
+  return messages.announce({ slide: index + 1, total, title: title || undefined });
 }
 
 /** Roles whose widgets use keys. In a menu or a tab strip the focused one may have `tabindex="-1"`. */
@@ -374,7 +374,7 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({
       >
         {/* Slide Counter */}
         <div className="type-data type-strong" style={{ color: 'var(--ds-accent-secondary)' }}>
-          {messages.counter(currentSlide + 1, totalSlides)}
+          {messages.counter({ slide: currentSlide + 1, total: totalSlides })}
           <span role="status" className="sr-only">
             {hasMoved && !isPlaying ? announcementOf(slideList[currentSlide], currentSlide, totalSlides, messages) : ''}
           </span>

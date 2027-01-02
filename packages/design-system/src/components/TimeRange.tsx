@@ -206,11 +206,11 @@ export function TimeRangePicker(
           </button>
         ))}
       </div>
-      {custom ? <span className={styles.custom()}>{messages.zoomed(formatRangeDuration(state.range.to - state.range.from))}</span> : null}
-      <span className={styles.range()}>{messages.utc(formatRange(state.range, locale))}</span>
+      {custom ? <span className={styles.custom()}>{messages.zoomed({ duration: formatRangeDuration(state.range.to - state.range.from) })}</span> : null}
+      <span className={styles.range()}>{messages.utc({ range: formatRange(state.range, locale) })}</span>
       {custom && lastPreset ? (
         <button type="button" onClick={() => state.selectPreset(lastPreset)} className={styles.reset()}>
-          {messages.resetTo(presets.find((preset) => preset.id === lastPreset)?.label ?? '')}
+          {messages.resetTo({ preset: presets.find((preset) => preset.id === lastPreset)?.label ?? '' })}
         </button>
       ) : null}
     </div>

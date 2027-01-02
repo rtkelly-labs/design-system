@@ -121,14 +121,14 @@ export function tryParseFilter(text: string, messages: MessagesOf<'filters'> = f
   const key = trimmed.slice(0, found.index).trim();
   const rawValue = trimmed.slice(found.index + found.operator.length).trim();
   const compares = COMPARE.has(found.operator);
-  if (!key) return { ok: false, error: messages.missingField(found.operator, compares ? `duration${found.operator}5` : `service${found.operator}checkout`) };
-  if (/[\s!]/.test(key)) return { ok: false, error: messages.notField(key) };
+  if (!key) return { ok: false, error: messages.missingField({ operator: found.operator, example: compares ? `duration${found.operator}5` : `service${found.operator}checkout` }) };
+  if (/[\s!]/.test(key)) return { ok: false, error: messages.notField({ key }) };
   const value = unquote(rawValue);
   if (!rawValue || (!value && !WHOLE_QUOTED.test(rawValue))) {
-    return { ok: false, error: messages.missingValue(`${key}${found.operator}`) };
+    return { ok: false, error: messages.missingValue({ expression: `${key}${found.operator}` }) };
   }
   if (compares && !NUMBER.test(value)) {
-    return { ok: false, error: messages.notNumber(value, `${key}${found.operator}5`) };
+    return { ok: false, error: messages.notNumber({ value, example: `${key}${found.operator}5` }) };
   }
   return { ok: true, filter: { key, operator: found.operator, value } };
 }

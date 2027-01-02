@@ -89,7 +89,7 @@ export function DependencyLayers(
     <div ref={ref} data-slot="dependency-layers" {...props} className={styles.root({ className })}>
       <p className={styles.rule()}>
         {`${rule === 'next' ? messages.ruleNext : messages.ruleDown} `}
-        {broken ? <span className={styles.broken()}>{messages.broken(broken)}</span> : messages.unbroken}
+        {broken ? <span className={styles.broken()}>{messages.broken({ count: broken })}</span> : messages.unbroken}
       </p>
       <div className={styles.body()}>
         <div className={styles.drawing()}>
@@ -98,7 +98,7 @@ export function DependencyLayers(
               <li key={layer.id} data-slot="dependency-layers-layer" data-id={layer.id} className={styles.layer()}>
                 <div className={styles.box()}>
                   <span className={styles.name()}>{layer.label}</span>
-                  <span className={styles.count()}>{messages.items(layer.count, noun)}</span>
+                  <span className={styles.count()}>{messages.items({ count: layer.count, noun })}</span>
                 </div>
                 {index < layers.length - 1 ? (
                   <div className={styles.between()}>
@@ -106,7 +106,7 @@ export function DependencyLayers(
                       {layer.crossing ? <path d={`M4.5 0V${SPACE - 9}`} strokeWidth={1.5} className="stroke-edge-strong" /> : null}
                       {layer.crossing ? <path d={`M0 ${SPACE - 9}h9l-4.5 9Z`} className="fill-edge-strong" /> : null}
                     </svg>
-                    {layer.crossing ? messages.down(layer.crossing) : messages.noneDown}
+                    {layer.crossing ? messages.down({ count: layer.crossing }) : messages.noneDown}
                   </div>
                 ) : null}
               </li>
@@ -118,14 +118,14 @@ export function DependencyLayers(
           <div className={styles.breaks()}>
             {breaks.map((pair) => (
               <div key={`${pair.from.id}\u0000${pair.to.id}`} data-slot="dependency-layers-break">
-                <p className={styles.pair()}>{messages.uses(pair.from.label, pair.to.label)}</p>
-                <ul aria-label={messages.linksBetween(pair.from.label, pair.to.label)} className={styles.list()}>
+                <p className={styles.pair()}>{messages.uses({ from: pair.from.label, to: pair.to.label })}</p>
+                <ul aria-label={messages.linksBetween({ from: pair.from.label, to: pair.to.label })} className={styles.list()}>
                   {pair.links.map(({ from, to, inferred }) => {
                     const [user, used] = [from.label ?? from.id, to.label ?? to.id];
                     return (
                       <li key={`${from.id}\u0000${to.id}`} className={styles.link()}>
-                        <span className={styles.linkName()}>{messages.uses(user, used)}{inferred ? <span className={styles.note()}>{` ${messages.notConfirmed}`}</span> : null}</span>
-                        {onLinkSelect ? <button type="button" className={styles.lines()} aria-label={messages.linesWhere(user, used)} onClick={() => onLinkSelect({ from: from.id, to: to.id })}>{messages.lines}</button> : null}
+                        <span className={styles.linkName()}>{messages.uses({ from: user, to: used })}{inferred ? <span className={styles.note()}>{` ${messages.notConfirmed}`}</span> : null}</span>
+                        {onLinkSelect ? <button type="button" className={styles.lines()} aria-label={messages.linesWhere({ from: user, to: used })} onClick={() => onLinkSelect({ from: from.id, to: to.id })}>{messages.lines}</button> : null}
                       </li>
                     );
                   })}
@@ -135,7 +135,7 @@ export function DependencyLayers(
           </div>
         ) : null}
       </div>
-      {outside ? <p className={styles.outside()}>{messages.outside(outside, noun)}</p> : null}
+      {outside ? <p className={styles.outside()}>{messages.outside({ count: outside, noun })}</p> : null}
     </div>
   );
 }

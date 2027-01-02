@@ -105,7 +105,7 @@ export function GanttChart({ ref, items, range, columns = 48, className, labels,
   if (empty) return <section data-slot="gantt-chart" ref={ref} aria-label={messages.label} {...rest} dir="ltr" className={cn('type-data text-content-primary', className)}><p dir="auto" className="text-content-muted">{items.length ? messages.noneInRange : messages.noItems}</p><p className="sr-only">{messages.empty}</p></section>;
 
   const span = rangeEnd! - rangeStart! + DAY;
-  const summary = messages.range(iso(rangeStart!), iso(rangeEnd!));
+  const summary = messages.range({ start: iso(rangeStart!), end: iso(rangeEnd!) });
   const ticks = Array.from({ length: days }, (_, i) => rangeStart! + i * DAY)
     .filter((time) => { const day = new Date(time).getUTCDate(); return days <= 42 ? new Date(time).getUTCDay() === 1 : day === 1; });
   if (!ticks.includes(rangeStart!)) ticks.unshift(rangeStart!);
@@ -136,7 +136,7 @@ export function GanttChart({ ref, items, range, columns = 48, className, labels,
           const hasProgress = item.complete != null && Number.isFinite(item.complete);
           const progress = hasProgress ? Math.max(0, Math.min(1, item.complete!)) : 1;
           const done = Math.round(width * progress);
-          return <li aria-label={messages.item(item.label, item.start, item.end, hasProgress ? Math.round(progress * 100) : undefined)} className="col-span-full grid grid-cols-subgrid items-center" key={`${item.label}-${item.start}-${row}`}>
+          return <li aria-label={messages.item({ label: item.label, start: item.start, end: item.end, percent: hasProgress ? Math.round(progress * 100) : undefined })} className="col-span-full grid grid-cols-subgrid items-center" key={`${item.label}-${item.start}-${row}`}>
             <span dir="auto" className="wrap-anywhere">{item.label}</span><span aria-hidden="true" className="flex min-w-0 select-none">{Array.from({ length: cells }, (_, index) => { const inside = index >= from && index < to; const completed = inside && index < from + done; return <span className={cn('min-w-0 flex-1 overflow-hidden text-center', completed ? 'text-accent-primary' : inside ? 'text-content-secondary' : 'text-content-muted')} key={index}>{completed ? '█' : inside ? '░' : '·'}</span>; })}</span>
           </li>;
         })}

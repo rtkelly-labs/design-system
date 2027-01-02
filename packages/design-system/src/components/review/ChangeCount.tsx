@@ -38,7 +38,7 @@ export function ChangeCount(
       <span dir="ltr" aria-hidden="true" className="text-delta-added">+{added}</span>
       <span dir="ltr" aria-hidden="true" className="text-delta-removed">−{removed}</span>
       {moved != null ? <span dir="ltr" aria-hidden="true" className="text-delta-moved">→{moved}</span> : null}
-      <span className="sr-only">{messages.spoken(added, removed, moved, noun)}</span>
+      <span className="sr-only">{messages.spoken({ added, removed, moved, noun })}</span>
     </span>
   );
 }

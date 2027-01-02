@@ -68,11 +68,11 @@ function withOwnKeys(tiles: readonly Tile[]): Tile[] {
 }
 
 /** The boxes of a space, with the ones too small to draw as one. */
-function tilesOf(items: readonly TreemapItem[], space: Box, others: (count: number) => string, group?: string): Tile[] {
+function tilesOf(items: readonly TreemapItem[], space: Box, others: (values: { count: number }) => string, group?: string): Tile[] {
   const each = (space.width * space.height) / total(items);
   const sorted = [...items].sort((a, b) => b.value - a.value);
   const small = sorted.filter(({ value }) => value * each < LEAST);
-  const rest = small.length > 1 ? [...sorted.slice(0, sorted.length - small.length), { label: others(small.length), value: total(small), many: true }] : sorted;
+  const rest = small.length > 1 ? [...sorted.slice(0, sorted.length - small.length), { label: others({ count: small.length }), value: total(small), many: true }] : sorted;
   const drawn = [...rest].sort((a, b) => b.value - a.value);
   const boxes = squarify(drawn.map(({ value }) => value), space);
   return drawn.map((item, i) => {
@@ -155,8 +155,8 @@ export function Treemap({ ref, label, items, formatValue, labels, className, ...
   const ways = valueNumbers(values, locale);
   const short = formatValue ? write : ways.at(-2) ?? ways[0]!;
   const starts = shadeStarts(values, 'even', [0, values[0]!]);
-  const describe = ({ name, group, value }: Tile) => messages.box(name, group, write(value), percent(value, total(tiles), locale));
-  const finding = messages.most(describe(tiles[0]!));
+  const describe = ({ name, group, value }: Tile) => messages.box({ name, group, value: write(value), share: percent(value, total(tiles), locale) });
+  const finding = messages.most({ box: describe(tiles[0]!) });
 
   const { shown, grid } = cursor.among({
     find: (key) => tiles.find((tile) => tile.key === key),
@@ -179,7 +179,7 @@ export function Treemap({ ref, label, items, formatValue, labels, className, ...
       chartId={id}
       styles={styles}
       frameRef={frameRef}
-      summary={messages.summary(tiles.length, finding)}
+      summary={messages.summary({ boxes: tiles.length, finding })}
       readout={<Isolated text={shown ? describe(shown) : finding} names={[(shown ?? tiles[0]!).name, (shown ?? tiles[0]!).group ?? '']} />}
     >
       <svg role="grid" {...grid} aria-label={label} {...chartFrame(zoom, width, height)} className={styles.chart({ class: CHART_TEXT })}>

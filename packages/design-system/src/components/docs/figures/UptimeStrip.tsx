@@ -65,7 +65,7 @@ export function UptimeStrip({ ref, label, days: daysProp, from, to, columns = 30
 
   return (
       <FigureBody data-slot="uptime-strip" ref={ref} {...rest} className={cn('flex flex-col items-start gap-4', className)}>
-        <div className="flex w-fit max-w-full flex-col gap-4 overflow-x-auto" role="region" tabIndex={0} aria-label={messages.chart(label ?? messages.label)}>
+        <div className="flex w-fit max-w-full flex-col gap-4 overflow-x-auto" role="region" tabIndex={0} aria-label={messages.chart({ label: label ?? messages.label })}>
           <div aria-hidden="true" className="flex select-none flex-col gap-1">
             {rows.map((row, rowIndex) => (
               <div key={rowIndex}>
@@ -86,7 +86,7 @@ export function UptimeStrip({ ref, label, days: daysProp, from, to, columns = 30
           <span><span className={statusClass(palette, 'down')}>{mark.down}</span>{` ${messages.down}`}</span>
           {known.length < days.length ? <span>{mark.empty}{` ${messages.noData}`}</span> : null}
         </p>
-        <span className="sr-only">{messages.summary(percent, known.length, down, from, to)}</span>
+        <span className="sr-only">{messages.summary({ percent, days: known.length, down, from, to })}</span>
       </FigureBody>
   );
 }

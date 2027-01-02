@@ -97,7 +97,7 @@ export * from './components/A11yProvider';
 export { LocaleProvider, useLocale } from './components/LocaleProvider';
 export type { LocaleProviderProps } from './components/LocaleProvider';
 export { en } from './messages/en';
-export type { Labels, Messages, MessagesOverride } from './messages/messages';
+export type { Labels, MessageName, Messages, MessagesOverride, MessageValues } from './messages/messages';
 export { nounForm } from './messages/noun';
 export type { Noun, NounForms, ShortCount } from './messages/noun';
 export { A11yMenu, A11ySettings, DisplayPanel } from './components/A11ySettings';

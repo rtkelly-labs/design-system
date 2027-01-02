@@ -99,11 +99,11 @@ const LOOK: { readonly [V in StatusVocabulary]: Readonly<Record<StatusVocabulari
 
 /** Each status's glyph and tone, with its word as the given messages write it. */
 function appearances(messages: MessagesOf<'vocabulary'>) {
-  const word = messages as Record<StatusVocabulary, (status: string) => string>;
+  const word = messages as Record<StatusVocabulary, (values: { status: string }) => string>;
   return Object.fromEntries(
     (Object.keys(LOOK) as StatusVocabulary[]).map((name) => [
       name,
-      Object.fromEntries(Object.entries(LOOK[name]).map(([status, look]) => [status, { ...look, word: word[name](status) }])),
+      Object.fromEntries(Object.entries(LOOK[name]).map(([status, look]) => [status, { ...look, word: word[name]({ status }) }])),
     ]),
   ) as { readonly [V in StatusVocabulary]: Readonly<Record<StatusVocabularies[V], StatusAppearance>> };
 }
@@ -128,7 +128,7 @@ export const STATUS_TONE_TEXT: Readonly<Record<StatusTone, string>> = {
  */
 export function statusAppearance<V extends StatusVocabulary>(vocabulary: V, status: StatusVocabularies[V], messages: MessagesOf<'vocabulary'> = vocabularyMessages): StatusAppearance {
   const look = (LOOK[vocabulary] as Readonly<Record<string, Omit<StatusAppearance, 'word'>>>)[status]!;
-  return { ...look, word: (messages[vocabulary] as (status: string) => string)(status) };
+  return { ...look, word: (messages[vocabulary] as (values: { status: string }) => string)({ status }) };
 }
 
 /**

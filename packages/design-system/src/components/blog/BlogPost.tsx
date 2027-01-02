@@ -106,7 +106,7 @@ export const BlogPost: React.FC<BlogPostProps> = ({
     labels ? { name: messages.authorName, description: messages.authorDescription } : undefined,
   );
   // One sentence, cut where the name goes, so the name can be a link wherever the sentence puts it.
-  const aroundName = messages.writtenBy(NAME_HERE).split(NAME_HERE);
+  const aroundName = messages.writtenBy({ name: NAME_HERE }).split(NAME_HERE);
   const name = author.url ? (
     <SiteLink href={author.url} className="text-inherit underline decoration-2 underline-offset-4">
       {author.name}

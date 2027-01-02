@@ -96,7 +96,7 @@ export function TrackCard(
             data-slot="track-card-badge"
             className="px-2 py-0.5 type-label tabular-nums bg-accent-primary text-content-inverse"
           >
-            {messages.track(trackNumber)}
+            {messages.track({ number: trackNumber })}
           </span>
           <span
             data-slot="track-card-title"
@@ -109,7 +109,7 @@ export function TrackCard(
           data-slot="track-card-stats"
           className="type-note type-strong tabular-nums text-content-muted"
         >
-          {messages.progress(completedCount, totalCount, progressPct)}
+          {messages.progress({ completed: completedCount, total: totalCount, percent: progressPct })}
         </div>
       </div>
 
@@ -141,7 +141,7 @@ export function TrackCard(
           </div>
           <div className="flex justify-between type-note type-strong tabular-nums text-content-muted">
             <span>{messages.start}</span>
-            <span>{messages.target(totalCount)}</span>
+            <span>{messages.target({ total: totalCount })}</span>
             <span>{messages.ready}</span>
           </div>
         </div>

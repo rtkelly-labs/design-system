@@ -116,7 +116,7 @@ export function TraceViewer(
 
   const waiting = model.spans.filter((span) => span.agentKind === 'decision' && span.inFlight).length;
   // Worded, not an ellipsis: `…` after a figure reads as truncated text.
-  const partial = (figure: string) => (model.usage.partial ? messages.soFar(figure) : figure);
+  const partial = (figure: string) => (model.usage.partial ? messages.soFar({ figure }) : figure);
   // Keyed by which figure it is, not by its word: a translation may give two the same one.
   const stats: Array<[key: string, term: string, value: string]> = model.agentic
     ? [
@@ -176,7 +176,7 @@ export function TraceViewer(
           <input
             type="range"
             aria-label={messages.position}
-            aria-valuetext={messages.positionValue(formatTraceDuration(player.elapsed), formatTraceDuration(full.duration))}
+            aria-valuetext={messages.positionValue({ elapsed: formatTraceDuration(player.elapsed), duration: formatTraceDuration(full.duration) })}
             min={0}
             max={full.duration}
             step="any"
@@ -195,7 +195,7 @@ export function TraceViewer(
             filter={query}
             selectedId={selected?.id ?? null}
             onSelectedChange={setSelectedId}
-            label={messages.spans(title)}
+            label={messages.spans({ title })}
             range={replay ? full.duration : undefined}
             playhead={replaying ? player.elapsed : undefined}
             animate={replay}
@@ -209,7 +209,7 @@ export function TraceViewer(
                   {selected.agentKind ? <><dt className={styles.term()}>{messages.agentKind}</dt><dd className={styles.value()}><bdi>{selected.agentKind}</bdi></dd></> : null}
                   {selected.model ? <><dt className={styles.term()}>{messages.model}</dt><dd className={styles.value()}><bdi>{selected.model}</bdi></dd></> : null}
                   {selected.usage.inputTokens || selected.usage.outputTokens ? (
-                    <><dt className={styles.term()}>{messages.tokens}</dt><dd className={styles.value()}><bdi>{messages.tokensValue(formatTraceTokens(selected.usage.inputTokens), formatTraceTokens(selected.usage.outputTokens))}</bdi></dd></>
+                    <><dt className={styles.term()}>{messages.tokens}</dt><dd className={styles.value()}><bdi>{messages.tokensValue({ input: formatTraceTokens(selected.usage.inputTokens), output: formatTraceTokens(selected.usage.outputTokens) })}</bdi></dd></>
                   ) : null}
                   {selected.usage.cost !== undefined ? <><dt className={styles.term()}>{messages.cost}</dt><dd className={styles.value()}><bdi>{formatTraceCost(selected.usage.cost, currency, locale)}</bdi></dd></> : null}
                   {selected.children.length && subtree ? (
@@ -217,9 +217,9 @@ export function TraceViewer(
                       <dt className={styles.term()}>{messages.subtree}</dt>
                       <dd className={styles.value()}>
                         {messages.subtreeTotal(
-                          { count: subtree, written: formatTraceTokens(subtree) },
-                          selected.total.cost !== undefined ? formatTraceCost(selected.total.cost, currency, locale) : undefined,
-                          selected.total.partial,
+                          { tokens: { count: subtree, written: formatTraceTokens(subtree) },
+                          cost: selected.total.cost !== undefined ? formatTraceCost(selected.total.cost, currency, locale) : undefined,
+                          partial: selected.total.partial },
                         )}
                       </dd>
                     </>

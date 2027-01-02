@@ -12,7 +12,7 @@ describe('PullRequestPage', () => {
 
   it('leaves the order of its sentence to the message, and draws the branches where it puts them', () => {
     const { author, head, base } = DEFAULT_PULL_REQUEST;
-    render(<PullRequestPage pullRequest={DEFAULT_PULL_REQUEST} labels={{ wantsToMerge: (who, from, into) => `${into} ← ${from} (${who})` }} />);
+    render(<PullRequestPage pullRequest={DEFAULT_PULL_REQUEST} labels={{ wantsToMerge: ({ author, head, base }) => `${base} ← ${head} (${author})` }} />);
     const branch = screen.getByText(base, { selector: 'code' });
     expect(branch.closest('span')?.textContent).toMatch(`${base} ← ${head} (${author})`);
     expect(screen.queryByText(/wants to merge/)).toBeNull();
@@ -62,7 +62,7 @@ describe('PullRequestPage', () => {
       <PullRequestPage
         pullRequest={DEFAULT_PULL_REQUEST}
         labels={{ lines: () => 'insgesamt' }}
-        partLabels={{ changeIndex: { lines: () => 'im Verzeichnis' }, diffView: { lines: () => 'in der Datei' }, vocabulary: { outcome: (status) => `Urteil ${status}` } }}
+        partLabels={{ changeIndex: { lines: () => 'im Verzeichnis' }, diffView: { lines: () => 'in der Datei' }, vocabulary: { outcome: ({ status }) => `Urteil ${status}` } }}
       />,
     );
     for (const words of ['insgesamt', 'im Verzeichnis', 'in der Datei']) expect(screen.getAllByText(words).length, words).toBeGreaterThan(0);

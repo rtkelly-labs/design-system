@@ -242,15 +242,15 @@ export function LatencyHistogram(
     go: (key, from) => stepAlong(key, from, buckets.length - 1, 'x'),
   });
 
-  const markerText = (marker: { p: number; value: number }) => messages.marker(marker.p, formatValue(marker.value));
+  const markerText = (marker: { p: number; value: number }) => messages.marker({ percentile: marker.p, latency: formatValue(marker.value) });
   const summary = [
-    messages.summaryTotal(formatRequests(total, messages.requestCount)),
-    markers.length ? messages.summaryMarkers(markers.map(markerText)) : '',
-    slo && overSlo !== null ? messages.summaryOverSlo(formatShare(overSlo), formatValue(slo.value)) : '',
+    messages.summaryTotal({ requests: formatRequests(total, messages.requestCount) }),
+    markers.length ? messages.summaryMarkers({ markers: markers.map(markerText) }) : '',
+    slo && overSlo !== null ? messages.summaryOverSlo({ share: formatShare(overSlo), objective: formatValue(slo.value) }) : '',
   ].filter(Boolean).join(' ');
   const cdfPath = cumulativePath(buckets, total, (value) => xScale(value), innerHeight);
   const sloX = sloShown ? xScale(sloShown.value) : null;
-  const sloText = sloShown ? (sloShown.label ?? messages.slo(formatValue(sloShown.value))) : '';
+  const sloText = sloShown ? (sloShown.label ?? messages.slo({ latency: formatValue(sloShown.value) })) : '';
   const labels = [
     ...drawnMarkers.map((marker, index) => ({ key: index, text: markerText(marker), x: xScale(Math.max(lo, Math.min(hi, marker.value))) })),
     ...(sloX === null ? [] : [{ key: -1, text: sloText, x: sloX }]),
@@ -281,7 +281,7 @@ export function LatencyHistogram(
       title={title}
       frameRef={frameRef}
       summary={summary}
-      readout={shown === undefined ? messages.readout(formatRequests(total, messages.requestCount), markers.map(markerText), slo && overSlo !== null ? formatShare(overSlo) : null) : <>{formatLatencyRange(buckets[shown]!.from, buckets[shown]!.to, formatValue)} · <bdi>{formatRequests(buckets[shown]!.count, messages.requestCount)}</bdi></>}
+      readout={shown === undefined ? messages.readout({ requests: formatRequests(total, messages.requestCount), markers: markers.map(markerText), overSlo: slo && overSlo !== null ? formatShare(overSlo) : null }) : <>{formatLatencyRange(buckets[shown]!.from, buckets[shown]!.to, formatValue)} · <bdi>{formatRequests(buckets[shown]!.count, messages.requestCount)}</bdi></>}
     >
       <svg role="grid" {...grid} aria-label={title ?? messages.label} {...chartFrame(zoom, width, height)} className={styles.chart({ class: CHART_TEXT })} onMouseMove={(event) => cursor.point(bucketAt(event))}>
         <g aria-hidden="true" transform={`translate(${MARGIN.left},${MARGIN.top})`}>

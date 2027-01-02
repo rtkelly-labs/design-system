@@ -346,6 +346,11 @@ jobs:
       - name: Words from the catalogue
         run: pnpm check:visible-text
 
+      # A message is given one object, and TypeScript lets an object into a template string, where it says
+      # `[object Object]` (ADR 0024). Apart from the lint above, because this rule needs the types.
+      - name: No object in text
+        run: pnpm check:object-in-text
+
       # The form rules `ds-lint` publishes, over the package, the reports and both
       # apps. Here because this job runs on every pull request.
       - name: Form rules

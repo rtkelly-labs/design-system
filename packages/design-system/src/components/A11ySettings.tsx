@@ -43,9 +43,9 @@ const changedBetween = (a: A11yState, b: A11yState, words: Words): string[] => A
 export function describeA11y(state: A11yState, words: Words = a11ySettingsMessages): string {
   const changed = A11Y_SETTINGS.filter((setting) => state[setting] !== A11Y_DEFAULT[setting]);
   if (changed.length === 0) return a11yChanged(state) ? words.summaryByPage : words.summaryStandard;
-  if (changed.length > 1) return words.summaryChanged(changed.length);
+  if (changed.length > 1) return words.summaryChanged({ count: changed.length });
   const [only] = changed as [A11ySetting];
-  return words.alone(only, state[only]);
+  return words.alone({ setting: only, value: state[only] });
 }
 
 const settings = recipe({ base: 'grid gap-4 type-body' });
@@ -178,8 +178,8 @@ export function DisplayPanel({
     if (changed.length === 0) return;
     toast?.show({
       id: 'ds-display',
-      title: messages.changed(changed),
-      description: changed.length > 1 ? messages.changedList(changed) : undefined,
+      title: messages.changed({ names: changed }),
+      description: changed.length > 1 ? messages.changedList({ names: changed }) : undefined,
       timeout: UNDO_MS,
       action: {
         label: messages.undo,

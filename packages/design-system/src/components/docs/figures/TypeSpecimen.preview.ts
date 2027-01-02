@@ -1,7 +1,7 @@
 import type { Preview } from '../../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '4c294b9e78d2',
+  reviewed: 'bb4aa341cbff',
   entries: {
     'Type Roles': {
       summary: 'Every type role at its real size: titles, labels, body and code.',

@@ -15,8 +15,8 @@ export function ShadeKey({ starts, written, range, over, under }: {
   /** Each of `starts`, as it is written. */
   written: readonly string[];
   /** The words for a shade up to where the next one starts, and for the strongest. */
-  range: (from: string, to: string) => string;
-  over: (from: string) => string;
+  range: (values: { from: string; to: string }) => string;
+  over: (values: { from: string }) => string;
   /** Where the shades go both ways from zero: what the other colour is for. */
   under?: string;
 }) {
@@ -27,7 +27,7 @@ export function ShadeKey({ starts, written, range, over, under }: {
         <li key={start} className="whitespace-nowrap">
           {under === undefined ? null : <span className={styles.beside({ class: SHADES_UNDER[shadeOf(start, starts)] })} />}
           <span className={styles.swatch({ class: SHADES[shadeOf(start, starts)] })} />
-          <bdi>{i + 1 < starts.length ? range(written[i]!, written[i + 1]!) : over(written[i]!)}</bdi>
+          <bdi>{i + 1 < starts.length ? range({ from: written[i]!, to: written[i + 1]! }) : over({ from: written[i]! })}</bdi>
         </li>
       ))}
       {under === undefined ? null : <li className="whitespace-nowrap"><span className={styles.swatch({ class: SHADES_UNDER[SHADES_UNDER.length - 1] })} />{under}</li>}

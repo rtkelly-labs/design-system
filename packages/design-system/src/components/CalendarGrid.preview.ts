@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '1a1824dd94bd',
+  reviewed: 'a7cf8d00c7ec',
   entries: {
     CalendarGrid: {
       summary: 'A number for each day, with a column for each week, to see what comes back every week.',

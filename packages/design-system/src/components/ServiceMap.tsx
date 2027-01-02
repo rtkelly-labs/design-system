@@ -79,7 +79,7 @@ function edgeWeight(calls: number): number {
 
 /** `1.2k calls · 2% err`. */
 function edgeLabel(edge: ServiceEdge, messages: ServiceMapMessages): string {
-  return messages.edge(short(edge.calls), formatServiceErrorRate(edge.errors, edge.calls));
+  return messages.edge({ calls: short(edge.calls), rate: formatServiceErrorRate(edge.errors, edge.calls) });
 }
 
 function truncate(text: string, max: number): string {
@@ -91,8 +91,8 @@ function describeNode(node: ServiceNode, inbound: number, outbound: number, over
   const kind: ServiceNodeKind = node.kind ?? 'service';
   return messages.node({
     name: node.id,
-    kindShort: messages.kindShort(kind),
-    kind: messages.kind(kind),
+    kindShort: messages.kindShort({ kind }),
+    kind: messages.kind({ kind }),
     requests: short(node.requests),
     errors: short(node.errors),
     errorRate: formatServiceErrorRate(node.errors, node.requests),
@@ -285,10 +285,10 @@ export function ServiceMap(
   const flagged = graph.nodes.filter(over);
   const thresholdText = `${Number((errorThreshold * 100).toFixed(2))}%`;
   const summary = [
-    messages.summaryCounts(short(graph.nodes.length), short(layout.edges.length)),
+    messages.summaryCounts({ services: short(graph.nodes.length), connections: short(layout.edges.length) }),
     flagged.length
-      ? messages.summaryFlagged(short(flagged.length), thresholdText, flagged.map((node) => node.id))
-      : messages.summaryNoneFlagged(thresholdText),
+      ? messages.summaryFlagged({ flagged: short(flagged.length), threshold: thresholdText, names: flagged.map((node) => node.id) })
+      : messages.summaryNoneFlagged({ threshold: thresholdText }),
   ].join(' ');
 
   const selected = selectedId ? nodeById.get(selectedId) : undefined;
@@ -406,12 +406,12 @@ export function ServiceMap(
                       className={cn('fill-surface-raised', isSelected ? 'stroke-accent-primary' : flaggedNode ? 'stroke-intent-danger' : 'stroke-edge-strong')}
                     />
                     <text x={10} y={22} className={styles.name()}>{truncate(placed.id, nameChars)}</text>{' '}
-                    <text x={NODE_WIDTH - 10} y={21} textAnchor="end" className={styles.kind()}>{messages.kindShort(kind)}</text>{' '}
+                    <text x={NODE_WIDTH - 10} y={21} textAnchor="end" className={styles.kind()}>{messages.kindShort({ kind })}</text>{' '}
                     <text x={10} y={42} className={styles.stats()}>
-                      {messages.requestCountShort(short(node.requests))} · <tspan className={flaggedNode ? 'fill-intent-danger' : undefined}>{messages.errorsShort(formatServiceErrorRate(node.errors, node.requests))}</tspan>
+                      {messages.requestCountShort(short(node.requests))} · <tspan className={flaggedNode ? 'fill-intent-danger' : undefined}>{messages.errorsShort({ rate: formatServiceErrorRate(node.errors, node.requests) })}</tspan>
                     </text>{' '}
                     <text x={10} y={60} className={styles.latency()}>
-                      {messages.latency(formatTraceDuration(node.avgDuration), node.p95Duration === undefined ? undefined : formatTraceDuration(node.p95Duration))}
+                      {messages.latency({ average: formatTraceDuration(node.avgDuration), p95: node.p95Duration === undefined ? undefined : formatTraceDuration(node.p95Duration) })}
                     </text>
                     {flaggedNode ? (
                       <g data-part="danger-badge" transform={`translate(${NODE_WIDTH} 0)`}>
@@ -449,10 +449,10 @@ export function ServiceMap(
           </g>
         </svg>
         {selected ? (
-          <section ref={detailsRef} tabIndex={-1} data-slot="service-map-details" aria-label={messages.details(selected.id)} className={styles.details()}>
+          <section ref={detailsRef} tabIndex={-1} data-slot="service-map-details" aria-label={messages.details({ name: selected.id })} className={styles.details()}>
             <div className={styles.heading()}>
               <span className="truncate"><bdi>{selected.id}</bdi></span>
-              <span className="shrink-0 type-note text-content-muted"><bdi>{messages.kind(selected.kind ?? 'service')}</bdi></span>
+              <span className="shrink-0 type-note text-content-muted"><bdi>{messages.kind({ kind: selected.kind ?? 'service' })}</bdi></span>
             </div>
             <dl className={styles.stat()}>
               <dt className={styles.term()}><bdi>{messages.requests}</bdi></dt>

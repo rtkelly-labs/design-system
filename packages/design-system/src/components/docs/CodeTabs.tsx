@@ -149,7 +149,7 @@ export interface CodeTabsProps
  * selection, nor one a group has saved. Another tab can be labelled the same, and then this one gives way.
  */
 function unlabelledId(position: number, labels: readonly string[]): string {
-  let id = codeTabsMessages.tab(position);
+  let id = codeTabsMessages.tab({ position });
   while (labels.includes(id)) id += '*';
   return id;
 }
@@ -165,7 +165,7 @@ export function CodeTabs(
   const given = flattenFragments(children).filter(isValidElement<CodeTabProps>);
   const tabs = given.map((child, index) => ({
     id: child.props.label || unlabelledId(index + 1, given.map((each) => each.props.label)),
-    label: child.props.label || messages.tab(index + 1),
+    label: child.props.label || messages.tab({ position: index + 1 }),
     language: child.props.language,
     tokens: child.props.tokens,
     body: child.props.children,

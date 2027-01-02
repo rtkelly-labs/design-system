@@ -102,7 +102,7 @@ export function BeforeAfter({ ref, label, fromLabel, toLabel, items: itemsProp, 
               const down = row.to < row.from;
               const tone = up ? 'text-accent-primary' : down ? palette === 'multi' ? 'text-accent-secondary' : 'text-content-secondary' : 'text-content-primary';
               return (
-                <li className="col-span-full grid grid-cols-subgrid items-baseline" key={`${row.label}-${index}`} aria-label={messages.row(row.label, row.fromDisplay, row.toDisplay)}>
+                <li className="col-span-full grid grid-cols-subgrid items-baseline" key={`${row.label}-${index}`} aria-label={messages.row({ label: row.label, from: row.fromDisplay, to: row.toDisplay })}>
                   <span className="text-content-primary wrap-anywhere">{row.label}</span>
                   <span className="text-end tabular-nums text-content-muted"><bdi>{row.fromDisplay}</bdi></span>
                   <span aria-hidden="true" className={cn('select-none text-center rtl:-scale-x-100', tone)}>{up || down ? '→' : '–'}</span>
@@ -112,7 +112,7 @@ export function BeforeAfter({ ref, label, fromLabel, toLabel, items: itemsProp, 
             })}
           </ul>
         </div>
-        <span className="sr-only">{items.length === 0 ? messages.empty : messages.summary(items.length)}</span>
+        <span className="sr-only">{items.length === 0 ? messages.empty : messages.summary({ count: items.length })}</span>
       </FigureBody>
   );
 }

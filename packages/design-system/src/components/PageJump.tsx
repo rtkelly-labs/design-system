@@ -33,13 +33,13 @@ function JumpForm({ totalPages, currentPage, onPageChange, messages }: JumpProps
     <form onSubmit={submit} className="flex flex-col items-start gap-2">
       <Input
         ref={field}
-        label={messages.label(totalPages)}
+        label={messages.label({ total: totalPages })}
         size="sm"
         inputMode="numeric"
         autoComplete="off"
         value={text}
         placeholder={String(currentPage)}
-        error={bad ? messages.noPage(text) : undefined}
+        error={bad ? messages.noPage({ typed: text }) : undefined}
         onChange={(event) => setText(event.target.value)}
       />
       <Button type="submit" size="sm">{messages.go}</Button>

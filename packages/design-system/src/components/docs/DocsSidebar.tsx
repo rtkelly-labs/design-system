@@ -165,7 +165,7 @@ function NodeItem({
           className="docs-sidebar-toggle relative after:absolute after:-inset-1"
           onClick={() => onToggle(path, !expanded)}
           aria-expanded={expanded}
-          aria-label={expanded ? messages.collapse(node.label) : messages.expand(node.label)}
+          aria-label={expanded ? messages.collapse({ label: node.label }) : messages.expand({ label: node.label })}
         >
           <ChevronRightIcon size="sm"
  

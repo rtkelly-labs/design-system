@@ -92,7 +92,7 @@ export function StagedFiles(
     <div ref={ref} data-slot="staged-files" className={empty ? 'sr-only' : cn('border border-edge-default strong:border-2 strong:border-edge-strong', className)} {...props}>
       {/* Here before there is anything to say, or the first file would not be announced. */}
       {/* What has changed, for someone who cannot see the list change. */}
-      <span role="status" className="sr-only">{empty ? '' : messages.summary(files.length, count(files, 'sent'), count(files, 'failed'))}</span>
+      <span role="status" className="sr-only">{empty ? '' : messages.summary({ files: files.length, sent: count(files, 'sent'), failed: count(files, 'failed') })}</span>
       {!empty && <ul aria-label={label} className="m-0 list-none divide-y divide-edge-default p-0">
         {files.map(({ id, name, bytes, state, percent, note }) => (
           <li key={id} tabIndex={-1} data-slot="staged-file" data-state={state} className="flex items-center gap-3 px-3 py-2">
@@ -103,11 +103,11 @@ export function StagedFiles(
                   {state === 'sent' ? <span className="inline-flex items-center gap-1 text-intent-success"><CheckIcon /><span className="self-baseline">{messages.sent}</span></span> : formatBytes(bytes)}
                 </span>
               </div>
-              {state === 'sending' && <Progress label={messages.sending(name)} hideLabel value={percent ?? null} />}
+              {state === 'sending' && <Progress label={messages.sending({ name })} hideLabel value={percent ?? null} />}
               {(note || state === 'failed') && <span className={cn('type-note', state === 'failed' ? 'type-strong text-intent-danger' : 'text-content-muted')}>{note || messages.notSent}</span>}
             </div>
             {state === 'failed' && onRetry && (
-              <Button type="button" size="xs" variant="secondary" aria-label={messages.retrySending(name)} onClick={(event) => { stayOnRow(event); onRetry(id); }}><RefreshIcon />{messages.retry}</Button>
+              <Button type="button" size="xs" variant="secondary" aria-label={messages.retrySending({ name })} onClick={(event) => { stayOnRow(event); onRetry(id); }}><RefreshIcon />{messages.retry}</Button>
             )}
             {onRemove && (
               <Button
@@ -115,7 +115,7 @@ export function StagedFiles(
                 size="icon-xs"
                 variant="bare"
                 data-file-remove=""
-                aria-label={state === 'sending' ? messages.stopSending(name) : messages.remove(name)}
+                aria-label={state === 'sending' ? messages.stopSending({ name }) : messages.remove({ name })}
                 onClick={(event) => { passFocusOn(event); onRemove(id); }}
               >
                 <CloseIcon size="sm" />

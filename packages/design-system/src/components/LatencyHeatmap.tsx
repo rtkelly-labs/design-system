@@ -304,7 +304,7 @@ export function LatencyHeatmap(
                 key={column}
                 id={`${id}-c${column}-${row}`}
                 role="gridcell"
-                aria-label={messages.cell(describeCell(cell))}
+                aria-label={messages.cell({ cell: describeCell(cell) })}
                 data-level={level}
                 x={column * cellWidth}
                 y={offset * cellHeight}
@@ -325,9 +325,9 @@ export function LatencyHeatmap(
   }
 
   const summary = [
-    messages.summaryTotal(formatRequests(grid.total, messages.requestCount), formatRange(range, locale)),
-    busiest ? messages.summaryBusiest(describeCell(busiest)) : '',
-    Number.isFinite(p99) ? messages.summaryP99(formatValue(p99)) : '',
+    messages.summaryTotal({ requests: formatRequests(grid.total, messages.requestCount), range: formatRange(range, locale) }),
+    busiest ? messages.summaryBusiest({ cell: describeCell(busiest) }) : '',
+    Number.isFinite(p99) ? messages.summaryP99({ latency: formatValue(p99) }) : '',
   ].filter(Boolean).join(' ');
 
   const rectFor = (position: CellPosition) => ({ x: position.column * cellWidth, y: (rows - 1 - position.row) * cellHeight, width: cellWidth, height: cellHeight });
@@ -362,7 +362,7 @@ export function LatencyHeatmap(
       title={title}
       frameRef={frameRef}
       summary={summary}
-      readout={shown ? <>{placeOf(shown)} · <bdi>{formatRequests(shown.count, messages.requestCount)}</bdi></> : messages.readout(formatRequests(grid.total, messages.requestCount), Number.isFinite(p99) ? formatValue(p99) : null, brushable)}
+      readout={shown ? <>{placeOf(shown)} · <bdi>{formatRequests(shown.count, messages.requestCount)}</bdi></> : messages.readout({ requests: formatRequests(grid.total, messages.requestCount), p99: Number.isFinite(p99) ? formatValue(p99) : null, zoomable: brushable })}
       legend={showLegend ? (
         <div aria-hidden="true" data-part="legend" className={styles.legend()}>
           <span>{formatCount(thresholds[0] ?? 1)}</span>
@@ -371,7 +371,7 @@ export function LatencyHeatmap(
               <rect key={index} data-threshold={threshold} x={index * 14} y={0} width={13} height={10} fillOpacity={stepOpacity(index + 1, thresholds.length)} className="fill-accent-primary" />
             ))}
           </svg>
-          <span dir="auto">{messages.perCell(formatCount(grid.max))}</span>
+          <span dir="auto">{messages.perCell({ count: formatCount(grid.max) })}</span>
         </div>
       ) : null}
     >
@@ -411,7 +411,7 @@ export function LatencyHeatmap(
             return (
               <g key={overlay.p} data-part="percentile-overlay" data-percentile={overlay.p}>
                 <path d={d} fill="none" strokeWidth={1.5} strokeLinejoin="round" className={OVERLAY_STROKES[index % OVERLAY_STROKES.length]} />
-                {named >= 0 ? <text x={innerWidth + 2} y={overlayAt[named]} dominantBaseline="central" className="fill-content-secondary">{messages.percentile(overlay.p)}</text> : null}
+                {named >= 0 ? <text x={innerWidth + 2} y={overlayAt[named]} dominantBaseline="central" className="fill-content-secondary">{messages.percentile({ percentile: overlay.p })}</text> : null}
               </g>
             );
           })}

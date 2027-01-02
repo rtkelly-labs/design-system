@@ -66,7 +66,7 @@ export function FreshnessIndicator(
   const state: FreshnessState = paused ? 'paused' : age > staleAfter ? 'stale' : 'fresh';
   const styles = freshness({ state, pulse: live && state === 'fresh' });
   const ago = formatAge(age, messages);
-  const words = state === 'paused' ? messages.paused : state === 'stale' ? messages.stale(ago) : messages.updated(ago);
+  const words = state === 'paused' ? messages.paused : state === 'stale' ? messages.stale({ age: ago }) : messages.updated({ age: ago });
   const iso = Number.isFinite(updatedAt) ? new Date(updatedAt).toISOString() : undefined;
   return (
     <span ref={ref} data-slot="freshness-indicator" data-state={state} {...props} className={styles.root({ className })}>

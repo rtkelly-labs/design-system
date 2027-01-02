@@ -107,7 +107,7 @@ function Payload({ title, value, maxLines, tone, messages }: { title: string; va
       {capped ? (
         <span data-slot="tool-call-payload-more" className={styles.more()}>
           <InlineAction tone="quiet" onClick={() => setAll(true)}>
-            {messages.showAll(lines.length)}
+            {messages.showAll({ lines: lines.length })}
           </InlineAction>
         </span>
       ) : null}
@@ -280,7 +280,7 @@ export function describeToolCalls(
   const running = calls.filter((call) => call.status === 'running').length;
   const failed = calls.filter((call) => call.status === 'error').length;
   const total = calls.reduce((sum, call) => sum + (toolCallDuration(call) ?? 0), 0);
-  const text = messages.groupSummary(calls.length, running, formatTraceDuration(total), 0);
+  const text = messages.groupSummary({ count: calls.length, running, duration: formatTraceDuration(total), failed: 0 });
   return { count: calls.length, running, failed, total, text };
 }
 
@@ -321,12 +321,12 @@ export function ToolCallGroup(
       <button type="button" aria-expanded={isOpen} aria-controls={listId} onClick={() => setOpen(!isOpen)} data-slot="tool-call-group-trigger" className={styles.trigger()}>
         <span aria-hidden="true">{isOpen ? <ChevronDownIcon size="sm" /> : <ChevronRightIcon size="sm" />}</span>
         {summary.running ? <Spinner size="sm" label="" aria-hidden="true" /> : null}
-        <span>{messages.groupCalls(summary.count)}</span>
-        <span data-slot="tool-call-group-meta" className={styles.meta()}>{summary.running ? messages.groupRunning(summary.running) : formatTraceDuration(summary.total)}</span>
-        {summary.failed ? <span data-slot="tool-call-group-failed" className={styles.failed()}>{messages.groupFailed(summary.failed)}</span> : null}
+        <span>{messages.groupCalls({ count: summary.count })}</span>
+        <span data-slot="tool-call-group-meta" className={styles.meta()}>{summary.running ? messages.groupRunning({ count: summary.running }) : formatTraceDuration(summary.total)}</span>
+        {summary.failed ? <span data-slot="tool-call-group-failed" className={styles.failed()}>{messages.groupFailed({ count: summary.failed })}</span> : null}
       </button>
       <p className="sr-only" role="status">
-        {messages.groupSummary(summary.count, summary.running, formatTraceDuration(summary.total), summary.failed)}
+        {messages.groupSummary({ count: summary.count, running: summary.running, duration: formatTraceDuration(summary.total), failed: summary.failed })}
       </p>
       <div id={listId} hidden={!isOpen} data-slot="tool-call-group-list" className={styles.list()}>
         {calls.map((call) => cloneElement(call, { still: call.props.still ?? true }))}

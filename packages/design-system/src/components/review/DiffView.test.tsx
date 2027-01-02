@@ -69,7 +69,7 @@ describe('DiffView', () => {
   });
 
   it('reads out its count in other words', () => {
-    render(<DiffView path="a.txt" hunks={HUNKS} labels={{ lines: (added, removed) => `${added} neu, ${removed} weg` }} />);
+    render(<DiffView path="a.txt" hunks={HUNKS} labels={{ lines: ({ added, removed }) => `${added} neu, ${removed} weg` }} />);
     expect(screen.getByText('1 neu, 1 weg')).toBeTruthy();
     expect(screen.queryByText(/line added/)).toBeNull();
   });

@@ -34,8 +34,8 @@ export function readPairs(rows: readonly Pair[], [fromLabel, toLabel]: readonly 
   const signed = change(short);
   const describe = (at: number) => {
     const { name, from, to, by } = pairs[at]!;
-    if (by !== undefined) return messages.row(name, fromLabel, write(from!), toLabel, write(to!), signed(by));
-    return from === undefined && to === undefined ? messages.none(name) : messages.half(name, to === undefined ? fromLabel : toLabel, write((from ?? to)!));
+    if (by !== undefined) return messages.row({ name, fromLabel, from: write(from!), toLabel, to: write(to!), by: signed(by) });
+    return from === undefined && to === undefined ? messages.none({ name }) : messages.half({ name, label: to === undefined ? fromLabel : toLabel, value: write((from ?? to)!) });
   };
   const furthest = pairs.reduce((best, { by }, i) => (Math.abs(by ?? 0) > Math.abs(pairs[best]!.by ?? 0) ? i : best), 0);
   const most = pairs[furthest]?.by ? furthest : undefined;
@@ -50,7 +50,7 @@ export function readPairs(rows: readonly Pair[], [fromLabel, toLabel]: readonly 
     describe,
     /** The row that changed the most, if any has. */
     most,
-    finding: most !== undefined ? messages.most(describe(most)) : pairs.some(({ by }) => by === 0) ? messages.still : messages.unknown,
+    finding: most !== undefined ? messages.most({ row: describe(most) }) : pairs.some(({ by }) => by === 0) ? messages.still : messages.unknown,
     /** What the numbers are between. One number has no length, so it is given some. */
     domain: low === high ? [low - around, high + around] as const : [low, high] as const,
     empty: numbers.length === 0,

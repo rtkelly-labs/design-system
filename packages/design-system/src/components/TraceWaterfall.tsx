@@ -97,7 +97,7 @@ function AgentKindIcon({ kind, className }: { kind: TraceAgentKind; className: s
 
 /** What a screen reader hears after a row's own text: the bar's geometry, and the span, said in words. */
 function unseen(span: TraceSpan, messages: Words): string {
-  if (waitingOnPerson(span)) return messages.waiting(formatTraceDuration(span.duration));
+  if (waitingOnPerson(span)) return messages.waiting({ duration: formatTraceDuration(span.duration) });
   const tokens = span.total.inputTokens + span.total.outputTokens;
   return messages.described({
     kind: span.agentKind ? messages[AGENT_KIND[span.agentKind].word] : undefined,
@@ -259,7 +259,7 @@ export function TraceWaterfall(
   };
 
   const styles = traceWaterfall({ agentic });
-  const summary = messages.summary(model.spans.length, model.services.length, formatTraceDuration(model.duration), model.errorCount, model.inFlightCount);
+  const summary = messages.summary({ spans: model.spans.length, services: model.services.length, duration: formatTraceDuration(model.duration), errors: model.errorCount, inFlight: model.inFlightCount });
 
   if (!model.spans.length) {
     return (
@@ -354,7 +354,7 @@ export function TraceWaterfall(
                 {/* The row takes its name from its text, because the width decides whether the marks are in it. */}
                 <span className="sr-only">
                   , {unseen(span, messages)}
-                  {!agentic && span.total.cost !== undefined ? `, ${messages.costs(formatTraceCost(span.total.cost, currency, locale))}` : null}
+                  {!agentic && span.total.cost !== undefined ? `, ${messages.costs({ cost: formatTraceCost(span.total.cost, currency, locale) })}` : null}
                   {marks.length ? <span className={styles.unmarked()}>, {marks.join(', ')}</span> : null}
                 </span>
               </span>

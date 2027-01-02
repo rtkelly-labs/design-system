@@ -165,7 +165,7 @@ export function SplitPane(
         >
           <span className={styles.grip()} />
         </div>
-        <Pane data-slot="split-pane-end" label={endLabel ?? messages.after(label)} className={styles.end()}>{end}</Pane>
+        <Pane data-slot="split-pane-end" label={endLabel ?? messages.after({ label })} className={styles.end()}>{end}</Pane>
       </div>
     </div>
   );

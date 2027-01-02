@@ -108,7 +108,7 @@ export function TelemetryGauge(
   // A state it does not know is drawn as cruise.
   const known = STATE_BADGE_STYLES[state] ? state : 'cruise';
   const badgeConfig = STATE_BADGE_STYLES[known];
-  const displayLabel = stateLabel ?? messages.state(known);
+  const displayLabel = stateLabel ?? messages.state({ state: known });
   const displayMetric = metricLabel ?? `${Math.round(value)}%`;
 
   return (

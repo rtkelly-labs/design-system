@@ -399,7 +399,7 @@ function BarChartCanvas({
       // `img` hides its children from assistive technology. That hides the
       // printed values too, so a picture is described by them.
       role={interactive ? 'group' : 'img'}
-      aria-label={ariaLabel ?? messages.label(categories.length)}
+      aria-label={ariaLabel ?? messages.label({ categories: categories.length })}
       aria-describedby={interactive ? undefined : valuesId}
       className={cn(
         'w-full max-w-full overflow-visible border strong:border-2 border-edge-default strong:border-edge-strong bg-surface-base',

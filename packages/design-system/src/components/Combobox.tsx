@@ -274,7 +274,7 @@ function ComboboxFrame(
                 {several.map((option) => (
                   <BaseCombobox.Chip key={option.value} aria-label={option.label} data-slot="combobox-chip" className={chip.chip()}>
                     <span className={chip.text()}>{option.label}</span>
-                    <BaseCombobox.ChipRemove aria-label={messages.remove(option.label)} data-slot="combobox-chip-remove" className={chip.remove()}>
+                    <BaseCombobox.ChipRemove aria-label={messages.remove({ label: option.label })} data-slot="combobox-chip-remove" className={chip.remove()}>
                       <CloseIcon size="sm" />
                     </BaseCombobox.ChipRemove>
                   </BaseCombobox.Chip>

@@ -655,10 +655,10 @@ interface DockProps {
 function Dock({ label, pages, elsewhere, activeId, highlight, onChoose, onMenu, menuRef, messages }: DockProps) {
   const styles = shell();
   const allName = !elsewhere
-    ? messages.allName(label)
+    ? messages.allName({ label })
     : elsewhere.note == null
-      ? messages.allNameLook(elsewhere.label, label)
-      : messages.allNameNote(String(elsewhere.note), elsewhere.label, label);
+      ? messages.allNameLook({ page: elsewhere.label, label })
+      : messages.allNameNote({ note: String(elsewhere.note), page: elsewhere.label, label });
   // Escape puts it away under a pointer that is still on it, until the pointer or the focus comes back.
   const [dismissed, setDismissed] = useState(false);
   const nav = useRef<HTMLElement>(null);
@@ -687,7 +687,7 @@ function Dock({ label, pages, elsewhere, activeId, highlight, onChoose, onMenu, 
   }, [dismissed]);
   const urgent = mostUrgent([...pages.map(({ item }) => item), ...(elsewhere ? [elsewhere] : [])]);
   return (
-    <nav ref={nav} data-slot="app-shell-dock" data-dismissed={dismissed ? '' : undefined} aria-label={messages.dock(label)} className={styles.dock()}>
+    <nav ref={nav} data-slot="app-shell-dock" data-dismissed={dismissed ? '' : undefined} aria-label={messages.dock({ label })} className={styles.dock()}>
       {/* What needs acting on shows on the handle too, or hiding the dock would hide it. */}
       <span aria-hidden="true" data-slot="app-shell-handle" className={styles.handle()}>
         <span className="h-px w-10 bg-content-secondary" />
@@ -1038,7 +1038,7 @@ function Preview({ item, at, onStep, messages }: PreviewProps) {
       {option && options.length > 1 && (
         <div className={styles.options()}>
           <span className={styles.option()}>{option.label}</span>
-          <span className={styles.optionCount()}>{messages.previewCount(at + 1, options.length)}</span>
+          <span className={styles.optionCount()}>{messages.previewCount({ at: at + 1, total: options.length })}</span>
           {/* The arrow keys do this from the entry, so these are no tab stops. */}
           <button type="button" tabIndex={-1} aria-label={messages.previousPreview} className={styles.step()} onClick={() => onStep(-1)}><ArrowLeftIcon size="sm" /></button>
           <button type="button" tabIndex={-1} aria-label={messages.nextPreview} className={styles.step()} onClick={() => onStep(1)}><ArrowRightIcon size="sm" /></button>
@@ -1092,7 +1092,7 @@ function MoreBelow({ scroller, messages }: { scroller: HTMLElement | null; messa
           type="button"
           tabIndex={-1}
           data-slot="app-shell-more"
-          aria-label={below ? messages.moreBelowNamed(below) : messages.moreBelow}
+          aria-label={below ? messages.moreBelowNamed({ groups: below }) : messages.moreBelow}
           className={styles.more()}
           onClick={() => scroller?.scrollBy({ top: scroller.clientHeight * 0.8 })}
         >
@@ -1663,11 +1663,11 @@ export function AppShell(
         type="button"
         data-slot="app-shell-corner"
         className={styles.corner()}
-        aria-label={active ? messages.cornerOn(label, active.label) : label}
+        aria-label={active ? messages.cornerOn({ label, page: active.label }) : label}
         aria-expanded={open}
         aria-controls={id}
         aria-keyshortcuts={shortcut ? 'Control+K Meta+K' : undefined}
-        title={shortcut ? messages.cornerShortcut(label) : label}
+        title={shortcut ? messages.cornerShortcut({ label }) : label}
         onClick={() => setOpen(!open)}
       >
         {open ? <CloseIcon size="xl" /> : <IndexIcon size="xl" className={here ? styles.mark() : undefined} />}
@@ -1681,7 +1681,7 @@ export function AppShell(
             type="text"
             data-slot="app-shell-search"
             className={styles.search()}
-            aria-label={messages.search(label)}
+            aria-label={messages.search({ label })}
             placeholder={searchPlaceholder ?? messages.searchPlaceholder}
             autoComplete="off"
             spellCheck={false}
@@ -1839,7 +1839,7 @@ export function AppShell(
         )}
         <MoreBelow scroller={scroller} messages={messages} />
         <p role="status" className={styles.status()}>
-          {searching && matches.length === 0 ? messages.nothingMatches(text.trim()) : ''}
+          {searching && matches.length === 0 ? messages.nothingMatches({ text: text.trim() }) : ''}
         </p>
         {hasFooter && <FooterCorner settings={settings} facts={facts} a11y={a11y} always={footer === 'corner'} messages={messages} />}
       </div>
@@ -2024,7 +2024,7 @@ export function ShellPage(
             <div
               ref={strip}
               data-slot="shell-page-context"
-              {...(scrolls && { role: 'region', tabIndex: 0, 'aria-label': messages.contextBar(title) })}
+              {...(scrolls && { role: 'region', tabIndex: 0, 'aria-label': messages.contextBar({ title }) })}
               className={styles.context()}
             >
               {context}

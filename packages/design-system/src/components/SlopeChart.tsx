@@ -150,7 +150,7 @@ export function SlopeChart({ ref, label, rows, fromLabel, toLabel, emphasis, for
       chartId={id}
       styles={styles}
       frameRef={frameRef}
-      summary={messages.summary(rows.length, finding)}
+      summary={messages.summary({ rows: rows.length, finding })}
       readout={<Isolated text={shown === undefined ? finding : describe(shown)} names={(shown ?? most) === undefined ? [] : namesIn((shown ?? most)!)} />}
     >
       <svg role="grid" {...grid} aria-label={label} {...chartFrame(zoom, width, TOP + deep + LINE / 2)} className={styles.chart({ class: CHART_TEXT })} onMouseMove={(event) => cursor.point(under(event))}>

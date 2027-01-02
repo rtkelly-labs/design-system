@@ -154,11 +154,11 @@ export function IncidentTimeline(
 
   const state = summary.status === 'resolved' ? 'resolved' : 'firing';
   const lasted = summary.duration === null ? null : formatRangeDuration(summary.duration);
-  const status = summary.status === 'resolved' ? messages.badgeResolved : messages.badgeOngoing(lasted);
+  const status = summary.status === 'resolved' ? messages.badgeResolved : messages.badgeOngoing({ duration: lasted });
 
   // The first is the status, which has a colour of its own.
   const stats: Array<[string, string]> = [
-    [messages.status, summary.status === 'resolved' ? messages.statusResolved : messages.statusOngoing(lasted)],
+    [messages.status, summary.status === 'resolved' ? messages.statusResolved : messages.statusOngoing({ duration: lasted })],
     [messages.toAcknowledge, dash(summary.timeToAcknowledge)],
     [messages.toMitigate, dash(summary.timeToMitigate)],
     [messages.toResolve, dash(summary.timeToResolve)],
@@ -209,7 +209,7 @@ export function IncidentTimeline(
                   {isLast ? null : <span className={styles.railLine()} />}
                 </span>
                 <div className={styles.body()}>
-                  <span className={styles.kind()}>{messages.kind(event.kind)}</span>
+                  <span className={styles.kind()}>{messages.kind({ kind: event.kind })}</span>
                   {onEventSelect ? (
                     <button type="button" className={styles.eventButton()} onClick={() => onEventSelect(event)}>{event.title}</button>
                   ) : (

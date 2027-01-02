@@ -90,7 +90,7 @@ export function IdChip(
         <button
           type="button"
           data-slot="id-chip-copy"
-          aria-label={messages.copy(value, label)}
+          aria-label={messages.copy({ value, label })}
           onClick={async () => {
             const ok = await copy(value);
             onCopy?.(value, ok);

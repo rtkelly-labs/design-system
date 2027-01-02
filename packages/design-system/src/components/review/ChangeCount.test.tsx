@@ -23,7 +23,7 @@ describe('ChangeCount', () => {
   });
 
   it('leaves the order of the spoken count to its message', () => {
-    render(<ChangeCount added={1} removed={2} labels={{ spoken: (added, removed) => `ajoutées : ${added}, supprimées : ${removed}` }} />);
+    render(<ChangeCount added={1} removed={2} labels={{ spoken: ({ added, removed }) => `ajoutées : ${added}, supprimées : ${removed}` }} />);
     expect(screen.getByText('ajoutées : 1, supprimées : 2')).toBeTruthy();
   });
 });

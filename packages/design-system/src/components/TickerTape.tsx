@@ -97,7 +97,7 @@ export function TickerTape(
           {title}
           {count > 1 && (
             <span data-slot="ticker-tape-position" aria-hidden="true" className="flex gap-1 type-normal text-content-secondary tabular-nums">
-              {count > MOST_SQUARES ? messages.position(current + 1, count) : items.map((_, index) => (
+              {count > MOST_SQUARES ? messages.position({ current: current + 1, count }) : items.map((_, index) => (
                 <span
                   key={index}
                   data-current={index === current || undefined}

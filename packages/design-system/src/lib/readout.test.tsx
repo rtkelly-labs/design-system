@@ -43,13 +43,13 @@ describe('the line under a chart runs the way the translation does, and not the 
     ['ScatterChart', scatter, 'point', ['checkout']],
   ] as const)('%s', (_, draw, message, names) => {
     // It is given the name as the caller wrote it, and may put another in its place.
-    const say = vi.fn((name: string, moment?: unknown) => `${name}${typeof moment === 'string' && names.length > 1 ? `, ${moment}` : ''}: نقطة`);
+    const say = vi.fn(({ name, moment }: { name: string; moment?: string }) => `${name}${moment ? `, ${moment}` : ''}: نقطة`);
     const { container } = render(draw({ [message]: say }));
     fireEvent.focus(container.querySelector('[role="grid"], [tabindex="0"]')!);
     const line = container.querySelector('[data-part="readout"]')!;
     expect(line.getAttribute('dir')).toBe('auto');
     expect(parts(line).names).toEqual(names);
     expect(/\p{L}/u.exec(parts(line).words)?.[0]).toBe('ن');
-    expect(new Set(say.mock.calls.map(([name]) => name))).toEqual(new Set(['checkout']));
+    expect(new Set(say.mock.calls.map(([{ name }]) => name))).toEqual(new Set(['checkout']));
   });
 });

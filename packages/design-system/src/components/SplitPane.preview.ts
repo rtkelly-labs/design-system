@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'e417189b09e9',
+  reviewed: '71fed622fb6b',
   entries: {
     SplitPane: {
       summary: 'Two panes with a divider between them that can be dragged.',

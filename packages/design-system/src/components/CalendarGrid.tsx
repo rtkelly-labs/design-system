@@ -64,7 +64,7 @@ export function CalendarGrid({ ref, days, weekStartsOn = 1, onDaySelect, labels,
       onCellSelect={onDaySelect && (({ row, column }) => onDaySelect(new Date(dayAt(row, column)).toISOString().slice(0, 10)))}
       labels={{
         // The day itself, and not the day its week starts on.
-        cell: (row, column, value) => `${formatDateTime(dayAt(row, column), locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}: ${value}`,
+        cell: ({ row, column, value }) => `${formatDateTime(dayAt(row, column), locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}: ${value}`,
         ...labels,
       }}
     />

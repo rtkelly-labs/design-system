@@ -48,7 +48,7 @@ export function MetricStrip(
           </div>
         ))}
       </dl>
-      <span className="sr-only">{items.length === 0 ? messages.empty : messages.summary(items.length)}</span>
+      <span className="sr-only">{items.length === 0 ? messages.empty : messages.summary({ count: items.length })}</span>
     </div>
   );
 }

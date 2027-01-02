@@ -540,7 +540,7 @@ export function LogViewer(
       </div>
       {follow && !pinned && rows.length ? (
         <button type="button" dir="auto" data-slot="log-viewer-jump" className={styles.jump()} onClick={jumpToLatest}>
-          {messages.jump(newCount)}
+          {messages.jump({ newLines: newCount })}
         </button>
       ) : null}
     </div>

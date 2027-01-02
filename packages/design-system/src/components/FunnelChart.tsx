@@ -69,7 +69,7 @@ export function FunnelChart({ ref, label, steps, formatValue, labels, className,
   const share = (part: number, whole: number) => percent(part, whole, locale);
   const lost = values.map((value, i) => (i === 0 || values[i - 1] === 0 ? 0 : 1 - value / values[i - 1]!));
   const most = lost.reduce((best, each, i) => (each > lost[best]! ? i : best), 0);
-  const finding = lost[most]! > 0 ? messages.most(steps[most - 1]!.label, steps[most]!.label, share(values[most - 1]! - values[most]!, values[most - 1]!)) : messages.still;
+  const finding = lost[most]! > 0 ? messages.most({ from: steps[most - 1]!.label, to: steps[most]!.label, share: share(values[most - 1]! - values[most]!, values[most - 1]!) }) : messages.still;
 
   const draw = (at: number, { x }: RowPlot) => (
     <>
@@ -89,15 +89,15 @@ export function FunnelChart({ ref, label, steps, formatValue, labels, className,
       names={steps.map((step) => step.label)}
       describe={(at) => {
         const [name, value] = [steps[at]!.label, write(values[at]!)];
-        if (at === 0) return messages.first(name, value);
-        return at === 1 || values[at - 1] === 0 ? messages.second(name, value, share(values[at]!, first)) : messages.step(name, value, share(values[at]!, values[at - 1]!), share(values[at]!, first));
+        if (at === 0) return messages.first({ name, value });
+        return at === 1 || values[at - 1] === 0 ? messages.second({ name, value, ofFirst: share(values[at]!, first) }) : messages.step({ name, value, ofLast: share(values[at]!, values[at - 1]!), ofFirst: share(values[at]!, first) });
       }}
       resting={finding}
       named={most > 0 ? [most - 1, most] : []}
-      summary={messages.summary(steps.length, finding)}
+      summary={messages.summary({ steps: steps.length, finding })}
       domain={[0, values.reduce((a, b) => Math.max(a, b))]}
       axis={false}
-      ends={values.map((value, i) => (i === 0 ? write(value) : messages.end(write(value), share(value, first))))}
+      ends={values.map((value, i) => (i === 0 ? write(value) : messages.end({ value: write(value), ofFirst: share(value, first) })))}
       height={ROW}
       draw={draw}
     />

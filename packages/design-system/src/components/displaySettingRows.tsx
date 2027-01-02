@@ -71,7 +71,7 @@ export function SettingRows({ only = A11Y_SETTINGS, theme: withTheme = true, per
               label={messages[setting]}
               data-control-size="sm"
               value={(ofPage ? { ...state, ...own } : state)[setting]}
-              choices={A11Y_CHOICES[setting].map((value) => ({ value, label: messages.choice(setting, value) }))}
+              choices={A11Y_CHOICES[setting].map((value) => ({ value, label: messages.choice({ setting, value }) }))}
               onValueChange={(next) => {
                 if (ofPage) setPage({ ...own, [setting]: next });
                 else set(setting, next as A11yState[typeof setting]);

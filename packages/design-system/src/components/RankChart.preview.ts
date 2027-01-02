@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'af2a87b5ed25',
+  reviewed: '891d8c280757',
   entries: {
     RankChart: {
       summary: 'The place of each name at each moment, to see who overtook whom.',

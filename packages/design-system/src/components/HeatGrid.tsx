@@ -157,7 +157,7 @@ export function HeatGrid({ ref, label, columns, columnsFollow, rows, scale = 'ev
     const full = formatValue ?? ((value: number) => exact(value, locale));
     return (row: HeatGridRow, column: number) => {
       const value = row.values[column];
-      return messages.cell(row.name, columns[column]!, value === null || value === undefined || !Number.isFinite(value) ? messages.missing : withMinus(full(value)));
+      return messages.cell({ row: row.name, column: columns[column]!, value: value === null || value === undefined || !Number.isFinite(value) ? messages.missing : withMinus(full(value)) });
     };
   }, [columns, formatValue, locale, messages]);
 
@@ -170,7 +170,7 @@ export function HeatGrid({ ref, label, columns, columnsFollow, rows, scale = 'ev
   const most = values.reduce((a, b) => ((bothWays ? Math.abs(b) - Math.abs(a) || b - a : b - a) > 0 ? b : a));
   const top = rows.findIndex((row) => row.values.slice(0, columns.length).includes(most));
   const highest: Cell = [top, rows[top]!.values.indexOf(most)];
-  const named = messages[bothWays ? 'furthest' : 'highest'](describe(rows[top]!, highest[1]));
+  const named = messages[bothWays ? 'furthest' : 'highest']({ cell: describe(rows[top]!, highest[1]) });
   const writeStart = formatValue ?? (scale !== 'quantile' ? axisNumbers(starts, locale) : valueNumbers(starts, locale)[0]!);
 
   const cellAt = (event: MouseEvent): Cell | undefined => {
@@ -201,7 +201,7 @@ export function HeatGrid({ ref, label, columns, columnsFollow, rows, scale = 'ev
       chartId={id}
       styles={styles}
       frameRef={frameRef}
-      summary={messages.summary(rows.length, columns.length, named)}
+      summary={messages.summary({ rows: rows.length, columns: columns.length, highest: named })}
       readout={shown ? describe(rows[shown[0]]!, shown[1]) : named}
       legend={<ShadeKey starts={starts} written={starts.map((start) => withMinus(writeStart(start)))} range={messages.range} over={messages.over} under={bothWays ? messages.under : undefined} />}
     >

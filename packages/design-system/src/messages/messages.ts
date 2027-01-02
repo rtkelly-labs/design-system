@@ -2,9 +2,24 @@ import type { en } from './en';
 
 /**
  * Every word the package says by itself (ADR 0024): `Messages['modal']['close']`. A message is a string, or a function
- * from its values to a string.
+ * from its values to a string. The values are one object, and each has a name.
  */
 export type Messages = typeof en;
+
+/** Each message by one name: `'modal.close'`. */
+export type MessageName = { [Name in keyof Messages]: `${Name}.${keyof Messages[Name] & string}` }[keyof Messages];
+
+/**
+ * What each message is given: `MessageValues['runTree.tokenCount']` is `{ count: number; written: string }`. A message
+ * that is a string is given nothing. It follows the catalogue, so a typed `t` of any i18n library can be held to it.
+ */
+export type MessageValues = {
+  readonly [Path in MessageName]: Path extends `${infer Name extends keyof Messages}.${infer Key}`
+    ? Key extends keyof Messages[Name] ? ValuesOf<Messages[Name][Key]> : never
+    : never;
+};
+
+type ValuesOf<Message> = Message extends (values: infer Values) => string ? Values : Record<string, never>;
 
 /** A component's own messages, by its name in the catalogue. */
 export type MessagesOf<Name extends keyof Messages> = Messages[Name];

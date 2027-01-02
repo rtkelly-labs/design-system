@@ -661,7 +661,7 @@ export function TabsTab(
       ref={ref}
       {...props}
       // Either one replaces the tab's text, and the unsaved changes in it.
-      aria-label={dirty && props['aria-label'] ? messages.unsavedName(props['aria-label']) : props['aria-label']}
+      aria-label={dirty && props['aria-label'] ? messages.unsavedName({ name: props['aria-label'] }) : props['aria-label']}
       aria-labelledby={
         dirty && props['aria-labelledby'] ? `${props['aria-labelledby']} ${dirtyId}` : props['aria-labelledby']
       }
@@ -704,7 +704,7 @@ export function TabsTab(
   if (!onClose) return tab;
 
   // A tab can hold anything, so its name is pointed at and not copied. These are the words each side of it.
-  const closeName = messages.closeTab(TAB_NAME).split(TAB_NAME);
+  const closeName = messages.closeTab({ tab: TAB_NAME }).split(TAB_NAME);
 
   // Shown when the tab is selected, hovered or focused; otherwise a dirty tab
   // shows its mark in the same place and a clean one shows nothing.

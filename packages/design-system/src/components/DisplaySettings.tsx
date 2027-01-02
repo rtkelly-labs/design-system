@@ -120,7 +120,7 @@ export function DisplaySettings(
       <ResetButton
         size="sm"
         variant="quiet"
-        aria-label={messages.groupResetLabel(name)}
+        aria-label={messages.groupResetLabel({ heading: name })}
         unchanged={group.every((setting) => state[setting] === A11Y_DEFAULT[setting])}
         onClick={() => replace({ ...state, ...Object.fromEntries(group.map((setting) => [setting, A11Y_DEFAULT[setting]])) })}
       >
@@ -147,13 +147,13 @@ export function DisplaySettings(
         <section aria-labelledby={`${id}-pages`} className={styles.section()}>
           <h2 id={`${id}-pages`} ref={pagesTitle} tabIndex={-1} className={styles.title()}>{messages.pages}</h2>
           {pages.length === 0 ? (
-            <p className={styles.note()}>{messages.noPages(rows.onlyThisPage)}</p>
+            <p className={styles.note()}>{messages.noPages({ switchName: rows.onlyThisPage })}</p>
           ) : (
             <ul className={styles.pages()}>
               {pages.map(([path, { text, density }]) => (
                 <li key={path} className={styles.page()}>
                   <SiteLink href={path} className={styles.name()}>{pageName(path)}</SiteLink>
-                  <span className="text-content-secondary">{messages.pageSummary(rows.choice('text', text), rows.choice('density', density))}</span>
+                  <span className="text-content-secondary">{messages.pageSummary({ text: rows.choice({ setting: 'text', value: text }), density: rows.choice({ setting: 'density', value: density }) })}</span>
                   <Button
                     size="sm"
                     variant="quiet"
@@ -162,7 +162,7 @@ export function DisplaySettings(
                       replace({ ...state, pages: others });
                       pagesTitle.current?.focus();
                     }}
-                    aria-label={messages.removePageLabel(pageName(path))}
+                    aria-label={messages.removePageLabel({ page: pageName(path) })}
                   >
                     {messages.removePage}
                   </Button>

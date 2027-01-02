@@ -92,7 +92,7 @@ export function WaterfallChart({ ref, label, steps, valueLabel, formatValue, lab
   const places = drawn.flatMap(({ from, to }) => [from, to]);
   const [low, high] = [places.reduce((a, b) => Math.min(a, b), 0), places.reduce((a, b) => Math.max(a, b), 0)];
   const largest = drawn.filter(({ kind }) => kind !== 'total').reduce<(typeof drawn)[number] | undefined>((best, step) => (Math.abs(step.by) > Math.abs(best?.by ?? 0) ? step : best), undefined);
-  const finding = largest ? messages.most(largest.name, change(write)(largest.by)) : messages.still;
+  const finding = largest ? messages.most({ name: largest.name, by: change(write)(largest.by) }) : messages.still;
 
   const draw = (at: number, { x }: RowPlot) => {
     const { from, to, kind } = drawn[at]!;
@@ -117,11 +117,11 @@ export function WaterfallChart({ ref, label, steps, valueLabel, formatValue, lab
       names={drawn.map(({ name }) => name)}
       describe={(at) => {
         const { name, by, to, kind } = drawn[at]!;
-        return kind === 'total' ? messages.total(name, write(to)) : messages.step(name, change(write)(by), write(to));
+        return kind === 'total' ? messages.total({ name, total: write(to) }) : messages.step({ name, by: change(write)(by), total: write(to) });
       }}
       resting={finding}
       named={largest ? [drawn.indexOf(largest)] : []}
-      summary={messages.summary(steps.length, finding)}
+      summary={messages.summary({ steps: steps.length, finding })}
       domain={low === high ? [0, 1] : [low, high]}
       formatValue={formatValue}
       valueLabel={valueLabel}

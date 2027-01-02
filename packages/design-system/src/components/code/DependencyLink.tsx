@@ -56,7 +56,7 @@ export interface DependencyLinkProps extends Omit<HTMLAttributes<HTMLElement>, '
  * A link that means something other than "uses" says so in a whole sentence, which a translation can put in its own order.
  *
  * ```tsx
- * <DependencyLink from="Web" to="Api" references={[]} labels={{ link: (from, to) => `${from} calls ${to}` }} />
+ * <DependencyLink from="Web" to="Api" references={[]} labels={{ link: ({ from, to }) => `${from} calls ${to}` }} />
  * ```
  */
 export function DependencyLink(
@@ -67,14 +67,14 @@ export function DependencyLink(
   const mutual = back.length > 0;
   const way = (user: string, used: string, places: readonly CodeReference[]) => (
     <div data-slot="dependency-link-way" className={styles.way()}>
-      <p className={styles.title()}>{messages.link(user, used)}</p>
+      <p className={styles.title()}>{messages.link({ from: user, to: used })}</p>
       {places.length
         ? <ReferenceList references={places} labels={{ ...messages, total: messages.places, noun: messages.place }} wrap={wrap} />
         : <p className={styles.none()}>{messages.notFound}</p>}
     </div>
   );
   return (
-    <section ref={ref} data-slot="dependency-link" aria-label={messages.link(from, to)} {...props} className={styles.root({ className })}>
+    <section ref={ref} data-slot="dependency-link" aria-label={messages.link({ from, to })} {...props} className={styles.root({ className })}>
       <div aria-hidden="true" className={styles.ends()}>
         <span className={styles.end()}>{from}</span>
         {/* Stretched to the room there is, so the heads are drawn apart from the lines and keep their shape. */}

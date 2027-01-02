@@ -244,7 +244,7 @@ export function FilterBar(
                 <li key={`${index}:${formatFilter(filter)}`} data-slot="filter-bar-chip" className={styles.chip()}>
                   <button
                     type="button"
-                    aria-label={messages.edit(described)}
+                    aria-label={messages.edit({ filter: described })}
                     aria-pressed={editing === index}
                     onClick={() => edit(index)}
                     className={styles.chipEdit()}
@@ -253,7 +253,7 @@ export function FilterBar(
                   </button>
                   <button
                     type="button"
-                    aria-label={messages.remove(described)}
+                    aria-label={messages.remove({ filter: described })}
                     onClick={() => remove(index)}
                     className={styles.chipRemove()}
                   >

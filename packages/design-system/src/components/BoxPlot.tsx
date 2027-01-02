@@ -117,21 +117,21 @@ export function BoxPlot({ ref, label, rows, shape = 'box', valueLabel, valueDoma
     const dots = dotsOf(row);
     const [above, below] = [dots.filter((value) => value > domain[1]), dots.filter((value) => value < domain[0])];
     return [
-      above.length > 0 ? messages.past(above.length, write(above.reduce((a, b) => Math.max(a, b)))) : '',
-      below.length > 0 ? messages.pastLow(below.length, write(below.reduce((a, b) => Math.min(a, b)))) : '',
+      above.length > 0 ? messages.past({ count: above.length, most: write(above.reduce((a, b) => Math.max(a, b))) }) : '',
+      below.length > 0 ? messages.pastLow({ count: below.length, least: write(below.reduce((a, b) => Math.min(a, b))) }) : '',
     ].filter(Boolean).join(' · ') || undefined;
   });
   const counted = past.some((text) => text !== undefined);
 
   const describe = (at: number) => {
     const { name, box, shape: drawnAs, sorted } = drawn[at]!;
-    if (!box) return messages.none(name);
-    if (drawnAs === 'few') return messages.few(name, write(box.median), sorted.map(write).join(', '));
-    return messages.row(name, write(box.median), write(box.q1), write(box.q3), box.outside?.length ?? 0, box.count);
+    if (!box) return messages.none({ name });
+    if (drawnAs === 'few') return messages.few({ name, median: write(box.median), values: sorted.map(write).join(', ') });
+    return messages.row({ name, median: write(box.median), q1: write(box.q1), q3: write(box.q3), far: box.outside?.length ?? 0, count: box.count });
   };
   const has = (one: (typeof drawn)[number]['shape']) => drawn.some(({ box, shape: drawnAs }) => box && drawnAs === one);
-  const resting = has('violin') || has('ridge') ? messages.howShape(has('violin') ? 'wide' : 'high')
-    : has('box') ? messages.how(drawn.some(({ box, shape: drawnAs }) => drawnAs === 'box' && box?.outside?.length), counted, has('few') || has('dots')) : messages.howFew;
+  const resting = has('violin') || has('ridge') ? messages.howShape({ how: has('violin') ? 'wide' : 'high' })
+    : has('box') ? messages.how({ far: drawn.some(({ box, shape: drawnAs }) => drawnAs === 'box' && box?.outside?.length), past: counted, few: has('few') || has('dots') }) : messages.howFew;
 
   const row = ROWS[shape];
   const draw = (at: number, { x, inside, clip }: RowPlot) => {
@@ -173,7 +173,7 @@ export function BoxPlot({ ref, label, rows, shape = 'box', valueLabel, valueDoma
       names={drawn.map(({ name }) => name)}
       describe={describe}
       resting={resting}
-      summary={messages.summary(rows.length)}
+      summary={messages.summary({ rows: rows.length })}
       domain={domain}
       nice={!valueDomain && !counted}
       formatValue={formatValue}

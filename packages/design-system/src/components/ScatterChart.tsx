@@ -195,7 +195,7 @@ export function ScatterChart(
   const written = useCallback((value: number) => plainNumber(value, locale), [locale]);
   const formatX = givenFormatX ?? written;
   const formatY = givenFormatY ?? written;
-  const title = titleProp ?? messages.title(yLabel, xLabel);
+  const title = titleProp ?? messages.title({ yLabel, xLabel });
   const styles = scatterChart();
   const { ref: frameRef, width, zoom } = useChartRoom();
   const height = outerHeight / zoom;
@@ -235,14 +235,14 @@ export function ScatterChart(
   const direction = useMemo(() => (trend ? trendOf(points) : undefined), [trend, points]);
   const ends = direction && acrossTrend(direction, [points[0]!.x, points[points.length - 1]!.x], y.domain() as [number, number]);
   const line = ends && { x1: x(ends[0].x), y1: y(ends[0].y), x2: x(ends[1].x), y2: y(ends[1].y) };
-  const direct = trend ? messages.trend(xLabel, yLabel, direction ? (direction.slope > 0 ? 'up' : 'down') : 'none') : undefined;
+  const direct = trend ? messages.trend({ xLabel, yLabel, way: direction ? (direction.slope > 0 ? 'up' : 'down') : 'none' }) : undefined;
 
   const largest = grouped ? 0 : points.reduce((most, { size = 0 }) => Math.max(most, Number.isFinite(size) ? size : 0), 0);
   const sizeLabel = sizeLabelProp ?? messages.size;
   const sideOf = (size: number) => Math.max(LEAST, MOST * Math.sqrt(Math.max(0, size) / largest));
   const describe = (point: ScatterPoint) => {
-    const both = messages.point(point.label ?? point.id, xLabel, formatX(point.x), yLabel, formatY(point.y));
-    return !grouped && Number.isFinite(point.size) ? messages.sized(both, sizeLabel, (givenFormatSize ?? written)(point.size!)) : both;
+    const both = messages.point({ name: point.label ?? point.id, xLabel, x: formatX(point.x), yLabel, y: formatY(point.y) });
+    return !grouped && Number.isFinite(point.size) ? messages.sized({ point: both, sizeLabel, size: (givenFormatSize ?? written)(point.size!) }) : both;
   };
   const selected = points.find((point) => point.id === selectedId);
   const namedKey = JSON.stringify(named);
@@ -261,7 +261,7 @@ export function ScatterChart(
         const heap = { x: at.x, y: innerHeight - at.y - SIDE, members };
         const across = [heap.x, heap.x + SIDE].map((at) => formatX(roundTo(x.invert(at), wide))) as [string, string];
         const up = [heap.y + SIDE, heap.y].map((at) => formatY(roundTo(y.invert(at), tall))) as [string, string];
-        return { id: `${id} ${heap.x} ${heap.y}`, cx: heap.x + SIDE / 2, cy: heap.y + SIDE / 2, heap, said: messages.square(messages.count(heap.members.length, noun), xLabel, across, yLabel, up) };
+        return { id: `${id} ${heap.x} ${heap.y}`, cx: heap.x + SIDE / 2, cy: heap.y + SIDE / 2, heap, said: messages.square({ count: messages.count({ count: heap.members.length, noun }), xLabel, x: across, yLabel, y: up }) };
       }),
       ...[...new Set([...alone, ...squares.flatMap((heap) => heap.members.filter((i) => kept.has(points[i]!.id)))])].map((i) => markOf(points[i]!)),
     ].sort((a, b) => a.cx - b.cx || a.cy - b.cy);
@@ -290,7 +290,7 @@ export function ScatterChart(
   );
 
   if (!points.length) {
-    return <ChartEmpty ref={ref} data-slot="scatter-chart" {...props} dir="ltr" className={styles.root({ className })} styles={styles}>{messages.empty(noun)}</ChartEmpty>;
+    return <ChartEmpty ref={ref} data-slot="scatter-chart" {...props} dir="ltr" className={styles.root({ className })} styles={styles}>{messages.empty({ noun })}</ChartEmpty>;
   }
 
   // A point that is not drawn by itself is in a square.
@@ -307,7 +307,7 @@ export function ScatterChart(
     select: (mark) => { if (mark.point) setSelectedId(mark.id); },
   });
   const shown = read ?? chosen;
-  const many = messages.count(points.length, noun);
+  const many = messages.count({ count: points.length, noun });
 
   const nearest = (event: MouseEvent<SVGSVGElement>) => {
     const pointer = pointIn(event, width);
@@ -340,7 +340,7 @@ export function ScatterChart(
       chartId={id}
       styles={styles}
       frameRef={frameRef}
-      summary={messages.summary(many, xLabel, yLabel, selected ? describe(selected) : undefined, direct)}
+      summary={messages.summary({ count: many, xLabel, yLabel, selected: selected ? describe(selected) : undefined, trend: direct })}
       readout={<Isolated text={shown ? shown.said : many} names={shown?.point ? [shown.point.label ?? shown.point.id] : []} />}
       legend={direct || starts.length > 0 || largest > 0 ? (
         <>

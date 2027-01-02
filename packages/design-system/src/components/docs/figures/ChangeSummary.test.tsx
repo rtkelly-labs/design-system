@@ -36,7 +36,7 @@ describe('ChangeSummary', () => {
     const { container } = render(
       <ChangeSummary
         direction="lower-is-better"
-        labels={{ tally: (count, word, verdict) => `${verdict === 'better' ? 'besser' : word}: ${count}` }}
+        labels={{ tally: ({ count, word, verdict }) => `${verdict === 'better' ? 'besser' : word}: ${count}` }}
         rows={[{ label: 'bundle', value: '-2 kb', sign: 'remove', relative: -0.14 }]}
       />,
     );

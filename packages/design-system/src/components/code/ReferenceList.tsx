@@ -62,7 +62,7 @@ export function ReferenceList(
   const messages = withLabels(referenceListMessages, labels);
   return (
     <div ref={ref} data-slot="reference-list" {...props} className={styles.root({ className })}>
-      <p id={id} className={styles.total()}>{files.length ? messages.total(references.length, files.length, noun) : emptyText ?? messages.empty}</p>
+      <p id={id} className={styles.total()}>{files.length ? messages.total({ count: references.length, files: files.length, noun }) : emptyText ?? messages.empty}</p>
       {files.length ? (
         <ul aria-labelledby={id} className={styles.list()}>
           {files.map((file, index) => (
@@ -74,7 +74,7 @@ export function ReferenceList(
                     <ChevronDownIcon className="hidden group-open:inline-block" />
                   </span>
                   <CodePath path={file.path} />
-                  <span className={styles.count()}>{file.count}<span className="sr-only">{` ${messages.noun(file.count, noun)}`}</span></span>
+                  <span className={styles.count()}>{file.count}<span className="sr-only">{` ${messages.noun({ count: file.count, noun })}`}</span></span>
                 </summary>
                 <div className={styles.body()}>
                   <CodeLines

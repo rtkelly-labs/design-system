@@ -29,7 +29,7 @@ export const logViewer = {
   /** In place of the lines, when there are none in the window. */
   empty: 'No log lines in this range.',
   /** The button that returns to the newest line, with how many arrived since the reader scrolled away. */
-  jump: (newLines: number) => `Jump to latest${newLines ? ` (${newLines} new)` : ''}`,
+  jump: ({ newLines }: { newLines: number }) => `Jump to latest${newLines ? ` (${newLines} new)` : ''}`,
 };
 
 export const pipeline = {
@@ -48,7 +48,7 @@ export const pipeline = {
   /** Beside a stage or a step that was passed over. */
   stateSkipped: 'Skipped',
   /** The line that opens a stage's folded steps: how many, and how many in each state. */
-  folded: (done: number, skipped: number, waiting: number) => {
+  folded: ({ done, skipped, waiting }: { done: number; skipped: number; waiting: number }) => {
     const states = [done && `${done} done`, skipped && `${skipped} skipped`, waiting && `${waiting} waiting`].filter(Boolean);
     return `${done + skipped + waiting} more: ${states.join(', ')}`;
   },
@@ -58,17 +58,17 @@ export const runTree = {
   /** The name of the tree, when `label` is not given. */
   label: 'Agents',
   /** In the header: how many agents the run has. */
-  agents: (count: number) => `${count} ${plural(count, 'agent', 'agents')}`,
+  agents: ({ count }: { count: number }) => `${count} ${plural(count, 'agent', 'agents')}`,
   /** In the header: how many agents are still going. */
-  running: (count: number) => `${count} running`,
+  running: ({ count }: { count: number }) => `${count} running`,
   /** In the header: how many agents wait on a person. */
-  waiting: (count: number) => `${count} needs you`,
+  waiting: ({ count }: { count: number }) => `${count} needs you`,
   /** In a row, after the task: the agent's own tool calls. */
-  toolCalls: (count: number) => `${count} tool ${plural(count, 'call', 'calls')}`,
+  toolCalls: ({ count }: { count: number }) => `${count} tool ${plural(count, 'call', 'calls')}`,
   /** In a folded row, after the task: the agents under it. */
-  folded: (count: number) => `+${count} ${plural(count, 'agent', 'agents')}`,
+  folded: ({ count }: { count: number }) => `+${count} ${plural(count, 'agent', 'agents')}`,
   /** In a row, after the task: the failures under it. */
-  failedBelow: (count: number) => `${count} failed below`,
+  failedBelow: ({ count }: { count: number }) => `${count} failed below`,
   /** A row's state: the agent is going. */
   statusRunning: 'running',
   /** A row's state: the agent waits on a person. */
@@ -87,22 +87,22 @@ export const runTree = {
 
 export const stagedFiles = {
   /** Announced when the list changes: how many files, and how many are sent and have failed. */
-  summary: (files: number, sent: number, failed: number) =>
+  summary: ({ files, sent, failed }: { files: number; sent: number; failed: number }) =>
     `${files} ${plural(files, 'file', 'files')}${sent ? `, ${sent} sent` : ''}${failed ? `, ${failed} failed` : ''}`,
   /** In place of a file's size, once it is sent. */
   sent: 'Sent',
   /** The name of a file's progress bar. */
-  sending: (name: string) => `Sending ${name}`,
+  sending: ({ name }: { name: string }) => `Sending ${name}`,
   /** Under a failed file that has no note. */
   notSent: 'It was not sent.',
   /** The button beside a failed file. */
   retry: 'Retry',
   /** The name of the button beside a failed file. */
-  retrySending: (name: string) => `Retry sending ${name}`,
+  retrySending: ({ name }: { name: string }) => `Retry sending ${name}`,
   /** The name of the button that stops a file being sent. */
-  stopSending: (name: string) => `Stop sending ${name}`,
+  stopSending: ({ name }: { name: string }) => `Stop sending ${name}`,
   /** The name of the button that takes a file out. */
-  remove: (name: string) => `Remove ${name}`,
+  remove: ({ name }: { name: string }) => `Remove ${name}`,
 };
 
 export const terminal = {
@@ -111,13 +111,13 @@ export const terminal = {
   /** The name of the field to type a command at. */
   command: 'Command',
   /** After a command that failed: its exit code. */
-  exit: (code: number) => `exit ${code}`,
+  exit: ({ code }: { code: number }) => `exit ${code}`,
   /** Announced while the last command is going. */
-  running: (command: string) => `${command} is running`,
+  running: ({ command }: { command: string }) => `${command} is running`,
   /** Announced when the last command ends well. */
-  finished: (command: string) => `${command} finished`,
+  finished: ({ command }: { command: string }) => `${command} finished`,
   /** Announced when the last command fails. */
-  failed: (command: string, code: number) => `${command} failed, exit ${code}`,
+  failed: ({ command, code }: { command: string; code: number }) => `${command} failed, exit ${code}`,
 };
 
 export const toolCall = {
@@ -142,19 +142,19 @@ export const toolCall = {
   /** The same action, once it has copied. */
   copied: 'copied',
   /** Under a capped payload: the action that shows the rest. */
-  showAll: (lines: number) => `show all (${lines} lines)`,
+  showAll: ({ lines }: { lines: number }) => `show all (${lines} lines)`,
   /** In an open failed call, before the retry action. */
   failed: 'The call failed.',
   /** The action beside a failure. */
   retry: 'retry',
   /** A group's header: how many calls it holds. */
-  groupCalls: (count: number) => `${count} tool ${plural(count, 'call', 'calls')}`,
+  groupCalls: ({ count }: { count: number }) => `${count} tool ${plural(count, 'call', 'calls')}`,
   /** A group's header, while any call is going: how many. */
-  groupRunning: (count: number) => `${count} running`,
+  groupRunning: ({ count }: { count: number }) => `${count} running`,
   /** A group's header: how many calls failed. */
-  groupFailed: (count: number) => `${count} failed`,
+  groupFailed: ({ count }: { count: number }) => `${count} failed`,
   /** Announced when a group's counts change. `duration` is the time of all its calls, already written (`2.4s`). */
-  groupSummary: (count: number, running: number, duration: string, failed: number) =>
+  groupSummary: ({ count, running, duration, failed }: { count: number; running: number; duration: string; failed: number }) =>
     `${count} tool ${plural(count, 'call', 'calls')}${running ? `, ${running} running` : ` · ${duration}`}${failed ? `, ${failed} failed` : ''}`,
 };
 
@@ -182,7 +182,7 @@ export const traceViewer = {
   /** In the strip: how many spans have not ended. */
   statInFlight: 'In flight',
   /** In the strip: a cost or a token count that is still growing. */
-  soFar: (figure: string) => `${figure} so far`,
+  soFar: ({ figure }: { figure: string }) => `${figure} so far`,
   /** The label of the filter field. */
   filter: 'Filter spans',
   /** In the empty filter field: what it matches. */
@@ -202,9 +202,9 @@ export const traceViewer = {
   /** The name of the slider that moves through the replay. */
   position: 'Replay position',
   /** What the slider reads out: how far, of how long. Both already written (`1.2s`). */
-  positionValue: (elapsed: string, duration: string) => `${elapsed} of ${duration}`,
+  positionValue: ({ elapsed, duration }: { elapsed: string; duration: string }) => `${elapsed} of ${duration}`,
   /** The name of the span tree, from the heading. */
-  spans: (title: string) => `${title} spans`,
+  spans: ({ title }: { title: string }) => `${title} spans`,
   /** The name of the panel beside the waterfall. */
   details: 'Span details',
   /** In the panel, when no span is selected. */
@@ -218,13 +218,13 @@ export const traceViewer = {
   /** In the panel: the span's own tokens. */
   tokens: 'tokens',
   /** In the panel: tokens in and out, already written short (`12.4k`). */
-  tokensValue: (input: string, output: string) => `${input} in · ${output} out`,
+  tokensValue: ({ input, output }: { input: string; output: string }) => `${input} in · ${output} out`,
   /** In the panel: the span's own cost. */
   cost: 'cost',
   /** In the panel: the span and everything under it. */
   subtree: 'subtree',
   /** In the panel: the subtree's tokens, its cost when there is one, and whether they are still growing. */
-  subtreeTotal: (tokens: ShortCount, cost: string | undefined, partial: boolean) =>
+  subtreeTotal: ({ tokens, cost, partial }: { tokens: ShortCount; cost: string | undefined; partial: boolean }) =>
     `${short(tokens, 'token', 'tokens')}${cost === undefined ? '' : ` · ${cost}`}${partial ? ', so far' : ''}`,
   /** In the panel: the span's OpenTelemetry kind. */
   kind: 'kind',
@@ -262,7 +262,7 @@ export const traceWaterfall = {
   /** The name of the span tree, when `label` is not given. */
   label: 'Trace waterfall',
   /** Read out before the tree: the size of the trace. `duration` is already written (`1.2s`). */
-  summary: (spans: number, services: number, duration: string, errors: number, inFlight: number) =>
+  summary: ({ spans, services, duration, errors, inFlight }: { spans: number; services: number; duration: string; errors: number; inFlight: number }) =>
     `${spans} spans across ${services} services over ${duration}${errors ? `, ${errors} with errors` : ''}${inFlight ? `, ${inFlight} in flight` : ''}.`,
   /** In place of the waterfall, when there are no spans. */
   empty: 'No spans to display.',
@@ -285,7 +285,7 @@ export const traceWaterfall = {
   /** What a span is, read out after its row: a decision for a person. */
   kindDecision: 'decision',
   /** Read out after the row of a decision waiting on a person. `duration` is already written (`1.2s`). */
-  waiting: (duration: string) => `decision, waiting on you for ${duration}`,
+  waiting: ({ duration }: { duration: string }) => `decision, waiting on you for ${duration}`,
   /**
    * Read out after any other row: what the bar shows, in words. `kind` is one of the kinds above, and `start` is
    * already written (`1.2s`).
@@ -303,5 +303,5 @@ export const traceWaterfall = {
       ...(span.critical ? ['on the critical path'] : []),
     ].join(', '),
   /** Read out after a row outside an agent run: what the span and everything under it cost. */
-  costs: (cost: string) => `costs ${cost}`,
+  costs: ({ cost }: { cost: string }) => `costs ${cost}`,
 };

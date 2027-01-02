@@ -534,24 +534,24 @@ export function TimeSeriesChart(
     return found ? [[entry.id, { where: found.where, low: formatValue(found.low), high: describeValue(found.high, entry.unit) }] as const] : [];
   }));
   const readoutText = readout
-    ? messages.readout(formatTimestamp(readout.time, 'second', locale), readout.rows.map((row) => {
+    ? messages.readout({ timestamp: formatTimestamp(readout.time, 'second', locale), rows: readout.rows.map((row) => {
         const usual = beside.get(row.entry.id);
         const value = describeValue(row.value, row.entry.unit);
-        return [row.entry.label, usual ? messages.usualValue(value, usual.low, usual.high, usual.where) : value] as const;
-      }))
+        return [row.entry.label, usual ? messages.usualValue({ value, ...usual }) : value] as const;
+      }) })
     : '';
 
   const summary = useMemo(() => {
     if (!hasData) return '';
     const parts = visible.flatMap((entry) => {
       const stats = summarisePoints(entry.inRange);
-      if (!stats) return [messages.summaryNoData(entry.label)];
+      if (!stats) return [messages.summaryNoData({ series: entry.label })];
       const write = (value: number) => withUnit(formatValue(value), entry.unit ?? unit);
-      const said = messages.summarySeries(entry.label, write(stats.min), write(stats.max), write(stats.latest));
-      return [said, ...(entry.judged > 0 ? [messages.summaryUsual(entry.unusual.length, entry.judged)] : []), ...(Number.isFinite(dangerLevel) && stats.max > dangerLevel ? [messages.summaryBreach] : [])];
+      const said = messages.summarySeries({ series: entry.label, min: write(stats.min), max: write(stats.max), latest: write(stats.latest) });
+      return [said, ...(entry.judged > 0 ? [messages.summaryUsual({ outside: entry.unusual.length, samples: entry.judged })] : []), ...(Number.isFinite(dangerLevel) && stats.max > dangerLevel ? [messages.summaryBreach] : [])];
     });
-    const lines = thresholds.map((threshold) => messages.summaryThreshold(threshold.intent, threshold.label, withUnit(formatValue(threshold.value), unit)));
-    const notes = annotationsInDomain.map((note) => messages.summaryAnnotation(note.label, formatTimestamp(note.time, 'second', locale)));
+    const lines = thresholds.map((threshold) => messages.summaryThreshold({ intent: threshold.intent, name: threshold.label, value: withUnit(formatValue(threshold.value), unit) }));
+    const notes = annotationsInDomain.map((note) => messages.summaryAnnotation({ name: note.label, timestamp: formatTimestamp(note.time, 'second', locale) }));
     return [...parts, ...lines, ...notes].join(' ');
   }, [hasData, visible, thresholds, annotationsInDomain, dangerLevel, formatValue, unit, messages, locale]);
 
@@ -648,7 +648,7 @@ export function TimeSeriesChart(
 
   const banded = geometry.filter((g) => g.usual.length > 0);
   const legendButtons = series.length && (legend === 'top' || legend === 'bottom') ? (
-    <div role="group" aria-label={messages.series(label)} data-part="legend" className={styles.legend()}>
+    <div role="group" aria-label={messages.series({ chart: label })} data-part="legend" className={styles.legend()}>
       {all.map((entry) => (
         <button key={entry.id} type="button" aria-pressed={!hidden.has(entry.id)} data-series={entry.id} className={styles.toggle()} onClick={() => toggleSeries(entry.id)}>
           <Swatch tone={entry.tone} className={cn(hidden.has(entry.id) && 'opacity-30')} />
@@ -679,7 +679,7 @@ export function TimeSeriesChart(
       {legend === 'top' ? legendButtons : null}
       <div ref={frameRef} className={styles.frame()}>
         {!hasData || !domain ? (
-          <svg role="img" aria-label={messages.emptyLabel(label)} {...chartFrame(zoom, width, height)} className={styles.svg({ class: CHART_TEXT })}>
+          <svg role="img" aria-label={messages.emptyLabel({ chart: label })} {...chartFrame(zoom, width, height)} className={styles.svg({ class: CHART_TEXT })}>
             <rect x={0.5} y={0.5} width={width - 1} height={height - 1} className="fill-none stroke-edge-subtle" strokeDasharray="4 3" />
             <text aria-hidden="true" x={width / 2} y={height / 2} textAnchor="middle" dominantBaseline="central" className="fill-content-muted type-note">{messages.empty}</text>
           </svg>
@@ -824,7 +824,7 @@ export function TimeSeriesChart(
                 ) : null}
                 {readout && cursorX !== null ? (
                   <foreignObject x={tooltipX} y={0} width={TOOLTIP_WIDTH} height={tooltipHeight} data-part="tooltip" className="pointer-events-none overflow-visible">
-                    <ChartTooltip title={messages.time(formatTimestamp(readout.time, 'second', locale))} className="w-full">
+                    <ChartTooltip title={messages.time({ timestamp: formatTimestamp(readout.time, 'second', locale) })} className="w-full">
                       {readout.rows.map((row) => (
                         <Fragment key={row.entry.id}>
                         <div className={styles.value()}>
@@ -834,7 +834,7 @@ export function TimeSeriesChart(
                           </span>
                           <span>{describeValue(row.value, row.entry.unit)}</span>
                         </div>
-                        {beside.has(row.entry.id) ? <p data-part="usual-readout" className="m-0 text-right text-content-muted">{messages.usualRange(beside.get(row.entry.id)!.low, beside.get(row.entry.id)!.high)}</p> : null}
+                        {beside.has(row.entry.id) ? <p data-part="usual-readout" className="m-0 text-right text-content-muted">{messages.usualRange(beside.get(row.entry.id)!)}</p> : null}
                         </Fragment>
                       ))}
                     </ChartTooltip>
