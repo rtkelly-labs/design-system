@@ -1,30 +1,26 @@
 'use client';
 
-import { scaleLinear } from '@visx/scale';
 import { type HTMLAttributes, type RefAttributes, useMemo } from 'react';
-import { stepAlong, useChartCursor } from '../hooks/useChartCursor';
-import { CHART_TEXT, chartFrame, useChartRoom } from '../hooks/useChartZoom';
-import { useTextWidth } from '../hooks/useTextWidth';
-import { ChartEmpty, ChartFigure, ChartTicks } from '../lib/ChartFigure';
-import { chartParts } from '../lib/chartParts';
 import { type BoxSummary, boxDomain, FEWEST_FOR_BOX, numbersOf, summarise } from '../lib/boxes';
-import { axisNumbers, cutName, exact, fitTicks, widest, withMinus } from '../lib/chartText';
+import { ChartEmpty } from '../lib/ChartFigure';
+import { chartParts } from '../lib/chartParts';
+import { inFull } from '../lib/chartText';
+import { densityOf, swarm } from '../lib/density';
 import { recipe } from '../lib/recipe';
+import { RowChart, type RowPlot } from '../lib/RowChart';
 import { fillColor } from '../lib/seriesFills';
-import { Isolated } from '../lib/readout';
 import { boxPlot as boxPlotMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
 import { useLocale, useMessages } from './LocaleProvider';
 
-/** From one row to the next, and the height of a box in it. */
-const ROW = 30;
+/** The height of a box, and from one row to the next for each shape. */
 const BOX = 14;
-const TOP = 6;
-/** Under the plot, for the axis. */
-const BOTTOM = 26;
-/** Between a name, or what is counted past the axis, and the plot. */
-const GAP = 12;
+const ROWS = { box: 30, dots: 40, violin: 40, ridge: 34 };
 const DOT = 3;
+/** How many rows tall a hill can be. Some of it is over the row before, and the median of that one is still seen. */
+const HILL = 1.25;
+/** How many places across a row its shape is measured at. */
+const PLACES = 96;
 /** Strong enough to see, and light enough for the median's line to stand out on it. It hides the axis's lines. */
 const FILL = fillColor({ role: 'var(--ds-accent-primary)', share: 0.45, lines: 0, readerLines: 0 });
 
@@ -46,6 +42,16 @@ export interface BoxPlotProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chil
   label: string;
   /** From the top. Put them in an order that says something, such as by median. */
   rows: readonly BoxPlotRow[];
+  /**
+   * What is drawn for each row.
+   * - `box`: the middle half, and the ones far out. The most exact to compare.
+   * - `dots`: each number. For up to about a hundred in a row.
+   * - `violin`: wide where many of them are. It shows two middles, which a box hides.
+   * - `ridge`: the same as a hill, for many rows in an order, such as months.
+   *
+   * A row with fewer than eight numbers is dots, and one from a `summary` is a box. Default `box`.
+   */
+  shape?: 'box' | 'dots' | 'violin' | 'ridge';
   /** What the axis measures, written at its end: `Hours`. */
   valueLabel?: string;
   /** What the axis runs between. Default: the numbers. Set it when two charts are compared. */
@@ -64,6 +70,8 @@ export interface BoxPlotProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chil
  * so fewer than eight are drawn as they are. When one is so far out, at either side, that the boxes would be too small to
  * compare, it is counted at the end of its row and not drawn.
  *
+ * A box can hide two middles, such as the quick and the slow of a cache. `shape` shows them, or each number.
+ *
  * The chart is one tab stop, and Up, Down, Home and End go through its rows.
  *
  * For one set of numbers use `LatencyHistogram`, which also shows when they have two middles. For one number for each
@@ -81,104 +89,99 @@ export interface BoxPlotProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chil
  * />
  * ```
  */
-export function BoxPlot({ ref, label, rows, valueLabel, valueDomain, formatValue, labels, className, ...props }: BoxPlotProps & RefAttributes<HTMLDivElement>) {
-  const cursor = useChartCursor<number>();
-  const { id } = cursor;
+export function BoxPlot({ ref, label, rows, shape = 'box', valueLabel, valueDomain, formatValue, labels, className, ...props }: BoxPlotProps & RefAttributes<HTMLDivElement>) {
   const messages = useMessages('boxPlot', boxPlotMessages, labels);
   const locale = useLocale();
-  const measure = useTextWidth();
-  const { ref: frameRef, width, zoom } = useChartRoom();
   const styles = boxPlot();
 
-  const drawn = useMemo(() => rows.map(({ label: name, values, summary }) => {
-    const box = summary ? numbersOf(summary) : summarise(values ?? []);
-    const few = !summary && box !== undefined && box.count! < FEWEST_FOR_BOX ? values!.filter(Number.isFinite).sort((a, b) => a - b) : undefined;
-    return { name, box, few };
-  }), [rows]);
+  const drawn = useMemo(() => rows.map(({ label: name, values = [], summary }) => {
+    if (summary) return { name, box: numbersOf(summary), shape: 'box' as const, sorted: [] };
+    const sorted = values.filter(Number.isFinite).sort((a, b) => a - b);
+    return { name, box: summarise(sorted), shape: sorted.length < FEWEST_FOR_BOX ? 'few' as const : shape, sorted };
+  }), [rows, shape]);
   const boxes = drawn.flatMap(({ box }) => box ?? []);
+  const domain = useMemo(() => valueDomain ?? boxDomain(drawn.flatMap(({ box }) => box ?? [])), [valueDomain, drawn]);
+  const shapes = useMemo(() => {
+    const places = Array.from({ length: PLACES + 1 }, (_, i) => domain[0] + ((domain[1] - domain[0]) * i) / PLACES);
+    return drawn.map(({ shape: drawnAs, sorted }) => (drawnAs === 'violin' || drawnAs === 'ridge' ? densityOf(sorted, places, (domain[1] - domain[0]) / PLACES).map((dense, i) => [places[i]!, dense] as const) : []));
+  }, [drawn, domain]);
 
   if (boxes.length === 0) {
     return <ChartEmpty ref={ref} data-slot="box-plot" {...props} dir="ltr" className={styles.root({ className })} styles={styles}>{messages.empty}</ChartEmpty>;
   }
 
-  // Six digits are enough of a fraction, such as a third, and a whole number keeps all of its own.
-  const write = (value: number) => withMinus(formatValue ? formatValue(value) : exact(Number(Math.abs(value) < 1000 ? value.toPrecision(6) : value.toFixed(2)), locale));
-  const domain = valueDomain ?? boxDomain(boxes);
-  const past = drawn.map(({ box, few }) => {
-    const dots = few ?? box?.outside ?? [];
+  const write = inFull(locale, formatValue);
+  /** What has a dot of its own. */
+  const dotsOf = ({ box, shape: drawnAs, sorted }: (typeof drawn)[number]) => (drawnAs === 'few' || drawnAs === 'dots' ? sorted : box?.outside ?? []);
+  const past = drawn.map((row) => {
+    const dots = dotsOf(row);
     const [above, below] = [dots.filter((value) => value > domain[1]), dots.filter((value) => value < domain[0])];
     return [
       above.length > 0 ? messages.past({ count: above.length, most: write(above.reduce((a, b) => Math.max(a, b))) }) : '',
       below.length > 0 ? messages.pastLow({ count: below.length, least: write(below.reduce((a, b) => Math.min(a, b))) }) : '',
     ].filter(Boolean).join(' · ') || undefined;
   });
-  const counted = past.filter((text) => text !== undefined);
-  // For what is counted past the axis, and half of its last number.
-  const right = Math.max(GAP, widest(measure, counted) + GAP, widest(measure, [valueLabel ?? '', write(domain[1])]) / 2);
-  const left = Math.min(widest(measure, rows.map((row) => row.label)), width * 0.4, Math.max(0, width * 0.7 - right)) + GAP;
-  const innerWidth = Math.max(10, width - left - right);
-  const innerHeight = rows.length * ROW;
-  const height = TOP + innerHeight + BOTTOM + (valueLabel ? 16 : 0);
-  const { scale: x, ticks, write: writeTick } = fitTicks(measure, () => scaleLinear<number>({ domain: [...domain], range: [0, innerWidth] }), (at) => formatValue ?? axisNumbers(at, locale), 'x', innerWidth, { nice: !valueDomain && counted.length === 0 });
-  const inside = (value: number) => value >= x.domain()[0]! && value <= x.domain()[1]!;
+  const counted = past.some((text) => text !== undefined);
 
-  const describe = ({ name, box, few }: (typeof drawn)[number]) => {
+  const describe = (at: number) => {
+    const { name, box, shape: drawnAs, sorted } = drawn[at]!;
     if (!box) return messages.none({ name });
-    if (few) return messages.few({ name, median: write(box.median), values: few.map(write).join(', ') });
+    if (drawnAs === 'few') return messages.few({ name, median: write(box.median), values: sorted.map(write).join(', ') });
     return messages.row({ name, median: write(box.median), q1: write(box.q1), q3: write(box.q3), far: box.outside?.length ?? 0, count: box.count });
   };
-  const { shown, grid } = cursor.among({
-    find: (row) => (row < rows.length ? row : undefined),
-    rest: 0,
-    idOf: (row) => `${id}-${row}`,
-    go: (key, from) => stepAlong(key, from, rows.length - 1, 'y'),
-  });
+  const has = (one: (typeof drawn)[number]['shape']) => drawn.some(({ box, shape: drawnAs }) => box && drawnAs === one);
+  const resting = has('violin') || has('ridge') ? messages.howShape({ how: has('violin') ? 'wide' : 'high' })
+    : has('box') ? messages.how({ far: drawn.some(({ box, shape: drawnAs }) => drawnAs === 'box' && box?.outside?.length), past: counted, few: has('few') || has('dots') }) : messages.howFew;
+
+  const row = ROWS[shape];
+  const draw = (at: number, { x, inside, clip }: RowPlot) => {
+    const { box, shape: drawnAs } = drawn[at]!;
+    if (!box) return null;
+    const high = drawnAs === 'ridge' ? row * HILL : row / 2 - 3;
+    // A ridge stands on its row's own line, and the others are around the middle of it.
+    const base = drawnAs === 'ridge' ? row / 2 - 2 : 0;
+    const edge = (side: 1 | -1) => shapes[at]!.map(([place, dense]) => `${x(place).toFixed(1)} ${(base - side * dense * high).toFixed(1)}`);
+    const dots = dotsOf(drawn[at]!).filter(inside);
+    const spread = drawnAs === 'dots' ? swarm(dots.map(x), 2 * DOT, Math.floor((row - 4) / (2 * DOT))) : [];
+    // Up to the top of the hill, and across the others.
+    const there = shapes[at]!.find(([place]) => place >= box.median)?.[1] ?? 0;
+    const median = drawnAs === 'ridge' ? [base - Math.max(BOX, there * high), base] : [-BOX / 2 - 3, BOX / 2 + 3];
+    return (
+      <>
+        {drawnAs === 'box' ? (
+          <g clipPath={clip}>
+            <path data-part="whiskers" d={`M${x(box.low)} -4V4M${x(box.low)} 0H${x(box.q1)}M${x(box.q3)} 0H${x(box.high)}M${x(box.high)} -4V4`} fill="none" strokeWidth={1.5} className="stroke-content-secondary" />
+            <rect data-part="box" x={x(box.q1)} y={-BOX / 2} width={Math.max(1, x(box.q3) - x(box.q1))} height={BOX} fill={FILL} />
+          </g>
+        ) : null}
+        {drawnAs === 'violin' ? <path data-part="violin" d={`M${[...edge(1), ...edge(-1).reverse()].join('L')}Z`} fill={FILL} /> : null}
+        {drawnAs === 'ridge' ? <path data-part="ridge" d={`M${x(domain[0])} ${base}L${edge(1).join('L')}L${x(domain[1])} ${base}Z`} fill={FILL} strokeWidth={1.5} className="stroke-surface-base" /> : null}
+        {drawnAs === 'violin' || drawnAs === 'ridge' ? null : dots.map((value, i) => <circle key={i} cx={x(value)} cy={(spread[i] ?? 0) * 2 * DOT} r={DOT} fillOpacity={0.55} className="fill-content-secondary" />)}
+        {inside(box.median) ? <line data-part="median" x1={x(box.median)} x2={x(box.median)} y1={median[0]} y2={median[1]} strokeWidth={2.5} className="stroke-content-primary" /> : null}
+      </>
+    );
+  };
 
   return (
-    <ChartFigure
+    <RowChart
       ref={ref}
       data-slot="box-plot"
       {...props}
-      dir="ltr"
       className={styles.root({ className })}
-      chartId={id}
       styles={styles}
-      frameRef={frameRef}
+      label={label}
+      names={drawn.map(({ name }) => name)}
+      describe={describe}
+      resting={resting}
       summary={messages.summary({ rows: rows.length })}
-      readout={shown === undefined ? (drawn.every(({ box, few }) => !box || few) ? messages.howFew : messages.how({ far: drawn.some(({ box, few }) => !few && box?.outside?.length), past: counted.length > 0, few: drawn.some(({ few }) => few) })) : <Isolated text={describe(drawn[shown]!)} names={[drawn[shown]!.name]} />}
-    >
-      <svg role="grid" {...grid} aria-label={label} {...chartFrame(zoom, width, height)} className={styles.chart({ class: CHART_TEXT })}>
-        <g aria-hidden="true" transform={`translate(${left},${TOP})`}>
-          <ChartTicks side="bottom" ticks={ticks} at={x} write={(tick) => withMinus(writeTick(tick))} across={innerHeight} length={innerHeight} />
-          {valueLabel ? <text x={innerWidth} y={innerHeight + 36} textAnchor="end" className="fill-content-secondary">{valueLabel}</text> : null}
-        </g>
-        {/* A `valueDomain` can end in the middle of a box. Two more at each side are for the lines at the very edge. */}
-        <clipPath id={`${id}-plot`}><rect x={-2} y={-ROW / 2} width={innerWidth + 4} height={ROW} /></clipPath>
-        {drawn.map((row, i) => {
-          const { name, box, few } = row;
-          const dots = (few ?? box?.outside ?? []).filter(inside);
-          return (
-            <g key={name} role="row" transform={`translate(0,${TOP + i * ROW})`} onMouseEnter={() => cursor.point(i)}>
-              {/* All of the row is there to point at, and its name says what is drawn over it. */}
-              <rect id={`${id}-${i}`} role="gridcell" aria-label={describe(row)} width={width} height={ROW} fillOpacity={shown === i ? 1 : 0} className="fill-surface-raised" />
-              <g aria-hidden="true">
-                <text x={left - GAP} y={ROW / 2} textAnchor="end" dominantBaseline="central" className={shown === i ? 'fill-content-primary' : 'fill-content-secondary'}>{cutName(measure, name, left - GAP + 1)}</text>
-                <g transform={`translate(${left},${ROW / 2})`}>
-                  {box && !few ? (
-                    <g clipPath={`url(#${id}-plot)`}>
-                      <path data-part="whiskers" d={`M${x(box.low)} -4V4M${x(box.low)} 0H${x(box.q1)}M${x(box.q3)} 0H${x(box.high)}M${x(box.high)} -4V4`} fill="none" strokeWidth={1.5} className="stroke-content-secondary" />
-                      <rect data-part="box" x={x(box.q1)} y={-BOX / 2} width={Math.max(1, x(box.q3) - x(box.q1))} height={BOX} fill={FILL} />
-                    </g>
-                  ) : null}
-                  {dots.map((value, at) => <circle key={at} cx={x(value)} r={DOT} fillOpacity={0.55} className="fill-content-secondary" />)}
-                  {box && inside(box.median) ? <line data-part="median" x1={x(box.median)} x2={x(box.median)} y1={-BOX / 2 - 3} y2={BOX / 2 + 3} strokeWidth={2.5} className="stroke-content-primary" /> : null}
-                  {past[i] ? <text x={innerWidth + GAP} dominantBaseline="central" className="fill-content-secondary">{past[i]}</text> : null}
-                </g>
-              </g>
-            </g>
-          );
-        })}
-      </svg>
-    </ChartFigure>
+      domain={domain}
+      nice={!valueDomain && !counted}
+      formatValue={formatValue}
+      valueLabel={valueLabel}
+      ends={past}
+      height={row}
+      top={shape === 'ridge' ? 6 + row * (HILL - 1) : undefined}
+      draw={draw}
+    />
   );
 }

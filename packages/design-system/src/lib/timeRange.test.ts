@@ -25,6 +25,12 @@ describe('timeRange', () => {
     expect(clampToRange(10, { from: 0, to: 5 })).toBe(5);
   });
 
+  it.each([Number.NaN, 9e15])('has a dash for %s, which is no date', (time) => {
+    expect(formatTimestamp(time, 'millisecond', 'de')).toBe('–');
+    expect(formatTimeTick(time, 7 * 24 * HOUR)).toBe('–');
+    expect(() => formatRange({ from: time, to: time })).not.toThrow();
+  });
+
   it('formats in UTC by hand', () => {
     expect(formatClock(NOW)).toBe('14:07');
     expect(formatClock(NOW, true)).toBe('14:07:30');

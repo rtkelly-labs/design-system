@@ -73,6 +73,10 @@ export function clampToRange(time: number, range: TimeRange): number {
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
+/** In place of a time that is no date, such as one that could not be parsed. `Intl` throws for it. */
+const NO_DATE = '–';
+const isDate = (time: number) => !Number.isNaN(new Date(time).getTime());
+
 /** `14:05`, `14:05:30` with seconds, in UTC. */
 export function formatClock(time: number, seconds = false): string {
   const date = new Date(time);
@@ -86,11 +90,12 @@ export function formatClock(time: number, seconds = false): string {
  */
 const DAY_OF_MONTH = { month: 'short', day: 'numeric', timeZone: 'UTC', calendar: 'gregory', numberingSystem: 'latn' } as const;
 export function formatDay(time: number, locale?: string): string {
-  return formatDateTime(time, locale, DAY_OF_MONTH);
+  return isDate(time) ? formatDateTime(time, locale, DAY_OF_MONTH) : NO_DATE;
 }
 
 /** `Oct 22 14:05:30.120 UTC`-style stamp for a log line or a tooltip, without the zone. */
 export function formatTimestamp(time: number, precision: 'minute' | 'second' | 'millisecond' = 'second', locale?: string): string {
+  if (!isDate(time)) return NO_DATE;
   const date = new Date(time);
   const clock = formatClock(time, precision !== 'minute');
   const millis = precision === 'millisecond' ? `.${String(date.getUTCMilliseconds()).padStart(3, '0')}` : '';
