@@ -31,7 +31,9 @@ const NEAR = 1 / 96;
  */
 export function usualRange(points: readonly TimeSeriesPoint[], { every = DAY }: { every?: number } = {}): TimeSeriesUsual[] {
   const known = cleanPoints(points).filter((point): point is readonly [number, number] => point[1] !== null);
-  const least = known.reduce((low, [, value]) => Math.min(low, value), Infinity);
+  // The lowest there has been, up to each.
+  let lowest = Infinity;
+  const least = known.map(([, value]) => (lowest = Math.min(lowest, value)));
   return cleanPoints(points).map(([time]) => {
     const earlier = Array.from({ length: every > 0 ? MOST : 0 }, (_, i) => time - (i + 1) * every)
       .map((at) => known.slice(lowerBound(known, at - every * NEAR), lowerBound(known, at + every * NEAR + 1)).map(([, value]) => value))
@@ -40,7 +42,7 @@ export function usualRange(points: readonly TimeSeriesPoint[], { every = DAY }: 
     const [q1, q3] = percentiles(earlier.flat(), [25, 75]) as [number, number];
     const reach = 1.5 * (1 + FEW / earlier.length) * (q3 - q1);
     // What was never below zero is not usually below zero.
-    return [time, least >= 0 ? Math.max(0, q1 - reach) : q1 - reach, q3 + reach];
+    return [time, least[lowerBound(known, time) - 1]! >= 0 ? Math.max(0, q1 - reach) : q1 - reach, q3 + reach];
   });
 }
 

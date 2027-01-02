@@ -8,7 +8,7 @@ const START = Date.UTC(2026, 9, 5);
 /** One sample an hour for some days. */
 const hourly = (days: number, value: (hour: number, day: number) => number | null): TimeSeriesPoint[] =>
   Array.from({ length: days * 24 }, (_, i) => [START + i * HOUR, value(i % 24, Math.floor(i / 24))] as const);
-const value = fc.oneof({ weight: 6, arbitrary: fc.integer({ min: 0, max: 200 }) }, { weight: 1, arbitrary: fc.constant(null) });
+const value = fc.oneof({ weight: 6, arbitrary: fc.integer({ min: 0, max: 200 }) }, { weight: 1, arbitrary: fc.integer({ min: -20, max: 200 }) }, { weight: 1, arbitrary: fc.constant(null) });
 const days = fc.integer({ min: 1, max: 8 }).chain((count) => fc.array(value, { minLength: count * 24, maxLength: count * 24 }).map((values) => hourly(count, (hour, day) => values[day * 24 + hour]!)));
 
 describe('usualRange', () => {
@@ -58,13 +58,19 @@ describe('usualRange', () => {
     expect(usual.at(-3)![1]).toBeGreaterThan(290);
   });
 
+  it('goes below zero only after a sample has', () => {
+    const points = hourly(8, (_, day) => (day === 6 ? -1 : day % 2 ? 1 : 10));
+    const lowest = (day: number) => Math.min(...usualRange(points).slice(day * 24, (day + 1) * 24).map(([, low]) => low!));
+    expect([lowest(5), lowest(7) < 0]).toEqual([0, true]);
+  });
+
   it('only knows what came before, and has the lower one first', async () => {
     await fc.assert(fc.property(days, fc.integer({ min: 0, max: 8 * 24 }), (points, cut) => {
       const usual = usualRange(points);
       expect(usual).toHaveLength(points.length);
       // What happens later changes nothing.
       expect(usualRange(points.slice(0, cut))).toEqual(usual.slice(0, cut));
-      for (const [, low, high] of usual) { expect(low === null).toBe(high === null); if (low !== null) expect(low >= 0 && low <= high!).toBe(true); }
+      for (const [, low, high] of usual) { expect(low === null).toBe(high === null); if (low !== null) expect(low).toBeLessThanOrEqual(high!); }
     }), { numRuns: 30 });
   });
 });

@@ -47,7 +47,7 @@ import {
 } from '../lib/timeSeries';
 import { timeSeriesChart as timeSeriesChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
-import { besideUsual, cleanUsual } from '../lib/usual';
+import { besideUsual, cleanUsual, usualAt } from '../lib/usual';
 import { clearOfLines, HALO, insideTicks, LINE, placeLevels, placeNotes, thinTicks, widest } from '../lib/chartText';
 import { useTextWidth } from '../hooks/useTextWidth';
 import { ChartTooltip } from './ChartTooltip';
@@ -405,7 +405,11 @@ export function TimeSeriesChart(
       }));
     } else {
       visible.forEach((entry) => entry.inRange.forEach(([, value]) => { if (value !== null) values.push(value); }));
-      visible.forEach((entry) => pointsInRange(entry.usual, domain!).forEach(([, low, high]) => { if (low !== null) values.push(low, high!); }));
+      visible.forEach((entry) => {
+        pointsInRange(entry.usual, domain!).forEach(([, low, high]) => { if (low !== null) values.push(low, high!); });
+        // It is cut at the ends of the range, where there may be no sample of it.
+        [domain!.from, domain!.to].forEach((end) => values.push(...(usualAt(entry.usual, end) ?? [])));
+      });
     }
     const levels = thresholds.map((threshold) => threshold.value);
     const explicit = Array.isArray(yDomain) && Number.isFinite(yDomain[0]) && Number.isFinite(yDomain[1]) && yDomain[0] !== yDomain[1]

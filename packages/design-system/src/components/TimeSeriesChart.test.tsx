@@ -384,6 +384,12 @@ describe('TimeSeriesChart', () => {
         }
       });
 
+      it('has room for a band that is only known on both sides of the range', () => {
+        const wide = [{ id: 'a', label: 'a', points: [[t(30), 10]] as const, usual: [[t(50), 100, 200], [t(10), 100, 200]] as const }];
+        const { container } = render(<TimeSeriesChart series={wide} range={{ from: t(34), to: t(26) }} />);
+        expect(Number([...container.querySelectorAll('[data-part="y-tick"]')].at(-1)!.textContent)).toBeGreaterThanOrEqual(200);
+      });
+
       it('goes with its series when that is hidden', () => {
         const { container } = render(<TimeSeriesChart series={withUsual} range={range} defaultHiddenSeries={['p50']} />);
         expect(container.querySelector('[data-part^="usual"]')).toBeNull();
