@@ -5,8 +5,7 @@
 #
 # Markdown (.md) is banned the same way, except the few documents the whole repository rests on, and the folders that
 # are there to hold documents. A decision is a record in packages/design-system/docs/adr. A measurement or an evaluation
-# belongs in its pull request, a plan in an issue, the reason for a line of code beside it, and anything a command can
-# print nowhere.
+# belongs in its pull request, a plan in an issue, and anything a command can print nowhere.
 
 ls:
   .sh: exists:0

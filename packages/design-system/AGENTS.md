@@ -16,9 +16,9 @@ Package manager is **pnpm**, Node 22 or later.
 
 **Documents hold decisions, and the implementation follows them.** Anything the code can answer is not written down: no
 counts, sizes, timings, lists of files or gates, "not built yet" or "used to be". Name the command that prints it. A
-measurement or an evaluation belongs in the pull request that uses it, a plan belongs in an issue, and the reason for a
-line of code belongs beside it. When a decision changes, change its document in the same pull request, and do not describe
-the old one.
+measurement or an evaluation belongs in the pull request that uses it, and a plan belongs in an issue. Code explains itself
+where it can ([root `AGENTS.md`](../../AGENTS.md)). When a decision changes, change its document in the same pull request,
+and do not describe the old one.
 
 **A new Markdown file fails `pnpm lint:fs`**, except a decision record, a skill, or the `README.md` and `AGENTS.md` of a
 package. The others are named in the root `.ls-lint.yml`, and that list is for what the whole repository should read.

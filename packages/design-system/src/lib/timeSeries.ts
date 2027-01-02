@@ -6,7 +6,7 @@
  * Nothing here reads the clock or the DOM, so every function is a pure
  * function of its arguments and can be tested without a browser.
  */
-import { bisectLeft, bisector, extent } from 'd3-array';
+import { bisectLeft, bisector, extent, range } from 'd3-array';
 import { area, curveLinear, curveMonotoneX, curveStep, line } from 'd3-shape';
 import { normaliseRange, type TimeRange } from './timeRange';
 
@@ -230,46 +230,47 @@ export interface PlotBand {
 /** d3's monotone cubic never goes past a sample. */
 const CURVES = { linear: curveLinear, monotone: curveMonotoneX, step: curveStep } as const satisfies Record<TimeSeriesCurve, unknown>;
 
-/**
- * Places along each run as `linePath` draws it, with a curve cut at least every 4px of the chart's width. A curve only rises or
- * only falls between two readings, so a straight line between two places is never further than that from it, along the chart.
- */
+const lineThrough = (curve: TimeSeriesCurve) => line<PlotPoint>(({ x }) => x, ({ y }) => y).curve(CURVES[curve]);
+const bandThrough = (curve: TimeSeriesCurve) => area<PlotBand>(({ x }) => x, ({ y0 }) => y0, ({ y1 }) => y1).curve(CURVES[curve]);
+
+/** From one place of a curve to the next, in pixels. */
+const STRIDE = 4;
+const stridesInView = (from: number, to: number, width: number) => range(Math.max(from, 0), Math.min(to, width + STRIDE), STRIDE);
+const cubicAt = (t: number, [start, first, second, end]: readonly [number, number, number, number]) =>
+  (1 - t) ** 3 * start + 3 * (1 - t) ** 2 * t * first + 3 * (1 - t) * t ** 2 * second + t ** 3 * end;
+
+/** Stands in for the canvas that d3 draws on, and keeps the places a line goes through. */
+function placeRecorder(width: number) {
+  const places: PlotPoint[] = [];
+  const goTo = (x: number, y: number) => { places.push({ x, y }); };
+  const bezierCurveTo = (_x1: number, y1: number, _x2: number, y2: number, x: number, y: number) => {
+    const start = places.at(-1)!;
+    // d3 puts the handles a third of the way along, so x keeps pace with t.
+    for (const at of stridesInView(start.x, x, width)) goTo(at, cubicAt((at - start.x) / (x - start.x), [start.y, y1, y2, y]));
+    goTo(x, y);
+  };
+  const context = { moveTo: goTo, lineTo: goTo, closePath() {}, bezierCurveTo } as unknown as CanvasRenderingContext2D;
+  return { places, context };
+}
+
+/** Places along each run as `linePath` draws it, close enough together to join with straight lines. */
 export function pointsAlong(segments: ReadonlyArray<readonly PlotPoint[]>, curve: TimeSeriesCurve, width: number): PlotPoint[][] {
   return segments.map((points) => {
-    const along: PlotPoint[] = [];
-    const to = (x: number, y: number) => { along.push({ x, y }); };
-    const pen = {
-      moveTo: to,
-      lineTo: to,
-      closePath() {},
-      bezierCurveTo(_x1: number, y1: number, _x2: number, y2: number, x: number, y: number) {
-        const a = along.at(-1)!;
-        // The reading before the chart's first, or after its last, can be very far from it.
-        const first = Math.max(a.x, 0);
-        for (let at = first; at < Math.min(x, width + 4); at += 4) {
-          // The handles are a third of the way along, so the way along is the same as the way across.
-          const t = (at - a.x) / (x - a.x);
-          const s = 1 - t;
-          to(at, s ** 3 * a.y + 3 * s * s * t * y1 + 3 * s * t * t * y2 + t ** 3 * y);
-        }
-        to(x, y);
-      },
-    };
-    // Only what a curve asks of a canvas.
-    line<PlotPoint>(({ x }) => x, ({ y }) => y).curve(CURVES[curve]).context(pen as unknown as CanvasRenderingContext2D)([...points]);
-    return along;
+    const { places, context } = placeRecorder(width);
+    lineThrough(curve).context(context)([...points]);
+    return places;
   });
 }
 
 /** An SVG path through each unbroken run; runs are separate sub-paths, so gaps stay gaps. A run of one is a dot. */
 export function linePath(segments: ReadonlyArray<readonly PlotPoint[]>, curve: TimeSeriesCurve = 'linear'): string {
-  const path = line<PlotPoint>(({ x }) => x, ({ y }) => y).curve(CURVES[curve]).digits(2);
+  const path = lineThrough(curve).digits(2);
   return segments.map((points) => path([...points]) ?? '').join('');
 }
 
 /** A closed band per unbroken run: along the tops, back along the bottoms. */
 export function areaPath(segments: ReadonlyArray<readonly PlotBand[]>, curve: TimeSeriesCurve = 'linear'): string {
-  const path = area<PlotBand>(({ x }) => x, ({ y0 }) => y0, ({ y1 }) => y1).curve(CURVES[curve]).digits(2);
+  const path = bandThrough(curve).digits(2);
   return segments.map((bands) => path([...bands]) ?? '').join('');
 }
 
