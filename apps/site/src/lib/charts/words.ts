@@ -10,11 +10,12 @@ export function unitOf(column: string): string | undefined {
 }
 /** A column's name without what it is measured in, which is written after each number: `duration_ms` as `duration`. */
 export const plain = (name: string) => name.replace(/(?:[\s_]+\(?|\(|(?=%))(ms|millis\w*|seconds?|secs?|percent|pct|%|days|hours)\)?$/i, '').replaceAll('_', ' ').trim() || name;
+/** A column's name inside a sentence: `Lead time` as `lead time`, and `CPU` as it is. */
+export const inside = (name: string) => plain(name).replace(/^[A-Z](?=[a-z ])/, (letter) => letter.toLowerCase());
 /** The same for columns that are named together, where `Latency (ms)` and `Latency (s)` have to keep what tells them apart. */
-export function plainAll(names: readonly string[]): string[] {
-  const short = names.map(plain);
-  return short.map((one, i) => (short.filter((other) => other === one).length > 1 ? names[i]! : one));
-}
+const all = (names: readonly string[], write: (name: string) => string) => (new Set(names.map(inside)).size === names.length ? names.map(write) : [...names]);
+export const plainAll = (names: readonly string[]) => all(names, plain);
+export const insideAll = (names: readonly string[]) => all(names, inside);
 
 export const write = (value: number, unit?: string) => `${(Math.abs(value) >= 100 ? round : short).format(value)}${(unit && UNITS[unit]) ?? ''}`;
 
