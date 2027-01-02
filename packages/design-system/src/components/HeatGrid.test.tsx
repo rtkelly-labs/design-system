@@ -75,6 +75,13 @@ describe('HeatGrid', () => {
     expect(shown(named('January'))).toBeLessThan(28);
     expect(['Janitor', 'Marching'].map((word) => shown(named(word)))).toEqual([28, 28]);
   });
+  it('leaves out a time at the end that would not end inside the grid', () => {
+    const columns = Array.from({ length: 61 }, (_, i) => `${i % 24}:00`);
+    const { container } = render(<HeatGrid label="Calls" columns={columns} rows={[{ name: 'web', values: columns.map((_, i) => i) }]} />);
+    const written = [...container.querySelectorAll('thead th')].map((head) => head.textContent !== '');
+    expect(written[0]).toBe(true);
+    expect(written.at(-1)).toBe(false);
+  });
   it('says when there is nothing to show', () => {
     render(<HeatGrid label="Errors" columns={columns} rows={[{ name: 'checkout', values: [null, null, Number.NaN] }]} />);
     screen.getByText('No data to show.');

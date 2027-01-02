@@ -1,0 +1,104 @@
+'use client';
+
+import type { HTMLAttributes, RefAttributes } from 'react';
+import { ChartEmpty } from '../lib/ChartFigure';
+import { chartParts } from '../lib/chartParts';
+import { inFull, percent } from '../lib/chartText';
+import { recipe } from '../lib/recipe';
+import { RowChart, type RowPlot } from '../lib/RowChart';
+import { funnelChart as funnelChartMessages } from '../messages/en/observability';
+import type { Labels } from '../messages/messages';
+import { useLocale, useMessages } from './LocaleProvider';
+
+const ROW = 34;
+const BAR = 24;
+
+const funnelChart = recipe({ extend: chartParts });
+
+export interface FunnelChartStep {
+  /** Each step's is its own. */
+  label: string;
+  /** How many got this far. */
+  value: number;
+}
+
+export interface FunnelChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title'> {
+  /** What the steps are of, for a screen reader: `From a visit to a paid plan, in May`. */
+  label: string;
+  /** In the order they are taken, from the top. */
+  steps: readonly FunnelChartStep[];
+  /** How a number is written. Default: in full. */
+  formatValue?: (value: number) => string;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'funnelChart'>;
+}
+
+/**
+ * How many are left after each step of one way through, such as signing up, and where the most give up. The light part of
+ * a row is who the step before it still had. The bars start from one side and not from the middle, because that is how
+ * two lengths can be compared.
+ *
+ * The chart is one tab stop, and Up, Down, Home and End go through its steps.
+ *
+ * For names that are not steps use `BarChart`.
+ *
+ * @example
+ * ```tsx
+ * <FunnelChart
+ *   label="From a visit to a paid plan, in May"
+ *   steps={[
+ *     { label: 'Visited', value: 18_400 },
+ *     { label: 'Signed up', value: 3_120 },
+ *     { label: 'Paid', value: 410 },
+ *   ]}
+ * />
+ * ```
+ */
+export function FunnelChart({ ref, label, steps, formatValue, labels, className, ...props }: FunnelChartProps & RefAttributes<HTMLDivElement>) {
+  const messages = useMessages('funnelChart', funnelChartMessages, labels);
+  const locale = useLocale();
+  const styles = funnelChart();
+  const values = steps.map(({ value }) => (Number.isFinite(value) ? Math.max(0, value) : 0));
+  const first = values[0] ?? 0;
+
+  if (first === 0) {
+    return <ChartEmpty ref={ref} data-slot="funnel-chart" {...props} className={styles.root({ className })} styles={styles}>{messages.empty}</ChartEmpty>;
+  }
+
+  const write = inFull(locale, formatValue);
+  const share = (part: number, whole: number) => percent(part, whole, locale);
+  const lost = values.map((value, i) => (i === 0 || values[i - 1] === 0 ? 0 : 1 - value / values[i - 1]!));
+  const most = lost.reduce((best, each, i) => (each > lost[best]! ? i : best), 0);
+  const finding = lost[most]! > 0 ? messages.most(steps[most - 1]!.label, steps[most]!.label, share(values[most - 1]! - values[most]!, values[most - 1]!)) : messages.still;
+
+  const draw = (at: number, { x }: RowPlot) => (
+    <>
+      {at > 0 && values[at - 1]! > values[at]! ? <rect data-part="lost" x={x(values[at]!)} y={-BAR / 2} width={x(values[at - 1]!) - x(values[at]!)} height={BAR} className="fill-accent-primary/10" /> : null}
+      <rect data-part="left" y={-BAR / 2} width={Math.max(1, x(values[at]!))} height={BAR} className="fill-accent-primary" />
+    </>
+  );
+
+  return (
+    <RowChart
+      ref={ref}
+      data-slot="funnel-chart"
+      {...props}
+      className={styles.root({ className })}
+      styles={styles}
+      label={label}
+      names={steps.map((step) => step.label)}
+      describe={(at) => {
+        const [name, value] = [steps[at]!.label, write(values[at]!)];
+        if (at === 0) return messages.first(name, value);
+        return at === 1 ? messages.second(name, value, share(values[at]!, first)) : messages.step(name, value, share(values[at]!, values[at - 1]!), share(values[at]!, first));
+      }}
+      resting={finding}
+      summary={messages.summary(steps.length, finding)}
+      domain={[0, values.reduce((a, b) => Math.max(a, b))]}
+      axis={false}
+      ends={values.map((value, i) => (i === 0 ? write(value) : messages.end(write(value), share(value, first))))}
+      height={ROW}
+      draw={draw}
+    />
+  );
+}

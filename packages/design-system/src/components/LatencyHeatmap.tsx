@@ -340,7 +340,7 @@ export function LatencyHeatmap(
       if (to) setCursor?.(centre(to[1]));
       return to && { row: rows - 1 - to[0], column: to[1] };
     },
-    select,
+    select: (at) => { setCursor?.(centre(at.column)); select(at); },
   });
   const shown = cellOf(read ?? (onCellSelect ? selected : null));
   const cursorTime = sharedCursor ? sharedCursor.cursor : hover ? centre(hover.column) : null;

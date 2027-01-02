@@ -229,6 +229,8 @@ export const boxPlot = {
     `The line is the median${far && !few ? ', the box holds half of them, and a dot is one far out.' : ' and the box holds half of them.'}${few ? (far ? ' A dot is one far out or, where there is no box, each of them.' : ' Where there is no box, a dot is each of them.') : ''}${past ? ' Any past an edge are counted at the end of the row.' : ''}`,
   /** The same, when there are too few in every row for a box. */
   howFew: 'A dot is one of them, and the line is the median.',
+  /** The same, for a violin, which is wide where many of them are, and for a ridge, which is high there. */
+  howShape: (how: 'wide' | 'high') => `The line is the median. The shape is ${how} where many of them are.`,
   /** One row, read out and written under the chart. The numbers are written already. `far` is how many are far out. */
   row: (name: string, median: string, q1: string, q3: string, far: number, count: number | undefined) =>
     `${name}: median ${median}. Half are from ${q1} to ${q3}.${far === 0 ? '' : ` ${number(far)}${count === undefined ? '' : ` of ${number(count)}`} ${plural(far, 'is', 'are')} far out.`}`,
@@ -242,6 +244,90 @@ export const boxPlot = {
   pastLow: (count: number, least: string) => `+${number(count)}, down to ${least}`,
   /** The chart's description. */
   summary: (rows: number) => `${number(rows)} ${plural(rows, 'row', 'rows')}.`,
+};
+
+export const dumbbellChart = {
+  /** In place of the chart, when there is no number. */
+  empty: 'No data to show.',
+  /** One row, read out and written under the chart. The numbers are written already, and `by` has its sign. */
+  row: (name: string, fromLabel: string, from: string, toLabel: string, to: string, by: string) => `${name}: ${fromLabel} ${from}, ${toLabel} ${to} (${by})`,
+  /** A row that has only one of the two. */
+  half: (name: string, label: string, value: string) => `${name}: ${label} ${value}, and no other`,
+  /** A row that has neither. */
+  none: (name: string) => `${name}: no data`,
+  /** Under the chart, when no row is pointed at. `row` is the one that changed the most, as `row` writes it. */
+  most: (row: string) => `Changed the most: ${row}`,
+  /** The same, when none has changed. */
+  still: 'None changed.',
+  /** The chart's description. `finding` is written by `most`, or is `still`. */
+  summary: (rows: number, finding: string) => `${number(rows)} ${plural(rows, 'row', 'rows')}. ${finding}`,
+};
+
+export const waterfallChart = {
+  /** In place of the chart, when there is no step. */
+  empty: 'No data to show.',
+  /** One step, read out and written under the chart. The numbers are written already, and `by` has its sign. */
+  step: (name: string, by: string, total: string) => `${name}: ${by}, which makes ${total}`,
+  /** A step that is the total so far. */
+  total: (name: string, total: string) => `${name}: ${total}`,
+  /** Under the chart, when no step is pointed at: the one that moved the total the most. */
+  most: (name: string, by: string) => `Moved it the most: ${name}, ${by}`,
+  /** The same, when nothing moved it. */
+  still: 'Nothing changed.',
+  /** What each fill is for, in the key. */
+  more: 'More',
+  less: 'Less',
+  totals: 'Total',
+  /** The chart's description. `finding` is written by `most`, or is `still`. */
+  summary: (steps: number, finding: string) => `${number(steps)} ${plural(steps, 'step', 'steps')}. ${finding}`,
+};
+
+export const funnelChart = {
+  /** In place of the chart, when nobody is at the first step. */
+  empty: 'No data to show.',
+  /** One step, read out and written under the chart. Everything is written already. */
+  step: (name: string, value: string, ofLast: string, ofFirst: string) => `${name}: ${value}, which is ${ofLast} of the step before and ${ofFirst} of the first`,
+  /** The second step, where the one before is the first. */
+  second: (name: string, value: string, ofFirst: string) => `${name}: ${value}, which is ${ofFirst} of the first`,
+  first: (name: string, value: string) => `${name}: ${value}`,
+  /** At the end of a row. `ofFirst` is how much of the first step is left. */
+  end: (value: string, ofFirst: string) => `${value} · ${ofFirst}`,
+  /** Under the chart, when no step is pointed at: between which two the largest share is lost. */
+  most: (from: string, to: string, share: string) => `Most are lost from ${from} to ${to}: ${share}`,
+  /** The same, when none is lost. */
+  still: 'None are lost.',
+  /** The chart's description. `finding` is written by `most`, or is `still`. */
+  summary: (steps: number, finding: string) => `${number(steps)} ${plural(steps, 'step', 'steps')}. ${finding}`,
+};
+
+export const sankeyChart = {
+  /** In place of the chart, when nothing flows. */
+  empty: 'No data to show.',
+  /** One name, read out and written under the chart. `to` and `from` are lists of `end`, and empty at an end of the chart. */
+  node: (name: string, value: string, from: string, to: string) => `${name}: ${value}.${from ? ` From ${from}.` : ''}${to ? ` To ${to}.` : ''}`,
+  /** One of the names something comes from or goes to. */
+  end: (name: string, value: string) => `${name} ${value}`,
+  /** One flow. `share` is how much of what leaves `from` it is. */
+  flow: (from: string, to: string, value: string, share: string) => `${from} to ${to}: ${value}, which is ${share} of ${from}`,
+  /** Under the chart, when nothing is pointed at. `flow` is the largest, as `flow` writes it. */
+  most: (flow: string) => `The largest: ${flow}`,
+  /** After that, when some go back to where they came from. There is no place to draw them. */
+  loops: (count: number) => `${number(count)} ${plural(count, 'goes', 'go')} back to an earlier step and ${plural(count, 'is', 'are')} not drawn.`,
+  /** The chart's description. `finding` is written by `most`. */
+  summary: (names: number, flows: number, finding: string) => `${number(names)} ${plural(names, 'name', 'names')} and ${number(flows)} ${plural(flows, 'flow', 'flows')}. ${finding}`,
+};
+
+export const treemap = {
+  /** In place of the chart, when nothing is over zero. */
+  empty: 'No data to show.',
+  /** One box, read out and written under the chart. `share` is how much of everything it is. */
+  box: (name: string, group: string | undefined, value: string, share: string) => `${name}${group ? `, ${group}` : ''}: ${value}, ${share} of all`,
+  /** The name of a box that stands for the ones too small to draw. */
+  others: (count: number) => `${number(count)} others`,
+  /** Under the chart, when no box is pointed at. `box` is the largest, as `box` writes it. */
+  most: (box: string) => `The largest: ${box}`,
+  /** The chart's description. `finding` is written by `most`. */
+  summary: (boxes: number, finding: string) => `${number(boxes)} ${plural(boxes, 'box', 'boxes')}. ${finding}`,
 };
 
 export const rankChart = {

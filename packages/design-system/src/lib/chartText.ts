@@ -157,6 +157,12 @@ export function thinTicks(ticks: readonly number[], at: (value: number) => numbe
 
 /** A value as it is read out: in full, without the last digits a computer makes up, as in `0.30000000000000004`. */
 export const exact = (value: number, locale: string | undefined) => formatNumber(value, locale, Number.isSafeInteger(value) ? undefined : { maximumSignificantDigits: 15 });
+/** The same for a number that was worked out. Six digits are enough of a fraction, such as a third, and a whole number keeps all of its own. */
+export const inFull = (locale: string | undefined, format?: Write): Write => (value) => withMinus(format ? format(value) : exact(Number(Math.abs(value) < 1000 ? value.toPrecision(6) : value.toFixed(2)), locale));
+/** How much of a whole, with one more digit for a small one: two in a thousand is not none of them. */
+export const percent = (part: number, whole: number, locale: string | undefined) => formatNumber(whole > 0 ? part / whole : 0, locale, { style: 'percent', maximumSignificantDigits: part / whole < 0.1 ? 2 : 3 });
+/** How much more or less: `+4`, `−18`, and `0`. */
+export const change = (write: Write): Write => (value) => `${value > 0 ? '+' : value < 0 ? '−' : ''}${write(Math.abs(value))}`;
 
 /** The numbers of an axis whose words are between its ends and clear of the one before, for one that does not start or end on a number, such as time. */
 export function insideTicks(measure: TextWidth, ticks: readonly number[], at: (value: number) => number, write: Write, [from, to]: readonly [number, number]): number[] {
