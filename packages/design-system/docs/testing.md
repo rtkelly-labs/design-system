@@ -37,13 +37,13 @@ Read what survived, not the score, and expect some of it not to matter.
 
 ## What the nightly exploration finds
 
-`exploration.yml` uses one area of the package at random each night: every story, for a minute each, in both directions and
-themes, at phone width and narrower, and with larger text, high contrast and large targets. The next night has the next
-area, and all of them take about two weeks. Every other component gets one story for 20 seconds, at full and phone width,
-so a new fault in it need not wait for its turn. To ask for an area or one component now, start the workflow with its
-name, or run `pnpm test:explore --area overlays`. What it asks is about states and transitions, not whether the data shown is right. It also runs the
-layout walk and a long property campaign beside it. It blocks nothing. The run's summary holds the report: for each
-finding, the rule, the component and its file, what the page was like, the steps, what focus and the popups did moment by moment
+`exploration.yml` uses one area of the package at random each night: every story, in both directions and themes, at
+phone width and narrower, and with larger text, high contrast and large targets. The next night has the next area. Every
+other component gets a short look at one story, at full and phone width, so a new fault in it need not wait for its
+turn. To ask for an area or one component now, start the workflow with its name, or run `pnpm test:explore --area
+overlays`. What it asks is about states and transitions, not whether the data shown is right. It also runs the layout
+walk and a long property campaign beside it. It blocks nothing. The run's summary holds the report: for each finding,
+the rule, the component and its file, what the page was like, the steps, what focus and the popups did moment by moment
 where the rule is about those, and the command that explores it again.
 
 - **A finding is explored again.** One that comes back gets an issue labelled `exploration`, up to a limit each night.

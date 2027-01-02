@@ -95,8 +95,8 @@ suite('a finding', () => {
 
   it('is seen again for as long as it was looked for, in the area the report names', () => {
     const findings = group([found({ seconds: 60 })]);
-    expect(report({ findings, runs: [run()], area: 'Components/Overlays' })).toMatch(/\*\*Components\/Overlays\*\*[^]*--as ltr --seconds 60/);
-    expect(report({ findings, runs: [run()] })).not.toContain('every story in every view');
+    expect(report({ findings, runs: [run()], area: 'Components/Overlays' })).toMatch(/\*\*Components\/Overlays\*\*, every story in each of these views: left to right\.[^]*--as ltr --seconds 60/);
+    expect(report({ findings, runs: [run()] })).not.toContain('every story');
   });
 
   it('does not claim to have come back when it could not be explored again', () => {

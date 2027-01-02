@@ -217,7 +217,7 @@ export function report({ findings, runs, known = [], commit, run, area }) {
   return [
     '# Exploration',
     '',
-    ...(area ? [`**${area}**, every story in every view.`, ''] : []),
+    ...(area ? [`**${area}**, every story in each of these views: ${[...new Set(runs.map(({ as }) => nameOf(as)))].join(', ')}.`, ''] : []),
     `${runs.length} runs over ${new Set(runs.map((one) => one.component)).size} components, ${actions.toLocaleString('en')} random actions. ${count(0)} met nothing, ${count(2)} broke a rule, ${errors.length} could not run.`,
     '',
     ...(fresh.length ? ['| To follow up | Met again | Story |', '|---|---|---|', ...fresh.map((one) => `| ${title(one)} | ${one.again} of ${one.tries} | \`${one.story}\` |`), ''] : ['Nothing new.', '']),
