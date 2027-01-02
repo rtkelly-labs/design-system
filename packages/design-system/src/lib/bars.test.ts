@@ -21,6 +21,15 @@ describe('placeBars', () => {
     }));
   });
 
+  it('keeps the series in the order it is given, whichever the first label has', async () => {
+    await fc.assert(fc.property(rows, fc.shuffledSubarray(['x', 'y', 'z', 'nobody']), (data, order) => {
+      const { series, categories } = placeBars(data, false, order);
+      expect(series.filter((name) => order.includes(name))).toEqual(order.filter((name) => series.includes(name)));
+      expect([...series].sort()).toEqual([...new Set(data.map((row) => row.series))].sort());
+      expect(categories).toEqual([...new Set(data.map((row) => row.label))]);
+    }));
+  });
+
   it('never puts two bars side by side in one place', async () => {
     await fc.assert(fc.property(rows, (data) => {
       const { places, slots } = placeBars(data, false);

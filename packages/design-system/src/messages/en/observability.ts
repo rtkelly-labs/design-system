@@ -275,9 +275,12 @@ export const scatterChart = {
   range: (from: string, to: string) => `${from} to ${to}`,
   /** How many the strongest shade is for, in the key. */
   over: (from: string) => `${from} and over`,
-  /** The chart's description. `count` is written by `count`, and `selected` by `point`. */
-  summary: (count: string, xLabel: string, yLabel: string, selected: string | undefined) =>
-    `${count}. ${xLabel} across, ${yLabel} up.${selected === undefined ? '' : ` Selected: ${selected}`}`,
+  /** Which way the trend goes, under the chart and in its description. `none` is for points with no clear direction. */
+  trend: (xLabel: string, yLabel: string, way: 'up' | 'down' | 'none') =>
+    way === 'none' ? `No clear trend between ${xLabel} and ${yLabel}` : `Trend: higher ${xLabel}, ${way === 'up' ? 'higher' : 'lower'} ${yLabel}`,
+  /** The chart's description. `count` is written by `count`, `selected` by `point`, and `trend` by `trend`. */
+  summary: (count: string, xLabel: string, yLabel: string, selected: string | undefined, trend?: string) =>
+    `${count}. ${xLabel} across, ${yLabel} up.${trend === undefined ? '' : ` ${trend}.`}${selected === undefined ? '' : ` Selected: ${selected}`}`,
 };
 
 type ServiceKindName = 'service' | 'database' | 'queue' | 'external';
@@ -430,6 +433,14 @@ export const timeSeriesChart = {
     `${timestamp} UTC. ${rows.map(([series, value]) => `${series} ${value}`).join(', ')}.`,
   /** In the description: one series. The values are written already, with their unit. */
   summarySeries: (series: string, min: string, max: string, latest: string) => `${series}: min ${min}, max ${max}, latest ${latest}.`,
+  /** In the key: the band behind a line. */
+  usual: 'Usual range',
+  /** In the tooltip: what is usual at this time. The ends are written already. */
+  usualRange: (low: string, high: string) => `usual ${low} to ${high}`,
+  /** Read out for the chosen time: a value beside what is usual then. All are written already. */
+  usualValue: (value: string, low: string, high: string, where: 'below' | 'inside' | 'above') => `${value}, ${where === 'inside' ? 'in' : where} the usual ${low} to ${high}`,
+  /** In the description: how many samples were not usual, of those where it is known. */
+  summaryUsual: (outside: number, samples: number) => (outside === 0 ? 'Always in its usual range.' : `Outside its usual range at ${number(outside)} of ${number(samples)} samples.`),
   /** In the description: a series with no sample in the range. */
   summaryNoData: (series: string) => `${series}: no data.`,
   /** In the description, after a series that goes over the danger threshold. */

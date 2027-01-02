@@ -426,7 +426,7 @@ export function LogViewer(
           <span aria-hidden="true" className={styles.toggle()}>{open ? <ChevronDownIcon /> : <ChevronRightIcon />}</span>
           <time dir="auto" dateTime={new Date(entry.time).toISOString()} className={styles.time()}>{stamp}</time>{' '}
           <span className={styles.severity()}><SeverityBadge severity={entry.severity} className="px-1 py-0 border" /></span>{' '}
-          {hasServices ? <span className={styles.service()} title={entry.service}>{entry.service ?? ''}</span> : null}{' '}
+          {hasServices ? <span dir="auto" className={styles.service()} title={entry.service}>{entry.service ?? ''}</span> : null}{' '}
           <Highlighted text={entry.message} query={query} className={styles.body()} />
         </button>
         {open ? (
@@ -436,8 +436,8 @@ export function LogViewer(
               <dl className={styles.fields()}>
                 {fields.map(([key, value]) => (
                   <div key={key} className="contents">
-                    <dt className={styles.key()}>{key}</dt>
-                    <dd className={styles.value()}>{String(value)}</dd>
+                    <dt className={styles.key()}><bdi>{key}</bdi></dt>
+                    <dd className={styles.value()}><bdi>{String(value)}</bdi></dd>
                   </div>
                 ))}
                 {entry.traceId ? (

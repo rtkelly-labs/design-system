@@ -349,6 +349,81 @@ describe('TimeSeriesChart', () => {
       expect(summary.textContent).toContain('deploy v42 at Oct 22 13:25:00 UTC.');
     });
 
+    describe('with what is usual', () => {
+      const usual = [[t(50), 10, 30], [t(40), 30, 40], [t(30), null, null], [t(20), 20, 30], [t(10), 20, 30]] as const;
+      const withUsual: TimeSeries[] = [{ ...latency[0]!, usual }, latency[1]!];
+      const summary = () => document.getElementById(plot().getAttribute('aria-describedby')!)!.textContent;
+
+      it('draws a band that breaks where it is not known, marks what is outside it, and has a key', () => {
+        const { container } = render(<TimeSeriesChart series={withUsual} range={range} />);
+        const bands = container.querySelectorAll('[data-part="usual"]');
+        expect([...bands].map((band) => band.getAttribute('data-series'))).toEqual(['p50']);
+        expect(bands[0]!.getAttribute('d')!.match(/M/g)).toHaveLength(2);
+        expect(container.querySelectorAll('[data-part="unusual"]')).toHaveLength(1);
+        expect(container.querySelector('[data-part="usual-key"]')!.textContent).toBe('Usual range');
+        expect(summary()).toContain('p50: min 20 ms, max 25 ms, latest 21 ms. Outside its usual range at 1 of 4 samples. p99:');
+      });
+
+      it('says what is usual at the chosen time', () => {
+        const { container } = render(<TimeSeriesChart series={withUsual} range={range} />);
+        fireEvent.keyDown(plot(), { key: 'Home' });
+        expect(plot().getAttribute('aria-valuetext')).toContain('p50 20 ms, in the usual 10 to 30 ms, p99 120 ms');
+        fireEvent.keyDown(plot(), { key: 'ArrowRight' });
+        expect(plot().getAttribute('aria-valuetext')).toContain('p50 22 ms, below the usual 30 to 40 ms');
+        expect(container.querySelector('[data-part="usual-readout"]')!.textContent).toBe('usual 30 to 40 ms');
+      });
+
+      it('has room for the whole band, and none of it without one or on stacked areas', () => {
+        const high = [{ ...latency[0]!, usual: [[t(50), 900, 1000], [t(10), 900, 1000]] as const }];
+        const { container, rerender } = render(<TimeSeriesChart series={high} range={range} />);
+        expect([...container.querySelectorAll('[data-part="y-tick"]')].at(-1)!.textContent).toBe('1k');
+        for (const chart of [<TimeSeriesChart key="a" series={latency} range={range} />, <TimeSeriesChart key="b" series={withUsual} range={range} variant="stacked" />]) {
+          rerender(chart);
+          expect(container.querySelector('[data-part^="usual"], [data-part="unusual"]')).toBeNull();
+          expect(summary()).not.toContain('usual');
+        }
+      });
+
+      it('has room for a band that is only known on both sides of the range', () => {
+        const wide = [{ id: 'a', label: 'a', points: [[t(30), 10]] as const, usual: [[t(50), 100, 200], [t(10), 100, 200]] as const }];
+        const { container } = render(<TimeSeriesChart series={wide} range={{ from: t(34), to: t(26) }} />);
+        expect(Number([...container.querySelectorAll('[data-part="y-tick"]')].at(-1)!.textContent)).toBeGreaterThanOrEqual(200);
+      });
+
+      it('marks each sample for itself where two are at one time', () => {
+        const twice = [{ id: 'a', label: 'a', points: [[t(30), 15], [t(30), 90], [t(30), 95]] as const, usual: [[t(50), 10, 20], [t(10), 10, 20]] as const }];
+        const { container } = render(<TimeSeriesChart series={twice} range={range} />);
+        expect(container.querySelectorAll('[data-part="unusual"]')).toHaveLength(2);
+        expect(summary()).toContain('Outside its usual range at 2 of 3 samples.');
+      });
+
+      it('leaves a gap that starts at the moment of a known range', () => {
+        const broken = [{ id: 'a', label: 'a', points: [50, 30, 25, 20, 10].map((ago) => [t(ago), 15] as const), usual: [[t(50), 10, 20], [t(30), 10, 20], [t(30), null, null], [t(20), 10, 20], [t(10), 10, 20]] as const }];
+        const { container } = render(<TimeSeriesChart series={broken} range={range} points="all" />);
+        const [from, known, , again, to] = [...container.querySelectorAll('[data-part="point"]')].map((dot) => Number(dot.getAttribute('cx')));
+        const pieces = container.querySelector('[data-part="usual"]')!.getAttribute('d')!.split('M').slice(1).map((piece) => [...piece.matchAll(/(-?[\d.]+),/g)].map(([, x]) => Number(x)));
+        expect(pieces.map((xs) => [Math.min(...xs), Math.max(...xs)])).toEqual([[from, known], [again, to]]);
+      });
+
+      it('draws the band where it says the usual is, on any axis and curve', () => {
+        // The sample is at the top of what is usual halfway, so the band has to pass through it.
+        const sparse = [{ id: 'a', label: 'a', points: [[t(30), 505]] as const, usual: [[t(50), 1, 10], [t(10), 100, 1000]] as const }];
+        for (const yScale of ['linear', 'log'] as const) for (const curve of ['linear', 'step', 'monotone'] as const) {
+          const { container, unmount } = render(<TimeSeriesChart series={sparse} range={range} yScale={yScale} curve={curve} points="all" />);
+          const dot = container.querySelector('[data-series="a"] circle')!;
+          const at = `${Number(dot.getAttribute('cx'))},${Number(dot.getAttribute('cy'))}`;
+          const numbers = (text: string) => [...text.matchAll(/-?[\d.]+,-?[\d.]+/g)].map(([pair]) => pair.split(',').map((one) => Number(one).toFixed(1)).join());
+          expect(numbers(container.querySelector('[data-part="usual"]')!.getAttribute('d')!), `${yScale} ${curve}`).toContain(numbers(at)[0]);
+          unmount();
+        }
+      });
+
+      it('goes with its series when that is hidden', () => {
+        const { container } = render(<TimeSeriesChart series={withUsual} range={range} defaultHiddenSeries={['p50']} />);
+        expect(container.querySelector('[data-part^="usual"]')).toBeNull();
+      });
+    });
+
     it('compacts and drops the axes', () => {
       const compact = render(<TimeSeriesChart series={latency} range={range} density="compact" unit="ms" />).container;
       expect(compact.querySelector('[data-slot="time-series-chart"]')!.getAttribute('data-density')).toBe('compact');

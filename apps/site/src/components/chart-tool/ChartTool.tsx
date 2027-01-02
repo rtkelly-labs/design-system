@@ -9,7 +9,7 @@ import { exampleIn } from '@/lib/charts/examples';
 import { finding } from '@/lib/charts/finding';
 import { median, quantile } from '@/lib/charts/maths';
 import { arrange, columnsOf, detail, marks, measured, questions, subjectOf, type Arranged, type Columns, type Detail, type Every, type Focus, type How, type Question } from '@/lib/charts/questions';
-import { answerTo, given, parseRows, read, type Answer, type Reading } from '@/lib/charts/read';
+import { answerTo, fewestFirst, given, parseRows, read, type Answer, type Reading } from '@/lib/charts/read';
 import { SAMPLES } from '@/lib/charts/samples';
 import { loudest, specOf, type Added } from '@/lib/charts/spec';
 import { extras, shortlist, type Kind, type Option, type Row } from '@/lib/charts/tree';
@@ -298,7 +298,7 @@ function Finish({ source, asked, option, on, setOn, add, headline, setHeadline }
   const [number, time] = [first('number'), first('time')];
   const groups = facts.fields.filter((field) => field.kind === 'name' || field.kind === 'place');
   // Where there is a chart for each of one, the bars are the other, which has more.
-  const named = facts.shape === 'grid' ? groups.toSorted((a, b) => a.distinct - b.distinct)[1]?.name : groups[0]?.name;
+  const named = facts.shape === 'grid' ? fewestFirst(facts)[1] : groups[0]?.name;
   const lined = option.name.startsWith('One line');
   const moments = time ? [...new Set(rows.map((row) => String(row[time])))].sort() : [];
   const from = source.added;
