@@ -1,6 +1,6 @@
 'use client';
 
-import { cloneElement, useState, useSyncExternalStore } from 'react';
+import { cloneElement, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ButtonHTMLAttributes, HTMLAttributes, MouseEvent, ReactElement, ReactNode, RefAttributes } from 'react';
 import { usePopupRef } from './dialogPopupRef';
 import { AccessibilityIcon } from '../icons';
@@ -152,6 +152,18 @@ export function DisplayPanel({
   const [open, setOpen] = useState(defaultOpen);
   const [before, setBefore] = useState(now);
 
+  // The phone's dialog gives focus back to what had it, read here before the dialog takes it. Where nothing had it, as when
+  // the page opens with the panel, or that has gone since, the button gets it.
+  const had = useRef<Element | null>(null);
+  useLayoutEffect(() => {
+    if (phone && open) had.current = document.activeElement;
+  }, [phone, open]);
+  const finalFocus = useRef<HTMLElement | null>(null);
+  // Each time, the last being as it closes: either may have been replaced while it was open.
+  useLayoutEffect(() => {
+    finalFocus.current = had.current instanceof HTMLElement && had.current !== document.body && had.current.isConnected ? had.current : opener.current;
+  });
+
   const change = (next: boolean) => {
     setOpen(next);
     if (next) {
@@ -225,7 +237,7 @@ export function DisplayPanel({
         title={title}
         open={open}
         onOpenChange={change}
-        finalFocus={opener}
+        finalFocus={finalFocus}
         footer={<Button variant="primary" onClick={() => change(false)}>{messages.done}</Button>}
         className={className}
         labels={closeLabels}
