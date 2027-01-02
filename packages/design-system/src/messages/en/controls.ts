@@ -115,6 +115,8 @@ export const displaySettings = {
   groupResetLabel: (heading: string) => `${heading} back to standard`,
   /** The name of the box that shows what each setting changes. */
   sample: 'Sample',
+  /** The name of the sample of code. */
+  sampleCode: 'Sample code',
   /** The comment in the sample of code. */
   sampleComment: '// One retry, then give up.',
   /** The name of the sample chart. */
