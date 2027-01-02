@@ -2,6 +2,7 @@
 
 import { scaleLinear, scaleLog, scaleTime } from '@visx/scale';
 import {
+  Fragment,
   useCallback,
   useId,
   useMemo,
@@ -46,13 +47,14 @@ import {
 } from '../lib/timeSeries';
 import { timeSeriesChart as timeSeriesChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
+import { besideUsual, cleanUsual, usualAlong } from '../lib/usual';
 import { clearOfLines, HALO, insideTicks, LINE, placeLevels, placeNotes, thinTicks, widest } from '../lib/chartText';
 import { useTextWidth } from '../hooks/useTextWidth';
 import { ChartTooltip } from './ChartTooltip';
 import { useMessages } from './LocaleProvider';
 import { useTimeCursor, useTimeRange } from './TimeRange';
 
-export type { TimeSeries, TimeSeriesCurve, TimeSeriesPoint } from '../lib/timeSeries';
+export type { TimeSeries, TimeSeriesCurve, TimeSeriesPoint, TimeSeriesUsual } from '../lib/timeSeries';
 
 /** A horizontal line the values should stay under. */
 export interface TimeSeriesThreshold {
@@ -110,6 +112,8 @@ const FALLBACK_WIDTH = 640;
 /** A drag narrower than this many pixels is a click, not a zoom. */
 const MIN_BRUSH = 4;
 const TOOLTIP_WIDTH = 196;
+/** How strong the band for what is usual is. */
+const USUAL = 0.18;
 
 /**
  * Series colours, cycling, addressed by role — and only two of them.
@@ -179,6 +183,7 @@ const timeSeriesChart = recipe({
     mark: 'type-label tabular-nums',
     legend: 'flex flex-wrap gap-1.5',
     toggle: 'inline-flex cursor-pointer items-center gap-1.5 border border-edge-default px-2 py-0.5 roomy:min-h-control-xs text-content-primary transition-colors hover:bg-surface-raised motion-reduce:transition-none aria-[pressed=false]:text-content-muted aria-[pressed=false]:line-through',
+    key: 'inline-flex items-center gap-1.5 px-1 text-content-secondary',
     readout: 'flex items-center justify-between gap-3 tabular-nums',
   },
   variants: {
@@ -292,6 +297,9 @@ export interface TimeSeriesChartProps extends Omit<HTMLAttributes<HTMLDivElement
  * moment — and a drag zooms them all. Outside one it works from its own
  * `range` and a cursor of its own.
  *
+ * A series can have a band for what is usual for it. Its samples outside the band
+ * are marked, and the readout says what is usual at each.
+ *
  * The plot is a single tab stop with slider semantics: Left and Right step the
  * cursor sample by sample, Home and End jump to the ends, Escape clears it, and
  * the value text reads every visible series at that moment. Min, max and
@@ -362,9 +370,9 @@ export function TimeSeriesChart(
       const tone: Tone = colorStrategy === 'emphasis'
         ? (entry.id === emphasised ? SERIES_TONES[0] : MUTED_TONE)
         : entry.tone ? NAMED_TONES[entry.tone] : cycled;
-      return { ...entry, points: cleanPoints(entry.points), tone: { ...tone, readerDash: READER_DASHES[index % READER_DASHES.length] } };
+      return { ...entry, points: cleanPoints(entry.points), usual: entry.usual && variant !== 'stacked' ? cleanUsual(entry.usual) : [], tone: { ...tone, readerDash: READER_DASHES[index % READER_DASHES.length] } };
     }),
-    [series, colorStrategy, emphasised],
+    [series, variant, colorStrategy, emphasised],
   );
   const domain = useMemo(() => resolveTimeDomain(rangeProp, shared?.range, all), [rangeProp, shared?.range, all]);
 
@@ -372,7 +380,12 @@ export function TimeSeriesChart(
     if (!domain) return [];
     return all
       .filter((entry) => !hidden.has(entry.id))
-      .map((entry) => ({ ...entry, inRange: pointsInRange(entry.points, domain), drawn: clipPoints(entry.points, domain) }));
+      .map((entry) => {
+        const inRange = pointsInRange(entry.points, domain);
+        // The samples with something usual beside them, and whether each is outside it.
+        const judged = inRange.flatMap((point) => { const found = point[1] === null ? undefined : besideUsual(entry.usual, point[0], point[1]); return found ? [{ point, outside: found.where !== 'inside' }] : []; });
+        return { ...entry, inRange, drawn: clipPoints(entry.points, domain), band: usualAlong(entry.usual, domain, judged.map(({ point }) => point[0])), judged: judged.length, unusual: judged.filter(({ outside }) => outside).map(({ point }) => point) };
+      });
   }, [all, hidden, domain]);
   const hasData = visible.some((entry) => entry.inRange.some(([, value]) => plottable(value)));
   const annotationsInDomain = useMemo(
@@ -397,6 +410,7 @@ export function TimeSeriesChart(
       }));
     } else {
       visible.forEach((entry) => entry.inRange.forEach(([, value]) => { if (value !== null) values.push(value); }));
+      visible.forEach((entry) => entry.band.forEach(([, low, high]) => { if (low !== null) values.push(low, high!); }));
     }
     const levels = thresholds.map((threshold) => threshold.value);
     const explicit = Array.isArray(yDomain) && Number.isFinite(yDomain[0]) && Number.isFinite(yDomain[1]) && yDomain[0] !== yDomain[1]
@@ -462,7 +476,7 @@ export function TimeSeriesChart(
       const marks = layer
         .filter((point) => defined(point) && domain !== null && point.time >= domain.from && point.time <= domain.to)
         .map((point) => ({ time: point.time, value: point.value as number, x: xScale(point.time), y: y.pos(point.y1) }));
-      return { entry, bands, lines, marks };
+      return { entry, bands, lines, marks, usual: [], unusual: [] };
     }
     const runs = splitRuns([...entry.drawn], ([, value]) => plottable(value));
     const lines: PlotPoint[][] = runs.map((run) => run.map(([time, value]) => ({ x: xScale(time), y: y.pos(value as number) })));
@@ -470,7 +484,9 @@ export function TimeSeriesChart(
     const marks = entry.inRange
       .filter(([, value]) => plottable(value))
       .map(([time, value]) => ({ time, value: value as number, x: xScale(time), y: y.pos(value as number) }));
-    return { entry, bands, lines, marks };
+    const usual: PlotBand[][] = splitRuns(entry.band, ([, low]) => low !== null).map((run) => run.map(([time, low, high]) => ({ x: xScale(time), y0: y.pos(low!), y1: y.pos(high!) })));
+    const unusual = entry.unusual.filter(([, value]) => plottable(value)).map(([time, value]) => ({ x: xScale(time), y: y.pos(value as number) }));
+    return { entry, bands, lines, marks, usual, unusual };
   }), [visible, stacked, xScale, y, variant, log, domain, plottable]);
   // The emphasised series is drawn last, so it sits on top.
   const drawOrder = colorStrategy === 'emphasis'
@@ -516,8 +532,17 @@ export function TimeSeriesChart(
   }, [cursorInDomain, cursor, stacked, stepTimes, visible]);
 
   const describeValue = (value: number | null, entryUnit: string | undefined) => (value === null ? messages.noValue : withUnit(formatValue(value), entryUnit ?? unit));
+  // What is usual at the time that is read out, for the series where it is known.
+  const beside = new Map((readout?.rows ?? []).flatMap(({ entry, time, value }) => {
+    const found = time === null || value === null ? undefined : besideUsual(entry.usual, time, value);
+    return found ? [[entry.id, { where: found.where, low: formatValue(found.low), high: describeValue(found.high, entry.unit) }] as const] : [];
+  }));
   const readoutText = readout
-    ? messages.readout(formatTimestamp(readout.time), readout.rows.map((row) => [row.entry.label, describeValue(row.value, row.entry.unit)] as const))
+    ? messages.readout(formatTimestamp(readout.time), readout.rows.map((row) => {
+        const usual = beside.get(row.entry.id);
+        const value = describeValue(row.value, row.entry.unit);
+        return [row.entry.label, usual ? messages.usualValue(value, usual.low, usual.high, usual.where) : value] as const;
+      }))
     : '';
 
   const summary = useMemo(() => {
@@ -527,7 +552,7 @@ export function TimeSeriesChart(
       if (!stats) return [messages.summaryNoData(entry.label)];
       const write = (value: number) => withUnit(formatValue(value), entry.unit ?? unit);
       const said = messages.summarySeries(entry.label, write(stats.min), write(stats.max), write(stats.latest));
-      return Number.isFinite(dangerLevel) && stats.max > dangerLevel ? [said, messages.summaryBreach] : [said];
+      return [said, ...(entry.judged > 0 ? [messages.summaryUsual(entry.unusual.length, entry.judged)] : []), ...(Number.isFinite(dangerLevel) && stats.max > dangerLevel ? [messages.summaryBreach] : [])];
     });
     const lines = thresholds.map((threshold) => messages.summaryThreshold(threshold.intent, threshold.label, withUnit(formatValue(threshold.value), unit)));
     const notes = annotationsInDomain.map((note) => messages.summaryAnnotation(note.label, formatTimestamp(note.time)));
@@ -604,7 +629,7 @@ export function TimeSeriesChart(
   const areaOpacity = fillOpacity ?? (variant === 'stacked' ? 0.35 : 0.2);
   const markerRadius = compact ? 1.75 : 2.25;
   const cursorX = cursorInDomain && cursor !== null ? xScale(cursor) : null;
-  const tooltipHeight = readout ? 34 + readout.rows.length * 17 : 0;
+  const tooltipHeight = readout ? 34 + (readout.rows.length + beside.size) * 17 : 0;
   const tooltipX = cursorX === null ? 0 : cursorX + 12 + TOOLTIP_WIDTH > innerWidth ? cursorX - 12 - TOOLTIP_WIDTH : cursorX + 12;
   const brush = drag && Math.abs(drag.end - drag.start) >= 1 ? { x: Math.min(drag.start, drag.end), width: Math.abs(drag.end - drag.start) } : null;
   const breaching = Number.isFinite(dangerLevel) && visible.some((entry) => entry.inRange.some(([, value]) => value !== null && value > dangerLevel));
@@ -625,6 +650,7 @@ export function TimeSeriesChart(
   const drawnLines = [...seriesLines, ...sortedNotes.map((note) => [0, innerHeight].map((at) => ({ x: xScale(note.time), y: at })))];
   const levelEnds = levelAt.map((words) => (words ? clearOfLines(drawnLines, measure(words.text, true), words.y, innerWidth - 4) : 0));
 
+  const banded = geometry.filter((g) => g.usual.length > 0);
   const legendButtons = series.length && (legend === 'top' || legend === 'bottom') ? (
     <div role="group" aria-label={messages.series(label)} data-part="legend" className={styles.legend()}>
       {all.map((entry) => (
@@ -633,6 +659,12 @@ export function TimeSeriesChart(
           {entry.label}
         </button>
       ))}
+      {banded.length > 0 ? (
+        <span data-part="usual-key" className={styles.key()}>
+          <svg aria-hidden="true" width={16} height={12} className="shrink-0"><rect width={16} height={12} className={(banded.length > 1 ? SERIES_TONES[2] : banded[0]!.entry.tone).fill} fillOpacity={USUAL} /></svg>
+          {messages.usual}
+        </span>
+      ) : null}
     </div>
   ) : null;
 
@@ -716,13 +748,18 @@ export function TimeSeriesChart(
                 })}
 
                 <g clipPath={`url(#${clipId})`}>
-                  {drawOrder.map(({ entry, bands, lines, marks }) => (
+                  {/* Under every line, whichever series it is for. */}
+                  {drawOrder.map(({ entry, usual }) => (usual.length > 0 ? (
+                    <path key={entry.id} data-part="usual" data-series={entry.id} d={areaPath(usual, 'linear')} className={entry.tone.fill} fillOpacity={USUAL} />
+                  ) : null))}
+                  {drawOrder.map(({ entry, bands, lines, marks, unusual }) => (
                     <g key={entry.id} data-series={entry.id}>
                       {bands.length ? <path data-part="area" d={areaPath(bands, curve)} className={entry.tone.fill} fillOpacity={areaOpacity} /> : null}
                       <path data-part="line" d={linePath(lines, curve)} className={cn('fill-none', entry.tone.stroke, READER_DASH)} style={readerDash(entry.tone)} strokeDasharray={entry.tone.dash} strokeWidth={strokeWidth} strokeLinejoin="round" strokeLinecap="round" />
                       {pointMarkers === 'all'
                         ? marks.map((mark) => <circle key={mark.time} data-part="point" cx={mark.x} cy={mark.y} r={markerRadius} className={entry.tone.fill} />)
                         : null}
+                      {unusual.map((mark, i) => <circle key={`u-${i}`} data-part="unusual" cx={mark.x} cy={mark.y} r={markerRadius + 0.5} className={entry.tone.fill} />)}
                       {!stacked && Number.isFinite(dangerLevel)
                         ? marks.map((mark) => (mark.value > dangerLevel ? (
                             <circle key={`b-${mark.time}`} data-part="breach" cx={mark.x} cy={mark.y} r={markerRadius + 0.5} className="fill-intent-danger" />
@@ -792,13 +829,16 @@ export function TimeSeriesChart(
                   <foreignObject x={tooltipX} y={0} width={TOOLTIP_WIDTH} height={tooltipHeight} data-part="tooltip" className="pointer-events-none overflow-visible">
                     <ChartTooltip title={messages.time(formatTimestamp(readout.time))} className="w-full">
                       {readout.rows.map((row) => (
-                        <div key={row.entry.id} className={styles.readout()}>
+                        <Fragment key={row.entry.id}>
+                        <div className={styles.readout()}>
                           <span className="flex min-w-0 items-center gap-1.5">
                             <Swatch tone={row.entry.tone} />
                             <span className="truncate">{row.entry.label}</span>
                           </span>
                           <span>{describeValue(row.value, row.entry.unit)}</span>
                         </div>
+                        {beside.has(row.entry.id) ? <p data-part="usual-readout" className="m-0 text-right text-content-muted">{messages.usualRange(beside.get(row.entry.id)!.low, beside.get(row.entry.id)!.high)}</p> : null}
+                        </Fragment>
                       ))}
                     </ChartTooltip>
                   </foreignObject>

@@ -47,10 +47,18 @@ export const SAMPLES: Readonly<Record<'Engineering' | 'Anything else', readonly 
     },
     { file: 'service-calls.csv', about: 'Which service calls which', text: () => csv('From,To,Calls', [['web', 'checkout', 900], ['web', 'search', 700], ['web', 'identity', 400], ['checkout', 'billing', 380], ['checkout', 'identity', 420], ['billing', 'ledger', 200], ['search', 'index', 640], ['billing', 'mail', 90]]) },
     { file: 'incident.csv', about: 'What happened in an incident', text: () => csv('Time,What', [['2026-10-18T09:02', 'Error rate passed 5%'], ['2026-10-18T09:05', 'On-call paged'], ['2026-10-18T09:21', 'Deploy rolled back'], ['2026-10-18T09:40', 'Errors back to normal']]) },
+    {
+      file: 'errors-by-day.csv', about: 'Errors by service and weekday',
+      text: () => { const roll = dice(31); return csv('Service,Weekday,Errors', ['checkout', 'search', 'payments', 'accounts', 'mail', 'exports'].flatMap((service, s) => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, d) => [service, day, Math.round([14, 9, 11, 5, 3, 6][s]! * (d > 4 ? 0.3 : 1) * (0.6 + roll() * 0.8) + (service === 'checkout' && day === 'Thu' ? 31 : 0) + (service === 'exports' && day === 'Mon' ? 18 : 0))] as const))); },
+    },
+    {
+      file: 'responses.csv', about: 'Size and time of 1,500 responses',
+      text: () => { const roll = dice(83); return csv('Kilobytes,Milliseconds', times(1500, (i) => { const size = skewed(roll, i % 5 === 0 ? 420 : 90, 1); return [Math.round(size), Math.round(skewed(roll, 40 + size * 0.5 + (roll() < 0.02 ? 320 : 0), 0.5))]; })); },
+    },
     { file: 'source-files.csv', about: 'Lines and commits in each file', text: () => { const roll = dice(3); return csv('File,Lines,Commits', times(42, (i) => { const lines = Math.round(40 + roll() ** 2 * 900); return [`${['cart', 'auth', 'search', 'mail', 'admin', 'pay'][i % 6]}/file${i + 1}.ts`, lines, Math.round(3 + lines * 0.05 * (0.4 + roll()))]; })); } },
   ],
   'Anything else': [
-    { file: 'orders.csv', about: 'Orders each day', event: { time: '2026-10-18', label: 'New checkout' }, limit: 800, text: () => { const roll = dice(7); return csv('Day,Orders', times(30, (i) => [`2026-10-${pad(i + 1)}`, Math.round(400 + i * 9 + Math.sin(i * 0.9) * 50 + (i > 17 ? 150 : 0) + roll() * 60)])); } },
+    { file: 'orders.csv', about: 'Orders each day', event: { time: '2026-10-18', label: 'New checkout' }, limit: 800, text: () => { const roll = dice(7); return csv('Day,Orders', times(70, (i) => { const day = new Date(Date.UTC(2026, 7, 22 + i)); return [day.toISOString().slice(0, 10), Math.round((480 + i * 2) * (day.getUTCDay() % 6 === 0 ? 0.7 : 1) + (i > 56 ? 150 : 0) + roll() * 60)]; })); } },
     { file: 'sales.csv', about: 'Sales in three regions', event: { time: '2026-06', label: 'Price change' }, limit: 400, text: () => { const roll = dice(11); return csv('Month,Region,Sales', ['North', 'South', 'East'].flatMap((region, g) => times(12, (i) => [`2026-${pad(i + 1)}`, region, Math.round(220 + g * 90 + i * (18 - g * 14) + roll() * 30)]))); } },
     { file: 'polls.csv', about: 'Several polls on each date', event: { time: '2026-08-11', label: 'Debate' }, limit: 50, text: () => { const roll = dice(5); return csv('Date,Approval', times(180, (i) => [`2026-${pad((Math.floor(i / 15) % 12) + 1)}-${pad((Math.floor(i / 5) % 3) * 10 + 1)}`, Number((44 - i * 0.05 + (i > 110 ? 6 : 0) + (roll() + roll() + roll() - 1.5) * 5).toFixed(1))])); } },
     { file: 'customers.csv', about: 'What 64 customers spent', text: () => { const roll = dice(9); return csv('Customer,Spend', times(64, (i) => [`Customer ${pad(i + 1)}`, Math.round(900 + roll() ** 4 * 48_000)])); } },

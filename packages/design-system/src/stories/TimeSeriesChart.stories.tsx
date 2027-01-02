@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TimeRangePicker, TimeRangeProvider } from '../components/TimeRange';
+import { usualRange } from '../lib/usual';
 import {
   TIME_SERIES_VARIANTS,
   TimeSeriesChart,
@@ -131,6 +132,27 @@ export const CloseTogether: Story = {
     ...Latency.args,
     thresholds: [{ value: 500, label: 'SLO p99', intent: 'danger' }, { value: 480, label: 'Warn', intent: 'warning' }, { value: 440, label: 'Budget', intent: 'warning' }],
     annotations: [{ time: NOW - 27 * MINUTE, label: 'deploy v4.12' }, { time: NOW - 24 * MINUTE, label: 'flag on' }, { time: NOW - 22 * MINUTE, label: 'rollback', intent: 'warning' }],
+  },
+};
+
+const HOUR = 60 * MINUTE;
+/** Orders in each hour of ten days. They follow the day, and on the last one they fall from eleven until two. */
+const ORDERS = (() => {
+  const random = prng(31);
+  return Array.from({ length: 10 * 24 }, (_, i) => {
+    const hour = i % 24;
+    const busy = 60 + 420 * Math.max(0, Math.sin(((hour - 6) / 16) * Math.PI));
+    return [Date.UTC(2026, 9, 13) + i * HOUR, Math.round(busy * (0.9 + random() * 0.2) * (i >= 9 * 24 + 11 && i <= 9 * 24 + 14 ? 0.45 : 1))] as const;
+  });
+})();
+
+/** One day of orders over what was usual at each hour of the nine days before. The hours outside it are marked, and the evening is not one of them, because it is always quiet. */
+export const UsualRange: Story = {
+  args: {
+    title: 'Orders an hour',
+    series: [{ id: 'orders', label: 'Orders', points: ORDERS, usual: usualRange(ORDERS) }],
+    range: { from: Date.UTC(2026, 9, 22), to: Date.UTC(2026, 9, 22, 23) },
+    height: 260,
   },
 };
 

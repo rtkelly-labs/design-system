@@ -6,6 +6,7 @@
 import { always, eventually, now } from '@antithesishq/bombadil';
 import { extract } from '@antithesishq/bombadil/browser';
 import { buried, clock, isDrawn, late, POPUP, PROMPT, SETTLE } from './settled.ts';
+import './timeline.ts';
 
 const soon = (holds: () => boolean) => always(now(holds).or(eventually(holds).within(SETTLE, 'milliseconds')));
 

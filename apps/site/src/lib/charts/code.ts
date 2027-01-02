@@ -1,4 +1,4 @@
-import { isSpec, isWritten, type Spec } from './spec.ts';
+import { isSpec, isWritten, madeFrom, type Spec } from './spec.ts';
 
 const PACKAGE = '@umbound/design-system';
 /** The most items of a list that are printed. */
@@ -47,15 +47,17 @@ export function codeOf(spec: Spec, title: string): string {
       for (const [, tag] of written(value).join(' ').matchAll(/<([A-Z]\w+) /g)) used.add(tag!);
       if (typeof value === 'string' && !/["{}&\\\n]/.test(value)) return `${name}="${value}"`;
       if (value === true) return name;
+      const made = madeFrom(value);
+      if (made) used.add(made.uses);
       const inline = literal(value, `${indent}  `);
-      if (typeof value !== 'object' || hasFunction(value) || inline.length <= 90) return `${name}={${inline}}`;
+      if (!made && (typeof value !== 'object' || hasFunction(value) || inline.length <= 90)) return `${name}={${inline}}`;
       const again = names.get(name) ?? 0;
       names.set(name, again + 1);
       const constant = again ? `${name}${again + 1}` : name;
       const typed = el === 'DataTable' || el === 'Sparkline' ? '' : `: ${el}Props['${name}']`;
       if (typed) types.add(`${el}Props`);
-      data.push(`const ${constant}${typed} = ${literal(value, '')};`);
-      return `${name}={${constant}}`;
+      data.push(`const ${constant}${typed} = ${literal(made ? made.from : value, '')};`);
+      return `${name}={${made ? made.code(constant) : constant}}`;
     });
     const line = `<${[el, ...attributes].join(' ')}`;
     const open = line.length + indent.length <= 110 && !line.includes('\n') ? line : `<${el}\n${attributes.map((attribute) => `${indent}  ${attribute}`).join('\n')}\n${indent}`;

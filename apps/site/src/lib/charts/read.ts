@@ -1,3 +1,5 @@
+import { usualRange } from '@umbound/design-system';
+import { median } from './maths.ts';
 import type { Facts, Field, Kind, Row, Shape } from './tree.ts';
 
 const TIME = /^\d{4}-\d{2}(-\d{2}([T ]\d{2}:\d{2}(:\d{2}([.,]\d+)?)?\s?(Z|UTC|GMT|[+-]\d{2}(:?\d{2})?)?)?)?$|^\d{2}:\d{2}$/;
@@ -54,6 +56,18 @@ export function moment(text: unknown): number {
   return Date.parse(clock === undefined ? value : clock.replace(',', '.') + (zone ? `${zone.slice(0, 3)}:${zone.slice(3).replace(':', '') || '00'}` : 'Z'));
 }
 
+/** The two names of these rows, the one with fewer different values first. */
+export const fewestFirst = ({ fields }: Facts) => fields.filter((field) => field.kind === 'name' || field.kind === 'place').slice(0, 2).sort((a, b) => a.distinct - b.distinct).map((field) => field.name) as [string, string];
+
+const DAY = 86_400_000;
+/** After how long rows like these repeat: a day, or a week where each is a day. Only where a third of them have enough like them before. */
+function cycleOf(rows: readonly Row[], time: string | undefined): number | undefined {
+  const moments = time ? [...new Set(rows.map((row) => moment(row[time])))].filter(Number.isFinite).sort((a, b) => a - b) : [];
+  if (moments.length < 2) return undefined;
+  const step = median(moments.slice(1).map((at, i) => at - moments[i]!));
+  return [DAY, 7 * DAY].find((every) => step < every && usualRange(moments.map((at) => [at, 1] as const), { every }).filter(([, low]) => low !== null).length * 3 >= moments.length);
+}
+
 /** Counts what there is in rows that are laid out as `shape`. Every row is an object with the same keys. */
 export function describe(rows: readonly Row[], kinds: Kinds, shape: Shape): Facts {
   const fields = Object.entries(kinds).flatMap(([name, kind]): Field[] => (kind === 'skip' ? [] : [{ name, kind, distinct: new Set(given(rows, name)).size }]));
@@ -66,8 +80,10 @@ export function describe(rows: readonly Row[], kinds: Kinds, shape: Shape): Fact
     shape,
     names: shape === 'links' ? new Set(names.flatMap((field) => given(rows, field.name))).size : names[0]?.distinct ?? 0,
     groups: time ? Math.max(names[0]?.distinct ?? 1, numbers) : Math.min(...names.slice(0, 2).map((field) => field.distinct), Infinity),
+    most: Math.max(...names.slice(0, 2).map((field) => field.distinct), 0),
     moments: time?.distinct ?? 0,
     numbers,
+    cycle: names.length === 0 && numbers === 1 ? cycleOf(rows, time?.name) : undefined,
     least: rows.reduce((least, row) => fields.reduce((low, field) => (field.kind === 'number' ? Math.min(low, Number(row[field.name])) : low), least), Infinity),
   };
 }
@@ -136,6 +152,12 @@ const two = (value: string) => value.padStart(2, '0');
 export const answerTo = (answers: Readonly<Record<string, Answer>>, name: string): Answer | undefined => (Object.hasOwn(answers, name) ? answers[name] : undefined);
 
 type Cell = string | number;
+/** The way that reads the most cells, the first of them where two read as many. Nothing when none reads any. */
+function mostRead(ways: readonly Way[], values: readonly Cell[]): Way | undefined {
+  const counted = ways.map((way) => ({ way, read: values.filter((value) => way.says(value) !== null).length })).filter((one) => one.read > 0);
+  return counted.sort((a, b) => b.read - a.read)[0]?.way;
+}
+
 /** A way to write moments: which cells look like it, and what each says as a file would, such as `2026-02-13`. */
 interface Way { looks: (value: Cell) => boolean; says: (value: Cell) => string | null; /** `01/02/2026` can be two days. */ unsure?: boolean }
 function waysOf(name: string, values: readonly Cell[], answer: Answer | undefined): Way[] {
@@ -181,7 +203,7 @@ export function read(raw: readonly Row[], answers: Readonly<Record<string, Answe
     if (answer && answer !== 'day-first' && answer !== 'month-first') forced.set(name, answer);
     const values = given(raw, name);
     const asked = answer === 'time' || answer === 'day-first' || answer === 'month-first';
-    const way = answer === undefined || asked ? waysOf(name, values, answer).find(({ looks, says }) => values.filter(looks).length >= (asked ? 1 : values.length * 0.8) && values.some((value) => says(value) !== null)) : undefined;
+    const way = answer === undefined || asked ? mostRead(waysOf(name, values, answer).filter(({ looks }) => values.filter(looks).length >= (asked ? 1 : values.length * 0.8)), values) : undefined;
     if (way) {
       const odd = values.filter((value) => way.says(value) === null);
       const some = odd.length === 1 ? 'one cell says' : `${odd.length} cells say things like`;
@@ -190,8 +212,8 @@ export function read(raw: readonly Row[], answers: Readonly<Record<string, Answe
       fixes.set(name, (value) => (value === null ? null : way.says(value)));
       continue;
     }
-    // A column with no time in it stays what it was.
-    if (answer === 'time' && !(/^year$/i.test(name) && kindOf(name, values) === 'time')) { forced.delete(name); doubts.push({ column: name, about: `Nothing in it can be read as a time, such as “${String(values[0] ?? '')}”.`, choices: [{ label: 'Leave it as it was', answer: 'time' }, { label: 'Do not use it', answer: 'skip' }] }); }
+    // A column with no time in it is what its cells say it is.
+    if (answer === 'time' && !(/^year$/i.test(name) && kindOf(name, values) === 'time')) { forced.delete(name); doubts.push({ column: name, about: `Nothing in it can be read as a time, such as “${String(values[0] ?? '')}”.`, choices: [{ label: 'Leave it as I read it', answer: 'time' }, { label: 'Do not use it', answer: 'skip' }] }); }
     const words = values.filter((value) => !isNumber(value));
     let numeric = answer === 'number';
     // Among ids such as `007`, a word is one more id.

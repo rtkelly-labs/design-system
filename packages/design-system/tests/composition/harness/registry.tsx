@@ -3,7 +3,7 @@
 import { Fragment, type ReactNode } from 'react';
 import {
   Avatar, Badge, BoxPlot, Button, Card, Checkbox, DataTable, DeltaValue, EmptyState, FieldAction, Fieldset, FilterBar, FreshnessIndicator, HeatGrid, IdChip,
-  Inline, Input, MetadataGrid, NoteBlock, PageState, Pagination, Progress, Radio, RadioGroup, ResourceState, SegmentedControl, Select, SettingsIcon,
+  Inline, Input, ItemList, ItemListGroup, ItemListItem, MetadataGrid, NoteBlock, PageState, Pagination, Progress, Radio, RadioGroup, RankChart, ResourceState, SegmentedControl, Select, SettingsIcon,
   Sparkline, Spinner, Stack, StatCard, StatusMark, Switch, Tabs, TabsList, TabsTab, Tag, TimeRangePicker, TimeRangeProvider, Toolbar,
 } from '../../../src/index';
 import type { AccentToken, CompositionGap, ControlSize, InlineAlign, InlineJustify } from '../../../src/index';
@@ -124,10 +124,23 @@ const DRAW: Record<PartName, (props: Props) => ReactNode> = {
       columns={[{ header: 'Run', accessor: 'run' }, { header: 'State', accessor: 'state' }, { header: 'Rows', accessor: 'rows' }]}
       data={[{ run: said('mark', get), state: 'passed', rows: 1204 }, { run: 'nightly', state: 'failed', rows: 88 }, { run: 'weekly', state: 'passed', rows: 9120 }].slice(0, Number(get('rows')))} />
   ),
+  'item-list': ({ get }) => {
+    const actions = get('actions') === 'none' ? undefined : <>{get('actions') === 'two' ? <Button>Open output</Button> : null}<Button>Run now</Button></>;
+    return (
+      <ItemList>
+        <ItemListGroup title="Runs" count={2}>
+          <ItemListItem name={said('mark', get)} description={said('text', get)} facts={['Daily', '5h ago, took 12.6 s']} actions={actions}
+            {...(get('state') === 'danger' ? { intent: 'danger' as const, status: 'Exited with code 1' } : {})} />
+          <ItemListItem name="weekly" facts={['Weekly', '2d ago, took 3m 4s']} actions={actions} />
+        </ItemListGroup>
+      </ItemList>
+    );
+  },
   note: ({ get }) => <NoteBlock type="warning">{said('text', get)}</NoteBlock>,
   empty: ({ get, slot }) => <EmptyState title={said('heading', get)} description="A run appears here when it starts." action={slot('action')} />,
   progress: ({ get }) => <Progress label="Statements sent" value={Number(get('value'))} />,
   sparkline: () => <Sparkline data={[4, 6, 5, 9, 12, 8, 14, 11, 16]} ariaLabel="Runs a day" />,
+  'rank-chart': () => <RankChart label="Teams by runs" moments={['Mon', 'Tue', 'Wed']} rows={[{ name: 'Platform', values: [4, 6, 15] }, { name: 'Web', values: [8, 14, 11] }]} />,
   'box-plot': () => <BoxPlot label="Time to review, by team" rows={[{ label: 'Platform', summary: { low: 2, q1: 6, median: 9, q3: 13, high: 20 } }, { label: 'Web', values: [1, 3, 4, 9, 22] }]} />,
   'heat-grid': () => <HeatGrid label="Runs by team and day" columns={['Mon', 'Tue', 'Wed', 'Thu', 'Fri']} rows={[{ name: 'Platform', values: [4, 6, 5, 9, 12] }, { name: 'Web', values: [8, 14, 11, 16, 3] }]} />,
   resource: ({ get }) => {
