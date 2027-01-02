@@ -1,0 +1,17 @@
+{
+  "pr": "938",
+  "head": "80ddf7a207ee38efd602cc74efea1b825db9468a",
+  "base": "ff2c2e2a08407dd3d88fab7d46b7f63d5c68e1f6",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 500,
+  "baseStatus": "rendered",
+  "changed": [
+    "latencyheatmap-bimodal",
+    "latencyhistogram-checkout",
+    "observabilityconsole-checkout-incident"
+  ],
+  "added": [],
+  "unavailable": [],
+  "failures": []
+}
