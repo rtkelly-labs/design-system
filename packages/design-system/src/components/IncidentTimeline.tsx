@@ -7,7 +7,7 @@ import { formatRangeDuration, formatTimestamp } from '../lib/timeRange';
 import type { AlertSeverity } from '../lib/severity';
 import { incidentTimeline as incidentTimelineMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
-import { useMessages } from './LocaleProvider';
+import { useLocale, useMessages } from './LocaleProvider';
 import { SeverityBadge } from './SeverityBadge';
 
 /** What happened at one point in an incident. */
@@ -142,6 +142,7 @@ const dash = (ms: number | null) => (ms === null ? '—' : formatRangeDuration(m
 export function IncidentTimeline(
   { ref, events, title, severity, now, order = 'oldest-first', onEventSelect, label, className, labels, ...props }: IncidentTimelineProps & RefAttributes<HTMLDivElement>,
 ) {
+  const locale = useLocale();
   const messages = useMessages('incidentTimeline', incidentTimelineMessages, labels);
   const summary = useMemo(() => summariseIncident(events, now), [events, now]);
   const chronological = useMemo(() => [...events].sort((a, b) => a.time - b.time), [events]);
@@ -202,7 +203,7 @@ export function IncidentTimeline(
                     <span data-slot="incident-timeline-gap" className={styles.gapLabel()}><span className="sr-only">{`${messages.gap} `}</span>+{formatRangeDuration(gap)}</span>
                   </div>
                 )}
-                <time dateTime={new Date(event.time).toISOString()} className={styles.time()}>{formatTimestamp(event.time)}</time>
+                <time dateTime={new Date(event.time).toISOString()} className={styles.time()}>{formatTimestamp(event.time, 'second', locale)}</time>
                 <span aria-hidden="true" className={styles.rail()}>
                   <span data-slot="incident-timeline-marker" className={cn(styles.marker(), MARKER[event.kind])} />
                   {isLast ? null : <span className={styles.railLine()} />}

@@ -30,7 +30,7 @@ import {
 import { bucketTimes, formatClock, formatRange, formatTimeTick, normaliseRange, timeTicks, type TimeRange } from '../lib/timeRange';
 import { nudgeLabels } from '../lib/timeSeries';
 import { formatTraceDuration } from '../lib/trace';
-import { useMessages } from './LocaleProvider';
+import { useLocale, useMessages } from './LocaleProvider';
 import { useTimeCursor, useTimeRange } from './TimeRange';
 import { MINUTE } from '../constants/time';
 
@@ -155,6 +155,7 @@ export function LatencyHeatmap(
 ) {
   const marks = useChartCursor<CellPosition>();
   const { id, hover } = marks;
+  const locale = useLocale();
   const messages = useMessages('latencyHeatmap', latencyHeatmapMessages, labels);
   const layout = LAYOUT[density] ?? LAYOUT.comfortable;
   const MARGIN = layout.margin;
@@ -323,7 +324,7 @@ export function LatencyHeatmap(
   }
 
   const summary = [
-    messages.summaryTotal(formatRequests(grid.total, messages.requests), formatRange(range)),
+    messages.summaryTotal(formatRequests(grid.total, messages.requests), formatRange(range, locale)),
     busiest ? messages.summaryBusiest(describeCell(busiest)) : '',
     Number.isFinite(p99) ? messages.summaryP99(formatValue(p99)) : '',
   ].filter(Boolean).join(' ');
@@ -387,7 +388,7 @@ export function LatencyHeatmap(
         <g aria-hidden="true" transform={`translate(${MARGIN.left},${MARGIN.top})`}>
           <rect x={0} y={0} width={innerWidth} height={innerHeight} fill="none" className="stroke-edge-subtle" />
           <ChartTicks side="left" ticks={grid.edges.map((_, index) => index).filter((index) => index % labelEvery === 0 || index === rows)} at={(index) => innerHeight - index * cellHeight} write={(index) => formatValue(grid.edges[index]!)} />
-          <ChartTicks side="bottom" ticks={ticks} at={xScale} write={(tick) => formatTimeTick(tick, timeSpan)} length={innerHeight} gap={layout.tickGap} />
+          <ChartTicks side="bottom" ticks={ticks} at={xScale} write={(tick) => formatTimeTick(tick, timeSpan, locale)} length={innerHeight} gap={layout.tickGap} />
         </g>
         <g transform={`translate(${MARGIN.left},${MARGIN.top})`}>{cellLayer}</g>
         <g aria-hidden="true" transform={`translate(${MARGIN.left},${MARGIN.top})`} pointerEvents="none">

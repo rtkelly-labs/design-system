@@ -1,6 +1,12 @@
+'use client';
+
 import type { HTMLAttributes, RefAttributes } from 'react';
+import { MINUTE } from '../constants/time';
+import { formatAge } from '../lib/formatAge';
 import { recipe } from '../lib/recipe';
-import { DAY, HOUR, MINUTE } from '../constants/time';
+import { freshnessIndicator as freshnessIndicatorMessages } from '../messages/en/observability';
+import type { Labels } from '../messages/messages';
+import { useMessages } from './LocaleProvider';
 
 export interface FreshnessIndicatorProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
   /** When the data was last refreshed, as epoch milliseconds. */
@@ -13,21 +19,12 @@ export interface FreshnessIndicatorProps extends Omit<HTMLAttributes<HTMLSpanEle
   live?: boolean;
   /** Refreshing is suspended: reads `Paused`, whatever the age. */
   paused?: boolean;
+  /** Words to use instead of this component's own, for this one alone (ADR 0024). */
+  labels?: Labels<'freshnessIndicator'>;
 }
 
 /** Which of the three states an indicator is in. */
 export type FreshnessState = 'fresh' | 'stale' | 'paused';
-
-const SECOND = 1000;
-
-/** `12s`, `3m`, `2h`, `4d` — an age in its largest whole unit; `just now` under a second. */
-export function formatAge(ms: number): string {
-  if (!Number.isFinite(ms) || ms < SECOND) return 'just now';
-  if (ms < MINUTE) return `${Math.floor(ms / SECOND)}s ago`;
-  if (ms < HOUR) return `${Math.floor(ms / MINUTE)}m ago`;
-  if (ms < DAY) return `${Math.floor(ms / HOUR)}h ago`;
-  return `${Math.floor(ms / DAY)}d ago`;
-}
 
 const freshness = recipe({
   slots: {
@@ -62,13 +59,14 @@ const freshness = recipe({
  * `prefers-reduced-motion`. It is decoration; the words carry the state.
  */
 export function FreshnessIndicator(
-  { ref, updatedAt, now, staleAfter = MINUTE, live = false, paused = false, className, ...props }: FreshnessIndicatorProps & RefAttributes<HTMLSpanElement>,
+  { ref, updatedAt, now, staleAfter = MINUTE, live = false, paused = false, labels, className, ...props }: FreshnessIndicatorProps & RefAttributes<HTMLSpanElement>,
 ) {
+  const messages = useMessages('freshnessIndicator', freshnessIndicatorMessages, labels);
   const age = Math.max(0, now - updatedAt);
   const state: FreshnessState = paused ? 'paused' : age > staleAfter ? 'stale' : 'fresh';
   const styles = freshness({ state, pulse: live && state === 'fresh' });
-  const ago = formatAge(age);
-  const words = state === 'paused' ? 'Paused' : state === 'stale' ? `Stale · ${ago}` : `Updated ${ago}`;
+  const ago = formatAge(age, messages);
+  const words = state === 'paused' ? messages.paused : state === 'stale' ? messages.stale(ago) : messages.updated(ago);
   const iso = Number.isFinite(updatedAt) ? new Date(updatedAt).toISOString() : undefined;
   return (
     <span ref={ref} data-slot="freshness-indicator" data-state={state} {...props} className={styles.root({ className })}>

@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { LogEntry } from '../lib/logs';
+import { LocaleProvider } from './LocaleProvider';
 import { LogViewer } from './LogViewer';
 import { TimeRangeProvider, useTimeCursor } from './TimeRange';
 
@@ -37,6 +38,15 @@ describe('LogViewer', () => {
     ]);
     expect(screen.getByRole('log').getAttribute('aria-live')).toBe('off');
     expect(container.querySelector('[data-slot="log-viewer-header"]')?.textContent).toContain('Service');
+  });
+
+  it('names the month in the provider\'s language, and makes room for the longest', () => {
+    const column = (container: HTMLElement) => container.querySelector<HTMLElement>('[style*="--log-time"]')!.style.getPropertyValue('--log-time');
+    const english = render(<LogViewer entries={entries} />);
+    expect(column(english.container)).toBe('19ch');
+    const german = render(<LocaleProvider locale="de"><LogViewer entries={entries} /></LocaleProvider>);
+    expect(german.container.querySelector('time')?.textContent).toMatch(/^22\. Okt\. /);
+    expect(column(german.container)).toBe('22ch');
   });
 
   it('reverses with order="desc", hides the header and announces when asked', () => {

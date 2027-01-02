@@ -9,13 +9,15 @@
  * — `Date.now()` in an app, a fixed epoch in a story or a static export — so a
  * render is a pure function of its inputs and a server render hydrates.
  *
- * ## Labels are UTC, formatted by hand
+ * ## Labels are UTC, and never the machine's own
  *
  * `toLocaleString` differs between the server and the browser and between
  * machines, which is a hydration mismatch and an unstable screenshot. The
- * formatters below write UTC digits themselves.
+ * formatters below write UTC digits themselves, and name a month for the
+ * `locale` they are given, which is English when it is left out.
  */
 
+import { formatDateTime } from './format';
 import { timeRange as timeRangeMessages } from '../messages/en/controls';
 import type { MessagesOf } from '../messages/messages';
 import { DAY, HOUR, MINUTE } from '../constants/time';
@@ -70,7 +72,10 @@ export function clampToRange(time: number, range: TimeRange): number {
 }
 
 const pad = (value: number) => String(value).padStart(2, '0');
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** In place of a time that is no date, such as one that could not be parsed. `Intl` throws for it. */
+const NO_DATE = '–';
+const isDate = (time: number) => !Number.isNaN(new Date(time).getTime());
 
 /** `14:05`, `14:05:30` with seconds, in UTC. */
 export function formatClock(time: number, seconds = false): string {
@@ -79,23 +84,27 @@ export function formatClock(time: number, seconds = false): string {
   return seconds ? `${base}:${pad(date.getUTCSeconds())}` : base;
 }
 
-/** `Oct 22`, in UTC. */
-export function formatDay(time: number): string {
-  const date = new Date(time);
-  return `${MONTHS[date.getUTCMonth()]} ${date.getUTCDate()}`;
+/**
+ * `Oct 22`, in UTC, and `22. Okt.` for `de`. It stands beside a clock that is written one way everywhere, so a locale
+ * with digits or a calendar of its own still gets this clock's.
+ */
+const DAY_OF_MONTH = { month: 'short', day: 'numeric', timeZone: 'UTC', calendar: 'gregory', numberingSystem: 'latn' } as const;
+export function formatDay(time: number, locale?: string): string {
+  return isDate(time) ? formatDateTime(time, locale, DAY_OF_MONTH) : NO_DATE;
 }
 
 /** `Oct 22 14:05:30.120 UTC`-style stamp for a log line or a tooltip, without the zone. */
-export function formatTimestamp(time: number, precision: 'minute' | 'second' | 'millisecond' = 'second'): string {
+export function formatTimestamp(time: number, precision: 'minute' | 'second' | 'millisecond' = 'second', locale?: string): string {
+  if (!isDate(time)) return NO_DATE;
   const date = new Date(time);
   const clock = formatClock(time, precision !== 'minute');
   const millis = precision === 'millisecond' ? `.${String(date.getUTCMilliseconds()).padStart(3, '0')}` : '';
-  return `${formatDay(time)} ${clock}${millis}`;
+  return `${formatDay(time, locale)} ${clock}${millis}`;
 }
 
 /** A tick label sized to the window: seconds for short ranges, days for long ones. */
-export function formatTimeTick(time: number, span: number): string {
-  if (span > 2 * DAY) return formatDay(time);
+export function formatTimeTick(time: number, span: number, locale?: string): string {
+  if (span > 2 * DAY) return formatDay(time, locale);
   if (span <= 2 * MINUTE) return formatClock(time, true);
   return formatClock(time);
 }
@@ -115,10 +124,10 @@ export function formatRangeDuration(ms: number): string {
 }
 
 /** `14:00 – 15:00`, or with days when the window crosses one. */
-export function formatRange(range: TimeRange): string {
+export function formatRange(range: TimeRange, locale?: string): string {
   const span = range.to - range.from;
   const sameDay = formatDay(range.from) === formatDay(range.to);
-  if (span > 2 * DAY || !sameDay) return `${formatDay(range.from)} ${formatClock(range.from)} – ${formatDay(range.to)} ${formatClock(range.to)}`;
+  if (span > 2 * DAY || !sameDay) return `${formatDay(range.from, locale)} ${formatClock(range.from)} – ${formatDay(range.to, locale)} ${formatClock(range.to)}`;
   return `${formatClock(range.from)} – ${formatClock(range.to)}`;
 }
 

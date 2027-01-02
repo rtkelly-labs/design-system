@@ -10,7 +10,7 @@
  * 4. `property`: a literal as the value of an object key named like one (`{ label: 'Go' }`).
  * 5. `sentence`: any other literal that reads as a sentence: a capital, lower case, a space and another word.
  *
- * Each follows `a ? b : c`, `a && b`, `a ?? b`, `a || b`, brackets and the holes of a template, so a word chosen by a
+ * Each follows `a ? b : c`, `a && b`, `a ?? b`, `a || b`, a list, brackets and the holes of a template, so a word chosen by a
  * condition is found too. A string with no letter in it (`·`, `→`, `0`) is not a word.
  *
  * What it cannot see: a lower-case fragment built outside JSX and outside a named prop (`const noun = 'uses'`). The
@@ -37,8 +37,8 @@ const NOT_WORDS = new Set(['enterKeyHint']);
 
 const READ_NAME = /^(label|title|placeholder|caption|heading|description|summary|hint|tooltip|message|text)$|(Label|Text|Message|Title|Placeholder|Description|Hint|Caption|Heading|Tooltip)$/;
 
-/** A capital, then lower case, then a space and another word: `Close dialog`, not `flex items-center` or `GET`. */
-const SENTENCE = /^\p{Lu}\p{Ll}+(?:['’]\p{Ll}+)? [\p{L}\d]/u;
+/** A capital, then lower case, then a space and another word or a hole: `Close dialog`, `Updated ${age}`, not `flex items-center` or `GET`. */
+const SENTENCE = /^\p{Lu}\p{Ll}+(?:['’]\p{Ll}+)? [\p{L}\d…]/u;
 
 const hasLetter = (text) => /\p{L}/u.test(text);
 
@@ -71,6 +71,7 @@ function* literalsOf(node) {
     if (hasLetter(fixed)) yield { node, text: fixed };
     else for (const span of node.templateSpans) yield* literalsOf(span.expression);
   } else if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isNonNullExpression(node) || ts.isSatisfiesExpression(node)) yield* literalsOf(node.expression);
+  else if (ts.isArrayLiteralExpression(node)) for (const element of node.elements) yield* literalsOf(element);
   else if (ts.isConditionalExpression(node)) {
     yield* literalsOf(node.whenTrue);
     yield* literalsOf(node.whenFalse);
@@ -127,7 +128,9 @@ export function visibleText(file, source) {
       }
     } else if ((ts.isBindingElement(node) || ts.isParameter(node)) && node.initializer) {
       const name = nameOf(node.name) ?? '';
-      if (READ_NAME.test(name)) for (const literal of literalsOf(node.initializer)) report('default', name, literal);
+      // `thumbLabels = ['Minimum', 'Maximum']` is words, and `edgeLabels = 'auto'` is a choice.
+      const list = /Labels$/.test(name) && ts.isArrayLiteralExpression(ts.skipOuterExpressions(node.initializer));
+      if (READ_ATTRIBUTES.has(name) || READ_NAME.test(name) || list) for (const literal of literalsOf(node.initializer)) report('default', name, literal);
     } else if (ts.isPropertyAssignment(node)) {
       const name = nameOf(node.name) ?? '';
       if (READ_ATTRIBUTES.has(name) || READ_NAME.test(name)) for (const literal of literalsOf(node.initializer)) report('property', name, literal);
