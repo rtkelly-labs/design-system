@@ -9,6 +9,7 @@ import { type BoxSummary, boxDomain, FEWEST, numbersOf, summarise } from '../lib
 import { axisNumbers, cutName, exact, fitTicks, widest, withMinus } from '../lib/chartText';
 import { recipe } from '../lib/recipe';
 import { fillColor } from '../lib/seriesFills';
+import { directionOf, isolate, Isolated } from '../lib/readout';
 import { boxPlot as boxPlotMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
 import { useLocale, useMessages } from './LocaleProvider';
@@ -137,7 +138,8 @@ export function BoxPlot({ ref, label, rows, valueLabel, valueDomain, formatValue
   const { scale: x, ticks, write: writeTick } = fitTicks(measure, () => scaleLinear<number>({ domain: [...domain], range: [0, innerWidth] }), (at) => formatValue ?? axisNumbers(at, locale), 'x', innerWidth, { nice: !valueDomain && counted.length === 0 });
   const inside = (value: number) => value >= x.domain()[0]! && value <= x.domain()[1]!;
 
-  const describe = ({ name, box, few }: (typeof drawn)[number]) => {
+  const describe = ({ name: plain, box, few }: (typeof drawn)[number], held = (name: string) => name) => {
+    const name = held(plain);
     if (!box) return messages.none(name);
     if (few) return messages.few(name, write(box.median), few.map(write).join(', '));
     return messages.row(name, write(box.median), write(box.q1), write(box.q3), box.outside?.length ?? 0, box.count);
@@ -207,7 +209,7 @@ export function BoxPlot({ ref, label, rows, valueLabel, valueDomain, formatValue
           })}
         </svg>
       </div>
-      <p dir="auto" aria-hidden="true" data-part="readout" className={styles.readout()}>{shown === undefined ? (drawn.every(({ box, few }) => !box || few) ? messages.howFew : messages.how(drawn.some(({ box, few }) => !few && box?.outside?.length), counted.length > 0, drawn.some(({ few }) => few))) : describe(drawn[shown]!)}</p>
+      <p dir={directionOf(messages.howFew)} aria-hidden="true" data-part="readout" className={styles.readout()}>{shown === undefined ? (drawn.every(({ box, few }) => !box || few) ? messages.howFew : messages.how(drawn.some(({ box, few }) => !few && box?.outside?.length), counted.length > 0, drawn.some(({ few }) => few))) : <Isolated text={describe(drawn[shown]!, isolate)} />}</p>
     </div>
   );
 }

@@ -105,7 +105,7 @@ const logViewer = recipe({
 function Highlighted({ text, query, className }: { text: string; query?: string; className?: string }) {
   const parts = highlightLogText(text, query);
   return (
-    <span className={className}>
+    <span dir="auto" className={className}>
       {parts.map((part, index) =>
         part.match ? (
           <mark key={index} className={logViewer().mark()}>{part.text}</mark>

@@ -297,7 +297,7 @@ export function ServiceMap(
   const edgeLink = (edge: ServiceEdge, neighbour: string, arrow: string) => (
     <li key={`${edge.from}-${edge.to}`}>
       <button type="button" data-slot="service-map-details-link" className={styles.link()} onClick={() => walk(neighbour)}>
-        <span className="truncate">{arrow} {neighbour}</span>
+        <span className="truncate">{arrow} <bdi>{neighbour}</bdi></span>
         <span dir="auto" className={cn('shrink-0 tabular-nums', edge.errors > 0 ? 'text-intent-danger' : 'text-content-secondary')}>{edgeLabel(edge, messages)}</span>
       </button>
     </li>
@@ -451,7 +451,7 @@ export function ServiceMap(
         {selected ? (
           <section ref={detailsRef} tabIndex={-1} data-slot="service-map-details" aria-label={messages.details(selected.id)} className={styles.details()}>
             <div className={styles.heading()}>
-              <span className="truncate">{selected.id}</span>
+              <span className="truncate"><bdi>{selected.id}</bdi></span>
               <span className="shrink-0 type-note text-content-muted"><bdi>{messages.kind(selected.kind ?? 'service')}</bdi></span>
             </div>
             <dl className={styles.stat()}>
