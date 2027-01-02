@@ -2,9 +2,9 @@
 
 import { Fragment, type ReactNode } from 'react';
 import {
-  Avatar, Badge, BoxPlot, Button, Card, Checkbox, DataTable, DeltaValue, EmptyState, FieldAction, Fieldset, FilterBar, FreshnessIndicator, HeatGrid, IdChip,
+  Avatar, Badge, BoxPlot, Button, Card, Checkbox, DataTable, DeltaValue, DumbbellChart, EmptyState, FieldAction, Fieldset, FilterBar, FreshnessIndicator, FunnelChart, HeatGrid, IdChip,
   Inline, Input, ItemList, ItemListGroup, ItemListItem, MetadataGrid, NoteBlock, PageState, Pagination, Progress, Radio, RadioGroup, RankChart, ResourceState, SegmentedControl, Select, SettingsIcon,
-  Sparkline, Spinner, Stack, StatCard, StatusMark, Switch, Tabs, TabsList, TabsTab, Tag, TimeRangePicker, TimeRangeProvider, Toolbar,
+  Sparkline, Spinner, Stack, StatCard, StatusMark, Switch, Tabs, TabsList, TabsTab, Tag, TimeRangePicker, TimeRangeProvider, Toolbar, WaterfallChart,
 } from '../../../src/index';
 import type { AccentToken, CompositionGap, ControlSize, InlineAlign, InlineJustify } from '../../../src/index';
 import { valueOf, type PartName, type SceneNode, type Words } from '../vocabulary';
@@ -141,6 +141,9 @@ const DRAW: Record<PartName, (props: Props) => ReactNode> = {
   progress: ({ get }) => <Progress label="Statements sent" value={Number(get('value'))} />,
   sparkline: () => <Sparkline data={[4, 6, 5, 9, 12, 8, 14, 11, 16]} ariaLabel="Runs a day" />,
   'rank-chart': () => <RankChart label="Teams by runs" moments={['Mon', 'Tue', 'Wed']} rows={[{ name: 'Platform', values: [4, 6, 15] }, { name: 'Web', values: [8, 14, 11] }]} />,
+  'dumbbell-chart': () => <DumbbellChart label="Load time by page" fromLabel="Before" toLabel="After" rows={[{ label: 'Search', from: 3.1, to: 1.4 }, { label: 'Home', from: 1.2, to: 1.3 }]} />,
+  'waterfall-chart': () => <WaterfallChart label="Monthly revenue" steps={[{ label: 'January', change: 42, total: true }, { label: 'New', change: 6 }, { label: 'Cancelled', change: -4 }]} />,
+  'funnel-chart': () => <FunnelChart label="From a visit to a paid plan" steps={[{ label: 'Visited', value: 18400 }, { label: 'Signed up', value: 3120 }, { label: 'Paid', value: 410 }]} />,
   'box-plot': () => <BoxPlot label="Time to review, by team" rows={[{ label: 'Platform', summary: { low: 2, q1: 6, median: 9, q3: 13, high: 20 } }, { label: 'Web', values: [1, 3, 4, 9, 22] }]} />,
   'heat-grid': () => <HeatGrid label="Runs by team and day" columns={['Mon', 'Tue', 'Wed', 'Thu', 'Fri']} rows={[{ name: 'Platform', values: [4, 6, 5, 9, 12] }, { name: 'Web', values: [8, 14, 11, 16, 3] }]} />,
   resource: ({ get }) => {
