@@ -58,7 +58,7 @@ describe('chartText', () => {
       const value = under && part > 0 ? 10 ** Math.floor(Math.log10(part)) * 0.999999 : part;
       const way = valueNumbers(ends, undefined, true).at(-1)!;
       expect(aboutWidth(way(value))).toBeLessThanOrEqual(widest(aboutWidth, valuesAlong(ends).map(way)));
-    }), { numRuns: 5000, examples: [[1_000_000, false, 1, true], [2_000_000, false, 0.5, true]] });
+    }), { numRuns: 5000, examples: [[1_000_000, false, 1, true], [2_000_000, false, 0.5, true], [6_480_000, false, 0.01, false]] });
   });
 
   it('measures an axis that is only zero by its zero', () => {

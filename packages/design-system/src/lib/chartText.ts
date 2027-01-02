@@ -55,11 +55,19 @@ const short = (value: number, locale?: string) => {
   const near = value / size;
   return `${rounded(near, Math.abs(near) >= 100 || size === 1 ? 0 : Math.abs(near) >= 10 ? 1 : 2, locale)}${letter}`;
 };
-/** One value of every length there is on an axis, for the room the longest takes. What is just under 10, 100 and so on rounds to one digit more. */
+/**
+ * One value of every length there is on an axis, for the room the longest takes. In each power of ten that is the two
+ * highest of one, two and three digits: a zero at the end is not written, and only one of two neighbours has one. What is
+ * just under the power rounds to one digit more.
+ */
 export const valuesAlong = (ends: readonly number[]) => [0, ...ends].flatMap((end) => {
   if (end === 0) return [0];
-  const power = Math.sign(end) * 10 ** Math.floor(Math.log10(Math.abs(end)));
-  return [end, ...Array.from({ length: 12 }, (_, i) => 10 ** i).flatMap((by) => [(end / by) * 0.98765, (end / by) * 0.4321, (power / by) * 0.9999999])];
+  const most = Math.abs(end);
+  const top = 10 ** Math.floor(Math.log10(most));
+  return [end, ...Array.from({ length: 12 }, (_, i) => top / 10 ** i).flatMap((power) => [0.9999999, ...[1, 10, 100].flatMap((part) => {
+    const high = Math.floor(Math.min(most / power, 9.99) * part);
+    return [high / part, Math.max(1, high - 1) / part];
+  })].map((by) => Math.sign(end) * by * power))];
 });
 
 /**
