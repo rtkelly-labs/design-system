@@ -20,6 +20,7 @@ import type { Medium } from '../../theme/media';
 import { semanticTokens } from '../../lib/theme';
 import type { TraceSpanInput } from '../../lib/trace';
 import type { Emphasis, HueRef, Intent, Surface } from '../../lib/theme';
+import { MINUTE } from '../../constants/time';
 
 /**
  * The tour's specimens.
@@ -385,7 +386,7 @@ const RELEASE: TraceSpanInput[] = [
 
 /** State as a word and a shape: an agent run, in the component that ships. */
 export function StateSpecimen() {
-  return <RunTree spans={RELEASE} now={60_000} />;
+  return <RunTree spans={RELEASE} now={MINUTE} />;
 }
 
 /** What no setting may take away: the same outcomes with their colours, and with none. */

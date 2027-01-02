@@ -24,6 +24,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import { Toolbar } from '../components/Toolbar';
 import { CONTROL_SIZES } from '../theme/media';
 import type { ControlSize } from '../theme/media';
+import { EXAMPLE_NOW } from '../constants/examples';
 
 /**
  * Controls composed on one line — the detector for ADR 0011.
@@ -57,10 +58,6 @@ export default meta;
 type Story = StoryObj;
 
 const VIEWS = [{ value: 'list', label: 'List' }, { value: 'board', label: 'Board' }];
-const NOW = Date.UTC(2026, 9, 22, 14, 0);
-
-/** The icon-button square that matches each labelled step. */
-const ICON = { xs: 'icon-xs', sm: 'icon', md: 'icon-touch', lg: 'icon-lg' } as const;
 
 const ASSIGNEES = [
   { value: 'all', label: 'Everyone' },
@@ -195,10 +192,10 @@ function RowsAt({ size }: { size: ControlSize }) {
         </Button>
       </Row>
       <Row name={`${size} · toolbar`}>
-        <Button size={ICON[size]} aria-label="Settings">
+        <Button square size={size} aria-label="Settings">
           <NerdIcon name="settings" />
         </Button>
-        <TimeRangeProvider now={NOW}>
+        <TimeRangeProvider now={EXAMPLE_NOW}>
           <TimeRangePicker size={size} />
         </TimeRangeProvider>
         <Slot>
@@ -435,7 +432,7 @@ export const Composition: Story = {
             <Slot>
               <Select aria-label="Assignee" options={ASSIGNEES} defaultValue="all" />
             </Slot>
-            <TimeRangeProvider now={NOW}>
+            <TimeRangeProvider now={EXAMPLE_NOW}>
               <TimeRangePicker />
             </TimeRangeProvider>
             <ViewSwitch />

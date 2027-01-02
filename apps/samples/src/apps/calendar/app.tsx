@@ -37,13 +37,13 @@ import {
 } from '@umbound/design-system';
 import type { ReaderDensity } from '@umbound/design-system';
 import { flushSync } from 'react-dom';
+import { MONTHS } from '../../constants/calendar';
 import { shown, useBar } from '../../samples/useDesktop';
 import { reveal, useLinkedItem } from '../../samples/useLinkedItem';
 import { STRIP, StripArrows, useScrollCue } from '../scroll-cue';
 import {
   CALENDARS,
   MIN_DAY,
-  MONTHS,
   NOW_MIN,
   SEED_EVENTS,
   TODAY,

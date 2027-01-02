@@ -244,3 +244,46 @@ describe('once-a-page', () => {
     ['the item that was chosen', '<ul>{[1, 2].map((n) => <Card key={n} weight={n === 1 ? "strong" : "quiet"} />)}</ul>'],
   ])('leaves %s', async (_name, jsx) => { expect(await second(jsx)).toEqual([]); });
 }, 30_000);
+
+describe('one-constant', () => {
+  const at = async (file: string, code: string) => {
+    const [result] = await eslint.lintText(code, { filePath: path.join(ROOT, 'src', file), warnIgnored: false });
+    return (result?.messages ?? []).filter((m) => m.ruleId === 'design-system/one-constant').map((m) => m.message);
+  };
+  const SEVERITIES = "['critical', 'warning', 'info']";
+
+  it.each([
+    ['a number another module has under the same name', 'const DIMMED = 0.25;', 'This is also `DIMMED` in src/constants/drawing.ts'],
+    ['a list another module has under any name', `const WORST: readonly string[] = ${SEVERITIES};`, 'This is also `SEVERITY_ORDER`'],
+    ['the same date', 'const now = Date.UTC(2026, 9, 22, 14, 0);', 'This is also `EXAMPLE_NOW`'],
+    ['a long number that has a name', 'export const later = (time: number) => time + 86_400_000;', 'This is `DAY` from src/constants/time.ts.'],
+    ['one written as a sum', 'export const later = (time: number) => time + 24 * 60 * 60 * 1000;', 'This is `DAY`'],
+    ['one that is a part of a sum', 'export const later = (time: number) => time + 5 * 60_000;', 'This is `MINUTE`'],
+  ])('reports %s once', async (_name, code, message) => {
+    expect(await at('components/__lint_fixture__.tsx', code)).toEqual([expect.stringContaining(message)]);
+  });
+
+  it.each([
+    ['a number that is only equal', 'const FADED = 0.25;'],
+    ['a short number in the middle of something', 'export const half = (width: number) => width * 0.25;'],
+    ['a constant that is imported', "import { DAY } from '../constants/time';\nexport const week = 7 * DAY;"],
+    ['a list with something in it that is not written out', `export const all = (own: string) => [...${SEVERITIES}, own];`],
+  ])('leaves %s', async (_name, code) => { expect(await at('components/__lint_fixture__.tsx', code)).toEqual([]); });
+
+  it('leaves a test to say what it expects by hand', async () => {
+    expect(await at('components/__lint_fixture__.test.tsx', 'const DAY = 86_400_000;')).toEqual([]);
+  });
+
+  it.each([
+    ['a function', 'export const twice = (n: number) => n * 2;'],
+    ['something that runs', "console.log('here');"],
+    ['a constant nothing else can have', 'const HIDDEN_DEPTH = 3;'],
+    ['an import of what is not a constant', "import { cn } from '../lib/recipe';"],
+  ])('keeps %s out of the folder', async (_name, code) => {
+    expect(await at('constants/__lint_fixture__.ts', code)).toContain('Only constants are in this folder: `export const NAME = …`, written out, with nothing to run.');
+  });
+
+  it('asks for a second user of what is in the folder', async () => {
+    expect(await at('constants/__lint_fixture__.ts', 'export const DEPTH_OF_ONE_THING = 3;')).toEqual([expect.stringContaining('`DEPTH_OF_ONE_THING` is used by 0 other module(s)')]);
+  });
+}, 30_000);

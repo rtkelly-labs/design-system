@@ -14,7 +14,7 @@ import { formatNumber } from './format';
 /** The size of a chart's labels, in px: the `note` type role. */
 export const NOTE = 13;
 /** Clear space between two labels on a line. */
-const GAP = 8;
+export const SPACE = 8;
 /** From one line of words to the next. */
 export const LINE = 15;
 /** For a word over the plot: whatever is behind it stops short of the letters. */
@@ -32,8 +32,9 @@ const UNITS = [[1e9, 'G'], [1e6, 'M'], [1e3, 'k']] as const;
 /** A leading hyphen as a true minus. */
 export const withMinus = (text: string) => text.replace(/^-/, '−');
 /** Under one, three digits that say something, or 0.0012 would read as 0.001. */
-const SMALL = { maximumSignificantDigits: 3 };
-const plain = (locale?: string): Write => (value) => withMinus(formatNumber(value, locale, Math.abs(value) < 1 ? SMALL : undefined));
+const THREE_DIGITS = { maximumSignificantDigits: 3 };
+export const plainNumber = (value: number, locale?: string) => formatNumber(value, locale, Math.abs(value) < 1 ? THREE_DIGITS : undefined);
+const plain = (locale?: string): Write => (value) => withMinus(plainNumber(value, locale));
 
 /** One unit for a whole axis: 0, 0.5M, 1M and never 500k beside 1M. Numbers less than 1,000 apart are written out. */
 export function axisNumbers(ticks: readonly number[], locale?: string): Write {
@@ -44,22 +45,54 @@ export function axisNumbers(ticks: readonly number[], locale?: string): Write {
   return unit ? (value) => (value === 0 ? '0' : `${write(value / unit[0])}${unit[1]}`) : write;
 }
 
+/** Never `−0`. */
+const rounded = (value: number, digits: number, locale?: string) => {
+  const near = Number(value.toFixed(digits));
+  return withMinus(formatNumber(near === 0 ? 0 : near, locale, { maximumFractionDigits: digits }));
+};
+/** In its own unit, three digits at most: 123k and 1.23k, and 1M for what would round to 1,000k. */
+const short = (value: number, locale?: string) => {
+  const [size, letter] = UNITS.find(([least]) => Math.abs(value) >= least * 0.9995) ?? [1, ''];
+  const near = value / size;
+  return `${rounded(near, Math.abs(near) >= 100 || size === 1 ? 0 : Math.abs(near) >= 10 ? 1 : 2, locale)}${letter}`;
+};
+/**
+ * One value of every length there is on an axis, for the room the longest takes. In each power of ten that is the two
+ * highest of one, two and three digits: a zero at the end is not written, and only one of two neighbours has one. What is
+ * just under the power rounds to one digit more.
+ */
+export const valuesAlong = (ends: readonly number[]) => [0, ...ends].flatMap((end) => {
+  if (end === 0) return [0];
+  const most = Math.abs(end);
+  const top = 10 ** Math.floor(Math.log10(most));
+  return [end, ...Array.from({ length: 12 }, (_, i) => top / 10 ** i).flatMap((power) => [0.9999999, ...[1, 10, 100].flatMap((part) => {
+    const high = Math.floor(Math.min(most / power, 9.99) * part);
+    return [high / part, Math.max(1, high - 1) / part];
+  })].map((by) => Math.sign(end) * by * power))];
+});
+
 /**
  * Ways to write a chart's values, the most exact first. Each has one unit and one number of decimals for all of them:
  * 12.8k and 9.3k, then 13k and 9k. They stop before two bars that can be told apart would read the same. Under 10,000
- * there is one way, as they are. Given the `ends` of an axis in place of its values, that holds for any two between them.
+ * there is one way, as they are. Given the `ends` of an axis in place of its values, that holds for any two between them,
+ * and values under 10,000 lose decimals too: a bar on its way somewhere has more of them than where it stops.
  */
 export function valueNumbers(values: readonly number[], locale?: string, ends = false): Write[] {
   const write = plain(locale);
   const most = Math.max(0, ...values.map(Math.abs));
   const unit = most < 1e4 ? undefined : UNITS.find(([size]) => most >= size);
-  if (!unit) return [write];
+  if (!unit) {
+    const fewest = Math.max(0, Math.ceil(-Math.log10(0.05 * most)));
+    // No more than 20 can be written everywhere.
+    if (!ends || fewest > 20) return [write];
+    return [write, ...[2, 1, 0].filter((digits) => digits > fewest).concat(fewest).map((digits): Write => (value) => rounded(value, digits, locale))];
+  }
   const [size, letter] = unit;
   const whole = Math.floor(Math.log10(most / size));
   const decimals = Array.from({ length: Math.max(1, 3 - whole) }, (_, i) => Math.max(0, 2 - whole - i));
   const ways = decimals.map((digits): Write => (value) => {
     // Nobody says 0.6k.
-    if (Math.abs(value) < size) return size === 1e3 ? write(Math.round(value)) : axisNumbers([0, value], locale)(value);
+    if (Math.abs(value) < size) return size === 1e3 ? write(Math.round(value)) : ends ? short(value, locale) : axisNumbers([0, value], locale)(value);
     return `${withMinus(formatNumber(value / size, locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }))}${letter}`;
   });
   const sorted = [...values].sort((a, b) => a - b);
@@ -88,7 +121,7 @@ export function fitTicks<Scale extends Axis>(measure: TextWidth, make: () => Sca
   const clear = (scale: Scale, ticks: readonly number[], write: Write) => ticks.every((tick, i) => {
     if (i === 0) return true;
     const apart = Math.abs(scale(tick) - scale(ticks[i - 1]!));
-    return apart >= (along === 'y' ? 18 : (measure(write(tick)) + measure(write(ticks[i - 1]!))) / 2 + GAP);
+    return apart >= (along === 'y' ? 18 : (measure(write(tick)) + measure(write(ticks[i - 1]!))) / 2 + SPACE);
   });
   const most = Math.max(2, Math.min(4, Math.floor(length / (along === 'y' ? 50 : 90))));
   for (let count = most; count >= 1; count -= 1) {
@@ -108,7 +141,7 @@ export function fitTicks<Scale extends Axis>(measure: TextWidth, make: () => Sca
 export function clearTicks(measure: TextWidth, ticks: (count: number) => number[], at: (value: number) => number, write: (value: number) => string, most: number): number[] {
   for (let count = most; count > 1; count -= 1) {
     const some = ticks(count);
-    if (some.every((tick, i) => i === 0 || at(tick) - at(some[i - 1]!) >= (measure(write(tick)) + measure(write(some[i - 1]!))) / 2 + GAP)) return some;
+    if (some.every((tick, i) => i === 0 || at(tick) - at(some[i - 1]!) >= (measure(write(tick)) + measure(write(some[i - 1]!))) / 2 + SPACE)) return some;
   }
   return ticks(2).slice(-1);
 }
@@ -131,7 +164,7 @@ export function insideTicks(measure: TextWidth, ticks: readonly number[], at: (v
   return ticks.filter((tick) => {
     const half = measure(write(tick)) / 2;
     if (at(tick) - half < clear || at(tick) + half > to) return false;
-    clear = at(tick) + half + GAP;
+    clear = at(tick) + half + SPACE;
     return true;
   });
 }
@@ -222,7 +255,7 @@ function breakName(measure: TextWidth, name: string, room: number): string[] | u
 }
 /** Every name within its own room, or nothing when one of them cannot be. */
 export function breakNames(measure: TextWidth, names: readonly string[], room: number): string[][] | undefined {
-  const out = names.map((name) => breakName(measure, name, room - GAP));
+  const out = names.map((name) => breakName(measure, name, room - SPACE));
   return out.every((lines) => lines !== undefined) ? (out as string[][]) : undefined;
 }
 

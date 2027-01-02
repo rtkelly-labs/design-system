@@ -1,10 +1,11 @@
+import { DAY } from '../constants/time';
+
 /**
  * Days, as the `YYYY-MM-DD` a native date input holds. A day has no time and no
  * zone, so the sums are done in UTC, where every day is 24 hours long, and a
  * `Date` never leaves this file.
  */
 
-const DAY = 86_400_000;
 
 function toTime(year: number, month: number, day: number): number {
   // `Date.UTC` reads the years 0 to 99 as 1900 to 1999, and a year half typed is one of those.

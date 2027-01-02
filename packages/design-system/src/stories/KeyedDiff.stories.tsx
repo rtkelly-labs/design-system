@@ -19,7 +19,6 @@ const meta: Meta<typeof KeyedDiff> = {
 export default meta;
 type Story = StoryObj<typeof KeyedDiff>;
 
-const lower = 'lower-is-better' as const;
 
 /** Methods matched by symbol id, with complexity and size. */
 export const Default: Story = {
@@ -29,9 +28,9 @@ export const Default: Story = {
     columns: ['CC ↓', 'SLOC'],
     rows: [
       { identity: 'SchemaComponent.EmitSchema(StringBuilder, TargetClassModel, bool)', change: 'changed', cells: [<DeltaValue key="a" before={3} after={3} />, <DeltaValue key="b" before={23} after={27} />] },
-      { identity: 'SchemaComponent.GetFieldCreationExpression(PropertyModel, bool)', change: 'changed', cells: [<DeltaValue key="a" before={5} after={3} direction={lower} />, <DeltaValue key="b" before={46} after={15} />] },
+      { identity: 'SchemaComponent.GetFieldCreationExpression(PropertyModel, bool)', change: 'changed', cells: [<DeltaValue key="a" before={5} after={3} direction="lower-is-better" />, <DeltaValue key="b" before={46} after={15} />] },
       { identity: 'SchemaComponent.GetFieldConstructorExpression(PropertyModel)', change: 'added', cells: [<DeltaValue key="a" after={8} />, <DeltaValue key="b" after={55} />] },
-      { identity: 'TargetParser.ReadColumnOptions(ISymbol)', change: 'changed', cells: [<DeltaValue key="a" before={21} after={24} direction={lower} />, <DeltaValue key="b" before={75} after={78} />] },
+      { identity: 'TargetParser.ReadColumnOptions(ISymbol)', change: 'changed', cells: [<DeltaValue key="a" before={21} after={24} direction="lower-is-better" />, <DeltaValue key="b" before={75} after={78} />] },
       { identity: 'CodeEmitter.EmitSchemaLegacy(StringBuilder)', change: 'removed', cells: [<DeltaValue key="a" before={2} />, <DeltaValue key="b" before={9} />] },
     ],
   },
@@ -44,7 +43,7 @@ export const Renamed: Story = {
     identityLabel: 'Package',
     columns: ['Size'],
     rows: [
-      { identity: 'Diffra.Protocol → Diffra.Core', change: 'renamed', cells: [<DeltaValue key="a" before={312} after={331} unit="kB" direction={lower} />] },
+      { identity: 'Diffra.Protocol → Diffra.Core', change: 'renamed', cells: [<DeltaValue key="a" before={312} after={331} unit="kB" direction="lower-is-better" />] },
       { identity: 'Diffra.Cli', change: 'unchanged', cells: [<DeltaValue key="a" before={88} after={88} unit="kB" />] },
     ],
   },

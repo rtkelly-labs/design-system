@@ -1,3 +1,6 @@
+import { EXAMPLE_NOW } from '../../constants/examples';
+import { MINUTE } from '../../constants/time';
+
 /**
  * Stress datasets for the chart lab (#418): each one breaks a chart in a
  * different way, so a visual choice is judged on more than the happy path.
@@ -6,8 +9,6 @@
  * contact sheet on every machine and both levels.
  */
 
-export const LAB_NOW = Date.UTC(2026, 9, 22, 14, 0);
-const MINUTE = 60_000;
 
 function seeded(seed: number) {
   let state = seed >>> 0;
@@ -36,13 +37,13 @@ export interface LabDataset {
 
 function walk(seed: number, count: number, step: number, base: number, noise: number, shape: (index: number) => number = () => 0): LabPoint[] {
   const random = seeded(seed);
-  const start = LAB_NOW - count * step;
+  const start = EXAMPLE_NOW - count * step;
   return Array.from({ length: count + 1 }, (_, index) => [start + index * step, round(base + shape(index) + noise * normal(random))] as const);
 }
 
 function latencySamples(seed: number, count: number, perStep: number, step: number, body: number, slow?: (index: number) => number): { time: number; value: number }[] {
   const random = seeded(seed);
-  const start = LAB_NOW - count * step;
+  const start = EXAMPLE_NOW - count * step;
   const out: { time: number; value: number }[] = [];
   for (let index = 0; index <= count; index += 1) {
     for (let k = 0; k < perStep; k += 1) {
@@ -119,8 +120,8 @@ export const LAB_DATASETS: readonly LabDataset[] = [
     id: 'single',
     label: 'Single point',
     stresses: 'One sample: no line to draw, an axis with no width.',
-    series: [{ id: 'once', label: 'cold start', unit: 'ms', points: [[LAB_NOW - 30 * MINUTE, 812]] }],
-    samples: [{ time: LAB_NOW - 30 * MINUTE, value: 812 }],
+    series: [{ id: 'once', label: 'cold start', unit: 'ms', points: [[EXAMPLE_NOW - 30 * MINUTE, 812]] }],
+    samples: [{ time: EXAMPLE_NOW - 30 * MINUTE, value: 812 }],
   },
   {
     id: 'bimodal',

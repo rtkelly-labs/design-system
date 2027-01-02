@@ -4,6 +4,7 @@ import { FieldAction } from '../components/FieldAction';
 import { Inline } from '../components/Inline';
 import { Input } from '../components/Input';
 import { Select } from '../components/Select';
+import { EXAMPLE_PEOPLE } from '../constants/examples';
 
 const meta: Meta<typeof FieldAction> = {
   title: 'Foundations/FieldAction',
@@ -14,11 +15,6 @@ const meta: Meta<typeof FieldAction> = {
 
 export default meta;
 type Story = StoryObj<typeof FieldAction>;
-
-const PEOPLE = [
-  { value: 'all', label: 'Everyone' },
-  { value: 'rk', label: 'RK' },
-];
 
 /**
  * A form row and the button that submits it. The button has no label, so
@@ -32,7 +28,7 @@ export const Default: Story = {
         <Input label="Title" placeholder="card title" helperText="Shown on the board" />
       </div>
       <div className="w-48">
-        <Select label="Assignee" options={PEOPLE} defaultValue="all" />
+        <Select label="Assignee" options={EXAMPLE_PEOPLE} defaultValue="all" />
       </div>
       <FieldAction>
         <Button variant="primary">Add</Button>

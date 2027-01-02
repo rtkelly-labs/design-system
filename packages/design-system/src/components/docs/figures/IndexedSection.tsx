@@ -3,6 +3,7 @@ import * as React from 'react';
 import { cn } from '../../../lib/recipe';
 import type { Weight } from '../../../lib/theme';
 import type { FigureForm } from './FigureFrame';
+import { FRAME_EDGE } from '../../../constants/drawing';
 
 export interface IndexedSectionProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
   /** Short reference drawn before the title, such as `A`, `B2`, or `01`. */
@@ -30,12 +31,11 @@ export interface IndexedSectionProps extends Omit<React.HTMLAttributes<HTMLEleme
   className?: string;
 }
 
-const EDGE = 'border-edge-default strong:border-edge-strong';
 // Quiet, the title is the first line inside the box, as in a `FigureFrame`. Strong, it has a bar of its own.
-const BAR = `strong:border-b-2 ${EDGE}`;
+const BAR = `strong:border-b-2 ${FRAME_EDGE}`;
 const SECTION = {
   box: {
-    root: `border strong:border-2 ${EDGE} bg-surface-base strong:in-data-framed:bg-surface-raised`,
+    root: `border strong:border-2 ${FRAME_EDGE} bg-surface-base strong:in-data-framed:bg-surface-raised`,
     header: `quiet:px-5 quiet:pt-5 ${BAR}`,
     title: 'strong:py-2',
     body: 'p-5 quiet:pt-3',
@@ -43,7 +43,7 @@ const SECTION = {
   line: { root: '', header: `border-b ${BAR}`, title: 'py-2', body: 'py-4' },
   /** A box that a framed parent turns into a line, unless it is strong. */
   auto: {
-    root: `border strong:border-2 ${EDGE} bg-surface-base quiet:in-data-framed:border-0 quiet:in-data-framed:bg-transparent strong:in-data-framed:bg-surface-raised`,
+    root: `border strong:border-2 ${FRAME_EDGE} bg-surface-base quiet:in-data-framed:border-0 quiet:in-data-framed:bg-transparent strong:in-data-framed:bg-surface-raised`,
     header: `quiet:px-5 quiet:pt-5 quiet:in-data-framed:border-b quiet:in-data-framed:px-0 quiet:in-data-framed:pt-0 ${BAR}`,
     title: 'strong:py-2 quiet:in-data-framed:py-2',
     body: 'p-5 quiet:pt-3 quiet:in-data-framed:px-0 quiet:in-data-framed:py-4',

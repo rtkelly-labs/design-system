@@ -1,4 +1,6 @@
 import type { TraceSpanInput } from '../../lib/trace';
+import { EXAMPLE_NOW } from '../../constants/examples';
+import { MINUTE } from '../../constants/time';
 
 /**
  * Sample data for `ObservabilityConsole`: six hours of a checkout service,
@@ -12,12 +14,9 @@ import type { TraceSpanInput } from '../../lib/trace';
  * reads the clock.
  */
 
-/** The console's "now": 14:00 UTC on a fixed day. */
-export const OBSERVABILITY_NOW = Date.UTC(2026, 9, 22, 14, 0);
 
-const MINUTE = 60_000;
 const HOURS = 6;
-const START = OBSERVABILITY_NOW - HOURS * 60 * MINUTE;
+const START = EXAMPLE_NOW - HOURS * 60 * MINUTE;
 const INCIDENT_FROM = Date.UTC(2026, 9, 22, 13, 20);
 const INCIDENT_TO = Date.UTC(2026, 9, 22, 13, 38);
 
@@ -113,7 +112,7 @@ export const LATENCY_SAMPLES: readonly ObservabilitySample[] = minute.samples;
 
 /** The headline numbers over the last hour. */
 export const OBSERVABILITY_STATS = (() => {
-  const lastHour = (points: Array<[number, number]>) => points.filter(([time]) => time > OBSERVABILITY_NOW - 60 * MINUTE).map(([, value]) => value);
+  const lastHour = (points: Array<[number, number]>) => points.filter(([time]) => time > EXAMPLE_NOW - 60 * MINUTE).map(([, value]) => value);
   const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / Math.max(1, values.length);
   const p99 = lastHour(minute.p99);
   const ok = mean(lastHour(minute.ok));
@@ -276,17 +275,17 @@ export const OBSERVABILITY_LOGS: readonly ObservabilityLog[] = buildLogs();
 export const OBSERVABILITY_ALERTS = [
   { id: 'a1', name: 'Checkout error rate > 2%', state: 'resolved' as const, severity: 'critical' as const, since: INCIDENT_TO + 3 * MINUTE, service: 'checkout-api', summary: '5xx rate on POST /checkout', value: '0.6%', threshold: '2%', trend: OBSERVABILITY_STATS.trend.slice(-10) },
   { id: 'a2', name: 'Acquirer p99 > 1.5s', state: 'resolved' as const, severity: 'warning' as const, since: INCIDENT_TO, service: 'payments', summary: 'Upstream latency on POST /v1/charges', value: '212ms', threshold: '1.5s' },
-  { id: 'a3', name: 'Inventory sync lag > 10m', state: 'firing' as const, severity: 'warning' as const, since: OBSERVABILITY_NOW - 14 * MINUTE, service: 'inventory', summary: 'Stock sync behind the warehouse feed', value: '14m', threshold: '10m', trend: [3, 4, 6, 7, 9, 11, 12, 14] },
-  { id: 'a4', name: 'Postgres connection pool > 80%', state: 'pending' as const, severity: 'info' as const, since: OBSERVABILITY_NOW - 3 * MINUTE, service: 'postgres', summary: 'checkout pool at 83% of 50', value: '83%', threshold: '80%' },
-  { id: 'a6', name: 'Card declines > 5%', state: 'acknowledged' as const, severity: 'critical' as const, since: OBSERVABILITY_NOW - 9 * MINUTE, service: 'payments', summary: 'On-call is looking at the acquirer', value: '6.2%', threshold: '5%' },
-  { id: 'a5', name: 'Kafka consumer lag', state: 'silenced' as const, severity: 'info' as const, since: OBSERVABILITY_NOW - 2 * 60 * MINUTE, service: 'events', summary: 'Silenced during broker maintenance', value: '1.2k', threshold: '1k' },
+  { id: 'a3', name: 'Inventory sync lag > 10m', state: 'firing' as const, severity: 'warning' as const, since: EXAMPLE_NOW - 14 * MINUTE, service: 'inventory', summary: 'Stock sync behind the warehouse feed', value: '14m', threshold: '10m', trend: [3, 4, 6, 7, 9, 11, 12, 14] },
+  { id: 'a4', name: 'Postgres connection pool > 80%', state: 'pending' as const, severity: 'info' as const, since: EXAMPLE_NOW - 3 * MINUTE, service: 'postgres', summary: 'checkout pool at 83% of 50', value: '83%', threshold: '80%' },
+  { id: 'a6', name: 'Card declines > 5%', state: 'acknowledged' as const, severity: 'critical' as const, since: EXAMPLE_NOW - 9 * MINUTE, service: 'payments', summary: 'On-call is looking at the acquirer', value: '6.2%', threshold: '5%' },
+  { id: 'a5', name: 'Kafka consumer lag', state: 'silenced' as const, severity: 'info' as const, since: EXAMPLE_NOW - 2 * 60 * MINUTE, service: 'events', summary: 'Silenced during broker maintenance', value: '1.2k', threshold: '1k' },
 ];
 
 export const OBSERVABILITY_INCIDENT = {
   title: 'INC-482 · Checkout payments failing',
   severity: 'critical' as const,
   events: [
-    { id: 'e1', time: INCIDENT_FROM + 60_000, kind: 'alert' as const, title: 'Checkout error rate > 2% fired', detail: '5xx at 7.8% on POST /checkout', author: 'alertmanager' },
+    { id: 'e1', time: INCIDENT_FROM + MINUTE, kind: 'alert' as const, title: 'Checkout error rate > 2% fired', detail: '5xx at 7.8% on POST /checkout', author: 'alertmanager' },
     { id: 'e2', time: INCIDENT_FROM + 3 * MINUTE, kind: 'acknowledged' as const, title: 'Acknowledged by on-call', author: 'r.kelly' },
     { id: 'e3', time: INCIDENT_FROM + 6 * MINUTE, kind: 'update' as const, title: 'Acquirer timeouts after payments v2.14.0', detail: 'Errors start 4 minutes after the deploy; traces show POST /v1/charges at 2s.', author: 'r.kelly' },
     { id: 'e4', time: INCIDENT_FROM + 9 * MINUTE, kind: 'deploy' as const, title: 'Rollback: payments v2.14.0 → v2.13.2', author: 'deploy-bot' },
