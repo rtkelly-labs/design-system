@@ -50,7 +50,7 @@ export function TokenTable(
   const hasNote = rows.some((r) => r.note);
   // Focusable and named because it scrolls on a narrow screen; `Table` says why.
   return (
-    <div data-slot="token-table" ref={ref} role="region" tabIndex={0} aria-label={messages.scrollArea(label)} {...rest} className={cn('min-w-0 overflow-x-auto', className)}>
+    <div data-slot="token-table" ref={ref} role="region" tabIndex={0} aria-label={messages.scrollArea({ label })} {...rest} className={cn('min-w-0 overflow-x-auto', className)}>
       <table aria-label={label} className="w-full min-w-[34rem] border-collapse type-data">
         <thead>
           <tr>
@@ -73,7 +73,7 @@ export function TokenTable(
           ))}
         </tbody>
       </table>
-      <span className="sr-only">{rows.length === 0 ? messages.empty : messages.summary(rows.length)}</span>
+      <span className="sr-only">{rows.length === 0 ? messages.empty : messages.summary({ count: rows.length })}</span>
     </div>
   );
 }

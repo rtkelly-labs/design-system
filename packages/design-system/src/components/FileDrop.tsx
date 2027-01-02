@@ -49,17 +49,17 @@ export interface FileDropProps
 /** Why a file was not taken, in a sentence. */
 function because({ file, reason }: RefusedFile, messages: MessagesOf<'fileDrop'>, maxBytes?: number): string {
   switch (reason) {
-    case 'type': return messages.refusedType(file.name);
-    case 'size': return messages.refusedSize(file.name, formatBytes(file.size), formatBytes(maxBytes ?? 0));
-    case 'count': return messages.refusedCount(file.name);
-    case 'folder': return messages.refusedFolder(file.name);
+    case 'type': return messages.refusedType({ name: file.name });
+    case 'size': return messages.refusedSize({ name: file.name, size: formatBytes(file.size), most: formatBytes(maxBytes ?? 0) });
+    case 'count': return messages.refusedCount({ name: file.name });
+    case 'folder': return messages.refusedFolder({ name: file.name });
   }
 }
 
 /** The first in a sentence, and how many more there were. Empty when every file was taken. */
 function whyNot([first, ...others]: RefusedFile[], messages: MessagesOf<'fileDrop'>, maxBytes?: number): string {
   if (!first) return '';
-  return messages.refused(because(first, messages, maxBytes), others.length);
+  return messages.refused({ reason: because(first, messages, maxBytes), others: others.length });
 }
 
 /**

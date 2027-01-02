@@ -137,9 +137,9 @@ describe('BlogPost author card', () => {
   });
 
   it.each([
-    ['ends with the name', (name: string) => `Geschrieben von ${name}`, 'Geschrieben von Ada Lovelace'],
+    ['ends with the name', ({ name }: { name: string }) => `Geschrieben von ${name}`, 'Geschrieben von Ada Lovelace'],
     ['leaves the name out', () => 'À propos de l’auteur', 'À propos de l’auteur'],
-    ['has the name twice', (name: string) => `${name}, about ${name}.`, 'Ada Lovelace, about Ada Lovelace.'],
+    ['has the name twice', ({ name }: { name: string }) => `${name}, about ${name}.`, 'Ada Lovelace, about Ada Lovelace.'],
   ])('writes an author heading that %s', (_, writtenBy, heading) => {
     const { container } = renderPost({ author: { name: 'Ada Lovelace' }, labels: { writtenBy } });
     expect(card(container).querySelector('h2')!.textContent).toBe(heading);

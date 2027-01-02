@@ -54,7 +54,7 @@ export function SwatchCompare(
   const label = labelProp ?? messages.label;
   // Focusable and named because it scrolls on a narrow screen; `Table` says why.
   return (
-    <div data-slot="swatch-compare" ref={ref} role="region" tabIndex={0} aria-label={messages.scrollArea(label)} {...rest} data-theme={level} className={cn('min-w-0 overflow-x-auto bg-surface-sunken p-3', className)}>
+    <div data-slot="swatch-compare" ref={ref} role="region" tabIndex={0} aria-label={messages.scrollArea({ label })} {...rest} data-theme={level} className={cn('min-w-0 overflow-x-auto bg-surface-sunken p-3', className)}>
       <table aria-label={label} className="w-full border-collapse type-code">
         <thead>
           <tr>
@@ -74,7 +74,7 @@ export function SwatchCompare(
                 const value = row.values[i] ?? null;
                 return (
                   <td key={c.name} className="px-1 py-1 align-top">
-                    <Swatch value={value} name={value ?? messages.missing(row.label, c.name)} layout="stacked" />
+                    <Swatch value={value} name={value ?? messages.missing({ row: row.label, column: c.name })} layout="stacked" />
                   </td>
                 );
               })}
@@ -94,7 +94,7 @@ export function SwatchCompare(
           )}
         </tbody>
       </table>
-      <span className="sr-only">{rows.length === 0 || columns.length === 0 ? messages.empty : messages.summary(rows.length, columns.length)}</span>
+      <span className="sr-only">{rows.length === 0 || columns.length === 0 ? messages.empty : messages.summary({ rows: rows.length, colours: columns.length })}</span>
     </div>
   );
 }

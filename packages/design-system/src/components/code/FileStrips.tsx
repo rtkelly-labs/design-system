@@ -84,7 +84,7 @@ export function FileStrips(
   return (
     <div ref={ref} data-slot="file-strips" {...props} dir="ltr" className={styles.root({ className })}>
       <p id={id} dir="auto" className={styles.caption()}>
-        {files.length ? messages.caption(longest) : messages.empty}
+        {files.length ? messages.caption({ longest }) : messages.empty}
       </p>
       {files.length ? (
         <ul aria-describedby={id} className={styles.list()}>
@@ -108,9 +108,9 @@ export function FileStrips(
                   </svg>
                   <span className={styles.count()}>
                     {file.marks.length}
-                    <span className="sr-only">{` ${messages.noun(file.marks.length, noun)}`}</span>
-                    {findings ? <>, <span dir="auto" className={styles.findings()}>{messages.findings(findings)}</span></> : null}
-                    <span className="sr-only">{messages.inLines(file.lines)}</span>
+                    <span className="sr-only">{` ${messages.noun({ count: file.marks.length, noun })}`}</span>
+                    {findings ? <>, <span dir="auto" className={styles.findings()}>{messages.findings({ count: findings })}</span></> : null}
+                    <span className="sr-only">{messages.inLines({ lines: file.lines })}</span>
                   </span>
                 </span>
               </li>

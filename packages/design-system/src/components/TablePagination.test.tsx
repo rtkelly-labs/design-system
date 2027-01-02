@@ -87,7 +87,7 @@ describe('TablePagination', () => {
   });
 
   it('leaves the order of the sentence to its message', () => {
-    const labels = { status: (range: string, noun: string, count?: number) => `${count} ${noun}: ${range}` };
+    const labels = { status: ({ range, noun, count }: { range: string; noun: string; count?: number }) => `${count} ${noun}: ${range}` };
     const { rerender } = render(<TablePagination currentPage={2} pageSize={25} rowCount={100} labels={labels} onPageChange={() => {}} />);
     expect(says()).toBe('100 rows: 26–50');
     rerender(<TablePagination currentPage={2} pageSize={25} rowCount={100} labels={{ status: () => 'Page two' }} onPageChange={() => {}} />);

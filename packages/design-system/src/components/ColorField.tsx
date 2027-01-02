@@ -93,7 +93,7 @@ export function ColorField(
         <input
           type="color"
           data-slot="color-field-well"
-          aria-label={messages.choose(name)}
+          aria-label={messages.choose({ name })}
           // Empty is the browser's own default, black.
           value={last ?? ''}
           disabled={locked}
@@ -120,7 +120,7 @@ export function ColorField(
           onValueChange={onValueChange}
         />
         {canPick && (
-          <Button type="button" square aria-label={messages.pick(name)} disabled={locked} onClick={pick}>
+          <Button type="button" square aria-label={messages.pick({ name })} disabled={locked} onClick={pick}>
             <PipetteIcon size="sm" />
           </Button>
         )}

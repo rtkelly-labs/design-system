@@ -61,7 +61,7 @@ export function Decision(
           </div>
         ))}
       </div>
-      <span className="sr-only">{options.length === 0 ? messages.empty : messages.summary(options.length, picked ? picked.title : undefined)}</span>
+      <span className="sr-only">{options.length === 0 ? messages.empty : messages.summary({ count: options.length, recommended: picked ? picked.title : undefined })}</span>
       {recommendation && <div className="px-4 py-3 type-data text-content-primary [&_p]:m-0">{recommendation}</div>}
     </div>
   );

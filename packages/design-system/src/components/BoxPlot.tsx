@@ -123,8 +123,8 @@ export function BoxPlot({ ref, label, rows, valueLabel, valueDomain, formatValue
     const dots = few ?? box?.outside ?? [];
     const [above, below] = [dots.filter((value) => value > domain[1]), dots.filter((value) => value < domain[0])];
     return [
-      above.length > 0 ? messages.past(above.length, write(above.reduce((a, b) => Math.max(a, b)))) : '',
-      below.length > 0 ? messages.pastLow(below.length, write(below.reduce((a, b) => Math.min(a, b)))) : '',
+      above.length > 0 ? messages.past({ count: above.length, most: write(above.reduce((a, b) => Math.max(a, b))) }) : '',
+      below.length > 0 ? messages.pastLow({ count: below.length, least: write(below.reduce((a, b) => Math.min(a, b))) }) : '',
     ].filter(Boolean).join(' · ') || undefined;
   });
   const counted = past.filter((text) => text !== undefined);
@@ -138,9 +138,9 @@ export function BoxPlot({ ref, label, rows, valueLabel, valueDomain, formatValue
   const inside = (value: number) => value >= x.domain()[0]! && value <= x.domain()[1]!;
 
   const describe = ({ name, box, few }: (typeof drawn)[number]) => {
-    if (!box) return messages.none(name);
-    if (few) return messages.few(name, write(box.median), few.map(write).join(', '));
-    return messages.row(name, write(box.median), write(box.q1), write(box.q3), box.outside?.length ?? 0, box.count);
+    if (!box) return messages.none({ name });
+    if (few) return messages.few({ name, median: write(box.median), values: few.map(write).join(', ') });
+    return messages.row({ name, median: write(box.median), q1: write(box.q1), q3: write(box.q3), far: box.outside?.length ?? 0, count: box.count });
   };
   const at = Math.min(active, rows.length - 1);
   const shown = hover !== undefined && hover < rows.length ? hover : focused ? at : undefined;
@@ -155,7 +155,7 @@ export function BoxPlot({ ref, label, rows, valueLabel, valueDomain, formatValue
 
   return (
     <div ref={ref} data-slot="box-plot" {...props} dir="ltr" className={styles.root({ className })}>
-      <p id={`${id}-summary`} className="sr-only">{messages.summary(rows.length)}</p>
+      <p id={`${id}-summary`} className="sr-only">{messages.summary({ rows: rows.length })}</p>
       <div ref={frameRef} className={styles.frame()}>
         <svg
           role="grid"
@@ -207,7 +207,7 @@ export function BoxPlot({ ref, label, rows, valueLabel, valueDomain, formatValue
           })}
         </svg>
       </div>
-      <p dir="auto" aria-hidden="true" data-part="readout" className={styles.readout()}>{shown === undefined ? (drawn.every(({ box, few }) => !box || few) ? messages.howFew : messages.how(drawn.some(({ box, few }) => !few && box?.outside?.length), counted.length > 0, drawn.some(({ few }) => few))) : describe(drawn[shown]!)}</p>
+      <p dir="auto" aria-hidden="true" data-part="readout" className={styles.readout()}>{shown === undefined ? (drawn.every(({ box, few }) => !box || few) ? messages.howFew : messages.how({ far: drawn.some(({ box, few }) => !few && box?.outside?.length), past: counted.length > 0, few: drawn.some(({ few }) => few) })) : describe(drawn[shown]!)}</p>
     </div>
   );
 }

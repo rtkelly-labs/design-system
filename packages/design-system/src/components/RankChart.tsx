@@ -137,15 +137,15 @@ export function RankChart({ ref, label, moments, rows, lowestFirst = false, emph
   };
   const describe = ([row, moment]: readonly [number, number]) => {
     const place = places[row]![moment];
-    if (place === null || place === undefined) return messages.none(names[row]!, moments[moment]!);
+    if (place === null || place === undefined) return messages.none({ name: names[row]!, moment: moments[moment]! });
     const value = rows[row]!.values[moment]!;
-    return messages.point(names[row]!, moments[moment]!, place, withMinus(formatValue ? formatValue(value) : exact(value, locale)));
+    return messages.point({ name: names[row]!, moment: moments[moment]!, place, value: withMinus(formatValue ? formatValue(value) : exact(value, locale)) });
   };
   // The first one picked that has a number. With none, it is the one that went up the most, as when nobody picked.
   const picked = emphasis?.map((name) => names.indexOf(name)).find((row) => row >= 0 && ends(row));
   const subject = picked ?? climbed ?? -1;
   const moved = subject < 0 ? undefined : ends(subject);
-  const resting = moved ? messages[picked === undefined ? 'climbed' : 'moved'](names[subject]!, moved.first[1], moved.last[1]) : messages.still;
+  const resting = moved ? messages[picked === undefined ? 'climbed' : 'moved']({ name: names[subject]!, from: moved.first[1], to: moved.last[1] }) : messages.still;
 
   const leader = places.findIndex((row) => row[last] === 1);
   const start = [subject < 0 ? Math.max(0, leader) : subject, last] as const;
@@ -209,7 +209,7 @@ export function RankChart({ ref, label, moments, rows, lowestFirst = false, emph
 
   return (
     <div ref={ref} data-slot="rank-chart" {...props} dir="ltr" className={styles.root({ className })}>
-      <p id={`${id}-summary`} className="sr-only">{messages.summary(rows.length, moments.length, resting)}</p>
+      <p id={`${id}-summary`} className="sr-only">{messages.summary({ rows: rows.length, moments: moments.length, finding: resting })}</p>
       <div ref={frameRef} className={styles.frame()}>
         <svg
           role="grid"

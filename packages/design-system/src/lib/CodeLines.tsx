@@ -78,7 +78,7 @@ export function CodeLines({ label, excerpts, marks = [], wrap = false, picksOnly
                 <tr data-part="gap">
                   <td className="border-y border-r border-edge-subtle bg-surface-raised px-2.5 text-right text-content-muted"><span aria-hidden="true">…</span></td>
                   <td className="border-y border-edge-subtle bg-surface-raised px-2.5 type-data text-content-muted">
-                    {first > before + 1 ? <bdi>{messages.notShown(first - before - 1)}</bdi> : null}
+                    {first > before + 1 ? <bdi>{messages.notShown({ count: first - before - 1 })}</bdi> : null}
                   </td>
                 </tr>
               ) : null}

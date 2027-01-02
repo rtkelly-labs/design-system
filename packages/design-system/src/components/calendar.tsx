@@ -117,7 +117,7 @@ export function Calendar(
   const dayName = (day: string) => {
     const date = formatDate(day, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }, locale);
     if (!range || anchor) return date;
-    return day === first ? messages.firstDay(date) : day === last ? messages.lastDay(date) : date;
+    return day === first ? messages.firstDay({ date }) : day === last ? messages.lastDay({ date }) : date;
   };
 
   const cannot = (day: string) => day !== clampDate(day, min, max) || Boolean(isDateDisabled?.(day));

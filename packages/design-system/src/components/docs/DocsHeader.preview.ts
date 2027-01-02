@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '48fa95450633',
+  reviewed: '6ff80da2c76d',
   entries: {
     DocsHeader: {
       summary: 'The bar across the top of a documentation site.',

@@ -145,7 +145,7 @@ const card = recipe({
 
 function CardCover({ src, title, href, messages }: { src: string; title?: string; href?: string; messages: MessagesOf<'card'> }) {
   const image = <img alt={title || messages.image} src={src} className="max-h-[192px] w-full object-cover object-center" />;
-  return href ? <a href={href} aria-label={messages.linkTo(title)}>{image}</a> : image;
+  return href ? <a href={href} aria-label={messages.linkTo({ title })}>{image}</a> : image;
 }
 
 /**
@@ -252,7 +252,7 @@ export function Card({
           {title && (
             <h2 className="mb-3 type-heading-3 text-content-primary">
               {href ? (
-                <a href={href} aria-label={messages.linkTo(title)} className="text-inherit no-underline!">
+                <a href={href} aria-label={messages.linkTo({ title })} className="text-inherit no-underline!">
                   {title}
                 </a>
               ) : (
@@ -270,7 +270,7 @@ export function Card({
             <a
               href={href}
               className="inline-block type-body type-strong large-targets:py-2.5 text-accent-primary no-underline! transition-transform duration-150 ease-[ease]"
-              aria-label={messages.learnMoreAbout(title)}
+              aria-label={messages.learnMoreAbout({ title })}
             >
               {messages.learnMore} <span className="inline-block rtl:-scale-x-100">→</span>
             </a>

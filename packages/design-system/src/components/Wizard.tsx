@@ -87,7 +87,7 @@ export function Wizard({ ref, label, steps, current, onStepChange, title, lead, 
     <div ref={ref} data-slot="wizard" {...props} className={styles.root({ class: className })}>
       <div className={styles.grid()}>
         <nav aria-label={label}>
-          <p className="m-0 mb-2 type-note text-content-muted @3xl:hidden">{messages.position(at + 1, steps.length, steps[at]?.label ?? '')}</p>
+          <p className="m-0 mb-2 type-note text-content-muted @3xl:hidden">{messages.position({ step: at + 1, steps: steps.length, name: steps[at]?.label ?? '' })}</p>
           <ol className={styles.list()}>
             {steps.map((step, i) => {
               const state = i === at ? 'now' : step.answer === undefined ? 'next' : 'done';

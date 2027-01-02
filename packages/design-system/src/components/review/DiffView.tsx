@@ -101,9 +101,9 @@ export function DiffView(
       <p dir="auto" className="m-0 px-3 py-3 type-data text-content-muted">{messages.empty}</p>
     ) : (
       // A long line scrolls sideways; the region takes focus so the keyboard can scroll it too.
-      <div className={styles.scroll()} tabIndex={0} role="region" aria-label={messages.region(path)}>
+      <div className={styles.scroll()} tabIndex={0} role="region" aria-label={messages.region({ path })}>
         <table data-slot="diff-view-table" className={styles.table()}>
-          <caption className="sr-only">{messages.caption(path, added, removed)}</caption>
+          <caption className="sr-only">{messages.caption({ path, added, removed })}</caption>
           {hunks.map((hunk, h) => (
             <tbody key={`${hunk.header}-${h}`} data-slot="diff-view-hunk">
               <tr className="bg-delta-ground-hunk">
@@ -130,7 +130,7 @@ export function DiffView(
                           <p className="m-0 flex flex-wrap items-baseline gap-x-2 type-note">
                             <span className="type-strong text-content-primary"><bdi>{comment.author}</bdi></span>
                             {comment.meta ? <bdi className="text-content-muted">{comment.meta}</bdi> : null}
-                            <span className="sr-only">{messages.commented(line.kind === 'removed', line.newNumber ?? line.oldNumber)}</span>
+                            <span className="sr-only">{messages.commented({ removed: line.kind === 'removed', line: line.newNumber ?? line.oldNumber })}</span>
                           </p>
                           <div dir="auto" className="type-body text-content-primary [overflow-wrap:anywhere]">{comment.body}</div>
                         </div>

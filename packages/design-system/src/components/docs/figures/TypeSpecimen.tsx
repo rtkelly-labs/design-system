@@ -63,7 +63,7 @@ export function TypeSpecimen({ ref, sets, samples, label: labelProp, className, 
   const columns: readonly (string | undefined)[] = sets?.length ? sets : [undefined];
   // Focusable and named because it scrolls on a narrow screen; `Table` says why.
   return (
-    <div ref={ref} data-slot="type-specimen" role="region" tabIndex={0} aria-label={messages.scrollArea(label)} {...rest} className={cn('min-w-0 overflow-x-auto text-content-primary', className)}>
+    <div ref={ref} data-slot="type-specimen" role="region" tabIndex={0} aria-label={messages.scrollArea({ label })} {...rest} className={cn('min-w-0 overflow-x-auto text-content-primary', className)}>
       <table aria-label={label} className="w-full table-fixed border-collapse">
         <thead className={sets?.length ? undefined : 'sr-only'}>
           <tr>
@@ -77,7 +77,7 @@ export function TypeSpecimen({ ref, sets, samples, label: labelProp, className, 
               {/* The name and its use keep one size, whatever the columns are drawn in. */}
               <th scope="row" className={CELL} {...{ [TYPE_SET_ATTRIBUTE]: 'page' }}>
                 <span data-shape="label" className={cn('block type-code', shapeClass('label'))}>{role}</span>
-                <span data-shape="line" className={cn('block type-note text-content-muted', shapeClass('line'))}>{messages.use(role)}</span>
+                <span data-shape="line" className={cn('block type-note text-content-muted', shapeClass('line'))}>{messages.use({ role })}</span>
               </th>
               {columns.map((set, i) => (
                 <td key={set ?? i} className={CELL} {...(set ? { [TYPE_SET_ATTRIBUTE]: set } : null)}>

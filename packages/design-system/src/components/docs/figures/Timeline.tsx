@@ -92,7 +92,7 @@ export function Timeline({ ref, label, events: eventsProp, children, palette, cl
             const last = index === events.length - 1;
             const label = event.label ?? '';
             // The label is drawn where the message puts it, or before one that leaves it out.
-            const spoken = mixed ? messages.event(label, state) : label;
+            const spoken = mixed ? messages.event({ label, state }) : label;
             const at = spoken.indexOf(label);
             const before = spoken.slice(0, Math.max(at, 0));
             const after = at < 0 ? ` ${spoken}` : spoken.slice(at + label.length);
@@ -108,7 +108,7 @@ export function Timeline({ ref, label, events: eventsProp, children, palette, cl
             );
           })}
         </ol>
-        <span className="sr-only">{events.length === 0 ? messages.empty : messages.summary(events.length)}</span>
+        <span className="sr-only">{events.length === 0 ? messages.empty : messages.summary({ count: events.length })}</span>
       </FigureBody>
   );
 }

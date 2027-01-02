@@ -46,7 +46,7 @@ describe('Wizard', () => {
     expect(send).not.toHaveBeenCalled();
   });
   it('takes its words from `labels`', () => {
-    render(<Wizard label="Buchen" steps={STEPS} current="b" onStepChange={vi.fn()} title="Wann?" labels={{ back: 'Zurück', position: (step, steps, name) => `Schritt ${step} von ${steps}: ${name}` }}>…</Wizard>);
+    render(<Wizard label="Buchen" steps={STEPS} current="b" onStepChange={vi.fn()} title="Wann?" labels={{ back: 'Zurück', position: ({ step, steps, name }) => `Schritt ${step} von ${steps}: ${name}` }}>…</Wizard>);
     screen.getByRole('button', { name: 'Zurück' });
     screen.getByText('Schritt 2 von 3: When');
   });

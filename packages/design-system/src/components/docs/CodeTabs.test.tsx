@@ -193,16 +193,16 @@ describe('CodeTabs', () => {
   });
 
   it('keeps the chosen tab when the words for one without a label change', () => {
-    const block = (labels?: { tab: (position: number) => string }) => <CodeTabs labels={labels}><CodeTab label="">one</CodeTab><CodeTab label="">two</CodeTab></CodeTabs>;
+    const block = (labels?: { tab: (values: { position: number }) => string }) => <CodeTabs labels={labels}><CodeTab label="">one</CodeTab><CodeTab label="">two</CodeTab></CodeTabs>;
     const { rerender } = render(block());
     fireEvent.click(screen.getByRole('tab', { name: 'Tab 2' }));
-    rerender(block({ tab: (position) => `Reiter ${position}` }));
+    rerender(block({ tab: ({ position }) => `Reiter ${position}` }));
     expect(selectedTab(screen.getByRole('tablist'))?.textContent).toBe('Reiter 2');
   });
 
   it('restores the choice a group saved for a tab without a label', () => {
     localStorage.setItem('ds-code-tabs:unlabelled', 'Tab 2');
-    render(<CodeTabs group="unlabelled" labels={{ tab: (position) => `Reiter ${position}` }}><CodeTab label="">one</CodeTab><CodeTab label="">two</CodeTab></CodeTabs>);
+    render(<CodeTabs group="unlabelled" labels={{ tab: ({ position }) => `Reiter ${position}` }}><CodeTab label="">one</CodeTab><CodeTab label="">two</CodeTab></CodeTabs>);
     expect(selectedTab(screen.getByRole('tablist'))?.textContent).toBe('Reiter 2');
   });
 

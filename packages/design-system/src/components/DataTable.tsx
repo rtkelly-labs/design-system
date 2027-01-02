@@ -489,7 +489,7 @@ export function DataTable<T extends RowData>({
   const labelOf = (row: (typeof rows)[number], key: string) => {
     if (selectionLabel) return selectionLabel(row.original);
     const name = rowHeaderColumn ? row.getValue(rowHeaderColumn.id) : undefined;
-    return messages.selectRow(typeof name === 'string' || typeof name === 'number' ? name : key);
+    return messages.selectRow({ name: typeof name === 'string' || typeof name === 'number' ? name : key });
   };
 
   // The header box acts on the rows the body holds: one page when paginated,
@@ -585,7 +585,7 @@ export function DataTable<T extends RowData>({
     .map((header) => header.column.columnDef.header)
     .filter((heading): heading is string => typeof heading === 'string' && heading !== '');
   const regionLabel =
-    typeof caption === 'string' ? caption : headings.length ? messages.tableOf(headings) : messages.untitled;
+    typeof caption === 'string' ? caption : headings.length ? messages.tableOf({ headings }) : messages.untitled;
 
   const table = (
     <Table

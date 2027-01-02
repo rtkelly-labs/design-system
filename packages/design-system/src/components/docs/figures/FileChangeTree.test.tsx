@@ -70,7 +70,7 @@ describe('FileChangeTree', () => {
   });
 
   it('leaves the order of the tally to its message, and gives it the author\'s words', () => {
-    const { container } = render(<FileChangeTree nodes={NODES} changeLabels={{ add: 'neu' }} labels={{ tally: (count, word) => `${word}: ${count}` }} />);
+    const { container } = render(<FileChangeTree nodes={NODES} changeLabels={{ add: 'neu' }} labels={{ tally: ({ count, word }) => `${word}: ${count}` }} />);
     expect([...container.querySelectorAll('[data-slot="file-change-tree-tally"] > span')].map((each) => each.lastChild?.textContent)).toEqual(['neu: 3', 'modified: 1', 'removed: 1']);
   });
 });

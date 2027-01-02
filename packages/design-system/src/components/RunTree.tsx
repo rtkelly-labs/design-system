@@ -173,15 +173,15 @@ export function RunTree(
       <div data-slot="run-tree-header" className={styles.header()}>
         {summary.cost !== undefined ? <span data-slot="run-tree-total" className={styles.total()}>{formatTraceCost(summary.cost, currency, locale)}</span> : null}
         <span data-slot="run-tree-count" className={styles.count()}>
-          {messages.agents(summary.agents)}
+          {messages.agents({ count: summary.agents })}
         </span>
         {summary.running ? (
           <span data-slot="run-tree-running" className={styles.running()}>
             <Spinner size="sm" accent="current" label="" aria-hidden="true" />
-            {messages.running(summary.running)}
+            {messages.running({ count: summary.running })}
           </span>
         ) : null}
-        {summary.waiting ? <span data-slot="run-tree-waiting" className={styles.waiting()}><HandIcon /> {messages.waiting(summary.waiting)}</span> : null}
+        {summary.waiting ? <span data-slot="run-tree-waiting" className={styles.waiting()}><HandIcon /> {messages.waiting({ count: summary.waiting })}</span> : null}
       </div>
       {rows.length ? (
         <div
@@ -226,9 +226,9 @@ export function RunTree(
                     </span>{' '}
                     <span data-slot="run-tree-task" className={styles.task()}>
                       {node.task}
-                      {node.toolCalls ? ` · ${messages.toolCalls(node.toolCalls)}` : ''}
-                      {!open && node.descendants ? <span data-slot="run-tree-folded" className={styles.folded()}> · {messages.folded(node.descendants)}</span> : null}
-                      {node.errors ? <span data-slot="run-tree-errors" className={styles.errors()}> · {messages.failedBelow(node.errors)}</span> : null}
+                      {node.toolCalls ? ` · ${messages.toolCalls({ count: node.toolCalls })}` : ''}
+                      {!open && node.descendants ? <span data-slot="run-tree-folded" className={styles.folded()}> · {messages.folded({ count: node.descendants })}</span> : null}
+                      {node.errors ? <span data-slot="run-tree-errors" className={styles.errors()}> · {messages.failedBelow({ count: node.errors })}</span> : null}
                     </span>
                   </span>
                 </span>{' '}

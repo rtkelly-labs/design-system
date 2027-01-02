@@ -94,7 +94,7 @@ export function Steps({ ref, label, weight, stateLabels, children, className, la
   const words: Record<StepState, string> = { done: messages.done, now: messages.now, next: messages.next, ...stateLabels };
   return (
       <FigureBody ref={ref} {...rest} data-slot="steps" data-weight={weight} className={className}>
-        <ol className="flex flex-col" aria-label={messages.procedure(label ?? messages.label)}>
+        <ol className="flex flex-col" aria-label={messages.procedure({ label: label ?? messages.label })}>
           {steps.map(({ title, state, marker, children: body }, index) => {
             const last = index === steps.length - 1;
             return <li className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3" key={`${index}-${title ?? ''}`} aria-current={state === 'now' ? 'step' : undefined}>
@@ -114,7 +114,7 @@ export function Steps({ ref, label, weight, stateLabels, children, className, la
             </li>;
           })}
         </ol>
-        <span className="sr-only">{steps.length === 0 ? messages.empty : messages.summary(steps.length)}</span>
+        <span className="sr-only">{steps.length === 0 ? messages.empty : messages.summary({ count: steps.length })}</span>
       </FigureBody>
   );
 }

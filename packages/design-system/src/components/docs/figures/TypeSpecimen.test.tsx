@@ -30,7 +30,7 @@ describe('TypeSpecimen', () => {
   });
 
   it('takes other words for what a role is for', () => {
-    render(<TypeSpecimen labels={{ use: (role) => `Zweck von ${role}` }} />);
+    render(<TypeSpecimen labels={{ use: ({ role }) => `Zweck von ${role}` }} />);
     expect(screen.getByText('Zweck von stat')).toBeTruthy();
   });
 });

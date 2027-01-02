@@ -20,14 +20,14 @@ type Words = MessagesOf<'pullRequestPage'>;
 
 /** The status panel's reason, under its headline. A finished pull request says how it finished; only an open one weighs checks and reviews. */
 function mergeSummary(pr: Pick<PullRequestData, 'state' | 'base' | 'reviewers'>, failing: number, messages: Words): string {
-  if (pr.state === 'merged') return messages.summaryMerged(pr.base);
+  if (pr.state === 'merged') return messages.summaryMerged({ base: pr.base });
   if (pr.state === 'closed') return messages.summaryClosed;
-  const checks = messages.failingChecks(failing);
-  if (pr.state === 'draft') return messages.summaryDraft(checks);
+  const checks = messages.failingChecks({ count: failing });
+  if (pr.state === 'draft') return messages.summaryDraft({ checks });
   const blocking = pr.reviewers.filter((r) => r.state === 'changes-requested').map((r) => r.name);
-  if (blocking.length > 0) return messages.summaryBlocked(blocking, checks);
-  if (pr.reviewers.length > 0 && pr.reviewers.every((r) => r.state === 'approved')) return messages.summaryApproved(checks);
-  return messages.summaryWaiting(checks);
+  if (blocking.length > 0) return messages.summaryBlocked({ reviewers: blocking, checks });
+  if (pr.reviewers.length > 0 && pr.reviewers.every((r) => r.state === 'approved')) return messages.summaryApproved({ checks });
+  return messages.summaryWaiting({ checks });
 }
 
 /** The status panel's headline and its tone: whether this can merge, before any reason why. */
@@ -188,12 +188,12 @@ export function PullRequestPage(
     if (matching.length === 0) return [];
     const look = STATUS_APPEARANCE.outcome[status];
     // A queued run is drawn `inconclusive` but labelled `pending`; the tally says what the rows say.
-    const word = matching.every((check) => check.label === matching[0]!.label) && matching[0]!.label ? matching[0]!.label : messages.checkTally(status, matching.length);
+    const word = matching.every((check) => check.label === matching[0]!.label) && matching[0]!.label ? matching[0]!.label : messages.checkTally({ status, count: matching.length });
     return [{ key: status, count: matching.length, glyph: look.glyph, tone: look.tone, word }];
   });
   const reviewTally = REVIEWER_ORDER.flatMap((reviewState) => {
     const count = pr.reviewers.filter((reviewer) => reviewer.state === reviewState).length;
-    return count === 0 ? [] : [{ key: reviewState, count, ...REVIEWER[reviewState], word: messages.reviewTally(reviewState, count) }];
+    return count === 0 ? [] : [{ key: reviewState, count, ...REVIEWER[reviewState], word: messages.reviewTally({ state: reviewState, count }) }];
   });
   const passing = pr.checks.filter((check) => check.status === 'pass');
   const attention = pr.checks.filter((check) => check.status !== 'pass');
@@ -203,7 +203,7 @@ export function PullRequestPage(
       {/* A long title is 24px on a phone. The size goes to the type role, which adds the reader's text size to it. */}
       <header className="flex flex-col gap-3 border-b strong:border-b-4 border-edge-default strong:border-edge-strong [--phone-title:min(1.5rem,var(--ds-role-heading-2-size,1.75rem))]">
         <p className="m-0 type-label text-content-muted">
-          {messages.kicker(pr.repository, pr.number)}
+          {messages.kicker({ repository: pr.repository, number: pr.number })}
         </p>
         <h1 className="m-0 type-heading-2 max-sm:[--ds-role-heading-2-size:var(--phone-title)]">
           {pr.title} <span className="type-normal text-content-muted">#{pr.number}</span>
@@ -211,14 +211,16 @@ export function PullRequestPage(
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 type-data">
           <span data-slot="pull-request-state" className={cn('inline-flex items-center gap-1.5 border px-2 py-1 type-status', state.tone)}>
             {drawGlyph(state.glyph)}
-            {messages.state(pr.state)}
+            {messages.state({ state: pr.state })}
           </span>
           <span className="type-note text-content-secondary">
             {sentence(
               messages.wantsToMerge,
-              <span className="type-strong text-content-primary">{pr.author}</span>,
-              <code className={BRANCH}>{pr.head}</code>,
-              <code className={BRANCH}>{pr.base}</code>,
+              {
+                author: <span className="type-strong text-content-primary">{pr.author}</span>,
+                head: <code className={BRANCH}>{pr.head}</code>,
+                base: <code className={BRANCH}>{pr.base}</code>,
+              },
             )} · <bdi>{pr.opened}</bdi>
           </span>
         </div>
@@ -247,7 +249,7 @@ export function PullRequestPage(
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem]">
         <section id="conversation" aria-label={messages.conversation} className="flex min-w-0 scroll-mt-4 flex-col gap-4">
           {pr.verdict ? (
-            <VerdictBand outcome={pr.verdict.outcome} title={pr.verdict.title} label={outcomeWord?.(pr.verdict.outcome)}>
+            <VerdictBand outcome={pr.verdict.outcome} title={pr.verdict.title} label={outcomeWord?.({ status: pr.verdict.outcome })}>
               {pr.verdict.context}
             </VerdictBand>
           ) : null}
@@ -264,7 +266,7 @@ export function PullRequestPage(
             </Comment>
           ))}
           <p className="m-0 type-note text-content-muted">
-            {messages.reviewComments(commentCount)}
+            {messages.reviewComments({ count: commentCount })}
           </p>
         </section>
 
@@ -279,7 +281,7 @@ export function PullRequestPage(
                     <span>{reviewer.name}</span>
                     <span className={cn('inline-flex items-center gap-1 type-status', STATUS_TONE_TEXT[look.tone])}>
                       {drawGlyph(look.glyph)}
-                      {messages.reviewer(reviewer.state)}
+                      {messages.reviewer({ state: reviewer.state })}
                     </span>
                   </li>
                 );
@@ -304,7 +306,7 @@ export function PullRequestPage(
         <ul className="m-0 flex list-none flex-col p-0">
           {attention.map((check) => (
             <li key={check.name} data-slot="pull-request-check" className="grid grid-cols-[minmax(7.5rem,auto)_minmax(0,1fr)] items-start gap-x-4 gap-y-1 border-b border-edge-subtle py-2.5 last:border-b-0 sm:grid-cols-[minmax(9rem,auto)_minmax(0,1fr)_auto]">
-              <StatusMark vocabulary="outcome" status={check.status} label={check.label ?? outcomeWord?.(check.status)} className="w-fit" />
+              <StatusMark vocabulary="outcome" status={check.status} label={check.label ?? outcomeWord?.({ status: check.status })} className="w-fit" />
               <div className="flex min-w-0 flex-col gap-0.5">
                 <span className="type-code type-strong [overflow-wrap:anywhere]">{check.name}</span>
                 {check.summary ? <span className="[overflow-wrap:anywhere] type-data text-content-secondary">{check.summary}</span> : null}
@@ -318,12 +320,12 @@ export function PullRequestPage(
             <summary className="flex cursor-pointer list-none items-center gap-2 py-1 type-label text-intent-success [&::-webkit-details-marker]:hidden">
               <ChevronRightIcon className="text-content-muted group-open:hidden" />
               <ChevronDownIcon className="hidden text-content-muted group-open:inline-block" />
-              <span><CheckIcon /> {messages.passing(passing.length)}</span>
+              <span><CheckIcon /> {messages.passing({ count: passing.length })}</span>
             </summary>
             <ul className="m-0 flex list-none flex-col p-0">
               {passing.map((check) => (
                 <li key={check.name} data-slot="pull-request-check" className="grid grid-cols-[minmax(7.5rem,auto)_minmax(0,1fr)] items-start gap-x-4 gap-y-1 border-b border-edge-subtle py-2.5 last:border-b-0 sm:grid-cols-[minmax(9rem,auto)_minmax(0,1fr)_auto]">
-              <StatusMark vocabulary="outcome" status={check.status} label={check.label ?? outcomeWord?.(check.status)} className="w-fit" />
+              <StatusMark vocabulary="outcome" status={check.status} label={check.label ?? outcomeWord?.({ status: check.status })} className="w-fit" />
               <div className="flex min-w-0 flex-col gap-0.5">
                 <span className="type-code type-strong [overflow-wrap:anywhere]">{check.name}</span>
                 {check.summary ? <span className="[overflow-wrap:anywhere] type-data text-content-secondary">{check.summary}</span> : null}
@@ -340,7 +342,7 @@ export function PullRequestPage(
         <h2 id="files-heading" className="m-0 flex flex-wrap items-baseline gap-3 border-b-2 border-edge-subtle pb-2 type-heading-3">
           {messages.filesChanged} <ChangeCount added={added} removed={removed} labels={{ spoken: messages.lines }} className="type-strong" />
         </h2>
-        <ChangeIndex label={messages.filesChanged} labels={partLabels?.changeIndex} groups={[{ title: messages.files(files.length), files: files.map(({ path, added: a, removed: r }) => ({ path, added: a, removed: r })) }]} />
+        <ChangeIndex label={messages.filesChanged} labels={partLabels?.changeIndex} groups={[{ title: messages.files({ count: files.length }), files: files.map(({ path, added: a, removed: r }) => ({ path, added: a, removed: r })) }]} />
         {files.map((file) => (
           <DiffView key={file.path} path={file.path} hunks={file.hunks} max={max} defaultOpen={file.hunks.some((hunk) => hunk.lines.some((line) => (line.comments?.length ?? 0) > 0))} labels={partLabels?.diffView} />
         ))}

@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '17b028b40b90',
+  reviewed: '86bc7dd71954',
   entries: {
     Terminal: {
       summary: "A tool's terminal: each command, what it printed and how it ended.",

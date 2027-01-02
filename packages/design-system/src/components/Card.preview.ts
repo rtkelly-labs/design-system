@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '20a0b37a006e',
+  reviewed: 'b43837f49c37',
   entries: {
     Card: {
       summary: 'A bordered container for one thing, plain or with a file name across the top.',

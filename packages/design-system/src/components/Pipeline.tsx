@@ -239,7 +239,7 @@ function Steps({ steps, limit, styles, messages }: { steps: readonly PipelineSte
       </ol>
       {folded.length ? (
         <details data-slot="pipeline-fold">
-          <summary className={styles.foldSummary()}>{messages.folded(foldedIn('done'), foldedIn('skipped'), foldedIn('waiting'))}</summary>
+          <summary className={styles.foldSummary()}>{messages.folded({ done: foldedIn('done'), skipped: foldedIn('skipped'), waiting: foldedIn('waiting') })}</summary>
           <ol className={styles.steps({ class: 'mt-1' })}>
             {folded.map((step) => <Step key={step.id} step={step} styles={styles} messages={messages} />)}
           </ol>

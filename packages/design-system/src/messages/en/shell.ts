@@ -5,33 +5,33 @@
 
 export const appShell = {
   /** The corner control's name while a page is current: the index's name, then the page's. */
-  cornerOn: (label: string, page: string) => `${label}, ${page}`,
+  cornerOn: ({ label, page }: { label: string; page: string }) => `${label}, ${page}`,
   /** The corner control's tooltip, when the shortcut is on. */
-  cornerShortcut: (label: string) => `${label} (Ctrl K or ⌘ K)`,
+  cornerShortcut: ({ label }: { label: string }) => `${label} (Ctrl K or ⌘ K)`,
   /** The name of the search field. */
-  search: (label: string) => `Search ${label}`,
+  search: ({ label }: { label: string }) => `Search ${label}`,
   /** The search field's prompt, when `searchPlaceholder` is not given. */
   searchPlaceholder: 'Go to…',
   /** Read out when a search finds nothing. */
-  nothingMatches: (text: string) => `Nothing matches “${text}”.`,
+  nothingMatches: ({ text }: { text: string }) => `Nothing matches “${text}”.`,
   /** The name of the page behind the open index, which closes it. */
   back: 'Back to the page',
   /** The name of the dock. */
-  dock: (label: string) => `${label}, main pages`,
+  dock: ({ label }: { label: string }) => `${label}, main pages`,
   /** The dock's last button, which opens the index. */
   all: 'All',
   /** The name of the dock's last button. */
-  allName: (label: string) => `All, ${label}`,
+  allName: ({ label }: { label: string }) => `All, ${label}`,
   /** The name of the dock's last button, when a page that is not in the dock has a note. */
-  allNameNote: (note: string, page: string, label: string) => `All, ${note} in ${page}, ${label}`,
+  allNameNote: ({ note, page, label }: { note: string; page: string; label: string }) => `All, ${note} in ${page}, ${label}`,
   /** The name of the dock's last button, when a page that is not in the dock is marked and has no note. */
-  allNameLook: (page: string, label: string) => `All, needs a look in ${page}, ${label}`,
+  allNameLook: ({ page, label }: { page: string; label: string }) => `All, needs a look in ${page}, ${label}`,
   /** In the footer bar: the control that opens the reader's display settings. */
   display: 'Display',
   /** The footer's corner control, and the title of what it opens. */
   options: 'Options',
   /** Under a preview: which of an entry's previews is showing. */
-  previewCount: (at: number, total: number) => `${at} of ${total}`,
+  previewCount: ({ at, total }: { at: number; total: number }) => `${at} of ${total}`,
   /** The name of the button to the preview before. */
   previousPreview: 'Previous preview',
   /** The name of the button to the next preview. */
@@ -39,11 +39,11 @@ export const appShell = {
   /** The name of the strip at the foot of the index, when there is more to scroll to. */
   moreBelow: 'More below',
   /** The name of that strip, with the groups below: "Estate, Settings". */
-  moreBelowNamed: (groups: string) => `More below: ${groups}`,
+  moreBelowNamed: ({ groups }: { groups: string }) => `More below: ${groups}`,
   /** On that strip, when no group starts below. */
   more: 'More',
   /** The name of a `ShellPage`'s bar, while it scrolls. */
-  contextBar: (title: string) => `${title} bar`,
+  contextBar: ({ title }: { title: string }) => `${title} bar`,
 };
 
 export const mobileNav = {
@@ -60,7 +60,7 @@ export const siteHeader = {
 
 export const blogPost = {
   /** The author card's heading. */
-  writtenBy: (name: string) => `Written by ${name}`,
+  writtenBy: ({ name }: { name: string }) => `Written by ${name}`,
   /** The author, when `author` is not given. */
   authorName: 'Ryan Kelly',
   /** The line under that author's name. */
@@ -104,7 +104,7 @@ export const codeBlock = {
 
 export const codeTabs = {
   /** A tab that was given no label, by its place. */
-  tab: (position: number) => `Tab ${position}`,
+  tab: ({ position }: { position: number }) => `Tab ${position}`,
   /** The name of the tab list, without a `label` or a `group`. */
   label: 'Code variants',
   /** The caption of the `segmented` variant, without a `label` or a `group`. */
@@ -132,9 +132,9 @@ export const docsHeader = {
   /** The name of the search button. */
   searchName: 'Search documentation',
   /** The name of the search button, with its keyboard hint. */
-  searchNameShortcut: (shortcut: string) => `Search ${shortcut}, documentation`,
+  searchNameShortcut: ({ shortcut }: { shortcut: string }) => `Search ${shortcut}, documentation`,
   /** The name of the theme button, with the level in use. */
-  themeLevel: (current: string) => `Theme level (current: ${current})`,
+  themeLevel: ({ current }: { current: string }) => `Theme level (current: ${current})`,
   /** The name of the group of levels in the theme menu. */
   level: 'Level',
   /** The name of the button that opens the reader's display settings. */
@@ -154,9 +154,9 @@ export const docsSidebar = {
   /** The name of the navigation. */
   nav: 'Documentation',
   /** The name of the button that closes a group. */
-  collapse: (label: string) => `Collapse ${label}`,
+  collapse: ({ label }: { label: string }) => `Collapse ${label}`,
   /** The name of the button that opens a group. */
-  expand: (label: string) => `Expand ${label}`,
+  expand: ({ label }: { label: string }) => `Expand ${label}`,
 };
 
 export const tableOfContents = {
@@ -171,9 +171,9 @@ const two = (value: number): string => String(value).padStart(2, '0');
 
 export const slideDeck = {
   /** In the control bar: which slide is showing. */
-  counter: (slide: number, total: number) => `Slide ${two(slide)} / ${two(total)}`,
+  counter: ({ slide, total }: { slide: number; total: number }) => `Slide ${two(slide)} / ${two(total)}`,
   /** Read out on reaching a slide: where it is, and its title if it has one. */
-  announce: (slide: number, total: number, title?: string) => `Slide ${slide} of ${total}${title ? `: ${title}` : ''}`,
+  announce: ({ slide, total, title }: { slide: number; total: number; title?: string }) => `Slide ${slide} of ${total}${title ? `: ${title}` : ''}`,
   /** The button to the slide before. */
   previous: 'Prev',
   /** The button to the next slide. */

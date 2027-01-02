@@ -2,7 +2,7 @@ import { boxes, type Preview } from '../../../lib/preview.ts';
 import { FIGURE } from './FigureFrame.preview.ts';
 
 export const preview: Preview = {
-  reviewed: '24c98afeec16',
+  reviewed: 'fdfd241970b6',
   entries: {
     TokenTable: {
       summary: 'Tokens with their values and measurements side by side.',

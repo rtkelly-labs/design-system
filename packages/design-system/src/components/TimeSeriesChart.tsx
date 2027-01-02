@@ -518,20 +518,20 @@ export function TimeSeriesChart(
 
   const describeValue = (value: number | null, entryUnit: string | undefined) => (value === null ? messages.noValue : withUnit(formatValue(value), entryUnit ?? unit));
   const readoutText = readout
-    ? messages.readout(formatTimestamp(readout.time, 'second', locale), readout.rows.map((row) => [row.entry.label, describeValue(row.value, row.entry.unit)] as const))
+    ? messages.readout({ timestamp: formatTimestamp(readout.time, 'second', locale), rows: readout.rows.map((row) => [row.entry.label, describeValue(row.value, row.entry.unit)] as const) })
     : '';
 
   const summary = useMemo(() => {
     if (!hasData) return '';
     const parts = visible.flatMap((entry) => {
       const stats = summarisePoints(entry.inRange);
-      if (!stats) return [messages.summaryNoData(entry.label)];
+      if (!stats) return [messages.summaryNoData({ series: entry.label })];
       const write = (value: number) => withUnit(formatValue(value), entry.unit ?? unit);
-      const said = messages.summarySeries(entry.label, write(stats.min), write(stats.max), write(stats.latest));
+      const said = messages.summarySeries({ series: entry.label, min: write(stats.min), max: write(stats.max), latest: write(stats.latest) });
       return Number.isFinite(dangerLevel) && stats.max > dangerLevel ? [said, messages.summaryBreach] : [said];
     });
-    const lines = thresholds.map((threshold) => messages.summaryThreshold(threshold.intent, threshold.label, withUnit(formatValue(threshold.value), unit)));
-    const notes = annotationsInDomain.map((note) => messages.summaryAnnotation(note.label, formatTimestamp(note.time, 'second', locale)));
+    const lines = thresholds.map((threshold) => messages.summaryThreshold({ intent: threshold.intent, name: threshold.label, value: withUnit(formatValue(threshold.value), unit) }));
+    const notes = annotationsInDomain.map((note) => messages.summaryAnnotation({ name: note.label, timestamp: formatTimestamp(note.time, 'second', locale) }));
     return [...parts, ...lines, ...notes].join(' ');
   }, [hasData, visible, thresholds, annotationsInDomain, dangerLevel, formatValue, unit, messages, locale]);
 
@@ -627,7 +627,7 @@ export function TimeSeriesChart(
   const levelEnds = levelAt.map((words) => (words ? clearOfLines(drawnLines, measure(words.text, true), words.y, innerWidth - 4) : 0));
 
   const legendButtons = series.length && (legend === 'top' || legend === 'bottom') ? (
-    <div role="group" aria-label={messages.series(label)} data-part="legend" className={styles.legend()}>
+    <div role="group" aria-label={messages.series({ chart: label })} data-part="legend" className={styles.legend()}>
       {all.map((entry) => (
         <button key={entry.id} type="button" aria-pressed={!hidden.has(entry.id)} data-series={entry.id} className={styles.toggle()} onClick={() => toggleSeries(entry.id)}>
           <Swatch tone={entry.tone} className={cn(hidden.has(entry.id) && 'opacity-30')} />
@@ -652,7 +652,7 @@ export function TimeSeriesChart(
       {legend === 'top' ? legendButtons : null}
       <div ref={parentRef} className={styles.frame()}>
         {!hasData || !domain ? (
-          <svg role="img" aria-label={messages.emptyLabel(label)} {...chartFrame(zoom, width, height)} className={styles.svg({ class: CHART_TEXT })}>
+          <svg role="img" aria-label={messages.emptyLabel({ chart: label })} {...chartFrame(zoom, width, height)} className={styles.svg({ class: CHART_TEXT })}>
             <rect x={0.5} y={0.5} width={width - 1} height={height - 1} className="fill-none stroke-edge-subtle" strokeDasharray="4 3" />
             <text aria-hidden="true" x={width / 2} y={height / 2} textAnchor="middle" dominantBaseline="central" className="fill-content-muted type-note">{messages.empty}</text>
           </svg>
@@ -792,7 +792,7 @@ export function TimeSeriesChart(
                 ) : null}
                 {readout && cursorX !== null ? (
                   <foreignObject x={tooltipX} y={0} width={TOOLTIP_WIDTH} height={tooltipHeight} data-part="tooltip" className="pointer-events-none overflow-visible">
-                    <ChartTooltip title={messages.time(formatTimestamp(readout.time, 'second', locale))} className="w-full">
+                    <ChartTooltip title={messages.time({ timestamp: formatTimestamp(readout.time, 'second', locale) })} className="w-full">
                       {readout.rows.map((row) => (
                         <div key={row.entry.id} className={styles.readout()}>
                           <span className="flex min-w-0 items-center gap-1.5">

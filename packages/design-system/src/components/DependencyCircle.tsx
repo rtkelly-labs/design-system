@@ -67,7 +67,7 @@ function CircleKey({ links, mutual, grouped, selecting, messages }: { links: rea
   const styles = dependencyCircle();
   return (
     <ul data-slot="dependency-circle-key" aria-label={messages.key} className={styles.key()}>
-      {links.length ? <li className={styles.keyItem()}><KeyLine className={STROKE.plain} width={1.5} /><span dir="auto">{messages.keyUses(selecting)}</span></li> : null}
+      {links.length ? <li className={styles.keyItem()}><KeyLine className={STROKE.plain} width={1.5} /><span dir="auto">{messages.keyUses({ selected: selecting })}</span></li> : null}
       {selecting ? <li className={styles.keyItem()}><KeyLine className={STROKE.selected} width={2} /><span dir="auto">{messages.keySelected}</span></li> : null}
       {mutual ? <li className={styles.keyItem()}><KeyLine className={STROKE.mutual} width={2} /><span dir="auto">{messages.keyMutual}</span></li> : null}
       {links.some((link) => link.inferred) ? <li className={styles.keyItem()}><KeyLine className={STROKE.plain} width={1.5} dashed /><span dir="auto">{messages.keyInferred}</span></li> : null}
@@ -178,8 +178,8 @@ export function DependencyCircle(
   const label = (id: string) => slotById.get(id)!.label;
   const pairs = links.filter((link) => link.mutual && link.from < link.to);
   const summary = [
-    messages.summaryCounts(nodes.length, arcs.length, links.length),
-    pairs.length ? messages.summaryMutual(pairs.map((link) => [label(link.from), label(link.to)] as const)) : messages.summaryNoMutual,
+    messages.summaryCounts({ items: nodes.length, groups: arcs.length, links: links.length }),
+    pairs.length ? messages.summaryMutual({ pairs: pairs.map((link) => [label(link.from), label(link.to)] as const) }) : messages.summaryNoMutual,
   ].join(' ');
 
   const sizeOf = (group: string) => nodes.filter((node) => node.group === group).length;
@@ -187,8 +187,8 @@ export function DependencyCircle(
     const uses = neighbours(slot, 'uses').length;
     const usedBy = neighbours(slot, 'usedBy').length;
     return slot.kind === 'group'
-      ? messages.group(slot.label, sizeOf(slot.id), uses, usedBy)
-      : messages.item(slot.label, slot.group === undefined ? undefined : label(slot.group), uses, usedBy);
+      ? messages.group({ name: slot.label, size: sizeOf(slot.id), uses, usedBy })
+      : messages.item({ name: slot.label, group: slot.group === undefined ? undefined : label(slot.group), uses, usedBy });
   };
 
   const onKeyDown = (event: KeyboardEvent<SVGGElement>, index: number) => {
@@ -239,7 +239,7 @@ export function DependencyCircle(
               <button type="button" data-slot="dependency-circle-details-link" className={styles.link()} onClick={() => walk(item.id)}>
                 <span className="min-w-0 wrap-anywhere"><bdi>{item.label}</bdi></span>
                 {item.links > 1 || item.inferred ? (
-                  <span dir="auto" className="shrink-0 text-content-muted">{messages.neighbour(item.links, item.inferred)}</span>
+                  <span dir="auto" className="shrink-0 text-content-muted">{messages.neighbour({ links: item.links, inferred: item.inferred })}</span>
                 ) : null}
               </button>
               {onLinkSelect ? (
@@ -247,7 +247,7 @@ export function DependencyCircle(
                   type="button"
                   data-slot="dependency-circle-link-lines"
                   className={styles.lines()}
-                  aria-label={messages.linesLabel(label(linkTo(item.id).from), label(linkTo(item.id).to))}
+                  aria-label={messages.linesLabel({ from: label(linkTo(item.id).from), to: label(linkTo(item.id).to) })}
                   onClick={() => onLinkSelect(linkTo(item.id))}
                 >
                   <bdi>{messages.lines}</bdi>
@@ -338,11 +338,11 @@ export function DependencyCircle(
           <CircleKey links={links} mutual={pairs.length > 0} grouped={arcs.length > 0} selecting={selected !== undefined} messages={messages} />
         </div>
         {selected ? (
-          <section ref={detailsRef} tabIndex={-1} data-slot="dependency-circle-details" aria-label={messages.details(selected.label)} className={styles.details()}>
+          <section ref={detailsRef} tabIndex={-1} data-slot="dependency-circle-details" aria-label={messages.details({ name: selected.label })} className={styles.details()}>
             <div>
               <p className={styles.name()}><bdi>{selected.label}</bdi></p>
               <p dir="auto" className={styles.kind()}>
-                {selected.kind === 'group' ? messages.groupOf(sizeOf(selected.id)) : selected.group !== undefined ? messages.inGroup(label(selected.group)) : null}
+                {selected.kind === 'group' ? messages.groupOf({ size: sizeOf(selected.id) }) : selected.group !== undefined ? messages.inGroup({ group: label(selected.group) }) : null}
               </p>
             </div>
             {direction(messages.uses, neighbours(selected, 'uses'), selected.kind === 'group' ? messages.nothingOutside : messages.nothing, (id) => ({ from: selected.id, to: id }))}

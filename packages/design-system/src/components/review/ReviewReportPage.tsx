@@ -103,7 +103,7 @@ function ColumnHead({ column, messages }: { column: ReviewColumn; messages: Mess
       {column.direction ? (
         <>
           <span aria-hidden="true" className="ps-1">{DIRECTION_MARK[column.direction]}</span>
-          <span className="sr-only">{`, ${messages.direction(column.direction)}`}</span>
+          <span className="sr-only">{`, ${messages.direction({ direction: column.direction })}`}</span>
         </>
       ) : null}
     </th>
@@ -187,7 +187,7 @@ export function ReviewReportPage(
       {...rest}
       className={cn('max-w-6xl', className)}
     >
-      <VerdictBand outcome={report.outcome} title={report.verdict} label={partLabels?.vocabulary?.outcome?.(report.outcome)}>
+      <VerdictBand outcome={report.outcome} title={report.verdict} label={partLabels?.vocabulary?.outcome?.({ status: report.outcome })}>
         {report.verdictContext}
       </VerdictBand>
       <ProvenanceStrip items={report.provenance} labels={partLabels?.provenanceStrip} />

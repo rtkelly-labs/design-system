@@ -155,7 +155,7 @@ export function HeatGrid({ ref, label, columns, rows, scale = 'even', valueDomai
     const full = formatValue ?? ((value: number) => exact(value, locale));
     return (row: HeatGridRow, column: number) => {
       const value = row.values[column];
-      return messages.cell(row.name, columns[column]!, value === null || value === undefined || !Number.isFinite(value) ? messages.missing : withMinus(full(value)));
+      return messages.cell({ row: row.name, column: columns[column]!, value: value === null || value === undefined || !Number.isFinite(value) ? messages.missing : withMinus(full(value)) });
     };
   }, [columns, formatValue, locale, messages]);
 
@@ -173,7 +173,7 @@ export function HeatGrid({ ref, label, columns, rows, scale = 'even', valueDomai
   const highest = [top, rows[top]!.values.indexOf(most)] as const;
   const at = active && rows[active[0]] && active[1] < columns.length ? active : highest;
   const shown = hover && rows[hover[0]] && hover[1] < columns.length ? hover : focused ? at : undefined;
-  const named = messages.highest(describe(rows[top]!, highest[1]));
+  const named = messages.highest({ cell: describe(rows[top]!, highest[1]) });
   const writeStart = formatValue ?? (scale === 'even' ? axisNumbers(starts, locale) : valueNumbers(starts, locale)[0]!);
 
   const cellAt = (event: MouseEvent): readonly [number, number] | undefined => {
@@ -208,7 +208,7 @@ export function HeatGrid({ ref, label, columns, rows, scale = 'even', valueDomai
 
   return (
     <div ref={ref} data-slot="heat-grid" {...props} className={styles.root({ className })}>
-      <p id={`${id}-summary`} className="sr-only">{messages.summary(rows.length, columns.length, named)}</p>
+      <p id={`${id}-summary`} className="sr-only">{messages.summary({ rows: rows.length, columns: columns.length, highest: named })}</p>
       <div ref={frameRef} className={styles.frame()}>
         {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- a table keeps its row and column semantics, as the date picker's does */}
         <table role="grid"

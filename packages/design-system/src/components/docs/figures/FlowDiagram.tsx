@@ -122,11 +122,11 @@ function toneClass(palette: FigurePalette | undefined, tone: FlowTone): string {
 export function FlowDiagram({ ref, label, rows: rowsProp, children, palette, className, labels, ...rest }: FlowDiagramProps & React.RefAttributes<HTMLDivElement>) {
   const messages = withLabels(flowDiagramMessages, labels);
   const rows = rowsProp ?? rowsOf(children);
-  const paths = rows.map((row) => messages.path(row.nodes.map((node) => node.label)));
+  const paths = rows.map((row) => messages.path({ nodes: row.nodes.map((node) => node.label) }));
 
   return (
       <FigureBody data-slot="flow-diagram" ref={ref} {...rest} className={cn('flex flex-col gap-7', className)}>
-        <div className="flex flex-col gap-7" role="list" aria-label={messages.paths(label ?? messages.label)}>
+        <div className="flex flex-col gap-7" role="list" aria-label={messages.paths({ label: label ?? messages.label })}>
           {rows.map((row, rowIndex) => (
             <div
               className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 sm:flex-nowrap"
@@ -144,7 +144,7 @@ export function FlowDiagram({ ref, label, rows: rowsProp, children, palette, cla
           ))}
         </div>
         <span className="sr-only">
-          {rows.length === 0 ? messages.empty : messages.summary(rows.length, paths)}
+          {rows.length === 0 ? messages.empty : messages.summary({ count: rows.length, paths })}
         </span>
       </FigureBody>
   );

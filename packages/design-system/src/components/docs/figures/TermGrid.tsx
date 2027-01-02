@@ -47,7 +47,7 @@ export function TermGrid(
           </div>
         ))}
       </dl>
-      <span className="sr-only">{terms.length === 0 ? messages.empty : messages.summary(terms.length)}</span>
+      <span className="sr-only">{terms.length === 0 ? messages.empty : messages.summary({ count: terms.length })}</span>
     </div>
   );
 }

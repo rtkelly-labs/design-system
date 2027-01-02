@@ -101,8 +101,8 @@ export function Pagination(
     : Array.from({ length: current }, (_, i) => i + 1);
   const longest = String(totalPages ?? current + 1).length;
   const jump = known ? renderJump : undefined;
-  const status = messages.status(current, totalPages);
-  const widest = known ? messages.status(totalPages, totalPages) : undefined;
+  const status = messages.status({ page: current, total: totalPages });
+  const widest = known ? messages.status({ page: totalPages, total: totalPages }) : undefined;
 
   /** A way to a page: a link where it has a URL, and a button where it has not. */
   const way = (page: number, children: ReactNode, rel: 'prev' | 'next' | undefined, props: { 'data-slot': string; 'aria-label': string; className: string; 'aria-current'?: 'page' }) =>
@@ -143,7 +143,7 @@ export function Pagination(
           {items.map((item) => (
             <li key={item} aria-hidden={typeof item === 'string' && !jump ? true : undefined} className="hidden w-(--cell) min-w-control @[30rem]:block">
               {typeof item === 'number' ? (
-                way(item, item, undefined, { 'data-slot': 'pagination-page', 'aria-label': messages.page(item), 'aria-current': item === current ? 'page' : undefined, className: cn(CELL, item === current ? CURRENT : LIVE) })
+                way(item, item, undefined, { 'data-slot': 'pagination-page', 'aria-label': messages.page({ page: item }), 'aria-current': item === current ? 'page' : undefined, className: cn(CELL, item === current ? CURRENT : LIVE) })
               ) : jump ? (
                 jump(<button type="button" data-slot="pagination-ellipsis" aria-label={item === 'ellipsis-start' ? messages.earlier : messages.later} className={cn(CELL, LIVE)}><MoreIcon size="sm" /></button>)
               ) : (

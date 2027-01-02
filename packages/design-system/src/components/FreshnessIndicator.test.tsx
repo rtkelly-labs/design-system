@@ -47,7 +47,7 @@ describe('FreshnessIndicator', () => {
   });
 
   it('says its words in the provider\'s language, and its own labels go before them', () => {
-    const messages = { freshnessIndicator: { age: (count: number, unit: string) => `vor ${count} ${unit}`, updated: (age: string) => `Aktualisiert ${age}`, paused: 'Angehalten' } };
+    const messages = { freshnessIndicator: { age: ({ count, unit }: { count: number; unit: string }) => `vor ${count} ${unit}`, updated: ({ age }: { age: string }) => `Aktualisiert ${age}`, paused: 'Angehalten' } };
     render(
       <LocaleProvider messages={messages}>
         <FreshnessIndicator updatedAt={now - 12_000} now={now} />

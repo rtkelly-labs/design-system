@@ -168,7 +168,7 @@ function Row({ judged, scale, total = false, messages }: { judged: Judged; scale
       className={cn(GRID, 'gap-y-1', heavy && '-ms-2 border-s-4 ps-1', heavy && edge)}
       data-trend={trend}
       data-significance={directed ? size : undefined}
-      aria-label={messages.row(total ? messages.total : messages[verdict], lineText(row), row.relative != null ? percent(row.relative) : undefined)}
+      aria-label={messages.row({ verdict: total ? messages.total : messages[verdict], line: lineText(row), change: row.relative != null ? percent(row.relative) : undefined })}
     >
       <span aria-hidden="true" className={cn('select-none text-center type-note', sign === 'keep' ? 'text-content-muted' : tone)}>{mark}</span>
       <span className={cn(directed ? 'text-content-primary' : tone, heavy && 'type-strong', directed && size === 'noise' && 'text-content-secondary')}>{row.label}</span>
@@ -215,7 +215,7 @@ export function ChangeSummary({ ref, label, rows: rowsProp, footer: footerProp, 
         {tally.length > 0 ? (
           <p data-slot="change-summary-tally" className="m-0 flex flex-wrap gap-x-4 gap-y-1 type-label">
             {tally.map((t) => {
-              const words = messages.tally(t.count, t.word, t.key);
+              const words = messages.tally({ count: t.count, word: t.word, verdict: t.key });
               // The count is drawn strong wherever the words have it.
               const count = String(t.count);
               const at = words.indexOf(count);
@@ -233,7 +233,7 @@ export function ChangeSummary({ ref, label, rows: rowsProp, footer: footerProp, 
           ))}
         </ul>
         {footer ? <><FigureRule /><ul className="flex flex-col"><Row judged={footer} scale={scale} total messages={messages} /></ul></> : null}
-        <span className="sr-only">{rows.length === 0 && !footer ? messages.empty : messages.summary(rows.length, footer ? lineText(footer.row) : undefined)}</span>
+        <span className="sr-only">{rows.length === 0 && !footer ? messages.empty : messages.summary({ count: rows.length, total: footer ? lineText(footer.row) : undefined })}</span>
       </FigureBody>
   );
 }

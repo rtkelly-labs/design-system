@@ -72,7 +72,7 @@ export function formatAlertDuration(
   now: number,
   messages: Pick<MessagesOf<'alertList'>, 'duration'> = alertListMessages,
 ): string {
-  return messages.duration(alert.state, formatRangeDuration(now - alert.since));
+  return messages.duration({ state: alert.state, elapsed: formatRangeDuration(now - alert.since) });
 }
 
 /**
@@ -268,7 +268,7 @@ export function AlertList(
             height={20}
             accent={trendAccent(alert)}
             showArea={false}
-            ariaLabel={messages.trend(alert.name)}
+            ariaLabel={messages.trend({ name: alert.name })}
           />
         ) : null}
       </span>
@@ -293,7 +293,7 @@ export function AlertList(
                 onClick={() => toggleState(state)}
                 className={styles.filter()}
               >
-                <span>{messages.state(state)}</span>
+                <span>{messages.state({ state })}</span>
                 <span className={cn(styles.count(), counts[state] > 0 && COUNT_TEXT[state])}>{counts[state]}</span>
               </button>
             ))}

@@ -66,13 +66,13 @@ export function ComparisonPoint(
   const messages = withLabels(comparisonPointMessages, labels);
   // Two rows cannot share an id, and one commit is one dot, so its only row says both things.
   const itself = kind !== 'none' && base?.id === commit.id;
-  const compared = kind !== 'none' && base && !itself ? { base, why: messages.comparedWith(kind) } : undefined;
+  const compared = kind !== 'none' && base && !itself ? { base, why: messages.comparedWith({ kind }) } : undefined;
   // The row for the commits passed over is named by its count, so that is its id. With no words it is still a row.
-  const skipped = compared && kind === 'ancestor' && distance > 0 ? messages.skipped(distance) || '…' : undefined;
+  const skipped = compared && kind === 'ancestor' && distance > 0 ? messages.skipped({ count: distance }) || '…' : undefined;
   const related = kind !== 'target' && kind !== 'given';
 
   const parents = compared && related ? [skipped ?? compared.base.id] : [];
-  const note = itself ? messages.itself(kind) : compared ? messages.change : messages.notCompared(reason);
+  const note = itself ? messages.itself({ kind }) : compared ? messages.change : messages.notCompared({ reason });
 
   const commits: CommitGraphCommit[] = [{ ...commit, state: 'current', parents, note }];
   if (compared && skipped) commits.push({ id: skipped, state: 'missing', parents: [compared.base.id] });

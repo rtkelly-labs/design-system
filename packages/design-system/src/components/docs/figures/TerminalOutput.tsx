@@ -68,7 +68,7 @@ export function TerminalOutput(
   const styles = terminalOutput({ wrap });
   return (
     <FigureBody data-slot="terminal-output" ref={ref} {...rest} className={styles.root({ class: className })}>
-      <pre className={styles.lines()} role="region" tabIndex={0} aria-label={messages.region(label ?? messages.label)}>
+      <pre className={styles.lines()} role="region" tabIndex={0} aria-label={messages.region({ label: label ?? messages.label })}>
         {lines.map((line, index) => (
           <code key={index} data-kind={line.kind} className={styles.line({ command: line.kind === 'command', class: TERMINAL_LINE_INK[line.coloured ? 'output' : line.kind] })}>
             <span aria-hidden="true" className={styles.prompt()}>{line.kind === 'command' ? prompt : ' '}</span>
@@ -76,7 +76,7 @@ export function TerminalOutput(
           </code>
         ))}
       </pre>
-      <span className="sr-only">{messages.summary(lines.length)}</span>
+      <span className="sr-only">{messages.summary({ count: lines.length })}</span>
     </FigureBody>
   );
 }

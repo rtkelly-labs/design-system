@@ -91,9 +91,9 @@ export const a11ySettings = {
   /** Under the targets setting. */
   targetsHelp: 'Makes buttons and fields at least 44 pixels high.',
   /** One choice of a setting, in the row beside the setting's name: `choice('contrast', 'high')` is "High". */
-  choice: (setting: A11ySettingName, value: string): string => A11Y_CHOICES[setting]?.[value] ?? value,
+  choice: ({ setting, value }: { setting: A11ySettingName; value: string }): string => A11Y_CHOICES[setting]?.[value] ?? value,
   /** One choice where its setting is not named beside it: `alone('contrast', 'high')` is "High contrast". */
-  alone: (setting: A11ySettingName, value: string): string => A11Y_ALONE[setting]?.[value] ?? value,
+  alone: ({ setting, value }: { setting: A11ySettingName; value: string }): string => A11Y_ALONE[setting]?.[value] ?? value,
   /** The switch under density that keeps the choice to the page being read. */
   onlyThisPage: 'Text and density only on this page',
   /** The button that undoes every choice. */
@@ -107,11 +107,11 @@ export const a11ySettings = {
   /** On a control that opens the panel, when only single pages have choices of their own. */
   summaryByPage: 'Changed by page',
   /** On a control that opens the panel, when more than one setting was changed. */
-  summaryChanged: (count: number) => `${count} changed`,
+  summaryChanged: ({ count }: { count: number }) => `${count} changed`,
   /** The toast after the panel closes: the one setting that was changed by name, or how many were. */
-  changed: (names: readonly string[]) => (names.length === 1 ? `${names[0]} changed` : `${names.length} settings changed`),
+  changed: ({ names }: { names: readonly string[] }) => (names.length === 1 ? `${names[0]} changed` : `${names.length} settings changed`),
   /** Under that toast's title: the names of the settings that were changed. */
-  changedList: (names: readonly string[]) => names.join(', '),
+  changedList: ({ names }: { names: readonly string[] }) => names.join(', '),
   /** The toast's button that puts the settings back. */
   undo: 'Undo',
 };
@@ -124,7 +124,7 @@ export const displaySettings = {
   /** The button beside a heading that puts back the settings under it. */
   groupReset: 'Back to standard',
   /** That button's accessible name, with its heading. */
-  groupResetLabel: (heading: string) => `${heading} back to standard`,
+  groupResetLabel: ({ heading }: { heading: string }) => `${heading} back to standard`,
   /** The name of the box that shows what each setting changes. */
   sample: 'Sample',
   /** The comment in the sample of code. */
@@ -140,13 +140,13 @@ export const displaySettings = {
   /** The heading over the pages that have a text size and a density of their own. */
   pages: 'Pages with their own settings',
   /** Under that heading when there are none. `switchName` is the name of the switch that gives a page its own. */
-  noPages: (switchName: string) => `None. Turn on “${switchName}” in the settings of any page to give it its own.`,
+  noPages: ({ switchName }: { switchName: string }) => `None. Turn on “${switchName}” in the settings of any page to give it its own.`,
   /** What one page has, from the names of its two choices as the rows write them: "Large text, compact density". */
-  pageSummary: (text: string, density: string) => `${text} text, ${density.toLowerCase()} density`,
+  pageSummary: ({ text, density }: { text: string; density: string }) => `${text} text, ${density.toLowerCase()} density`,
   /** The button that takes a page's own settings away. */
   removePage: 'Remove',
   /** That button's accessible name, with the page's. */
-  removePageLabel: (page: string) => `Remove the settings of ${page}`,
+  removePageLabel: ({ page }: { page: string }) => `Remove the settings of ${page}`,
   /** The button that undoes every choice, on every page. */
   resetAll: 'Everything back to standard',
 };
@@ -170,13 +170,13 @@ export const spinner = {
 
 export const card = {
   /** The name of the link on the cover image and on the title. */
-  linkTo: (title?: string) => `Link to ${title || 'card'}`,
+  linkTo: ({ title }: { title?: string }) => `Link to ${title || 'card'}`,
   /** The cover image's text, for a card with no title. */
   image: 'Card Image',
   /** The link at the foot of the card, before its arrow. */
   learnMore: 'Learn more',
   /** The name of that link, which says what there is more about. */
-  learnMoreAbout: (title?: string) => (title ? `Learn more about ${title}` : 'Learn more'),
+  learnMoreAbout: ({ title }: { title?: string }) => (title ? `Learn more about ${title}` : 'Learn more'),
 };
 
 export const colophonCard = {
@@ -200,9 +200,9 @@ export const colorField = {
   /** What the field is called when it has no label. */
   name: 'Colour',
   /** The name of the well that opens the browser's own picker. */
-  choose: (name: string) => `${name}: choose`,
+  choose: ({ name }: { name: string }) => `${name}: choose`,
   /** The name of the button that picks a colour from the screen. */
-  pick: (name: string) => `${name}: pick from the screen`,
+  pick: ({ name }: { name: string }) => `${name}: pick from the screen`,
 };
 
 export const combobox = {
@@ -217,7 +217,7 @@ export const combobox = {
   /** The name of the button that opens the list. */
   showOptions: 'Show options',
   /** The name of the button that removes one chosen option. */
-  remove: (label: string) => `Remove ${label}`,
+  remove: ({ label }: { label: string }) => `Remove ${label}`,
 };
 
 export const commandPalette = {
@@ -260,9 +260,9 @@ export const dataTable = {
   /** The name of the header's checkbox, when the body holds one page of the rows. */
   selectPage: 'Select all rows on this page',
   /** The name of a row's checkbox: the row's header, or its key. */
-  selectRow: (name: string | number) => `Select ${name}`,
+  selectRow: ({ name }: { name: string | number }) => `Select ${name}`,
   /** The name of the region the table scrolls in, when it has no caption: its column headings. */
-  tableOf: (headings: readonly string[]) => `Table of ${headings.join(', ')}`,
+  tableOf: ({ headings }: { headings: readonly string[] }) => `Table of ${headings.join(', ')}`,
   /** That name when the columns have no headings either. */
   untitled: 'Table',
 };
@@ -273,9 +273,9 @@ export const calendar = {
   /** The name of the button that turns on a month. */
   nextMonth: 'Next month',
   /** The name of the first day of a chosen range: its date, and which end it is. */
-  firstDay: (date: string) => `${date}, first day`,
+  firstDay: ({ date }: { date: string }) => `${date}, first day`,
   /** The name of the last day of a chosen range: its date, and which end it is. */
-  lastDay: (date: string) => `${date}, last day`,
+  lastDay: ({ date }: { date: string }) => `${date}, last day`,
 };
 
 export const datePicker = {
@@ -311,7 +311,7 @@ export const errorSummary = {
 
 export const wizard = {
   /** Over the steps where there is no room for their names. */
-  position: (step: number, steps: number, name: string) => `Step ${step} of ${steps}: ${name}`,
+  position: ({ step, steps, name }: { step: number; steps: number; name: string }) => `Step ${step} of ${steps}: ${name}`,
   /** The mark beside a step that has an answer. */
   answered: 'answered',
   /** The button to the step before. */
@@ -324,16 +324,16 @@ export const fileDrop = {
   /** In the area, for a field that takes several. */
   promptMultiple: 'Choose files, or drop them here',
   /** Under the area: a file of a type the field does not take. */
-  refusedType: (name: string) => `${name} is not a type of file this takes.`,
+  refusedType: ({ name }: { name: string }) => `${name} is not a type of file this takes.`,
   /** Under the area: a file that is too large. Both sizes are rounded, so they can read the same. */
-  refusedSize: (name: string, size: string, most: string) =>
+  refusedSize: ({ name, size, most }: { name: string; size: string; most: string }) =>
     (size === most ? `${name} is just over ${most}, which is the most.` : `${name} is ${size}, and the most is ${most}.`),
   /** Under the area: a second file given to a field that takes one. */
-  refusedCount: (name: string) => `Only one file at a time, so ${name} was left out.`,
+  refusedCount: ({ name }: { name: string }) => `Only one file at a time, so ${name} was left out.`,
   /** Under the area: a folder. */
-  refusedFolder: (name: string) => `${name} is a folder. Choose the files in it.`,
+  refusedFolder: ({ name }: { name: string }) => `${name} is a folder. Choose the files in it.`,
   /** Under the area: why the first file was not taken, and how many more were not. */
-  refused: (reason: string, others: number) => (others > 0 ? `${reason} ${others} more ${plural(others, 'was', 'were')} not taken.` : reason),
+  refused: ({ reason, others }: { reason: string; others: number }) => (others > 0 ? `${reason} ${others} more ${plural(others, 'was', 'were')} not taken.` : reason),
 };
 
 export const filterBar = {
@@ -346,25 +346,25 @@ export const filterBar = {
   /** The name of the list of chips. */
   active: 'Active filters',
   /** The name of the button that puts a chip back in the field: the filter as it reads. */
-  edit: (filter: string) => `Edit filter ${filter}`,
+  edit: ({ filter }: { filter: string }) => `Edit filter ${filter}`,
   /** The name of the button that removes a chip. */
-  remove: (filter: string) => `Remove filter ${filter}`,
+  remove: ({ filter }: { filter: string }) => `Remove filter ${filter}`,
 };
 
 export const filters = {
   /** An expression with nothing before its operator: the operator, and an expression that would do. */
-  missingField: (operator: string, example: string) => `Add a field name before ${operator}, as in ${example}.`,
+  missingField: ({ operator, example }: { operator: string; example: string }) => `Add a field name before ${operator}, as in ${example}.`,
   /** An expression whose field has a space or a `!` in it. */
-  notField: (key: string) => `“${key}” is not a field name. Field names have no spaces; put text in quotes to search for it.`,
+  notField: ({ key }: { key: string }) => `“${key}” is not a field name. Field names have no spaces; put text in quotes to search for it.`,
   /** An expression with nothing after its operator: what was written so far. */
-  missingValue: (expression: string) => `Add a value after ${expression}.`,
+  missingValue: ({ expression }: { expression: string }) => `Add a value after ${expression}.`,
   /** A comparison with something other than a number: the value, and an expression that would do. */
-  notNumber: (value: string, example: string) => `“${value}” is not a plain number. Write ${example}, or put the text in quotes to search for it.`,
+  notNumber: ({ value, example }: { value: string; example: string }) => `“${value}” is not a plain number. Write ${example}, or put the text in quotes to search for it.`,
 };
 
 export const idChip = {
   /** The name of the copy button: the whole id, and what kind it is when the author says. */
-  copy: (value: string, label?: string) => `Copy ${label ? `${label} ID` : 'ID'} ${value}`,
+  copy: ({ value, label }: { value: string; label?: string }) => `Copy ${label ? `${label} ID` : 'ID'} ${value}`,
   /** On the copy button for two seconds after a copy, and read out then. */
   copied: 'Copied',
   /** On the copy button after a copy that did not work. */
@@ -410,9 +410,9 @@ export const pagination = {
   /** The name of the arrow to the page after. */
   next: 'Next Page',
   /** The name of a page's number in the list. */
-  page: (page: number) => `Page ${page}`,
+  page: ({ page }: { page: number }) => `Page ${page}`,
   /** In place of the list where there is no room for it: the page, and how many there are when that is known. */
-  status: (page: number, total?: number) => (total === undefined ? `Page ${page}` : `${page} of ${total}`),
+  status: ({ page, total }: { page: number; total?: number }) => (total === undefined ? `Page ${page}` : `${page} of ${total}`),
   /** The name of the gap before the current page, which opens a field for a page number. */
   earlier: 'Earlier pages. Go to page',
   /** The name of the gap after the current page. */
@@ -423,9 +423,9 @@ export const pageJump = {
   /** The popover's heading. */
   title: 'Go to page',
   /** The name of the field: the pages there are. */
-  label: (total: number) => `Page number, 1 to ${number(total)}`,
+  label: ({ total }: { total: number }) => `Page number, 1 to ${number(total)}`,
   /** Under the field: what was typed is not a page. */
-  noPage: (typed: string) => `There is no page ${typed}.`,
+  noPage: ({ typed }: { typed: string }) => `There is no page ${typed}.`,
   /** The button that goes to the page. */
   go: 'Go',
 };
@@ -436,17 +436,17 @@ export const tablePagination = {
   /** What the rows are called, in the plural, when the author does not say. */
   rows: 'rows',
   /** The rows on this page: `26–50`. It is given to `status`, and drawn strong there. */
-  range: (first: number, last: number) => `${number(first)}–${number(last)}`,
+  range: ({ first, last }: { first: number; last: number }) => `${number(first)}–${number(last)}`,
   /** Which rows these are, what they are, and how many there are, as well as that is known: `26–50 of 3,204 runs`. */
-  status: (range: string, noun: string, count: number | undefined, countIs: 'exact' | 'at-least' | 'about') => {
+  status: ({ range, noun, count, countIs }: { range: string; noun: string; count: number | undefined; countIs: 'exact' | 'at-least' | 'about' }) => {
     if (count === undefined) return `${range} ${noun}`;
     if (countIs === 'at-least') return `${range} of ${number(count)}+ ${noun}`;
     return countIs === 'about' ? `${range} of about ${number(count)} ${noun}` : `${range} of ${number(count)} ${noun}`;
   },
   /** In place of `status`, when there are no rows. */
-  none: (noun: string) => `No ${noun}`,
+  none: ({ noun }: { noun: string }) => `No ${noun}`,
   /** Read out while the next page loads. */
-  loadingPage: (page: number) => `Loading page ${page}`,
+  loadingPage: ({ page }: { page: number }) => `Loading page ${page}`,
   /** The name of the choice of how many rows a page holds. */
   perPage: 'Per page',
 };
@@ -465,7 +465,7 @@ export const select = {
 
 export const splitPane = {
   /** The name of the second pane, when the author gives none: the divider's label. */
-  after: (label: string) => `After ${label}`,
+  after: ({ label }: { label: string }) => `After ${label}`,
 };
 
 export const tldr = {
@@ -477,11 +477,11 @@ export const tabs = {
   /** Read out after the text of a tab with unsaved changes. */
   unsaved: ', unsaved changes',
   /** The name of a tab with unsaved changes, for one the author names with `aria-label`. */
-  unsavedName: (name: string) => `${name}, unsaved changes`,
+  unsavedName: ({ name }: { name: string }) => `${name}, unsaved changes`,
   /** The tooltip of a tab's close button, when the author gives none. */
   close: 'Close',
   /** That button's accessible name. `tab` stands for the tab's own name, which is read from the page: put it where it goes and leave it as it is. */
-  closeTab: (tab: string) => `Close ${tab}`,
+  closeTab: ({ tab }: { tab: string }) => `Close ${tab}`,
 };
 
 export const timeRange = {
@@ -498,11 +498,11 @@ export const timeRange = {
   /** The preset for the last week. */
   preset7d: '7d',
   /** Beside the presets once a chart has zoomed the window: how wide the window is now. */
-  zoomed: (duration: string) => `Zoomed · ${duration}`,
+  zoomed: ({ duration }: { duration: string }) => `Zoomed · ${duration}`,
   /** The window's two ends, and the zone they are written in. */
-  utc: (range: string) => `${range} UTC`,
+  utc: ({ range }: { range: string }) => `${range} UTC`,
   /** The button that goes back to the preset the window was zoomed from. */
-  resetTo: (preset: string) => `Reset to ${preset}`,
+  resetTo: ({ preset }: { preset: string }) => `Reset to ${preset}`,
 };
 
 export const toast = {
@@ -514,13 +514,13 @@ export const toast = {
 
 export const trackCard = {
   /** The badge in the header: which track this is. */
-  track: (number: string | number) => `Track ${number}`,
+  track: ({ number }: { number: string | number }) => `Track ${number}`,
   /** In the header: how many of the milestones are done. */
-  progress: (completed: number, total: number, percent: number) => `${completed}/${total} completed (${percent}%)`,
+  progress: ({ completed, total, percent }: { completed: number; total: number; percent: number }) => `${completed}/${total} completed (${percent}%)`,
   /** Under the left end of the progress bar. */
   start: '0% start',
   /** Under the middle of the progress bar: how many milestones there are. */
-  target: (total: number) => `Target: complete ${total} units`,
+  target: ({ total }: { total: number }) => `Target: complete ${total} units`,
   /** Under the right end of the progress bar. */
   ready: '100% ready',
   /** The mark beside the milestone being read. */

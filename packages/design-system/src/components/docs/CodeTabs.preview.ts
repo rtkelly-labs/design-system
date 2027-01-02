@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '28721b588981',
+  reviewed: 'a290783a7d40',
   entries: {
     CodeTabs: {
       summary: 'The same code in several languages or tools, one shown at a time.',

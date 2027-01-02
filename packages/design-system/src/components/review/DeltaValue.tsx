@@ -143,7 +143,7 @@ export function DeltaValue(
       {trend ? (
         <>
           <span aria-hidden="true" className={cn('type-note', trendTone(trend, size))}>{change > 0 ? '▲' : '▼'}</span>
-          <span className="sr-only">{messages.trend(trend, direction!)}</span>
+          <span className="sr-only">{messages.trend({ trend, direction: direction! })}</span>
         </>
       ) : null}
     </span>

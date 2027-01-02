@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '96b840ce10cd',
+  reviewed: 'f3736ec2eaff',
   entries: {
     FreshnessIndicator: {
       summary: 'How old the data on screen is, with a warning when it is too old.',

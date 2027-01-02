@@ -174,7 +174,7 @@ export function ScatterChart(
   const written = useCallback((value: number) => format(value, locale), [locale]);
   const formatX = givenFormatX ?? written;
   const formatY = givenFormatY ?? written;
-  const title = titleProp ?? messages.title(yLabel, xLabel);
+  const title = titleProp ?? messages.title({ yLabel, xLabel });
   const styles = scatterChart();
   const zoom = useChartZoom();
   const [measureRef, measured] = useMeasuredWidth(FALLBACK_WIDTH);
@@ -217,7 +217,7 @@ export function ScatterChart(
     return { x: across.scale, y: up.scale, xTicks: across.ticks, yTicks: up.ticks, left: leftSide, innerWidth: inner(right) };
   }, [domains, width, innerHeight, givenFormatX, givenFormatY, measure, locale]);
 
-  const describe = (point: ScatterPoint) => messages.point(point.label ?? point.id, xLabel, formatX(point.x), yLabel, formatY(point.y));
+  const describe = (point: ScatterPoint) => messages.point({ name: point.label ?? point.id, xLabel, x: formatX(point.x), yLabel, y: formatY(point.y) });
   const selected = points.find((point) => point.id === selectedId);
   const namedKey = JSON.stringify(named);
   const nounKey = JSON.stringify(noun);
@@ -235,7 +235,7 @@ export function ScatterChart(
         const heap = { x: at.x, y: innerHeight - at.y - SIDE, members };
         const across = [heap.x, heap.x + SIDE].map((at) => formatX(roundTo(x.invert(at), wide))) as [string, string];
         const up = [heap.y + SIDE, heap.y].map((at) => formatY(roundTo(y.invert(at), tall))) as [string, string];
-        return { id: `${id} ${heap.x} ${heap.y}`, cx: heap.x + SIDE / 2, cy: heap.y + SIDE / 2, heap, said: messages.square(messages.count(heap.members.length, noun), xLabel, across, yLabel, up) };
+        return { id: `${id} ${heap.x} ${heap.y}`, cx: heap.x + SIDE / 2, cy: heap.y + SIDE / 2, heap, said: messages.square({ count: messages.count({ count: heap.members.length, noun }), xLabel, x: across, yLabel, y: up }) };
       }),
       ...[...new Set([...alone, ...squares.flatMap((heap) => heap.members.filter((i) => kept.has(points[i]!.id)))])].map((i) => markOf(points[i]!)),
     ].sort((a, b) => a.cx - b.cx || a.cy - b.cy);
@@ -265,7 +265,7 @@ export function ScatterChart(
   if (!points.length) {
     return (
       <div ref={ref} data-slot="scatter-chart" data-empty="" {...props} dir="ltr" className={styles.root({ className })}>
-        <p dir="auto" className={styles.empty()}>{messages.empty(noun)}</p>
+        <p dir="auto" className={styles.empty()}>{messages.empty({ noun })}</p>
       </div>
     );
   }
@@ -275,7 +275,7 @@ export function ScatterChart(
   // A point that is no longer drawn by itself is in a square.
   const active = find(activeId) ?? marks.find(({ heap }) => heap?.members.some((i) => points[i]!.id === activeId)) ?? chosen ?? marks[marks.length - 1]!;
   const shown = find(hoverId) ?? (focused ? active : chosen);
-  const many = messages.count(points.length, noun);
+  const many = messages.count({ count: points.length, noun });
 
   const nearest = (event: MouseEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -318,7 +318,7 @@ export function ScatterChart(
 
   return (
     <div ref={ref} data-slot="scatter-chart" {...props} dir="ltr" className={styles.root({ className })}>
-      <p id={`${id}-summary`} className="sr-only">{messages.summary(many, xLabel, yLabel, selected ? describe(selected) : undefined)}</p>
+      <p id={`${id}-summary`} className="sr-only">{messages.summary({ count: many, xLabel, yLabel, selected: selected ? describe(selected) : undefined })}</p>
       <div ref={measureRef} className={styles.frame()}>
         <svg
           role="grid"

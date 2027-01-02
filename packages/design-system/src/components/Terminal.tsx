@@ -75,7 +75,7 @@ const Run = React.memo(function Run({ run, prompt, wrap, messages }: { run: Term
     <div data-slot="terminal-run" data-state={running ? 'running' : failed ? 'failed' : 'done'} className={styles.run()}>
       <div className={styles.line({ class: TERMINAL_LINE_INK.command })}>
         <span aria-hidden="true" className={styles.prompt()}>{prompt}</span>
-        <span>{command}{failed && <span dir="auto" className={styles.exit()}>{messages.exit(exitCode)}</span>}</span>
+        <span>{command}{failed && <span dir="auto" className={styles.exit()}>{messages.exit({ code: exitCode })}</span>}</span>
       </div>
       {lines.map((line, index) => (
         <div key={index} data-kind={line.kind} className={styles.line({ class: TERMINAL_LINE_INK[line.coloured ? 'output' : line.kind] })}>
@@ -184,7 +184,7 @@ export function Terminal(
         )}
       </div>
       <span role="status" className="sr-only">
-        {last && (last.exitCode === undefined ? messages.running(last.command) : last.exitCode === 0 ? messages.finished(last.command) : messages.failed(last.command, last.exitCode))}
+        {last && (last.exitCode === undefined ? messages.running({ command: last.command }) : last.exitCode === 0 ? messages.finished({ command: last.command }) : messages.failed({ command: last.command, code: last.exitCode }))}
       </span>
     </div>
   );

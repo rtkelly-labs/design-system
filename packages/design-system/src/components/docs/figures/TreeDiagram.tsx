@@ -119,7 +119,7 @@ export function TreeDiagram({ ref, label, nodes, children, className, labels, ..
             </li>;
           })}
         </ul>
-        <span className="sr-only">{messages.summary(rows.length)}</span>
+        <span className="sr-only">{messages.summary({ count: rows.length })}</span>
       </FigureBody>
   );
 }
