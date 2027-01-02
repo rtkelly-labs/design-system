@@ -62,11 +62,13 @@ export interface BarChartProps extends Omit<SVGProps<SVGSVGElement>, 'data' | 't
   stacked?: boolean;
   /**
    * What the colours of the series say. `categorical` (default) is for different things. `ordered` is for steps of one
-   * thing, such as low to high: one hue, from light to strong, in the order the series first come. `emphasis` puts one
+   * thing, such as low to high: one hue, from light to strong, in the order of the series. `emphasis` puts one
    * series in colour and the rest in greys. Every set can be told apart without its hues. A series that is good or bad
    * says so with an intent as its `accent`.
    */
   colorStrategy?: SeriesColorStrategy;
+  /** The series in their order, for the key, the colours and the bars. Default: as they first come in `data`, which is another order where the first label does not have them all. */
+  seriesOrder?: readonly string[];
   /** The series `emphasis` is about. Default: the first. */
   emphasisSeries?: string;
   /** A line across every bar, named in the key. It is always on the axis, unless `valueDomain` leaves it out. */
@@ -214,6 +216,7 @@ function BarChartCanvas({
   orientation = 'vertical',
   stacked = false,
   colorStrategy = 'categorical',
+  seriesOrder,
   emphasisSeries,
   target,
   accent = 'primary',
@@ -236,7 +239,7 @@ function BarChartCanvas({
   const locale = useLocale();
   const measure = useTextWidth();
   // Roving tabindex: one bar is the tab stop, the arrows move it.
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState<number>();
   const bars = useRef<(SVGRectElement | null)[]>([]);
   const interactive = onBarClick !== undefined;
   const id = useId();
@@ -271,7 +274,7 @@ function BarChartCanvas({
     );
   }
 
-  const { categories, series, slots, places, ends } = placeBars(data, stacked);
+  const { categories, series, slots, places, ends } = placeBars(data, stacked, seriesOrder);
   const write = (value: number) => (formatValue ? formatValue(value) : exact(value, locale));
   const said = (d: BarChartDatum) => `${d.label}${d.series ? `, ${d.series}` : ''}: ${write(d.value)}`;
   const aimed = target && `${target.label}: ${write(target.value)}`;
@@ -318,22 +321,25 @@ function BarChartCanvas({
     return <text key={index} data-part="value" {...place} fill="var(--ds-text-primary)" className={cn('type-label tabular-nums', HALO)}>{printed(end.value)}</text>;
   };
 
-  const stop = Math.min(active, data.length - 1);
+  // The bars as they stand, which the arrows go by.
+  const inPlace = data.map((_, index) => index).sort((a, b) => places[a]!.category - places[b]!.category || series.indexOf(data[a]!.series ?? '') - series.indexOf(data[b]!.series ?? ''));
+  const stop = active !== undefined && active < data.length ? active : inPlace[0];
   const moveTo = (index: number) => {
     setActive(index);
     focusFromKey(bars.current[index]);
   };
   const onBarKeyDown = (event: KeyboardEvent<SVGRectElement>, index: number) => {
+    const at = inPlace.indexOf(index);
     const last = data.length - 1;
     let next: number | null = null;
     switch (event.key) {
       case 'ArrowRight':
       case 'ArrowDown':
-        next = Math.min(last, index + 1);
+        next = Math.min(last, at + 1);
         break;
       case 'ArrowLeft':
       case 'ArrowUp':
-        next = Math.max(0, index - 1);
+        next = Math.max(0, at - 1);
         break;
       case 'Home':
         next = 0;
@@ -350,7 +356,7 @@ function BarChartCanvas({
         return;
     }
     event.preventDefault();
-    moveTo(next);
+    moveTo(inPlace[next]!);
   };
   const barProps = (d: BarChartDatum, index: number) =>
     interactive
