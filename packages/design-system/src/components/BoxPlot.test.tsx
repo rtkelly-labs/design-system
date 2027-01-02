@@ -76,6 +76,20 @@ describe('BoxPlot', () => {
     expect(screen.queryByRole('grid')).toBeNull();
   });
 
+  it('draws every number as a dot, and the shape of them, and reads out the same', () => {
+    const rows = [{ label: 'Web', values: [...nine, 20] }, { label: 'Docs', values: [1, 3] }, { label: 'Dublin', summary: { low: 1, q1: 3, median: 5, q3: 7, high: 9 } }];
+    const { container, rerender } = render(<BoxPlot label="Waits" shape="dots" rows={rows} />);
+    expect(container.querySelectorAll('circle')).toHaveLength(12);
+    for (const shape of ['violin', 'ridge'] as const) {
+      rerender(<BoxPlot label="Waits" shape={shape} rows={rows} />);
+      // Too few numbers have no shape, and a summary has no numbers.
+      expect(parts(container, shape)).toHaveLength(1);
+      expect(parts(container, 'box')).toHaveLength(1);
+      expect(readout(container)).toMatch(/^The line is the median. The shape is (wide|high) where many of them are.$/);
+      screen.getByRole('gridcell', { name: 'Web: median 5.5. Half are from 3.25 to 7.75. 1 of 10 is far out.' });
+    }
+  });
+
   it('draws or counts every number that is far out, whatever they are', async () => {
     const number = fc.oneof(fc.integer({ min: -100, max: 100 }), fc.integer({ min: -50_000_000, max: 0 }), fc.integer({ min: 0, max: 50_000_000 }));
     await fc.assert(fc.property(fc.array(fc.array(number, { maxLength: 40 }), { minLength: 1, maxLength: 5 }), (lists) => {

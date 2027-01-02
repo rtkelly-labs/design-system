@@ -56,10 +56,12 @@ const PINNED = /\bdir(?:ection)?="ltr"/;
 const ISLANDS = {
   // Charts: an axis runs left to right in every language.
   'src/components/BarChart.tsx': true,
-  'src/components/BoxPlot.tsx': true,
+  'src/components/BoxPlot.tsx': 'src/lib/RowChart.tsx',
   'src/components/BulletChart.tsx': true,
   'src/components/ChartTooltip.tsx': true,
   'src/components/DependencyCircle.tsx': true,
+  'src/components/DumbbellChart.tsx': 'src/lib/RowChart.tsx',
+  'src/components/FunnelChart.tsx': 'src/lib/RowChart.tsx',
   'src/components/Gauge.tsx': true,
   'src/components/LatencyHeatmap.tsx': true,
   'src/components/LatencyHistogram.tsx': true,
@@ -70,6 +72,8 @@ const ISLANDS = {
   'src/components/TelemetryGauge.tsx': true,
   'src/components/TimeSeriesChart.tsx': true,
   'src/components/TraceWaterfall.tsx': true,
+  'src/components/WaterfallChart.tsx': 'src/lib/RowChart.tsx',
+  'src/lib/RowChart.tsx': true,
   'src/components/docs/figures/ActivityGrid.tsx': true,
   'src/components/docs/figures/CommitGraph.tsx': true,
   'src/components/docs/figures/GanttChart.tsx': true,
