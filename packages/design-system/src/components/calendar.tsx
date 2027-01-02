@@ -2,6 +2,7 @@
 
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentPropsWithoutRef, KeyboardEvent, RefAttributes } from 'react';
+import { OFF_BUTTON } from '../constants/drawing';
 import { ChevronLeftIcon, ChevronRightIcon } from '../icons';
 import { addDays, addMonths, clampDate, dayOfMonth, formatDate, monthWeeks, startOfWeek } from '../lib/calendarDate';
 import { focusFromKey } from '../lib/focusFromKey';
@@ -154,10 +155,14 @@ export function Calendar(
     moveTo(clampDate(next, min, max), 'key');
   };
 
-  /** A month's button: the same date there. Off once no day of that month can be chosen. */
+  /**
+   * A month's button: the same date there. Off once no day of that month can be chosen, which the press that
+   * reached the last month does to its own button. So it says it is off and keeps its focus: `disabled` drops it.
+   */
   const turn = (count: -1 | 1) => {
     const day = clampDate(addMonths(cursor, count), min, max);
-    return { disabled: day.slice(0, 7) === month, onClick: () => setCursor(day) };
+    const off = day.slice(0, 7) === month;
+    return { 'aria-disabled': off || undefined, onClick: off ? undefined : () => setCursor(day), className: OFF_BUTTON };
   };
 
   return (

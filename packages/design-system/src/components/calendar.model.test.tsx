@@ -192,7 +192,7 @@ describe('Calendar model', () => {
               const to = within(byMonths(model.cursor, step.to === 'Next month' ? 1 : -1), low, high);
               const button = container.querySelector<HTMLButtonElement>(`[aria-label="${step.to}"]`)!;
               const same = toDay(to).slice(0, 7) === toDay(model.cursor).slice(0, 7);
-              expect(button.disabled, `${step.to} from ${toDay(model.cursor)}`).toBe(same);
+              expect(button.getAttribute('aria-disabled') === 'true', `${step.to} from ${toDay(model.cursor)}`).toBe(same);
               if (!same) model.cursor = to;
               fireEvent.click(button);
             } else if (step) {
