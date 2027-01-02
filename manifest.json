@@ -1,0 +1,18 @@
+{
+  "pr": "935",
+  "head": "4f9ecaeef2401bfd6a84b1a3fe5a219c9522f272",
+  "base": "f6cb1439a5c8452c4a88111e1d2f91c644a154a2",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 500,
+  "baseStatus": "rendered",
+  "changed": [
+    "scatterchart-many-points"
+  ],
+  "added": [
+    "scatterchart-trend",
+    "timeserieschart-usual-range"
+  ],
+  "unavailable": [],
+  "failures": []
+}
