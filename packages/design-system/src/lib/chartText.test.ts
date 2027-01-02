@@ -185,4 +185,9 @@ describe('chartText', () => {
       });
     }), { numRuns: 500 });
   });
+  it('writes a name further from a larger point, and keeps the others off it', () => {
+    expect(placeNames(aboutWidth, [{ text: 'Search', x: 200, y: 100, more: 11 }], [], 520, 250)[0]).toMatchObject({ x: 221, y: 100, moved: false });
+    const beside = (more: number) => placeNames(aboutWidth, [{ text: 'Search', x: 200, y: 100 }], [{ x: 265, y: 100, more }], 520, 250)[0]!.anchor;
+    expect([beside(0), beside(20)]).toEqual(['start', 'end']);
+  });
 });

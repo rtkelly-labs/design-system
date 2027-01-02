@@ -54,8 +54,8 @@ export function codeOf(spec: Spec, title: string): string {
       const again = names.get(name) ?? 0;
       names.set(name, again + 1);
       const constant = again ? `${name}${again + 1}` : name;
-      const typed = el === 'DataTable' || el === 'Sparkline' ? '' : `: ${el}Props['${name}']`;
-      if (typed) types.add(`${el}Props`);
+      const typed = made?.type ? `: ${made.type}` : el === 'DataTable' || el === 'Sparkline' ? '' : `: ${el}Props['${name}']`;
+      if (typed) types.add(made?.type ? made.type.replace('[]', '') : `${el}Props`);
       data.push(`const ${constant}${typed} = ${literal(made ? made.from : value, '')};`);
       return `${name}={${made ? made.code(constant) : constant}}`;
     });

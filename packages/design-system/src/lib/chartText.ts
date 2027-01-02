@@ -161,8 +161,8 @@ export const exact = (value: number, locale: string | undefined) => formatNumber
 export const inFull = (locale: string | undefined, format?: Write): Write => (value) => withMinus(format ? format(value) : exact(Number(Math.abs(value) < 1000 ? value.toPrecision(6) : value.toFixed(2)), locale));
 /** How much of a whole, with one more digit for a small one: two in a thousand is not none of them. */
 export const percent = (part: number, whole: number, locale: string | undefined) => formatNumber(whole > 0 ? part / whole : 0, locale, { style: 'percent', maximumSignificantDigits: part / whole < 0.1 ? 2 : 3 });
-/** How much more or less: `+4`, `−18`, and `0`. */
-export const change = (write: Write): Write => (value) => `${value > 0 ? '+' : value < 0 ? '−' : ''}${write(Math.abs(value))}`;
+/** How much more or less: `+4`, `−18`, and `0`. A format may write a plus of its own. */
+export const change = (write: Write): Write => (value) => `${value > 0 ? '+' : value < 0 ? '−' : ''}${write(Math.abs(value)).replace(/^\+/, '')}`;
 
 /** The numbers of an axis whose words are between its ends and clear of the one before, for one that does not start or end on a number, such as time. */
 export function insideTicks(measure: TextWidth, ticks: readonly number[], at: (value: number) => number, write: Write, [from, to]: readonly [number, number]): number[] {
@@ -277,7 +277,9 @@ export function cutName(measure: TextWidth, name: string, room: number, strong =
   return '…';
 }
 
-export interface Spot { text: string; x: number; y: number; anchor: 'start' | 'end' }
+export interface Spot { text: string; x: number; y: number; anchor: 'start' | 'end'; /** Not right beside its point, so it needs a line to it. */ moved: boolean }
+/** `more` is how much further out than a usual point it goes. */
+export interface Dot { x: number; y: number; more?: number }
 /** Every place to try a name, the nearest to its point first. */
 const AROUND = [10, 34, 70, 120].flatMap((dx) => [0, 1, -1, 2, -2, 3, -3, 4, -4, 6, -6].map((row) => ({ dx, dy: row * LINE }))).sort((a, b) => Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy));
 type Line = readonly [x1: number, y1: number, x2: number, y2: number];
@@ -287,26 +289,27 @@ const crosses = ([x1, y1, x2, y2]: Line, box: { x0: number; x1: number; y: numbe
   return Array.from({ length: steps + 1 }, (_, i) => i / steps).some((t) => Math.abs(y1 + (y2 - y1) * t - box.y) < 7 && x1 + (x2 - x1) * t > box.x0 - 2 && x1 + (x2 - x1) * t < box.x1 + 2);
 };
 /** Names beside points, the first ones first. Each takes the nearest place that is clear of the other names and of every point, whole if it can be and cut if not. One with no such place is left out. */
-export function placeNames(measure: TextWidth, points: readonly { text: string; x: number; y: number }[], all: readonly { x: number; y: number }[], width: number, height: number): (Spot | undefined)[] {
+export function placeNames(measure: TextWidth, points: readonly (Dot & { text: string })[], all: readonly Dot[], width: number, height: number): (Spot | undefined)[] {
   const taken: { x0: number; x1: number; y: number }[] = [];
   const lines: Line[] = [];
-  return points.map(({ text: whole, x, y }) => {
+  return points.map(({ text: whole, x, y, more: own = 0 }) => {
     for (const text of new Set([whole, cutName(measure, whole, 150), cutName(measure, whole, 84)])) {
       const wide = measure(text, true);
       for (const { dx, dy } of AROUND) {
         for (const side of [1, -1]) {
-          const x0 = side > 0 ? x + dx : x - dx - wide;
+          const out = own + dx;
+          const x0 = side > 0 ? x + out : x - out - wide;
           const at = y + dy;
           if (x0 < 4 || x0 + wide > width || at < 6 || at > height - 6) continue;
           if (taken.some((t) => Math.abs(t.y - at) < LINE && t.x0 < x0 + wide + 4 && x0 < t.x1 + 4)) continue;
-          if (all.some((p) => Math.abs(p.y - at) < 11 && p.x > x0 - 6 && p.x < x0 + wide + 6)) continue;
-          const line: Line = [x, y, x + side * dx, at];
+          if (all.some(({ x: px, y: py, more = 0 }) => Math.abs(py - at) < 11 + more && px > x0 - 6 - more && px < x0 + wide + 6 + more)) continue;
+          const line: Line = [x, y, x + side * out, at];
           const box = { x0, x1: x0 + wide, y: at };
-          const pointed = dx > 10 || dy !== 0;
-          if (lines.some((other) => crosses(other, box)) || (pointed && taken.some((t) => crosses(line, t)))) continue;
+          const moved = dx > 10 || dy !== 0;
+          if (lines.some((other) => crosses(other, box)) || (moved && taken.some((t) => crosses(line, t)))) continue;
           taken.push(box);
-          if (pointed) lines.push(line);
-          return { text, x: x + side * dx, y: at, anchor: side > 0 ? 'start' : 'end' };
+          if (moved) lines.push(line);
+          return { text, x: x + side * out, y: at, anchor: side > 0 ? 'start' : 'end', moved };
         }
       }
     }

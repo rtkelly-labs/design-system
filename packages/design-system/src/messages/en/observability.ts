@@ -202,10 +202,14 @@ export const heatGrid = {
   /** The grid's description. `highest` is written by `highest`. */
   summary: (rows: number, columns: number, highest: string) =>
     `${number(rows)} ${plural(rows, 'row', 'rows')} by ${number(columns)} ${plural(columns, 'column', 'columns')}. ${highest}.`,
+  /** The same, where the shades go both ways from zero. */
+  furthest: (cell: string) => `Furthest from zero: ${cell}`,
   /** What one shade is for, in the key. Both ends are written already. */
   range: (from: string, to: string) => `${from} to ${to}`,
   /** What the strongest shade is for, in the key. */
   over: (from: string) => `${from} and over`,
+  /** What the other colour is for, in the key, where the shades go both ways from zero. */
+  under: 'Below zero',
 };
 
 export const boxPlot = {
@@ -246,9 +250,14 @@ export const dumbbellChart = {
   most: (row: string) => `Changed the most: ${row}`,
   /** The same, when none has changed. */
   still: 'None changed.',
-  /** The chart's description. `finding` is written by `most`, or is `still`. */
+  /** The same, when it cannot be said: no row has both. */
+  unknown: 'No row has both numbers.',
+  /** The chart's description. `finding` is written by `most`, or is `still` or `unknown`. */
   summary: (rows: number, finding: string) => `${number(rows)} ${plural(rows, 'row', 'rows')}. ${finding}`,
 };
+
+/** It draws the same rows as `DumbbellChart`, in another way. */
+export const slopeChart = { ...dumbbellChart };
 
 export const waterfallChart = {
   /** In place of the chart, when there is no step. */
@@ -274,7 +283,7 @@ export const funnelChart = {
   empty: 'No data to show.',
   /** One step, read out and written under the chart. Everything is written already. */
   step: (name: string, value: string, ofLast: string, ofFirst: string) => `${name}: ${value}, which is ${ofLast} of the step before and ${ofFirst} of the first`,
-  /** The second step, where the one before is the first. */
+  /** The second step, where the one before is the first, and one after a step that nobody got to. */
   second: (name: string, value: string, ofFirst: string) => `${name}: ${value}, which is ${ofFirst} of the first`,
   first: (name: string, value: string) => `${name}: ${value}`,
   /** At the end of a row. `ofFirst` is how much of the first step is left. */
@@ -294,7 +303,7 @@ export const sankeyChart = {
   node: (name: string, value: string, from: string, to: string) => `${name}: ${value}.${from ? ` From ${from}.` : ''}${to ? ` To ${to}.` : ''}`,
   /** One of the names something comes from or goes to. */
   end: (name: string, value: string) => `${name} ${value}`,
-  /** One flow. `share` is how much of what leaves `from` it is. */
+  /** One flow. `share` is how much of `from` it is, where that has more coming in than going out too. */
   flow: (from: string, to: string, value: string, share: string) => `${from} to ${to}: ${value}, which is ${share} of ${from}`,
   /** Under the chart, when nothing is pointed at. `flow` is the largest, as `flow` writes it. */
   most: (flow: string) => `The largest: ${flow}`,
@@ -351,6 +360,10 @@ export const scatterChart = {
   /** A square that stands for several points. `count` is written by `count`, and the ends of its sides are written already. */
   square: (count: string, xLabel: string, x: readonly [from: string, to: string], yLabel: string, y: readonly [from: string, to: string]) =>
     `${count}. ${xLabel}: ${x[0]} to ${x[1]}. ${yLabel}: ${y[0]} to ${y[1]}`,
+  /** One with a size, after what `point` writes. */
+  sized: (point: string, sizeLabel: string, size: string) => `${point}. ${sizeLabel}: ${size}`,
+  /** What the size of a square is, in the key, when the author does not say. */
+  size: 'Size',
   /** How many points one shade is for, in the key. */
   range: (from: string, to: string) => `${from} to ${to}`,
   /** How many the strongest shade is for, in the key. */

@@ -42,6 +42,25 @@ describe('Treemap', () => {
     const { container } = render(<Treemap label="Cost" items={[['Compute', 18_200], ['Queues', 1800], ['Cache', 1500]].map(([name, value]) => ({ label: String(name), value: Number(value) }))} />);
     for (const said of ['18.2k', '1.8k', '1.5k']) expect(container.querySelector('svg')!.textContent).toContain(said);
   });
+  it('reads out each of two with one name', () => {
+    const { container } = render(<Treemap label="Cost" items={[{ label: 'Backups', value: 3 }, { label: 'Backups', value: 2 }, { label: 'Backups', value: 1, group: '' }]} />);
+    const boxes = container.querySelectorAll('[role=gridcell]');
+    const said = [...boxes].map((box) => {
+      fireEvent.mouseEnter(box.parentElement!);
+      return container.querySelector('[data-part=readout]')!.textContent;
+    });
+    expect(said).toEqual(['Backups: 3, 50% of all', 'Backups: 2, 33.3% of all', 'Backups: 1, 16.7% of all']);
+  });
+  it('draws groups that are too small as one, inside the chart', () => {
+    const { container } = render(<Treemap label="Cost" items={[{ label: 'a', value: 1e6, group: 'Large' }, { label: 'b', value: 1, group: 'Small' }, { label: 'c', value: 1, group: 'Tiny' }]} />);
+    screen.getByRole('gridcell', { name: /^2 others: 2, / });
+    const [, , width, height] = container.querySelector('svg')!.getAttribute('viewBox')!.split(' ').map(Number);
+    for (const box of container.querySelectorAll('[role=gridcell]')) {
+      const at = (name: string) => Number(box.getAttribute(name));
+      expect(at('x') + at('width')).toBeLessThanOrEqual(width!);
+      expect(at('y') + at('height')).toBeLessThanOrEqual(height!);
+    }
+  });
   it('says when nothing is over zero', () => {
     render(<Treemap label="Bill" items={[{ label: 'A', value: 0 }, { label: 'B', value: -3 }]} />);
     screen.getByText('No data to show.');

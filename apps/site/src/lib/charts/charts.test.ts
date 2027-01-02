@@ -10,7 +10,7 @@ import { parseRows, read, type Answer, type Reading } from './read.ts';
 import { SAMPLES } from './samples.ts';
 import { specOf, type Spec } from './spec.ts';
 import { inSteps, plain, shortTimes, writeTime } from './words.ts';
-import { EXTRAS, extras, shortlist, TREE, type Row } from './tree.ts';
+import { EXTRAS, extras, KINDS, SHAPES, shortlist, TREE, type Row } from './tree.ts';
 
 const FILES = Object.values(SAMPLES).flat();
 const reading = (file: string) => read(parseRows(FILES.find((one) => one.file === file)!.text()));
@@ -183,7 +183,7 @@ test('a sentence holds after rounding, and the code writes numbers as the chart 
   const { arranged } = answers(halves)[0]!;
   assert.match(finding(arranged, 'distribution')!, /one in ten is about 101 or more$/);
   await fc.assert(fc.property(fc.double({ min: -1e6, max: 1e6, noNaN: true }), fc.constantFrom('ms', '%', 's'), (value, unit) => {
-    const spec = specOf({ arranged: { rows: [{ a: 'x', n: 1 }, { a: 'y', n: 2 }], kinds: {}, unit, partial: false, facts: { rows: 2, fields: [{ name: 'a', kind: 'name', distinct: 2 }, { name: 'n', kind: 'number', distinct: 2 }], shape: 'names', names: 2, groups: 2, most: 2, moments: 0, numbers: 1, least: 1 } }, says: 'ranking', option: { name: 'Bars', chart: 'BarChart', good: '', catch: '' }, on: new Set(), added: {}, measure: 'n' });
+    const spec = specOf({ arranged: { rows: [{ a: 'x', n: 1 }, { a: 'y', n: 2 }], kinds: {}, unit, partial: false, facts: { rows: 2, fields: [{ name: 'a', kind: 'name', distinct: 2 }, { name: 'n', kind: 'number', distinct: 2 }], shape: 'names', names: 2, groups: 2, most: 2, moments: 0, days: 0, numbers: 1, least: 1 } }, says: 'ranking', option: { name: 'Bars', chart: 'BarChart', good: '', catch: '' }, on: new Set(), added: {}, measure: 'n' });
     const format = spec.props.formatValue as ((value: number) => string) & { code: string };
     assert.equal((new Function(`return ${format.code}`)() as (value: number) => string)(value), format(value));
   }));
@@ -285,6 +285,68 @@ test('sends names in pairs, several readings and places to the chart for them, s
   assert.equal(usual('lead-times.csv', 'spreads').spec.el, 'BoxPlot');
   const sales = usual('sales.csv', 'moved');
   assert.deepEqual([sales.spec.el, (sales.spec.props.moments as string[])[0]], ['RankChart', 'Jan']);
+});
+
+test('sends each new kind of row to the chart for it', () => {
+  const loads = usual('page-loads.csv', 'apart');
+  assert.deepEqual([loads.spec.el, loads.spec.props.fromLabel, loads.spec.props.toLabel], ['DumbbellChart', 'Before', 'After']);
+  assert.equal((loads.spec.props.rows as { label: string }[])[0]!.label, 'Checkout');
+  assert.deepEqual(asks('sign-up.csv'), ['Where do most drop out?']);
+  const steps = usual('sign-up.csv', 'drop');
+  assert.deepEqual([steps.spec.el, (steps.spec.props.steps as { label: string }[])[0]!.label], ['FunnelChart', 'Visited']);
+  const scores = usual('scores.csv', 'lines');
+  assert.deepEqual([scores.spec.el, scores.spec.props.fromLabel, scores.spec.props.toLabel], ['SlopeChart', '2025', '2026']);
+  const { steps: changes } = usual('budget-change.csv', 'zero', 'Steps to a total').spec.props as { steps: { label: string; change?: number; total?: boolean }[] };
+  assert.deepEqual([changes.length, changes.at(-1)], [7, { label: 'Total', total: true }]);
+  assert.equal(usual('cloud-bill.csv', 'share', 'Boxes by size').spec.el, 'Treemap');
+  assert.equal(new Set((usual('tickets.csv', 'parts', 'Boxes by size').spec.props.items as { group: string }[]).map((item) => item.group)).size, 3);
+  assert.equal(usual('service-calls.csv', 'flow', 'Bands by size').spec.el, 'SankeyChart');
+  assert.deepEqual((usual('orders.csv', 'change', 'Calendar').spec.props.days as unknown[]).length, 70);
+  assert.equal(usual('cities.csv', 'measures').spec.props.sizeLabel, 'Stores');
+  const pairs = usual('services.csv', 'measures').spec.props;
+  assert.deepEqual([pairs.scale, pairs.columns], ['diverging', ['Requests', 'Latency', 'Errors', 'Age']]);
+  assert.equal(finding(answer('services.csv', 'measures').arranged, 'correlation'), 'Requests and latency are the closest: they rise together');
+  assert.deepEqual(['A dot for each reading', 'A smooth shape for each name'].map((name) => usual('lead-times.csv', 'spreads', name).spec.props.shape), ['dots', 'violin']);
+  assert.equal(usual('requests.csv', 'spreads', 'A row of hills').spec.props.shape, 'ridge');
+});
+
+test('two numbers are only put on one scale where they can share it', () => {
+  const asked = (head: string, rows: string) => { const from = read(parseRows(`${head}\n${rows}`)); return questions(from, columnsOf(from)).map((question) => question.id); };
+  assert.ok(asked('Page,Before (ms),After (ms)', 'a,100,90\nb,120,140').includes('apart'));
+  assert.ok(!asked('File,Lines,Commits', 'a,900,12\nb,700,20').includes('apart'));
+  assert.ok(!asked('Page,Load (ms),CPU %', 'a,90,80\nb,70,60').includes('apart'));
+});
+
+test('asks where people drop out only of counts that fall from step to step', () => {
+  const asked = (head: string, rows: string) => { const from = read(parseRows(`${head}\n${rows}`)); return questions(from, columnsOf(from)).map((question) => question.id); };
+  assert.deepEqual(asked('Stage,Users', 'Saw it,900\nTried it,300\nKept it,300'), ['drop']);
+  for (const head of ['Stage,Duration_ms', 'Stage,Cost']) assert.ok(asked(head, 'Build,100\nTest,90\nDeploy,80').includes('rank'));
+  assert.ok(asked('Stage,Users', 'Build,100\nTest,80\nDeploy,90').includes('rank'));
+  const two = asked('Stage,Users 2025,Users 2026', 'Saw it,900,800\nTried it,300,400\nKept it,200,300');
+  assert.ok(two.includes('drop') && two.includes('apart'));
+});
+
+test('the tree shows every way that rows can be laid out', () => {
+  assert.deepEqual(KINDS.flatMap(({ shapes }) => shapes).sort(), Object.keys(SHAPES).sort());
+});
+
+test('two columns that differ only in what they are measured in keep their names', () => {
+  const from = read(parseRows(`Latency (ms),Latency (seconds),Errors\n${Array.from({ length: 12 }, (_, i) => `${i * 100},${i / 10},${(i * 7) % 5}`).join('\n')}`));
+  const question = questions(from, columnsOf(from)).find((one) => one.id === 'measures')!;
+  const arranged = arrange(from, question, undefined, { how: 'middle', every: 'given' });
+  const grid = shortlist(arranged.facts, 'correlation')!.options.find((option) => option.chart === 'HeatGrid')!;
+  const spec = specOf({ arranged, says: 'correlation', option: grid, on: new Set(), added: {}, measure: question.of[0]! }) as Spec;
+  assert.deepEqual(spec.props.columns, ['Latency (ms)', 'Latency (seconds)', 'Errors']);
+  assert.equal(finding(arranged, 'correlation'), 'Latency (ms) and latency (seconds) are the closest: they rise together');
+});
+
+test('offers a calendar only where each reading has a day to itself', () => {
+  const offered = (more: readonly string[]) => {
+    const from = read(parseRows(`Time,Latency (ms)\n${[...Array.from({ length: 70 }, (_, i) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10)), ...more].map((time, i) => `${time},${100 + (i % 7)}`).join('\n')}`));
+    const question = questions(from, columnsOf(from)).find((one) => one.id === 'change')!;
+    return shortlist(arrange(from, question, undefined, { how: 'middle', every: 'given' }).facts, 'change')!.options.some((option) => option.chart === 'CalendarGrid');
+  };
+  assert.deepEqual([offered([]), offered(['2026-03-10T12:00', '2026-03-11T12:00'])], [true, false]);
 });
 
 test('names with an order of their own keep it, and others have none', () => {

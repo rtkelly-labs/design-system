@@ -4,6 +4,7 @@
  *
  * What a chart can say is the Financial Times' Visual Vocabulary: nine relationships.
  */
+import { DAY } from '../../constants/time.ts';
 
 export type Row = Readonly<Record<string, string | number | null>>;
 export type Kind = 'number' | 'name' | 'time' | 'place';
@@ -22,6 +23,8 @@ export interface Facts {
   most: number;
   /** Different moments. */
   moments: number;
+  /** Different days that they are in. */
+  days: number;
   /** Measures in each row. */
   numbers: number;
   /** After how many milliseconds one line over time repeats, where there is enough of it to say what is usual. */
@@ -30,10 +33,12 @@ export interface Facts {
   least: number;
 }
 
-export type Shape = 'figure' | 'names' | 'grid' | 'repeats' | 'numbers' | 'time' | 'readings' | 'events' | 'links' | 'places';
+export type Shape = 'figure' | 'names' | 'pairs' | 'measures' | 'grid' | 'repeats' | 'numbers' | 'time' | 'readings' | 'events' | 'links' | 'places';
 export const SHAPES: Record<Shape, string> = {
   figure: 'One figure',
   names: 'One number for each name',
+  pairs: 'Two numbers to compare for each name',
+  measures: 'Three or more kinds of number in each row',
   grid: 'One number for each pair of names',
   repeats: 'Several numbers for each name',
   numbers: 'Numbers with no names',
@@ -43,12 +48,21 @@ export const SHAPES: Record<Shape, string> = {
   links: 'Links from one thing to another',
   places: 'Numbers for places',
 };
+/** The kinds of data somebody starts from, and how the rows of each can be laid out. */
+export const KINDS: readonly { name: string; shapes: readonly Shape[] }[] = [
+  { name: 'Numbers', shapes: ['figure', 'numbers'] },
+  { name: 'Names and numbers', shapes: ['names', 'grid', 'repeats'] },
+  { name: 'Several kinds of number', shapes: ['pairs', 'measures'] },
+  { name: 'Time', shapes: ['time', 'readings', 'events'] },
+  { name: 'Links', shapes: ['links'] },
+  { name: 'Places', shapes: ['places'] },
+];
 
 export type Says = 'magnitude' | 'ranking' | 'deviation' | 'part' | 'distribution' | 'correlation' | 'change' | 'flow' | 'spatial';
 export const SAYS: Record<Says, { /** The Visual Vocabulary's own name. */ ft: string; ask: string }> = {
   magnitude: { ft: 'Magnitude', ask: 'How big each one is' },
   ranking: { ft: 'Ranking', ask: 'Who is first and who is last' },
-  deviation: { ft: 'Deviation', ask: 'How far from a target or from zero' },
+  deviation: { ft: 'Deviation', ask: 'How far from a target, from zero or from each other' },
   part: { ft: 'Part-to-whole', ask: 'What share each one has' },
   distribution: { ft: 'Distribution', ask: 'What is usual and what is rare' },
   correlation: { ft: 'Correlation', ask: 'Whether two things go together' },
@@ -61,7 +75,7 @@ export const SAYS: Record<Says, { /** The Visual Vocabulary's own name. */ ft: s
 export interface Option { name: string; chart?: string; good: string; catch: string; /** Leaves it out where it would not suit these rows. */ only?: (facts: Facts) => boolean }
 /** The shortlist for up to `upTo` of something, the usual choice first. */
 export interface Branch { upTo: number; options: readonly Option[] }
-export interface Leaf { /** What is counted to pick a branch. */ count: 'names' | 'groups' | 'moments' | 'rows'; branches: readonly Branch[] }
+export interface Leaf { /** What is counted to pick a branch. */ count: 'names' | 'groups' | 'moments' | 'rows' | 'numbers'; branches: readonly Branch[] }
 
 /** More bars than this stand too close to read. */
 const ROOM_FOR_BARS = 24;
@@ -82,6 +96,22 @@ const SIDE: Option = { name: 'Bars side by side', chart: 'BarChart', good: 'Comp
 const GRID: Option = { name: 'Grid of shaded cells', chart: 'HeatGrid', good: 'Holds many of both, and shows where the high ones are', catch: 'Shades are only roughly comparable', only: (f) => f.groups * f.most <= ROOM_FOR_CELLS };
 const SQUARES: Option = { name: 'Squares where points pile up', chart: 'ScatterChart', good: 'Shows where most of them are, and the odd ones out', catch: 'Needs a key for how many' };
 const POSITIONS: Option = { name: 'Lines of position', chart: 'RankChart', good: 'Shows who overtook whom', catch: 'Hides by how much', only: (f) => f.moments <= 24 && f.groups <= ROOM_FOR_NAMES };
+const WATERFALL: Option = { name: 'Steps to a total', chart: 'WaterfallChart', good: 'Shows what they all come to', catch: 'One step is hard to compare with another', only: (f) => f.least < 0 };
+const FUNNEL: Option = { name: 'Funnel', chart: 'FunnelChart', good: 'Shows how many are left, and where they go', catch: 'Every step has to be a part of the one before' };
+const BOXES: Option = { name: 'Boxes by size', chart: 'Treemap', good: 'Holds many parts, and groups of them', catch: 'Close sizes look the same', only: (f) => f.least >= 0 && f.rows <= 60 };
+const BANDS: Option = { name: 'Bands by size', chart: 'SankeyChart', good: 'Shows how much goes each way', catch: 'Leaves out what goes back', only: (f) => f.least > 0 && f.names <= 30 };
+const ENDS: Option = { name: 'Two points joined', chart: 'DumbbellChart', good: 'Shows the gap, and both ends of it', catch: 'Needs a shared scale' };
+const SLOPES: Option = { name: 'Lines from one side to the other', chart: 'SlopeChart', good: 'Shows which rose, which fell and which crossed', catch: 'Crowded past about twelve' };
+/** Each name has to be at both moments. */
+const TWO_MOMENTS: Option = { ...SLOPES, catch: 'Says nothing of what came between', only: (f) => f.moments === 2 && f.groups <= 12 && f.rows === (f.names === 0 ? 2 : f.groups * 2) };
+const CALENDAR: Option = { name: 'Calendar', chart: 'CalendarGrid', good: 'Shows weekends, holidays and odd days', catch: 'Shades are only roughly comparable', only: (f) => f.cycle !== undefined && f.cycle > DAY && f.moments >= 28 && f.days === f.moments };
+const DOTS: Option = { name: 'A dot for each reading', chart: 'BoxPlot', good: 'Shows every one, and hides nothing', catch: 'Busy when there are many', only: (f) => f.rows <= 400 };
+/** A curve through a few readings is mostly made up. */
+const enough = (f: Facts) => f.rows / f.names >= 30;
+const VIOLINS: Option = { name: 'A smooth shape for each name', chart: 'BoxPlot', good: 'Shows two humps that a box hides', catch: 'Looks surer than it is', only: (f) => enough(f) && f.names < 5 };
+const RIDGES: Option = { name: 'A row of hills', chart: 'BoxPlot', good: 'Shows how the shape moves from name to name', catch: 'Heights cannot be read', only: (f) => enough(f) && f.names >= 5 };
+const PAIRS: Option = { name: 'Grid of every pair', chart: 'HeatGrid', good: 'Shows which go together, and which are opposites', catch: 'Going together is not a cause', only: (f) => f.rows >= 10 };
+const BUBBLES: Option = { name: 'Points of different sizes', chart: 'ScatterChart', good: 'Shows three numbers for each at once', catch: 'Sizes are only roughly comparable', only: (f) => f.least >= 0 && f.rows <= 200 };
 const missing = (name: string, good: string, catchy: string): Option => ({ name, good, catch: catchy });
 const all = (...options: Option[]): Leaf => ({ count: 'rows', branches: [{ upTo: Infinity, options }] });
 const by = (count: Leaf['count'], ...branches: readonly [number, readonly Option[]][]): Leaf => ({ count, branches: branches.map(([upTo, options]) => ({ upTo, options })) });
@@ -98,30 +128,37 @@ export const TREE: Record<Shape, Partial<Record<Says, Leaf>>> = {
   },
   names: {
     ranking: by('names', [20, [{ ...BARS, name: 'Bars, longest first' }, TABLE]], [Infinity, [TOP, TABLE]]),
-    deviation: by('names', [20, [{ ...BARS, name: 'Bars either side of zero', catch: 'Take the target away first' }, TABLE]], [Infinity, [TABLE, TOP]]),
-    part: by('names', [6, [{ ...BARS, name: 'Bars of shares' }, ONE_BAR, missing('Ring', 'Everybody knows it', 'Close shares look the same')]], [Infinity, [{ ...TOP, name: 'Bars for the biggest shares' }, TABLE]]),
+    deviation: by('names', [20, [{ ...BARS, name: 'Bars either side of zero', catch: 'Take the target away first' }, WATERFALL, TABLE]], [Infinity, [TABLE, TOP]]),
+    part: by('names', [6, [{ ...BARS, name: 'Bars of shares' }, ONE_BAR, missing('Ring', 'Everybody knows it', 'Close shares look the same')]], [Infinity, [{ ...TOP, name: 'Bars for the biggest shares' }, BOXES, TABLE]]),
+    flow: by('names', [12, [FUNNEL, { ...BARS, name: 'Bars, longest first' }, TABLE]], [Infinity, [TABLE]]),
     distribution: by('rows', [10, [TABLE]], [Infinity, [HISTOGRAM, TABLE]]),
     correlation: by('rows', [200, [POINTS, TABLE]], [Infinity, [SQUARES, POINTS]]),
+  },
+  pairs: {
+    deviation: by('names', [12, [ENDS, SLOPES, TABLE]], [30, [ENDS, TABLE]], [Infinity, [TABLE]]),
+  },
+  measures: {
+    correlation: by('numbers', [3, [BUBBLES, PAIRS, TABLE]], [Infinity, [PAIRS, TABLE]]),
   },
   grid: {
     magnitude: by('groups', [4, [SIDE, GRID, { ...BARS, name: 'Bars for each group', only: (f) => f.most <= ROOM_FOR_BARS }, TABLE]], [Infinity, [GRID, TABLE]]),
     // Five parts cannot all be told apart.
-    part: by('groups', [4, [{ ...BARS, name: 'Stacked bars', good: 'Totals and parts together', catch: 'Only the bottom part is easy to compare', only: (f) => f.most <= ROOM_FOR_BARS }, TABLE]], [Infinity, [GRID, TABLE]]),
+    part: by('groups', [4, [{ ...BARS, name: 'Stacked bars', good: 'Totals and parts together', catch: 'Only the bottom part is easy to compare', only: (f) => f.most <= ROOM_FOR_BARS }, BOXES, TABLE]], [Infinity, [GRID, BOXES, TABLE]]),
   },
   repeats: {
-    distribution: by('names', [12, [{ name: 'Box for each name', chart: 'BoxPlot', good: 'Middle, spread and odd ones out', catch: 'Has to be learned once' }, { ...HISTOGRAM, name: 'A histogram for each' }]], [Infinity, [TABLE]]),
+    distribution: by('names', [12, [{ name: 'Box for each name', chart: 'BoxPlot', good: 'Middle, spread and odd ones out', catch: 'Has to be learned once' }, DOTS, VIOLINS, RIDGES, { ...HISTOGRAM, name: 'A histogram for each' }]], [Infinity, [TABLE]]),
   },
   numbers: {
-    distribution: by('rows', [10, [TABLE]], [Infinity, [HISTOGRAM]]),
+    distribution: by('rows', [10, [TABLE]], [Infinity, [HISTOGRAM, DOTS]]),
     correlation: by('rows', [200, [POINTS]], [Infinity, [SQUARES, POINTS]]),
   },
   time: {
     change: {
       count: 'groups',
       branches: [
-        { upTo: 1, options: [LINE, { name: 'Small line beside its number', chart: 'Sparkline', good: 'Fits in a card or a table', catch: 'No scale to read' }, { ...BARS, name: 'Bars for each period', good: 'Good for a few periods', catch: 'Shows each value, not the direction', only: (f) => f.moments <= 12 }] },
-        { upTo: 5, options: [LINE, SMALL, TABLE] },
-        { upTo: Infinity, options: [ONE_LINE, SMALL, TABLE] },
+        { upTo: 1, options: [LINE, { name: 'Small line beside its number', chart: 'Sparkline', good: 'Fits in a card or a table', catch: 'No scale to read' }, { ...BARS, name: 'Bars for each period', good: 'Good for a few periods', catch: 'Shows each value, not the direction', only: (f) => f.moments <= 12 }, CALENDAR] },
+        { upTo: 5, options: [TWO_MOMENTS, LINE, SMALL, TABLE] },
+        { upTo: Infinity, options: [TWO_MOMENTS, ONE_LINE, SMALL, TABLE] },
       ],
     },
     deviation: all({ ...LINE, name: 'Line with a limit' }, { ...BARS, name: 'Bars either side of zero', catch: 'Shows each value, not the direction', only: (f) => f.groups === 1 && f.moments <= 20 }),
@@ -129,13 +166,13 @@ export const TREE: Record<Shape, Partial<Record<Says, Leaf>>> = {
     ranking: all(POSITIONS, { ...TABLE, name: 'Table with a small line in each row' }),
   },
   readings: {
-    distribution: all({ name: 'Heatmap over time', chart: 'LatencyHeatmap', good: 'Shows two groups that an average hides', catch: 'Needs many readings', only: (f) => f.least > 0 }, { ...HISTOGRAM, catch: 'Hides when it happened' }, missing('A dot for each reading', 'Shows every one, and the odd ones out', 'Busy when there are many')),
+    distribution: all({ name: 'Heatmap over time', chart: 'LatencyHeatmap', good: 'Shows two groups that an average hides', catch: 'Needs many readings', only: (f) => f.least > 0 }, { ...HISTOGRAM, catch: 'Hides when it happened' }, missing('A dot for each reading over time', 'Shows every one, and the odd ones out', 'Busy when there are many')),
   },
   events: {
     change: all({ name: 'Timeline', chart: 'IncidentTimeline', good: 'The order, and what each was', catch: 'Long when there are many' }),
   },
   links: {
-    flow: by('names', [15, [{ name: 'Map of boxes and arrows', chart: 'ServiceMap', good: 'Every link can be followed', catch: 'Tangled past about fifteen' }, missing('Bands by size', 'Shows how much goes each way', 'Needs amounts that add up'), TABLE]], [100, [{ name: 'Circle', chart: 'DependencyCircle', good: 'Holds many, and shows the tangles', catch: 'Select one to read its links' }, TABLE]], [Infinity, [TABLE]]),
+    flow: by('names', [15, [{ name: 'Map of boxes and arrows', chart: 'ServiceMap', good: 'Every link can be followed', catch: 'Tangled past about fifteen' }, BANDS, TABLE]], [100, [{ name: 'Circle', chart: 'DependencyCircle', good: 'Holds many, and shows the tangles', catch: 'Select one to read its links' }, BANDS, TABLE]], [Infinity, [TABLE]]),
   },
   places: { spatial: all(missing('Map', 'Shows where', 'Big places look important'), TABLE), ranking: by('names', [20, [{ ...BARS, name: 'Bars, longest first' }, TABLE]], [Infinity, [TOP, TABLE]]) },
 };
@@ -152,6 +189,8 @@ export const EXTRAS: Record<string, readonly Extra[]> = {
   ],
   BarChart: [PICK, { id: 'limit', name: 'Target line', why: 'Says what was wanted', from: 'you', how: 'target', when: (f, says) => f.shape !== 'grid' && says !== 'part' && says !== 'deviation' }],
   RankChart: [{ ...PICK, how: 'emphasis' }],
+  SlopeChart: [{ ...PICK, how: 'emphasis' }],
+  SankeyChart: [{ ...PICK, how: 'emphasis' }],
   ScatterChart: [
     { id: 'pick', name: 'A few named', why: 'Names the ones that matter', from: 'you', how: 'named' },
     { id: 'trend', name: 'Trend line', why: 'Shows whether the two go together', from: 'rows', how: 'trend', when: (f) => f.rows >= 12 },

@@ -88,7 +88,7 @@ function parse(file) {
 }
 
 /** A name in a module, whichever way the module is written: `time#DAY`. `*` is all of them. */
-const nameIn = (file, name) => `${path.basename(file).replace(/\.ts$/, '')}#${name}`;
+const nameIn = (file, name) => `${path.basename(file).replace(/\.[jt]sx?$/, '')}#${name}`;
 
 const indexes = new Map();
 /** What every module under `root` declares, and how many use each name in its `constants`. Read once. */
