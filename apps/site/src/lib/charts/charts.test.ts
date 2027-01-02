@@ -9,7 +9,7 @@ import { arrange, columnsOf, detail, everies, marks, measured, questions, startO
 import { parseRows, read, type Answer, type Reading } from './read.ts';
 import { SAMPLES } from './samples.ts';
 import { specOf, type Spec } from './spec.ts';
-import { inSteps, plain, shortTimes, writeTime } from './words.ts';
+import { inSteps, insideAll, plain, plainAll, shortTimes, writeTime } from './words.ts';
 import { EXTRAS, extras, KINDS, SHAPES, shortlist, TREE, type Row } from './tree.ts';
 
 const FILES = Object.values(SAMPLES).flat();
@@ -324,6 +324,13 @@ test('asks where people drop out only of counts that fall from step to step', ()
   assert.ok(asked('Stage,Users', 'Build,100\nTest,80\nDeploy,90').includes('rank'));
   const two = asked('Stage,Users 2025,Users 2026', 'Saw it,900,800\nTried it,300,400\nKept it,200,300');
   assert.ok(two.includes('drop') && two.includes('apart'));
+  assert.ok(asked('Stage,Users', 'Saw it,900\nTried it,\nKept it,100\nPaid,50').includes('rank'));
+});
+
+test('says where the largest share drops out, as the funnel does', () => {
+  const from = read(parseRows('Stage,Users\nVisited,1000\nRegistered,500\nPaid,100'));
+  const [question] = questions(from, columnsOf(from));
+  assert.equal(finding(arrange(from, question!, undefined, { how: 'total', every: 'given' }), 'flow'), 'Most drop out after Registered: 400 of 500');
 });
 
 test('the tree shows every way that rows can be laid out', () => {
@@ -337,7 +344,23 @@ test('two columns that differ only in what they are measured in keep their names
   const grid = shortlist(arranged.facts, 'correlation')!.options.find((option) => option.chart === 'HeatGrid')!;
   const spec = specOf({ arranged, says: 'correlation', option: grid, on: new Set(), added: {}, measure: question.of[0]! }) as Spec;
   assert.deepEqual(spec.props.columns, ['Latency (ms)', 'Latency (seconds)', 'Errors']);
-  assert.equal(finding(arranged, 'correlation'), 'Latency (ms) and latency (seconds) are the closest: they rise together');
+  assert.equal(finding(arranged, 'correlation'), 'Latency (ms) and Latency (seconds) are the closest: they rise together');
+});
+
+test('the two ends of a line keep names that tell them apart', () => {
+  const ends = (head: string) => {
+    const from = read(parseRows(`Page,${head}\na,100,90\nb,120,140`));
+    const question = questions(from, columnsOf(from)).find((one) => one.id === 'apart')!;
+    const arranged = arrange(from, question, undefined, { how: 'middle', every: 'given' });
+    const { props } = specOf({ arranged, says: 'deviation', option: shortlist(arranged.facts, 'deviation').options[0]!, on: new Set(), added: {}, measure: question.of[0]! }) as Spec;
+    return [props.fromLabel, props.toLabel, question.ask];
+  };
+  assert.deepEqual([ends('Before_ms,After_ms'), ends('Latency_ms,Latency (ms)')], [['Before', 'After', 'Which page has the widest gap between before and after?'], ['Latency_ms', 'Latency (ms)', 'Which page has the widest gap between Latency_ms and Latency (ms)?']]);
+});
+
+test('columns that are named together never have the same name', () => {
+  const column = fc.array(fc.constantFrom('Latency', 'latency', ' (ms)', ' (seconds)', '_ms'), { minLength: 1, maxLength: 3 }).map((parts) => parts.join(''));
+  fc.assert(fc.property(fc.uniqueArray(column, { maxLength: 5 }), (names) => [plainAll(names), insideAll(names), [...plainAll(names).slice(0, 1), ...insideAll(names).slice(1)]].every((said) => new Set(said).size === names.length)));
 });
 
 test('offers a calendar only where each reading has a day to itself', () => {
