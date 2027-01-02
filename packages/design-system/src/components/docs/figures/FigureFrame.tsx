@@ -13,6 +13,7 @@ import type { Weight } from '../../../lib/theme';
 import { figureFrame as figureFrameMessages } from '../../../messages/en/figures';
 import { withLabels } from '../../../messages/messages';
 import type { Labels } from '../../../messages/messages';
+import { FRAME_EDGE } from '../../../constants/drawing';
 
 export type FigurePalette = 'mono' | 'duo' | 'multi';
 export type FigureTone = 'primary' | 'secondary' | 'tertiary' | 'idle' | 'empty';
@@ -92,20 +93,19 @@ export interface FigureFrameProps extends Omit<React.ComponentProps<'figure'>, '
   labels?: Labels<'figureFrame'>;
 }
 
-const EDGE = 'border-edge-default strong:border-edge-strong';
 // Quiet, the title is the first line inside the box. Strong, it has a bar of its own.
-const BAR = `strong:border-b-2 ${EDGE} strong:px-4 strong:py-2`;
+const BAR = `strong:border-b-2 ${FRAME_EDGE} strong:px-4 strong:py-2`;
 const FRAME = {
   box: {
-    root: `border strong:border-2 ${EDGE} bg-surface-base`,
+    root: `border strong:border-2 ${FRAME_EDGE} bg-surface-base`,
     title: `quiet:px-5 quiet:pt-5 ${BAR}`,
     body: 'p-5',
     titled: 'quiet:pt-4',
   },
-  line: { root: `border-t strong:border-t-2 ${EDGE}`, title: 'pt-2', body: 'py-4', titled: '' },
+  line: { root: `border-t strong:border-t-2 ${FRAME_EDGE}`, title: 'pt-2', body: 'py-4', titled: '' },
   /** A box that a framed parent turns into a line, unless it is strong. */
   auto: {
-    root: `border strong:border-2 ${EDGE} bg-surface-base quiet:in-data-framed:border-x-0 quiet:in-data-framed:border-b-0 quiet:in-data-framed:bg-transparent quiet:in-data-framed:first:border-t-0`,
+    root: `border strong:border-2 ${FRAME_EDGE} bg-surface-base quiet:in-data-framed:border-x-0 quiet:in-data-framed:border-b-0 quiet:in-data-framed:bg-transparent quiet:in-data-framed:first:border-t-0`,
     title: `quiet:px-5 quiet:pt-5 quiet:in-data-framed:px-0 quiet:in-data-framed:pt-2 ${BAR}`,
     body: 'p-5 quiet:in-data-framed:px-0 quiet:in-data-framed:py-4',
     titled: 'quiet:pt-4',

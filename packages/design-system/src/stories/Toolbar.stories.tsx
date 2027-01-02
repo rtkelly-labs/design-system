@@ -5,6 +5,7 @@ import { Input } from '../components/Input';
 import { NerdIcon } from '../components/NerdIcon';
 import { Select } from '../components/Select';
 import { Toolbar } from '../components/Toolbar';
+import { EXAMPLE_PEOPLE } from '../constants/examples';
 
 const meta: Meta<typeof Toolbar> = {
   title: 'Foundations/Toolbar',
@@ -15,11 +16,6 @@ const meta: Meta<typeof Toolbar> = {
 
 export default meta;
 type Story = StoryObj<typeof Toolbar>;
-
-const PEOPLE = [
-  { value: 'all', label: 'Everyone' },
-  { value: 'rk', label: 'RK' },
-];
 
 /**
  * A filter row with its actions: the filters lead, the actions trail, the whole
@@ -44,7 +40,7 @@ export const Default: Story = {
         <Input aria-label="Filter" type="search" placeholder="id or title" />
       </div>
       <div className="w-40">
-        <Select aria-label="Assignee" options={PEOPLE} defaultValue="all" />
+        <Select aria-label="Assignee" options={EXAMPLE_PEOPLE} defaultValue="all" />
       </div>
     </Toolbar>
   ),

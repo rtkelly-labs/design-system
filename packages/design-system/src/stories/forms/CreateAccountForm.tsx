@@ -7,6 +7,7 @@ import type { ErrorSummaryError } from '../../components/ErrorSummary';
 import { Input } from '../../components/Input';
 import { Link } from '../../components/Link';
 import { AuthFrame, focusHeading, looksLikeEmail, respondAfter } from './AuthFrame';
+import { EXAMPLE_PASSWORD } from '../../constants/examples';
 
 // Create account (#252): validation across four fields, required fields and
 // helper text, an optional one marked as such, and a submit that is `pending`
@@ -23,7 +24,6 @@ import { AuthFrame, focusHeading, looksLikeEmail, respondAfter } from './AuthFra
 /** The address the pretend server says is already registered. */
 const TAKEN_EMAIL = 'taken@example.com';
 
-const MIN_PASSWORD = 12;
 
 interface Values {
   name: string;
@@ -54,8 +54,8 @@ function validate(values: Values): Partial<Record<Field, string>> {
     errors.email = 'Enter an email address in the correct format, like name@example.com';
   }
   if (!values.password) errors.password = 'Enter a password';
-  else if (values.password.length < MIN_PASSWORD) {
-    errors.password = `Password must be ${MIN_PASSWORD} characters or more`;
+  else if (values.password.length < EXAMPLE_PASSWORD) {
+    errors.password = `Password must be ${EXAMPLE_PASSWORD} characters or more`;
   }
   if (!values.terms) errors.terms = 'Agree to the terms of service to create an account';
   return errors;
@@ -183,7 +183,7 @@ export function CreateAccountForm({
           required
           value={values.password}
           onChange={(e) => setValues({ ...values, password: e.target.value })}
-          helperText={`At least ${MIN_PASSWORD} characters. A short phrase is easier to remember`}
+          helperText={`At least ${EXAMPLE_PASSWORD} characters. A short phrase is easier to remember`}
           error={errors.password}
         />
         <Checkbox

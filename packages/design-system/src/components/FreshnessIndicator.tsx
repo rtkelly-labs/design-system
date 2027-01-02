@@ -1,6 +1,7 @@
 'use client';
 
 import type { HTMLAttributes, RefAttributes } from 'react';
+import { MINUTE } from '../constants/time';
 import { formatAge } from '../lib/formatAge';
 import { recipe } from '../lib/recipe';
 import { freshnessIndicator as freshnessIndicatorMessages } from '../messages/en/observability';
@@ -58,7 +59,7 @@ const freshness = recipe({
  * `prefers-reduced-motion`. It is decoration; the words carry the state.
  */
 export function FreshnessIndicator(
-  { ref, updatedAt, now, staleAfter = 60_000, live = false, paused = false, labels, className, ...props }: FreshnessIndicatorProps & RefAttributes<HTMLSpanElement>,
+  { ref, updatedAt, now, staleAfter = MINUTE, live = false, paused = false, labels, className, ...props }: FreshnessIndicatorProps & RefAttributes<HTMLSpanElement>,
 ) {
   const messages = useMessages('freshnessIndicator', freshnessIndicatorMessages, labels);
   const age = Math.max(0, now - updatedAt);

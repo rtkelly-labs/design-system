@@ -5,9 +5,9 @@ import { LogViewer } from '../components/LogViewer';
 import type { LogSeverity } from '../lib/severity';
 import { TimeRangePicker, TimeRangeProvider } from '../components/TimeRange';
 import type { LogEntry } from '../lib/logs';
+import { EXAMPLE_NOW } from '../constants/examples';
 
 /** The fixed clock every static story renders against. */
-const NOW = Date.UTC(2026, 9, 22, 14, 0);
 
 /** A seeded PRNG (mulberry32): the same lines on every render. */
 function seeded(seed: number) {
@@ -73,9 +73,9 @@ function makeLogs(count: number, end: number, step: number, seed = 7, prefix = '
   return lines;
 }
 
-const tail = makeLogs(40, NOW, 1500, 11);
-const day = makeLogs(400, NOW, 216_000, 23);
-const large = makeLogs(5000, NOW, 700, 42);
+const tail = makeLogs(40, EXAMPLE_NOW, 1500, 11);
+const day = makeLogs(400, EXAMPLE_NOW, 216_000, 23);
+const large = makeLogs(5000, EXAMPLE_NOW, 700, 42);
 
 const meta: Meta<typeof LogViewer> = {
   title: 'Components/Data/LogViewer',
@@ -101,13 +101,13 @@ export const Tail: Story = {
 };
 
 function LiveTail() {
-  const [entries, setEntries] = useState<LogEntry[]>(() => makeLogs(30, NOW, 400, 5, 'seed'));
+  const [entries, setEntries] = useState<LogEntry[]>(() => makeLogs(30, EXAMPLE_NOW, 400, 5, 'seed'));
   useEffect(() => {
     const random = seeded(99);
     let tick = 0;
     const timer = setInterval(() => {
       tick += 1;
-      const [next] = makeLogs(1, NOW + tick * 400, 400, Math.floor(random() * 1e9), `live${tick}-`);
+      const [next] = makeLogs(1, EXAMPLE_NOW + tick * 400, 400, Math.floor(random() * 1e9), `live${tick}-`);
       setEntries((current) => [...current.slice(-500), next]);
     }, 400);
     return () => clearInterval(timer);
@@ -135,7 +135,7 @@ export const ScrolledAway: Story = {
 /** The shared window decides which lines show. */
 export const WithinTimeRange: Story = {
   render: (args) => (
-    <TimeRangeProvider now={NOW}>
+    <TimeRangeProvider now={EXAMPLE_NOW}>
       <div className="flex flex-col gap-3">
         <TimeRangePicker />
         <LogViewer {...args} entries={day} />
