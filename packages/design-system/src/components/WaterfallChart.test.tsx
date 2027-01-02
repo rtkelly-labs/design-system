@@ -1,0 +1,37 @@
+import { render, screen } from '@testing-library/react';
+import * as fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+import { WaterfallChart } from './WaterfallChart';
+
+const bars = (container: HTMLElement) => [...container.querySelectorAll<SVGRectElement>('[data-part=more], [data-part=less], [data-part=total]')].map((bar) => ({
+  kind: bar.dataset.part, start: Number(bar.getAttribute('x')), end: Number(bar.getAttribute('x')) + Number(bar.getAttribute('width')),
+}));
+
+describe('WaterfallChart', () => {
+  it('adds the totals up from the steps, and reads each out', () => {
+    render(<WaterfallChart label="Revenue" steps={[{ label: 'January', change: 100, total: true }, { label: 'New', change: 30 }, { label: 'Cancelled', change: -50 }, { label: 'February', total: true }]} />);
+    screen.getByRole('grid', { name: 'Revenue', description: '4 steps. Moved it the most: Cancelled, −50' });
+    for (const name of ['January: 100', 'New: +30, which makes 130', 'Cancelled: −50, which makes 80', 'February: 80']) screen.getByRole('gridcell', { name });
+  });
+  it('goes under zero, and a step of nothing is still seen', () => {
+    const { container } = render(<WaterfallChart label="Profit" steps={[{ label: 'Sales', change: 10 }, { label: 'Costs', change: -30 }, { label: 'Tax', change: 0 }]} />);
+    screen.getByRole('gridcell', { name: 'Costs: −30, which makes −20' });
+    for (const { start, end } of bars(container)) expect(end - start).toBeGreaterThanOrEqual(1);
+  });
+  it('has a key for what is drawn and no more', () => {
+    const { container } = render(<WaterfallChart label="Revenue" steps={[{ label: 'New', change: 30 }]} />);
+    expect(container.querySelector('[data-part=key]')!.textContent).toBe('More');
+  });
+  it('says when there are no steps', () => {
+    render(<WaterfallChart label="Revenue" steps={[]} />);
+    screen.getByText('No data to show.');
+  });
+  it('starts each step where the one before it ended, whatever they are', async () => {
+    await fc.assert(fc.property(fc.array(fc.integer({ min: -1000, max: 1000 }).filter((change) => Math.abs(change) > 20), { minLength: 2, maxLength: 8 }), (changes) => {
+      const { container, unmount } = render(<WaterfallChart label="Any" steps={changes.map((change, i) => ({ label: `step ${i}`, change }))} />);
+      const drawn = bars(container).map(({ kind, start, end }) => (kind === 'less' ? [end, start] : [start, end]));
+      drawn.slice(1).forEach(([from], i) => expect(from).toBeCloseTo(drawn[i]![1]!, 1));
+      unmount();
+    }), { numRuns: 60 });
+  });
+});
