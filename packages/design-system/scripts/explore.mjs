@@ -30,7 +30,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { preview } from 'vite';
-import { group, knownAs, nights, pick, readTrace, report, title, VIEWS, walked } from './exploration-report.mjs';
+import { group, knownAs, named, nights, pick, readTrace, report, title, VIEWS } from './exploration-report.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const AT_ONCE = 2;
@@ -154,7 +154,7 @@ if (!/^\d+\/\d+$/.test(values.shard) || shard < 1 || shard > shards || !Number.i
 const all = Object.values(entries);
 let area;
 if (values.nightly) area = nights(all).at(turn % nights(all).length);
-else if (values.area) area = { name: values.area, stories: all.filter((entry) => walked(entry) && entry.title.toLowerCase().includes(values.area.toLowerCase())) };
+else if (values.area) area = { name: values.area, stories: named(all, values.area) };
 const seconds = Number(values.seconds);
 const inEach = (ids) => ids.flatMap((story) => views.map((as) => ({ story, as, seconds })));
 const chosen = () => {
@@ -241,6 +241,6 @@ await Promise.all(Array.from({ length: AT_ONCE }, async () => {
   for (let job = queue.shift(); job; job = queue.shift()) await explore(job);
 }));
 await server.close();
-const fresh = finish(met, runs, area?.name);
+const fresh = finish(met, runs, area && { name: area.name, stories: area.stories.map(({ id }) => id) });
 const broken = runs.some((run) => run.error);
 process.exit(broken || (fresh.length && !values['report-only']) ? 1 : 0);

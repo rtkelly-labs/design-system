@@ -207,6 +207,22 @@ export function write(finding, { commit, run } = {}) {
   ].join('\n').replaceAll('@', '@\u200b');
 }
 
+/**
+ * What was walked of an area, `{ name, stories }` with the stories' ids. A shard, a run in fewer views and one
+ * that could not start some of its stories each did less than the whole, and a report must not say otherwise.
+ */
+function covered({ name, stories }, runs) {
+  const views = Map.groupBy(runs.filter((one) => stories.includes(one.story) && !one.error), ({ as }) => as);
+  const said = [...views].map(([as, own]) => [nameOf(as), new Set(own.map(({ story }) => story)).size]);
+  const whole = said.filter(([, count]) => count === stories.length).map(([view]) => view);
+  const part = said.filter(([, count]) => count < stories.length).map(([view, count]) => `${view} (${count} of ${stories.length})`);
+  const parts = [
+    ...(whole.length ? [`every story in each of these views: ${whole.join(', ')}`] : []),
+    ...(part.length ? [`some of its stories in: ${part.join(', ')}`] : []),
+  ];
+  return `**${name}**, ${parts.join('; ') || 'none of its stories'}`;
+}
+
 /** The whole night: what is new first, then what comes and goes, then what is known. */
 export function report({ findings, runs, known = [], commit, run, area }) {
   const count = (code) => runs.filter((one) => one.code === code && !one.error).length;
@@ -217,7 +233,7 @@ export function report({ findings, runs, known = [], commit, run, area }) {
   return [
     '# Exploration',
     '',
-    ...(area ? [`**${area}**, every story in each of these views: ${[...new Set(runs.map(({ as }) => nameOf(as)))].join(', ')}.`, ''] : []),
+    ...(area ? [`${covered(area, runs)}.`, ''] : []),
     `${runs.length} runs over ${new Set(runs.map((one) => one.component)).size} components, ${actions.toLocaleString('en')} random actions. ${count(0)} met nothing, ${count(2)} broke a rule, ${errors.length} could not run.`,
     '',
     ...(fresh.length ? ['| To follow up | Met again | Story |', '|---|---|---|', ...fresh.map((one) => `| ${title(one)} | ${one.again} of ${one.tries} | \`${one.story}\` |`), ''] : ['Nothing new.', '']),
@@ -225,6 +241,14 @@ export function report({ findings, runs, known = [], commit, run, area }) {
     ...(old.length ? ['## Already known', '', ...old.map((one) => `- ${title(one)}. ${knownAs(one, known)}`), ''] : []),
     ...(errors.length ? ['## Could not run', '', ...errors.map((one) => `- \`${one.story}\` ${nameOf(one.as)}: ${one.error}`), ''] : []),
   ].join('\n');
+}
+
+/** The stories of an area or a component by its name, such as `Overlays` or `Button`. Any part of a title will do where nothing has that name. */
+export function named(entries, name) {
+  const wanted = name.toLowerCase();
+  const all = entries.filter(walked);
+  const exact = all.filter(({ title }) => title.toLowerCase().split('/').includes(wanted));
+  return exact.length ? exact : all.filter(({ title }) => title.toLowerCase().includes(wanted));
 }
 
 const MARK = (key) => `<!-- exploration: ${key} -->`;
