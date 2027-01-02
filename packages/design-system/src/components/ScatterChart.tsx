@@ -15,7 +15,7 @@ import { HEAP, heaps, type Square } from '../lib/squares';
 import { scatterChart as scatterChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
 import { formatNumber } from '../lib/format';
-import { directionOf, isolate, Isolated } from '../lib/readout';
+import { Isolated } from '../lib/readout';
 import { useLocale, useMessages } from './LocaleProvider';
 
 /** Width used before (or without) a measurement: jsdom, a server render. */
@@ -102,8 +102,6 @@ interface Mark {
   cy: number;
   /** As it is read out. */
   said: string;
-  /** The same, with its name held apart. */
-  held?: string;
   point?: ScatterPoint;
   heap?: Square;
 }
@@ -220,16 +218,12 @@ export function ScatterChart(
     return { x: across.scale, y: up.scale, xTicks: across.ticks, yTicks: up.ticks, left: leftSide, innerWidth: inner(right) };
   }, [domains, width, innerHeight, givenFormatX, givenFormatY, measure, locale]);
 
-  const describe = (point: ScatterPoint) => {
-    const [name, across, up] = [point.label ?? point.id, formatX(point.x), formatY(point.y)];
-    const say = (called: string) => messages.point(called, xLabel, across, yLabel, up);
-    return { said: say(name), held: say(isolate(name)) };
-  };
+  const describe = (point: ScatterPoint) => messages.point(point.label ?? point.id, xLabel, formatX(point.x), yLabel, formatY(point.y));
   const selected = points.find((point) => point.id === selectedId);
   const namedKey = JSON.stringify(named);
   // In the order the keyboard goes in.
   const marks = useMemo((): Mark[] => {
-    const markOf = (point: ScatterPoint): Mark => ({ id: point.id, cx: x(point.x), cy: y(point.y), ...describe(point), point });
+    const markOf = (point: ScatterPoint): Mark => ({ id: point.id, cx: x(point.x), cy: y(point.y), said: describe(point), point });
     if (!grouped) return points.map(markOf);
     const { squares, alone } = heaps(points.map((point) => ({ x: x(point.x), y: innerHeight - y(point.y) })), SIDE);
     // One that matters is drawn over its square as well.
@@ -324,7 +318,7 @@ export function ScatterChart(
 
   return (
     <div ref={ref} data-slot="scatter-chart" {...props} dir="ltr" className={styles.root({ className })}>
-      <p id={`${id}-summary`} className="sr-only">{messages.summary(many, xLabel, yLabel, selected ? describe(selected).said : undefined)}</p>
+      <p id={`${id}-summary`} className="sr-only">{messages.summary(many, xLabel, yLabel, selected ? describe(selected) : undefined)}</p>
       <div ref={measureRef} className={styles.frame()}>
         <svg
           role="grid"
@@ -392,7 +386,7 @@ export function ScatterChart(
         </svg>
       </div>
       <div className={styles.footer()}>
-        <p dir={directionOf(messages.nounOne)} aria-hidden="true" data-part="readout" className={styles.readout()}><Isolated text={shown ? (shown.held ?? shown.said) : many} /></p>
+        <p dir="auto" aria-hidden="true" data-part="readout" className={styles.readout()}><Isolated text={shown ? shown.said : many} names={shown?.point ? [shown.point.label ?? shown.point.id] : []} /></p>
         {starts.length > 0 ? <ShadeKey starts={starts} written={starts.map((start) => formatNumber(start, locale))} range={messages.range} over={messages.over} /> : null}
       </div>
     </div>
