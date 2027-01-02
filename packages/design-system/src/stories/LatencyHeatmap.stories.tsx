@@ -5,11 +5,10 @@ import { LATENCY_HEATMAP_VARIANTS, LatencyHeatmap } from '../components/LatencyH
 import { TimeRangePicker, TimeRangeProvider } from '../components/TimeRange';
 import { formatLatencyRange, formatRequests, type LatencyCell, type LatencyPoint } from '../lib/latency';
 import { formatClock } from '../lib/timeRange';
+import { EXAMPLE_NOW } from '../constants/examples';
+import { HOUR, MINUTE } from '../constants/time';
 
 /** The fixed clock every static story renders against. */
-const NOW = Date.UTC(2026, 9, 22, 14, 0);
-const MINUTE = 60_000;
-const HOUR = 60 * MINUTE;
 
 /** A seeded PRNG (mulberry32): the same points on every render. */
 function mulberry32(seed: number) {
@@ -42,16 +41,16 @@ function series(seed: number, count: number, from: number, to: number, pick: (ti
 const HIT = { median: 18, spread: 0.35 };
 const MISS = { median: 260, spread: 0.4 };
 /** An hour of a cached endpoint: three quarters hits, a quarter misses. */
-const bimodalHour = series(3, 6000, NOW - HOUR, NOW, (_, random) => (random() < 0.75 ? HIT : MISS));
+const bimodalHour = series(3, 6000, EXAMPLE_NOW - HOUR, EXAMPLE_NOW, (_, random) => (random() < 0.75 ? HIT : MISS));
 /** An hour with a ten-minute spike in the middle: most requests stall on a slow dependency. */
-const incidentHour = series(5, 6000, NOW - HOUR, NOW, (time, random) => {
-  const inIncident = time >= NOW - 35 * MINUTE && time < NOW - 25 * MINUTE;
+const incidentHour = series(5, 6000, EXAMPLE_NOW - HOUR, EXAMPLE_NOW, (time, random) => {
+  const inIncident = time >= EXAMPLE_NOW - 35 * MINUTE && time < EXAMPLE_NOW - 25 * MINUTE;
   if (inIncident && random() < 0.65) return { median: 1400, spread: 0.45 };
   return { median: 85, spread: 0.35 };
 });
 /** Six hours, so every preset up to 6h has data to show. */
-const sixHours = series(9, 12_000, NOW - 6 * HOUR, NOW, (time, random) => {
-  const slowHour = time >= NOW - 4 * HOUR && time < NOW - 3 * HOUR;
+const sixHours = series(9, 12_000, EXAMPLE_NOW - 6 * HOUR, EXAMPLE_NOW, (time, random) => {
+  const slowHour = time >= EXAMPLE_NOW - 4 * HOUR && time < EXAMPLE_NOW - 3 * HOUR;
   return random() < (slowHour ? 0.45 : 0.2) ? MISS : HIT;
 });
 
@@ -90,20 +89,20 @@ type Story = StoryObj<typeof LatencyHeatmap>;
 
 /** A cached endpoint over an hour — the snapshot story. */
 export const Bimodal: Story = {
-  args: { points: bimodalHour, range: { from: NOW - HOUR, to: NOW }, title: 'GET /product' },
+  args: { points: bimodalHour, range: { from: EXAMPLE_NOW - HOUR, to: EXAMPLE_NOW }, title: 'GET /product' },
   parameters: { docs: { description: { story: '6,000 seeded requests between 13:00 and 14:00 UTC: cache hits in a band around 18ms and misses around 260ms. The two bands are the point — a percentile line alone would hide them.' } } },
 };
 
 /** A ten-minute latency spike in the middle of the hour. */
 export const Incident: Story = {
-  args: { points: incidentHour, range: { from: NOW - HOUR, to: NOW }, percentileOverlay: [50, 99], title: 'POST /checkout' },
+  args: { points: incidentHour, range: { from: EXAMPLE_NOW - HOUR, to: EXAMPLE_NOW }, percentileOverlay: [50, 99], title: 'POST /checkout' },
   parameters: { docs: { description: { story: 'From 13:25 to 13:35 most requests stall around 1.4s on a slow dependency; the p50 and p99 overlays jump with them. Drag across the spike to report the window through `onRangeSelect`.' } } },
 };
 
 /** Inside a `TimeRangeProvider` with a picker: pick a preset, or drag to zoom. */
 export const WithTimeRange: Story = {
   render: (args) => (
-    <TimeRangeProvider now={NOW}>
+    <TimeRangeProvider now={EXAMPLE_NOW}>
       <div className="flex flex-col gap-3">
         <TimeRangePicker />
         <LatencyHeatmap {...args} points={sixHours} title="GET /product" />
@@ -117,7 +116,7 @@ function Selectable(args: Story['args']) {
   const [cell, setCell] = useState<LatencyCell | null>(null);
   return (
     <div className="flex flex-col gap-3">
-      <LatencyHeatmap {...args} points={incidentHour} range={{ from: NOW - HOUR, to: NOW }} onCellSelect={setCell} title="POST /checkout" />
+      <LatencyHeatmap {...args} points={incidentHour} range={{ from: EXAMPLE_NOW - HOUR, to: EXAMPLE_NOW }} onCellSelect={setCell} title="POST /checkout" />
       <p className="font-mono text-xs text-content-secondary">
         {cell
           ? `Show traces: ${formatClock(cell.timeRange.from)}–${formatClock(cell.timeRange.to)} UTC · ${formatLatencyRange(cell.latencyRange.from, cell.latencyRange.to)} · ${formatRequests(cell.count)}`
@@ -150,7 +149,7 @@ export const VariationMatrix: Story = {
                 <LatencyHeatmap
                   {...args}
                   points={incidentHour}
-                  range={{ from: NOW - HOUR, to: NOW }}
+                  range={{ from: EXAMPLE_NOW - HOUR, to: EXAMPLE_NOW }}
                   height={axis === 'density' ? undefined : 160}
                   {...{ [axis]: value }}
                   title={`${axis} ${label(value)}`}

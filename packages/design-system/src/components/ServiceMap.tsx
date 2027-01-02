@@ -22,6 +22,7 @@ import { formatTraceDuration, type TraceSpanInput } from '../lib/trace';
 import { serviceMap as serviceMapMessages } from '../messages/en/observability';
 import type { Labels, MessagesOf } from '../messages/messages';
 import { useMessages } from './LocaleProvider';
+import { DIMMED } from '../constants/drawing';
 
 /** Geometry in SVG user units. The SVG scales uniformly, so these are proportions. */
 const NODE_WIDTH = 200;
@@ -32,7 +33,6 @@ const PAD = 16;
 /** Edge label: 13-unit Barlow, so a character is about 6.6 units wide. */
 const LABEL_CHAR = 6.6;
 const LABEL_HEIGHT = 17;
-const DIM = 0.25;
 
 const serviceMap = recipe({
   slots: {
@@ -345,7 +345,7 @@ export function ServiceMap(
                     data-from={placed.from}
                     data-to={placed.to}
                     data-error={failing || undefined}
-                    opacity={selectedId !== null && !touchesSelected ? DIM : undefined}
+                    opacity={selectedId !== null && !touchesSelected ? DIMMED : undefined}
                     onMouseEnter={() => setHoveredEdge(key)}
                     onMouseLeave={() => setHoveredEdge((current) => (current === key ? null : current))}
                   >
@@ -385,7 +385,7 @@ export function ServiceMap(
                     aria-pressed={isSelected}
                     aria-label={describeNode(node, inbound, outbound, flaggedNode, messages)}
                     transform={`translate(${placed.x} ${placed.y})`}
-                    opacity={dimmed ? DIM : undefined}
+                    opacity={dimmed ? DIMMED : undefined}
                     className={styles.node()}
                     onFocus={(event) => { roving.onFocus(event); setFocusedId(placed.id); }}
                     onBlur={(event) => { roving.onBlur(event); setFocusedId((current) => (current === placed.id ? null : current)); }}
@@ -438,7 +438,7 @@ export function ServiceMap(
                 const mid = serviceEdgeMidpoint(placed);
                 const width = text.length * LABEL_CHAR + 8;
                 return (
-                  <g key={key} data-slot="service-map-edge-label" transform={`translate(${mid.x} ${mid.y})`} opacity={selectedId !== null && !touches(selectedId) ? DIM : undefined}>
+                  <g key={key} data-slot="service-map-edge-label" transform={`translate(${mid.x} ${mid.y})`} opacity={selectedId !== null && !touches(selectedId) ? DIMMED : undefined}>
                     <rect x={-width / 2} y={-LABEL_HEIGHT / 2} width={width} height={LABEL_HEIGHT} rx={2} className="fill-surface-base" />
                     <text y={4.5} textAnchor="middle" className={cn(styles.label(), edge.errors > 0 && 'fill-intent-danger')}>{text}</text>
                   </g>

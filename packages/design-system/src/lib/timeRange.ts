@@ -18,6 +18,7 @@
 
 import { timeRange as timeRangeMessages } from '../messages/en/controls';
 import type { MessagesOf } from '../messages/messages';
+import { DAY, HOUR, MINUTE } from '../constants/time';
 
 /** A closed window of time, in epoch milliseconds. */
 export interface TimeRange {
@@ -33,9 +34,6 @@ export interface TimeRangePreset {
   duration: number;
 }
 
-const MINUTE = 60_000;
-const HOUR = 60 * MINUTE;
-const DAY = 24 * HOUR;
 
 /**
  * The windows a picker offers by default, named in the words given.

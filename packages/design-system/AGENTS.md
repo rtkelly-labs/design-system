@@ -48,6 +48,10 @@ usually takes `--list`. These have names that do not explain them:
 4. **`@base-ui/react` is the only interaction library** ([ADR 0021](./docs/adr/0021-one-interaction-library.md)).
 5. **Merging to `main` does not deploy.** The release train does ([`docs/operations.md`](./docs/operations.md)).
 6. **A component is added when a consumer needs it**, not because another system has one.
+7. **A constant is written once.** One module's stays in that module. When a second needs it, it moves to `src/constants`,
+   which holds nothing else.
+8. **A chart is its own drawing and its own marks.** The rest is shared: `useChartRoom` for its width, `useChartCursor`
+   for the pointer and the keyboard, `ChartFigure` for what is around it, and `src/lib/chartText.ts` for its words.
 
 Skills for React work here are in [`.claude/skills`](../../.claude/skills/README.md). The ones in `skills/` are for the
 package's consumers.
