@@ -5,9 +5,10 @@ import { ChartEmpty } from '../lib/ChartFigure';
 import { chartParts } from '../lib/chartParts';
 import { change, inFull } from '../lib/chartText';
 import { MarkKey } from '../lib/MarkKey';
+import { type Pair, readPairs } from '../lib/pairs';
 import { recipe } from '../lib/recipe';
 import { RowChart, type RowPlot } from '../lib/RowChart';
-import { dumbbellChart as dumbbellChartMessages } from '../messages/en/observability';
+import { pairChart as pairChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
 import { useLocale, useMessages } from './LocaleProvider';
 
@@ -18,13 +19,7 @@ const dumbbellChart = recipe({ extend: chartParts });
 
 const FILLS = { from: 'fill-surface-base stroke-content-primary', to: 'fill-accent-primary stroke-accent-primary' };
 
-export interface DumbbellChartRow {
-  /** Each row's is its own. */
-  label: string;
-  /** `null` where it is not known. */
-  from: number | null;
-  to: number | null;
-}
+export type DumbbellChartRow = Pair;
 
 export interface DumbbellChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title'> {
   /** What the numbers are of, for a screen reader: `Load time by page, before and after`. */
@@ -42,7 +37,7 @@ export interface DumbbellChartProps extends Omit<HTMLAttributes<HTMLDivElement>,
   /** How a number is written. Default: as `12.8k` on the axis, and in full where it is read out. */
   formatValue?: (value: number) => string;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). */
-  labels?: Labels<'dumbbellChart'>;
+  labels?: Labels<'pairChart'>;
 }
 
 /**
@@ -51,7 +46,8 @@ export interface DumbbellChartProps extends Omit<HTMLAttributes<HTMLDivElement>,
  *
  * The chart is one tab stop, and Up, Down, Home and End go through its rows.
  *
- * For more than two numbers for each name use `BarChart` with `series`, or `TimeSeriesChart` when they are moments.
+ * To see which of them cross, and how steeply each one changed, use `SlopeChart`, which takes the same rows. For more
+ * than two numbers for each name use `BarChart` with `series`, or `TimeSeriesChart` when they are moments.
  *
  * @example
  * ```tsx
@@ -68,33 +64,17 @@ export interface DumbbellChartProps extends Omit<HTMLAttributes<HTMLDivElement>,
  * ```
  */
 export function DumbbellChart({ ref, label, rows, fromLabel, toLabel, valueLabel, valueDomain, formatValue, labels, className, ...props }: DumbbellChartProps & RefAttributes<HTMLDivElement>) {
-  const messages = useMessages('dumbbellChart', dumbbellChartMessages, labels);
+  const messages = useMessages('pairChart', pairChartMessages, labels);
   const locale = useLocale();
   const styles = dumbbellChart();
+  const { pairs, describe, finding, domain, empty } = readPairs(rows, [fromLabel, toLabel], inFull(locale, formatValue), messages);
 
-  const known = (value: number | null) => (value !== null && Number.isFinite(value) ? value : undefined);
-  const drawn = rows.map((row) => {
-    const [from, to] = [known(row.from), known(row.to)];
-    return { name: row.label, from, to, by: from === undefined || to === undefined ? undefined : to - from };
-  });
-  const numbers = drawn.flatMap(({ from, to }) => [from, to]).filter((value) => value !== undefined);
-
-  if (numbers.length === 0) {
+  if (empty) {
     return <ChartEmpty ref={ref} data-slot="dumbbell-chart" {...props} className={styles.root({ className })} styles={styles}>{messages.empty}</ChartEmpty>;
   }
 
-  const write = inFull(locale, formatValue);
-  const [low, high] = [numbers.reduce((a, b) => Math.min(a, b)), numbers.reduce((a, b) => Math.max(a, b))];
-  const describe = (at: number) => {
-    const { name, from, to, by } = drawn[at]!;
-    if (by !== undefined) return messages.row(name, fromLabel, write(from!), toLabel, write(to!), change(write)(by));
-    return from === undefined && to === undefined ? messages.none(name) : messages.half(name, to === undefined ? fromLabel : toLabel, write((from ?? to)!));
-  };
-  const most = drawn.reduce((best, { by }, i) => (Math.abs(by ?? 0) > Math.abs(drawn[best]!.by ?? 0) ? i : best), 0);
-  const finding = drawn[most]!.by ? messages.most(describe(most)) : messages.still;
-
   const draw = (at: number, { x, inside, clip }: RowPlot) => {
-    const { from, to } = drawn[at]!;
+    const { from, to } = pairs[at]!;
     // The filled one is over the other when they are the same.
     return (
       <>
@@ -113,16 +93,15 @@ export function DumbbellChart({ ref, label, rows, fromLabel, toLabel, valueLabel
       className={styles.root({ className })}
       styles={styles}
       label={label}
-      names={drawn.map(({ name }) => name)}
+      names={pairs.map(({ name }) => name)}
       describe={describe}
       resting={finding}
       summary={messages.summary(rows.length, finding)}
-      // One number has no length, so it is given some.
-      domain={valueDomain ?? (low === high ? [low - 1, high + 1] : [low, high])}
+      domain={valueDomain ?? domain}
       nice={!valueDomain}
       formatValue={formatValue}
       valueLabel={valueLabel}
-      ends={drawn.map(({ by }) => (by === undefined ? undefined : change(write)(by)))}
+      ends={pairs.map(({ by }) => (by === undefined ? undefined : change(inFull(locale, formatValue))(by)))}
       draw={draw}
       legend={<MarkKey marks={[{ name: fromLabel, className: FILLS.from }, { name: toLabel, className: FILLS.to }]} />}
     />

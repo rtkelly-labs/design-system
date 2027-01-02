@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'c6ad030766d4',
+  reviewed: '2c9b841ecd3d',
   entries: {
     WaterfallChart: {
       summary: 'Why a total changed: each step starts where the one before it ended.',

@@ -9,7 +9,7 @@ import { chartParts } from '../lib/chartParts';
 import { axisNumbers, breakNames, cutName, exact, SPACE, type TextWidth, valueNumbers, widest, withMinus } from '../lib/chartText';
 import { cn, recipe } from '../lib/recipe';
 import { ShadeKey } from '../lib/ShadeKey';
-import { SHADES, type ShadeScale, shadeOf, shadeStarts } from '../lib/shades';
+import { SHADES, SHADES_UNDER, type ShadeScale, shadeOf, shadeStarts } from '../lib/shades';
 import { heatGrid as heatGridMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
 import { useLocale, useMessages } from './LocaleProvider';
@@ -55,13 +55,17 @@ export interface HeatGridProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
   label: string;
   /** The names across the top. Where they are numbers or times, such as `09:00`, some are left out when they do not fit. */
   columns: readonly string[];
+  /** Whether the names across the top follow on from each other, so that some can be left out. Default: whether they are numbers, times or dates in English. */
+  columnsFollow?: boolean;
   /** The rows, from the top. Put them in an order that says something: by total, or as the days of a week go. */
   rows: readonly HeatGridRow[];
   /**
    * How the values are shared out between the four shades. `even` (default): each shade covers the same distance, in
    * round numbers. `quantile`: each has about as many cells, for values where a few are far larger than the rest.
+   * `diverging`: both ways from zero, with another colour under it, for what goes up and down, such as a change or how
+   * two things go together.
    */
-  scale?: ShadeScale;
+  scale?: ShadeScale | 'diverging';
   /** What the shades run between. Default: the values. Set it when two grids are compared. */
   valueDomain?: readonly [min: number, max: number];
   /** How a value is written in its cell, in the key and where it is read out. Default: as `12.8k` in a cell, and in full where it is read out. */
@@ -87,10 +91,10 @@ interface Layout {
 const FOLLOWS = /^\d[\d\s:.,/–-]*(am|pm|h)?$|^\d{1,2} (Jan(uary)?|Feb(ruary)?|Mar(ch)?|Apr(il)?|May|June?|July?|Aug(ust)?|Sep(t|tember)?|Oct(ober)?|Nov(ember)?|Dec(ember)?)( \d{4})?$/i;
 
 /** What fits: the names over the columns across, then down, and the numbers in the cells or not at all. */
-function layOut(measure: TextWidth, width: number, rows: readonly string[], columns: readonly string[], values: readonly number[], ways: readonly ((value: number) => string)[]): Layout {
+function layOut(measure: TextWidth, width: number, rows: readonly string[], columns: readonly string[], values: readonly number[], ways: readonly ((value: number) => string)[], given?: boolean): Layout {
   const names = Math.min(widest(measure, rows) + SPACE, width * 0.35);
   // Numbers and times follow on from each other, so a reader can tell what one that is left out would say.
-  const follow = columns.every((column) => FOLLOWS.test(column));
+  const follow = given ?? columns.every((column) => FOLLOWS.test(column));
   const cell = Math.max(follow ? NARROWEST : LEAST, (width - names - columns.length - 2) / columns.length);
   const write = ways.find((way) => widest(measure, values.map(way)) + 6 <= cell);
   const lines = breakNames(measure, columns, cell);
@@ -128,7 +132,7 @@ function layOut(measure: TextWidth, width: number, rows: readonly string[], colu
  * />
  * ```
  */
-export function HeatGrid({ ref, label, columns, rows, scale = 'even', valueDomain, formatValue, onCellSelect, labels, className, ...props }: HeatGridProps & RefAttributes<HTMLDivElement>) {
+export function HeatGrid({ ref, label, columns, columnsFollow, rows, scale = 'even', valueDomain, formatValue, onCellSelect, labels, className, ...props }: HeatGridProps & RefAttributes<HTMLDivElement>) {
   const cursor = useChartCursor<Cell>();
   const { id } = cursor;
   const messages = useMessages('heatGrid', heatGridMessages, labels);
@@ -139,10 +143,15 @@ export function HeatGrid({ ref, label, columns, rows, scale = 'even', valueDomai
 
   const values = useMemo(() => rows.flatMap((row) => row.values.slice(0, columns.length)).filter((value): value is number => value !== null && Number.isFinite(value)), [rows, columns]);
   const [low, high] = [valueDomain?.[0], valueDomain?.[1]];
-  const starts = useMemo(() => shadeStarts(values, scale, low === undefined || high === undefined ? undefined : [low, high]), [values, scale, low, high]);
+  const bothWays = scale === 'diverging';
+  const starts = useMemo(() => {
+    const domain = low === undefined || high === undefined ? undefined : [low, high] as const;
+    if (scale !== 'diverging') return shadeStarts(values, scale, domain);
+    return shadeStarts([0, ...(domain ?? values).map(Math.abs)], 'even');
+  }, [values, scale, low, high]);
   const layout = useMemo(
-    () => layOut(measure, width, rows.map((row) => row.name), columns, values, formatValue ? [(value) => withMinus(formatValue(value))] : valueNumbers(values, locale)),
-    [measure, width, rows, columns, values, formatValue, locale],
+    () => layOut(measure, width, rows.map((row) => row.name), columns, values, formatValue ? [(value) => withMinus(formatValue(value))] : valueNumbers(values, locale), columnsFollow),
+    [measure, width, rows, columns, values, formatValue, locale, columnsFollow],
   );
   const describe = useMemo(() => {
     const full = formatValue ?? ((value: number) => exact(value, locale));
@@ -157,11 +166,12 @@ export function HeatGrid({ ref, label, columns, rows, scale = 'even', valueDomai
   }
 
   const least = layout.names + columns.length * (layout.cell + 1) + 2;
-  const most = values.reduce((a, b) => Math.max(a, b));
+  // Of two that are as far from zero, the one over it.
+  const most = values.reduce((a, b) => ((bothWays ? Math.abs(b) - Math.abs(a) || b - a : b - a) > 0 ? b : a));
   const top = rows.findIndex((row) => row.values.slice(0, columns.length).includes(most));
   const highest: Cell = [top, rows[top]!.values.indexOf(most)];
-  const named = messages.highest(describe(rows[top]!, highest[1]));
-  const writeStart = formatValue ?? (scale === 'even' ? axisNumbers(starts, locale) : valueNumbers(starts, locale)[0]!);
+  const named = messages[bothWays ? 'furthest' : 'highest'](describe(rows[top]!, highest[1]));
+  const writeStart = formatValue ?? (scale !== 'quantile' ? axisNumbers(starts, locale) : valueNumbers(starts, locale)[0]!);
 
   const cellAt = (event: MouseEvent): Cell | undefined => {
     const cell = (event.target as Element).closest<HTMLTableCellElement>('[role=gridcell]');
@@ -193,7 +203,7 @@ export function HeatGrid({ ref, label, columns, rows, scale = 'even', valueDomai
       frameRef={frameRef}
       summary={messages.summary(rows.length, columns.length, named)}
       readout={shown ? describe(rows[shown[0]]!, shown[1]) : named}
-      legend={<ShadeKey starts={starts} written={starts.map((start) => withMinus(writeStart(start)))} range={messages.range} over={messages.over} />}
+      legend={<ShadeKey starts={starts} written={starts.map((start) => withMinus(writeStart(start)))} range={messages.range} over={messages.over} under={bothWays ? messages.under : undefined} />}
     >
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- a table keeps its row and column semantics, as the date picker's does */}
       <table role="grid"
@@ -229,7 +239,7 @@ export function HeatGrid({ ref, label, columns, rows, scale = 'even', valueDomai
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <Row key={i} id={`${id}-${i}`} row={row} columns={columns.length} starts={starts} name={cutName(measure, row.name, layout.names - SPACE)} write={layout.write} describe={describe} active={shown?.[0] === i ? shown[1] : undefined} />
+            <Row key={i} id={`${id}-${i}`} row={row} columns={columns.length} starts={starts} bothWays={bothWays} name={cutName(measure, row.name, layout.names - SPACE)} write={layout.write} describe={describe} active={shown?.[0] === i ? shown[1] : undefined} />
           ))}
         </tbody>
       </table>
@@ -238,13 +248,14 @@ export function HeatGrid({ ref, label, columns, rows, scale = 'even', valueDomai
 }
 
 /** Kept while the pointer moves, because there can be thousands of cells: only the row it is in, or was in, is drawn again. */
-const Row = memo(function Row({ id, row, name, columns, starts, write, describe, active }: {
+const Row = memo(function Row({ id, row, name, columns, starts, bothWays, write, describe, active }: {
   id: string;
   row: HeatGridRow;
   /** Its name, cut to its room. */
   name: string;
   columns: number;
   starts: readonly number[];
+  bothWays: boolean;
   write: Layout['write'];
   describe: (row: HeatGridRow, column: number) => string;
   /** The column of the cell that is pointed at. */
@@ -256,7 +267,7 @@ const Row = memo(function Row({ id, row, name, columns, starts, write, describe,
       <th scope="row" aria-label={row.name} className={styles.row({ class: cn(active !== undefined && 'text-content-primary') })}>{name}</th>
       {Array.from({ length: columns }, (_, i) => {
         const value = row.values[i];
-        const shade = value === null || value === undefined || !Number.isFinite(value) ? undefined : SHADES[shadeOf(value, starts)];
+        const shade = value === null || value === undefined || !Number.isFinite(value) ? undefined : bothWays && value < 0 ? SHADES_UNDER[shadeOf(-value, starts)] : SHADES[shadeOf(value, starts)];
         return (
           <td
             key={i}
@@ -267,6 +278,8 @@ const Row = memo(function Row({ id, row, name, columns, starts, write, describe,
           >
             {/* Not an `aria-label`, which has to have the words that are seen in it, and `1.2k` is heard as 1,234. */}
             {shade && write ? <span aria-hidden="true">{write(value!)}</span> : null}
+            {/* The other colour does not look like one to every reader. */}
+            {shade && !write && bothWays && value! < 0 ? <span aria-hidden="true">−</span> : null}
             <span className="sr-only">{describe(row, i)}</span>
           </td>
         );

@@ -62,6 +62,8 @@ function outcomeOf(rows: readonly Row[], kinds: Kinds): Outcome | undefined {
 /** What the questions are about, where a file has more than one of each. */
 export interface Focus { number?: string; name?: string }
 export interface Columns { time?: string; numbers: readonly string[]; names: readonly string[]; outcome?: Outcome; focus: Focus }
+/** A column of steps that people take, where each is a part of the one before. */
+const STEPS = /\b(steps?|stages?|funnel)\b/;
 const LIKELY = /\b(route|path|endpoint|service|host|test|team|product|region|category|type|page|country|city)\b/;
 
 export function columnsOf({ rows, kinds }: Reading, wanted: Focus = {}): Columns {
@@ -117,6 +119,10 @@ function possible(reading: Reading, columns: Columns): Question[] {
   const several = (keys: readonly string[]) => keyed(keys) < rows.length;
   /** A few names with enough readings each to say how they spread. */
   const varies = (column: string) => distinct(column) >= 2 && distinct(column) <= 12 && rows.length / distinct(column) >= 10;
+  const middle = (column: string) => Math.abs(median(given(rows, column).map(Number)));
+  /** Columns that can share one scale: of the same kind, and of about the same size. */
+  const alike = (one: string, other: string) => subjectOf(one).id === subjectOf(other).id && unitOf(one) === unitOf(other) && Math.max(middle(one), middle(other)) <= Math.min(middle(one), middle(other)) * 4;
+  const measures = columns.numbers.length >= 3 && rows.length >= 10 && { id: 'measures', ask: `Which of the ${columns.numbers.length > 12 ? 'first 12' : columns.numbers.length} numbers go together?`, says: 'correlation' as const, keys: !time && name !== undefined && !several([name]) ? [name] : [], of: [number!, ...columns.numbers.filter((other) => other !== number)].slice(0, 12), raw: true };
   const list: (Question | false | undefined)[] = [];
 
   if (time) {
@@ -140,13 +146,18 @@ function possible(reading: Reading, columns: Columns): Question[] {
       !number && name !== undefined && several([name]) && { id: 'count', ask: `Which ${inside(name)} is most common?`, says: 'ranking', keys: [name], of: 'rows' },
       adds && name !== undefined && distinct(name) <= 6 && moments >= 2 && { id: 'made', ask: 'What is the total made of?', says: 'part', keys: [time, name], of: numbers },
       number !== undefined && name !== undefined && distinct(name) >= 3 && distinct(name) <= 12 && moments >= 3 && (adds || subject!.id === 'a score') && { id: 'moved', ask: `Which ${inside(name)} overtook another?`, says: 'ranking', keys: [time, name], of: numbers },
+      measures,
     );
   } else {
     const other = names.find((one) => one !== name && distinct(one) < rows.length);
     const pairs = name !== undefined && other !== undefined && distinct(name) < rows.length;
     const together = number !== undefined && second !== undefined && !(name !== undefined && several([name])) && { id: 'together', ask: `Do ${inside(number)} and ${inside(second)} go together?`, says: 'correlation' as const, keys: name ? [name] : [], of: [number, second], raw: true };
+    // Each step is a part of the one before, so there is no more to ask of them.
+    if (number !== undefined && name !== undefined && !negative && STEPS.test(spaced(name)) && !several([name])) return [{ id: 'drop', ask: 'Where do most drop out?', says: 'flow', keys: [name], of: numbers }];
     list.push(
+      number !== undefined && second !== undefined && name !== undefined && !several([name]) && alike(number, second) && { id: 'apart', ask: `Which ${inside(name)} has the widest gap between ${inside(number)} and ${inside(second)}?`, says: 'deviation', keys: [name], of: [number, second], raw: true },
       together,
+      measures,
       number !== undefined && name !== undefined && negative && { id: 'zero', ask: `Which ${inside(name)} went up, and which went down?`, says: 'deviation', keys: [name], of: numbers },
       number !== undefined && name !== undefined && { id: 'rank', ask: words?.rank?.(inside(name)) ?? `Which ${inside(name)} has the ${adds ? 'most' : 'highest'} ${what}?`, says: 'ranking', keys: [name], of: numbers },
       outcome !== undefined && name !== undefined && several([name]) && { id: 'fails', ask: `Which ${inside(name)} fails most?`, says: 'ranking', keys: [name], of: 'failed', note: outcome.about },
@@ -253,11 +264,13 @@ export function detail(reading: Reading, question: Question, wanted?: Every): De
 const complete = ({ rows }: Reading, { keys, of }: Question) => rows.filter((row) => [...keys, ...(typeof of === 'string' ? [] : of)].every((name) => row[name] !== null && row[name] !== undefined));
 
 /** How a question's rows are laid out, which is the first step into the tree. */
-function shapeOf({ says, keys, raw }: Question, kinds: Kinds): Shape {
+function shapeOf({ says, keys, of, raw }: Question, kinds: Kinds): Shape {
   const time = keys.some((key) => kinds[key] === 'time');
-  if (says === 'flow') return 'links';
+  if (says === 'flow') return keys.length === 2 ? 'links' : 'names';
   if (says === 'spatial') return 'places';
   if (time) return !raw ? 'time' : says === 'change' ? 'events' : 'readings';
+  if (says === 'correlation' && of.length > 2) return 'measures';
+  if (says === 'deviation' && raw && keys.length === 1) return 'pairs';
   if (says === 'magnitude' || (says === 'deviation' && raw)) return keys.length === 2 ? 'grid' : 'figure';
   if (keys.length === 0) return 'numbers';
   if (keys.length === 2) return 'grid';
@@ -310,8 +323,10 @@ export function arrange(reading: Reading, question: Question, outcome: Outcome |
 }
 
 const STANDS: Record<How, string> = { spread: 'Percentiles of', middle: 'Middle', average: 'Average', p95: '95th percentile of', p99: '99th percentile of', highest: 'Highest', total: 'Total' };
+/** `a, b and c`. */
+const inWords = (names: readonly string[]) => names.join(', ').replace(/, ([^,]*)$/, ' and $1');
 /** What stands for each point, such as `95th percentile of duration`. */
-const stands = (question: Question, how: How, choices: Detail['how']) => question.of === 'rows' ? 'How many' : question.of === 'failed' ? 'Share that failed' : question.of.length === 0 ? 'What happened' : choices.length > 0 ? `${STANDS[how]} ${inside(question.of[0]!)}` : question.of.map(inside).join(' and ');
+const stands = (question: Question, how: How, choices: Detail['how']) => question.of === 'rows' ? 'How many' : question.of === 'failed' ? 'Share that failed' : question.of.length === 0 ? 'What happened' : choices.length > 0 ? `${STANDS[how]} ${inside(question.of[0]!)}` : inWords(question.of.map(inside));
 /** What a chart measures, in words: `95th percentile of duration, each hour`. It is the chart's name for somebody who cannot see it. */
 export function measured(question: Question, { how, every }: { how: How; every: Every }, choices: Detail['how']): string {
   const what = stands(question, how, choices);
@@ -322,7 +337,7 @@ export function measured(question: Question, { how, every }: { how: How; every: 
 /** The first two of some names, and how many more there are. */
 function listed(values: readonly unknown[]) {
   const all = [...new Set(values.map(String))];
-  return all.length > 3 ? `${all.slice(0, 2).join(', ')} and ${all.length - 2} more` : all.join(', ').replace(/, ([^,]*)$/, ' and $1');
+  return all.length > 3 ? `${all.slice(0, 2).join(', ')} and ${all.length - 2} more` : inWords(all);
 }
 
 /**
@@ -336,10 +351,14 @@ export function marks(question: Question, { facts, rows }: Arranged, { how, ever
   const names = question.keys.filter((key) => key !== time);
   const each = (mark: string) => (names.length > 0 ? `${mark} for each ${names.map((name) => (LINK.test(name) ? 'one' : inside(name))).join(' and ')} (${listed(rows.map((row) => names.map((name) => row[name]).join(' ')))})` : `${mark} for each reading`);
   const said = stands(question, how, choices);
-  const what = question.says === 'part' ? 'its part of the total' : question.of === 'rows' ? 'how many there were' : question.of === 'failed' ? 'the share that failed' : choices.length > 0 ? `the ${said.charAt(0).toLowerCase()}${said.slice(1)}` : said;
+  const what = question.says === 'part' ? 'its part of the total' : facts.shape === 'names' && question.says === 'deviation' && facts.least >= 0 ? `how far ${said.charAt(0).toLowerCase()}${said.slice(1)} is from the average` : question.of === 'rows' ? 'how many there were' : question.of === 'failed' ? 'the share that failed' : choices.length > 0 ? `the ${said.charAt(0).toLowerCase()}${said.slice(1)}` : said;
   switch (facts.shape) {
     case 'figure': return question.says === 'deviation' ? 'One number beside another' : 'One number';
     case 'events': return 'A mark for each thing that happened, in order';
+    case 'pairs': return chart === 'Table' ? `${each('A row')}, showing ${said}` : `${each('Two points')}, ${inWords(numbers)}, and a line between them`;
+    case 'measures':
+      if (chart.startsWith('Grid')) return `A square for each two of ${inWords(numbers)}, stronger where they go together`;
+      return chart === 'Table' ? `${each('A row')}, showing ${said}` : `${each('A circle')}, placed by ${numbers[0]} and ${numbers[1]}, and larger where ${numbers[2]} is higher`;
     case 'readings': return `A square for each time and range of ${numbers[0]}, stronger where there were more`;
     case 'links': return `An arrow for each pair, such as ${names.map((name) => rows[0]![name]).join(' to ')}`;
     case 'repeats': return each(chart === 'Table' ? 'A row' : chart.startsWith('Box') ? 'A box, or dots where there are few,' : 'A histogram');

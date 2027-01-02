@@ -16,7 +16,7 @@ describe('DumbbellChart', () => {
     const { container } = render(<DumbbellChart {...ends} rows={[{ label: 'New', from: null, to: 2 }, { label: 'Gone', from: 3, to: null }, { label: 'Trash', from: null, to: null }]} />);
     for (const name of ['New: After 2, and no other', 'Gone: Before 3, and no other', 'Trash: no data']) screen.getByRole('gridcell', { name });
     expect(container.querySelectorAll('[data-part=from], [data-part=to]')).toHaveLength(2);
-    expect(container.querySelector('[data-part=readout]')!.textContent).toBe('None changed.');
+    expect(container.querySelector('[data-part=readout]')!.textContent).toBe('No row has both numbers.');
   });
   it('draws nothing past the ends it is given', () => {
     const { container } = render(<DumbbellChart {...ends} valueDomain={[0, 10]} rows={[{ label: 'Search', from: 4, to: 40 }]} />);

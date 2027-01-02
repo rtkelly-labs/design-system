@@ -18,6 +18,21 @@ describe('ScatterChart', () => {
     expect(readout(container)).toBe('3 points');
   });
 
+  it('draws a third number as the area of a square, and reads it out', () => {
+    const { container } = render(<ScatterChart points={[{ id: 'a', x: 1, y: 1, size: 100 }, { id: 'b', x: 2, y: 2, size: 400 }, { id: 'c', x: 3, y: 3 }]} {...axes} sizeLabel="People" />);
+    screen.getByRole('gridcell', { name: 'b. Lines: 2. Commits: 2. People: 400' });
+    screen.getByRole('gridcell', { name: 'c. Lines: 3. Commits: 3' });
+    const side = (id: string) => Number(container.querySelector(`[data-id=${id}]`)!.getAttribute('width'));
+    expect(side('b')).toBe(2 * side('a'));
+    expect(container.querySelector('[data-part=size-key]')!.textContent).toBe('People100400');
+  });
+
+  it('reads out the smaller of two that the pointer is over', () => {
+    const { container } = render(<ScatterChart points={[{ id: 'small', x: 1000, y: 10, size: 100 }, { id: 'large', x: 1000, y: 10, size: 400 }]} {...axes} />);
+    fireEvent.mouseMove(chart(), { clientX: 618, clientY: 28 });
+    expect(readout(container)).toMatch(/^small/);
+  });
+
   it('goes through the points from left to right, selects and clears', () => {
     const onSelectedChange = vi.fn();
     const { container } = render(<ScatterChart points={points} {...axes} onSelectedChange={onSelectedChange} />);

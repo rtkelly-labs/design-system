@@ -13,6 +13,10 @@ describe('FunnelChart', () => {
     render(<FunnelChart label="Sign-ups" steps={[{ label: 'Saw it', value: 100_000 }, { label: 'Bought it', value: 2 }]} />);
     screen.getByText('2 · 0.002%');
   });
+  it('gives no share of a step that nobody got to', () => {
+    render(<FunnelChart label="Sign-ups" steps={[{ label: 'Visited', value: 100 }, { label: 'Signed up', value: 0 }, { label: 'Paid', value: 5 }]} />);
+    screen.getByRole('gridcell', { name: 'Paid: 5, which is 5% of the first' });
+  });
   it('says when nobody is at the first step', () => {
     render(<FunnelChart label="Sign-ups" steps={[{ label: 'Visited', value: 0 }]} />);
     screen.getByText('No data to show.');

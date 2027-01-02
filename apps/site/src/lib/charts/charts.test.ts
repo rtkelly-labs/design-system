@@ -287,6 +287,36 @@ test('sends names in pairs, several readings and places to the chart for them, s
   assert.deepEqual([sales.spec.el, (sales.spec.props.moments as string[])[0]], ['RankChart', 'Jan']);
 });
 
+test('sends each new kind of row to the chart for it', () => {
+  const loads = usual('page-loads.csv', 'apart');
+  assert.deepEqual([loads.spec.el, loads.spec.props.fromLabel, loads.spec.props.toLabel], ['DumbbellChart', 'Before', 'After']);
+  assert.equal((loads.spec.props.rows as { label: string }[])[0]!.label, 'Checkout');
+  assert.deepEqual(asks('sign-up.csv'), ['Where do most drop out?']);
+  const steps = usual('sign-up.csv', 'drop');
+  assert.deepEqual([steps.spec.el, (steps.spec.props.steps as { label: string }[])[0]!.label], ['FunnelChart', 'Visited']);
+  const scores = usual('scores.csv', 'lines');
+  assert.deepEqual([scores.spec.el, scores.spec.props.fromLabel, scores.spec.props.toLabel], ['SlopeChart', '2025', '2026']);
+  const { steps: changes } = usual('budget-change.csv', 'zero', 'Steps to a total').spec.props as { steps: { label: string; change?: number; total?: boolean }[] };
+  assert.deepEqual([changes.length, changes.at(-1)], [7, { label: 'Total', total: true }]);
+  assert.equal(usual('cloud-bill.csv', 'share', 'Boxes by size').spec.el, 'Treemap');
+  assert.equal(new Set((usual('tickets.csv', 'parts', 'Boxes by size').spec.props.items as { group: string }[]).map((item) => item.group)).size, 3);
+  assert.equal(usual('service-calls.csv', 'flow', 'Bands by size').spec.el, 'SankeyChart');
+  assert.deepEqual((usual('orders.csv', 'change', 'Calendar').spec.props.days as unknown[]).length, 70);
+  assert.equal(usual('cities.csv', 'measures').spec.props.sizeLabel, 'Stores');
+  const pairs = usual('services.csv', 'measures').spec.props;
+  assert.deepEqual([pairs.scale, pairs.columns], ['diverging', ['Requests', 'Latency', 'Errors', 'Age']]);
+  assert.equal(finding(answer('services.csv', 'measures').arranged, 'correlation'), 'Requests and latency are the closest: they rise together');
+  assert.deepEqual(['A dot for each reading', 'A smooth shape for each name'].map((name) => usual('lead-times.csv', 'spreads', name).spec.props.shape), ['dots', 'violin']);
+  assert.equal(usual('requests.csv', 'spreads', 'A row of hills').spec.props.shape, 'ridge');
+});
+
+test('two numbers are only put on one scale where they can share it', () => {
+  const asked = (head: string, rows: string) => { const from = read(parseRows(`${head}\n${rows}`)); return questions(from, columnsOf(from)).map((question) => question.id); };
+  assert.ok(asked('Page,Before (ms),After (ms)', 'a,100,90\nb,120,140').includes('apart'));
+  assert.ok(!asked('File,Lines,Commits', 'a,900,12\nb,700,20').includes('apart'));
+  assert.ok(!asked('Page,Load (ms),CPU %', 'a,90,80\nb,70,60').includes('apart'));
+});
+
 test('names with an order of their own keep it, and others have none', () => {
   assert.deepEqual(inSteps(['High', 'low', 'Medium']), ['low', 'Medium', 'High']);
   assert.deepEqual(inSteps(['25–34', '18–24', '65+']), ['18–24', '25–34', '65+']);
