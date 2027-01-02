@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '6a2485098f7e',
+  reviewed: 'dde21e94b913',
   entries: {
     SlopeChart: {
       summary: 'Two numbers for each name as a line, to see which went up, which went down and which crossed.',

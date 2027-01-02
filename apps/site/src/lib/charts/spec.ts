@@ -76,7 +76,7 @@ export function specOf({ arranged, says, option, on, added, measure: about }: Pl
     const lists = time && names[0] ? groupBy(inOrder(rows), names[0]).map(([label, list]) => ({ label, from: number(list[0]!), to: number(list.at(-1)!) }))
       : time ? numbers.map((label) => { const [first, last] = inOrder(rows); return { label, from: number(first!, label), to: number(last!, label) }; })
         : rows.map((row) => ({ label: String(row[names[0]!]), from: number(row, from), to: number(row, to) }));
-    const [fromLabel, toLabel] = time ? shortTimes(ends) : [plain(from!), plain(to!)];
+    const [fromLabel, toLabel] = time ? shortTimes(ends) : plainAll([from!, to!]);
     return el(option.chart, { label: about, rows: lists.sort((a, b) => Math.abs(b.to - b.from) - Math.abs(a.to - a.from)), fromLabel, toLabel, emphasis: option.chart === 'SlopeChart' ? emphasis : undefined, formatValue: format });
   }
   // One of them is already called that where there is a total in the file.
