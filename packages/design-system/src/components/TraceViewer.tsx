@@ -216,7 +216,7 @@ export function TraceViewer(
                     <>
                       <dt className={styles.term()}>{messages.subtree}</dt>
                       <dd className={styles.value()}>
-                        {messages.subtreeValue(
+                        {messages.subtreeTotal(
                           { count: subtree, written: formatTraceTokens(subtree) },
                           selected.total.cost !== undefined ? formatTraceCost(selected.total.cost, currency, locale) : undefined,
                           selected.total.partial,

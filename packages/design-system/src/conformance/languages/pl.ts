@@ -578,7 +578,7 @@ export const pl: Messages = {
     })[kind],
   },
   latencyHeatmap: {
-    requests: (requests) => short(requests, REQUEST),
+    requestCount: (requests) => short(requests, REQUEST),
     label: 'Mapa cieplna opóźnień',
     empty: 'Brak próbek.',
     cell: (cell) => `${cell} UTC`,
@@ -590,7 +590,7 @@ export const pl: Messages = {
     perCell: (count) => `${count} na komórkę`,
   },
   latencyHistogram: {
-    requests: (requests) => short(requests, REQUEST),
+    requestCount: (requests) => short(requests, REQUEST),
     label: 'Rozkład opóźnień',
     empty: 'Brak próbek.',
     marker: (percentile, latency) => `p${percentile} ${latency}`,
@@ -610,12 +610,38 @@ export const pl: Messages = {
     range: (from, to) => `od ${from} do ${to}`,
     over: (from) => `${from} i więcej`,
   },
+  boxPlot: {
+    empty: 'Brak danych do wyświetlenia.',
+    how: (far, past, few = false) =>
+      `Linia to mediana${far && !few ? ', prostokąt obejmuje połowę wartości, a kropka to wartość odstająca.' : ', a prostokąt obejmuje połowę wartości.'}${few ? (far ? ' Kropka to wartość odstająca albo, gdzie nie ma prostokąta, każda z wartości.' : ' Gdzie nie ma prostokąta, każda wartość ma kropkę.') : ''}${past ? ' Wartości poza krawędzią są policzone na końcu wiersza.' : ''}`,
+    howFew: 'Każda kropka to wartość, a linia to mediana.',
+    row: (name, median, q1, q3, far, count) =>
+      `${name}: mediana ${median}. Połowa mieści się od ${q1} do ${q3}.${far === 0 ? '' : ` Wartości odstające: ${number(far)}${count === undefined ? '' : ` z ${number(count)}`}.`}`,
+    few: (name, median, values) => `${name}: mediana ${median}, z wartości ${values}.`,
+    none: (name) => `${name}: brak danych`,
+    past: (count, most) => `+${number(count)}, do ${most}`,
+    pastLow: (count, least) => `+${number(count)}, w dół do ${least}`,
+    summary: (rows) => `${counted(rows, { one: 'wiersz', few: 'wiersze', many: 'wierszy', other: 'wiersza' })}.`,
+  },
+  rankChart: {
+    empty: 'Brak danych do wyświetlenia.',
+    point: (name, moment, place, value) => `${name}, ${moment}: miejsce ${number(place)}, wartość ${value}`,
+    none: (name, moment) => `${name}, ${moment}: brak danych`,
+    climbed: (name, from, to) => `Największy awans: ${name}, z ${number(from)} na ${number(to)}`,
+    moved: (name, from, to) => (from === to ? `${name}: ${number(to)} na początku i na końcu` : `${name}: z ${number(from)} na ${number(to)}`),
+    still: 'Nikt nie awansował.',
+    summary: (rows, moments, finding) =>
+      `${counted(rows, { one: 'wiersz', few: 'wiersze', many: 'wierszy', other: 'wiersza' })}, ${counted(moments, { one: 'moment', few: 'momenty', many: 'momentów', other: 'momentu' })}. ${finding}`,
+  },
   scatterChart: {
     title: (yLabel, xLabel) => `${yLabel} a ${xLabel}`,
     // `Brak` takes the genitive plural, which is the form that goes with 0.
     empty: (noun) => `Brak ${nounForm(noun ?? POINT, 0, 'pl')} do narysowania.`,
     count: (count, noun) => `${number(count)} ${nounForm(noun ?? POINT, count, 'pl')}`,
     point: (name, xLabel, x, yLabel, y) => `${name}. ${xLabel}: ${x}. ${yLabel}: ${y}`,
+    square: (count, xLabel, x, yLabel, y) => `${count}. ${xLabel}: od ${x[0]} do ${x[1]}. ${yLabel}: od ${y[0]} do ${y[1]}`,
+    range: (from, to) => `od ${from} do ${to}`,
+    over: (from) => `${from} i więcej`,
     summary: (count, xLabel, yLabel, selected) =>
       `${count}. W poziomie: ${xLabel}, w pionie: ${yLabel}.${selected === undefined ? '' : ` Wybrano: ${selected}`}`,
   },
@@ -627,7 +653,7 @@ export const pl: Messages = {
     summaryNoneFlagged: (threshold) => `Żadna nie przekracza progu błędów ${threshold}.`,
     kindShort: (kind) => ({ service: 'usł.', database: 'baza', queue: 'kolejka', external: 'zewn.' })[kind],
     kind: (kind) => ({ service: 'usługa', database: 'baza danych', queue: 'kolejka', external: 'usługa zewnętrzna' })[kind],
-    requestsShort: ({ written }) => `${written} żąd.`,
+    requestCountShort: ({ written }) => `${written} żąd.`,
     errorsShort: (rate) => `${rate} bł.`,
     latency: (average, p95) => `śr. ${average}${p95 === undefined ? '' : ` · p95 ${p95}`}`,
     edge: (calls, rate) => `${short(calls, CALL)} · ${rate} bł.`,
@@ -1020,7 +1046,7 @@ export const pl: Messages = {
     statusDone: 'gotowe',
     statusFailed: 'błąd',
     // `12,4k` does not say which form goes with it.
-    tokens: (tokens) => short(tokens, TOKEN),
+    tokenCount: (tokens) => short(tokens, TOKEN),
     costSoFar: ', dotychczasowy koszt',
     empty: 'Brak agentów w tym przebiegu.',
   },
@@ -1096,7 +1122,7 @@ export const pl: Messages = {
     tokensValue: (input, output) => `${input} wej. · ${output} wyj.`,
     cost: 'koszt',
     subtree: 'poddrzewo',
-    subtreeValue: (tokens, cost, partial) => `${short(tokens, TOKEN)}${cost === undefined ? '' : ` · ${cost}`}${partial ? ', dotychczas' : ''}`,
+    subtreeTotal: (tokens, cost, partial) => `${short(tokens, TOKEN)}${cost === undefined ? '' : ` · ${cost}`}${partial ? ', dotychczas' : ''}`,
     kind: 'rodzaj',
     status: 'stan',
     statusNeedsYou: 'czeka na Ciebie',
@@ -1137,7 +1163,7 @@ export const pl: Messages = {
         span.service,
         `początek: ${span.start}`,
         ...(span.running ? ['wciąż działa'] : []),
-        ...(span.tokens ? [short(span.tokens, TOKEN)] : []),
+        ...(span.tokenCount ? [short(span.tokenCount, TOKEN)] : []),
         ...(span.critical ? ['na ścieżce krytycznej'] : []),
       ].join(', '),
     costs: (cost) => `koszt ${cost}`,

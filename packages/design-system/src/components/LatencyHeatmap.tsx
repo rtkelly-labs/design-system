@@ -322,7 +322,7 @@ export function LatencyHeatmap(
     const seconds = columnSpan < 60_000 || Math.abs(columnSpan / 60_000 - Math.round(columnSpan / 60_000)) > 1e-6;
     return `${formatClock(cell.timeRange.from, seconds)}–${formatClock(cell.timeRange.to, seconds)} · ${formatLatencyRange(cell.latencyRange.from, cell.latencyRange.to, formatValue)}`;
   }, [columnSpan, formatValue]);
-  const describeCell = useCallback((cell: LatencyCell) => `${placeOf(cell)} · ${formatRequests(cell.count, messages.requests)}`, [placeOf, messages.requests]);
+  const describeCell = useCallback((cell: LatencyCell) => `${placeOf(cell)} · ${formatRequests(cell.count, messages.requestCount)}`, [placeOf, messages.requestCount]);
 
   // The cell layer is the expensive part — hundreds of rects — so it is built
   // once per grid and geometry, not on every hover.
@@ -367,7 +367,7 @@ export function LatencyHeatmap(
 
   const label = title ?? messages.label;
   const summary = [
-    messages.summaryTotal(formatRequests(grid.total, messages.requests), formatRange(range, locale)),
+    messages.summaryTotal(formatRequests(grid.total, messages.requestCount), formatRange(range, locale)),
     busiest ? messages.summaryBusiest(describeCell(busiest)) : '',
     Number.isFinite(p99) ? messages.summaryP99(formatValue(p99)) : '',
   ].filter(Boolean).join(' ');
@@ -452,7 +452,7 @@ export function LatencyHeatmap(
       </div>
       <div className={styles.footer()}>
         <p dir="auto" aria-hidden="true" data-part="readout" className={styles.readout()}>
-          {shown ? <>{placeOf(shown)} · <bdi>{formatRequests(shown.count, messages.requests)}</bdi></> : messages.readout(formatRequests(grid.total, messages.requests), Number.isFinite(p99) ? formatValue(p99) : null, brushable)}
+          {shown ? <>{placeOf(shown)} · <bdi>{formatRequests(shown.count, messages.requestCount)}</bdi></> : messages.readout(formatRequests(grid.total, messages.requestCount), Number.isFinite(p99) ? formatValue(p99) : null, brushable)}
         </p>
         {showLegend ? (
           <div aria-hidden="true" data-part="legend" className={styles.legend()}>

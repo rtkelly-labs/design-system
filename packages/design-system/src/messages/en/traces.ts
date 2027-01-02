@@ -78,7 +78,7 @@ export const runTree = {
   /** A row's state: the agent failed. */
   statusFailed: 'failed',
   /** In a row, after its time: the tokens it used. */
-  tokens: (tokens: ShortCount) => short(tokens, 'token', 'tokens'),
+  tokenCount: (tokens: ShortCount) => short(tokens, 'token', 'tokens'),
   /** Read out after a row's time, when its cost is still growing. It follows the row's other text. */
   costSoFar: ', cost so far',
   /** In place of the tree, when the run has no agents. */
@@ -224,7 +224,7 @@ export const traceViewer = {
   /** In the panel: the span and everything under it. */
   subtree: 'subtree',
   /** In the panel: the subtree's tokens, its cost when there is one, and whether they are still growing. */
-  subtreeValue: (tokens: ShortCount, cost: string | undefined, partial: boolean) =>
+  subtreeTotal: (tokens: ShortCount, cost: string | undefined, partial: boolean) =>
     `${short(tokens, 'token', 'tokens')}${cost === undefined ? '' : ` · ${cost}`}${partial ? ', so far' : ''}`,
   /** In the panel: the span's OpenTelemetry kind. */
   kind: 'kind',
@@ -290,7 +290,7 @@ export const traceWaterfall = {
    * Read out after any other row: what the bar shows, in words. `kind` is one of the kinds above, and `start` is
    * already written (`1.2s`).
    */
-  described: (span: { kind?: string; model?: string; service: string; start: string; running: boolean; tokens?: ShortCount; error: boolean; critical: boolean }) =>
+  described: (span: { kind?: string; model?: string; service: string; start: string; running: boolean; tokenCount?: ShortCount; error: boolean; critical: boolean }) =>
     [
       // First, because the row shows it only by colour and someone listening may move on before the rest.
       ...(span.error ? ['error'] : []),
@@ -299,7 +299,7 @@ export const traceWaterfall = {
       span.service,
       `starts at ${span.start}`,
       ...(span.running ? ['still running'] : []),
-      ...(span.tokens ? [short(span.tokens, 'token', 'tokens')] : []),
+      ...(span.tokenCount ? [short(span.tokenCount, 'token', 'tokens')] : []),
       ...(span.critical ? ['on the critical path'] : []),
     ].join(', '),
   /** Read out after a row outside an agent run: what the span and everything under it cost. */

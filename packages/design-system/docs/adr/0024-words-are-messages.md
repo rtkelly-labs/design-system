@@ -28,7 +28,9 @@ prove that on a few languages chosen for the trouble they cause.**
    and draws the element at the mark. So a catalogue holds no JSX, and any i18n library can fill it. A sentence that an
    author may want to say otherwise is a message to replace in `labels`, never a prop for the word in the middle of it.
 2. **The catalogue is plain TypeScript, in `src/messages`, and its type is the contract.** `Messages` is what a
-   translation has to fill, and a key that is renamed fails the consumer's typecheck. A consumer's own library goes
+   translation has to fill, and a key that is renamed fails the consumer's typecheck. So a value whose type
+   changes gets a new name, or its message does: TypeScript lets any value into a template string, and a translation
+   written for the old one would compile and say `[object Object]`. A consumer's own library goes
    inside the functions: i18next, FormatJS, Lingui, MessageFormat 2 or nothing at all.
 3. **`LocaleProvider` replaces messages for everything inside it**, and takes any part of the catalogue. Providers nest,
    and the nearest one wins for each message.
