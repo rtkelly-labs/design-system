@@ -227,7 +227,7 @@ export const boxPlot = {
   /** The same, when there are too few in every row for a box. */
   howFew: 'A dot is one of them, and the line is the median.',
   /** The same, for a violin, which is wide where many of them are, and for a ridge, which is high there. */
-  howShape: (how: 'wide' | 'high') => `The line is the median. The shape is ${how} where many of them are.`,
+  howShape: (how: 'wide' | 'high') => `The line is the median. The shape is ${how === 'wide' ? 'wide' : 'high'} where many of them are.`,
   /** One row, read out and written under the chart. The numbers are written already. `far` is how many are far out. */
   row: (name: string, median: string, q1: string, q3: string, far: number, count: number | undefined) =>
     `${name}: median ${median}. Half are from ${q1} to ${q3}.${far === 0 ? '' : ` ${number(far)}${count === undefined ? '' : ` of ${number(count)}`} ${plural(far, 'is', 'are')} far out.`}`,
