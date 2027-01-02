@@ -397,6 +397,12 @@ describe('TimeSeriesChart', () => {
         expect(summary()).toContain('Outside its usual range at 2 of 3 samples.');
       });
 
+      it('leaves a gap that starts at the moment of a known range', () => {
+        const broken = [{ id: 'a', label: 'a', points: [[t(25), 15]] as const, usual: [[t(50), 10, 20], [t(30), 10, 20], [t(30), null, null], [t(20), 10, 20], [t(10), 10, 20]] as const }];
+        const { container } = render(<TimeSeriesChart series={broken} range={range} />);
+        expect(container.querySelector('[data-part="usual"]')!.getAttribute('d')!.match(/M/g)).toHaveLength(2);
+      });
+
       it('draws the band where it says the usual is, on any axis and curve', () => {
         // The sample is at the top of what is usual halfway, so the band has to pass through it.
         const sparse = [{ id: 'a', label: 'a', points: [[t(30), 505]] as const, usual: [[t(50), 1, 10], [t(10), 100, 1000]] as const }];

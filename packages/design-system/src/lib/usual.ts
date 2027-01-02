@@ -74,8 +74,10 @@ export function usualAt(usual: readonly TimeSeriesUsual[], time: number): readon
  */
 export function usualAlong(usual: readonly TimeSeriesUsual[], range: TimeRange, times: readonly number[]): TimeSeriesUsual[] {
   if (usual.length === 0) return [];
-  const all = new Set([range.from, ...times, ...pointsInRange(usual, range).map(([time]) => time), range.to]);
-  return [...all].sort((a, b) => a - b).map((time) => [time, ...(usualAt(usual, time) ?? [null, null] as const)]);
+  const given = pointsInRange(usual, range);
+  const there = new Set(given.map(([time]) => time));
+  const more = [...new Set([range.from, ...times, range.to])].filter((time) => !there.has(time));
+  return [...given, ...more.map((time): TimeSeriesUsual => [time, ...(usualAt(usual, time) ?? [null, null] as const)])].sort((a, b) => a[0] - b[0]);
 }
 
 /** Where a value is beside what is usual at that moment. Nothing where that is not known. */
