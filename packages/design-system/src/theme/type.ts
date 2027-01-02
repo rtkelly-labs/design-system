@@ -79,9 +79,10 @@ export const FACE_SETTING: Readonly<Record<TypeFace, string>> = { heading: '--ds
 export const STRENGTH_SETTING: Readonly<Record<TypeStrength, string>> = { normal: '--ds-ink-weight', strong: '--ds-weight-bold' };
 
 /**
- * Whether a long word in a heading is hyphenated, by the language of the page. Off unless it is set to
- * `auto`. Only a word of twelve letters or more is, so one that fits on the next line goes there whole;
- * Safari has no such limit.
+ * Whether a long word in a heading is hyphenated, by the language of the page: `auto` turns it on.
+ * Unset, a heading does as the text round it, which is off unless the page says otherwise. Only a word
+ * of twelve letters or more is, so one that fits on the next line goes there whole; Safari has no such
+ * limit.
  */
 export const HEADING_HYPHENS = '--ds-heading-hyphens';
 

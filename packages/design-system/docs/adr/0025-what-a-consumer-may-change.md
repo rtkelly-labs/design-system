@@ -17,7 +17,7 @@ missing is where that stops.
    it. A part's colour, edge, type and padding are changed by prop, and a look no prop gives is a change to the system.
 2. **An app may set these variables, and no other `--ds-*`:** the type settings and every field of a role
    (`--ds-role-*`, `--ds-font-*`, `--ds-weight-*`, `--ds-word-*`), and where a focus ring sits (`--ds-focus-color`,
-   `--ds-focus-offset`).
+   `--ds-focus-offset`), and `--ds-heading-hyphens`.
 3. **`ds-lint` holds this, with the rules for type and colour, and it is in the package.** A rule in a package of its own
    could be at another version than the parts it is about. An app that has the system has its rules, and a new version
    brings the new ones.

@@ -74,7 +74,7 @@ There are four kinds:
 | `overrides` | a part given another look through its `data-slot`, or a `--ds-*` variable that is not yours to set |
 
 You may place or size a part. You may set `--ds-role-*`, `--ds-font-*`, `--ds-weight-*`, `--ds-word-*`,
-`--ds-focus-color` and `--ds-focus-offset`, and no other `--ds-*`. [ADR
+`--ds-heading-hyphens`, `--ds-focus-color` and `--ds-focus-offset`, and no other `--ds-*`. [ADR
 0025](https://github.com/umbound/design-system/blob/main/packages/design-system/docs/adr/0025-what-a-consumer-may-change.md)
 says where the line is. `--only type` checks one kind. `--roles-only` also refuses `font-mono`, `font-bold` and `text-body`,
 so that every size, weight and font comes from a role.

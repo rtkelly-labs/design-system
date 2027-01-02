@@ -16,7 +16,7 @@ describe('setVariable', () => {
   });
 
   it('leaves what a consumer may set', () => {
-    expect(css(':root { --ds-font-body-more: "Noto Sans Arabic"; --ds-role-body-size: 1.125rem; --ds-weight-bold: 600 }')).toEqual([]);
+    expect(css(':root { --ds-font-body-more: "Noto Sans Arabic"; --ds-role-body-size: 1.125rem; --ds-weight-bold: 600; --ds-heading-hyphens: auto }')).toEqual([]);
     expect(css('.a { --ds-focus-offset: -4px; --own: 1px }')).toEqual([]);
     expect(css('.a { --ds-focus-width: 0 }')).toHaveLength(1);
   });

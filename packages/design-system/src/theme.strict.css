@@ -502,7 +502,7 @@
   text-transform: var(--ds-role-heading-1-case, uppercase);
   font-variant-numeric: var(--ds-role-heading-1-figures, normal);
   overflow-wrap: anywhere;
-  hyphens: var(--ds-heading-hyphens, manual);
+  hyphens: var(--ds-heading-hyphens, inherit);
   hyphenate-limit-chars: 12 4 4;
 }
 
@@ -516,7 +516,7 @@
   text-transform: var(--ds-role-heading-2-case, none);
   font-variant-numeric: var(--ds-role-heading-2-figures, normal);
   overflow-wrap: anywhere;
-  hyphens: var(--ds-heading-hyphens, manual);
+  hyphens: var(--ds-heading-hyphens, inherit);
   hyphenate-limit-chars: 12 4 4;
 }
 
@@ -530,7 +530,7 @@
   text-transform: var(--ds-role-heading-3-case, none);
   font-variant-numeric: var(--ds-role-heading-3-figures, normal);
   overflow-wrap: anywhere;
-  hyphens: var(--ds-heading-hyphens, manual);
+  hyphens: var(--ds-heading-hyphens, inherit);
   hyphenate-limit-chars: 12 4 4;
 }
 
@@ -544,7 +544,7 @@
   text-transform: var(--ds-role-heading-4-case, none);
   font-variant-numeric: var(--ds-role-heading-4-figures, normal);
   overflow-wrap: anywhere;
-  hyphens: var(--ds-heading-hyphens, manual);
+  hyphens: var(--ds-heading-hyphens, inherit);
   hyphenate-limit-chars: 12 4 4;
 }
 
@@ -612,6 +612,7 @@
   word-spacing: var(--ds-role-code-word, var(--ds-word-code)) !important;
   text-transform: var(--ds-role-code-case, none);
   font-variant-numeric: var(--ds-role-code-figures, normal);
+  hyphens: manual;
 }
 
 @utility type-status {

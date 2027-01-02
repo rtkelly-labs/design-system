@@ -79,6 +79,7 @@ export const Hyphens: Story = {
           <p className="m-0 type-heading-1">Datenschutzgrundverordnung</p>
           <p className="m-0 type-heading-2">Rechnungen automatisch verarbeiten und Kunden benachrichtigen</p>
           <h3 className="m-0 type-heading-3">Benachrichtigungseinstellungen für <code>notificationPreferencesOverride</code></h3>
+          <p className="m-0 type-heading-4">Kennung <span className="type-code">notificationPreferencesOverride</span></p>
         </section>
       ))}
     </div>
@@ -88,6 +89,7 @@ export const Hyphens: Story = {
     const off = canvas.getByRole('region', { name: 'manual' });
     await expect(getComputedStyle(on.querySelector('h3')!).hyphens).toBe('auto');
     await expect(getComputedStyle(on.querySelector('code')!).hyphens).toBe('manual');
+    await expect(getComputedStyle(on.querySelector('.type-code')!).hyphens).toBe('manual');
     await expect(getComputedStyle(off.querySelector('h3')!).hyphens).toBe('manual');
   },
 };

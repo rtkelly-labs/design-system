@@ -167,7 +167,7 @@ code, pre {
 @layer base {
   h1, h2, h3, h4, h5, h6 {
     overflow-wrap: anywhere;
-    hyphens: var(--ds-heading-hyphens, manual);
+    hyphens: var(--ds-heading-hyphens, inherit);
     hyphenate-limit-chars: 12 4 4;
   }
 }

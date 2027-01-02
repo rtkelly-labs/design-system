@@ -28,7 +28,7 @@ export const OVERRIDE_RULES: readonly OverrideRule[] = [
     id: 'setVariable',
     intent: 'part',
     label: 'A variable of the system given another value',
-    fix: 'Use the value as it is, or pick another role or size. You may set --ds-role-*, --ds-font-*, --ds-weight-*, --ds-word-*, --ds-focus-color and --ds-focus-offset.',
+    fix: 'Use the value as it is, or pick another role or size. You may set --ds-role-*, --ds-font-*, --ds-weight-*, --ds-word-*, --ds-heading-hyphens, --ds-focus-color and --ds-focus-offset.',
   },
   {
     id: 'restyledPart',
@@ -38,8 +38,8 @@ export const OVERRIDE_RULES: readonly OverrideRule[] = [
   },
 ];
 
-/** The type settings and every field of a role (ADR 0017), a face for another script (ADR 0024), and where a focus ring sits. */
-export const OPEN_VARIABLES = /^--ds-(?:(?:role|font|weight|word)-|focus-(?:color|offset)$)/;
+/** The type settings, hyphens among them, and every field of a role (ADR 0017), a face for another script (ADR 0024), and where a focus ring sits. */
+export const OPEN_VARIABLES = /^--ds-(?:(?:role|font|weight|word)-|heading-hyphens$|focus-(?:color|offset)$)/;
 
 const LOOK_PROPERTY =
   /^(?:color|background(?:-.+)?|border(?!-(?:spacing|collapse)$)(?:-.+)?|outline(?:-.+)?|(?:box|text)-shadow|font(?:-.+)?|line-height|letter-spacing|text-(?:transform|decoration(?:-.+)?)|padding(?:-.+)?)$/;
