@@ -2,7 +2,7 @@ import { correlations } from '@umbound/design-system';
 import { groupBy, mean, median, quantile, sum } from './maths.ts';
 import { everies, startOf, type Arranged } from './questions.ts';
 import type { Says } from './tree.ts';
-import { plain, plainAll, write, writeTime } from './words.ts';
+import { insideAll, plain, plainAll, write, writeTime } from './words.ts';
 
 /** How closely two lists go together, from -1 to 1. Nothing when either never changes. */
 function together(xs: readonly number[], ys: readonly number[]): number | undefined {
@@ -29,11 +29,11 @@ export function finding({ rows, facts, unit, partial }: Arranged, says: Says): s
   const values = rows.map((row) => Number(row[measure]));
 
   if (facts.shape === 'measures') {
-    const called = plainAll(numbers);
-    const pairs = correlations(numbers.map((name, i) => ({ name: called[i]!, values: rows.map((row) => Number(row[name])) }))).flatMap(({ name, values: row }, i, all) => row.slice(0, i).map((link, j) => ({ one: all[j]!.name, other: name, link: link ?? 0 }))).sort((a, b) => Math.abs(b.link) - Math.abs(a.link));
+    const [called, within] = [plainAll(numbers), insideAll(numbers)];
+    const pairs = correlations(numbers.map((name, i) => ({ name: called[i]!, values: rows.map((row) => Number(row[name])) }))).flatMap(({ values: row }, i) => row.slice(0, i).map((link, j) => ({ one: called[j]!, other: within[i]!, link: link ?? 0 }))).sort((a, b) => Math.abs(b.link) - Math.abs(a.link));
     const [top, next] = pairs;
     if (!top || rows.length < 5 || Math.abs(top.link) === Math.abs(next?.link ?? 0)) return undefined;
-    return Math.abs(top.link) < 0.3 ? 'None of them clearly go together' : `${top.one} and ${top.other.replace(/^[A-Z](?=[a-z ])/, (letter) => letter.toLowerCase())} are the closest: they ${top.link > 0 ? 'rise together' : 'go opposite ways'}`;
+    return Math.abs(top.link) < 0.3 ? 'None of them clearly go together' : `${top.one} and ${top.other} are the closest: they ${top.link > 0 ? 'rise together' : 'go opposite ways'}`;
   }
   if (facts.shape === 'pairs' && numbers[1]) {
     const gaps = rows.map((row) => ({ name: row[names[0]!], from: Number(row[measure]), to: Number(row[numbers[1]!]) })).sort((a, b) => Math.abs(b.to - b.from) - Math.abs(a.to - a.from));
@@ -43,9 +43,8 @@ export function finding({ rows, facts, unit, partial }: Arranged, says: Says): s
   if (says === 'correlation' && numbers[1]) {
     const link = rows.length < 5 ? undefined : together(values, rows.map((row) => Number(row[numbers[1]!])));
     if (link === undefined) return undefined;
-    const [one, second] = plainAll([measure, numbers[1]]) as [string, string];
-    if (Math.abs(link) < 0.3) return `No clear link between ${one} and ${second}`;
-    const other = second.replace(/^[A-Z](?=[a-z ])/, (letter) => letter.toLowerCase());
+    if (Math.abs(link) < 0.3) return `No clear link between ${plainAll([measure, numbers[1]]).join(' and ')}`;
+    const [one, other] = [plainAll([measure, numbers[1]])[0], insideAll([measure, numbers[1]])[1]];
     return `${one} and ${other} ${Math.abs(link) < 0.7 ? 'loosely ' : ''}${link > 0 ? 'rise together' : 'go opposite ways'}`;
   }
   if (facts.shape === 'readings' && time) {

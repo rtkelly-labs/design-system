@@ -9,7 +9,7 @@ import { arrange, columnsOf, detail, everies, marks, measured, questions, startO
 import { parseRows, read, type Answer, type Reading } from './read.ts';
 import { SAMPLES } from './samples.ts';
 import { specOf, type Spec } from './spec.ts';
-import { inSteps, plain, plainAll, shortTimes, writeTime } from './words.ts';
+import { inSteps, insideAll, plain, plainAll, shortTimes, writeTime } from './words.ts';
 import { EXTRAS, extras, KINDS, SHAPES, shortlist, TREE, type Row } from './tree.ts';
 
 const FILES = Object.values(SAMPLES).flat();
@@ -344,7 +344,7 @@ test('two columns that differ only in what they are measured in keep their names
   const grid = shortlist(arranged.facts, 'correlation')!.options.find((option) => option.chart === 'HeatGrid')!;
   const spec = specOf({ arranged, says: 'correlation', option: grid, on: new Set(), added: {}, measure: question.of[0]! }) as Spec;
   assert.deepEqual(spec.props.columns, ['Latency (ms)', 'Latency (seconds)', 'Errors']);
-  assert.equal(finding(arranged, 'correlation'), 'Latency (ms) and latency (seconds) are the closest: they rise together');
+  assert.equal(finding(arranged, 'correlation'), 'Latency (ms) and Latency (seconds) are the closest: they rise together');
 });
 
 test('the two ends of a line keep names that tell them apart', () => {
@@ -355,12 +355,12 @@ test('the two ends of a line keep names that tell them apart', () => {
     const { props } = specOf({ arranged, says: 'deviation', option: shortlist(arranged.facts, 'deviation').options[0]!, on: new Set(), added: {}, measure: question.of[0]! }) as Spec;
     return [props.fromLabel, props.toLabel, question.ask];
   };
-  assert.deepEqual([ends('Before_ms,After_ms'), ends('Latency_ms,Latency (ms)')], [['Before', 'After', 'Which page has the widest gap between before and after?'], ['Latency_ms', 'Latency (ms)', 'Which page has the widest gap between latency_ms and latency (ms)?']]);
+  assert.deepEqual([ends('Before_ms,After_ms'), ends('Latency_ms,Latency (ms)')], [['Before', 'After', 'Which page has the widest gap between before and after?'], ['Latency_ms', 'Latency (ms)', 'Which page has the widest gap between Latency_ms and Latency (ms)?']]);
 });
 
 test('columns that are named together never have the same name', () => {
-  const column = fc.array(fc.constantFrom('Latency', ' (ms)', ' (seconds)', '_ms'), { minLength: 1, maxLength: 3 }).map((parts) => parts.join(''));
-  fc.assert(fc.property(fc.uniqueArray(column, { maxLength: 5 }), (names) => new Set(plainAll(names)).size === names.length));
+  const column = fc.array(fc.constantFrom('Latency', 'latency', ' (ms)', ' (seconds)', '_ms'), { minLength: 1, maxLength: 3 }).map((parts) => parts.join(''));
+  fc.assert(fc.property(fc.uniqueArray(column, { maxLength: 5 }), (names) => [plainAll(names), insideAll(names), [...plainAll(names).slice(0, 1), ...insideAll(names).slice(1)]].every((said) => new Set(said).size === names.length)));
 });
 
 test('offers a calendar only where each reading has a day to itself', () => {
