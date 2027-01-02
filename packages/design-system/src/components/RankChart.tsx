@@ -139,7 +139,7 @@ export function RankChart({ ref, label, moments, rows, lowestFirst = false, emph
   const leader = places.findIndex((row) => row[last] === 1);
   const { shown, grid } = cursor.among({
     find: ([name, moment]) => (moment <= last && names.includes(name) ? [names.indexOf(name), moment] : undefined),
-    rest: [subject < 0 ? Math.max(0, leader) : subject, last],
+    rest: [names[subject < 0 ? Math.max(0, leader) : subject]!, last],
     idOf: ([row, moment]) => `${id}-${row}-${moment}`,
     go: (key, [row, moment]) => {
       const along = stepAlong(key, moment, last, 'x');

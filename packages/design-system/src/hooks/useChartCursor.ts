@@ -31,8 +31,8 @@ export function pointIn(event: MouseEvent<SVGSVGElement>, width: number) {
 interface Marks<Key, Mark> {
   /** The mark with a key, or undefined when it is not drawn any more. */
   find: (key: Key) => Mark | undefined;
-  /** Where the keyboard starts: what matters most. */
-  rest: Mark;
+  /** Where the keyboard starts: what matters most. It has to be drawn. */
+  rest: Key;
   /** The `id` of its element. */
   idOf: (mark: Mark) => string;
   /** Where a key of the keyboard goes from a mark. Undefined for one that goes nowhere. */
@@ -57,7 +57,7 @@ export function useChartCursor<Key, Mark = Key>() {
   const among = ({ find, rest, idOf, go, select }: Marks<Key, Mark>) => {
     const held = (key: Key | undefined) => (key === undefined ? undefined : find(key));
     /** Where the keyboard is, or will start. */
-    const at = held(active) ?? rest;
+    const at = held(active) ?? find(rest)!;
     const reached = focused ? at : undefined;
     return {
       at,
@@ -70,7 +70,11 @@ export function useChartCursor<Key, Mark = Key>() {
         tabIndex: 0,
         'aria-describedby': `${id}-summary`,
         'aria-activedescendant': focused ? idOf(at) : undefined,
-        onFocus: () => setFocused(true),
+        onFocus: () => {
+          setFocused(true);
+          // It stays there, though something else may matter most when the data changes.
+          if (held(active) === undefined) setActive(() => rest);
+        },
         onBlur: () => setFocused(false),
         onMouseLeave: () => setHover(undefined),
         onKeyDown: (event: KeyboardEvent) => {

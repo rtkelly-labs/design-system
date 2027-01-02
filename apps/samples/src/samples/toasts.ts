@@ -1,6 +1,4 @@
-import type { Intent, Said } from './bridge';
-import { INTENTS } from '../constants/intents';
-
+import { INTENTS, type Intent, type Said } from './bridge.ts';
 
 /**
  * Calls back with every toast this page shows from now on.

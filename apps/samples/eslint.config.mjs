@@ -30,7 +30,8 @@ export default tseslint.config(
       ...jsxA11y.flatConfigs.recommended.rules,
       ...noEffect.configs.recommended.rules,
       'design-system/stable-subscribe': 'error',
-      'design-system/one-constant': ['error', { root: path.join(import.meta.dirname, 'src') }],
+      // The bridge has no imports, so that an app elsewhere can take a copy of it.
+      'design-system/one-constant': ['error', { root: path.join(import.meta.dirname, 'src'), ignores: ['samples/bridge.ts'] }],
       'design-system/composition': 'error',
       'design-system/once-a-page': 'error',
     },

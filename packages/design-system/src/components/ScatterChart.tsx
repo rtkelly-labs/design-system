@@ -273,7 +273,7 @@ export function ScatterChart(
   const chosen = marks.find((mark) => mark.id === selectedId);
   const { at, shown: read, grid } = cursor.among({
     find,
-    rest: chosen ?? marks[marks.length - 1]!,
+    rest: (chosen ?? marks[marks.length - 1]!).id,
     idOf: (mark) => `${id}-p${marks.indexOf(mark)}`,
     go: (key, from) => {
       const to = stepAlong(key, marks.indexOf(from), marks.length - 1, 'x');

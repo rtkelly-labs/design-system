@@ -1,4 +1,4 @@
-import { MONTHS } from '../../constants/calendar';
+import { MONTHS } from '../../constants/calendar.ts';
 
 /**
  * Seeded board fixture. Fixed "today" and hand-formatted dates: no Date.now,

@@ -1,5 +1,3 @@
-import { INTENTS } from '../constants/intents';
-
 /**
  * What an app in a window of the desktop, and the desktop round it, say to each other.
  *
@@ -72,6 +70,7 @@ const LONGEST = 2000;
 /** What somebody copies can be a whole file of code. */
 const LONGEST_COPY = 1_000_000;
 
+export const INTENTS: readonly unknown[] = ['info', 'success', 'warning', 'danger'] satisfies Intent[];
 const upTo = (value: unknown, longest: number): value is string => typeof value === 'string' && value.length > 0 && value.length <= longest;
 const text = (value: unknown): value is string => upTo(value, LONGEST);
 /** Somebody's own words, which are cut when they are too long. An id or an address that was cut would be of something else. */

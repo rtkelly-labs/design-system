@@ -88,6 +88,12 @@ describe('useChartCursor', () => {
     rerender(<Flow names={['paid']} />);
     expect(read()).toBe('paid');
   });
+  it('stays where focus put it when something else comes to matter most', () => {
+    const { rerender } = render(<Flow names={['visits', 'trials']} />);
+    fireEvent.focus(flow());
+    rerender(<Flow names={['trials', 'visits']} />);
+    expect([read(), reached()]).toEqual(['visits', 'flow-visits']);
+  });
   it('keeps the page from scrolling only for a key it has a use for', () => {
     const onPick = vi.fn();
     const { rerender } = render(<Flow names={['visits', 'trials']} />);
