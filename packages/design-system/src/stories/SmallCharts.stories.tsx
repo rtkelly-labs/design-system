@@ -9,7 +9,8 @@ import { RankedBars } from './smallCharts/RankedBars';
 import { ShareBar } from './smallCharts/ShareBar';
 import { Strips } from './smallCharts/Strips';
 import type { Stretch, Strip } from './smallCharts/Strips';
-import { DAY, group, middle, percent, tally } from './smallCharts/measure';
+import { group, middle, percent, tally } from './smallCharts/measure';
+import { DAY } from '../constants/time';
 
 const meta: Meta = {
   title: 'Showcase/SmallCharts',

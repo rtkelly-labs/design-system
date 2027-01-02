@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { expect } from 'storybook/test';
 import { AlertList, type Alert } from '../components/AlertList';
 import { Button } from '../components/Button';
+import { EXAMPLE_NOW } from '../constants/examples';
+import { MINUTE } from '../constants/time';
 
-const now = Date.UTC(2026, 9, 22, 14, 0);
-const minutes = (count: number) => now - count * 60_000;
+const minutes = (count: number) => EXAMPLE_NOW - count * MINUTE;
 
 const mixed: Alert[] = [
   { id: 'a1', name: 'HighErrorRate', state: 'firing', severity: 'critical', since: minutes(12), service: 'checkout-api', summary: '5xx responses above 2% for 5 minutes.', value: '4.2%', threshold: '2%', trend: [0.4, 0.5, 0.6, 1.1, 2.4, 3.1, 3.8, 4.2] },
@@ -22,12 +23,12 @@ const meta: Meta<typeof AlertList> = {
   title: 'Components/Data/AlertList',
   component: AlertList,
   tags: ['autodocs', 'preview'],
-  args: { now },
+  args: { now: EXAMPLE_NOW },
   parameters: {
     docs: {
       description: {
         component:
-          'An alert inbox: firing, pending, acknowledged, silenced, then resolved, critical first within each, with a header of per-state counts that double as filter toggles (`aria-pressed`). Each row carries one badge for severity and state, the rule, service, summary, value against threshold, an optional trend and how long the alert has been in its state at `now`. Selectable rows are buttons with a roving tab stop — Up/Down/Home/End move, Enter selects — and `renderActions` places row actions beside the button, never inside it.',
+          'An alert inbox: firing, pending, acknowledged, silenced, then resolved, critical first within each, with a header of per-state counts that double as filter toggles (`aria-pressed`). Each row carries one badge for severity and state, the rule, service, summary, value against threshold, an optional trend and how long the alert has been in its state at `EXAMPLE_NOW`. Selectable rows are buttons with a roving tab stop — Up/Down/Home/End move, Enter selects — and `renderActions` places row actions beside the button, never inside it.',
       },
     },
   },
@@ -124,7 +125,7 @@ function SelectableList() {
   const alert = mixed.find((entry) => entry.id === selected);
   return (
     <div className="flex flex-col gap-3">
-      <AlertList alerts={mixed} now={now} selectedId={selected} onSelectedChange={setSelected} />
+      <AlertList alerts={mixed} now={EXAMPLE_NOW} selectedId={selected} onSelectedChange={setSelected} />
       <p className="font-mono text-sm text-content-secondary">Selected: {alert ? alert.name : 'none'}</p>
     </div>
   );

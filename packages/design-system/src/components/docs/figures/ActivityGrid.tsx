@@ -11,8 +11,8 @@ import type { FigurePalette, Glyphs } from './FigureFrame';
 import { activityGrid as activityGridMessages } from '../../../messages/en/figures';
 import { withLabels } from '../../../messages/messages';
 import type { Labels, MessagesOf } from '../../../messages/messages';
+import { DAY } from '../../../constants/time';
 
-const DAY_MS = 86_400_000;
 const MAX_DAYS = 3660;
 const DEFAULT_GLYPHS = ['·', '░', '▒', '▓', '█'];
 
@@ -84,15 +84,15 @@ function makeWeeks(data: ActivityDay[], weekStartsOn: 0 | 1): Cell[][] {
   if (!valid.length) return [];
   const min = valid.reduce((earliest, entry) => Math.min(earliest, entry.time), Infinity);
   const max = valid.reduce((latest, entry) => Math.max(latest, entry.time), -Infinity);
-  const span = Math.floor((max - min) / DAY_MS) + 1;
+  const span = Math.floor((max - min) / DAY) + 1;
   if (span > MAX_DAYS) return [];
-  const first = min - ((new Date(min).getUTCDay() - weekStartsOn + 7) % 7) * DAY_MS;
-  const last = max + ((weekStartsOn + 6 - new Date(max).getUTCDay() + 7) % 7) * DAY_MS;
+  const first = min - ((new Date(min).getUTCDay() - weekStartsOn + 7) % 7) * DAY;
+  const last = max + ((weekStartsOn + 6 - new Date(max).getUTCDay() + 7) % 7) * DAY;
   const counts = new Map(valid.map(({ item }) => [item.date, Math.max(0, Number.isFinite(item.count) ? item.count : 0)]));
   const weeks: Cell[][] = [];
-  for (let time = first; time <= last; time += 7 * DAY_MS) {
+  for (let time = first; time <= last; time += 7 * DAY) {
     weeks.push(Array.from({ length: 7 }, (_, offset) => {
-      const dateTime = time + offset * DAY_MS;
+      const dateTime = time + offset * DAY;
       const date = iso(dateTime);
       const inRange = dateTime >= min && dateTime <= max;
       return { date, count: inRange ? counts.get(date) ?? 0 : 0, inRange };

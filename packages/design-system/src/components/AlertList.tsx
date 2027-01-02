@@ -15,6 +15,7 @@ import { compareText } from '../lib/format';
 import { useLocale, useMessages } from './LocaleProvider';
 import { SeverityBadge } from './SeverityBadge';
 import { Sparkline } from './Sparkline';
+import { SEVERITY_ORDER } from '../constants/severity';
 
 /** One alert as an alerting backend reports it. */
 export interface Alert {
@@ -42,7 +43,6 @@ export interface Alert {
 
 /** The order states are listed in, most urgent first. */
 export const ALERT_STATE_ORDER: readonly AlertState[] = ['firing', 'pending', 'acknowledged', 'silenced', 'resolved'];
-const SEVERITY_ORDER: readonly AlertSeverity[] = ['critical', 'warning', 'info'];
 
 /**
  * Alerts in reading order: by state (firing, pending, acknowledged,

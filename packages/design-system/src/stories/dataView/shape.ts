@@ -1,7 +1,8 @@
-import { DAY, drift, median, percent, plain, ranks, sayDay, sayTime, stepFor } from '../smallCharts/measure';
+import { drift, median, percent, plain, ranks, sayDay, sayTime, stepFor } from '../smallCharts/measure';
 import type { Drift } from '../smallCharts/measure';
 import { dateRange, describe } from './query';
 import type { Clause, Field, Row, Sort } from './query';
+import { DAY } from '../../constants/time';
 
 /** A stretch of the axis: the rows in it, and where it starts and ends, from 0 to 1. It is empty when `to` equals `from`. */
 export interface Bin { from: number; to: number; x0: number; x1: number }

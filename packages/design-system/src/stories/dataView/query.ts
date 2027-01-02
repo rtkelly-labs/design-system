@@ -6,6 +6,7 @@
  */
 
 import { sayTime } from '../smallCharts/measure';
+import { DAY, MINUTE } from '../../constants/time';
 
 export type Operator = 'is' | 'not' | 'has' | 'lacks' | 'gt' | 'gte' | 'lt' | 'lte' | 'in';
 
@@ -456,7 +457,6 @@ export function describe(clause: Clause, fields: readonly Field[]): { field: str
   return { field: field.label, op: said, value: joined };
 }
 
-const DAY = 86_400_000;
 
 /** The times a date value covers, `[from, to)`, in UTC. Weeks start on Monday. */
 export function dateRange(value: string, now: number): [number, number] {
@@ -475,7 +475,7 @@ export function dateRange(value: string, now: number): [number, number] {
     case 'this-month': return [month(0), month(1)];
     case 'last-month': return [month(-1), month(0)];
     default: {
-      if (value.includes('T')) { const from = Date.parse(`${value}Z`); return [from, from + (value.length === 16 ? 60_000 : 1)]; }
+      if (value.includes('T')) { const from = Date.parse(`${value}Z`); return [from, from + (value.length === 16 ? MINUTE : 1)]; }
       const [y, m, d] = value.split('-').map(Number) as [number, number, number | undefined];
       return d ? [Date.UTC(y, m - 1, d), Date.UTC(y, m - 1, d + 1)] : [Date.UTC(y, m - 1, 1), Date.UTC(y, m, 1)];
     }
