@@ -7,6 +7,7 @@ import { useTextWidth } from '../hooks/useTextWidth';
 import { cutName, exact, HALO, widest, withMinus } from '../lib/chartText';
 import { gained, neighbour, ranks } from '../lib/ranks';
 import { cn, recipe } from '../lib/recipe';
+import { directionOf, isolate, Isolated } from '../lib/readout';
 import { rankChart as rankChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
 import { useLocale, useMessages } from './LocaleProvider';
@@ -135,17 +136,18 @@ export function RankChart({ ref, label, moments, rows, lowestFirst = false, emph
     const known = [...places[row]!.entries()].filter(([, place]) => place !== null);
     return known.length === 0 ? undefined : { first: known[0]! as [number, number], last: known[known.length - 1]! as [number, number] };
   };
-  const describe = ([row, moment]: readonly [number, number]) => {
+  const describe = ([row, moment]: readonly [number, number], held = (name: string) => name) => {
+    const name = held(names[row]!);
     const place = places[row]![moment];
-    if (place === null || place === undefined) return messages.none(names[row]!, moments[moment]!);
+    if (place === null || place === undefined) return messages.none(name, moments[moment]!);
     const value = rows[row]!.values[moment]!;
-    return messages.point(names[row]!, moments[moment]!, place, withMinus(formatValue ? formatValue(value) : exact(value, locale)));
+    return messages.point(name, moments[moment]!, place, withMinus(formatValue ? formatValue(value) : exact(value, locale)));
   };
   // The first one picked that has a number. With none, it is the one that went up the most, as when nobody picked.
   const picked = emphasis?.map((name) => names.indexOf(name)).find((row) => row >= 0 && ends(row));
   const subject = picked ?? climbed ?? -1;
   const moved = subject < 0 ? undefined : ends(subject);
-  const resting = moved ? messages[picked === undefined ? 'climbed' : 'moved'](names[subject]!, moved.first[1], moved.last[1]) : messages.still;
+  const resting = (held = (name: string) => name) => (moved ? messages[picked === undefined ? 'climbed' : 'moved'](held(names[subject]!), moved.first[1], moved.last[1]) : messages.still);
 
   const leader = places.findIndex((row) => row[last] === 1);
   const start = [subject < 0 ? Math.max(0, leader) : subject, last] as const;
@@ -209,7 +211,7 @@ export function RankChart({ ref, label, moments, rows, lowestFirst = false, emph
 
   return (
     <div ref={ref} data-slot="rank-chart" {...props} dir="ltr" className={styles.root({ className })}>
-      <p id={`${id}-summary`} className="sr-only">{messages.summary(rows.length, moments.length, resting)}</p>
+      <p id={`${id}-summary`} className="sr-only">{messages.summary(rows.length, moments.length, resting())}</p>
       <div ref={frameRef} className={styles.frame()}>
         <svg
           role="grid"
@@ -263,7 +265,7 @@ export function RankChart({ ref, label, moments, rows, lowestFirst = false, emph
           })}
         </svg>
       </div>
-      <p dir="auto" aria-hidden="true" data-part="readout" className={styles.readout()}>{shown ? describe(shown) : resting}</p>
+      <p dir={directionOf(messages.still)} aria-hidden="true" data-part="readout" className={styles.readout()}><Isolated text={shown ? describe(shown, isolate) : resting(isolate)} /></p>
     </div>
   );
 }

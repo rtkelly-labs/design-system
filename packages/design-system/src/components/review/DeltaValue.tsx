@@ -94,7 +94,7 @@ export function DeltaValue(
     return (
       <span ref={ref} data-slot="delta-value" data-state="unmeasured" {...rest} className={cn(base, 'text-content-muted', className)}>
         <span aria-hidden="true">—</span>
-        <span className="sr-only">{messages.notMeasured}</span>
+        <span className="sr-only"><bdi>{messages.notMeasured}</bdi></span>
       </span>
     );
   }
@@ -121,7 +121,7 @@ export function DeltaValue(
       <span ref={ref} data-slot="delta-value" data-state="unchanged" {...rest} className={cn(base, 'text-content-muted', className)}>
         <span dir="auto">{withUnit(after)}</span>
         <span aria-hidden="true">=</span>
-        <span className="sr-only">{messages.unchanged}</span>
+        <span className="sr-only"><bdi>{messages.unchanged}</bdi></span>
       </span>
     );
   }
@@ -133,7 +133,7 @@ export function DeltaValue(
     <span ref={ref} data-slot="delta-value" data-state="changed" data-trend={trend} data-significance={size} {...rest} className={cn(base, 'text-content-primary', className)}>
       <span dir="auto" className="text-content-secondary">{withUnit(before)}</span>
       <span aria-hidden="true" className="text-content-muted rtl:-scale-x-100">→</span>
-      <span className="sr-only">{messages.to}</span>
+      <span className="sr-only"><bdi>{messages.to}</bdi></span>
       <span dir="auto">{withUnit(after)}</span>
       <span dir="auto" data-slot="delta-value-change" className={cn(trendTone(trend, size), (size === 'major' || (trend === 'against' && size !== 'noise')) && 'type-strong')}>
         {signed(change, format)}
@@ -143,7 +143,7 @@ export function DeltaValue(
       {trend ? (
         <>
           <span aria-hidden="true" className={cn('type-note', trendTone(trend, size))}>{change > 0 ? '▲' : '▼'}</span>
-          <span className="sr-only">{messages.trend(trend, direction!)}</span>
+          <span className="sr-only"><bdi>{messages.trend(trend, direction!)}</bdi></span>
         </>
       ) : null}
     </span>

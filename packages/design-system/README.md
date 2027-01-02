@@ -175,6 +175,10 @@ widgets, which cannot read it:
 
 Charts, code, logs and diffs stay left to right.
 
+The `rtl:` variant reads a `dir="rtl"` above it, and stops at a `dir="ltr"`. It does not see a direction the browser works
+out, so text under `dir="auto"` runs its own way and an `rtl:` class in it does nothing. Where a class has to follow the
+text, set `dir` to the direction.
+
 A long word in a heading breaks where its line ends. To break it at a syllable, with a hyphen, set the page's `lang` and
 turn hyphens on. The browser does the splitting, and leaves a language it has no word list for as it was:
 
