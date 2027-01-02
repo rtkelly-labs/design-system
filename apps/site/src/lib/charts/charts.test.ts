@@ -372,7 +372,7 @@ test('what is usual is offered where there is enough to say so, and is then on t
       const [trend, line] = spec.props.series as { usual?: [number, number | null][]; points: unknown[] }[];
       assert.equal(trend!.usual, undefined);
       assert.equal(line!.usual!.length, line!.points.length);
-      assert.ok(line!.usual!.filter(([, low]) => low !== null).length >= line!.usual!.length / 2);
+      assert.ok(line!.usual!.filter(([, low]) => low !== null).length >= line!.usual!.length / 3);
       const code = codeOf(spec, '');
       assert.match(code, /usual: usualRange\(line\.points/);
       assert.equal(/every: (.+?) \}/.exec(code)?.[1], every);

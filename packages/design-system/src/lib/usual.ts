@@ -8,7 +8,7 @@ import { cleanPoints, lowerBound, pointsInRange, type TimeSeriesPoint, type Time
 
 const DAY = 86_400_000;
 /** Fewer earlier days than this do not say what is usual. */
-const FEWEST = 4;
+const FEWEST = 5;
 /** A few days never show all that is usual, so the fewer there are, the wider the range. At 8, about one ordinary sample in 20 is outside it after five days, and one in 50 after ten. */
 const FEW = 8;
 /** What was usual long ago may not be now. */
@@ -19,7 +19,7 @@ const NEAR = 1 / 96;
 /**
  * The range that a series is usually in at each of its samples, for its `usual`. It is worked out from one sample for each
  * of the ten days before: the nearest to the same time, within a quarter of an hour. It goes by the middle half of them, so
- * a bad day does not make the next one usual. The fewer days there are, the wider it is, and it is not known until there are four.
+ * a bad day does not make the next one usual. The fewer days there are, the wider it is, and it is not known until there are five.
  *
  * @param every After how long it repeats, in milliseconds. Default a day. Give a week where weekends differ, or for one
  * sample a day.

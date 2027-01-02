@@ -398,9 +398,11 @@ describe('TimeSeriesChart', () => {
       });
 
       it('leaves a gap that starts at the moment of a known range', () => {
-        const broken = [{ id: 'a', label: 'a', points: [[t(25), 15]] as const, usual: [[t(50), 10, 20], [t(30), 10, 20], [t(30), null, null], [t(20), 10, 20], [t(10), 10, 20]] as const }];
-        const { container } = render(<TimeSeriesChart series={broken} range={range} />);
-        expect(container.querySelector('[data-part="usual"]')!.getAttribute('d')!.match(/M/g)).toHaveLength(2);
+        const broken = [{ id: 'a', label: 'a', points: [50, 30, 25, 20, 10].map((ago) => [t(ago), 15] as const), usual: [[t(50), 10, 20], [t(30), 10, 20], [t(30), null, null], [t(20), 10, 20], [t(10), 10, 20]] as const }];
+        const { container } = render(<TimeSeriesChart series={broken} range={range} points="all" />);
+        const [from, known, , again, to] = [...container.querySelectorAll('[data-part="point"]')].map((dot) => Number(dot.getAttribute('cx')));
+        const pieces = container.querySelector('[data-part="usual"]')!.getAttribute('d')!.split('M').slice(1).map((piece) => [...piece.matchAll(/(-?[\d.]+),/g)].map(([, x]) => Number(x)));
+        expect(pieces.map((xs) => [Math.min(...xs), Math.max(...xs)])).toEqual([[from, known], [again, to]]);
       });
 
       it('draws the band where it says the usual is, on any axis and curve', () => {

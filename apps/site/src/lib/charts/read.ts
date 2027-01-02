@@ -60,12 +60,12 @@ export function moment(text: unknown): number {
 export const fewestFirst = ({ fields }: Facts) => fields.filter((field) => field.kind === 'name' || field.kind === 'place').slice(0, 2).sort((a, b) => a.distinct - b.distinct).map((field) => field.name) as [string, string];
 
 const DAY = 86_400_000;
-/** After how long rows like these repeat: a day, or a week where each is a day. Only where half of them have four like them before. */
+/** After how long rows like these repeat: a day, or a week where each is a day. Only where a third of them have enough like them before. */
 function cycleOf(rows: readonly Row[], time: string | undefined): number | undefined {
   const moments = time ? [...new Set(rows.map((row) => moment(row[time])))].filter(Number.isFinite).sort((a, b) => a - b) : [];
   if (moments.length < 2) return undefined;
   const step = median(moments.slice(1).map((at, i) => at - moments[i]!));
-  return [DAY, 7 * DAY].find((every) => step < every && usualRange(moments.map((at) => [at, 1] as const), { every }).filter(([, low]) => low !== null).length * 2 >= moments.length);
+  return [DAY, 7 * DAY].find((every) => step < every && usualRange(moments.map((at) => [at, 1] as const), { every }).filter(([, low]) => low !== null).length * 3 >= moments.length);
 }
 
 /** Counts what there is in rows that are laid out as `shape`. Every row is an object with the same keys. */

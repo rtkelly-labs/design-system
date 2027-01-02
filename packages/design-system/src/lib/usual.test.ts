@@ -24,15 +24,20 @@ describe('usualRange', () => {
     }
   });
 
-  it('is not known in the first four days', () => {
-    const usual = usualRange(hourly(5, () => 10));
-    expect(usual.slice(0, 24 * 4).every(([, low, high]) => low === null && high === null)).toBe(true);
-    expect(usual.at(-1)).toEqual([START + (5 * 24 - 1) * HOUR, 10, 10]);
+  it('is not known in the first five days', () => {
+    const usual = usualRange(hourly(6, () => 10));
+    expect(usual.slice(0, 24 * 5).every(([, low, high]) => low === null && high === null)).toBe(true);
+    expect(usual.at(-1)).toEqual([START + (6 * 24 - 1) * HOUR, 10, 10]);
   });
 
   it('does not take one bad day for a usual one', () => {
     const usual = usualRange(hourly(8, (hour, day) => (day === 6 ? 5000 : 100 + ((day + hour) % 5))));
     expect(usual.at(-1)![2]).toBeLessThan(120);
+    // However few days there are, and whichever it was.
+    for (let count = 2; count <= 12; count += 1) for (let bad = 0; bad < count; bad += 1) {
+      const daily = Array.from({ length: count + 1 }, (_, day) => [START + day * 24 * HOUR, day === bad ? 5000 : 100] as const);
+      expect([null, 100], `day ${bad} of ${count}`).toContain(usualRange(daily).at(-1)![2]);
+    }
   });
 
   it('seldom leaves out an ordinary sample, however few days there are', () => {
@@ -40,7 +45,7 @@ describe('usualRange', () => {
     let seed = 7;
     const roll = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     const sets = Array.from({ length: 20 }, () => hourly(11, () => 100 + roll() + roll() + roll()) as (readonly [number, number])[]);
-    for (let day = 4; day <= 10; day += 1) {
+    for (let day = 5; day <= 10; day += 1) {
       const outside = sets.flatMap((set) => usualRange(set).slice(day * 24, (day + 1) * 24).map(([, low, high], i) => { const now = set[day * 24 + i]![1]; return now < low! || now > high!; }));
       expect(outside.filter(Boolean).length / outside.length, `after ${day} days`).toBeLessThan(0.08);
     }
