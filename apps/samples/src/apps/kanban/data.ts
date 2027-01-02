@@ -1,3 +1,5 @@
+import { MONTHS } from '../../constants/calendar';
+
 /**
  * Seeded board fixture. Fixed "today" and hand-formatted dates: no Date.now,
  * no toLocaleString, so server and client render the same markup.
@@ -50,8 +52,6 @@ export const LABELS: Record<LabelId, { text: string }> = {
   a11y: { text: 'a11y' },
   perf: { text: 'perf' },
 };
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export function formatDue(iso: string): string {
   const [, m, d] = iso.split('-').map(Number);

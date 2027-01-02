@@ -1,7 +1,7 @@
 import type { Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '898c80d61a4a',
+  reviewed: '1691ac19d78a',
   entries: {
     TimeSeriesChart: {
       summary: 'Lines or areas over time, with thresholds, notes and a legend that hides series.',

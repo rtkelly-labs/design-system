@@ -1,14 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TimeRangePicker, TimeRangeProvider, useTimeCursor, useTimeRange } from '../components/TimeRange';
 import { formatClock } from '../lib/timeRange';
+import { EXAMPLE_NOW } from '../constants/examples';
+import { MINUTE } from '../constants/time';
 
-const NOW = Date.UTC(2026, 9, 22, 14, 0);
 
 const meta: Meta<typeof TimeRangePicker> = {
   title: 'Components/Data/TimeRangePicker',
   component: TimeRangePicker,
   tags: ['autodocs', 'preview'],
-  decorators: [(Story) => <TimeRangeProvider now={NOW}><Story /></TimeRangeProvider>],
+  decorators: [(Story) => <TimeRangeProvider now={EXAMPLE_NOW}><Story /></TimeRangeProvider>],
   parameters: {
     docs: {
       description: {
@@ -31,7 +32,7 @@ function ZoomDemo() {
   return (
     <div className="flex flex-col gap-3">
       <TimeRangePicker />
-      <button type="button" className="w-fit cursor-pointer border border-edge-default px-2 py-1 font-mono text-xs" onClick={() => state.setRange({ from: NOW - 40 * 60_000, to: NOW - 22 * 60_000 })}>
+      <button type="button" className="w-fit cursor-pointer border border-edge-default px-2 py-1 font-mono text-xs" onClick={() => state.setRange({ from: EXAMPLE_NOW - 40 * MINUTE, to: EXAMPLE_NOW - 22 * MINUTE })}>
         Zoom to 13:20–13:38, as a chart brush would
       </button>
     </div>

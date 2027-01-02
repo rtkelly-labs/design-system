@@ -1,6 +1,6 @@
 import type { Intent, Said } from './bridge';
+import { INTENTS } from '../constants/intents';
 
-const INTENTS: readonly string[] = ['info', 'success', 'warning', 'danger'] satisfies Intent[];
 
 /**
  * Calls back with every toast this page shows from now on.

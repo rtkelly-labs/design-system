@@ -1,6 +1,7 @@
 import { usualRange } from '@umbound/design-system';
 import { median } from './maths.ts';
 import type { Facts, Field, Kind, Row, Shape } from './tree.ts';
+import { DAY } from '../../constants/time.ts';
 
 const TIME = /^\d{4}-\d{2}(-\d{2}([T ]\d{2}:\d{2}(:\d{2}([.,]\d+)?)?\s?(Z|UTC|GMT|[+-]\d{2}(:?\d{2})?)?)?)?$|^\d{2}:\d{2}$/;
 /** Written like a moment, and one there is: not the 30th of February, which would be read as the 2nd of March. */
@@ -59,7 +60,6 @@ export function moment(text: unknown): number {
 /** The two names of these rows, the one with fewer different values first. */
 export const fewestFirst = ({ fields }: Facts) => fields.filter((field) => field.kind === 'name' || field.kind === 'place').slice(0, 2).sort((a, b) => a.distinct - b.distinct).map((field) => field.name) as [string, string];
 
-const DAY = 86_400_000;
 /** After how long rows like these repeat: a day, or a week where each is a day. Only where a third of them have enough like them before. */
 function cycleOf(rows: readonly Row[], time: string | undefined): number | undefined {
   const moments = time ? [...new Set(rows.map((row) => moment(row[time])))].filter(Number.isFinite).sort((a, b) => a - b) : [];

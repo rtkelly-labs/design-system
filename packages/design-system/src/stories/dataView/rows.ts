@@ -1,4 +1,5 @@
 import type { Field, Row } from './query';
+import { MINUTE } from '../../constants/time';
 
 /** The clock of the sample. Fixed, so "last week" is the same week on every visit. */
 export const NOW = Date.UTC(2026, 11, 23, 15, 40);
@@ -77,7 +78,7 @@ export const RUNS: readonly Run[] = (() => {
     const roll = next();
     const status = i < 5 ? (['running', 'needs-you', 'running', 'failed', 'passed'] as const)[i]! : roll < 0.71 ? 'passed' : roll < 0.89 ? 'failed' : roll < 0.97 ? 'cancelled' : 'needs-you';
     const seconds = Math.max(8, Math.round(base[workflow]! * (0.55 + next() * next() * 2.6) * (status === 'cancelled' ? 0.4 : 1)));
-    time -= Math.round((next() * next() * 130 + 2) * 60_000);
+    time -= Math.round((next() * next() * 130 + 2) * MINUTE);
     const made: Run = {
       id: `R-${48213 - i}`, status, repo: pick(['oxbow', 'oxbow', 'rig', 'rig', 'diffra', 'docs', 'blog', 'hearth']), workflow,
       branch: workflow === 'release' ? 'main' : next() < 0.12 ? 'main' : `${pick(KINDS)}/${pick(TOPICS)}`,

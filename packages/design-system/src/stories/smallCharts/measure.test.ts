@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { DAY, axisOf, group, inOrder, middle, quantile, tally } from './measure';
+import { axisOf, group, inOrder, middle, quantile, tally } from './measure';
 import { reach } from './Plot';
 import { valueText } from './Strips';
 import { fold } from './ShareBar';
+import { DAY } from '../../constants/time';
 
 let seed = 11;
 const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;

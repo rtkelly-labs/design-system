@@ -6,6 +6,7 @@
  * What the columns are about is told from their names, because people ask different things of different data. A
  * duration is skewed, so its average hides the slow ones. Sales add up, and a duration does not.
  */
+import { DAY } from '../../constants/time.ts';
 import { mean, median, quantile, sum } from './maths.ts';
 import { describe, fewestFirst, given, LINK, moment, type Kinds, type Reading } from './read.ts';
 import type { Facts, Row, Says, Shape } from './tree.ts';
@@ -167,14 +168,14 @@ function possible(reading: Reading, columns: Columns): Question[] {
 }
 
 /** The shortest there are, so that January to March is three months and 2017 to 2019 is three years. */
-const [MONTH, YEAR] = [28 * 86_400_000, 365 * 86_400_000];
-const SIZES: readonly (readonly [Every, number])[] = [['minute', 60_000], ['five minutes', 300_000], ['hour', 3_600_000], ['day', 86_400_000], ['week', 604_800_000], ['month', MONTH], ['year', YEAR]];
+const [MONTH, YEAR] = [28 * DAY, 365 * DAY];
+const SIZES: readonly (readonly [Every, number])[] = [['minute', 60_000], ['five minutes', 300_000], ['hour', 3_600_000], ['day', DAY], ['week', 604_800_000], ['month', MONTH], ['year', YEAR]];
 /** The steps that give between 3 and 200 points, for moments written as finely as these. */
 export function everies(times: readonly string[]): Every[] {
   const at = times.map(moment).filter(Number.isFinite);
   if (at.length === 0) return [];
   const [from, to] = [at.reduce((a, b) => Math.min(a, b)), at.reduce((a, b) => Math.max(a, b))];
-  const finest = times.some((time) => time.includes(':')) ? 0 : times.some((time) => /^\d{4}-\d{2}-\d{2}/.test(time)) ? 86_400_000 : times.every((time) => /^\d{4}$/.test(time)) ? YEAR : MONTH;
+  const finest = times.some((time) => time.includes(':')) ? 0 : times.some((time) => /^\d{4}-\d{2}-\d{2}/.test(time)) ? DAY : times.every((time) => /^\d{4}$/.test(time)) ? YEAR : MONTH;
   return SIZES.filter(([, size]) => size >= finest && (to - from) / size >= 2 && (to - from) / size <= 200).map(([name]) => name);
 }
 /** The start of the step a moment is in, written as a file would. Weeks start on a Monday. */
@@ -184,10 +185,10 @@ export function startOf(time: string, every: Every): string {
   if (every === 'month' || every === 'year') return new Date(at).toISOString().slice(0, every === 'year' ? 4 : 7);
   const size = SIZES.find(([name]) => name === every)![1];
   // The first of January 1970 was a Thursday.
-  const shift = every === 'week' ? 3 * 86_400_000 : 0;
+  const shift = every === 'week' ? 3 * DAY : 0;
   const start = new Date(Math.floor((at + shift) / size) * size - shift).toISOString();
   // A file with only times of day has no day to speak of.
-  return size >= 86_400_000 ? start.slice(0, 10) : start.slice(time.length === 5 ? 11 : 0, 16);
+  return size >= DAY ? start.slice(0, 10) : start.slice(time.length === 5 ? 11 : 0, 16);
 }
 function next(start: string, every: Every): string {
   if (every === 'month') { const at = new Date(moment(start)); return new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth() + 1)).toISOString().slice(0, 7); }

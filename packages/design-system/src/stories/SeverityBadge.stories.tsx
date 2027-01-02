@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { SeverityBadge } from '../components/SeverityBadge';
 import type { AlertSeverity, AlertState, Severity } from '../lib/severity';
+import { ALERT_STATE_ORDER } from '../components/AlertList';
+import { SEVERITY_ORDER } from '../constants/severity';
 
 const meta: Meta<typeof SeverityBadge> = {
   title: 'Components/Feedback/SeverityBadge',
@@ -31,20 +33,18 @@ export const LogLevels: Story = {
 
 /** Alert lifecycle states. */
 export const AlertStates: Story = {
-  render: () => row(['firing', 'pending', 'acknowledged', 'silenced', 'resolved']),
+  render: () => row(ALERT_STATE_ORDER),
   parameters: { docs: { description: { story: 'Firing is danger, pending is warning, acknowledged and silenced are quiet, resolved is success.' } } },
 };
 
-const STATES: readonly AlertState[] = ['firing', 'pending', 'acknowledged', 'silenced', 'resolved'];
-const SEVERITIES: readonly AlertSeverity[] = ['critical', 'warning', 'info'];
 
 /** One badge for how bad an alert is and how live it is. */
 export const SeverityWithState: Story = {
   render: () => (
     <div className="flex flex-col gap-2">
-      {STATES.map((state) => (
+      {ALERT_STATE_ORDER.map((state) => (
         <div key={state} className="flex flex-wrap gap-2">
-          {SEVERITIES.map((severity) => <SeverityBadge key={severity} severity={severity} state={state} />)}
+          {SEVERITY_ORDER.map((severity) => <SeverityBadge key={severity} severity={severity} state={state} />)}
         </div>
       ))}
     </div>

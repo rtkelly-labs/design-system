@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '6e43de07d841',
+  reviewed: 'dc899c50fff0',
   entries: {
     LatencyHistogram: {
       summary: 'How many requests took how long, with percentiles and a target.',

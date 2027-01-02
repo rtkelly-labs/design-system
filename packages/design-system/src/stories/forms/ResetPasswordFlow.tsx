@@ -7,6 +7,7 @@ import { Input } from '../../components/Input';
 import { Link } from '../../components/Link';
 import { useOptionalToast } from '../../components/Toast';
 import { AuthFrame, looksLikeEmail, respondAfter } from './AuthFrame';
+import { EXAMPLE_PASSWORD } from '../../constants/examples';
 
 // Forgotten / reset password (#252): multi-step state, a confirmation between
 // the steps, and a success reported by `Toast` as well as on the page.
@@ -20,7 +21,6 @@ import { AuthFrame, looksLikeEmail, respondAfter } from './AuthFrame';
 
 export type ResetStep = 'request' | 'sent' | 'choose' | 'done';
 
-const MIN_PASSWORD = 12;
 
 export interface ResetPasswordFlowProps {
   /** The step to open on. The flow moves on from there. */
@@ -67,7 +67,7 @@ export function ResetPasswordFlow({
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>(() =>
     failing
       ? {
-          password: `Password must be ${MIN_PASSWORD} characters or more`,
+          password: `Password must be ${EXAMPLE_PASSWORD} characters or more`,
           confirm: 'Enter the same password in both fields',
         }
       : {},
@@ -121,8 +121,8 @@ export function ResetPasswordFlow({
     event.preventDefault();
     const found: Partial<Record<Field, string>> = {};
     if (!password) found.password = 'Enter a new password';
-    else if (password.length < MIN_PASSWORD) {
-      found.password = `Password must be ${MIN_PASSWORD} characters or more`;
+    else if (password.length < EXAMPLE_PASSWORD) {
+      found.password = `Password must be ${EXAMPLE_PASSWORD} characters or more`;
     }
     if (!confirm) found.confirm = 'Enter the new password again';
     else if (confirm !== password) found.confirm = 'Enter the same password in both fields';
@@ -202,7 +202,7 @@ export function ResetPasswordFlow({
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            helperText={`At least ${MIN_PASSWORD} characters`}
+            helperText={`At least ${EXAMPLE_PASSWORD} characters`}
             error={errors.password}
           />
           <Input

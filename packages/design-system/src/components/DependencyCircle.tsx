@@ -10,13 +10,13 @@ import { recipe } from '../lib/recipe';
 import { dependencyCircle as dependencyCircleMessages } from '../messages/en/observability';
 import type { Labels, MessagesOf } from '../messages/messages';
 import { useMessages } from './LocaleProvider';
+import { DIMMED } from '../constants/drawing';
 
 /** 13-unit Barlow for a node and 14-unit bold for a heading, so a character is about this wide. */
 const CHAR = { node: 6.8, group: 7.8 };
 /** From the rim to the start of a label. */
 const LABEL_GAP = 10;
 const LABEL_HEIGHT = 22;
-const DIM = 0.25;
 /** A drawing wider than this shrinks no further than it, and scrolls. A narrower one shrinks to fit, until the reader asks for larger text. */
 const MIN_WIDTH = 672;
 
@@ -284,7 +284,7 @@ export function DependencyCircle(
                     data-to={link.to}
                     data-mutual={link.mutual || undefined}
                     data-inferred={link.inferred || undefined}
-                    opacity={dimmed ? DIM : undefined}
+                    opacity={dimmed ? DIMMED : undefined}
                   >
                     <path
                       d={link.path}
@@ -322,7 +322,7 @@ export function DependencyCircle(
                       aria-pressed={variant.selected}
                       aria-label={describe(slot)}
                       transform={`translate(${x} ${y}) rotate(${Math.round((slot.angle + (flipped ? 90 : -90)) * 100) / 100})`}
-                      opacity={selected && !lit.has(slot.id) ? DIM : undefined}
+                      opacity={selected && !lit.has(slot.id) ? DIMMED : undefined}
                       className={styles.item()}
                       onClick={() => setSelectedId(slot.id)}
                       onKeyDown={(event) => onKeyDown(event, index)}

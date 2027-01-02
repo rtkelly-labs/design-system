@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { IncidentTimeline, type IncidentEvent } from '../components/IncidentTimeline';
+import { EXAMPLE_NOW } from '../constants/examples';
 
-const now = Date.UTC(2026, 9, 22, 14, 0);
 const at = (hour: number, minute: number) => Date.UTC(2026, 9, 22, hour, minute);
 
 const resolved: IncidentEvent[] = [
@@ -24,7 +24,7 @@ const meta: Meta<typeof IncidentTimeline> = {
   title: 'Components/Data/IncidentTimeline',
   component: IncidentTimeline,
   tags: ['autodocs', 'preview'],
-  args: { now },
+  args: { now: EXAMPLE_NOW },
   parameters: {
     docs: {
       description: {
@@ -43,10 +43,10 @@ export const Resolved: Story = {
   parameters: { docs: { description: { story: 'Alert, declaration, acknowledgement, diagnosis, a rollback deploy, mitigation and resolution: every milestone in the summary strip is filled in.' } } },
 };
 
-/** Still open: the status reads ongoing, timed to `now`. */
+/** Still open: the status reads ongoing, timed to `EXAMPLE_NOW`. */
 export const Ongoing: Story = {
   args: { title: 'Replica lag on postgres', severity: 'warning', events: ongoing },
-  parameters: { docs: { description: { story: 'Acknowledged but not yet mitigated: the missing milestones read `—` and the duration runs to the fixed `now`, 42 minutes after the alert.' } } },
+  parameters: { docs: { description: { story: 'Acknowledged but not yet mitigated: the missing milestones read `—` and the duration runs to the fixed `EXAMPLE_NOW`, 42 minutes after the alert.' } } },
 };
 
 /** One event, no header. */

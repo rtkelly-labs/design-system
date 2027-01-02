@@ -46,7 +46,6 @@ import { addDays, differenceInCalendarDays, format, getDate, getISODay, getMonth
 
 export const MIN_DAY = 1440;
 
-export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 // Days are whole days since the epoch, so the layouts can add and compare them as numbers.

@@ -5,10 +5,10 @@
 import { percentiles } from './latency';
 import type { TimeRange } from './timeRange';
 import { cleanPoints, lowerBound, pointsInRange, type TimeSeriesPoint, type TimeSeriesUsual } from './timeSeries';
+import { DAY } from '../constants/time';
 
-const DAY = 86_400_000;
 /** Fewer earlier days than this do not say what is usual. */
-const FEWEST = 5;
+const FEWEST_DAYS = 5;
 /** A few days never show all that is usual, so the fewer there are, the wider the range. At 8, about one ordinary sample in 20 is outside it after five days, and one in 50 after ten. */
 const FEW = 8;
 /** What was usual long ago may not be now. */
@@ -42,7 +42,7 @@ export function usualRange(points: readonly TimeSeriesPoint[], { every = DAY }: 
       const nearest = before && (!after || at - before[0] <= after[0] - at) ? before : after;
       return nearest && Math.abs(nearest[0] - at) <= every * NEAR ? [nearest[1]] : [];
     });
-    if (earlier.length < FEWEST) return [time, null, null];
+    if (earlier.length < FEWEST_DAYS) return [time, null, null];
     const [q1, q3] = percentiles(earlier, [25, 75]) as [number, number];
     const reach = 1.5 * (1 + FEW / earlier.length) * (q3 - q1);
     // What was never below zero is not usually below zero.

@@ -1,3 +1,4 @@
+import path from 'node:path';
 import tseslint from 'typescript-eslint';
 import tailwindcss from 'eslint-plugin-tailwindcss';
 import storybook from 'eslint-plugin-storybook';
@@ -7,6 +8,7 @@ import noEffect from 'eslint-plugin-react-you-might-not-need-an-effect';
 
 import { authoredClasses } from './scripts/authored-classes.mjs';
 import { composition } from './scripts/eslint-composition-rule.mjs';
+import { oneConstant } from './scripts/eslint-constant-rule.mjs';
 import { onceAPage } from './scripts/eslint-once-rule.mjs';
 import { stableSubscribe } from './scripts/eslint-subscribe-rule.mjs';
 import { noColourLiterals } from './scripts/eslint-token-rule.mjs';
@@ -54,7 +56,7 @@ import { noColourLiterals } from './scripts/eslint-token-rule.mjs';
  */
 
 // One object: flat config refuses the same plugin name given twice as different objects.
-const designSystem = { rules: { 'no-colour-literals': noColourLiterals, 'stable-subscribe': stableSubscribe, composition, 'once-a-page': onceAPage } };
+const designSystem = { rules: { 'no-colour-literals': noColourLiterals, 'stable-subscribe': stableSubscribe, 'one-constant': oneConstant, composition, 'once-a-page': onceAPage } };
 
 export default tseslint.config(
   // First, so that the rules below win: it switches `rules-of-hooks` off in
@@ -160,6 +162,19 @@ export default tseslint.config(
     },
     plugins: { 'design-system': designSystem },
     rules: { 'design-system/stable-subscribe': 'error' },
+  },
+
+  {
+    // What two modules need is in `src/constants`. At zero, so an error. The apps' configs use it too.
+    name: 'design-system/one-constant',
+    files: ['src/**/*.{ts,tsx}'],
+    languageOptions: {
+      parser: tseslint.parser,
+      parserOptions: { ecmaFeatures: { jsx: true } },
+    },
+    plugins: { 'design-system': designSystem },
+    // Each generated background chooses its own numbers, and two that are equal have nothing to do with each other.
+    rules: { 'design-system/one-constant': ['error', { root: path.join(import.meta.dirname, 'src'), ignores: ['lib/backgrounds/generators/'] }] },
   },
 
   {

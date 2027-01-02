@@ -3,6 +3,7 @@ import { RunTree } from '../components/RunTree';
 import { useTraceReplay } from '../hooks/useTraceReplay';
 import { buildTrace, replayTrace, type TraceSpanInput } from '../lib/trace';
 import { AGENT_RUN_NOW, agentRunTrace, samplePrice } from './traceFixtures';
+import { MINUTE } from '../constants/time';
 
 const meta: Meta<typeof RunTree> = {
   title: 'Components/Data/RunTree',
@@ -44,7 +45,7 @@ export const FailedBranch: Story = {
 export const Many: Story = {
   args: {
     spans: [
-      { id: 'root', name: 'Audit every package', start: 0, end: 60_000, attributes: op('invoke_agent', 'auditor') },
+      { id: 'root', name: 'Audit every package', start: 0, end: MINUTE, attributes: op('invoke_agent', 'auditor') },
       ...Array.from({ length: 13 }, (_, lead): TraceSpanInput[] => [
         { id: `l${lead}`, parentId: 'root', name: `Audit package ${lead + 1}`, start: lead * 1000, end: lead * 1000 + 30_000, attributes: op('invoke_agent', `lead-${lead + 1}`) },
         { id: `l${lead}a`, parentId: `l${lead}`, name: 'Check licences', start: lead * 1000 + 100, end: lead * 1000 + 9000, attributes: op('invoke_agent', 'licences') },

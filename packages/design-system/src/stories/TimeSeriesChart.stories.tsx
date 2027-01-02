@@ -9,11 +9,11 @@ import {
   type TimeSeriesChartProps,
   type TimeSeriesThreshold,
 } from '../components/TimeSeriesChart';
+import { EXAMPLE_NOW } from '../constants/examples';
+import { HOUR, MINUTE } from '../constants/time';
 
 /** A fixed clock, so every story renders the same frame. */
-const NOW = Date.UTC(2026, 9, 22, 14, 0);
-const MINUTE = 60_000;
-const HOUR_RANGE = { from: NOW - 60 * MINUTE, to: NOW };
+const HOUR_RANGE = { from: EXAMPLE_NOW - 60 * MINUTE, to: EXAMPLE_NOW };
 
 /** mulberry32: a tiny seeded PRNG — the same numbers on every run, so the stories are deterministic. */
 function prng(seed: number) {
@@ -55,15 +55,15 @@ function throughputSeries(now: number, minutes = 60): TimeSeries[] {
   ];
 }
 
-const LATENCY = latencySeries(NOW);
-const THROUGHPUT = throughputSeries(NOW);
+const LATENCY = latencySeries(EXAMPLE_NOW);
+const THROUGHPUT = throughputSeries(EXAMPLE_NOW);
 const SLO: TimeSeriesThreshold[] = [
   { value: 500, label: 'SLO p99', intent: 'danger' },
   { value: 350, label: 'Warn', intent: 'warning' },
 ];
 const DEPLOYS: TimeSeriesAnnotation[] = [
-  { time: NOW - 27 * MINUTE, label: 'deploy v4.12', intent: 'info' },
-  { time: NOW - 17 * MINUTE, label: 'rollback', intent: 'warning' },
+  { time: EXAMPLE_NOW - 27 * MINUTE, label: 'deploy v4.12', intent: 'info' },
+  { time: EXAMPLE_NOW - 17 * MINUTE, label: 'rollback', intent: 'warning' },
 ];
 
 const select = (options: readonly string[], description: string) => ({ control: 'select' as const, options, description });
@@ -131,11 +131,10 @@ export const CloseTogether: Story = {
   args: {
     ...Latency.args,
     thresholds: [{ value: 500, label: 'SLO p99', intent: 'danger' }, { value: 480, label: 'Warn', intent: 'warning' }, { value: 440, label: 'Budget', intent: 'warning' }],
-    annotations: [{ time: NOW - 27 * MINUTE, label: 'deploy v4.12' }, { time: NOW - 24 * MINUTE, label: 'flag on' }, { time: NOW - 22 * MINUTE, label: 'rollback', intent: 'warning' }],
+    annotations: [{ time: EXAMPLE_NOW - 27 * MINUTE, label: 'deploy v4.12' }, { time: EXAMPLE_NOW - 24 * MINUTE, label: 'flag on' }, { time: EXAMPLE_NOW - 22 * MINUTE, label: 'rollback', intent: 'warning' }],
   },
 };
 
-const HOUR = 60 * MINUTE;
 /** Orders in each hour of ten days. They follow the day, and on the last one they fall from eleven until two. */
 const ORDERS = (() => {
   const random = prng(31);
@@ -176,7 +175,7 @@ export const Throughput: Story = {
 
 function SharedCursorDemo() {
   return (
-    <TimeRangeProvider now={NOW}>
+    <TimeRangeProvider now={EXAMPLE_NOW}>
       <div className="flex flex-col gap-4">
         <TimeRangePicker />
         <TimeSeriesChart title="Latency" series={LATENCY} unit="ms" thresholds={SLO} height={180} />

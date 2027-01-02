@@ -7,6 +7,7 @@ import { Input } from '../components/Input';
 import { NerdIcon } from '../components/NerdIcon';
 import { Select } from '../components/Select';
 import { Tag } from '../components/Tag';
+import { EXAMPLE_PEOPLE } from '../constants/examples';
 
 const meta: Meta<typeof Inline> = {
   title: 'Foundations/Inline',
@@ -17,11 +18,6 @@ const meta: Meta<typeof Inline> = {
 
 export default meta;
 type Story = StoryObj<typeof Inline>;
-
-const PEOPLE = [
-  { value: 'all', label: 'Everyone' },
-  { value: 'rk', label: 'RK' },
-];
 
 /**
  * A row that declares its step once. Every control in it is told nothing, and
@@ -36,7 +32,7 @@ export const Default: Story = {
         <Input aria-label="Filter" type="search" placeholder="id or title" />
       </div>
       <div className="w-40">
-        <Select aria-label="Assignee" options={PEOPLE} defaultValue="all" />
+        <Select aria-label="Assignee" options={EXAMPLE_PEOPLE} defaultValue="all" />
       </div>
       <Button variant="primary">Add</Button>
       <Button square aria-label="Settings">
@@ -77,7 +73,7 @@ export const FieldRow: Story = {
         <Input label="Title" placeholder="card title" helperText="Shown on the board" />
       </div>
       <div className="w-48">
-        <Select label="Assignee" options={PEOPLE} defaultValue="all" error="Pick a person" />
+        <Select label="Assignee" options={EXAMPLE_PEOPLE} defaultValue="all" error="Pick a person" />
       </div>
       <FieldAction>
         <Button variant="primary">Add</Button>

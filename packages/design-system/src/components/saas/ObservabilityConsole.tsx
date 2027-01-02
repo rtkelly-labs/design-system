@@ -26,12 +26,12 @@ import {
   OBSERVABILITY_FILTER_FIELDS,
   OBSERVABILITY_INCIDENT,
   OBSERVABILITY_LOGS,
-  OBSERVABILITY_NOW,
   OBSERVABILITY_SPANS,
   OBSERVABILITY_STATS,
   OBSERVABILITY_TRACES,
   THROUGHPUT_SERIES,
 } from './observabilityData';
+import { EXAMPLE_NOW } from '../../constants/examples';
 
 export type ObservabilityView = 'overview' | 'logs' | 'traces' | 'services' | 'alerts';
 
@@ -116,7 +116,7 @@ function Overview({ onOpenTrace, onOpenAlerts }: { onOpenTrace: (id: string) => 
             <h2 className={HEADING}>Alerts</h2>
             <button type="button" onClick={onOpenAlerts} className="cursor-pointer type-note text-accent-primary underline underline-offset-2">All alerts →</button>
           </div>
-          <AlertList alerts={OBSERVABILITY_ALERTS} now={OBSERVABILITY_NOW} heading="Active and recent" />
+          <AlertList alerts={OBSERVABILITY_ALERTS} now={EXAMPLE_NOW} heading="Active and recent" />
         </section>
         <section aria-label="Warnings and errors" className={OPEN_SECTION}>
           <h2 className={HEADING}>Warnings and errors</h2>
@@ -220,7 +220,7 @@ export function ObservabilityConsole({ ref, defaultView = 'overview', view: aske
   const current = PAGES.find((item) => item.id === view)!;
 
   return (
-    <TimeRangeProvider now={OBSERVABILITY_NOW} defaultPresetId="1h">
+    <TimeRangeProvider now={EXAMPLE_NOW} defaultPresetId="1h">
       <AppShell
         ref={ref}
         data-slot="observability-console"
@@ -238,7 +238,7 @@ export function ObservabilityConsole({ ref, defaultView = 'overview', view: aske
         <ShellPage
           ref={page}
           title={current.label}
-          context={<><TimeRangePicker className="max-w-none flex-nowrap" /><FreshnessIndicator updatedAt={OBSERVABILITY_NOW - 8_000} now={OBSERVABILITY_NOW} live /></>}
+          context={<><TimeRangePicker className="max-w-none flex-nowrap" /><FreshnessIndicator updatedAt={EXAMPLE_NOW - 8_000} now={EXAMPLE_NOW} live /></>}
         >
             {view === 'overview' ? <Overview onOpenTrace={openTrace} onOpenAlerts={() => show('alerts')} /> : null}
             {view === 'logs' ? <Logs onOpenTrace={openTrace} /> : null}
@@ -251,9 +251,9 @@ export function ObservabilityConsole({ ref, defaultView = 'overview', view: aske
             ) : null}
             {view === 'alerts' ? (
               <div className="grid gap-4 xl:grid-cols-2">
-                <section aria-label="Alerts" className={OPEN_SECTION}><AlertList alerts={OBSERVABILITY_ALERTS} now={OBSERVABILITY_NOW} defaultSelectedId="a1" /></section>
+                <section aria-label="Alerts" className={OPEN_SECTION}><AlertList alerts={OBSERVABILITY_ALERTS} now={EXAMPLE_NOW} defaultSelectedId="a1" /></section>
                 <section aria-label="Incident" className={OPEN_SECTION}>
-                  <IncidentTimeline title={OBSERVABILITY_INCIDENT.title} severity={OBSERVABILITY_INCIDENT.severity} events={OBSERVABILITY_INCIDENT.events} now={OBSERVABILITY_NOW} />
+                  <IncidentTimeline title={OBSERVABILITY_INCIDENT.title} severity={OBSERVABILITY_INCIDENT.severity} events={OBSERVABILITY_INCIDENT.events} now={EXAMPLE_NOW} />
                 </section>
               </div>
             ) : null}
