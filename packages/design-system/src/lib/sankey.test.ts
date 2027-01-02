@@ -15,6 +15,11 @@ describe('layOutFlows', () => {
     expect(loops).toBe(2);
     expect(bands.map(({ from, to }) => from.name + to.name)).toEqual(['bc', 'ca']);
   });
+  it('adds up two between the same names before it looks for the smallest of a loop', () => {
+    const { bands, loops } = layOutFlows([{ from: 'a', to: 'b', value: 6 }, { from: 'b', to: 'a', value: 10 }, { from: 'a', to: 'b', value: 6 }], 100, 10);
+    expect(loops).toBe(1);
+    expect(bands.map(({ from, to, value }) => [from.name, to.name, value])).toEqual([['a', 'b', 12]]);
+  });
   it('does not cross two bands that do not have to', () => {
     const { columns } = layOutFlows([{ from: 'a', to: 'y', value: 5 }, { from: 'b', to: 'x', value: 5 }], 100, 10);
     expect(columns.map((column) => column.map(({ name }) => name))).toEqual([['a', 'b'], ['y', 'x']]);

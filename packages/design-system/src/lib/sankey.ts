@@ -67,7 +67,14 @@ export function layOutFlows(flows: readonly Flow[], height: number, apart: numbe
     return known;
   };
   // In the order they are given, which is the order they start from.
-  for (const { from, to, value } of flows) if (value > 0 && Number.isFinite(value) && from !== to) [nodeOf(from), nodeOf(to)];
+  // Two between the same names are one flow.
+  const between = new Map<string, Flow>();
+  for (const { from, to, value } of flows) {
+    if (!(value > 0) || !Number.isFinite(value)) continue;
+    if (from !== to) [nodeOf(from), nodeOf(to)];
+    const key = JSON.stringify([from, to]);
+    between.set(key, { from, to, value: value + (between.get(key)?.value ?? 0) });
+  }
 
   const leads = (from: FlowNode, to: FlowNode, seen = new Set<FlowNode>()): boolean => {
     if (from === to) return true;
@@ -78,12 +85,9 @@ export function layOutFlows(flows: readonly Flow[], height: number, apart: numbe
   const bands: FlowBand[] = [];
   let loops = 0;
   // The largest first, so that the one left out of a loop is the smallest.
-  for (const flow of [...flows].sort((a, b) => b.value - a.value)) {
-    if (!(flow.value > 0) || !Number.isFinite(flow.value)) continue;
+  for (const flow of [...between.values()].sort((a, b) => b.value - a.value)) {
     const [from, to] = [nodeOf(flow.from), nodeOf(flow.to)];
-    const same = from.out.find((band) => band.to === to);
-    if (same) same.value += flow.value;
-    else if (leads(to, from)) loops += 1;
+    if (leads(to, from)) loops += 1;
     else {
       const band = { from, to, value: flow.value, y0: 0, y1: 0, thick: 0 };
       bands.push(band);

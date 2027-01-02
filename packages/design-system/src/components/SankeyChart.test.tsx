@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { SankeyChart } from './SankeyChart';
 
@@ -22,6 +23,28 @@ describe('SankeyChart', () => {
     }
     fireEvent.keyDown(grid, { key: 'ArrowLeft' });
     expect(readout(container)).toMatch(/^Docs/);
+  });
+  it('gets to every name with the keyboard, whatever they are', async () => {
+    const name = fc.constantFrom('a', 'b', 'c', 'd', 'e', 'f');
+    await fc.assert(fc.property(fc.array(fc.record({ from: name, to: name, value: fc.integer({ min: 1, max: 100 }) }), { maxLength: 10 }).filter((each) => each.some(({ from, to }) => from !== to)), (given) => {
+      const { unmount } = render(<SankeyChart label="Any" flows={given} />);
+      const grid = screen.getByRole('grid');
+      const cells = screen.getAllByRole('gridcell');
+      const read = new Set<string | null>();
+      const press = (key: string) => {
+        fireEvent.keyDown(grid, { key });
+        read.add(grid.getAttribute('aria-activedescendant'));
+      };
+      fireEvent.focus(grid);
+      for (const _ of cells) press('ArrowLeft');
+      for (const _ of screen.getAllByRole('row')) {
+        press('Home');
+        for (const _each of cells) press('ArrowDown');
+        press('ArrowRight');
+      }
+      expect([...read].sort()).toEqual(cells.map(({ id }) => id).sort());
+      unmount();
+    }), { numRuns: 40 });
   });
   it('reads out a band that is pointed at', () => {
     const { container } = render(<SankeyChart label="Visits" flows={flows} />);

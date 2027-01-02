@@ -115,8 +115,12 @@ export function SankeyChart({ ref, label, flows, emphasis, formatValue, labels, 
     idOf: (mark) => `${id}-${'name' in mark ? nodes.indexOf(mark) : ''}`,
     go: (key, from) => {
       if (!('name' in from)) return undefined;
-      if (key === 'ArrowRight') return from.out[0]?.to.name;
-      if (key === 'ArrowLeft') return from.into[0]?.from.name;
+      // To the largest it is joined to in the next column, or the one beside it: a flow may go past a column, and its names are still to be read.
+      if (key === 'ArrowRight' || key === 'ArrowLeft') {
+        const [next, others] = key === 'ArrowRight' ? [columns[from.column + 1], from.out.map((band) => band.to)] : [columns[from.column - 1], from.into.map((band) => band.from)];
+        const middle = ({ y, height: high }: FlowNode) => y + high / 2;
+        return (others.find((node) => next?.includes(node)) ?? next?.reduce((a, b) => (Math.abs(middle(b) - middle(from)) < Math.abs(middle(a) - middle(from)) ? b : a)))?.name;
+      }
       const column = columns[from.column]!;
       const to = stepAlong(key, column.indexOf(from), column.length - 1, 'y');
       return to === undefined ? undefined : column[to]!.name;
