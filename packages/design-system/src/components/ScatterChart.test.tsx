@@ -74,6 +74,53 @@ describe('ScatterChart', () => {
     expect(new Set(numbers).size).toBe(numbers.length);
   });
 
+  describe('with a trend', () => {
+    const line = (container: HTMLElement) => container.querySelector('[data-part="trend"] line');
+    const rising = Array.from({ length: 12 }, (_, i) => ({ id: `p${i}`, x: 100 + i * 50, y: 10 + i * 4 }));
+
+    it('draws it and says which way it goes, for everybody', () => {
+      const { container, rerender } = render(<ScatterChart points={rising} {...axes} trend />);
+      const ends = ['y1', 'y2'].map((side) => Number(line(container)!.getAttribute(side)));
+      expect(ends[1]).toBeLessThan(ends[0]!);
+      expect(container.querySelector('[data-part="trend-key"]')!.textContent).toBe('Trend: higher Lines, higher Commits');
+      expect(screen.getByText('12 points. Lines across, Commits up. Trend: higher Lines, higher Commits.')).toBeTruthy();
+      rerender(<ScatterChart points={rising.map((point) => ({ ...point, y: 100 - point.y }))} {...axes} trend />);
+      expect(container.querySelector('[data-part="trend-key"]')!.textContent).toBe('Trend: higher Lines, lower Commits');
+    });
+
+    it('draws none where there is none, and says so', () => {
+      const { container } = render(<ScatterChart points={points} {...axes} trend />);
+      expect(line(container)).toBeNull();
+      expect(screen.getByText('3 points. Lines across, Commits up. No clear trend between Lines and Commits.')).toBeTruthy();
+    });
+
+    it('is not there unless it is asked for', () => {
+      const { container } = render(<ScatterChart points={rising} {...axes} />);
+      expect(container.querySelector('[data-part^="trend"]')).toBeNull();
+    });
+
+    it('keeps the line in the chart and the names off it', async () => {
+      const lot = fc.tuple(fc.integer({ min: -9, max: 9 }), fc.integer({ min: -500, max: 500 }), fc.array(fc.record({ x: fc.integer({ min: 0, max: 500 }), off: fc.integer({ min: -400, max: 400 }) }), { minLength: 8, maxLength: 25 }))
+        .map(([lean, start, all]) => all.map(({ x, off }, i) => ({ id: `name-${i}`, x, y: start + lean * x + off })));
+      await fc.assert(fc.property(lot, (given) => {
+        const { container, unmount } = render(<ScatterChart points={given} {...axes} trend named={given.slice(0, 5).map(({ id }) => id)} />);
+        const drawn = line(container);
+        if (drawn) {
+          const [x1, y1, x2, y2] = ['x1', 'y1', 'x2', 'y2'].map((side) => Number(drawn.getAttribute(side))) as [number, number, number, number];
+          expect(Math.min(y1, y2)).toBeGreaterThanOrEqual(-0.01);
+          expect(Math.max(y1, y2)).toBeLessThanOrEqual(280 - 26 - 42 + 0.01);
+          for (const text of container.querySelectorAll('[data-part="names"] text')) {
+            const [x, y, wide] = [Number(text.getAttribute('x')), Number(text.getAttribute('y')), aboutWidth(text.textContent!)];
+            const left = text.getAttribute('text-anchor') === 'end' ? x - wide : x;
+            const over = Array.from({ length: 200 }, (_, i) => i / 199).some((t) => { const at = x1 + (x2 - x1) * t; return at > left && at < left + wide && Math.abs(y1 + (y2 - y1) * t - y) < 6; });
+            expect(over, text.textContent!).toBe(false);
+          }
+        }
+        unmount();
+      }), { numRuns: 60 });
+    });
+  });
+
   it('goes on from the point that the parent selects, and stays there when the selection is cleared', () => {
     const { rerender } = render(<ScatterChart points={points} {...axes} selectedId="a" />);
     fireEvent.focus(chart());

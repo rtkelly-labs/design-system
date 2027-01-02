@@ -10,6 +10,10 @@ import { normaliseRange, type TimeRange } from './timeRange';
 
 /** One sample: epoch milliseconds and a value, or `null` for a gap. */
 export type TimeSeriesPoint = readonly [time: number, value: number | null];
+/** What is usual at one moment: epoch milliseconds, and the lowest and the highest usual value. `null` for both where it is not known. */
+export type TimeSeriesUsual = readonly [time: number, low: number | null, high: number | null];
+/** Anything that starts with its time. */
+type Timed = readonly [time: number, ...rest: unknown[]];
 
 /** A named line on a time-series chart. */
 export interface TimeSeries {
@@ -19,6 +23,11 @@ export interface TimeSeries {
   label: string;
   /** Samples in epoch milliseconds. A `null` value is a gap: the line breaks there. */
   points: ReadonlyArray<TimeSeriesPoint>;
+  /**
+   * What is usual for it, drawn as a band behind its line. `usualRange` works one out from earlier samples. Not drawn on
+   * `stacked` areas, where a line is not at its own value.
+   */
+  usual?: ReadonlyArray<TimeSeriesUsual>;
   /** Unit for this series' values; falls back to the chart's `unit`. */
   unit?: string;
   /**
@@ -82,7 +91,7 @@ export function resolveTimeDomain(
 }
 
 /** Index of the first point with `time >= target`, or `points.length`. */
-function lowerBound(points: ReadonlyArray<TimeSeriesPoint>, target: number): number {
+export function lowerBound(points: ReadonlyArray<Timed>, target: number): number {
   let lo = 0;
   let hi = points.length;
   while (lo < hi) {
@@ -94,7 +103,7 @@ function lowerBound(points: ReadonlyArray<TimeSeriesPoint>, target: number): num
 }
 
 /** The points inside `range`. */
-export function pointsInRange(points: ReadonlyArray<TimeSeriesPoint>, range: TimeRange): ReadonlyArray<TimeSeriesPoint> {
+export function pointsInRange<Point extends Timed>(points: ReadonlyArray<Point>, range: TimeRange): ReadonlyArray<Point> {
   const start = lowerBound(points, range.from);
   let end = lowerBound(points, range.to);
   while (end < points.length && points[end]![0] === range.to) end += 1;
