@@ -7,7 +7,7 @@ import { fillColor, type SeriesColorStrategy, type SeriesFill, seriesFills, TEXT
 
 const VISIONS = ['all colours', 'protanopia', 'deuteranopia', 'tritanopia', 'no colours'] as const;
 const themes = [LEVELS, readerLadder(LEVELS, { contrast: 'high' })].flatMap((ladder) => Object.values(ladder));
-const roles = (level: LevelDefinition): Record<string, string> => ({ 'var(--ds-accent-primary)': level.accent.primary, 'var(--ds-accent-secondary)': level.accent.secondary, 'var(--ds-text-secondary)': level.text.secondary });
+const roles = (level: LevelDefinition): Record<string, string> => ({ 'var(--ds-accent-primary)': level.accent.primary, 'var(--ds-accent-secondary)': level.accent.secondary, 'var(--ds-text-secondary)': level.text.secondary, 'var(--ds-accent-tertiary)': level.accent.tertiary, ...Object.fromEntries(Object.entries(level.intent).map(([name, color]) => [`var(--ds-intent-${name})`, color])) });
 
 /** The fill as it is on the page, as hex. */
 function drawn({ role, share }: SeriesFill, level: LevelDefinition): string {
@@ -35,11 +35,11 @@ describe('seriesFills', () => {
     for (const at of [0, 1, 2]) expect(nearest(fills(3, 'emphasis', at))).toBeGreaterThan(0.08);
   });
   it('gives no two series the same look, whatever there is, while a colour has one left', async () => {
-    const accents = fc.array(fc.constantFrom(undefined, 'primary' as const, 'secondary' as const, 'success' as const), { minLength: 1, maxLength: 20 });
+    const accents = fc.array(fc.constantFrom(undefined, 'primary' as const, 'secondary' as const, 'success' as const, 'info' as const), { minLength: 1, maxLength: 20 });
     await fc.assert(fc.property(accents, fc.constantFrom('categorical' as const, 'ordered' as const, 'emphasis' as const), fc.nat(), (given, strategy, at) => {
       const made = seriesFills(given, strategy, at % given.length);
-      for (const kind of ['lines', 'readerLines'] as const) for (const color of new Set(made.map(fillColor))) {
-        const same = made.filter((fill) => fillColor(fill) === color).map((fill) => TEXTURES[fill[kind] - 1] ?? 'plain');
+      for (const level of themes) for (const kind of ['lines', 'readerLines'] as const) for (const color of new Set(made.map((fill) => drawn(fill, level)))) {
+        const same = made.filter((fill) => drawn(fill, level) === color).map((fill) => TEXTURES[fill[kind] - 1] ?? 'plain');
         // A colour has as many looks as there are lines, and one with none.
         expect(new Set(same).size).toBe(Math.min(same.length, TEXTURES.length + 1));
       }

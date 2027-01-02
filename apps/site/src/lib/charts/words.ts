@@ -13,11 +13,36 @@ export const plain = (name: string) => name.replace(/(?:[\s_]+\(?|\(|(?=%))(ms|m
 
 export const write = (value: number, unit?: string) => `${(Math.abs(value) >= 100 ? round : short).format(value)}${(unit && UNITS[unit]) ?? ''}`;
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTHS = MONTH_NAMES.map((name) => name.slice(0, 3));
 /** `2026-10-18T10:40` as `10:40 on 18 Oct`. The year is written too where the moments it is `among` are from more than one. */
 export function writeTime(text: string, among: readonly string[] = []): string {
   const [, year, month, day, clock] = /^(\d{4})-(\d{2})(?:-(\d{2})(?:[T ](\d{2}:\d{2}))?)?/.exec(text) ?? [];
   if (!month) return text;
   const name = MONTHS[Number(month) - 1]!;
   return day ? `${clock ? `${clock} on ` : ''}${Number(day)} ${name}${new Set(among.map((other) => other.slice(0, 4))).size > 1 ? ` ${year}` : ''}` : `${name} ${year}`;
+}
+
+/** Some moments of one length, without what they all share: `Jan`, `12 Oct` or `10:40`. Seconds are kept where minutes are not enough to tell them apart. */
+export function shortTimes(times: readonly string[]): string[] {
+  const shared = (length: number) => new Set(times.map((time) => time.slice(0, length))).size === 1;
+  const apart = (length: number) => new Set(times.map((time) => time.slice(0, length))).size === new Set(times).size;
+  const end = [16, 19].find(apart);
+  return times.map((time) => (!/^\d{4}-\d{2}/.test(time) ? time : time.length > 10 && shared(10) ? time.slice(11, end) : time.length > 10 && end !== 16 ? `${time.slice(11, end)} on ${writeTime(time.slice(0, 10), times)}` : time.length === 7 && shared(4) ? writeTime(time).slice(0, 3) : writeTime(time, times)));
+}
+
+/** Words that go from least to most, or from first to last. */
+const SCALES = [
+  ['very low', 'low', 'medium', 'high', 'very high', 'urgent', 'critical'], ['info', 'minor', 'warning', 'major', 'error', 'critical'], ['small', 'medium', 'large', 'extra large'], ['xs', 's', 'm', 'l', 'xl', 'xxl'],
+  ['never', 'rarely', 'sometimes', 'often', 'always'], ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'], ...[MONTHS, MONTH_NAMES].map((months) => months.map((month) => month.toLowerCase())),
+];
+/** A range by its first number. One with no start, such as `Under 18`, comes before the range from 18, and `Over 65` after the one from 65. */
+const RANGE = /^(under|below|less than|up to|<=?|≤)?(over|above|more than|>=?|≥)?\s*(\d+(?:\.\d+)?)/i;
+const startOf = (name: string) => { const [, under, over, from] = RANGE.exec(name.trim()) ?? []; return Number(from) + (under ? -0.5 : over ? 0.5 : 0); };
+/** Names in the order they have of their own, such as `Low`, `Medium` and `High`, or `18–24` and `25–34`. Nothing when they have none. */
+export function inSteps(names: readonly string[]): string[] | undefined {
+  const scale = SCALES.find((words) => names.every((name) => words.includes(name.trim().toLowerCase())));
+  const place = (name: string) => (scale ? scale.indexOf(name.trim().toLowerCase()) : startOf(name));
+  const places = names.map(place);
+  return names.length > 1 && !places.some(Number.isNaN) && new Set(places).size === names.length ? [...names].sort((a, b) => place(a) - place(b)) : undefined;
 }

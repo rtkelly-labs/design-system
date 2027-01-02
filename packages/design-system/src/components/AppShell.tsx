@@ -2,7 +2,6 @@
 
 import {
   createContext,
-  Fragment,
   Suspense,
   useCallback,
   useContext,
@@ -18,6 +17,8 @@ import type { ElementType, HTMLAttributes, KeyboardEvent, MouseEvent, ReactEleme
 import { createPortal } from 'react-dom';
 import { AppsIcon, ArrowLeftIcon, ArrowRightIcon, ChevronDownIcon, CloseIcon, IndexIcon, SlidersIcon } from '../icons';
 import { accentFillClass } from '../lib/accentClasses';
+import { focusFromKey } from '../lib/focusFromKey';
+import { nameBreaks } from '../lib/nameBreaks';
 import { cn, recipe } from '../lib/recipe';
 import { shapeClass } from '../lib/shape';
 import { DisplayPanel, a11yChanged, describeA11y } from './A11ySettings';
@@ -1219,7 +1220,7 @@ export function AppShell(
   // search-only section is not there to go back to without its search.
   const [steps, setSteps] = useState<readonly { text: string; trail: readonly string[]; part?: string }[]>([]);
   // The entry to give focus to after a step: the one it was made from, or the first there.
-  const refocus = useRef<{ id?: string; part?: string } | null>(null);
+  const refocus = useRef<{ id?: string; part?: string; key?: boolean } | null>(null);
   // The part being read. A narrow index shows the parts or the pages of one, so there it is also entered.
   const [part, setPart] = useState<{ label?: string; entered: boolean }>({ entered: true });
   // The entry being looked at, and which of its previews.
@@ -1473,9 +1474,10 @@ export function AppShell(
     const to = refocus.current;
     if (!to) return;
     refocus.current = null;
+    const focus = (node?: HTMLElement | null, options?: FocusOptions) => (to.key ? focusFromKey(node, options) : node?.focus(options));
     const all = [...(nav.current?.querySelectorAll<HTMLElement>('[data-slot="app-shell-item"], [data-slot="app-shell-part"]') ?? [])];
-    if (to.id === undefined && to.part === undefined) (all[0] ?? corner.current)?.focus({ preventScroll: true });
-    else (all.find((one) => (to.part === undefined ? one.dataset.id === to.id : one.dataset.part === to.part)) ?? field.current)?.focus();
+    if (to.id === undefined && to.part === undefined) focus(all[0] ?? corner.current, { preventScroll: true });
+    else focus(all.find((one) => (to.part === undefined ? one.dataset.id === to.id : one.dataset.part === to.part)) ?? field.current);
   });
 
   // The same keys in every form. Up and down walk a list, from the field and
@@ -1490,7 +1492,12 @@ export function AppShell(
     const tabs = all('[data-slot="app-shell-part"]');
     const go = (to?: HTMLElement | null) => {
       event.preventDefault();
-      to?.focus();
+      focusFromKey(to);
+    };
+    // A step that a key takes, where a click takes the same one.
+    const byKey = (step: () => void) => {
+      step();
+      if (refocus.current) refocus.current.key = true;
     };
     if (from === field.current) {
       // In a section, straight to the page you are on. A narrow index may have only its parts to go to.
@@ -1498,7 +1505,7 @@ export function AppShell(
       if (event.key === 'ArrowDown') go(start ?? entries[0] ?? tabs.find((tab) => tab.getAttribute('aria-selected') === 'true') ?? tabs[0]);
       else if (event.key === 'Enter' && best) {
         event.preventDefault();
-        entries.find((entry) => entry.dataset.id === best.id)?.click();
+        byKey(() => entries.find((entry) => entry.dataset.id === best.id)?.click());
       }
       return;
     }
@@ -1526,18 +1533,18 @@ export function AppShell(
         event.preventDefault();
         if (list === tabs) {
           // From the data, because a narrow index is not showing the pages yet.
-          refocus.current = { id: parts.find((one) => one.label === from.dataset.part)?.items[0]?.id };
+          refocus.current = { id: parts.find((one) => one.label === from.dataset.part)?.items[0]?.id, key: true };
           setPart({ label: from.dataset.part, entered: true });
-        } else if (item && isSection(item) && item.id !== inside) from.click();
+        } else if (item && isSection(item) && item.id !== inside) byKey(() => from.click());
         else if (room && item && item.id === looked?.id && at < previews.length - 1) turn(1);
         break;
       case 'ArrowLeft':
         event.preventDefault();
         if (room && list === entries && item && item.id === looked?.id && at > 0) turn(-1);
         else if (from.closest('[role="tabpanel"]')) {
-          refocus.current = { part: reading?.label };
+          refocus.current = { part: reading?.label, key: true };
           setPart({ label: reading?.label, entered: !isNarrow() });
-        } else if (landing) stepOut();
+        } else if (landing) byKey(stepOut);
         break;
       default:
     }
@@ -1573,9 +1580,8 @@ export function AppShell(
       <>
         {/* One run of text, so what follows the name is after its last word and takes no width from the others. */}
         <span>
-          {/* A name in code has no spaces, so it may break where its next word starts. */}
           <span data-shape="label" className={face.label({ class: shapeClass('label') })}>
-            {item.label.split(/(?=[A-Z][a-z])/).map((word, index) => <Fragment key={index}>{index > 0 && <wbr />}{word}</Fragment>)}
+            {nameBreaks(item.label)}
           </span>
           {detailOf(shownItem, 'ms-2')}
           {section && <ArrowRightIcon size="sm" className="ms-2 inline-block align-middle" />}

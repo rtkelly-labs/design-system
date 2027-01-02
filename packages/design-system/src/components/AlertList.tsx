@@ -1,10 +1,11 @@
 'use client';
 
-import { Fragment, useMemo, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefAttributes } from 'react';
+import { useMemo, type HTMLAttributes, type KeyboardEvent, type ReactNode, type RefAttributes } from 'react';
 import { CheckIcon } from '../icons';
 import { useControllableState } from '../hooks/useControllableState';
 import { useRoom } from '../hooks/useRoom';
 import { useRovingFocus } from '../hooks/useRovingFocus';
+import { nameBreaks } from '../lib/nameBreaks';
 import { cn, recipe } from '../lib/recipe';
 import { formatRangeDuration } from '../lib/timeRange';
 import { severityAccent, type AlertSeverity, type AlertState } from '../lib/severity';
@@ -79,11 +80,6 @@ export function formatAlertDuration(
  * it is; after that it is the state's.
  */
 const trendAccent = ({ severity, state }: Alert) => severityAccent(state === 'firing' || state === 'pending' ? severity : state);
-
-/** A rule's name may break between its words, `HighErrorRate` or `disk_almost_full`, before it breaks inside one. */
-const withBreaks = (name: string) => name.split(/(?<=[a-z\d])(?=[A-Z])|(?<=[._/:])(?=\S)/).map((word, index) => (
-  <Fragment key={index}>{index > 0 ? <wbr /> : null}{word}</Fragment>
-));
 
 /** A non-zero count is coloured only for the states that want attention. */
 const COUNT_TEXT: Partial<Record<AlertState, string>> = { firing: 'text-intent-danger', pending: 'text-intent-warning' };
@@ -252,7 +248,7 @@ export function AlertList(
       <span className={styles.body()}>
         <SeverityBadge severity={alert.severity} state={alert.state} className={styles.badge()} />
         <span className={styles.title()}>
-          <span data-slot="alert-list-name" className={styles.name()}>{withBreaks(alert.name)}</span>
+          <span data-slot="alert-list-name" className={styles.name()}>{nameBreaks(alert.name)}</span>
           {alert.service ? <span data-slot="alert-list-service" className={styles.service()}>{alert.service}</span> : null}
         </span>
         {alert.summary ? <span data-slot="alert-list-summary" className={styles.summary()}>{alert.summary}</span> : null}

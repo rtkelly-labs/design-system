@@ -75,5 +75,20 @@ export const CloseTogether: Story = {
   parameters: { layout: 'padded' },
 };
 
+/** Requests of two kinds, the same each time. Most take longer the more they send, and a few take long whatever they send. */
+const requests = Array.from({ length: 3000 }, (_, i) => {
+  // Low-discrepancy numbers: they fill a range evenly and need no random ones.
+  const [a, b, c] = [0.754877666, 0.569840291, 0.438289].map((step) => (0.5 + step * (i + 1)) % 1) as [number, number, number];
+  const bell = Math.sqrt(-2 * Math.log(1 - 0.998 * a)) * Math.cos(2 * Math.PI * b);
+  const size = Math.round(40 + 160 * c ** 1.6);
+  return { id: `request ${i}`, x: size, y: Math.max(2, Math.round(i % 29 === 0 ? 330 + 40 * bell : 20 + 1.1 * size + 24 * bell)) };
+});
+
+/** Three thousand requests. Heaps of them are squares, the stronger the more there are, and the ones on their own are still points. */
+export const ManyPoints: Story = {
+  args: { points: requests, grouped: true, xLabel: 'Kilobytes', yLabel: 'Milliseconds', noun: ['request', 'requests'] },
+  parameters: { layout: 'padded' },
+};
+
 /** None. */
 export const Empty: Story = { args: { points: [], xLabel: 'Lines', yLabel: 'Commits', noun: ['file', 'files'] } };

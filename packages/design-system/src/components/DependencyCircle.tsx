@@ -347,7 +347,7 @@ export function DependencyCircle(
             </div>
             {direction(messages.uses, neighbours(selected, 'uses'), selected.kind === 'group' ? messages.nothingOutside : messages.nothing, (id) => ({ from: selected.id, to: id }))}
             {direction(messages.usedBy, neighbours(selected, 'usedBy'), selected.kind === 'group' ? messages.nothingOutside : messages.nothing, (id) => ({ from: id, to: selected.id }))}
-            <button type="button" className={styles.clear()} onClick={() => { moveTo(selected.id); setSelectedId(null); }}><bdi>{messages.clear}</bdi></button>
+            <button type="button" className={styles.clear()} onClick={() => { moveTo(selected.id, (node) => node.focus()); setSelectedId(null); }}><bdi>{messages.clear}</bdi></button>
           </section>
         ) : null}
       </div>

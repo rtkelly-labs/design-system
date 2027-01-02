@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe as suite, expect, it } from 'vitest';
-import { describe, file, group, issueBody, knownAs, pick, readTrace, report, RULES, VIEWS, write } from './exploration-report.mjs';
+import { describe, file, group, issueBody, knownAs, nights, pick, readTrace, report, RULES, VIEWS, write } from './exploration-report.mjs';
 
 const state = (index, ms, action, violations = []) => ({ index, metadata: { timestamp: 1_000_000 + ms * 1000, action, violations } });
 const key = (code) => ({ PressKey: { code } });
@@ -23,6 +23,17 @@ suite('reading a trace', () => {
     const last = state(1, 1000, 'Wait', [{ name: 'focusComesBack', violation: { Always: { violation: { Eventually: { reason: 'timeout' } } } } }]);
     last.metadata.snapshots = [{ name: 'lost', value: { from: 'button Actions' } }, { name: 'did', value: 'Wait' }];
     expect(readTrace([state(0, 0, null), last])[0].seen).toEqual({ lost: { from: 'button Actions' } });
+  });
+
+  it('says when focus and the popups did what they did, for a rule about them', () => {
+    const at = (ms, what) => ({ at: 1000 + ms, what });
+    const last = (rule) => {
+      const one = state(1, 9000, 'Wait', [broke(rule, [])]);
+      one.metadata.snapshots = [{ name: 'timeline', value: [at(100, 'Long ago'), at(8868, 'dialog "Menu" is taken off the page, with focus on the page')] }];
+      return readTrace([state(0, 0, null), one])[0];
+    };
+    expect(last('focusComesBack').timeline).toEqual([{ before: 132, what: 'dialog "Menu" is taken off the page, with focus on the page' }]);
+    expect(last('pageIsNotWider').timeline).toEqual([]);
   });
 
   it('keeps what the rule read and every step up to it, with waits as one', () => {
@@ -48,6 +59,14 @@ suite('what is explored', () => {
     for (const { id } of entries) for (const as of ['ltr', 'phone']) expect(met).toContain(`${id} ${as}`);
   });
 
+  it('is every story of one area a night, a large one over several and small ones together', () => {
+    const of = (title, count) => Array.from({ length: count }, (_, index) => ({ type: 'story', title, id: `${title}--${index}` }));
+    const all = [...of('Blog/Post', 2), ...of('Showcase/Home', 2), ...of('Components/Data/List', 6), ...of('Components/Data/Table', 6), ...of('Components/Overlays/Menu', 7), { type: 'story', title: 'Blog/Post', id: 'played', tags: ['play-fn'] }];
+    const cycle = nights(all, 8);
+    expect(cycle.map(({ name, stories }) => `${name}: ${stories.length}`)).toEqual(['Components/Overlays: 7', 'Components/Data, part 1: 6', 'Components/Data, part 2 and Blog: 8', 'Showcase: 2']);
+    expect(new Set(cycle.flatMap(({ stories }) => stories.map(({ id }) => id)))).toEqual(new Set(all.filter(({ id }) => id !== 'played').map(({ id }) => id)));
+  });
+
   it('asks Storybook only for what its toolbar can do', () => {
     const preview = readFileSync('.storybook/preview.ts', 'utf8');
     for (const view of ['rtl', 'sketch', 'reader']) expect(preview).toMatch(new RegExp(`^ {4}${VIEWS[view].globals.split(':')[0]}: \\{`, 'm'));
@@ -67,6 +86,17 @@ suite('a finding', () => {
     const [finding] = group([found({ as: 'rtl' })]);
     const text = write(finding, { commit: 'abc1234' });
     for (const part of ['src/components/Menu.tsx', 'button Actions', '1. Press Tab', '--as rtl', 'direction:rtl', 'abc1234']) expect(text).toContain(part);
+  });
+
+  it('has a timeline where there is one', () => {
+    expect(write(group([found({ timeline: [{ before: 132, what: 'Focus on button "Close"' }] })])[0])).toContain('  -132  Focus on button "Close"');
+    expect(write(group([found()])[0])).not.toContain('What focus and the popups did');
+  });
+
+  it('is seen again for as long as it was looked for, in the area the report names', () => {
+    const findings = group([found({ seconds: 60 })]);
+    expect(report({ findings, runs: [run()], area: 'Components/Overlays' })).toMatch(/\*\*Components\/Overlays\*\*, every story in each of these views: left to right\.[^]*--as ltr --seconds 60/);
+    expect(report({ findings, runs: [run()] })).not.toContain('every story');
   });
 
   it('does not claim to have come back when it could not be explored again', () => {
