@@ -277,7 +277,9 @@ export function cutName(measure: TextWidth, name: string, room: number, strong =
   return '…';
 }
 
-export interface Spot { text: string; x: number; y: number; anchor: 'start' | 'end' }
+export interface Spot { text: string; x: number; y: number; anchor: 'start' | 'end'; /** Not right beside its point, so it needs a line to it. */ moved: boolean }
+/** `more` is how much further out than a usual point it goes. */
+export interface Dot { x: number; y: number; more?: number }
 /** Every place to try a name, the nearest to its point first. */
 const AROUND = [10, 34, 70, 120].flatMap((dx) => [0, 1, -1, 2, -2, 3, -3, 4, -4, 6, -6].map((row) => ({ dx, dy: row * LINE }))).sort((a, b) => Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy));
 type Line = readonly [x1: number, y1: number, x2: number, y2: number];
@@ -287,26 +289,27 @@ const crosses = ([x1, y1, x2, y2]: Line, box: { x0: number; x1: number; y: numbe
   return Array.from({ length: steps + 1 }, (_, i) => i / steps).some((t) => Math.abs(y1 + (y2 - y1) * t - box.y) < 7 && x1 + (x2 - x1) * t > box.x0 - 2 && x1 + (x2 - x1) * t < box.x1 + 2);
 };
 /** Names beside points, the first ones first. Each takes the nearest place that is clear of the other names and of every point, whole if it can be and cut if not. One with no such place is left out. */
-export function placeNames(measure: TextWidth, points: readonly { text: string; x: number; y: number }[], all: readonly { x: number; y: number }[], width: number, height: number): (Spot | undefined)[] {
+export function placeNames(measure: TextWidth, points: readonly (Dot & { text: string })[], all: readonly Dot[], width: number, height: number): (Spot | undefined)[] {
   const taken: { x0: number; x1: number; y: number }[] = [];
   const lines: Line[] = [];
-  return points.map(({ text: whole, x, y }) => {
+  return points.map(({ text: whole, x, y, more: own = 0 }) => {
     for (const text of new Set([whole, cutName(measure, whole, 150), cutName(measure, whole, 84)])) {
       const wide = measure(text, true);
       for (const { dx, dy } of AROUND) {
         for (const side of [1, -1]) {
-          const x0 = side > 0 ? x + dx : x - dx - wide;
+          const out = own + dx;
+          const x0 = side > 0 ? x + out : x - out - wide;
           const at = y + dy;
           if (x0 < 4 || x0 + wide > width || at < 6 || at > height - 6) continue;
           if (taken.some((t) => Math.abs(t.y - at) < LINE && t.x0 < x0 + wide + 4 && x0 < t.x1 + 4)) continue;
-          if (all.some((p) => Math.abs(p.y - at) < 11 && p.x > x0 - 6 && p.x < x0 + wide + 6)) continue;
-          const line: Line = [x, y, x + side * dx, at];
+          if (all.some(({ x: px, y: py, more = 0 }) => Math.abs(py - at) < 11 + more && px > x0 - 6 - more && px < x0 + wide + 6 + more)) continue;
+          const line: Line = [x, y, x + side * out, at];
           const box = { x0, x1: x0 + wide, y: at };
-          const pointed = dx > 10 || dy !== 0;
-          if (lines.some((other) => crosses(other, box)) || (pointed && taken.some((t) => crosses(line, t)))) continue;
+          const moved = dx > 10 || dy !== 0;
+          if (lines.some((other) => crosses(other, box)) || (moved && taken.some((t) => crosses(line, t)))) continue;
           taken.push(box);
-          if (pointed) lines.push(line);
-          return { text, x: x + side * dx, y: at, anchor: side > 0 ? 'start' : 'end' };
+          if (moved) lines.push(line);
+          return { text, x: x + side * out, y: at, anchor: side > 0 ? 'start' : 'end', moved };
         }
       }
     }

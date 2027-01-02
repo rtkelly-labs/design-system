@@ -325,7 +325,8 @@ export function ScatterChart(
   const labelled = [selected, ...named.map((name) => points.find((point) => point.id === name))].filter((point, i, all): point is ScatterPoint => point !== undefined && all.indexOf(point) === i);
   // Names keep off the line as they do off the points.
   const onLine = line ? Array.from({ length: 101 }, (_, i) => ({ x: line.x1 + ((line.x2 - line.x1) * i) / 100, y: line.y1 + ((line.y2 - line.y1) * i) / 100 })) : [];
-  const spots = placeNames(measure, labelled.map((point) => ({ text: point.label ?? point.id, x: x(point.x), y: y(point.y) })), [...marks.map(({ cx, cy }) => ({ x: cx, y: cy })), ...onLine], innerWidth, innerHeight);
+  const more = (side = POINT) => Math.max(0, side - POINT) / 2;
+  const spots = placeNames(measure, labelled.map((point) => ({ text: point.label ?? point.id, x: x(point.x), y: y(point.y), more: more(marks.find((mark) => mark.point === point)?.side) })), [...marks.map(({ cx, cy, side }) => ({ x: cx, y: cy, more: more(side) })), ...onLine], innerWidth, innerHeight);
 
   return (
     <ChartFigure
@@ -349,7 +350,8 @@ export function ScatterChart(
           {largest > 0 ? (
             <p aria-hidden="true" data-part="size-key" className={styles.trend()}>
               {sizeLabel}
-              {[largest / 4, largest].map((size) => (
+              {/* A quarter of the largest in one digit: 0.9M and not 0.925M. */}
+              {[Number((largest / 4).toPrecision(1)), largest].map((size) => (
                 <span key={size} className={styles.size()}>
                   <svg width={sideOf(size)} height={sideOf(size)}><rect width="100%" height="100%" fillOpacity={0.4} className="fill-content-secondary stroke-content-secondary" /></svg>
                   {(givenFormatSize ?? axisNumbers([0, largest], locale))(size)}
@@ -416,7 +418,7 @@ export function ScatterChart(
             return (
               <g key={point.id}>
                 {/* A name that had to move is joined to its point. */}
-                {spot.y === y(point.y) && Math.abs(spot.x - x(point.x)) < 11 ? null : <line x1={x(point.x)} y1={y(point.y)} x2={spot.x + (spot.anchor === 'end' ? 3 : -3)} y2={spot.y} className="stroke-content-secondary" />}
+                {spot.moved ? <line x1={x(point.x)} y1={y(point.y)} x2={spot.x + (spot.anchor === 'end' ? 3 : -3)} y2={spot.y} className="stroke-content-secondary" /> : null}
                 <text x={spot.x} y={spot.y} dominantBaseline="central" textAnchor={spot.anchor} className={cn('fill-content-primary', HALO, point === selected && 'type-strong')}>{spot.text}</text>
               </g>
             );

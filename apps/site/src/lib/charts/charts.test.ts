@@ -317,6 +317,13 @@ test('two numbers are only put on one scale where they can share it', () => {
   assert.ok(!asked('Page,Load (ms),CPU %', 'a,90,80\nb,70,60').includes('apart'));
 });
 
+test('asks where people drop out only of counts that fall from step to step', () => {
+  const asked = (head: string, rows: string) => { const from = read(parseRows(`${head}\n${rows}`)); return questions(from, columnsOf(from)).map((question) => question.id); };
+  assert.deepEqual(asked('Stage,Users', 'Saw it,900\nTried it,300\nKept it,300'), ['drop']);
+  for (const head of ['Stage,Duration_ms', 'Stage,Cost']) assert.ok(asked(head, 'Build,100\nTest,90\nDeploy,80').includes('rank'));
+  assert.ok(asked('Stage,Users', 'Build,100\nTest,80\nDeploy,90').includes('rank'));
+});
+
 test('names with an order of their own keep it, and others have none', () => {
   assert.deepEqual(inSteps(['High', 'low', 'Medium']), ['low', 'Medium', 'High']);
   assert.deepEqual(inSteps(['25–34', '18–24', '65+']), ['18–24', '25–34', '65+']);

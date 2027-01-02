@@ -62,8 +62,10 @@ function outcomeOf(rows: readonly Row[], kinds: Kinds): Outcome | undefined {
 /** What the questions are about, where a file has more than one of each. */
 export interface Focus { number?: string; name?: string }
 export interface Columns { time?: string; numbers: readonly string[]; names: readonly string[]; outcome?: Outcome; focus: Focus }
-/** A column of steps that people take, where each is a part of the one before. */
+/** A column of steps that people may take. */
 const STEPS = /\b(steps?|stages?|funnel)\b/;
+/** Each step has its own of these, and not a part of the one before. */
+const OWN = /\b(cost|spend|amount|budget|price|bytes|errors?|failures?)\b/;
 const LIKELY = /\b(route|path|endpoint|service|host|test|team|product|region|category|type|page|country|city)\b/;
 
 export function columnsOf({ rows, kinds }: Reading, wanted: Focus = {}): Columns {
@@ -152,8 +154,10 @@ function possible(reading: Reading, columns: Columns): Question[] {
     const other = names.find((one) => one !== name && distinct(one) < rows.length);
     const pairs = name !== undefined && other !== undefined && distinct(name) < rows.length;
     const together = number !== undefined && second !== undefined && !(name !== undefined && several([name])) && { id: 'together', ask: `Do ${inside(number)} and ${inside(second)} go together?`, says: 'correlation' as const, keys: name ? [name] : [], of: [number, second], raw: true };
-    // Each step is a part of the one before, so there is no more to ask of them.
-    if (number !== undefined && name !== undefined && !negative && STEPS.test(spaced(name)) && !several([name])) return [{ id: 'drop', ask: 'Where do most drop out?', says: 'flow', keys: [name], of: numbers }];
+    // How many got to each step, and not how long it took: a count that is never more than at the step before.
+    const counted = (subject?.id === 'things that add up' || subject?.id === 'a number') && !OWN.test(spaced(number!)) && !negative && values.every((value, i) => Number.isInteger(value) && (i === 0 || value <= values[i - 1]!));
+    // Each is a part of the one before, so there is no more to ask of them.
+    if (counted && rows.length > 2 && name !== undefined && STEPS.test(spaced(name)) && !several([name])) return [{ id: 'drop', ask: 'Where do most drop out?', says: 'flow', keys: [name], of: numbers }];
     list.push(
       number !== undefined && second !== undefined && name !== undefined && !several([name]) && alike(number, second) && { id: 'apart', ask: `Which ${inside(name)} has the widest gap between ${inside(number)} and ${inside(second)}?`, says: 'deviation', keys: [name], of: [number, second], raw: true },
       together,
