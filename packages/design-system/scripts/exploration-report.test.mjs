@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe as suite, expect, it } from 'vitest';
-import { describe, file, group, issueBody, knownAs, nights, pick, readTrace, report, RULES, VIEWS, write } from './exploration-report.mjs';
+import { describe, file, group, issueBody, knownAs, named, nights, pick, readTrace, report, RULES, VIEWS, write } from './exploration-report.mjs';
 
 const state = (index, ms, action, violations = []) => ({ index, metadata: { timestamp: 1_000_000 + ms * 1000, action, violations } });
 const key = (code) => ({ PressKey: { code } });
@@ -67,6 +67,15 @@ suite('what is explored', () => {
     expect(new Set(cycle.flatMap(({ stories }) => stories.map(({ id }) => id)))).toEqual(new Set(all.filter(({ id }) => id !== 'played').map(({ id }) => id)));
   });
 
+  it('can be one component, without those whose names begin with its name', () => {
+    const all = ['Components/Actions & Forms/Button', 'Components/Actions & Forms/ButtonGroup', 'Components/Overlays/Menu'].map((title) => ({ type: 'story', title, id: title }));
+    const titles = (name) => named(all, name).map(({ title }) => title.split('/').at(-1));
+    expect(titles('button')).toEqual(['Button']);
+    expect(titles('Overlays')).toEqual(['Menu']);
+    expect(titles('butt')).toEqual(['Button', 'ButtonGroup']);
+    expect(titles('nothing')).toEqual([]);
+  });
+
   it('asks Storybook only for what its toolbar can do', () => {
     const preview = readFileSync('.storybook/preview.ts', 'utf8');
     for (const view of ['sketch', 'reader']) expect(preview).toMatch(new RegExp(`^ {4}${VIEWS[view].globals.split(':')[0]}: \\{`, 'm'));
@@ -95,8 +104,17 @@ suite('a finding', () => {
 
   it('is seen again for as long as it was looked for, in the area the report names', () => {
     const findings = group([found({ seconds: 60 })]);
-    expect(report({ findings, runs: [run()], area: 'Components/Overlays' })).toMatch(/\*\*Components\/Overlays\*\*, every story in each of these views: left to right\.[^]*--as ltr --seconds 60/);
+    expect(report({ findings, runs: [run()], area: { name: 'Components/Overlays', stories: [run().story] } })).toMatch(/\*\*Components\/Overlays\*\*, every story in each of these views: left to right\.[^]*--as ltr --seconds 60/);
     expect(report({ findings, runs: [run()] })).not.toContain('every story');
+  });
+
+  it('comes with no claim to more of the area than was walked', () => {
+    const area = { name: 'Components/Overlays', stories: ['a', 'b'] };
+    const walked = (story, as, error) => run({ story, as, error });
+    const said = (runs) => report({ findings: [], runs, area }).split('\n')[2];
+    expect(said([walked('a', 'ltr'), walked('b', 'ltr'), walked('a', 'phone'), walked('other', 'phone')])).toBe('**Components/Overlays**, every story in each of these views: left to right; some of its stories in: phone width (1 of 2).');
+    expect(said([walked('a', 'ltr'), walked('b', 'ltr', 'it did not start')])).toBe('**Components/Overlays**, some of its stories in: left to right (1 of 2).');
+    expect(said([walked('other', 'phone')])).toBe('**Components/Overlays**, none of its stories.');
   });
 
   it('does not claim to have come back when it could not be explored again', () => {
