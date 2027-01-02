@@ -28,7 +28,7 @@ const meta: Meta<typeof AlertList> = {
     docs: {
       description: {
         component:
-          'An alert inbox: firing, pending, acknowledged, silenced, then resolved, critical first within each, with a header of per-state counts that double as filter toggles (`aria-pressed`). Each row carries one badge for severity and state, the rule, service, summary, value against threshold, an optional trend and how long the alert has been in its state at `EXAMPLE_NOW`. Selectable rows are buttons with a roving tab stop — Up/Down/Home/End move, Enter selects — and `renderActions` places row actions beside the button, never inside it.',
+          'An alert inbox: firing, pending, acknowledged, silenced, then resolved, critical first within each, with a header of per-state counts that double as filter toggles (`aria-pressed`). Each row carries one badge for severity and state, the rule, service, summary, value against threshold, an optional trend and how long the alert has been in its state at `now`. Selectable rows are buttons with a roving tab stop — Up/Down/Home/End move, Enter selects — and `renderActions` places row actions beside the button, never inside it.',
       },
     },
   },

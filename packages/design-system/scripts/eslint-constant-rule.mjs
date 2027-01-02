@@ -37,6 +37,9 @@ function numberOf(wrapped, known = new Map()) {
   return left === undefined || right === undefined ? undefined : SUMS[node.operator](left, right);
 }
 
+/** What is gone when the code runs. An enum is not. */
+const TYPES = ['TSTypeAliasDeclaration', 'TSInterfaceDeclaration'];
+
 const isDate = (node) => node.type === 'CallExpression' && node.callee.type === 'MemberExpression' && node.callee.object.name === 'Date' && ['UTC', 'parse'].includes(node.callee.property.name);
 
 /** A constant written out as text, the same for the same one however it is laid out. Undefined where it is not one. */
@@ -46,7 +49,7 @@ function textOf(wrapped, known) {
   const all = (parts, [open, close]) => (parts.includes(undefined) ? undefined : open + parts.join() + close);
   const number = numberOf(node, known);
   if (number !== undefined && !Number.isNaN(number)) return String(number);
-  if (node.type === 'Literal') return node.regex ? node.raw : JSON.stringify(node.value);
+  if (node.type === 'Literal') return node.regex || node.bigint ? node.raw : JSON.stringify(node.value);
   if (node.type === 'TemplateLiteral' && node.expressions.length === 0) return JSON.stringify(node.quasis[0].value.cooked);
   if (node.type === 'ArrayExpression') return all(node.elements.map((one) => textOf(one, known)), '[]');
   if (isDate(node)) return all(node.arguments.map((one) => textOf(one, known)), ['date(', ')']);
@@ -79,6 +82,14 @@ function constantsOf(program, file) {
 /** What makes two constants the same one. Undefined for one that is too small to say. */
 const same = ({ name, number, text }) => (number !== undefined ? `${name}=${text}` : text.length >= TEXT ? text : undefined);
 
+/** Undefined for a file that is half written, which is reported where it is. */
+function parse(file) {
+  try { return tseslint.parser.parseForESLint(readFileSync(file, 'utf8'), { ecmaFeatures: { jsx: file.endsWith('x') }, sourceType: 'module' }).ast; } catch { return undefined; }
+}
+
+/** A name in a module, whichever way the module is written: `time#DAY`. `*` is all of them. */
+const nameIn = (file, name) => `${path.basename(file).replace(/\.ts$/, '')}#${name}`;
+
 const indexes = new Map();
 /** What every module under `root` declares, and how many use each name in its `constants`. Read once. */
 function indexOf(root, ignores) {
@@ -88,7 +99,8 @@ function indexOf(root, ignores) {
   for (const entry of readdirSync(root, { recursive: true })) {
     if (!SOURCE.test(entry) || ignores.some((folder) => entry.startsWith(folder))) continue;
     const file = path.join(root, entry);
-    const { ast: program } = tseslint.parser.parseForESLint(readFileSync(file, 'utf8'), { ecmaFeatures: { jsx: file.endsWith('x') }, sourceType: 'module' });
+    const program = parse(file);
+    if (!program) continue;
     for (const constant of constantsOf(program, file)) {
       const key = same(constant);
       if (key) index.places.set(key, [...(index.places.get(key) ?? []), { name: constant.name, file }]);
@@ -96,7 +108,7 @@ function indexOf(root, ignores) {
     }
     for (const { source, specifiers = [] } of program.body) {
       const from = source?.value.startsWith('.') ? path.resolve(path.dirname(file), source.value) : source?.value.replace(/^@\//, `${root}/`);
-      if (from && path.dirname(from) === home) specifiers.forEach(({ imported, local }) => { const name = (imported ?? local).name; index.users.set(name, (index.users.get(name) ?? new Set()).add(file)); });
+      if (from && path.dirname(from) === home) specifiers.forEach(({ type, imported, local }) => { const name = nameIn(from, type === 'ImportNamespaceSpecifier' ? '*' : (imported ?? local).name); index.users.set(name, (index.users.get(name) ?? new Set()).add(file)); });
     }
   }
   indexes.set(root, index);
@@ -133,16 +145,17 @@ export const oneConstant = {
         const constants = constantsOf(program, file);
         for (const constant of constants) {
           const other = (places.get(same(constant)) ?? []).find((place) => place.file !== file);
-          if (other && !named.has(constant.number)) context.report({ node: constant.node.id, messageId: 'twice', data: { name: other.name, other: shown(other.file) } });
+          // Elsewhere, a long number is reported as the one that has the name.
+          if (other && (atHome || !named.has(constant.number))) context.report({ node: constant.node.id, messageId: 'twice', data: { name: other.name, other: shown(other.file) } });
         }
         if (!atHome) return;
         for (const statement of program.body) {
           const declaration = declarationOf(statement);
-          if (statement.type === 'ImportDeclaration' ? statement.importKind === 'type' || path.dirname(path.resolve(home, statement.source.value)) === home : declaration?.type.startsWith('TS')) continue;
+          if (statement.type === 'ImportDeclaration' ? statement.importKind === 'type' || path.dirname(path.resolve(home, statement.source.value)) === home : TYPES.includes(declaration?.type)) continue;
           if (statement === declaration || !declaration?.declarations?.every((node) => constants.some((constant) => constant.node === node))) context.report({ node: statement, messageId: 'only' });
         }
         for (const { name, node } of constants) {
-          const count = users.get(name)?.size ?? 0;
+          const count = new Set([name, '*'].flatMap((one) => [...(users.get(nameIn(file, one)) ?? [])])).size;
           if (count < 2) context.report({ node: node.id, messageId: 'lonely', data: { name, count: String(count) } });
         }
       },
