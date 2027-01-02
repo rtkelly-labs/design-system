@@ -43,8 +43,9 @@ export function finding({ rows, facts, unit, partial }: Arranged, says: Says): s
   if (says === 'correlation' && numbers[1]) {
     const link = rows.length < 5 ? undefined : together(values, rows.map((row) => Number(row[numbers[1]!])));
     if (link === undefined) return undefined;
-    if (Math.abs(link) < 0.3) return `No clear link between ${plain(measure)} and ${plain(numbers[1])}`;
-    const [one, other] = [plain(measure), plain(numbers[1]).replace(/^[A-Z](?=[a-z ])/, (letter) => letter.toLowerCase())];
+    const [one, second] = plainAll([measure, numbers[1]]) as [string, string];
+    if (Math.abs(link) < 0.3) return `No clear link between ${one} and ${second}`;
+    const other = second.replace(/^[A-Z](?=[a-z ])/, (letter) => letter.toLowerCase());
     return `${one} and ${other} ${Math.abs(link) < 0.7 ? 'loosely ' : ''}${link > 0 ? 'rise together' : 'go opposite ways'}`;
   }
   if (facts.shape === 'readings' && time) {
@@ -68,7 +69,7 @@ export function finding({ rows, facts, unit, partial }: Arranged, says: Says): s
   }
   if (facts.shape === 'figure') {
     const gap = says === 'deviation' && numbers[1] ? values[0]! - Number(rows[0]![numbers[1]]) : 0;
-    return gap === 0 ? undefined : `${plain(measure)} is ${say(Math.abs(gap))} ${gap < 0 ? 'below' : 'above'} ${plain(numbers[1])}`;
+    return gap === 0 ? undefined : plainAll([measure, numbers[1]]).join(` is ${say(Math.abs(gap))} ${gap < 0 ? 'below' : 'above'} `);
   }
 
   if (time) {
@@ -115,8 +116,9 @@ export function finding({ rows, facts, unit, partial }: Arranged, says: Says): s
   const [top, next] = sizes;
   if (!top || !next) return undefined;
   if (facts.shape === 'names' && says === 'flow') {
-    const lost = sizes.slice(1).map((step, i) => ({ after: sizes[i]!.name, many: sizes[i]!.value - step.value, of: sizes[i]!.value })).sort((a, b) => b.many - a.many);
-    return lost[0]!.many === (lost[1]?.many ?? 0) ? undefined : `Most drop out after ${lost[0]!.after}: ${say(lost[0]!.many)} of ${say(lost[0]!.of)}`;
+    // The largest share of those who were still there, as the funnel itself says.
+    const lost = sizes.slice(1).map((step, i) => ({ after: sizes[i]!.name, many: sizes[i]!.value - step.value, of: sizes[i]!.value, share: sizes[i]!.value > 0 ? 1 - step.value / sizes[i]!.value : 0 })).sort((a, b) => b.share - a.share);
+    return lost[0]!.share === (lost[1]?.share ?? 0) ? undefined : `Most drop out after ${lost[0]!.after}: ${say(lost[0]!.many)} of ${say(lost[0]!.of)}`;
   }
   if (facts.shape === 'links') return top.value > next.value ? `The most goes from ${names.slice(0, 2).map((name) => rows.find((row) => Number(row[measure]) === top.value)![name]).join(' to ')}` : undefined;
   if (says === 'deviation') {

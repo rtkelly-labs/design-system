@@ -97,8 +97,8 @@ export function SlopeChart({ ref, label, rows, fromLabel, toLabel, emphasis, for
   const few = [Math.min(widest(measure, pairs.filter(({ to }) => to === undefined).map(({ name }) => name), true), width * 0.3), Math.max(40, Math.min(names, width * 0.4))] as const;
   /** What is left for the lines. */
   const between = (say: typeof write, beside: number) => width - values.reduce((sum, side) => sum + widest(measure, side.map(say), true) + around, beside);
-  // Numbers lose digits before names lose their place.
-  const ways = formatValue ? [write] : [write, ...valueNumbers(values.flat(), locale)];
+  // Numbers lose digits before names lose their place, but not the ones that tell the two ends of a line apart.
+  const ways = formatValue ? [write] : [write, ...valueNumbers(values.flat(), locale).filter((way) => pairs.every(({ from, to, by }) => !by || way(from!) !== way(to!)))];
   const say = ways.find((way) => between(way, 2 * names) >= ROOMY) ?? ways.find((way) => between(way, few[0] + few[1]) >= TIGHT) ?? ways.at(-1)!;
   const both = between(say, 2 * names) >= ROOMY;
   const rooms = both ? [names, names] as const : few;

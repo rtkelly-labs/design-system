@@ -13,7 +13,7 @@ export const plain = (name: string) => name.replace(/(?:[\s_]+\(?|\(|(?=%))(ms|m
 /** The same for columns that are named together, where `Latency (ms)` and `Latency (s)` have to keep what tells them apart. */
 export function plainAll(names: readonly string[]): string[] {
   const short = names.map(plain);
-  return short.map((one, i) => (short.filter((other) => other === one).length > 1 ? names[i]! : one));
+  return new Set(short).size === names.length ? short : [...names];
 }
 
 export const write = (value: number, unit?: string) => `${(Math.abs(value) >= 100 ? round : short).format(value)}${(unit && UNITS[unit]) ?? ''}`;

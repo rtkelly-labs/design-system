@@ -75,14 +75,15 @@ export function WaterfallChart({ ref, label, steps, valueLabel, formatValue, lab
   const locale = useLocale();
   const styles = waterfallChart();
 
-  const drawn = steps.reduce<{ name: string; by: number; from: number; to: number; kind: keyof typeof FILLS }[]>((before, step) => {
+  const drawn = steps.reduce<{ name: string; by: number; from: number; to: number; most: number; kind: keyof typeof FILLS }[]>((before, step) => {
     const by = Number.isFinite(step.change) ? step.change! : 0;
     const start = before.at(-1)?.to ?? 0;
     const sum = start + by;
     // 0.1 and 0.2 less 0.3 is nothing, and not 0.00000000000000006.
-    const dust = Number.EPSILON * steps.length * Math.max(Math.abs(start), Math.abs(by));
-    const to = !Number.isInteger(sum) && Math.abs(sum) <= dust ? 0 : sum;
-    return [...before, { name: step.label, by, from: step.total ? 0 : start, to, kind: step.total ? 'total' : by < 0 ? 'less' : 'more' }];
+    // The largest since it was last at zero, which is how much a computer may be out by.
+    const most = Math.max(start === 0 ? 0 : before.at(-1)!.most, Math.abs(by), Math.abs(sum));
+    const to = !Number.isInteger(sum) && Math.abs(sum) <= Number.EPSILON * steps.length * most ? 0 : sum;
+    return [...before, { name: step.label, by, from: step.total ? 0 : start, to, most, kind: step.total ? 'total' : by < 0 ? 'less' : 'more' }];
   }, []);
 
   if (drawn.length === 0) {

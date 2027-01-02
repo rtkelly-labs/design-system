@@ -10,7 +10,7 @@ import { DAY } from '../../constants/time.ts';
 import { mean, median, quantile, sum } from './maths.ts';
 import { describe, fewestFirst, given, LINK, moment, type Kinds, type Reading } from './read.ts';
 import type { Facts, Row, Says, Shape } from './tree.ts';
-import { plain, unitOf } from './words.ts';
+import { plain, plainAll, unitOf } from './words.ts';
 
 export type How = 'spread' | 'middle' | 'average' | 'p95' | 'p99' | 'highest' | 'total';
 export type Every = 'given' | 'minute' | 'five minutes' | 'hour' | 'day' | 'week' | 'month' | 'year';
@@ -44,7 +44,10 @@ export const SUBJECTS: readonly Subject[] = [
 const spaced = (name: string) => name.replace(/([a-z\d])([A-Z])/g, '$1 $2').replace(/[_\-./()]+/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
 export const subjectOf = (column: string): Subject => SUBJECTS.find((subject) => subject.names.test(spaced(column)))!;
 /** A column's name inside a sentence: `Lead time` as `lead time`, and `CPU` as it is. */
-export const inside = (name: string) => plain(name).replace(/^[A-Z](?=[a-z ])/, (letter) => letter.toLowerCase());
+const lower = (text: string) => text.replace(/^[A-Z](?=[a-z ])/, (letter) => letter.toLowerCase());
+export const inside = (name: string) => lower(plain(name));
+/** Two of them in one sentence, which are never the same words. */
+const insideAll = (...names: readonly string[]) => plainAll(names).map(lower);
 
 /** The column that says how each one ended, and which of its values are failures. */
 export interface Outcome { column: string; failed: ReadonlySet<string>; about: string }
@@ -109,7 +112,7 @@ function possible(reading: Reading, columns: Columns): Question[] {
     const [from, to] = [...ends].sort((a, b) => Number(/^(to|target|callee)$/i.test(a)) - Number(/^(to|target|callee)$/i.test(b))) as [string, string];
     return [{ id: 'flow', ask: 'What goes where?', says: 'flow', keys: [from, to], of: number ? numbers : 'rows' }, { id: 'rank', ask: 'Which one sends the most?', says: 'ranking', keys: [from], of: number ? numbers : 'rows' }];
   }
-  if (rows.length === 1) return number ? [...(second ? [{ id: 'gap', ask: `How far is ${inside(number)} from ${inside(second)}?`, says: 'deviation' as const, keys: [], of: [number, second], raw: true }] : []), { id: 'figure', ask: `What is ${inside(number)}?`, says: 'magnitude', keys: [], of: second ? [number, second] : numbers, raw: true }] : [];
+  if (rows.length === 1) return number ? [...(second ? [{ id: 'gap', ask: `How far is ${insideAll(number, second).join(' from ')}?`, says: 'deviation' as const, keys: [], of: [number, second], raw: true }] : []), { id: 'figure', ask: `What is ${inside(number)}?`, says: 'magnitude', keys: [], of: second ? [number, second] : numbers, raw: true }] : [];
 
   const subject = number ? subjectOf(number) : undefined;
   const words = subject?.words;
@@ -153,15 +156,15 @@ function possible(reading: Reading, columns: Columns): Question[] {
   } else {
     const other = names.find((one) => one !== name && distinct(one) < rows.length);
     const pairs = name !== undefined && other !== undefined && distinct(name) < rows.length;
-    const together = number !== undefined && second !== undefined && !(name !== undefined && several([name])) && { id: 'together', ask: `Do ${inside(number)} and ${inside(second)} go together?`, says: 'correlation' as const, keys: name ? [name] : [], of: [number, second], raw: true };
-    // How many got to each step, and not how long it took: a count that is never more than at the step before.
-    const counted = (subject?.id === 'things that add up' || subject?.id === 'a number') && !OWN.test(spaced(number!)) && !negative && values.every((value, i) => Number.isInteger(value) && (i === 0 || value <= values[i - 1]!));
+    const together = number !== undefined && second !== undefined && !(name !== undefined && several([name])) && { id: 'together', ask: `Do ${insideAll(number, second).join(' and ')} go together?`, says: 'correlation' as const, keys: name ? [name] : [], of: [number, second], raw: true };
+    // How many got to each step, and not how long it took: a count for every one, that is never more than at the step before.
+    const counted = (subject?.id === 'things that add up' || subject?.id === 'a number') && !OWN.test(spaced(number!)) && !negative && values.length === rows.length && values.every((value, i) => Number.isInteger(value) && (i === 0 || value <= values[i - 1]!));
     const drop = counted && rows.length > 2 && name !== undefined && STEPS.test(spaced(name)) && !several([name]) && { id: 'drop', ask: 'Where do most drop out?', says: 'flow' as const, keys: [name], of: numbers };
     // Each is a part of the one before, so there is no more to ask of them alone.
     if (drop && second === undefined) return [drop];
     list.push(
       drop,
-      number !== undefined && second !== undefined && name !== undefined && !several([name]) && alike(number, second) && { id: 'apart', ask: `Which ${inside(name)} has the widest gap between ${inside(number)} and ${inside(second)}?`, says: 'deviation', keys: [name], of: [number, second], raw: true },
+      number !== undefined && second !== undefined && name !== undefined && !several([name]) && alike(number, second) && { id: 'apart', ask: `Which ${inside(name)} has the widest gap between ${insideAll(number, second).join(' and ')}?`, says: 'deviation', keys: [name], of: [number, second], raw: true },
       together,
       measures,
       number !== undefined && name !== undefined && negative && { id: 'zero', ask: `Which ${inside(name)} went up, and which went down?`, says: 'deviation', keys: [name], of: numbers },

@@ -48,6 +48,11 @@ describe('SlopeChart', () => {
     expect(screen.getAllByText(/G$/).map((number) => number.parentElement!.textContent)).toEqual(['Requests to the service  123G', '235G  Requests to the service']);
     screen.getByRole('gridcell', { name: /2025 123,456,789,012/ });
   });
+  it('keeps the digits that tell the two ends of a line apart', () => {
+    render(<SlopeChart {...ends} rows={[{ label: 'Requests to the service', from: 1.00001, to: 1.00002 }]} />);
+    screen.getByText('1.00001');
+    screen.getByText('1.00002');
+  });
   it('says when there is nothing to show', () => {
     render(<SlopeChart {...ends} rows={[]} />);
     screen.getByText('No data to show.');
