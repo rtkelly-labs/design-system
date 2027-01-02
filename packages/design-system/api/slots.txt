@@ -346,6 +346,7 @@ run-tree-total	RunTree
 run-tree-waiting	RunTree
 run-tree-who	RunTree
 saas-landing-page	SaasLandingPage
+sankey-chart	SankeyChart
 scatter-chart	ScatterChart
 section-container	SectionContainer
 segmented-control	SegmentedControl
@@ -521,6 +522,7 @@ tree-view-icon	TreeView
 tree-view-item	TreeView
 tree-view-label	TreeView
 tree-view-toggle	TreeView
+treemap	Treemap
 type-specimen	TypeSpecimen
 uptime-strip	UptimeStrip
 verdict-band	VerdictBand

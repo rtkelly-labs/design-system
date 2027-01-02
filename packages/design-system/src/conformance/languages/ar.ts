@@ -679,6 +679,22 @@ export const ar: Messages = {
     still: 'لا فقد في أي خطوة.',
     summary: (steps, finding) => `الخطوات: ${number(steps)}. ${finding}`,
   },
+  sankeyChart: {
+    empty: 'لا توجد بيانات للعرض.',
+    node: (name, value, from, to) => `${name}: ${value}.${from ? ` من: ${from}.` : ''}${to ? ` إلى: ${to}.` : ''}`,
+    end: (name, value) => `${name} ${value}`,
+    flow: (from, to, value, share) => `من ${from} إلى ${to}: ${value}، أي ${share} من ${from}`,
+    most: (flow) => `التدفق الأكبر: ${flow}`,
+    loops: (count) => `تدفقات تعود إلى خطوة سابقة ولم تُرسم: ${number(count)}.`,
+    summary: (names, flows, finding) => `الأسماء: ${number(names)}، التدفقات: ${number(flows)}. ${finding}`,
+  },
+  treemap: {
+    empty: 'لا توجد بيانات للعرض.',
+    box: (name, group, value, share) => `${name}${group ? `، ${group}` : ''}: ${value}، ${share} من المجموع`,
+    others: (count) => `أخرى: ${number(count)}`,
+    most: (box) => `المربع الأكبر: ${box}`,
+    summary: (boxes, finding) => `المربعات: ${number(boxes)}. ${finding}`,
+  },
   rankChart: {
     empty: 'لا توجد بيانات للعرض.',
     point: (name, moment, place, value) => `${name}، ${moment}: المركز ${number(place)}، بقيمة ${value}`,

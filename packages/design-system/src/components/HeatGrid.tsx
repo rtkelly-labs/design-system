@@ -97,7 +97,9 @@ function layOut(measure: TextWidth, width: number, rows: readonly string[], colu
   if (lines) return { names, cell, heads: lines, turned: false, write };
   if (follow) {
     const every = Math.ceil((widest(measure, columns) + SPACE) / (cell + 1));
-    return { names, cell, heads: columns.map((column, i) => (i % every === 0 ? [column] : undefined)), turned: false, write };
+    // One starts where its column does, and the last ones may not end inside the grid.
+    const fits = (column: string, i: number) => i === 0 || measure(column) <= (columns.length - i) * (cell + 1);
+    return { names, cell, heads: columns.map((column, i) => (i % every === 0 && fits(column, i) ? [column] : undefined)), turned: false, write };
   }
   return { names, cell, heads: columns.map((column) => [cutName(measure, column, TURNED)]), turned: true, write };
 }

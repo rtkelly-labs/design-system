@@ -626,6 +626,22 @@ export const th: Messages = {
     still: 'ไม่มีขั้นใดลดลง',
     summary: (steps, finding) => `${number(steps)} ขั้นตอน ${finding}`,
   },
+  sankeyChart: {
+    empty: 'ไม่มีข้อมูลที่จะแสดง',
+    node: (name, value, from, to) => `${name}: ${value}${from ? ` มาจาก ${from}` : ''}${to ? ` ไปยัง ${to}` : ''}`,
+    end: (name, value) => `${name} ${value}`,
+    flow: (from, to, value, share) => `${from} ไปยัง ${to}: ${value} คิดเป็น ${share} ของ ${from}`,
+    most: (flow) => `มากที่สุด: ${flow}`,
+    loops: (count) => `มี ${number(count)} รายการย้อนกลับไปขั้นก่อนหน้าและไม่ได้วาดไว้`,
+    summary: (names, flows, finding) => `${number(names)} ชื่อ และ ${number(flows)} เส้นทาง ${finding}`,
+  },
+  treemap: {
+    empty: 'ไม่มีข้อมูลที่จะแสดง',
+    box: (name, group, value, share) => `${name}${group ? `, ${group}` : ''}: ${value} คิดเป็น ${share} ของทั้งหมด`,
+    others: (count) => `อื่นๆ ${number(count)} รายการ`,
+    most: (box) => `ใหญ่ที่สุด: ${box}`,
+    summary: (boxes, finding) => `${number(boxes)} กล่อง ${finding}`,
+  },
   rankChart: {
     empty: 'ไม่มีข้อมูลที่จะแสดง',
     point: (name, moment, place, value) => `${name}, ${moment}: อันดับ ${number(place)} ด้วย ${value}`,

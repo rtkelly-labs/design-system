@@ -654,6 +654,22 @@ export const pl: Messages = {
     still: 'Nic nie ubywa.',
     summary: (steps, finding) => `${counted(steps, { one: 'krok', few: 'kroki', many: 'kroków', other: 'kroku' })}. ${finding}`,
   },
+  sankeyChart: {
+    empty: 'Brak danych do wyświetlenia.',
+    node: (name, value, from, to) => `${name}: ${value}.${from ? ` Skąd: ${from}.` : ''}${to ? ` Dokąd: ${to}.` : ''}`,
+    end: (name, value) => `${name} ${value}`,
+    flow: (from, to, value, share) => `${from} → ${to}: ${value}, czyli ${share} całości z ${from}`,
+    most: (flow) => `Największy przepływ: ${flow}`,
+    loops: (count) => `${counted(count, { one: 'przepływ wraca', few: 'przepływy wracają', many: 'przepływów wraca', other: 'przepływu wraca' })} do wcześniejszego kroku i nie ${plural(count, { one: 'jest narysowany', few: 'są narysowane', many: 'jest narysowanych', other: 'jest narysowane' })}.`,
+    summary: (names, flows, finding) => `${counted(names, { one: 'nazwa', few: 'nazwy', many: 'nazw', other: 'nazwy' })} i ${counted(flows, { one: 'przepływ', few: 'przepływy', many: 'przepływów', other: 'przepływu' })}. ${finding}`,
+  },
+  treemap: {
+    empty: 'Brak danych do wyświetlenia.',
+    box: (name, group, value, share) => `${name}${group ? `, ${group}` : ''}: ${value}, ${share} całości`,
+    others: (count) => `Inne: ${number(count)}`,
+    most: (box) => `Największe pole: ${box}`,
+    summary: (boxes, finding) => `${counted(boxes, { one: 'pole', few: 'pola', many: 'pól', other: 'pola' })}. ${finding}`,
+  },
   rankChart: {
     empty: 'Brak danych do wyświetlenia.',
     point: (name, moment, place, value) => `${name}, ${moment}: miejsce ${number(place)}, wartość ${value}`,

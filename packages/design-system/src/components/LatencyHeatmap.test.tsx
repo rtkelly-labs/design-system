@@ -105,6 +105,12 @@ describe('LatencyHeatmap', () => {
     fireEvent.mouseMove(grid(), at(30, 3));
     expect(cursor!.cursor).toBe(range.from + 30.5 * 60_000);
     expect(container.querySelector('[data-part="cursor"]')).toBeTruthy();
+    // Enter selects where the keyboard is, so that is what every view is at, and not where the pointer was left.
+    fireEvent.focus(grid());
+    fireEvent.keyDown(grid(), { key: 'Home' });
+    fireEvent.mouseMove(grid(), at(30, 3));
+    fireEvent.keyDown(grid(), { key: 'Enter' });
+    expect(cursor!.cursor).toBe(range.from + 0.5 * 60_000);
     fireEvent.mouseLeave(grid());
     expect(cursor!.cursor).toBeNull();
     expect(container.querySelector('[data-part="cursor"]')).toBeNull();

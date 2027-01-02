@@ -624,6 +624,22 @@ export const ja: Messages = {
     still: '減少はありません。',
     summary: (steps, finding) => `${number(steps)}段階。${finding}`,
   },
+  sankeyChart: {
+    empty: '表示するデータがありません。',
+    node: (name, value, from, to) => `${name}：${value}。${from ? `流入元：${from}。` : ''}${to ? `流出先：${to}。` : ''}`,
+    end: (name, value) => `${name} ${value}`,
+    flow: (from, to, value, share) => `${from}から${to}：${value}、${from}の${share}`,
+    most: (flow) => `最大の流れ：${flow}`,
+    loops: (count) => `前の段階に戻る${number(count)}件は描かれていません。`,
+    summary: (names, flows, finding) => `名前${number(names)}件、流れ${number(flows)}件。${finding}`,
+  },
+  treemap: {
+    empty: '表示するデータがありません。',
+    box: (name, group, value, share) => `${name}${group ? `、${group}` : ''}：${value}、全体の${share}`,
+    others: (count) => `その他${number(count)}件`,
+    most: (box) => `最大：${box}`,
+    summary: (boxes, finding) => `${number(boxes)}個。${finding}`,
+  },
   rankChart: {
     empty: '表示するデータがありません。',
     point: (name, moment, place, value) => `${name}、${moment}：${number(place)}位、${value}`,

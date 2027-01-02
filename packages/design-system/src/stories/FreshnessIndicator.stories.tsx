@@ -15,7 +15,7 @@ const meta: Meta<typeof FreshnessIndicator> = {
     docs: {
       description: {
         component:
-          'How old the data on screen is — `Updated 12s ago` — turning to the warning role as `Stale · 5m ago` once it passes `staleAfter` (60s by default), and reading `Paused` when refreshing is suspended. `EXAMPLE_NOW` is a prop, so the indicator follows the page clock and renders identically in a story. `live` adds a dot that pulses while fresh and stops under reduced motion.',
+          'How old the data on screen is — `Updated 12s ago` — turning to the warning role as `Stale · 5m ago` once it passes `staleAfter` (60s by default), and reading `Paused` when refreshing is suspended. `now` is a prop, so the indicator follows the page clock and renders identically in a story. `live` adds a dot that pulses while fresh and stops under reduced motion.',
       },
     },
   },
