@@ -642,8 +642,9 @@ export const pl: Messages = {
     square: ({ count, xLabel, x, yLabel, y }) => `${count}. ${xLabel}: od ${x[0]} do ${x[1]}. ${yLabel}: od ${y[0]} do ${y[1]}`,
     range: ({ from, to }) => `od ${from} do ${to}`,
     over: ({ from }) => `${from} i więcej`,
-    summary: ({ count, xLabel, yLabel, selected }) =>
-      `${count}. W poziomie: ${xLabel}, w pionie: ${yLabel}.${selected === undefined ? '' : ` Wybrano: ${selected}`}`,
+    trend: ({ xLabel, yLabel, way }) => (way === 'none' ? `Brak wyraźnego trendu: ${xLabel} i ${yLabel}` : `Trend: im wyżej „${xLabel}”, tym ${way === 'up' ? 'wyżej' : 'niżej'} „${yLabel}”`),
+    summary: ({ count, xLabel, yLabel, selected, trend }) =>
+      `${count}. W poziomie: ${xLabel}, w pionie: ${yLabel}.${trend === undefined ? '' : ` ${trend}.`}${selected === undefined ? '' : ` Wybrano: ${selected}`}`,
   },
   serviceMap: {
     title: 'Mapa usług',
@@ -714,6 +715,10 @@ export const pl: Messages = {
     noValue: 'brak danych',
     readout: ({ timestamp, rows }) => `${timestamp} UTC. ${rows.map(([series, value]) => `${series} ${value}`).join(', ')}.`,
     summarySeries: ({ series, min, max, latest }) => `${series}: min. ${min}, maks. ${max}, ostatnia wartość ${latest}.`,
+    usual: 'Zwykły zakres',
+    usualRange: ({ low, high }) => `zwykle od ${low} do ${high}`,
+    usualValue: ({ value, low, high, where }) => `${value}, ${{ below: 'poniżej zwykłego zakresu', inside: 'w zwykłym zakresie', above: 'powyżej zwykłego zakresu' }[where]} od ${low} do ${high}`,
+    summaryUsual: ({ outside, samples }) => (outside === 0 ? 'Zawsze w zwykłym zakresie.' : `Próbki poza zwykłym zakresem: ${number(outside)} z ${number(samples)}.`),
     summaryNoData: ({ series }) => `${series}: brak danych.`,
     summaryBreach: 'Przekracza próg zagrożenia.',
     summaryThreshold: ({ intent, name, value }) => `${intent === 'danger' ? 'Próg zagrożenia' : 'Próg ostrzeżenia'} ${name}: ${value}.`,

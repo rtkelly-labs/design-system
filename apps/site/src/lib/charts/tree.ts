@@ -24,6 +24,8 @@ export interface Facts {
   moments: number;
   /** Measures in each row. */
   numbers: number;
+  /** After how many milliseconds one line over time repeats, where there is enough of it to say what is usual. */
+  cycle?: number;
   /** The lowest number there is. */
   least: number;
 }
@@ -146,13 +148,13 @@ export const EXTRAS: Record<string, readonly Extra[]> = {
     { id: 'trend', name: 'Trend line', why: 'Shows the direction under the noise', from: 'rows', how: 'a second series', when: (f) => f.moments >= 12 && f.groups <= 1 },
     { id: 'events', name: 'Events', why: 'Says what happened when it turned', from: 'you', how: 'annotations' },
     { id: 'limit', name: 'Limit', why: 'Says what is too much', from: 'you', how: 'thresholds' },
-    { id: 'band', name: 'Usual range', why: 'Says whether a change is unusual', from: 'rows', when: (f) => f.moments >= 12 },
+    { id: 'band', name: 'Usual range', why: 'Says whether a change is unusual', from: 'rows', how: 'usual', when: (f) => f.cycle !== undefined },
   ],
   BarChart: [PICK, { id: 'limit', name: 'Target line', why: 'Says what was wanted', from: 'you', how: 'target', when: (f, says) => f.shape !== 'grid' && says !== 'part' && says !== 'deviation' }],
   RankChart: [{ ...PICK, how: 'emphasis' }],
   ScatterChart: [
     { id: 'pick', name: 'A few named', why: 'Names the ones that matter', from: 'you', how: 'named' },
-    { id: 'trend', name: 'Trend line', why: 'Shows whether the two go together', from: 'rows', when: (f) => f.rows >= 12 },
+    { id: 'trend', name: 'Trend line', why: 'Shows whether the two go together', from: 'rows', how: 'trend', when: (f) => f.rows >= 12 },
   ],
   LatencyHistogram: [
     { id: 'marks', name: 'Middle and high marks', why: 'Says what is usual', from: 'rows', how: 'markers' },

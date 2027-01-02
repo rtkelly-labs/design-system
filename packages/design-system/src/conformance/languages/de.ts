@@ -601,8 +601,9 @@ export const de: Messages = {
     square: ({ count, xLabel, x, yLabel, y }) => `${count}. ${xLabel}: ${x[0]} bis ${x[1]}. ${yLabel}: ${y[0]} bis ${y[1]}`,
     range: ({ from, to }) => `${from} bis ${to}`,
     over: ({ from }) => `${from} und mehr`,
-    summary: ({ count, xLabel, yLabel, selected }) =>
-      `${count}. ${xLabel} waagerecht, ${yLabel} senkrecht.${selected === undefined ? '' : ` Ausgewählt: ${selected}`}`,
+    trend: ({ xLabel, yLabel, way }) => (way === 'none' ? `Kein klarer Zusammenhang zwischen ${xLabel} und ${yLabel}` : `Trend: mehr ${xLabel}, ${way === 'up' ? 'mehr' : 'weniger'} ${yLabel}`),
+    summary: ({ count, xLabel, yLabel, selected, trend }) =>
+      `${count}. ${xLabel} waagerecht, ${yLabel} senkrecht.${trend === undefined ? '' : ` ${trend}.`}${selected === undefined ? '' : ` Ausgewählt: ${selected}`}`,
   },
   serviceMap: {
     title: 'Dienstübersicht',
@@ -674,6 +675,10 @@ export const de: Messages = {
     noValue: 'keine Daten',
     readout: ({ timestamp, rows }) => `${timestamp} UTC. ${rows.map(([series, value]) => `${series} ${value}`).join(', ')}.`,
     summarySeries: ({ series, min, max, latest }) => `${series}: kleinster Wert ${min}, größter Wert ${max}, neuester Wert ${latest}.`,
+    usual: 'Üblicher Bereich',
+    usualRange: ({ low, high }) => `üblich ${low} bis ${high}`,
+    usualValue: ({ value, low, high, where }) => `${value}, ${{ below: 'unter dem üblichen Bereich', inside: 'im üblichen Bereich', above: 'über dem üblichen Bereich' }[where]} von ${low} bis ${high}`,
+    summaryUsual: ({ outside, samples }) => (outside === 0 ? 'Immer im üblichen Bereich.' : `Bei ${number(outside)} von ${number(samples)} Messwerten außerhalb des üblichen Bereichs.`),
     summaryNoData: ({ series }) => `${series}: keine Daten.`,
     summaryBreach: 'Überschreitet den Gefahrenschwellenwert.',
     summaryThreshold: ({ intent, name, value }) => `${intent === 'danger' ? 'Gefahrenschwellenwert' : 'Warnschwellenwert'} ${name} bei ${value}.`,

@@ -17,10 +17,11 @@ export interface Bars { categories: string[]; /** One that has no name is `''`. 
 
 const unique = (words: readonly string[]) => [...new Set(words)];
 
-/** Bars of one series leave from zero. Stacked ones leave from where the one before ended, with amounts below zero piled the other way. */
-export function placeBars(data: readonly { label: string; value: number; series?: string }[], stacked: boolean): Bars {
+/** Bars of one series leave from zero. Stacked ones leave from where the one before ended, with amounts below zero piled the other way. `order` is for series that do not first come in their own. */
+export function placeBars(data: readonly { label: string; value: number; series?: string }[], stacked: boolean, order: readonly string[] = []): Bars {
   const categories = unique(data.map((d) => d.label));
-  const series = unique(data.map((d) => d.series ?? ''));
+  const given = new Set(data.map((d) => d.series ?? ''));
+  const series = unique([...order.filter((name) => given.has(name)), ...given]);
   const slotOf = (d: { series?: string }) => series.indexOf(d.series ?? '');
   const places = data.map((d): BarPlace => ({ category: categories.indexOf(d.label), slot: stacked ? 0 : slotOf(d), from: 0, to: d.value }));
   if (!stacked) return { categories, series, slots: series.length, places, ends: data.map((d, i) => ({ category: places[i]!.category, slot: places[i]!.slot, value: d.value })) };

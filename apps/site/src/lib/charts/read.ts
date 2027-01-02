@@ -1,3 +1,5 @@
+import { usualRange } from '@umbound/design-system';
+import { median } from './maths.ts';
 import type { Facts, Field, Kind, Row, Shape } from './tree.ts';
 
 const TIME = /^\d{4}-\d{2}(-\d{2}([T ]\d{2}:\d{2}(:\d{2}([.,]\d+)?)?\s?(Z|UTC|GMT|[+-]\d{2}(:?\d{2})?)?)?)?$|^\d{2}:\d{2}$/;
@@ -54,8 +56,17 @@ export function moment(text: unknown): number {
   return Date.parse(clock === undefined ? value : clock.replace(',', '.') + (zone ? `${zone.slice(0, 3)}:${zone.slice(3).replace(':', '') || '00'}` : 'Z'));
 }
 
-/** Two names, the one with fewer different values first. */
-export const fewestFirst = (rows: readonly Row[], names: readonly string[]) => names.slice(0, 2).sort((a, b) => new Set(given(rows, a)).size - new Set(given(rows, b)).size) as [string, string];
+/** The two names of these rows, the one with fewer different values first. */
+export const fewestFirst = ({ fields }: Facts) => fields.filter((field) => field.kind === 'name' || field.kind === 'place').slice(0, 2).sort((a, b) => a.distinct - b.distinct).map((field) => field.name) as [string, string];
+
+const DAY = 86_400_000;
+/** After how long rows like these repeat: a day, or a week where each is a day. Only where a third of them have enough like them before. */
+function cycleOf(rows: readonly Row[], time: string | undefined): number | undefined {
+  const moments = time ? [...new Set(rows.map((row) => moment(row[time])))].filter(Number.isFinite).sort((a, b) => a - b) : [];
+  if (moments.length < 2) return undefined;
+  const step = median(moments.slice(1).map((at, i) => at - moments[i]!));
+  return [DAY, 7 * DAY].find((every) => step < every && usualRange(moments.map((at) => [at, 1] as const), { every }).filter(([, low]) => low !== null).length * 3 >= moments.length);
+}
 
 /** Counts what there is in rows that are laid out as `shape`. Every row is an object with the same keys. */
 export function describe(rows: readonly Row[], kinds: Kinds, shape: Shape): Facts {
@@ -72,6 +83,7 @@ export function describe(rows: readonly Row[], kinds: Kinds, shape: Shape): Fact
     most: Math.max(...names.slice(0, 2).map((field) => field.distinct), 0),
     moments: time?.distinct ?? 0,
     numbers,
+    cycle: names.length === 0 && numbers === 1 ? cycleOf(rows, time?.name) : undefined,
     least: rows.reduce((least, row) => fields.reduce((low, field) => (field.kind === 'number' ? Math.min(low, Number(row[field.name])) : low), least), Infinity),
   };
 }

@@ -259,6 +259,21 @@ describe('BarChart', () => {
     expect(screen.getByRole('group', { name: 'Build times' }).getAttribute('aria-describedby')).toBeNull();
   });
 
+  it('moves between bars as they stand, whatever order they are given in', () => {
+    const onBarClick = vi.fn();
+    const data = [{ label: 'A', series: 'Low', value: 1 }, { label: 'B', series: 'Low', value: 2 }, { label: 'A', series: 'High', value: 3 }, { label: 'B', series: 'High', value: 4 }];
+    render(<BarChart data={data} seriesOrder={['High', 'Low']} onBarClick={onBarClick} />);
+    const focused = () => document.activeElement!.getAttribute('aria-label');
+    const press = (key: string) => fireEvent.keyDown(document.activeElement!, { key });
+    screen.getAllByRole('button').find((bar) => bar.tabIndex === 0)!.focus();
+    const met = [focused()];
+    for (let i = 0; i < 4; i += 1) { press('ArrowRight'); met.push(focused()); }
+    expect(met).toEqual(['A, High: 3', 'A, Low: 1', 'B, High: 4', 'B, Low: 2', 'B, Low: 2']);
+    press('Home');
+    press('Enter');
+    expect(onBarClick).toHaveBeenCalledExactlyOnceWith(data[2], 2);
+  });
+
   it('makes bars a keyboard-reachable set of buttons with onBarClick (issue 311)', () => {
     const onBarClick = vi.fn();
     render(<BarChart data={SAMPLE_DATA} onBarClick={onBarClick} />);
