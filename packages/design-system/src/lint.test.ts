@@ -277,11 +277,18 @@ describe('one-constant', () => {
   it.each([
     ['a function', 'export const twice = (n: number) => n * 2;'],
     ['something that runs', "console.log('here');"],
+    ['an enum, which runs too', 'export enum Depth { Near = Math.random() }'],
     ['a constant nothing else can have', 'const HIDDEN_DEPTH = 3;'],
     ['an import of what is not a constant', "import { cn } from '../lib/recipe';"],
   ])('keeps %s out of the folder', async (_name, code) => {
     expect(await at('constants/__lint_fixture__.ts', code)).toContain('Only constants are in this folder: `export const NAME = …`, written out, with nothing to run.');
   });
+
+  it('reports what two files of the folder both have', async () => {
+    expect(await at('constants/__lint_fixture__.ts', 'export const DAY = 86_400_000;')).toContainEqual(expect.stringContaining('This is also `DAY` in src/constants/time.ts'));
+  });
+
+  it('reads a number of any size', async () => { expect(await at('components/__lint_fixture__.tsx', 'const LARGEST = 9n;')).toEqual([]); });
 
   it('asks for a second user of what is in the folder', async () => {
     expect(await at('constants/__lint_fixture__.ts', 'export const DEPTH_OF_ONE_THING = 3;')).toEqual([expect.stringContaining('`DEPTH_OF_ONE_THING` is used by 0 other module(s)')]);
