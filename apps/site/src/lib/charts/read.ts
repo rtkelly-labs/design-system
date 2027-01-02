@@ -65,8 +65,7 @@ function cycleOf(rows: readonly Row[], time: string | undefined): number | undef
   const moments = time ? [...new Set(rows.map((row) => moment(row[time])))].filter(Number.isFinite).sort((a, b) => a - b) : [];
   if (moments.length < 2) return undefined;
   const step = median(moments.slice(1).map((at, i) => at - moments[i]!));
-  const half = moments.slice(0, (moments.length >> 1) + 1).map((at) => [at, 1] as const);
-  return [DAY, 7 * DAY].find((every) => step < every && usualRange(half, { every }).at(-1)![1] !== null);
+  return [DAY, 7 * DAY].find((every) => step < every && usualRange(moments.map((at) => [at, 1] as const), { every }).filter(([, low]) => low !== null).length * 2 >= moments.length);
 }
 
 /** Counts what there is in rows that are laid out as `shape`. Every row is an object with the same keys. */

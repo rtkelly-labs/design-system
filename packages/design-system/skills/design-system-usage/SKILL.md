@@ -49,7 +49,7 @@ Pick by what the rows hold, then by what the chart should say. The guide
   when there is none. It does not say that one is the reason for the other.
 - `usual` on a series of `TimeSeriesChart` is a band for what is usual.
   `usualRange(points)` works it out from the days before, and
-  `usualRange(points, { every })` from the weeks.
+  `usualRange(points, { every: 7 * 86_400_000 })` from the weeks.
 - Where a few values are far above the rest, `HeatGrid` takes `scale="quantile"`.
 - Past four series, colours cannot all be told apart. Use `emphasis`, or another chart.
 

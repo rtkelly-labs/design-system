@@ -46,6 +46,13 @@ describe('trendOf', () => {
     expect(trendOf(line(40, (i) => i).map(({ y }) => ({ x: 3, y })))).toBeUndefined();
   });
 
+  it('is not led by a pattern in which points come', () => {
+    for (const every of [5, 10, 17]) for (const count of [3991, 4000, 9000]) {
+      const points = Array.from({ length: count }, (_, x) => ({ x, y: x % every === 0 ? 2 * count - x : x }));
+      expect(trendOf(points)?.slope, `${every} ${count}`).toBeCloseTo(1, 1);
+    }
+  });
+
   it('says the same of thousands of points', () => {
     const points = Array.from({ length: 20_000 }, (_, i) => ({ x: i, y: 3 * i + 7 + (i % 11 === 0 ? 1e6 : 0) }));
     expect(trendOf(points)).toEqual({ slope: 3, start: 7 });

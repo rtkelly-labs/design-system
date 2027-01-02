@@ -3,7 +3,8 @@
  * then usual in the morning, and only there. Pure, so it is tested on samples nobody picked.
  */
 import { percentiles } from './latency';
-import { cleanPoints, lowerBound, type TimeSeriesPoint, type TimeSeriesUsual } from './timeSeries';
+import type { TimeRange } from './timeRange';
+import { cleanPoints, lowerBound, pointsInRange, type TimeSeriesPoint, type TimeSeriesUsual } from './timeSeries';
 
 const DAY = 86_400_000;
 /** Fewer earlier days than this do not say what is usual. */
@@ -12,13 +13,13 @@ const FEWEST = 4;
 const FEW = 8;
 /** What was usual long ago may not be now. */
 const MOST = 10;
-/** The times near it count as well, this part of a day to each side: a quarter of an hour, for a day. With more, a steep rise would make everything from its foot to its top usual. */
+/** How far from the same time a sample may be, as a part of a day: a quarter of an hour, for a day. */
 const NEAR = 1 / 96;
 
 /**
- * The range that a series is usually in at each of its samples, for its `usual`. It is worked out from the samples within
- * a quarter of an hour of the same time on the ten days before. It goes by the middle half of them, so a bad day does not
- * make the next one usual. The fewer days there are, the wider it is, and it is not known until there are four.
+ * The range that a series is usually in at each of its samples, for its `usual`. It is worked out from one sample for each
+ * of the ten days before: the nearest to the same time, within a quarter of an hour. It goes by the middle half of them, so
+ * a bad day does not make the next one usual. The fewer days there are, the wider it is, and it is not known until there are four.
  *
  * @param every After how long it repeats, in milliseconds. Default a day. Give a week where weekends differ, or for one
  * sample a day.
@@ -35,11 +36,14 @@ export function usualRange(points: readonly TimeSeriesPoint[], { every = DAY }: 
   let lowest = Infinity;
   const least = known.map(([, value]) => (lowest = Math.min(lowest, value)));
   return cleanPoints(points).map(([time]) => {
-    const earlier = Array.from({ length: every > 0 ? MOST : 0 }, (_, i) => time - (i + 1) * every)
-      .map((at) => known.slice(lowerBound(known, at - every * NEAR), lowerBound(known, at + every * NEAR + 1)).map(([, value]) => value))
-      .filter((values) => values.length > 0);
+    const earlier = Array.from({ length: every > 0 ? MOST : 0 }, (_, i) => time - (i + 1) * every).flatMap((at) => {
+      const next = lowerBound(known, at);
+      const [before, after] = [known[next - 1], known[next]];
+      const nearest = before && (!after || at - before[0] <= after[0] - at) ? before : after;
+      return nearest && Math.abs(nearest[0] - at) <= every * NEAR ? [nearest[1]] : [];
+    });
     if (earlier.length < FEWEST) return [time, null, null];
-    const [q1, q3] = percentiles(earlier.flat(), [25, 75]) as [number, number];
+    const [q1, q3] = percentiles(earlier, [25, 75]) as [number, number];
     const reach = 1.5 * (1 + FEW / earlier.length) * (q3 - q1);
     // What was never below zero is not usually below zero.
     return [time, least[lowerBound(known, time) - 1]! >= 0 ? Math.max(0, q1 - reach) : q1 - reach, q3 + reach];
@@ -62,6 +66,16 @@ export function usualAt(usual: readonly TimeSeriesUsual[], time: number): readon
   const part = after[0] === before[0] ? 0 : (time - before[0]) / (after[0] - before[0]);
   const between = (i: 1 | 2) => before[i]! + (after[i]! - before[i]!) * part;
   return [between(1), between(2)];
+}
+
+/**
+ * What is usual from one moment to another, for a band. It is given at each of `times` as well, so that the band is drawn
+ * where `usualAt` says it is, also on an axis where a straight line is not one.
+ */
+export function usualAlong(usual: readonly TimeSeriesUsual[], range: TimeRange, times: readonly number[]): TimeSeriesUsual[] {
+  if (usual.length === 0) return [];
+  const all = new Set([range.from, ...times, ...pointsInRange(usual, range).map(([time]) => time), range.to]);
+  return [...all].sort((a, b) => a - b).map((time) => [time, ...(usualAt(usual, time) ?? [null, null] as const)]);
 }
 
 /** Where a value is beside what is usual at that moment. Nothing where that is not known. */

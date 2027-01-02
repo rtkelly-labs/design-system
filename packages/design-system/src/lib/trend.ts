@@ -11,7 +11,7 @@ interface At { x: number; y: number }
 
 /** Fewer than this can line up by chance. */
 const FEWEST = 8;
-/** Each is compared with every other, so of more than this some are taken, evenly from left to right. */
+/** Each is compared with every other, so of more than this one is taken from each of as many equal parts, left to right. */
 const MOST = 400;
 /** How many more pairs have to go one way than the other, as a part of all of them. Any less says too little about one point. */
 const CLEAR = 0.2;
@@ -20,7 +20,8 @@ const SURE = 2.5;
 
 export function trendOf(points: readonly At[]): Trend | undefined {
   const sorted = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
-  const some = sorted.length <= MOST ? sorted : Array.from({ length: MOST }, (_, i) => sorted[Math.round((i * (sorted.length - 1)) / (MOST - 1))]!);
+  // Another place in each part: every tenth point could be one of a kind.
+  const some = sorted.length <= MOST ? sorted : Array.from({ length: MOST }, (_, i) => sorted[Math.floor(((i + ((i * 0.618034) % 1)) * sorted.length) / MOST)]!);
   const n = some.length;
   const slopes: number[] = [];
   let balance = 0;

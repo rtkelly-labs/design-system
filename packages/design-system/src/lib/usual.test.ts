@@ -51,6 +51,12 @@ describe('usualRange', () => {
     for (const [, low, high] of usual.slice(-24)) expect(high! - low!).toBeLessThan(40);
   });
 
+  it('counts each day once, however many samples it has', () => {
+    const bad = Array.from({ length: 100 }, (_, i) => [START + 4 * 24 * HOUR + i * 100, 5000] as const);
+    const points: TimeSeriesPoint[] = [...[0, 1, 2, 3, 5].map((day) => [START + day * 24 * HOUR, 100] as const), ...bad];
+    expect(usualRange(points).at(-1)).toEqual([START + 5 * 24 * HOUR, 100, 100]);
+  });
+
   it('repeats after as long as it is told', () => {
     const weekly = Array.from({ length: 42 }, (_, i) => [START + i * 24 * HOUR, i % 7 >= 5 ? 20 : 300 + (i % 4)] as const);
     const usual = usualRange(weekly, { every: 7 * 24 * HOUR });

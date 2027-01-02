@@ -239,7 +239,7 @@ function BarChartCanvas({
   const locale = useLocale();
   const measure = useTextWidth();
   // Roving tabindex: one bar is the tab stop, the arrows move it.
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState<number>();
   const bars = useRef<(SVGRectElement | null)[]>([]);
   const interactive = onBarClick !== undefined;
   const id = useId();
@@ -321,22 +321,25 @@ function BarChartCanvas({
     return <text key={index} data-part="value" {...place} fill="var(--ds-text-primary)" className={cn('type-label tabular-nums', HALO)}>{printed(end.value)}</text>;
   };
 
-  const stop = Math.min(active, data.length - 1);
+  // The bars as they stand, which the arrows go by.
+  const inPlace = data.map((_, index) => index).sort((a, b) => places[a]!.category - places[b]!.category || series.indexOf(data[a]!.series ?? '') - series.indexOf(data[b]!.series ?? ''));
+  const stop = active !== undefined && active < data.length ? active : inPlace[0];
   const moveTo = (index: number) => {
     setActive(index);
     focusFromKey(bars.current[index]);
   };
   const onBarKeyDown = (event: KeyboardEvent<SVGRectElement>, index: number) => {
+    const at = inPlace.indexOf(index);
     const last = data.length - 1;
     let next: number | null = null;
     switch (event.key) {
       case 'ArrowRight':
       case 'ArrowDown':
-        next = Math.min(last, index + 1);
+        next = Math.min(last, at + 1);
         break;
       case 'ArrowLeft':
       case 'ArrowUp':
-        next = Math.max(0, index - 1);
+        next = Math.max(0, at - 1);
         break;
       case 'Home':
         next = 0;
@@ -353,7 +356,7 @@ function BarChartCanvas({
         return;
     }
     event.preventDefault();
-    moveTo(next);
+    moveTo(inPlace[next]!);
   };
   const barProps = (d: BarChartDatum, index: number) =>
     interactive

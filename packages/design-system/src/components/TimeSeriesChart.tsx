@@ -47,7 +47,7 @@ import {
 } from '../lib/timeSeries';
 import { timeSeriesChart as timeSeriesChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
-import { besideUsual, cleanUsual, usualAt } from '../lib/usual';
+import { besideUsual, cleanUsual, usualAlong } from '../lib/usual';
 import { clearOfLines, HALO, insideTicks, LINE, placeLevels, placeNotes, thinTicks, widest } from '../lib/chartText';
 import { useTextWidth } from '../hooks/useTextWidth';
 import { ChartTooltip } from './ChartTooltip';
@@ -380,7 +380,12 @@ export function TimeSeriesChart(
     if (!domain) return [];
     return all
       .filter((entry) => !hidden.has(entry.id))
-      .map((entry) => ({ ...entry, inRange: pointsInRange(entry.points, domain), drawn: clipPoints(entry.points, domain), usualDrawn: clipPoints(entry.usual, domain) }));
+      .map((entry) => {
+        const inRange = pointsInRange(entry.points, domain);
+        // The samples with something usual beside them, and whether each is outside it.
+        const judged = inRange.flatMap((point) => { const found = point[1] === null ? undefined : besideUsual(entry.usual, point[0], point[1]); return found ? [{ point, outside: found.where !== 'inside' }] : []; });
+        return { ...entry, inRange, drawn: clipPoints(entry.points, domain), band: usualAlong(entry.usual, domain, judged.map(({ point }) => point[0])), judged: judged.length, unusual: judged.filter(({ outside }) => outside).map(({ point }) => point) };
+      });
   }, [all, hidden, domain]);
   const hasData = visible.some((entry) => entry.inRange.some(([, value]) => plottable(value)));
   const annotationsInDomain = useMemo(
@@ -405,11 +410,7 @@ export function TimeSeriesChart(
       }));
     } else {
       visible.forEach((entry) => entry.inRange.forEach(([, value]) => { if (value !== null) values.push(value); }));
-      visible.forEach((entry) => {
-        pointsInRange(entry.usual, domain!).forEach(([, low, high]) => { if (low !== null) values.push(low, high!); });
-        // It is cut at the ends of the range, where there may be no sample of it.
-        [domain!.from, domain!.to].forEach((end) => values.push(...(usualAt(entry.usual, end) ?? [])));
-      });
+      visible.forEach((entry) => entry.band.forEach(([, low, high]) => { if (low !== null) values.push(low, high!); }));
     }
     const levels = thresholds.map((threshold) => threshold.value);
     const explicit = Array.isArray(yDomain) && Number.isFinite(yDomain[0]) && Number.isFinite(yDomain[1]) && yDomain[0] !== yDomain[1]
@@ -475,7 +476,7 @@ export function TimeSeriesChart(
       const marks = layer
         .filter((point) => defined(point) && domain !== null && point.time >= domain.from && point.time <= domain.to)
         .map((point) => ({ time: point.time, value: point.value as number, x: xScale(point.time), y: y.pos(point.y1) }));
-      return { entry, bands, lines, marks, usual: [] };
+      return { entry, bands, lines, marks, usual: [], unusual: [] };
     }
     const runs = splitRuns([...entry.drawn], ([, value]) => plottable(value));
     const lines: PlotPoint[][] = runs.map((run) => run.map(([time, value]) => ({ x: xScale(time), y: y.pos(value as number) })));
@@ -483,14 +484,10 @@ export function TimeSeriesChart(
     const marks = entry.inRange
       .filter(([, value]) => plottable(value))
       .map(([time, value]) => ({ time, value: value as number, x: xScale(time), y: y.pos(value as number) }));
-    const usual: PlotBand[][] = splitRuns([...entry.usualDrawn], ([, low]) => low !== null).map((run) => run.map(([time, low, high]) => ({ x: xScale(time), y0: y.pos(low!), y1: y.pos(high!) })));
-    return { entry, bands, lines, marks, usual };
+    const usual: PlotBand[][] = splitRuns(entry.band, ([, low]) => low !== null).map((run) => run.map(([time, low, high]) => ({ x: xScale(time), y0: y.pos(low!), y1: y.pos(high!) })));
+    const unusual = entry.unusual.filter(([, value]) => plottable(value)).map(([time, value]) => ({ x: xScale(time), y: y.pos(value as number) }));
+    return { entry, bands, lines, marks, usual, unusual };
   }), [visible, stacked, xScale, y, variant, log, domain, plottable]);
-  // The samples that are not usual, for each series, and how many it is known for.
-  const unusual = useMemo(() => new Map(visible.map((entry) => {
-    const known = entry.inRange.flatMap(([time, value]) => { const found = value === null ? undefined : besideUsual(entry.usual, time, value); return found ? [{ time, ...found }] : []; });
-    return [entry.id, { known: known.length, times: new Set(known.filter(({ where }) => where !== 'inside').map(({ time }) => time)) }] as const;
-  })), [visible]);
   // The emphasised series is drawn last, so it sits on top.
   const drawOrder = colorStrategy === 'emphasis'
     ? [...geometry.filter((g) => g.entry.id !== emphasised), ...geometry.filter((g) => g.entry.id === emphasised)]
@@ -555,13 +552,12 @@ export function TimeSeriesChart(
       if (!stats) return [messages.summaryNoData(entry.label)];
       const write = (value: number) => withUnit(formatValue(value), entry.unit ?? unit);
       const said = messages.summarySeries(entry.label, write(stats.min), write(stats.max), write(stats.latest));
-      const { known, times } = unusual.get(entry.id)!;
-      return [said, ...(known > 0 ? [messages.summaryUsual(times.size, known)] : []), ...(Number.isFinite(dangerLevel) && stats.max > dangerLevel ? [messages.summaryBreach] : [])];
+      return [said, ...(entry.judged > 0 ? [messages.summaryUsual(entry.unusual.length, entry.judged)] : []), ...(Number.isFinite(dangerLevel) && stats.max > dangerLevel ? [messages.summaryBreach] : [])];
     });
     const lines = thresholds.map((threshold) => messages.summaryThreshold(threshold.intent, threshold.label, withUnit(formatValue(threshold.value), unit)));
     const notes = annotationsInDomain.map((note) => messages.summaryAnnotation(note.label, formatTimestamp(note.time)));
     return [...parts, ...lines, ...notes].join(' ');
-  }, [hasData, visible, unusual, thresholds, annotationsInDomain, dangerLevel, formatValue, unit, messages]);
+  }, [hasData, visible, thresholds, annotationsInDomain, dangerLevel, formatValue, unit, messages]);
 
   // ── Pointer: crosshair and brush ────────────────────────────────────────
   const svgRef = useRef<SVGSVGElement>(null);
@@ -754,16 +750,16 @@ export function TimeSeriesChart(
                 <g clipPath={`url(#${clipId})`}>
                   {/* Under every line, whichever series it is for. */}
                   {drawOrder.map(({ entry, usual }) => (usual.length > 0 ? (
-                    <path key={entry.id} data-part="usual" data-series={entry.id} d={areaPath(usual, curve)} className={entry.tone.fill} fillOpacity={USUAL} />
+                    <path key={entry.id} data-part="usual" data-series={entry.id} d={areaPath(usual, 'linear')} className={entry.tone.fill} fillOpacity={USUAL} />
                   ) : null))}
-                  {drawOrder.map(({ entry, bands, lines, marks }) => (
+                  {drawOrder.map(({ entry, bands, lines, marks, unusual }) => (
                     <g key={entry.id} data-series={entry.id}>
                       {bands.length ? <path data-part="area" d={areaPath(bands, curve)} className={entry.tone.fill} fillOpacity={areaOpacity} /> : null}
                       <path data-part="line" d={linePath(lines, curve)} className={cn('fill-none', entry.tone.stroke, READER_DASH)} style={readerDash(entry.tone)} strokeDasharray={entry.tone.dash} strokeWidth={strokeWidth} strokeLinejoin="round" strokeLinecap="round" />
                       {pointMarkers === 'all'
                         ? marks.map((mark) => <circle key={mark.time} data-part="point" cx={mark.x} cy={mark.y} r={markerRadius} className={entry.tone.fill} />)
                         : null}
-                      {marks.map((mark) => (unusual.get(entry.id)!.times.has(mark.time) ? <circle key={`u-${mark.time}`} data-part="unusual" cx={mark.x} cy={mark.y} r={markerRadius + 0.5} className={entry.tone.fill} /> : null))}
+                      {unusual.map((mark, i) => <circle key={`u-${i}`} data-part="unusual" cx={mark.x} cy={mark.y} r={markerRadius + 0.5} className={entry.tone.fill} />)}
                       {!stacked && Number.isFinite(dangerLevel)
                         ? marks.map((mark) => (mark.value > dangerLevel ? (
                             <circle key={`b-${mark.time}`} data-part="breach" cx={mark.x} cy={mark.y} r={markerRadius + 0.5} className="fill-intent-danger" />

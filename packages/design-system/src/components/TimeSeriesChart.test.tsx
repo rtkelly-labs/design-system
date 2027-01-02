@@ -390,6 +390,26 @@ describe('TimeSeriesChart', () => {
         expect(Number([...container.querySelectorAll('[data-part="y-tick"]')].at(-1)!.textContent)).toBeGreaterThanOrEqual(200);
       });
 
+      it('marks each sample for itself where two are at one time', () => {
+        const twice = [{ id: 'a', label: 'a', points: [[t(30), 15], [t(30), 90], [t(30), 95]] as const, usual: [[t(50), 10, 20], [t(10), 10, 20]] as const }];
+        const { container } = render(<TimeSeriesChart series={twice} range={range} />);
+        expect(container.querySelectorAll('[data-part="unusual"]')).toHaveLength(2);
+        expect(summary()).toContain('Outside its usual range at 2 of 3 samples.');
+      });
+
+      it('draws the band where it says the usual is, on any axis and curve', () => {
+        // The sample is at the top of what is usual halfway, so the band has to pass through it.
+        const sparse = [{ id: 'a', label: 'a', points: [[t(30), 505]] as const, usual: [[t(50), 1, 10], [t(10), 100, 1000]] as const }];
+        for (const yScale of ['linear', 'log'] as const) for (const curve of ['linear', 'step', 'monotone'] as const) {
+          const { container, unmount } = render(<TimeSeriesChart series={sparse} range={range} yScale={yScale} curve={curve} points="all" />);
+          const dot = container.querySelector('[data-series="a"] circle')!;
+          const at = `${Number(dot.getAttribute('cx'))},${Number(dot.getAttribute('cy'))}`;
+          const numbers = (text: string) => [...text.matchAll(/-?[\d.]+,-?[\d.]+/g)].map(([pair]) => pair.split(',').map((one) => Number(one).toFixed(1)).join());
+          expect(numbers(container.querySelector('[data-part="usual"]')!.getAttribute('d')!), `${yScale} ${curve}`).toContain(numbers(at)[0]);
+          unmount();
+        }
+      });
+
       it('goes with its series when that is hidden', () => {
         const { container } = render(<TimeSeriesChart series={withUsual} range={range} defaultHiddenSeries={['p50']} />);
         expect(container.querySelector('[data-part^="usual"]')).toBeNull();

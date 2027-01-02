@@ -369,8 +369,9 @@ test('what is usual is offered where there is enough to say so, and is then on t
     const specs = offered(from);
     assert.ok(specs.length > 0);
     for (const spec of specs) {
-      const [trend, line] = spec.props.series as { usual?: [number, number | null][] }[];
+      const [trend, line] = spec.props.series as { usual?: [number, number | null][]; points: unknown[] }[];
       assert.equal(trend!.usual, undefined);
+      assert.equal(line!.usual!.length, line!.points.length);
       assert.ok(line!.usual!.filter(([, low]) => low !== null).length >= line!.usual!.length / 2);
       const code = codeOf(spec, '');
       assert.match(code, /usual: usualRange\(line\.points/);
@@ -378,6 +379,16 @@ test('what is usual is offered where there is enough to say so, and is then on t
     }
   }
   assert.equal(offered(overTime(1, 24 * 4)).length + offered(overTime(24, 20)).length + offered(overTime(24 * 31, 60)).length, 0);
+});
+
+test('a column called Trend has what is usual for it, as any other', () => {
+  const from = read(Array.from({ length: 70 }, (_, i) => ({ day: new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), Trend: 50 + (i % 5) })));
+  const { question, arranged } = answers(from).find((one) => one.question.id === 'change')!;
+  const option = shortlist(arranged.facts, question.says).options.find((one) => one.chart === 'TimeSeriesChart')!;
+  for (const on of [['band'], ['band', 'trend']]) {
+    const series = specOf({ arranged, says: question.says, option, on: new Set(on), added: {}, measure: '' }).props.series as { usual?: unknown }[];
+    assert.deepEqual(series.map((one) => one.usual !== undefined), on.length > 1 ? [false, true] : [true]);
+  }
 });
 
 test('the order of the rows changes nothing', async () => {

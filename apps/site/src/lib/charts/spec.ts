@@ -93,8 +93,8 @@ export function specOf({ arranged, says, option, on, added, measure: about }: Pl
     const usual = on.has('band') && cycle !== undefined;
     return el('TimeSeriesChart', {
       title: about, showTitle: false, height: 320, legend: lines.length > 1 || usual ? 'top' : 'none',
-      series: usual ? made(lines.map((one) => (one.id === 'Trend' ? one : { ...one, usual: usualRange(one.points, { every: cycle }) })), {
-        from: lines, uses: 'usualRange', code: (name) => `${name}.map((line) => (${trend.length > 0 ? "line.id === 'Trend' ? line : " : ''}{ ...line, usual: usualRange(line.points${cycle === DAY ? '' : `, { every: ${cycle / DAY} * 86_400_000 }`}) }))`,
+      series: usual ? made(lines.map((one, i) => (i < trend.length ? one : { ...one, usual: usualRange(one.points, { every: cycle }) })), {
+        from: lines, uses: 'usualRange', code: (name) => `${name}.map(${trend.length > 0 ? '(line, i) => (i === 0 ? line : ' : '(line) => ('}{ ...line, usual: usualRange(line.points${cycle === DAY ? '' : `, { every: ${cycle / DAY} * 86_400_000 }`}) }))`,
       }) : lines,
       variant: stacked ? 'stacked' : undefined, colorStrategy: picked ? 'emphasis' : undefined, emphasisSeriesId: picked ? (trend.length > 0 ? 'Trend' : series.find((one) => one.id === added.pick)?.id ?? loudest(series.map((one) => ({ id: one.id, most: Math.max(...one.points.map((point) => point[1])) })))) : undefined,
       // A line may start above zero, and does where its changes would be too small to see.

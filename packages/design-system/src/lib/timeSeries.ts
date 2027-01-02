@@ -115,7 +115,7 @@ export function pointsInRange<Point extends Timed>(points: ReadonlyArray<Point>,
  * leaves the window runs to its edge instead of stopping short. The chart
  * clips what lands outside.
  */
-export function clipPoints<Point extends Timed>(points: ReadonlyArray<Point>, range: TimeRange): ReadonlyArray<Point> {
+export function clipPoints(points: ReadonlyArray<TimeSeriesPoint>, range: TimeRange): ReadonlyArray<TimeSeriesPoint> {
   const start = Math.max(0, lowerBound(points, range.from) - 1);
   let end = lowerBound(points, range.to);
   while (end < points.length && points[end]![0] === range.to) end += 1;
