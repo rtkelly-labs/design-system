@@ -6,11 +6,11 @@ import { CHART_TEXT, chartFrame, useChartRoom } from '../hooks/useChartZoom';
 import { useTextWidth } from '../hooks/useTextWidth';
 import { ChartEmpty, ChartFigure } from '../lib/ChartFigure';
 import { chartParts } from '../lib/chartParts';
-import { cutName, HALO, inFull, LINE, SPACE, widest } from '../lib/chartText';
+import { cutName, HALO, inFull, LINE, SPACE, valueNumbers, widest } from '../lib/chartText';
 import { type Pair, readPairs } from '../lib/pairs';
 import { cn, recipe } from '../lib/recipe';
 import { nudgeLabels } from '../lib/timeSeries';
-import { pairChart as pairChartMessages } from '../messages/en/observability';
+import { slopeChart as slopeChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
 import { useLocale, useMessages } from './LocaleProvider';
 
@@ -21,6 +21,8 @@ const GAP = 16;
 const END = 7;
 /** The least the lines have of the width before the names at the left give way. */
 const ROOMY = 120;
+/** The least they have at all. */
+const TIGHT = 40;
 const LOWEST = 200;
 
 const slopeChart = recipe({ extend: chartParts });
@@ -41,7 +43,7 @@ export interface SlopeChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
   /** How a number is written. Default: in full. */
   formatValue?: (value: number) => string;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). */
-  labels?: Labels<'pairChart'>;
+  labels?: Labels<'slopeChart'>;
 }
 
 /**
@@ -69,9 +71,9 @@ export interface SlopeChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
  * ```
  */
 export function SlopeChart({ ref, label, rows, fromLabel, toLabel, emphasis, formatValue, labels, className, ...props }: SlopeChartProps & RefAttributes<HTMLDivElement>) {
-  const cursor = useChartCursor<number>();
+  const cursor = useChartCursor<string, number>();
   const { id } = cursor;
-  const messages = useMessages('pairChart', pairChartMessages, labels);
+  const messages = useMessages('slopeChart', slopeChartMessages, labels);
   const locale = useLocale();
   const measure = useTextWidth();
   const { ref: frameRef, width, zoom } = useChartRoom();
@@ -88,24 +90,30 @@ export function SlopeChart({ ref, label, rows, fromLabel, toLabel, emphasis, for
   const deep = Math.max(LOWEST, (Math.max(sides[0].length, sides[1].length) - 1) * LINE * 1.5);
   const y = (value: number) => deep * (1 - (value - domain[0]) / (domain[1] - domain[0]));
 
-  const numbers = [widest(measure, sides[0].map((row) => write(pairs[row]!.from!)), true), widest(measure, sides[1].map((row) => write(pairs[row]!.to!)), true)] as const;
+  const values = [sides[0].map((row) => pairs[row]!.from!), sides[1].map((row) => pairs[row]!.to!)] as const;
   const names = widest(measure, pairs.map(({ name }) => name), true);
   const around = GAP + SPACE;
-  const both = width - numbers[0] - numbers[1] - 2 * (around + names) >= ROOMY;
-  // With little room the names are at the right only, where a reader looks for how things are now.
-  const room = both ? names : Math.max(40, Math.min(names, width * 0.4));
-  const left = numbers[0] + around + (both ? names : 0);
-  const across = Math.max(40, width - left - numbers[1] - around - room);
+  // With little room the names are at the right only, where a reader looks for how things are now, but for a row that is not there.
+  const few = [Math.min(widest(measure, pairs.filter(({ to }) => to === undefined).map(({ name }) => name), true), width * 0.3), Math.max(40, Math.min(names, width * 0.4))] as const;
+  /** What is left for the lines. */
+  const between = (say: typeof write, beside: number) => width - values.reduce((sum, side) => sum + widest(measure, side.map(say), true) + around, beside);
+  // Numbers lose digits before names lose their place.
+  const ways = formatValue ? [write] : [write, ...valueNumbers(values.flat(), locale)];
+  const say = ways.find((way) => between(way, 2 * names) >= ROOMY) ?? ways.find((way) => between(way, few[0] + few[1]) >= TIGHT) ?? ways.at(-1)!;
+  const both = between(say, 2 * names) >= ROOMY;
+  const rooms = both ? [names, names] as const : few;
+  const left = widest(measure, values[0].map(say), true) + around + rooms[0];
+  const across = Math.max(TIGHT, between(say, rooms[0] + rooms[1]));
 
-  const placed = sides.map((side, end) => nudgeLabels(side.map((row) => y((end === 0 ? pairs[row]!.from : pairs[row]!.to)!)), LINE, 0, deep));
+  const placed = sides.map((_, end) => nudgeLabels(values[end]!.map(y), LINE, 0, deep));
   const onRight = [...pairs.keys()].filter((row) => pairs[row]!.from !== undefined || pairs[row]!.to !== undefined).sort((a, b) => (pairs[b]!.to ?? pairs[b]!.from)! - (pairs[a]!.to ?? pairs[a]!.from)!);
   const { shown, grid } = cursor.among({
-    find: (row) => (onRight.includes(row) ? row : undefined),
-    rest: most ?? onRight[0]!,
+    find: (name) => onRight.find((row) => pairs[row]!.name === name),
+    rest: pairs[most ?? onRight[0]!]!.name,
     idOf: (row) => `${id}-${row}`,
     go: (key, from) => {
       const to = stepAlong(key, onRight.indexOf(from), onRight.length - 1, 'y');
-      return to === undefined ? undefined : onRight[to]!;
+      return to === undefined ? undefined : pairs[onRight[to]!]!.name;
     },
   });
   /** The line nearest over or under the pointer. */
@@ -119,7 +127,7 @@ export function SlopeChart({ ref, label, rows, fromLabel, toLabel, emphasis, for
     };
     const away = (row: number) => Math.abs(at(row) + TOP - pointer.y);
     const nearest = onRight.reduce((best, row) => (away(row) < away(best) ? row : best));
-    return away(nearest) <= GAP ? nearest : undefined;
+    return away(nearest) <= GAP ? pairs[nearest]!.name : undefined;
   };
 
   // Painted last, so no grey line covers one in colour.
@@ -161,12 +169,13 @@ export function SlopeChart({ ref, label, rows, fromLabel, toLabel, emphasis, for
                 {ends.map((end, i) => {
                   if (!end) return null;
                   const [x, way] = i === 0 ? [0, -1] as const : [across, 1] as const;
-                  const number = <tspan className="type-strong">{write(end.value)}</tspan>;
+                  const number = <tspan className="type-strong">{say(end.value)}</tspan>;
+                  const named = cutName(measure, name, rooms[i]!, strong);
                   return (
                     <g key={i}>
                       {Math.abs(end.said - end.at) > 2 ? <line x1={x + way * (END / 2 + 1)} x2={x + way * (GAP - 3)} y1={end.at} y2={end.said} className="stroke-content-muted" /> : null}
                       <text x={x + way * GAP} y={end.said} textAnchor={i === 0 ? 'end' : 'start'} dominantBaseline="central" className={words}>
-                        {i === 0 ? <>{both ? `${name}  ` : ''}{number}</> : <>{number}{`  ${cutName(measure, name, room, strong)}`}</>}
+                        {i === 0 ? <>{both || to === undefined ? `${named}  ` : ''}{number}</> : <>{number}{`  ${named}`}</>}
                       </text>
                     </g>
                   );

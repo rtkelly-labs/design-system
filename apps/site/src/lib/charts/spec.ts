@@ -7,7 +7,7 @@ import { groupBy as group, median, quantile, rollingMean, sum } from './maths.ts
 import type { Arranged } from './questions.ts';
 import { fewestFirst, moment } from './read.ts';
 import type { Option, Row, Says } from './tree.ts';
-import { inSteps, plain, shortTimes, write } from './words.ts';
+import { inSteps, plain, plainAll, shortTimes, write } from './words.ts';
 import { DAY } from '../../constants/time.ts';
 
 /** A function, and how it is written in code. */
@@ -90,7 +90,8 @@ export function specOf({ arranged, says, option, on, added, measure: about }: Pl
   if (option.chart === 'SankeyChart') return el('SankeyChart', { label: about, flows: rows.map((row) => ({ from: String(row[names[0]!]), to: String(row[names[1]!]), value: number(row) })), emphasis, formatValue: format });
   if (option.chart === 'CalendarGrid') return el('CalendarGrid', { label: about, days: inOrder(rows).map((row) => ({ date: String(row[time]).slice(0, 10), value: number(row) })), formatValue: format });
   if (facts.shape === 'measures' && option.chart === 'HeatGrid') {
-    const measures = numbers.map((name) => ({ name: plain(name), values: rows.map((row) => number(row, name)) }));
+    const called = plainAll(numbers);
+    const measures = numbers.map((name, i) => ({ name: called[i]!, values: rows.map((row) => number(row, name)) }));
     return el('HeatGrid', { label: `How far ${about} go together`, columns: measures.map(({ name }) => name), rows: made(correlations(measures), { from: measures, uses: 'correlations', type: 'Measured[]', code: (name) => `correlations(${name})` }), scale: 'diverging' });
   }
 

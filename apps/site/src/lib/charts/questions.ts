@@ -156,9 +156,11 @@ function possible(reading: Reading, columns: Columns): Question[] {
     const together = number !== undefined && second !== undefined && !(name !== undefined && several([name])) && { id: 'together', ask: `Do ${inside(number)} and ${inside(second)} go together?`, says: 'correlation' as const, keys: name ? [name] : [], of: [number, second], raw: true };
     // How many got to each step, and not how long it took: a count that is never more than at the step before.
     const counted = (subject?.id === 'things that add up' || subject?.id === 'a number') && !OWN.test(spaced(number!)) && !negative && values.every((value, i) => Number.isInteger(value) && (i === 0 || value <= values[i - 1]!));
-    // Each is a part of the one before, so there is no more to ask of them.
-    if (counted && rows.length > 2 && name !== undefined && STEPS.test(spaced(name)) && !several([name])) return [{ id: 'drop', ask: 'Where do most drop out?', says: 'flow', keys: [name], of: numbers }];
+    const drop = counted && rows.length > 2 && name !== undefined && STEPS.test(spaced(name)) && !several([name]) && { id: 'drop', ask: 'Where do most drop out?', says: 'flow' as const, keys: [name], of: numbers };
+    // Each is a part of the one before, so there is no more to ask of them alone.
+    if (drop && second === undefined) return [drop];
     list.push(
+      drop,
       number !== undefined && second !== undefined && name !== undefined && !several([name]) && alike(number, second) && { id: 'apart', ask: `Which ${inside(name)} has the widest gap between ${inside(number)} and ${inside(second)}?`, says: 'deviation', keys: [name], of: [number, second], raw: true },
       together,
       measures,

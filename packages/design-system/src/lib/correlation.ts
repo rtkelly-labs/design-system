@@ -38,8 +38,10 @@ export function correlations(measures: readonly Measured[]): { name: string; val
     const middle = (both.length - 1) / 2;
     const along = (one: readonly number[], other: readonly number[]) => one.reduce((sum, place, i) => sum + (place - middle) * (other[i]! - middle), 0);
     const apart = Math.sqrt(along(x, x) * along(y, y));
-    // To two digits, which is more than it can be sure of.
-    return apart > 0 ? Math.round((along(x, y) / apart) * 100) / 100 + 0 : null;
+    if (!(apart > 0)) return null;
+    const link = along(x, y) / apart;
+    // To two digits, which is more than it can be sure of, and the same for both signs.
+    return (Math.sign(link) * Math.round(Math.abs(link) * 100)) / 100 + 0;
   };
   return measures.map((row, i) => ({ name: row.name, values: measures.map((column, j) => (i === j ? null : between(row, column))) }));
 }

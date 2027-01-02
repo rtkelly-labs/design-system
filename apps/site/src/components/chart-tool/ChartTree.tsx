@@ -3,16 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { Thumbnail } from '@/components/docs/Thumbnail';
 import { linkTo, placeOf, type Example } from '@/lib/charts/examples';
-import { SAYS, SHAPES, TREE, type Leaf, type Option, type Says, type Shape } from '@/lib/charts/tree';
-
-/** The kinds of data somebody starts from, and how the rows of each can be laid out. */
-const KINDS: readonly { name: string; shapes: readonly Shape[] }[] = [
-  { name: 'Numbers', shapes: ['figure', 'numbers'] },
-  { name: 'Names and numbers', shapes: ['names', 'grid', 'repeats'] },
-  { name: 'Time', shapes: ['time', 'readings', 'events'] },
-  { name: 'Links', shapes: ['links'] },
-  { name: 'Places', shapes: ['places'] },
-];
+import { KINDS, SAYS, SHAPES, TREE, type Leaf, type Option, type Says, type Shape } from '@/lib/charts/tree';
 
 function countOf(leaf: Leaf, shape: Shape, i: number) {
   const { upTo } = leaf.branches[i]!;

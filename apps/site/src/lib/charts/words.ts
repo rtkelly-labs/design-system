@@ -10,6 +10,11 @@ export function unitOf(column: string): string | undefined {
 }
 /** A column's name without what it is measured in, which is written after each number: `duration_ms` as `duration`. */
 export const plain = (name: string) => name.replace(/(?:[\s_]+\(?|\(|(?=%))(ms|millis\w*|seconds?|secs?|percent|pct|%|days|hours)\)?$/i, '').replaceAll('_', ' ').trim() || name;
+/** The same for columns that are named together, where `Latency (ms)` and `Latency (s)` have to keep what tells them apart. */
+export function plainAll(names: readonly string[]): string[] {
+  const short = names.map(plain);
+  return short.map((one, i) => (short.filter((other) => other === one).length > 1 ? names[i]! : one));
+}
 
 export const write = (value: number, unit?: string) => `${(Math.abs(value) >= 100 ? round : short).format(value)}${(unit && UNITS[unit]) ?? ''}`;
 

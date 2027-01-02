@@ -29,6 +29,25 @@ describe('SlopeChart', () => {
     const { container } = render(<SlopeChart {...ends} rows={[{ label: 'Bytes', from: 4e18, to: 4e18 }]} />);
     expect(container.innerHTML).not.toContain('NaN');
   });
+  it('stays with a row when the rows change places', () => {
+    const rows = [{ label: 'Go', from: 9, to: 14 }, { label: 'Ruby', from: 26, to: 11 }];
+    const { container, rerender } = render(<SlopeChart {...ends} rows={rows} />);
+    fireEvent.focus(screen.getByRole('grid'));
+    rerender(<SlopeChart {...ends} rows={[...rows].reverse()} />);
+    expect(readout(container)).toMatch(/^Ruby/);
+  });
+  it('names a row that is only at the left, though there is no room there for every name', () => {
+    const long = 'A name that is much too long to be written twice beside the lines';
+    render(<SlopeChart {...ends} rows={[{ label: long, from: 1, to: 2 }, { label: 'Gone', from: 5, to: null }]} />);
+    expect(screen.getByText('5').parentElement!.textContent).toBe('Gone  5');
+    expect(screen.getByText('1').parentElement!.textContent).toBe('1');
+  });
+  it('takes digits from the numbers before the names lose their place', () => {
+    const rows = [{ label: 'Requests to the service', from: 123_456_789_012, to: 234_567_890_123 }];
+    render(<SlopeChart {...ends} rows={rows} />);
+    expect(screen.getAllByText(/G$/).map((number) => number.parentElement!.textContent)).toEqual(['Requests to the service  123G', '235G  Requests to the service']);
+    screen.getByRole('gridcell', { name: /2025 123,456,789,012/ });
+  });
   it('says when there is nothing to show', () => {
     render(<SlopeChart {...ends} rows={[]} />);
     screen.getByText('No data to show.');

@@ -20,7 +20,7 @@ interface Read {
 
 const known = (value: number | null) => (value !== null && Number.isFinite(value) ? value : undefined);
 
-export function readPairs(rows: readonly Pair[], [fromLabel, toLabel]: readonly [string, string], write: (value: number) => string, messages: MessagesOf<'pairChart'>) {
+export function readPairs(rows: readonly Pair[], [fromLabel, toLabel]: readonly [string, string], write: (value: number) => string, messages: MessagesOf<'dumbbellChart'>) {
   const pairs = rows.map((row): Read => {
     const [from, to] = [known(row.from), known(row.to)];
     return { name: row.label, from, to, by: from === undefined || to === undefined ? undefined : to - from };

@@ -23,6 +23,8 @@ export interface Facts {
   most: number;
   /** Different moments. */
   moments: number;
+  /** Different days that they are in. */
+  days: number;
   /** Measures in each row. */
   numbers: number;
   /** After how many milliseconds one line over time repeats, where there is enough of it to say what is usual. */
@@ -46,6 +48,15 @@ export const SHAPES: Record<Shape, string> = {
   links: 'Links from one thing to another',
   places: 'Numbers for places',
 };
+/** The kinds of data somebody starts from, and how the rows of each can be laid out. */
+export const KINDS: readonly { name: string; shapes: readonly Shape[] }[] = [
+  { name: 'Numbers', shapes: ['figure', 'numbers'] },
+  { name: 'Names and numbers', shapes: ['names', 'grid', 'repeats'] },
+  { name: 'Several kinds of number', shapes: ['pairs', 'measures'] },
+  { name: 'Time', shapes: ['time', 'readings', 'events'] },
+  { name: 'Links', shapes: ['links'] },
+  { name: 'Places', shapes: ['places'] },
+];
 
 export type Says = 'magnitude' | 'ranking' | 'deviation' | 'part' | 'distribution' | 'correlation' | 'change' | 'flow' | 'spatial';
 export const SAYS: Record<Says, { /** The Visual Vocabulary's own name. */ ft: string; ask: string }> = {
@@ -93,7 +104,7 @@ const ENDS: Option = { name: 'Two points joined', chart: 'DumbbellChart', good: 
 const SLOPES: Option = { name: 'Lines from one side to the other', chart: 'SlopeChart', good: 'Shows which rose, which fell and which crossed', catch: 'Crowded past about twelve' };
 /** Each name has to be at both moments. */
 const TWO_MOMENTS: Option = { ...SLOPES, catch: 'Says nothing of what came between', only: (f) => f.moments === 2 && f.groups <= 12 && f.rows === (f.names === 0 ? 2 : f.groups * 2) };
-const CALENDAR: Option = { name: 'Calendar', chart: 'CalendarGrid', good: 'Shows weekends, holidays and odd days', catch: 'Shades are only roughly comparable', only: (f) => f.cycle !== undefined && f.cycle > DAY && f.moments >= 28 };
+const CALENDAR: Option = { name: 'Calendar', chart: 'CalendarGrid', good: 'Shows weekends, holidays and odd days', catch: 'Shades are only roughly comparable', only: (f) => f.cycle !== undefined && f.cycle > DAY && f.moments >= 28 && f.days === f.moments };
 const DOTS: Option = { name: 'A dot for each reading', chart: 'BoxPlot', good: 'Shows every one, and hides nothing', catch: 'Busy when there are many', only: (f) => f.rows <= 400 };
 /** A curve through a few readings is mostly made up. */
 const enough = (f: Facts) => f.rows / f.names >= 30;

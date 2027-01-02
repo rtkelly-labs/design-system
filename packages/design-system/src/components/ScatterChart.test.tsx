@@ -31,6 +31,14 @@ describe('ScatterChart', () => {
     const { container } = render(<ScatterChart points={[{ id: 'small', x: 1000, y: 10, size: 100 }, { id: 'large', x: 1000, y: 10, size: 400 }]} {...axes} />);
     fireEvent.mouseMove(chart(), { clientX: 618, clientY: 28 });
     expect(readout(container)).toMatch(/^small/);
+    // Inside its corner, which is further from the middle than its side is.
+    fireEvent.mouseMove(chart(), { clientX: 614, clientY: 32 });
+    expect(readout(container)).toMatch(/^small/);
+  });
+
+  it('reads out a size of zero, where every one is', () => {
+    render(<ScatterChart points={[{ id: 'a', x: 1, y: 1, size: 0 }, { id: 'b', x: 2, y: 2, size: 0 }]} {...axes} sizeLabel="People" />);
+    screen.getByRole('gridcell', { name: 'a. Lines: 1. Commits: 1. People: 0' });
   });
 
   it('goes through the points from left to right, selects and clears', () => {

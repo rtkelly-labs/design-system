@@ -80,7 +80,8 @@ export function WaterfallChart({ ref, label, steps, valueLabel, formatValue, lab
     const start = before.at(-1)?.to ?? 0;
     const sum = start + by;
     // 0.1 and 0.2 less 0.3 is nothing, and not 0.00000000000000006.
-    const to = Math.abs(sum) < 1e-12 * Math.abs(by) ? 0 : sum;
+    const dust = Number.EPSILON * steps.length * Math.max(Math.abs(start), Math.abs(by));
+    const to = !Number.isInteger(sum) && Math.abs(sum) <= dust ? 0 : sum;
     return [...before, { name: step.label, by, from: step.total ? 0 : start, to, kind: step.total ? 'total' : by < 0 ? 'less' : 'more' }];
   }, []);
 

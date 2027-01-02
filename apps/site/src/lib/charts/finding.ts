@@ -2,7 +2,7 @@ import { correlations } from '@umbound/design-system';
 import { groupBy, mean, median, quantile, sum } from './maths.ts';
 import { everies, startOf, type Arranged } from './questions.ts';
 import type { Says } from './tree.ts';
-import { plain, write, writeTime } from './words.ts';
+import { plain, plainAll, write, writeTime } from './words.ts';
 
 /** How closely two lists go together, from -1 to 1. Nothing when either never changes. */
 function together(xs: readonly number[], ys: readonly number[]): number | undefined {
@@ -29,7 +29,8 @@ export function finding({ rows, facts, unit, partial }: Arranged, says: Says): s
   const values = rows.map((row) => Number(row[measure]));
 
   if (facts.shape === 'measures') {
-    const pairs = correlations(numbers.map((name) => ({ name: plain(name), values: rows.map((row) => Number(row[name])) }))).flatMap(({ name, values: row }, i, all) => row.slice(0, i).map((link, j) => ({ one: all[j]!.name, other: name, link: link ?? 0 }))).sort((a, b) => Math.abs(b.link) - Math.abs(a.link));
+    const called = plainAll(numbers);
+    const pairs = correlations(numbers.map((name, i) => ({ name: called[i]!, values: rows.map((row) => Number(row[name])) }))).flatMap(({ name, values: row }, i, all) => row.slice(0, i).map((link, j) => ({ one: all[j]!.name, other: name, link: link ?? 0 }))).sort((a, b) => Math.abs(b.link) - Math.abs(a.link));
     const [top, next] = pairs;
     if (!top || rows.length < 5 || Math.abs(top.link) === Math.abs(next?.link ?? 0)) return undefined;
     return Math.abs(top.link) < 0.3 ? 'None of them clearly go together' : `${top.one} and ${top.other.replace(/^[A-Z](?=[a-z ])/, (letter) => letter.toLowerCase())} are the closest: they ${top.link > 0 ? 'rise together' : 'go opposite ways'}`;

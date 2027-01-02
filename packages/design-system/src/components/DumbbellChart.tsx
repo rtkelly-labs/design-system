@@ -8,7 +8,7 @@ import { MarkKey } from '../lib/MarkKey';
 import { type Pair, readPairs } from '../lib/pairs';
 import { recipe } from '../lib/recipe';
 import { RowChart, type RowPlot } from '../lib/RowChart';
-import { pairChart as pairChartMessages } from '../messages/en/observability';
+import { dumbbellChart as dumbbellChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
 import { useLocale, useMessages } from './LocaleProvider';
 
@@ -37,7 +37,7 @@ export interface DumbbellChartProps extends Omit<HTMLAttributes<HTMLDivElement>,
   /** How a number is written. Default: as `12.8k` on the axis, and in full where it is read out. */
   formatValue?: (value: number) => string;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). */
-  labels?: Labels<'pairChart'>;
+  labels?: Labels<'dumbbellChart'>;
 }
 
 /**
@@ -64,7 +64,7 @@ export interface DumbbellChartProps extends Omit<HTMLAttributes<HTMLDivElement>,
  * ```
  */
 export function DumbbellChart({ ref, label, rows, fromLabel, toLabel, valueLabel, valueDomain, formatValue, labels, className, ...props }: DumbbellChartProps & RefAttributes<HTMLDivElement>) {
-  const messages = useMessages('pairChart', pairChartMessages, labels);
+  const messages = useMessages('dumbbellChart', dumbbellChartMessages, labels);
   const locale = useLocale();
   const styles = dumbbellChart();
   const { pairs, describe, finding, domain, empty } = readPairs(rows, [fromLabel, toLabel], inFull(locale, formatValue), messages);

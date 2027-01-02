@@ -237,8 +237,7 @@ export const boxPlot = {
   summary: (rows: number) => `${number(rows)} ${plural(rows, 'row', 'rows')}.`,
 };
 
-/** For `DumbbellChart` and `SlopeChart`, which draw the same rows in two ways. */
-export const pairChart = {
+export const dumbbellChart = {
   /** In place of the chart, when there is no number. */
   empty: 'No data to show.',
   /** One row, read out and written under the chart. The numbers are written already, and `by` has its sign. */
@@ -256,6 +255,9 @@ export const pairChart = {
   /** The chart's description. `finding` is written by `most`, or is `still` or `unknown`. */
   summary: (rows: number, finding: string) => `${number(rows)} ${plural(rows, 'row', 'rows')}. ${finding}`,
 };
+
+/** It draws the same rows as `DumbbellChart`, in another way. */
+export const slopeChart = { ...dumbbellChart };
 
 export const waterfallChart = {
   /** In place of the chart, when there is no step. */

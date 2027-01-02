@@ -41,12 +41,13 @@ export function CalendarGrid({ ref, days, weekStartsOn = 1, onDaySelect, labels,
   const locale = useLocale();
   const { columns, rows, dayAt } = useMemo(() => {
     const { weeks, rows: values } = weeksOf(days, weekStartsOn);
-    const named = weeks.map((week) => formatDateTime(week, locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }));
+    const nameOf = (year?: 'numeric') => weeks.map((week) => formatDateTime(week, locale, { day: 'numeric', month: 'short', year, timeZone: 'UTC' }));
+    // No two weeks in two years start on the same day of the same month, but in some calendars a year is 55 weeks.
+    const named = new Set(nameOf()).size === weeks.length ? nameOf() : nameOf('numeric');
     const weekdays = values.map((_, row) => formatDateTime(weeks[0]! + row * DAY, locale, { weekday: 'short', timeZone: 'UTC' }));
     return {
       columns: named,
       rows: values.map((row, i) => ({ name: weekdays[i]!, values: row })),
-      // Two years have no two weeks that start on the same day of the same month.
       dayAt: (row: string, column: string) => weeks[named.indexOf(column)]! + weekdays.indexOf(row) * DAY,
     };
   }, [days, weekStartsOn, locale]);

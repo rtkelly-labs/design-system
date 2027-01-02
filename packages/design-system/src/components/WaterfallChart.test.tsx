@@ -24,6 +24,8 @@ describe('WaterfallChart', () => {
     screen.getByRole('gridcell', { name: 'Total: 0' });
     rerender(<WaterfallChart label="Any" steps={[{ label: 'a', change: 1e-20 }, { label: 'Total', total: true }]} formatValue={String} />);
     screen.getByRole('gridcell', { name: 'Total: 1e-20' });
+    rerender(<WaterfallChart label="Any" steps={[{ label: 'a', change: 1e13 }, { label: 'b', change: -9_999_999_999_999 }, { label: 'Total', total: true }]} />);
+    screen.getByRole('gridcell', { name: 'Total: 1' });
   });
   it('writes one sign where the format has one too', () => {
     render(<WaterfallChart label="Any" steps={[{ label: 'a', change: 5 }, { label: 'b', change: -8 }]} formatValue={new Intl.NumberFormat('en-US', { signDisplay: 'always' }).format} />);

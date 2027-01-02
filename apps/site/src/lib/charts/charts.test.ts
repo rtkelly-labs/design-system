@@ -10,7 +10,7 @@ import { parseRows, read, type Answer, type Reading } from './read.ts';
 import { SAMPLES } from './samples.ts';
 import { specOf, type Spec } from './spec.ts';
 import { inSteps, plain, shortTimes, writeTime } from './words.ts';
-import { EXTRAS, extras, shortlist, TREE, type Row } from './tree.ts';
+import { EXTRAS, extras, KINDS, SHAPES, shortlist, TREE, type Row } from './tree.ts';
 
 const FILES = Object.values(SAMPLES).flat();
 const reading = (file: string) => read(parseRows(FILES.find((one) => one.file === file)!.text()));
@@ -183,7 +183,7 @@ test('a sentence holds after rounding, and the code writes numbers as the chart 
   const { arranged } = answers(halves)[0]!;
   assert.match(finding(arranged, 'distribution')!, /one in ten is about 101 or more$/);
   await fc.assert(fc.property(fc.double({ min: -1e6, max: 1e6, noNaN: true }), fc.constantFrom('ms', '%', 's'), (value, unit) => {
-    const spec = specOf({ arranged: { rows: [{ a: 'x', n: 1 }, { a: 'y', n: 2 }], kinds: {}, unit, partial: false, facts: { rows: 2, fields: [{ name: 'a', kind: 'name', distinct: 2 }, { name: 'n', kind: 'number', distinct: 2 }], shape: 'names', names: 2, groups: 2, most: 2, moments: 0, numbers: 1, least: 1 } }, says: 'ranking', option: { name: 'Bars', chart: 'BarChart', good: '', catch: '' }, on: new Set(), added: {}, measure: 'n' });
+    const spec = specOf({ arranged: { rows: [{ a: 'x', n: 1 }, { a: 'y', n: 2 }], kinds: {}, unit, partial: false, facts: { rows: 2, fields: [{ name: 'a', kind: 'name', distinct: 2 }, { name: 'n', kind: 'number', distinct: 2 }], shape: 'names', names: 2, groups: 2, most: 2, moments: 0, days: 0, numbers: 1, least: 1 } }, says: 'ranking', option: { name: 'Bars', chart: 'BarChart', good: '', catch: '' }, on: new Set(), added: {}, measure: 'n' });
     const format = spec.props.formatValue as ((value: number) => string) & { code: string };
     assert.equal((new Function(`return ${format.code}`)() as (value: number) => string)(value), format(value));
   }));
@@ -322,6 +322,31 @@ test('asks where people drop out only of counts that fall from step to step', ()
   assert.deepEqual(asked('Stage,Users', 'Saw it,900\nTried it,300\nKept it,300'), ['drop']);
   for (const head of ['Stage,Duration_ms', 'Stage,Cost']) assert.ok(asked(head, 'Build,100\nTest,90\nDeploy,80').includes('rank'));
   assert.ok(asked('Stage,Users', 'Build,100\nTest,80\nDeploy,90').includes('rank'));
+  const two = asked('Stage,Users 2025,Users 2026', 'Saw it,900,800\nTried it,300,400\nKept it,200,300');
+  assert.ok(two.includes('drop') && two.includes('apart'));
+});
+
+test('the tree shows every way that rows can be laid out', () => {
+  assert.deepEqual(KINDS.flatMap(({ shapes }) => shapes).sort(), Object.keys(SHAPES).sort());
+});
+
+test('two columns that differ only in what they are measured in keep their names', () => {
+  const from = read(parseRows(`Latency (ms),Latency (seconds),Errors\n${Array.from({ length: 12 }, (_, i) => `${i * 100},${i / 10},${(i * 7) % 5}`).join('\n')}`));
+  const question = questions(from, columnsOf(from)).find((one) => one.id === 'measures')!;
+  const arranged = arrange(from, question, undefined, { how: 'middle', every: 'given' });
+  const grid = shortlist(arranged.facts, 'correlation')!.options.find((option) => option.chart === 'HeatGrid')!;
+  const spec = specOf({ arranged, says: 'correlation', option: grid, on: new Set(), added: {}, measure: question.of[0]! }) as Spec;
+  assert.deepEqual(spec.props.columns, ['Latency (ms)', 'Latency (seconds)', 'Errors']);
+  assert.equal(finding(arranged, 'correlation'), 'Latency (ms) and latency (seconds) are the closest: they rise together');
+});
+
+test('offers a calendar only where each reading has a day to itself', () => {
+  const offered = (more: readonly string[]) => {
+    const from = read(parseRows(`Time,Latency (ms)\n${[...Array.from({ length: 70 }, (_, i) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10)), ...more].map((time, i) => `${time},${100 + (i % 7)}`).join('\n')}`));
+    const question = questions(from, columnsOf(from)).find((one) => one.id === 'change')!;
+    return shortlist(arrange(from, question, undefined, { how: 'middle', every: 'given' }).facts, 'change')!.options.some((option) => option.chart === 'CalendarGrid');
+  };
+  assert.deepEqual([offered([]), offered(['2026-03-10T12:00', '2026-03-11T12:00'])], [true, false]);
 });
 
 test('names with an order of their own keep it, and others have none', () => {

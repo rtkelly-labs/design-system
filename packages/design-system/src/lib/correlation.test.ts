@@ -14,6 +14,10 @@ describe('correlations', () => {
     expect(between([1, 2, 3], [5, 5, 5])).toBeNull();
     expect(between([1, 2, null, 4], [5, null, 7, 8])).toBeNull();
   });
+  it('rounds the same for both signs', () => {
+    // 0.875 of the way.
+    expect([between([2, 1, 0, 0, 0], [1, 2, 0, 0, 0]), between([2, 1, 0, 0, 0], [-1, -2, 0, 0, 0])]).toEqual([0.88, -0.88]);
+  });
   it('is the same both ways round and in any order, never past 1, and the other way for the other sign', async () => {
     const pair = fc.tuple(fc.integer({ min: -20, max: 20 }), fc.integer({ min: -20, max: 20 }));
     await fc.assert(fc.property(fc.array(pair, { minLength: 3, maxLength: 30 }), (pairs) => {

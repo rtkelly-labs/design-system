@@ -241,7 +241,7 @@ export function ScatterChart(
   const sideOf = (size: number) => Math.max(LEAST, MOST * Math.sqrt(Math.max(0, size) / largest));
   const describe = (point: ScatterPoint) => {
     const both = messages.point(point.label ?? point.id, xLabel, formatX(point.x), yLabel, formatY(point.y));
-    return largest > 0 && Number.isFinite(point.size) ? messages.sized(both, sizeLabel, (givenFormatSize ?? written)(point.size!)) : both;
+    return !grouped && Number.isFinite(point.size) ? messages.sized(both, sizeLabel, (givenFormatSize ?? written)(point.size!)) : both;
   };
   const selected = points.find((point) => point.id === selectedId);
   const namedKey = JSON.stringify(named);
@@ -315,7 +315,7 @@ export function ScatterChart(
     for (const mark of marks) {
       // From the edge of one with a size. Where one is over another, the smaller is meant.
       const half = (mark.side ?? 0) / 2;
-      const away = Math.max(0, Math.hypot(mark.cx - px, mark.cy - py) - half);
+      const away = Math.hypot(Math.max(0, Math.abs(mark.cx - px) - half), Math.max(0, Math.abs(mark.cy - py) - half));
       if (away < least || (away === least && (!best || half <= (best.side ?? 0) / 2))) { best = mark; least = away; }
     }
     return best;
