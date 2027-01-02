@@ -3,8 +3,7 @@
 import type { HTMLAttributes, RefAttributes } from 'react';
 import { ChartEmpty } from '../lib/ChartFigure';
 import { chartParts } from '../lib/chartParts';
-import { inFull } from '../lib/chartText';
-import { formatNumber } from '../lib/format';
+import { inFull, percent } from '../lib/chartText';
 import { recipe } from '../lib/recipe';
 import { RowChart, type RowPlot } from '../lib/RowChart';
 import { funnelChart as funnelChartMessages } from '../messages/en/observability';
@@ -67,8 +66,7 @@ export function FunnelChart({ ref, label, steps, formatValue, labels, className,
   }
 
   const write = inFull(locale, formatValue);
-  // Two in a thousand is not none of them.
-  const share = (part: number, of: number) => formatNumber(of > 0 ? part / of : 0, locale, { style: 'percent', maximumSignificantDigits: part / of < 0.1 ? 2 : 3 });
+  const share = (part: number, whole: number) => percent(part, whole, locale);
   const lost = values.map((value, i) => (i === 0 || values[i - 1] === 0 ? 0 : 1 - value / values[i - 1]!));
   const most = lost.reduce((best, each, i) => (each > lost[best]! ? i : best), 0);
   const finding = lost[most]! > 0 ? messages.most(steps[most - 1]!.label, steps[most]!.label, share(values[most - 1]! - values[most]!, values[most - 1]!)) : messages.still;

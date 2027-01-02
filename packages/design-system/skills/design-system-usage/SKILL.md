@@ -38,6 +38,8 @@ Pick by what the rows hold, then by what the chart should say. The guide
 | Two numbers for each name, such as before and after | `DumbbellChart` |
 | Steps that add up to a total | `WaterfallChart` |
 | How many are left after each step | `FunnelChart` |
+| How much goes from each name to another | `SankeyChart`, up to about thirty flows |
+| Parts of a whole, more than twenty or in groups | `Treemap` |
 | Many numbers and no names | `LatencyHistogram` |
 | Two numbers each | `ScatterChart`, with `grouped` from a few hundred |
 | A number for each moment | `TimeSeriesChart`, or `Sparkline` inside a card or a row |
