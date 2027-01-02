@@ -81,6 +81,38 @@ export const FromFiveNumbers: Story = {
   },
 };
 
+/** Most pages come from the cache and the rest do not, so each region has two middles. A box would hide that. */
+const cached = (fast: number, slow: number) => [...waits(60, fast, 0.3), ...waits(36, slow, 0.2)];
+
+/** Each region has two middles, one from the cache and one without it. A box hides that, and a violin is wide at both. */
+export const Violins: Story = {
+  args: {
+    label: 'Response time, by region',
+    shape: 'violin',
+    valueLabel: 'Milliseconds',
+    rows: [
+      { label: 'Dublin', values: cached(40, 210) },
+      { label: 'Virginia', values: cached(62, 260) },
+      { label: 'Sydney', values: waits(90, 250, 0.35) },
+    ],
+  },
+};
+
+/** The same by month. The hills move to the left as the cache is filled, and `Mar` is the month it was switched on. */
+export const Ridges: Story = {
+  args: {
+    label: 'Response time, by month',
+    shape: 'ridge',
+    valueLabel: 'Milliseconds',
+    rows: [['Jan', 0], ['Feb', 0], ['Mar', 24], ['Apr', 48], ['May', 72], ['Jun', 90]].map(([label, fast]) => ({ label: String(label), values: [...waits(Number(fast), 60, 0.35), ...waits(110 - Number(fast), 260, 0.3)] })),
+  },
+};
+
+/** Each review is a dot, so that how many there are is seen as well. */
+export const EachNumber: Story = {
+  args: { ...Default.args, shape: 'dots' },
+};
+
 /** The width of a phone. */
 export const WithLittleRoom: Story = {
   args: { ...OneFarOut.args },
