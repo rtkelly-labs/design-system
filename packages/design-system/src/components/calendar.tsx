@@ -9,6 +9,7 @@ import { recipe } from '../lib/recipe';
 import { Button } from './Button';
 import { floatingSurface } from './floatingSurface';
 import { useLocale, useMessages } from './LocaleProvider';
+import { OFF } from './ResetButton';
 import { calendar as calendarMessages } from '../messages/en/controls';
 import type { Labels } from '../messages/messages';
 
@@ -154,10 +155,14 @@ export function Calendar(
     moveTo(clampDate(next, min, max), 'key');
   };
 
-  /** A month's button: the same date there. Off once no day of that month can be chosen. */
+  /**
+   * A month's button: the same date there. Off once no day of that month can be chosen, which the press that
+   * reached the last month does to its own button. So it says it is off and keeps its focus: `disabled` drops it.
+   */
   const turn = (count: -1 | 1) => {
     const day = clampDate(addMonths(cursor, count), min, max);
-    return { disabled: day.slice(0, 7) === month, onClick: () => setCursor(day) };
+    const off = day.slice(0, 7) === month;
+    return { 'aria-disabled': off || undefined, onClick: off ? undefined : () => setCursor(day), className: OFF };
   };
 
   return (

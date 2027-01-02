@@ -62,10 +62,17 @@ describe('Calendar', () => {
 
   it('turns to the next month, and stops where no day can be chosen', () => {
     render(<Calendar {...base} value="2026-03-18" min="2026-03-05" max="2026-04-10" />);
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Previous month' }).disabled).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Next month' }));
+    expect(screen.getByRole('button', { name: 'Previous month' }).getAttribute('aria-disabled')).toBe('true');
+    const next = screen.getByRole('button', { name: 'Next month' });
+    next.focus();
+    fireEvent.click(next);
     expect(screen.getByRole('grid', { name: 'April 2026' })).toBeTruthy();
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next month' }).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Next month' }).getAttribute('aria-disabled')).toBe('true');
+    // `disabled` would say so too, and a browser drops the focus of a button that gets it.
+    expect(next.matches(':disabled')).toBe(false);
+    expect(document.activeElement).toBe(next);
+    fireEvent.click(next);
+    expect(screen.getByRole('grid', { name: 'April 2026' })).toBeTruthy();
   });
 
   it('passes a ref, a class and attributes to its frame', () => {

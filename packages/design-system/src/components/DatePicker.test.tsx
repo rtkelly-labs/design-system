@@ -105,8 +105,8 @@ describe('DatePicker', () => {
     const onValueChange = vi.fn();
     render(<Start min="2026-03-10" max="2026-03-20" isDateDisabled={(date) => date === '2026-03-12'} onValueChange={onValueChange} />);
     await click(button());
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Previous month' }).disabled).toBe(true);
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next month' }).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Previous month' }).getAttribute('aria-disabled')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Next month' }).getAttribute('aria-disabled')).toBe('true');
     await press('ArrowUp');
     expect(focused()).toMatch(/10 March/);
     for (const taken of [/ 12 March 2026/, / 9 March 2026/, / 21 March 2026/]) {
@@ -120,7 +120,7 @@ describe('DatePicker', () => {
     render(<Start defaultValue="9999-12-31" />);
     await click(button());
     expect(month()).toBe('December 9999');
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next month' }).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Next month' }).getAttribute('aria-disabled')).toBe('true');
     expect(day(/ 1 January 10000/).getAttribute('aria-disabled')).toBe('true');
     await press('ArrowRight');
     expect(focused()).toMatch(/31 December 9999/);
