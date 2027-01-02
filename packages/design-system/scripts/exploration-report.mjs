@@ -42,9 +42,10 @@ const KEYS = { 8: 'Backspace', 9: 'Tab', 13: 'Enter', 27: 'Escape', 32: 'Space',
 /** What a story can be explored as: what it is called, Storybook's global for it, and the window. */
 export const VIEWS = {
   ltr: { name: 'left to right' },
-  rtl: { name: 'right to left', globals: 'direction:rtl' },
+  rtl: { name: 'right to left, in Arabic', globals: 'direction:rtl;language:ar' },
   phone: { name: 'phone width', size: [390, 844] },
   narrow: { name: '320 px wide', size: [320, 640] },
+  german: { name: 'long words, in German, at phone width', globals: 'language:de', size: [390, 844] },
   sketch: { name: 'the light theme', globals: 'level:sketch' },
   reader: { name: 'larger text, high contrast and large targets at phone width', globals: 'reader:helped', size: [390, 844] },
 };

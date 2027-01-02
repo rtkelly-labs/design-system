@@ -14,6 +14,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
   type RefAttributes,
+  type CSSProperties,
 } from 'react';
 import { focusFromKey } from '../lib/focusFromKey';
 import {
@@ -29,7 +30,7 @@ import { formatTimestamp, normaliseRange, type TimeRange as TimeWindow } from '.
 import type { LogSeverity } from '../lib/severity';
 import { logViewer as logViewerMessages } from '../messages/en/traces';
 import type { Labels } from '../messages/messages';
-import { useMessages } from './LocaleProvider';
+import { useLocale, useMessages } from './LocaleProvider';
 import { SeverityBadge } from './SeverityBadge';
 import { useTimeCursor, useTimeRange } from './TimeRange';
 
@@ -48,8 +49,21 @@ const EDGE_SLACK = 4;
 function spacerStyle(height: number) {
   return { height };
 }
-function scrollBoxStyle(height: number) {
-  return { height };
+function scrollBoxStyle(height: number, timeColumn: number) {
+  return { height, '--log-time': `${timeColumn}ch` } as CSSProperties;
+}
+
+/**
+ * How many characters the longest date and time of a year has: 19 in English, and more where a month is longer.
+ * Every row is a grid of its own, so none can size the column for the rest. A Chinese, Japanese or Korean character
+ * is two wide.
+ */
+function timeColumnWidth(locale: string | undefined) {
+  const widths = Array.from({ length: 12 }, (_, month) => {
+    const stamp = formatTimestamp(Date.UTC(2026, month, 22), 'millisecond', locale);
+    return stamp.length + (stamp.match(/[\p{sc=Han}\p{sc=Hangul}]/gu)?.length ?? 0);
+  });
+  return Math.max(...widths);
 }
 
 const logViewer = recipe({
@@ -80,8 +94,8 @@ const logViewer = recipe({
   variants: {
     // The service column collapses away when no line names one.
     services: {
-      true: { header: 'grid-cols-[1rem_19ch_4.5rem_8rem_minmax(0,1fr)]', summary: 'grid-cols-[1rem_19ch_4.5rem_8rem_minmax(0,1fr)]' },
-      false: { header: 'grid-cols-[1rem_19ch_4.5rem_minmax(0,1fr)]', summary: 'grid-cols-[1rem_19ch_4.5rem_minmax(0,1fr)]' },
+      true: { header: 'grid-cols-[1rem_var(--log-time)_4.5rem_8rem_minmax(0,1fr)]', summary: 'grid-cols-[1rem_var(--log-time)_4.5rem_8rem_minmax(0,1fr)]' },
+      false: { header: 'grid-cols-[1rem_var(--log-time)_4.5rem_minmax(0,1fr)]', summary: 'grid-cols-[1rem_var(--log-time)_4.5rem_minmax(0,1fr)]' },
     },
     cursor: { true: { row: 'border-l-accent-primary bg-surface-raised high-contrast:outline-2 high-contrast:-outline-offset-2 high-contrast:outline-edge-strong' } },
     expanded: { true: { row: 'bg-surface-raised' } },
@@ -179,6 +193,8 @@ export function LogViewer(
   }: LogViewerProps & RefAttributes<HTMLDivElement>,
 ) {
   const uid = useId();
+  const locale = useLocale();
+  const timeColumn = useMemo(() => timeColumnWidth(locale), [locale]);
   const messages = useMessages('logViewer', logViewerMessages, labels);
   const shared = useTimeRange();
   const sharedCursor = useTimeCursor();
@@ -367,7 +383,7 @@ export function LogViewer(
   const renderRow = (entry: LogEntry, index: number) => {
     const open = expanded.has(entry.id);
     const detailId = `${uid}-detail-${index}`;
-    const stamp = formatTimestamp(entry.time, 'millisecond');
+    const stamp = formatTimestamp(entry.time, 'millisecond', locale);
     const fields = entry.fields ? Object.entries(entry.fields) : [];
     const marked = index === cursorIndex;
     return (
@@ -395,7 +411,7 @@ export function LogViewer(
           tabIndex={index === activeIndex && !isHeld ? 0 : -1}
           aria-expanded={open}
           aria-controls={open ? detailId : undefined}
-          aria-label={describeLogEntry(entry, messages.timeZone)}
+          aria-label={describeLogEntry(entry, messages.timeZone, locale)}
           className={styles.summary()}
           onClick={() => {
             setActive({ line: entry, among: entries });
@@ -408,7 +424,7 @@ export function LogViewer(
           onKeyDown={(event) => onRowKeyDown(event, index, entry)}
         >
           <span aria-hidden="true" className={styles.toggle()}>{open ? <ChevronDownIcon /> : <ChevronRightIcon />}</span>
-          <time dateTime={new Date(entry.time).toISOString()} className={styles.time()}>{stamp}</time>{' '}
+          <time dir="auto" dateTime={new Date(entry.time).toISOString()} className={styles.time()}>{stamp}</time>{' '}
           <span className={styles.severity()}><SeverityBadge severity={entry.severity} className="px-1 py-0 border" /></span>{' '}
           {hasServices ? <span dir="auto" className={styles.service()} title={entry.service}>{entry.service ?? ''}</span> : null}{' '}
           <Highlighted text={entry.message} query={query} className={styles.body()} />
@@ -472,7 +488,7 @@ export function LogViewer(
         // away, the box itself takes the stop and hands focus back to it.
         tabIndex={isLineStop ? -1 : 0}
         className={styles.scroll()}
-        style={scrollBoxStyle(height)}
+        style={scrollBoxStyle(height, timeColumn)}
         onScroll={onScroll}
         onMouseLeave={leave}
         onBlur={() => {

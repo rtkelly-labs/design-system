@@ -3,6 +3,7 @@ import { CodePath } from '../../lib/CodeLines';
 import { recipe } from '../../lib/recipe';
 import { fileStrips as fileStripsMessages } from '../../messages/en/review';
 import { withLabels, type Labels } from '../../messages/messages';
+import type { Noun } from '../../messages/noun';
 
 const fileStrips = recipe({
   slots: {
@@ -46,8 +47,8 @@ export interface FileStripsFile {
 export interface FileStripsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** The files, in the order to show them. */
   files: readonly FileStripsFile[];
-  /** What a mark is, one and several. Default `place` and `places`, which are its messages. */
-  noun?: readonly [one: string, several: string];
+  /** What a mark is: one and several, or a form for each plural category of your language. Default `place` and `places`, which are its messages. */
+  noun?: Noun;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). */
   labels?: Labels<'fileStrips'>;
 }

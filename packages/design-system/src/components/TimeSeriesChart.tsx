@@ -51,7 +51,7 @@ import { besideUsual, cleanUsual, usualAlong } from '../lib/usual';
 import { clearOfLines, HALO, insideTicks, LINE, placeLevels, placeNotes, thinTicks, widest } from '../lib/chartText';
 import { useTextWidth } from '../hooks/useTextWidth';
 import { ChartTooltip } from './ChartTooltip';
-import { useMessages } from './LocaleProvider';
+import { useLocale, useMessages } from './LocaleProvider';
 import { useTimeCursor, useTimeRange } from './TimeRange';
 
 export type { TimeSeries, TimeSeriesCurve, TimeSeriesPoint, TimeSeriesUsual } from '../lib/timeSeries';
@@ -340,6 +340,7 @@ export function TimeSeriesChart(
     ...props
   }: TimeSeriesChartProps & RefAttributes<HTMLDivElement>,
 ) {
+  const locale = useLocale();
   const messages = useMessages('timeSeriesChart', timeSeriesChartMessages, labels);
   const shared = useTimeRange();
   const sharedCursor = useTimeCursor();
@@ -456,7 +457,7 @@ export function TimeSeriesChart(
 
   const xTicks = domain ? timeTicks(domain, Math.max(2, Math.min(6, Math.floor(innerWidth / (compact ? 90 : 110))))) : [];
   // A line of the grid is drawn for each, and its time where the words are inside the chart.
-  const xWords = domain ? insideTicks(measure, xTicks, xScale, (tick) => formatTimeTick(tick, domain.to - domain.from), [-margin.left, innerWidth + margin.right]) : [];
+  const xWords = domain ? insideTicks(measure, xTicks, xScale, (tick) => formatTimeTick(tick, domain.to - domain.from, locale), [-margin.left, innerWidth + margin.right]) : [];
   const span = domain ? domain.to - domain.from : 0;
   const dangerLevel = thresholds.filter((threshold) => threshold.intent === 'danger').reduce((lowest, threshold) => Math.min(lowest, threshold.value), Infinity);
 
@@ -533,7 +534,7 @@ export function TimeSeriesChart(
     return found ? [[entry.id, { where: found.where, low: formatValue(found.low), high: describeValue(found.high, entry.unit) }] as const] : [];
   }));
   const readoutText = readout
-    ? messages.readout(formatTimestamp(readout.time), readout.rows.map((row) => {
+    ? messages.readout(formatTimestamp(readout.time, 'second', locale), readout.rows.map((row) => {
         const usual = beside.get(row.entry.id);
         const value = describeValue(row.value, row.entry.unit);
         return [row.entry.label, usual ? messages.usualValue(value, usual.low, usual.high, usual.where) : value] as const;
@@ -550,9 +551,9 @@ export function TimeSeriesChart(
       return [said, ...(entry.judged > 0 ? [messages.summaryUsual(entry.unusual.length, entry.judged)] : []), ...(Number.isFinite(dangerLevel) && stats.max > dangerLevel ? [messages.summaryBreach] : [])];
     });
     const lines = thresholds.map((threshold) => messages.summaryThreshold(threshold.intent, threshold.label, withUnit(formatValue(threshold.value), unit)));
-    const notes = annotationsInDomain.map((note) => messages.summaryAnnotation(note.label, formatTimestamp(note.time)));
+    const notes = annotationsInDomain.map((note) => messages.summaryAnnotation(note.label, formatTimestamp(note.time, 'second', locale)));
     return [...parts, ...lines, ...notes].join(' ');
-  }, [hasData, visible, thresholds, annotationsInDomain, dangerLevel, formatValue, unit, messages]);
+  }, [hasData, visible, thresholds, annotationsInDomain, dangerLevel, formatValue, unit, messages, locale]);
 
   // ── Pointer: crosshair and brush ────────────────────────────────────────
   const svgRef = useRef<SVGSVGElement>(null);
@@ -795,7 +796,7 @@ export function TimeSeriesChart(
                     {xTicks.map((tick) => (
                       <g key={`x-${tick}`} data-part="x-tick" transform={`translate(${xScale(tick)} ${innerHeight})`}>
                         <line y1={0} y2={4} className="stroke-edge-strong" />
-                        {xWords.includes(tick) ? <text y={compact ? 16 : 18} textAnchor="middle" className={styles.tick()}>{formatTimeTick(tick, span)}</text> : null}
+                        {xWords.includes(tick) ? <text y={compact ? 16 : 18} textAnchor="middle" className={styles.tick()}>{formatTimeTick(tick, span, locale)}</text> : null}
                       </g>
                     ))}
                   </g>
@@ -823,7 +824,7 @@ export function TimeSeriesChart(
                 ) : null}
                 {readout && cursorX !== null ? (
                   <foreignObject x={tooltipX} y={0} width={TOOLTIP_WIDTH} height={tooltipHeight} data-part="tooltip" className="pointer-events-none overflow-visible">
-                    <ChartTooltip title={messages.time(formatTimestamp(readout.time))} className="w-full">
+                    <ChartTooltip title={messages.time(formatTimestamp(readout.time, 'second', locale))} className="w-full">
                       {readout.rows.map((row) => (
                         <Fragment key={row.entry.id}>
                         <div className={styles.value()}>

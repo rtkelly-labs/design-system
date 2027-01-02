@@ -17,6 +17,7 @@ import { HEAP, heaps, type Square } from '../lib/squares';
 import { acrossTrend, trendOf } from '../lib/trend';
 import { scatterChart as scatterChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
+import type { Noun } from '../messages/noun';
 import { formatNumber } from '../lib/format';
 import { Isolated } from '../lib/readout';
 import { useLocale, useMessages } from './LocaleProvider';
@@ -80,8 +81,8 @@ export interface ScatterChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   defaultSelectedId?: string | null;
   /** Called with the id that a click, Enter or Space selects, or `null` when Escape clears it. */
   onSelectedChange?: (id: string | null) => void;
-  /** What a point is, one and several. Default: the `nounOne` and `nounSeveral` messages, `point` and `points`. */
-  noun?: readonly [one: string, several: string];
+  /** What a point is: one and several, or a form for each plural category of your language. Default: `['point', 'points']`. */
+  noun?: Noun;
   /** Format a horizontal value. Default: in full where a point is read out, and as `5M` on the axis. */
   formatX?: (value: number) => string;
   /** Format a vertical value. Default: in full where a point is read out, and as `5M` on the axis. */
@@ -175,7 +176,7 @@ export function ScatterChart(
     selectedId: selectedProp,
     defaultSelectedId = null,
     onSelectedChange,
-    noun: nounProp,
+    noun,
     formatX: givenFormatX,
     formatY: givenFormatY,
     formatSize: givenFormatSize,
@@ -194,7 +195,6 @@ export function ScatterChart(
   const written = useCallback((value: number) => plainNumber(value, locale), [locale]);
   const formatX = givenFormatX ?? written;
   const formatY = givenFormatY ?? written;
-  const noun = nounProp ?? [messages.nounOne, messages.nounSeveral];
   const title = titleProp ?? messages.title(yLabel, xLabel);
   const styles = scatterChart();
   const { ref: frameRef, width, zoom } = useChartRoom();
@@ -246,6 +246,7 @@ export function ScatterChart(
   };
   const selected = points.find((point) => point.id === selectedId);
   const namedKey = JSON.stringify(named);
+  const nounKey = JSON.stringify(noun);
   // In the order the keyboard goes in.
   const marks = useMemo((): Mark[] => {
     const markOf = (point: ScatterPoint): Mark => ({ id: point.id, cx: x(point.x), cy: y(point.y), said: describe(point), point, side: largest > 0 ? sideOf(Number.isFinite(point.size) ? point.size! : 0) : undefined });
@@ -260,12 +261,12 @@ export function ScatterChart(
         const heap = { x: at.x, y: innerHeight - at.y - SIDE, members };
         const across = [heap.x, heap.x + SIDE].map((at) => formatX(roundTo(x.invert(at), wide))) as [string, string];
         const up = [heap.y + SIDE, heap.y].map((at) => formatY(roundTo(y.invert(at), tall))) as [string, string];
-        return { id: `${id} ${heap.x} ${heap.y}`, cx: heap.x + SIDE / 2, cy: heap.y + SIDE / 2, heap, said: messages.square(messages.count(heap.members.length, noun[0], noun[1]), xLabel, across, yLabel, up) };
+        return { id: `${id} ${heap.x} ${heap.y}`, cx: heap.x + SIDE / 2, cy: heap.y + SIDE / 2, heap, said: messages.square(messages.count(heap.members.length, noun), xLabel, across, yLabel, up) };
       }),
       ...[...new Set([...alone, ...squares.flatMap((heap) => heap.members.filter((i) => kept.has(points[i]!.id)))])].map((i) => markOf(points[i]!)),
     ].sort((a, b) => a.cx - b.cx || a.cy - b.cy);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `describe` is made from the last ones, and `noun` from its two words
-  }, [id, points, grouped, namedKey, grouped ? selectedId : null, x, y, innerHeight, noun[0], noun[1], xLabel, yLabel, sizeLabel, formatX, formatY, givenFormatSize, written, messages]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `describe` is made from the last ones, and `noun` is read by its words
+  }, [id, points, grouped, namedKey, grouped ? selectedId : null, x, y, innerHeight, nounKey, xLabel, yLabel, sizeLabel, formatX, formatY, givenFormatSize, written, messages]);
   // The lightest shade would be fainter than one point.
   const starts = useMemo(() => [...new Set(intensityThresholds(marks.flatMap(({ heap }) => heap?.members.length ?? []), 3).map((start) => Math.max(HEAP, start)))], [marks]);
   // Kept while the pointer moves, because there can be thousands. The one it is at is drawn over them.
@@ -289,7 +290,7 @@ export function ScatterChart(
   );
 
   if (!points.length) {
-    return <ChartEmpty ref={ref} data-slot="scatter-chart" {...props} dir="ltr" className={styles.root({ className })} styles={styles}>{messages.empty(noun[1])}</ChartEmpty>;
+    return <ChartEmpty ref={ref} data-slot="scatter-chart" {...props} dir="ltr" className={styles.root({ className })} styles={styles}>{messages.empty(noun)}</ChartEmpty>;
   }
 
   // A point that is not drawn by itself is in a square.
@@ -306,7 +307,7 @@ export function ScatterChart(
     select: (mark) => { if (mark.point) setSelectedId(mark.id); },
   });
   const shown = read ?? chosen;
-  const many = messages.count(points.length, noun[0], noun[1]);
+  const many = messages.count(points.length, noun);
 
   const nearest = (event: MouseEvent<SVGSVGElement>) => {
     const pointer = pointIn(event, width);

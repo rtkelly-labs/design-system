@@ -241,7 +241,7 @@ export function RunTree(
                   {node.cost !== undefined ? <span data-slot="run-tree-amount" className={styles.cost()}>{formatTraceCost(node.cost, currency, locale)}</span> : null}{' '}
                   <span data-slot="run-tree-time" className={styles.time()}>
                     {formatTraceDuration(node.duration)}
-                    {node.tokens ? ` · ${messages.tokens(formatTraceTokens(node.tokens))}` : ''}
+                    {node.tokens ? ` · ${messages.tokenCount({ count: node.tokens, written: formatTraceTokens(node.tokens) })}` : ''}
                     {/* The row takes its name from its text, because the width decides how much of the task is in it. */}
                     {node.cost !== undefined && node.partial ? <span className="sr-only">{messages.costSoFar}</span> : null}
                   </span>

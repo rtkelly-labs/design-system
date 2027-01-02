@@ -95,7 +95,7 @@ jobs:
         run: |
           what=(--nightly --turn "$TURN")
           [ -z "$AREA" ] || what=(--area "$AREA")
-          pnpm test:explore "${what[@]}" --as ltr,rtl,phone,narrow,sketch,reader --seconds "$SECONDS_EACH" --shard "$SHARD/6" --report-only
+          pnpm test:explore "${what[@]}" --as ltr,rtl,phone,narrow,german,sketch,reader --seconds "$SECONDS_EACH" --shard "$SHARD/6" --report-only
 
       - name: Upload Findings
         if: success() || failure()

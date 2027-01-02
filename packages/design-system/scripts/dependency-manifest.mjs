@@ -97,6 +97,9 @@ export const MANIFEST = {
     why: 'styles.css does `@import "tailwindcss"`, and theme.css is a v4 `@theme` contract, so a consumer must be building with Tailwind v4. Declared so that requirement is stated rather than assumed. Also dev, for Storybook.',
   },
 
+  '@fontsource-variable/noto-sans-arabic': { kind: 'dev', why: 'The face Storybook brings for Arabic, as an application would (ADR 0024), so a test language looks the same on every machine. The two after it are for the same.' },
+  '@fontsource-variable/noto-sans-jp': { kind: 'dev', why: 'The same, for Japanese.' },
+  '@fontsource-variable/noto-sans-thai': { kind: 'dev', why: 'The same, for Thai.' },
   '@playwright/test': { kind: 'dev', why: 'Visual regression suite and the screenshot walkthrough. Moves alone, with the render image that every rendering job pins, because a new browser redraws everything.' },
   '@storybook/addon-docs': { kind: 'dev', why: 'MDX docs pages in Storybook.' },
   '@storybook/react-vite': { kind: 'dev', why: 'Storybook framework adapter for the Vite builder.' },

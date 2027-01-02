@@ -229,7 +229,7 @@ export function LatencyHistogram(
     return index < 0 ? undefined : index;
   };
 
-  const describe = (bucket: LatencyBucket) => `${formatLatencyRange(bucket.from, bucket.to, formatValue)} · ${formatRequests(bucket.count, messages.requests)}`;
+  const describe = (bucket: LatencyBucket) => `${formatLatencyRange(bucket.from, bucket.to, formatValue)} · ${formatRequests(bucket.count, messages.requestCount)}`;
 
   if (!total) {
     return <ChartEmpty ref={ref} data-slot="latency-histogram" {...props} dir="ltr" className={styles.root({ className })} styles={styles} title={title}>{messages.empty}</ChartEmpty>;
@@ -244,7 +244,7 @@ export function LatencyHistogram(
 
   const markerText = (marker: { p: number; value: number }) => messages.marker(marker.p, formatValue(marker.value));
   const summary = [
-    messages.summaryTotal(formatRequests(total, messages.requests)),
+    messages.summaryTotal(formatRequests(total, messages.requestCount)),
     markers.length ? messages.summaryMarkers(markers.map(markerText)) : '',
     slo && overSlo !== null ? messages.summaryOverSlo(formatShare(overSlo), formatValue(slo.value)) : '',
   ].filter(Boolean).join(' ');
@@ -281,7 +281,7 @@ export function LatencyHistogram(
       title={title}
       frameRef={frameRef}
       summary={summary}
-      readout={shown === undefined ? messages.readout(formatRequests(total, messages.requests), markers.map(markerText), slo && overSlo !== null ? formatShare(overSlo) : null) : <>{formatLatencyRange(buckets[shown]!.from, buckets[shown]!.to, formatValue)} · <bdi>{formatRequests(buckets[shown]!.count, messages.requests)}</bdi></>}
+      readout={shown === undefined ? messages.readout(formatRequests(total, messages.requestCount), markers.map(markerText), slo && overSlo !== null ? formatShare(overSlo) : null) : <>{formatLatencyRange(buckets[shown]!.from, buckets[shown]!.to, formatValue)} · <bdi>{formatRequests(buckets[shown]!.count, messages.requestCount)}</bdi></>}
     >
       <svg role="grid" {...grid} aria-label={title ?? messages.label} {...chartFrame(zoom, width, height)} className={styles.chart({ class: CHART_TEXT })} onMouseMove={(event) => cursor.point(bucketAt(event))}>
         <g aria-hidden="true" transform={`translate(${MARGIN.left},${MARGIN.top})`}>

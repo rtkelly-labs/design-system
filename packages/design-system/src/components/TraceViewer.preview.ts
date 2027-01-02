@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'b1b49a359f0d',
+  reviewed: 'df524dfe6a2c',
   entries: {
     TraceViewer: {
       summary: 'One trace: a summary, its spans over time, and the detail of the selected span.',

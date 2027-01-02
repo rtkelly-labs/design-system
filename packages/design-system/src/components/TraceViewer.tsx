@@ -111,6 +111,7 @@ export function TraceViewer(
 
   const fallback = defaultSelectedId === undefined ? model.spans[0]?.id ?? null : null;
   const selected = model.byId.get(selectedId ?? fallback ?? '') ?? null;
+  const subtree = selected ? selected.total.inputTokens + selected.total.outputTokens : 0;
   const parent = selected?.parentId ? model.byId.get(selected.parentId) : undefined;
 
   const waiting = model.spans.filter((span) => span.agentKind === 'decision' && span.inFlight).length;
@@ -211,12 +212,12 @@ export function TraceViewer(
                     <><dt className={styles.term()}>{messages.tokens}</dt><dd className={styles.value()}><bdi>{messages.tokensValue(formatTraceTokens(selected.usage.inputTokens), formatTraceTokens(selected.usage.outputTokens))}</bdi></dd></>
                   ) : null}
                   {selected.usage.cost !== undefined ? <><dt className={styles.term()}>{messages.cost}</dt><dd className={styles.value()}><bdi>{formatTraceCost(selected.usage.cost, currency, locale)}</bdi></dd></> : null}
-                  {selected.children.length && (selected.total.inputTokens || selected.total.outputTokens) ? (
+                  {selected.children.length && subtree ? (
                     <>
                       <dt className={styles.term()}>{messages.subtree}</dt>
                       <dd className={styles.value()}>
-                        {messages.subtreeValue(
-                          formatTraceTokens(selected.total.inputTokens + selected.total.outputTokens),
+                        {messages.subtreeTotal(
+                          { count: subtree, written: formatTraceTokens(subtree) },
                           selected.total.cost !== undefined ? formatTraceCost(selected.total.cost, currency, locale) : undefined,
                           selected.total.partial,
                         )}

@@ -205,8 +205,8 @@ const stackCoverage = [...readFileSync('src/theme.css', 'utf8').matchAll(/--(ds-
 );
 
 const sourceFiles = [];
-/** Not in the package: the unit tests' setup, and the test translation, whose letters the consumer brings a face for. */
-const NOT_DRAWN = new Set(['test-setup.ts', 'pseudoArabic.ts']);
+/** Not in the package: the unit tests' setup, and the test languages in a script the consumer brings a face for. German and Polish are ours to draw. */
+const NOT_DRAWN = new Set(['test-setup.ts', 'ar.ts', 'ja.ts', 'th.ts']);
 (function walk(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);

@@ -57,6 +57,13 @@ on the edge where several items do. The header there is the rule. Do not make a 
 one long word, three words and an accent. The drawing of `peaks` is chosen by the marks in `src/apps/peaks/appeal.ts`.
 Change a mark only after looking at pictures from many seeds: a high mark on a poor picture is a fault in the mark.
 
+**A sample is translated by itself, and its words are its own.** They are a file for each language in a `words/` beside the
+app, typed by `en.ts`, and fetched with `useWords` when that language is read. They import nothing from the languages the
+package tests itself in: a sample stands for an application, whose translations are its own (ADR 0024). The words are a
+machine's and no reader has checked them, so do not hold one up as right. To translate another, move its text to `words/`,
+add what its components say to `src/languages/components.ts`, and its slug to `TRANSLATED`, which `pnpm check:stories`
+then draws in every language.
+
 **A proposal lives only while its comparison is open.** Once decided, delete it and every alternative, and put the
 question, the choices, the answer and the evidence in the commit message.
 

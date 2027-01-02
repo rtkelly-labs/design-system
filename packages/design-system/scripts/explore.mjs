@@ -140,10 +140,9 @@ if (noView.length) {
 // Without its switch in the toolbar a view's query does nothing, and a run would pass for one it was not.
 const switches = readFileSync(path.join(ROOT, '.storybook/preview.ts'), 'utf8');
 views = views.filter((view) => {
-  const [name] = VIEWS[view].globals?.split(':') ?? [];
-  const there = !name || new RegExp(`^ {4}${name}: \\{`, 'm').test(switches);
-  if (!there) console.log(`Storybook has no ${name} switch here, so nothing is explored as ${view}.`);
-  return there;
+  const missing = (VIEWS[view].globals?.split(';') ?? []).map((one) => one.split(':')[0]).filter((name) => !new RegExp(`^ {4}${name}: \\{`, 'm').test(switches));
+  if (missing.length) console.log(`Storybook has no ${missing.join(' or ')} switch here, so nothing is explored as ${view}.`);
+  return missing.length === 0;
 });
 const [shard, shards] = values.shard.split('/').map(Number);
 const turn = Number(values.turn);

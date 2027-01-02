@@ -69,7 +69,7 @@ function Sample({ className, messages }: { className: string; messages: Messages
       <DiffView path="config.yaml" hunks={DIFF.map((hunk) => ({ ...hunk, lines: [...hunk.lines] }))} collapsible={false} />
       <TimeSeriesChart title={messages.sampleChart} showTitle={false} series={LINES} density="compact" height={140} unit="ms" zoomable={false} />
       <div className="flex flex-wrap items-end gap-3">
-        <div className="min-w-0 flex-1"><Input label={messages.sampleField} defaultValue="5" /></div>
+        <div className="min-w-0 flex-[1_1_12rem]"><Input label={messages.sampleField} defaultValue="5" /></div>
         <Button>{messages.sampleButton}</Button>
       </div>
       <Switch label={messages.sampleSwitch} defaultChecked />

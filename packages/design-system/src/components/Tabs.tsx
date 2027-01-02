@@ -20,6 +20,7 @@ import { useMessages } from './LocaleProvider';
 import { tabs as tabsMessages } from '../messages/en/controls';
 import type { Labels, MessagesOf } from '../messages/messages';
 import { inlineKey } from '../lib/direction';
+import { slotMark } from '../lib/sentence';
 
 /**
  * The tab model this package has proven, promoted out of the one component
@@ -627,7 +628,7 @@ export interface TabsTabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 /** Stands for the tab's name in the `closeTab` message. Never drawn: the message is split at it. */
-const TAB_NAME = '{tab}';
+const TAB_NAME = slotMark(0);
 
 /**
  * One tab in a {@link TabsList}.

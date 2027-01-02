@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type * as React from 'react';
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon, FailedIcon, type Icon } from '../../icons';
 import { cn } from '../../lib/recipe';
+import { sentence } from '../../lib/sentence';
 import { pullRequestPage as pullRequestPageMessages } from '../../messages/en/review';
 import { withLabels, type Labels, type MessagesOf, type MessagesOverride } from '../../messages/messages';
 import { ChangeCount } from './ChangeCount';
@@ -135,10 +136,12 @@ function Comment({ author, meta, children }: { author: string; meta?: string; ch
 }
 
 /** Counts per status, worst first, each in its own tone with its glyph and word. */
+const BRANCH = 'border border-edge-subtle bg-surface-sunken px-1.5 type-code';
+
 function Tally({ label: name, items }: { label: string; items: readonly { key: string; count: number; glyph: Icon | string; tone: StatusTone; word: string }[] }) {
   return (
-    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-      <span className={cn(label, 'w-16 shrink-0')}>{name}</span>
+    <div className="col-span-2 grid grid-cols-subgrid items-baseline">
+      <span className={label}>{name}</span>
       <ul aria-label={name} className="m-0 flex list-none flex-wrap gap-x-3 gap-y-1 p-0 type-note">
         {items.map((item) => (
           <li key={item.key} className={cn('inline-flex items-baseline gap-1', STATUS_TONE_TEXT[item.tone])}>
@@ -185,12 +188,12 @@ export function PullRequestPage(
     if (matching.length === 0) return [];
     const look = STATUS_APPEARANCE.outcome[status];
     // A queued run is drawn `inconclusive` but labelled `pending`; the tally says what the rows say.
-    const word = matching.every((check) => check.label === matching[0]!.label) && matching[0]!.label ? matching[0]!.label : messages.checkTally(status);
+    const word = matching.every((check) => check.label === matching[0]!.label) && matching[0]!.label ? matching[0]!.label : messages.checkTally(status, matching.length);
     return [{ key: status, count: matching.length, glyph: look.glyph, tone: look.tone, word }];
   });
   const reviewTally = REVIEWER_ORDER.flatMap((reviewState) => {
     const count = pr.reviewers.filter((reviewer) => reviewer.state === reviewState).length;
-    return count === 0 ? [] : [{ key: reviewState, count, ...REVIEWER[reviewState], word: messages.reviewTally(reviewState) }];
+    return count === 0 ? [] : [{ key: reviewState, count, ...REVIEWER[reviewState], word: messages.reviewTally(reviewState, count) }];
   });
   const passing = pr.checks.filter((check) => check.status === 'pass');
   const attention = pr.checks.filter((check) => check.status !== 'pass');
@@ -211,16 +214,19 @@ export function PullRequestPage(
             {messages.state(pr.state)}
           </span>
           <span className="type-note text-content-secondary">
-            <span className="type-strong text-content-primary">{pr.author}</span> {messages.wantsToMerge}{' '}
-            <code className="border border-edge-subtle bg-surface-sunken px-1.5 type-code">{pr.head}</code> {messages.into}{' '}
-            <code className="border border-edge-subtle bg-surface-sunken px-1.5 type-code">{pr.base}</code> · {pr.opened}
+            {sentence(
+              messages.wantsToMerge,
+              <span className="type-strong text-content-primary">{pr.author}</span>,
+              <code className={BRANCH}>{pr.head}</code>,
+              <code className={BRANCH}>{pr.base}</code>,
+            )} · <bdi>{pr.opened}</bdi>
           </span>
         </div>
         <section data-slot="pull-request-status" aria-label={messages.mergeStatus} className={cn('flex flex-col gap-2.5 border-s-4 bg-surface-sunken px-4 py-3', TONE_RULE[headline.tone])}>
           <p className={cn('m-0 type-heading-3', STATUS_TONE_TEXT[headline.tone])}>{headline.title}</p>
           <p className="m-0 type-data text-content-secondary">{mergeSummary(pr, failing, messages)}</p>
           {pr.state === 'open' || pr.state === 'draft' ? (
-            <div className="flex flex-col gap-1.5">
+            <div className="grid grid-cols-[minmax(4rem,max-content)_minmax(0,1fr)] gap-x-4 gap-y-1.5">
               <Tally label={messages.checks} items={checkTally} />
               {reviewTally.length > 0 ? <Tally label={messages.reviews} items={reviewTally} /> : null}
             </div>

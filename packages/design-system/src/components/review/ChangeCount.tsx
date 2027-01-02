@@ -2,6 +2,7 @@ import type * as React from 'react';
 import { cn } from '../../lib/recipe';
 import { changeCount as changeCountMessages } from '../../messages/en/review';
 import { withLabels, type Labels } from '../../messages/messages';
+import type { Noun } from '../../messages/noun';
 
 export interface ChangeCountProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, 'children'> {
   /** Lines or records added. */
@@ -11,10 +12,11 @@ export interface ChangeCountProps extends Omit<React.HTMLAttributes<HTMLSpanElem
   /** Lines or records moved or renamed. Printed only when given. */
   moved?: number;
   /**
-   * The thing counted, for the spoken form, singular then plural: `['line', 'lines']` reads
+   * The thing counted, for the spoken form, one and several, or a form for each plural
+   * category of your language: `['line', 'lines']` reads
    * "1 line added, 50 lines removed".
    */
-  noun?: readonly [one: string, other: string];
+  noun?: Noun;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). */
   labels?: Labels<'changeCount'>;
   /** Additional classes for the count. */

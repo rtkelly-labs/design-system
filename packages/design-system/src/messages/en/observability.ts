@@ -2,20 +2,17 @@
  * What these components say by themselves, in English (ADR 0024). One export for each component, named as the
  * component is, so a bundler keeps only the ones that are drawn.
  */
-import { number, plural } from '../plural';
+import { nounForm, type Noun, type ShortCount } from '../noun';
+import { number, plural, short } from '../plural';
 
-/**
- * A count and how the component writes it short: `[1204, '1.2k']`. The count chooses the plural, and the short form
- * is what is drawn.
- */
-type Short = readonly [count: number, written: string];
-
-const short = ([count, written]: Short, one: string, other: string): string => `${written} ${plural(count, one, other)}`;
+const POINT: Noun = ['point', 'points'];
 
 /** A count as it is, with no grouping, and its noun: `1 item`, `1204 items`. */
 const plain = (count: number, one: string, other: string): string => `${count} ${plural(count, one, other)}`;
 
 type AlertStateName = 'firing' | 'pending' | 'acknowledged' | 'silenced' | 'resolved';
+
+const ALERT_STATE: Record<AlertStateName, string> = { firing: 'firing', pending: 'pending', acknowledged: 'acknowledged', silenced: 'silenced', resolved: 'resolved' };
 
 export const alertList = {
   /** The header's title. */
@@ -29,11 +26,11 @@ export const alertList = {
   /** The name of the group of filter buttons in the header. */
   filter: 'Filter by state',
   /** A state, on its filter button. */
-  state: (state: AlertStateName): string => state,
+  state: (state: AlertStateName): string => ALERT_STATE[state],
   /** The name of a row's sparkline. */
   trend: (name: string) => `${name} trend`,
   /** At the end of a row: how long the alert has been in its state. `elapsed` is written already: `12m`. */
-  duration: (state: AlertStateName, elapsed: string) => (state === 'resolved' ? `resolved ${elapsed} ago` : `${state} for ${elapsed}`),
+  duration: (state: AlertStateName, elapsed: string) => (state === 'resolved' ? `resolved ${elapsed} ago` : `${ALERT_STATE[state]} for ${elapsed}`),
 };
 
 export const barChart = {
@@ -65,7 +62,7 @@ export const dependencyCircle = {
   /** The name of the list under the drawing that says what each mark means. */
   key: 'Key',
   /** In the key: a plain line. Says how to see its direction until something is selected. */
-  keyUses: (selected: boolean) => (selected ? 'Uses' : 'Uses. Select a name to see which way'),
+  keyUses: (selected: boolean): string => (selected ? 'Uses' : 'Uses. Select a name to see which way'),
   /** In the key: a line in the accent colour. */
   keySelected: 'To or from the selection',
   /** In the key: a line in the danger colour. */
@@ -96,6 +93,19 @@ export const dependencyCircle = {
   linesLabel: (from: string, to: string) => `Lines where ${from} uses ${to}`,
   /** In the panel: the button that selects nothing. */
   clear: 'Clear selection',
+};
+
+export const freshnessIndicator = {
+  /** An age under a second. Given to `updated` and `stale`, as `age` is. */
+  justNow: 'just now',
+  /** An age in its largest whole unit. */
+  age: (count: number, unit: 'second' | 'minute' | 'hour' | 'day') => `${count}${unit.charAt(0)} ago`,
+  /** The data is as new as it should be. */
+  updated: (age: string) => `Updated ${age}`,
+  /** It is older than it should be. Best no longer than `updated`, so that the line does not wrap as it goes stale. */
+  stale: (age: string) => `Stale · ${age}`,
+  /** Refreshing is suspended. */
+  paused: 'Paused',
 };
 
 export const gauge = {
@@ -145,8 +155,8 @@ export const incidentTimeline = {
 };
 
 export const latencyHeatmap = {
-  /** How many requests, with the count as it is written (`1.2k`) and the count itself for the plural. */
-  requests: (written: string, count: number) => `${written} ${plural(count, 'request', 'requests')}`,
+  /** How many requests. */
+  requestCount: (requests: ShortCount) => short(requests, 'request', 'requests'),
   /** The name of the chart, when it has no title. */
   label: 'Latency heatmap',
   /** In place of the chart, when there is no sample. */
@@ -169,8 +179,8 @@ export const latencyHeatmap = {
 };
 
 export const latencyHistogram = {
-  /** How many requests, with the count as it is written (`1.2k`) and the count itself for the plural. */
-  requests: (written: string, count: number) => `${written} ${plural(count, 'request', 'requests')}`,
+  /** How many requests. */
+  requestCount: (requests: ShortCount) => short(requests, 'request', 'requests'),
   /** The name of the chart, when it has no title. */
   label: 'Latency distribution',
   /** In place of the chart, when there is no sample. */
@@ -221,7 +231,7 @@ export const boxPlot = {
   /** The same, when there are too few in every row for a box. */
   howFew: 'A dot is one of them, and the line is the median.',
   /** The same, for a violin, which is wide where many of them are, and for a ridge, which is high there. */
-  howShape: (how: 'wide' | 'high') => `The line is the median. The shape is ${how} where many of them are.`,
+  howShape: (how: 'wide' | 'high') => `The line is the median. The shape is ${how === 'wide' ? 'wide' : 'high'} where many of them are.`,
   /** One row, read out and written under the chart. The numbers are written already. `far` is how many are far out. */
   row: (name: string, median: string, q1: string, q3: string, far: number, count: number | undefined) =>
     `${name}: median ${median}. Half are from ${q1} to ${q3}.${far === 0 ? '' : ` ${number(far)}${count === undefined ? '' : ` of ${number(count)}`} ${plural(far, 'is', 'are')} far out.`}`,
@@ -347,14 +357,10 @@ export const rankChart = {
 export const scatterChart = {
   /** The name of the chart: what is measured up, by what is measured across. */
   title: (yLabel: string, xLabel: string) => `${yLabel} by ${xLabel}`,
-  /** What one point is called, when the author does not say. */
-  nounOne: 'point',
-  /** What several points are called, when the author does not say. */
-  nounSeveral: 'points',
-  /** In place of the chart, when there is no point. `several` is the author's noun. */
-  empty: (several: string) => `No ${several} to draw.`,
-  /** How many points there are, under the chart and in its description. `one` and `several` are the author's nouns. */
-  count: (count: number, one: string, several: string) => `${number(count)} ${plural(count, one, several)}`,
+  /** In place of the chart, when there is no point. `noun` is the author's word for one. */
+  empty: (noun?: Noun) => `No ${nounForm(noun ?? POINT, 0, 'en')} to draw.`,
+  /** How many points there are, under the chart and in its description. `noun` is the author's word for one. */
+  count: (count: number, noun?: Noun) => `${number(count)} ${nounForm(noun ?? POINT, count, 'en')}`,
   /** One point, read out and written under the chart. The values are written already. */
   point: (name: string, xLabel: string, x: string, yLabel: string, y: string) => `${name}. ${xLabel}: ${x}. ${yLabel}: ${y}`,
   /** A square that stands for several points. `count` is written by `count`, and the ends of its sides are written already. */
@@ -387,9 +393,9 @@ export const serviceMap = {
   /** In place of the map, when there is no service. */
   empty: 'No services to map.',
   /** The description's first sentence. */
-  summaryCounts: (services: Short, connections: Short) => `${short(services, 'service', 'services')}, ${short(connections, 'connection', 'connections')}.`,
+  summaryCounts: (services: ShortCount, connections: ShortCount) => `${short(services, 'service', 'services')}, ${short(connections, 'connection', 'connections')}.`,
   /** The description's second sentence: the services over the error threshold. `threshold` is written already: `5%`. */
-  summaryFlagged: (flagged: Short, threshold: string, names: readonly string[]) =>
+  summaryFlagged: (flagged: ShortCount, threshold: string, names: readonly string[]) =>
     `${short(flagged, 'service', 'services')} over the ${threshold} error threshold: ${names.join(', ')}.`,
   /** The description's second sentence, when none is. */
   summaryNoneFlagged: (threshold: string) => `None over the ${threshold} error threshold.`,
@@ -397,14 +403,14 @@ export const serviceMap = {
   kindShort: (kind: ServiceKindName): string => SERVICE_KIND_SHORT[kind],
   /** In the panel and read out: what kind of thing it is, in full. */
   kind: (kind: ServiceKindName): string => SERVICE_KIND[kind],
-  /** In a box: its requests. `requests` is written short already: `1.2k`. */
-  requestsShort: (requests: string) => `${requests} req`,
+  /** In a box: its requests. */
+  requestCountShort: ({ written }: ShortCount) => `${written} req`,
   /** In a box: its error rate. `rate` is written already: `2%`. */
   errorsShort: (rate: string) => `${rate} err`,
   /** In a box: its latency. `p95` is left out when it is not known. */
   latency: (average: string, p95: string | undefined) => `avg ${average}${p95 === undefined ? '' : ` · p95 ${p95}`}`,
   /** On an arrow, and beside a neighbour in the panel. */
-  edge: (calls: Short, rate: string) => `${short(calls, 'call', 'calls')} · ${rate} err`,
+  edge: (calls: ShortCount, rate: string) => `${short(calls, 'call', 'calls')} · ${rate} err`,
   /**
    * What a screen reader hears for one box: what it shows, in its order, then what it does not. `kindShort` and `kind`
    * are written by the messages of those names, and the box says `kind` only where it had to shorten it.
@@ -413,19 +419,19 @@ export const serviceMap = {
     name: string;
     kindShort: string;
     kind: string;
-    requests: Short;
-    errors: Short;
+    requests: ShortCount;
+    errors: ShortCount;
     errorRate: string;
     average: string;
     p95: string | undefined;
     overThreshold: boolean;
-    calledBy: Short;
-    calls: Short;
+    calledBy: ShortCount;
+    calls: ShortCount;
   }) =>
     [
       node.name,
       node.kindShort,
-      `${node.requests[1]} req`,
+      `${node.requests.written} req`,
       `${node.errorRate} err`,
       `avg ${node.average}`,
       ...(node.p95 === undefined ? [] : [`p95 ${node.p95}`]),

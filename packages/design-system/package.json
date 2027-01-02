@@ -116,6 +116,7 @@
     "test:a11y": "playwright test tests/a11y.spec.ts",
     "test:backgrounds": "playwright test tests/backgrounds.spec.ts",
     "test:edges": "playwright test tests/edges.spec.ts",
+    "test:languages": "playwright test tests/languages.spec.ts",
     "edges:baseline": "node scripts/edges-baseline.mjs",
     "edges:benchmark": "node scripts/benchmark-edges.mjs",
     "client-boundary": "node scripts/client-boundary.mjs",
@@ -197,6 +198,9 @@
   "devDependencies": {
     "@antithesishq/bombadil": "0.9.0",
     "@axe-core/playwright": "^4.14.1",
+    "@fontsource-variable/noto-sans-arabic": "^6.0.1",
+    "@fontsource-variable/noto-sans-jp": "^6.0.2",
+    "@fontsource-variable/noto-sans-thai": "^6.0.1",
     "@playwright/test": "^1.66.1",
     "@storybook/addon-docs": "^11.1.2",
     "@storybook/react-vite": "^11.1.2",

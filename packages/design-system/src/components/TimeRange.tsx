@@ -13,7 +13,7 @@ import {
   type TimeRange,
   type TimeRangePreset,
 } from '../lib/timeRange';
-import { useMessages } from './LocaleProvider';
+import { useLocale, useMessages } from './LocaleProvider';
 import { timeRange as timeRangeMessages } from '../messages/en/controls';
 import { withLabels } from '../messages/messages';
 import type { Labels } from '../messages/messages';
@@ -185,6 +185,7 @@ export interface TimeRangePickerProps extends HTMLAttributes<HTMLDivElement> {
 export function TimeRangePicker(
   { ref, label, size, className, labels, ...props }: TimeRangePickerProps & RefAttributes<HTMLDivElement>,
 ) {
+  const locale = useLocale();
   const messages = useMessages('timeRange', timeRangeMessages, labels);
   const state = useTimeRange();
   const providerLabels = useContext(PresetLabelsContext);
@@ -206,7 +207,7 @@ export function TimeRangePicker(
         ))}
       </div>
       {custom ? <span className={styles.custom()}>{messages.zoomed(formatRangeDuration(state.range.to - state.range.from))}</span> : null}
-      <span className={styles.range()}>{messages.utc(formatRange(state.range))}</span>
+      <span className={styles.range()}>{messages.utc(formatRange(state.range, locale))}</span>
       {custom && lastPreset ? (
         <button type="button" onClick={() => state.selectPreset(lastPreset)} className={styles.reset()}>
           {messages.resetTo(presets.find((preset) => preset.id === lastPreset)?.label ?? '')}

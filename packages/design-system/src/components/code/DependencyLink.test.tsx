@@ -22,7 +22,7 @@ describe('DependencyLink', () => {
   });
 
   it('dashes a link that no line makes, and says so', () => {
-    const { container } = render(<DependencyLink from="Web" to="Api" verb="calls" references={[]} />);
+    const { container } = render(<DependencyLink from="Web" to="Api" references={[]} labels={{ link: (from, to) => `${from} calls ${to}` }} />);
     expect(dashes(container)).toEqual([true]);
     expect(screen.getByText(/^No line was found/)).toBeTruthy();
     expect(screen.getByText('Web calls Api')).toBeTruthy();

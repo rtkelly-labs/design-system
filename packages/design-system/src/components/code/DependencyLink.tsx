@@ -27,8 +27,6 @@ export interface DependencyLinkProps extends Omit<HTMLAttributes<HTMLElement>, '
   references: readonly CodeReference[];
   /** The lines the other way, in `to` that use `from`. Give them when the two use each other. */
   back?: readonly CodeReference[];
-  /** What the link means, between the two names. Default `uses`, which is in its `link` message. */
-  verb?: string;
   /** Wrap long lines instead of scrolling them. */
   wrap?: boolean;
   /** Words to use instead of this component's own, for this one alone (ADR 0024). */
@@ -54,23 +52,29 @@ export interface DependencyLinkProps extends Omit<HTMLAttributes<HTMLElement>, '
  *   references={[{ path: 'src/cart.ts', line: 12, text: 'return total(rows);', columns: [7, 12] }]}
  * />
  * ```
+ *
+ * A link that means something other than "uses" says so in a whole sentence, which a translation can put in its own order.
+ *
+ * ```tsx
+ * <DependencyLink from="Web" to="Api" references={[]} labels={{ link: (from, to) => `${from} calls ${to}` }} />
+ * ```
  */
 export function DependencyLink(
-  { ref, from, to, references, back = [], verb, wrap, className, labels, ...props }: DependencyLinkProps & RefAttributes<HTMLElement>,
+  { ref, from, to, references, back = [], wrap, className, labels, ...props }: DependencyLinkProps & RefAttributes<HTMLElement>,
 ) {
   const styles = dependencyLink();
   const messages = withLabels(dependencyLinkMessages, labels);
   const mutual = back.length > 0;
   const way = (user: string, used: string, places: readonly CodeReference[]) => (
     <div data-slot="dependency-link-way" className={styles.way()}>
-      <p className={styles.title()}>{messages.link(user, used, verb)}</p>
+      <p className={styles.title()}>{messages.link(user, used)}</p>
       {places.length
         ? <ReferenceList references={places} labels={{ ...messages, total: messages.places, noun: messages.place }} wrap={wrap} />
         : <p className={styles.none()}>{messages.notFound}</p>}
     </div>
   );
   return (
-    <section ref={ref} data-slot="dependency-link" aria-label={messages.link(from, to, verb)} {...props} className={styles.root({ className })}>
+    <section ref={ref} data-slot="dependency-link" aria-label={messages.link(from, to)} {...props} className={styles.root({ className })}>
       <div aria-hidden="true" className={styles.ends()}>
         <span className={styles.end()}>{from}</span>
         {/* Stretched to the room there is, so the heads are drawn apart from the lines and keep their shape. */}

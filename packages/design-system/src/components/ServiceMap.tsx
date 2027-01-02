@@ -21,6 +21,7 @@ import {
 import { formatTraceDuration, type TraceSpanInput } from '../lib/trace';
 import { serviceMap as serviceMapMessages } from '../messages/en/observability';
 import type { Labels, MessagesOf } from '../messages/messages';
+import type { ShortCount } from '../messages/noun';
 import { useMessages } from './LocaleProvider';
 import { DIMMED } from '../constants/drawing';
 
@@ -65,7 +66,7 @@ const serviceMap = recipe({
 type ServiceMapMessages = MessagesOf<'serviceMap'>;
 
 /** A count for a message: as it is, which chooses the plural, and as it is drawn. */
-const short = (count: number) => [count, formatServiceCount(count)] as const;
+const short = (count: number): ShortCount => ({ count, written: formatServiceCount(count) });
 
 function rate(errors: number, total: number): number {
   return total > 0 ? errors / total : 0;
@@ -407,7 +408,7 @@ export function ServiceMap(
                     <text x={10} y={22} className={styles.name()}>{truncate(placed.id, nameChars)}</text>{' '}
                     <text x={NODE_WIDTH - 10} y={21} textAnchor="end" className={styles.kind()}>{messages.kindShort(kind)}</text>{' '}
                     <text x={10} y={42} className={styles.stats()}>
-                      {messages.requestsShort(formatServiceCount(node.requests))} · <tspan className={flaggedNode ? 'fill-intent-danger' : undefined}>{messages.errorsShort(formatServiceErrorRate(node.errors, node.requests))}</tspan>
+                      {messages.requestCountShort(short(node.requests))} · <tspan className={flaggedNode ? 'fill-intent-danger' : undefined}>{messages.errorsShort(formatServiceErrorRate(node.errors, node.requests))}</tspan>
                     </text>{' '}
                     <text x={10} y={60} className={styles.latency()}>
                       {messages.latency(formatTraceDuration(node.avgDuration), node.p95Duration === undefined ? undefined : formatTraceDuration(node.p95Duration))}

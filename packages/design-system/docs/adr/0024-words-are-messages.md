@@ -17,13 +17,20 @@ something that is the consumer's: which languages, and which i18n library.
 ## Decision
 
 **Every word the package draws or reads out is a message in one English catalogue, and a consumer can replace any of
-them. The package names no i18n library, no message format, and ships no language but English.**
+them. The package names no i18n library, no message format, and ships no language but English. The translations, and
+what a reader is shown in the end, are the consumer's. What is ours is that every component can be translated, and we
+prove that on a few languages chosen for the trouble they cause.**
 
 1. **A message is a string, or a function from its values to a string.** `modal.close` is `'Close dialog'`, and
    `combobox.remove` is `(label) => …`. There is one function for each sentence, so word order and plurals are the
-   translation's. Nothing is joined from fragments.
+   translation's. Nothing is joined from fragments. Where a sentence has an element in it, such as a branch drawn as
+   code, the message still takes the value and returns a string: `sentence` in `src/lib` gives it a mark for each value
+   and draws the element at the mark. So a catalogue holds no JSX, and any i18n library can fill it. A sentence that an
+   author may want to say otherwise is a message to replace in `labels`, never a prop for the word in the middle of it.
 2. **The catalogue is plain TypeScript, in `src/messages`, and its type is the contract.** `Messages` is what a
-   translation has to fill, and a key that is renamed fails the consumer's typecheck. A consumer's own library goes
+   translation has to fill, and a key that is renamed fails the consumer's typecheck. So a value whose type
+   changes gets a new name, or its message does: TypeScript lets any value into a template string, and a translation
+   written for the old one would compile and say `[object Object]`. A consumer's own library goes
    inside the functions: i18next, FormatJS, Lingui, MessageFormat 2 or nothing at all.
 3. **`LocaleProvider` replaces messages for everything inside it**, and takes any part of the catalogue. Providers nest,
    and the nearest one wins for each message.
@@ -51,12 +58,29 @@ them. The package names no i18n library, no message format, and ships no languag
     tags, `aria-label`, `title`, `placeholder`, `alt`, a prop or default named like one, and any sentence. A file that
     still has some is listed with its count, which only falls. A page of sample content is excused by name, with its
     reason.
+12. **What is counted can have every form its language has.** A noun an author gives is a pair, which is enough for
+    English, or a form for each plural category: `{ one, few, many, other }` in Polish. `nounForm` picks the one that goes
+    with a count, and a translation uses it too. A number the component writes itself is given as a `ShortCount`,
+    `{ count: 12400, written: '12.4k' }`: the count chooses the form and the written one is said. They are named, so that an
+    i18n library takes them as they are.
+13. **The package is tested in real languages, and publishes none of them.** They are in `src/conformance/languages`, each
+    for what it does to a layout or a sentence: long words, right to left, several plural forms, a script with no spaces,
+    marks above and below a letter. A machine wrote them and no reader has checked them, so they show what the
+    components support and are not a translation to copy. A new one is added for a trouble the others do not cause.
+14. **Every component draws in every test language, and CI holds it.** The languages are typed as the catalogue is, so a
+    message added in English does not typecheck until each has it. One test draws every component from every story's props
+    and fails on a message that throws or loses a value it was given. Another opens it in a browser and fails where a
+    language makes the page wider than its window, or a text wider than its own box, and English does not.
+15. **The samples are translated by themselves.** An application's words are most of its text, and how to keep them is its
+    own choice, so `apps/samples` is a consumer like any other: its translations are its own, for its text and for the
+    components it uses. It takes nothing from the package's test languages, and the package's tests know nothing of it.
 
 ## Consequences
 
 - A server-rendered application cannot translate a server component in one place. It passes `labels` where it draws
   one.
 - The catalogue is public. Adding a message is a minor change and renaming one is a breaking one.
+- Adding a message costs a line in each test language. That is the price of knowing it can be translated.
 - The check cannot see a lower-case fragment built outside JSX and outside a prop with a name it knows. It finds
   the places words are drawn, not every string.
 - Right-to-left layout is decided in [0025](./0025-layout-follows-the-reading-direction.md).

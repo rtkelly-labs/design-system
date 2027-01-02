@@ -98,6 +98,8 @@ export { LocaleProvider, useLocale } from './components/LocaleProvider';
 export type { LocaleProviderProps } from './components/LocaleProvider';
 export { en } from './messages/en';
 export type { Labels, Messages, MessagesOverride } from './messages/messages';
+export { nounForm } from './messages/noun';
+export type { Noun, NounForms, ShortCount } from './messages/noun';
 export { A11yMenu, A11ySettings, DisplayPanel } from './components/A11ySettings';
 export type { A11yMenuProps, A11ySettingsProps, DisplayPanelProps } from './components/A11ySettings';
 export { DisplaySettings } from './components/DisplaySettings';
@@ -247,6 +249,7 @@ export * from './components/RunTree';
 // Observability (#407): one time window and hover cursor that every view on a
 // page shares, and the views that follow it. Each works standalone too.
 export * from './lib/timeRange';
+export * from './lib/formatAge';
 export * from './components/TimeRange';
 export * from './lib/severity';
 export * from './components/SeverityBadge';

@@ -36,7 +36,7 @@ const written = (unit: string | undefined) => (unit ? fn(`(value) => \`\${value.
 /** For the ends of bars that were cut from the readings, where every digit would be noise. The charts write milliseconds themselves. */
 const rough = (unit: string | undefined) => (unit === 'ms' ? undefined : unit ? written(unit) : fn("(value) => value.toLocaleString('en', { maximumSignificantDigits: 3 })", (value: never) => (value as number).toLocaleString('en', { maximumSignificantDigits: 3 })));
 /** The histogram and the heatmap count requests unless they are told what. */
-const readings = () => ({ requests: fn('(written) => `${written} readings`', (text: never) => `${String(text)} readings`) });
+const readings = () => ({ requestCount: fn('({ written }) => `${written} readings`', ({ written }: { written: string }) => `${written} readings`) });
 
 const groupBy = (rows: readonly Row[], name: string) => group(rows, (row) => String(row[name]));
 const small = (children: Spec[]) => el('div', { className: 'grid gap-6 md:grid-cols-2' }, ...children);

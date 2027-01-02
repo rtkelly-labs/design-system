@@ -3,6 +3,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Button, ButtonGroup, Switch, useOptionalToast } from '@umbound/design-system';
+import { useWords } from '../../languages/useWords';
+import { settingsWords } from './words';
 
 /**
  * Pieces the settings examples share. None of these exist in the package; each
@@ -81,20 +83,21 @@ export function SaveBar({
   onDiscard: () => void;
   saving?: boolean;
 }) {
+  const words = useWords(settingsWords);
   return (
     <div
       className="sticky bottom-0 z-10 mt-8 flex flex-wrap items-center gap-3 border-t strong:border-t-2 border-edge-default strong:border-edge-strong bg-surface-raised px-4 py-3 strong:shadow-hard-sm"
       data-dirty={dirtyCount > 0}
     >
-      <p role="status" className="m-0 mr-auto type-data text-content-secondary">
-        {dirtyCount > 0 ? `${dirtyCount} unsaved ${dirtyCount === 1 ? 'change' : 'changes'}` : 'All changes saved'}
+      <p role="status" className="m-0 me-auto type-data text-content-secondary">
+        {dirtyCount > 0 ? words.unsaved(dirtyCount) : words.allSaved}
       </p>
-      <ButtonGroup aria-label="Save changes">
+      <ButtonGroup aria-label={words.save}>
         <Button type="button" size="sm" onClick={onDiscard} disabled={dirtyCount === 0 || saving}>
-          Discard
+          {words.discard}
         </Button>
         <Button type="submit" variant="primary" size="sm" disabled={dirtyCount === 0 || saving}>
-          {saving ? 'Saving' : 'Save changes'}
+          {saving ? words.saving : words.save}
         </Button>
       </ButtonGroup>
     </div>
@@ -107,6 +110,7 @@ export function SaveBar({
  * A `secret` value is not kept in the desktop's clipboard.
  */
 export function CopyButton({ value, label, secret = false }: { value: string; label: string; secret?: boolean }) {
+  const words = useWords(settingsWords);
   const [copied, setCopied] = useState(false);
   const toast = useOptionalToast();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -117,16 +121,16 @@ export function CopyButton({ value, label, secret = false }: { value: string; la
     try {
       await navigator.clipboard.writeText(value);
       setCopied(true);
-      toast?.show({ intent: 'success', title: 'Copied to clipboard', timeout: 2500 });
+      toast?.show({ intent: 'success', title: words.copiedToast, timeout: 2500 });
       if (timer.current !== null) clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), 1800);
     } catch {
-      toast?.show({ intent: 'warning', title: 'Copy blocked', description: 'Select the value and copy it by hand.' });
+      toast?.show({ intent: 'warning', title: words.copyBlocked, description: words.copyBlockedHelp });
     }
   }
   return (
-    <Button type="button" size="xs" data-private={secret || undefined} onClick={copy} aria-label={`Copy ${label}`}>
-      {copied ? 'Copied' : 'Copy'}
+    <Button type="button" size="xs" data-private={secret || undefined} onClick={copy} aria-label={label}>
+      {copied ? words.copied : words.copy}
     </Button>
   );
 }

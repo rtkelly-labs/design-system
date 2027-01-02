@@ -3,8 +3,11 @@ import type { Preview } from '@storybook/react-vite';
 import { DocsContainer, type DocsContainerProps } from '@storybook/addon-docs/blocks';
 import { create } from 'storybook/theming';
 import { DirectionProvider } from '../src/components/DirectionProvider';
+import { LocaleProvider } from '../src/components/LocaleProvider';
 import { ThemeProvider } from '../src/components/ThemeProvider';
 import { THEME_ATTRIBUTE } from '../src/components/themeInitScript';
+import { LANGUAGES, type Language } from '../src/conformance/languages';
+import { en } from '../src/messages/en';
 import { DEFAULT_LEVEL, LEVELS, THEME_LEVELS, isThemeLevel, type ThemeLevel } from '../src/theme/levels';
 import '../src/styles.css';
 import './docs.css';
@@ -123,6 +126,41 @@ function ThemedDocsContainer(props: React.PropsWithChildren<DocsContainerProps>)
   );
 }
 
+/** A face for a script the package's own do not draw, as an application brings one (ADR 0024). Fetched when it is asked for. */
+const FACES: { [Name in Language]?: { family: string; load: () => Promise<unknown> } } = {
+  ar: { family: 'Noto Sans Arabic Variable', load: () => import('@fontsource-variable/noto-sans-arabic/index.css') },
+  ja: { family: 'Noto Sans JP Variable', load: () => import('@fontsource-variable/noto-sans-jp/index.css') },
+  th: { family: 'Noto Sans Thai Variable', load: () => import('@fontsource-variable/noto-sans-thai/index.css') },
+};
+
+/** What an application in `language` says of its page: its language, which also chooses how a line breaks, and a face for its script. */
+function pageIn(language: string) {
+  const root = document.documentElement;
+  root.lang = language;
+  const face = FACES[language as Language];
+  void face?.load();
+  for (const stack of ['body', 'display', 'mono']) {
+    if (face) root.style.setProperty(`--ds-font-${stack}-more`, `"${face.family}"`);
+    else root.style.removeProperty(`--ds-font-${stack}-more`);
+  }
+}
+
+type Words = Record<string, Record<string, unknown>>;
+const DEFAULTS = en as unknown as Words;
+const ENGLISH: Words = Object.fromEntries(Object.entries(DEFAULTS).map(([name, words]) => [name, { ...words }]));
+let defaultsIn = 'en';
+
+/**
+ * A component drawn on the server reads no provider: an application gives it its words as `labels` wherever it draws it
+ * (ADR 0024). A story does not, so here the English it falls back on is replaced instead. Nothing but this Storybook may.
+ */
+function serverWordsIn(language: Language | 'en') {
+  if (language === defaultsIn) return;
+  const words = language === 'en' ? ENGLISH : (LANGUAGES[language].messages as unknown as Words);
+  for (const [name, section] of Object.entries(DEFAULTS)) Object.assign(section, words[name]);
+  defaultsIn = language;
+}
+
 let helped = false;
 
 /** Only takes away what it put there, or a story with an `A11yProvider` would lose its own. */
@@ -170,6 +208,22 @@ const preview: Preview = {
         ],
       },
     },
+    // The components' own words (ADR 0024), in English or in one of the test
+    // languages. A word that stays English is the story's, or one a server
+    // component says. It leaves the direction alone: a real Arabic page is
+    // this and `Right to left` together.
+    language: {
+      description: "Language of the components' own words",
+      toolbar: {
+        title: 'Language',
+        icon: 'globe',
+        dynamicTitle: true,
+        items: [
+          { value: 'en', title: 'English' },
+          ...Object.entries(LANGUAGES).map(([value, { name, shows }]) => ({ value, title: name, right: shows })),
+        ],
+      },
+    },
     // What a reader can ask for in `A11ySettings`, without the panel.
     reader: {
       description: 'Reader settings',
@@ -188,6 +242,7 @@ const preview: Preview = {
   initialGlobals: {
     level: DEFAULT_LEVEL,
     direction: 'ltr',
+    language: 'en',
     reader: 'standard',
   },
 
@@ -195,6 +250,9 @@ const preview: Preview = {
     (Story, context) => {
       const selected = context.globals.level;
       const level = isThemeLevel(selected) ? selected : DEFAULT_LEVEL;
+      const language = context.globals.language in LANGUAGES ? (context.globals.language as Language) : 'en';
+      const messages = language === 'en' ? undefined : LANGUAGES[language].messages;
+      serverWordsIn(language);
       const direction = context.globals.direction === 'rtl' ? 'rtl' : 'ltr';
 
       // The preview iframe's own <html> carries the attribute so that the page
@@ -205,6 +263,7 @@ const preview: Preview = {
         document.documentElement.classList.remove(...THEME_LEVELS);
         document.documentElement.classList.add(level);
         document.documentElement.dir = direction;
+        pageIn(language);
         helpReader(context.globals.reader === 'helped');
       }
 
@@ -213,7 +272,14 @@ const preview: Preview = {
         // `persist` off: a preview surface should not write the host page's
         // stored preference. The toolbar global is the source of truth here.
         { defaultLevel: level, persist: false, followSystem: false },
-        React.createElement(DirectionProvider, { direction }, React.createElement(Story)),
+        React.createElement(DirectionProvider, {
+          direction,
+          children: React.createElement(LocaleProvider, {
+            locale: messages && language,
+            messages,
+            children: React.createElement(Story),
+          }),
+        }),
       );
     },
   ],

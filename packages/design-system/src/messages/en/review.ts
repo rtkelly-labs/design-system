@@ -2,10 +2,11 @@
  * What the review and code components say by themselves, in English (ADR 0024). One export for each component, named
  * as the component is, so a bundler keeps only the ones that are drawn.
  */
-import { counted, plural } from '../plural';
+import { nounForm, type Noun } from '../noun';
+import { counted, number, plural } from '../plural';
 
-/** A noun the author gave for what is counted, one and several. */
-type Noun = readonly [one: string, several: string];
+/** A count and the author's noun for it, or ours. */
+const nouned = (count: number, noun: Noun): string => `${number(count)} ${nounForm(noun, count, 'en')}`;
 
 type Direction = 'higher-is-better' | 'lower-is-better';
 const DIRECTION: Record<Direction, string> = { 'higher-is-better': 'higher is better', 'lower-is-better': 'lower is better' };
@@ -35,9 +36,9 @@ export const referenceList = {
   ...codeLines,
   /** Above the list: how many places, in how many files. `noun` is the author's word for a place. */
   total: (count: number, files: number, noun?: Noun) =>
-    `${counted(count, noun?.[0] ?? 'use', noun?.[1] ?? 'uses')} in ${files} ${plural(files, 'file', 'files')}`,
+    `${nouned(count, noun ?? ['use', 'uses'])} in ${files} ${plural(files, 'file', 'files')}`,
   /** Read out after the number beside a file: what it counts. `noun` is the author's word for a place. */
-  noun: (count: number, noun?: Noun) => plural(count, noun?.[0] ?? 'use', noun?.[1] ?? 'uses'),
+  noun: (count: number, noun?: Noun) => nounForm(noun ?? ['use', 'uses'], count, 'en'),
   /** In place of the list, when there are no places. */
   empty: 'Nothing uses it.',
 };
@@ -60,7 +61,7 @@ export const fileStrips = {
   /** In place of the bars, when there are no files. */
   empty: 'No files to show.',
   /** Read out after the number beside a bar: what it counts. `noun` is the author's word for a mark. */
-  noun: (count: number, noun?: Noun) => plural(count, noun?.[0] ?? 'place', noun?.[1] ?? 'places'),
+  noun: (count: number, noun?: Noun) => nounForm(noun ?? ['place', 'places'], count, 'en'),
   /** Beside a bar: how many of its marks are findings. */
   findings: (count: number) => counted(count, 'finding', 'findings'),
   /** Read out last beside a bar: how long the file is. */
@@ -81,7 +82,7 @@ export const dependencyLayers = {
   /** The name of the list of layers. */
   layers: 'Layers, the top one first',
   /** In a layer's box: how many things are in it. `noun` is the author's word for one. */
-  items: (count: number, noun?: Noun) => counted(count, noun?.[0] ?? 'item', noun?.[1] ?? 'items'),
+  items: (count: number, noun?: Noun) => nouned(count, noun ?? ['item', 'items']),
   /** Between two layers: how many links go down. */
   down: (count: number) => `${counted(count, 'link', 'links')} down`,
   /** Between two layers, when no link goes down. */
@@ -97,14 +98,14 @@ export const dependencyLayers = {
   /** The name of that button. */
   linesWhere: (from: string, to: string) => `Lines where ${from} uses ${to}`,
   /** Under the drawing: how many things are in no layer. `noun` is the author's word for one. */
-  outside: (count: number, noun?: Noun) => `${counted(count, noun?.[0] ?? 'item', noun?.[1] ?? 'items')} in no layer here, and not checked.`,
+  outside: (count: number, noun?: Noun) => `${nouned(count, noun ?? ['item', 'items'])} in no layer here, and not checked.`,
 };
 
 export const dependencyLink = {
   // `DependencyLink` hands these to the lines it draws, so its `labels` reach them.
   ...codeLines,
-  /** The name of the link and the heading of each direction. `verb` is the author's word for what the link means. */
-  link: (from: string, to: string, verb?: string) => `${from} ${verb ?? 'uses'} ${to}`,
+  /** The name of the link and the heading of each direction. A link that means something else has a sentence of its own in `labels`. */
+  link: (from: string, to: string) => `${from} uses ${to}`,
   /** Under a direction with no lines behind it. */
   notFound: 'No line was found that makes this link, so it is not confirmed.',
   /** Above both directions, when the two use each other. */
@@ -152,7 +153,7 @@ export const dependencyNeighbours = {
 
 /** A change in words: `1 line added, 50 lines removed`. */
 const changes = (added: number, removed: number, moved?: number, noun?: Noun): string => {
-  const say = (count: number, verb: string) => `${count} ${noun ? `${plural(count, noun[0], noun[1])} ` : ''}${verb}`;
+  const say = (count: number, verb: string) => `${count} ${noun ? `${nounForm(noun, count, 'en')} ` : ''}${verb}`;
   return [say(added, 'added'), say(removed, 'removed'), ...(moved == null ? [] : [say(moved, 'moved')])].join(', ');
 };
 const changedLines = (added: number, removed: number): string => changes(added, removed, undefined, ['line', 'lines']);
@@ -313,10 +314,11 @@ export const pullRequestPage = {
   kicker: (repository: string, number: number) => `${repository} · pull request #${number}`,
   /** The chip under the title: the pull request's state. */
   state: (state: PullRequestState): string => STATE[state],
-  /** Beside the chip, after the author's name and before the branch merged from. */
-  wantsToMerge: 'wants to merge',
-  /** Beside the chip, between the two branches. */
-  into: 'into',
+  /**
+   * Beside the chip: who wants to merge which branch into which. Each value stands for an element the page draws: put it
+   * where it goes and leave it as it is.
+   */
+  wantsToMerge: (author: string, head: string, base: string) => `${author} wants to merge ${head} into ${base}`,
   /** The name of the status panel. */
   mergeStatus: 'Merge status',
   /** The panel's headline for a merged pull request. */
@@ -349,10 +351,10 @@ export const pullRequestPage = {
   checks: 'Checks',
   /** In the panel: the reviews. */
   reviews: 'Reviews',
-  /** In the panel's tally of checks, after a number: the outcome counted. */
-  checkTally: (status: keyof typeof OUTCOME): string => CHECK_TALLY[status],
-  /** In the panel's tally of reviews, after a number: the state counted. */
-  reviewTally: (state: ReviewerState): string => REVIEW_TALLY[state],
+  /** In the panel's tally of checks, after a number: the outcome counted. `count` is that number, for its form. */
+  checkTally: ((status) => CHECK_TALLY[status]) as (status: keyof typeof OUTCOME, count: number) => string,
+  /** In the panel's tally of reviews, after a number: the state counted. `count` is that number, for its form. */
+  reviewTally: ((state) => REVIEW_TALLY[state]) as (state: ReviewerState, count: number) => string,
   /** The name of the links to the page's sections. */
   sections: 'Pull request sections',
   /** The link to the conversation, and its name. */

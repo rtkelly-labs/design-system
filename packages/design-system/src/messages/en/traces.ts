@@ -2,7 +2,8 @@
  * What these components say by themselves, in English (ADR 0024). One export for each component, named as the
  * component is, so a bundler keeps only the ones that are drawn.
  */
-import { plural } from '../plural';
+import type { ShortCount } from '../noun';
+import { plural, short } from '../plural';
 
 export const logViewer = {
   /** The end of what a screen reader hears for one line, since its time is written without a zone. */
@@ -76,8 +77,8 @@ export const runTree = {
   statusDone: 'done',
   /** A row's state: the agent failed. */
   statusFailed: 'failed',
-  /** In a row, after its time: the tokens it used, already written short (`12.4k`). */
-  tokens: (amount: string) => `${amount} tokens`,
+  /** In a row, after its time: the tokens it used. */
+  tokenCount: (tokens: ShortCount) => short(tokens, 'token', 'tokens'),
   /** Read out after a row's time, when its cost is still growing. It follows the row's other text. */
   costSoFar: ', cost so far',
   /** In place of the tree, when the run has no agents. */
@@ -223,8 +224,8 @@ export const traceViewer = {
   /** In the panel: the span and everything under it. */
   subtree: 'subtree',
   /** In the panel: the subtree's tokens, its cost when there is one, and whether they are still growing. */
-  subtreeValue: (tokens: string, cost: string | undefined, partial: boolean) =>
-    `${tokens} tokens${cost === undefined ? '' : ` · ${cost}`}${partial ? ', so far' : ''}`,
+  subtreeTotal: (tokens: ShortCount, cost: string | undefined, partial: boolean) =>
+    `${short(tokens, 'token', 'tokens')}${cost === undefined ? '' : ` · ${cost}`}${partial ? ', so far' : ''}`,
   /** In the panel: the span's OpenTelemetry kind. */
   kind: 'kind',
   /** In the panel: how the span ended. */
@@ -286,10 +287,10 @@ export const traceWaterfall = {
   /** Read out after the row of a decision waiting on a person. `duration` is already written (`1.2s`). */
   waiting: (duration: string) => `decision, waiting on you for ${duration}`,
   /**
-   * Read out after any other row: what the bar shows, in words. `kind` is one of the kinds above, and `start` and
-   * `tokens` are already written (`1.2s`, `12.4k`).
+   * Read out after any other row: what the bar shows, in words. `kind` is one of the kinds above, and `start` is
+   * already written (`1.2s`).
    */
-  described: (span: { kind?: string; model?: string; service: string; start: string; running: boolean; tokens?: string; error: boolean; critical: boolean }) =>
+  described: (span: { kind?: string; model?: string; service: string; start: string; running: boolean; tokenCount?: ShortCount; error: boolean; critical: boolean }) =>
     [
       // First, because the row shows it only by colour and someone listening may move on before the rest.
       ...(span.error ? ['error'] : []),
@@ -298,7 +299,7 @@ export const traceWaterfall = {
       span.service,
       `starts at ${span.start}`,
       ...(span.running ? ['still running'] : []),
-      ...(span.tokens ? [`${span.tokens} tokens`] : []),
+      ...(span.tokenCount ? [short(span.tokenCount, 'token', 'tokens')] : []),
       ...(span.critical ? ['on the critical path'] : []),
     ].join(', '),
   /** Read out after a row outside an agent run: what the span and everything under it cost. */

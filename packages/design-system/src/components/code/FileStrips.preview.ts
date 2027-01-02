@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '8c5ebf1a5220',
+  reviewed: '35b9cd6ff95f',
   entries: {
     FileStrips: {
       summary: 'Files as bars, each as long as its code, marked where something is.',

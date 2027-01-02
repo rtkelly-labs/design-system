@@ -4,6 +4,18 @@
  */
 import { number, plural } from '../plural';
 
+export const avatar = {
+  /** What the image shows, when the author does not say. */
+  image: 'Avatar',
+};
+
+export const rangeSlider = {
+  /** The name of the lower end, when the author does not say. */
+  minimum: 'Minimum',
+  /** The name of the upper end. */
+  maximum: 'Maximum',
+};
+
 export const modal = {
   /** The name of the button in the corner. */
   close: 'Close dialog',
@@ -468,7 +480,7 @@ export const tabs = {
   unsavedName: (name: string) => `${name}, unsaved changes`,
   /** The tooltip of a tab's close button, when the author gives none. */
   close: 'Close',
-  /** That button's accessible name. `tab` stands for the tab's own name, which is read from the page: put it where it goes, and do not change it. */
+  /** That button's accessible name. `tab` stands for the tab's own name, which is read from the page: put it where it goes and leave it as it is. */
   closeTab: (tab: string) => `Close ${tab}`,
 };
 

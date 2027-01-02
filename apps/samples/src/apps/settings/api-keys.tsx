@@ -15,7 +15,9 @@ import {
   useOptionalToast,
 } from '@umbound/design-system';
 import type { ErrorSummaryError } from '@umbound/design-system';
+import { useWords } from '../../languages/useWords';
 import { CopyButton, SettingGroup } from './parts';
+import { settingsWords } from './words';
 
 interface Key {
   id: string;
@@ -24,23 +26,19 @@ interface Key {
   kind: 'publishable' | 'secret' | 'restricted';
   value: string;
   created: string;
-  lastUsed: string;
+  /** How long ago. A key nobody has used has none. */
+  lastUsed?: [age: number, unit: 'hour' | 'day'];
 }
 
 const SEED: Key[] = [
-  { id: 'k1', name: 'Web checkout', kind: 'publishable', value: 'pk_live_51Nq0aXk8Tz3Rv9Lm', created: '12 Mar 2026', lastUsed: 'today' },
-  { id: 'k2', name: 'Billing worker', kind: 'secret', value: 'sk_live_51Nq0aVd2Wy7Hb4Qe', created: '12 Mar 2026', lastUsed: '2 hours ago' },
-  { id: 'k3', name: 'Reporting export', kind: 'restricted', value: 'rk_live_51Nq0aJc6Pf1Ux8Zs', created: '02 Jun 2026', lastUsed: '11 days ago' },
+  { id: 'k1', name: 'Web checkout', kind: 'publishable', value: 'pk_live_51Nq0aXk8Tz3Rv9Lm', created: '2026-03-12', lastUsed: [0, 'day'] },
+  { id: 'k2', name: 'Billing worker', kind: 'secret', value: 'sk_live_51Nq0aVd2Wy7Hb4Qe', created: '2026-03-12', lastUsed: [2, 'hour'] },
+  { id: 'k3', name: 'Reporting export', kind: 'restricted', value: 'rk_live_51Nq0aJc6Pf1Ux8Zs', created: '2026-06-02', lastUsed: [11, 'day'] },
 ];
 
 const HOOKS = [
-  { id: 'w1', url: 'https://api.example.test/hooks/billing', events: 'invoice.paid, invoice.failed', status: 'enabled' },
-  { id: 'w2', url: 'https://api.example.test/hooks/disputes', events: 'charge.dispute.created', status: 'disabled' },
-];
-
-const KINDS = [
-  { value: 'restricted', label: 'Restricted: only the permissions you pick' },
-  { value: 'secret', label: 'Secret: full access to the account' },
+  { id: 'w1', url: 'https://api.example.test/hooks/billing', events: 'invoice.paid, invoice.failed', status: 'enabled' as const },
+  { id: 'w2', url: 'https://api.example.test/hooks/disputes', events: 'charge.dispute.created', status: 'disabled' as const },
 ];
 
 const mask = (v: string) => `${v.slice(0, 8)}${'•'.repeat(14)}${v.slice(-4)}`;
@@ -53,6 +51,8 @@ const KIND_ID = 'key-kind';
  * webhook endpoints under them. Fixture data, literal dates.
  */
 export function ApiKeys() {
+  const words = useWords(settingsWords);
+  const kinds = [{ value: 'restricted', label: words.accessRestricted }, { value: 'secret', label: words.accessSecret }];
   const [keys, setKeys] = useState(SEED);
   const [revealed, setRevealed] = useState<string[]>([]);
   const [rolling, setRolling] = useState<Key | null>(null);
@@ -67,23 +67,23 @@ export function ApiKeys() {
     const name = String(form.get('name') ?? '').trim();
     const kind = String(form.get('kind') ?? '');
     const next: ErrorSummaryError[] = [];
-    if (!name) next.push({ id: NAME_ID, message: 'Enter a name so you can tell this key apart later' });
-    if (!kind) next.push({ id: KIND_ID, message: 'Choose what the key can do' });
+    if (!name) next.push({ id: NAME_ID, message: words.keyNameMissing });
+    if (!kind) next.push({ id: KIND_ID, message: words.accessMissing });
     setErrors(next);
     setAttempt((n) => n + 1);
     if (next.length) return;
     setKeys((k) => [
       ...k,
-      { id: `k${k.length + 1}`, name, kind: kind as Key['kind'], value: `${kind === 'secret' ? 'sk' : 'rk'}_live_51Nq0aNw${k.length}Mt5Ke2`, created: '14 Oct 2026', lastUsed: 'never' },
+      { id: `k${k.length + 1}`, name, kind: kind as Key['kind'], value: `${kind === 'secret' ? 'sk' : 'rk'}_live_51Nq0aNw${k.length}Mt5Ke2`, created: '2026-10-14' },
     ]);
     event.currentTarget.reset();
-    toast?.show({ intent: 'success', title: 'Key created', description: name });
+    toast?.show({ intent: 'success', title: words.created, description: name });
   }
 
   function roll() {
     if (!rolling) return;
-    setKeys((k) => k.map((x) => (x.id === rolling.id ? { ...x, value: `${x.value.slice(0, 8)}RolledKey${x.value.slice(-4)}`, created: '14 Oct 2026', lastUsed: 'never' } : x)));
-    toast?.show({ intent: 'warning', title: 'Key rolled', description: 'The old value works for 24 hours.' });
+    setKeys((k) => k.map((x) => (x.id === rolling.id ? { ...x, value: `${x.value.slice(0, 8)}RolledKey${x.value.slice(-4)}`, created: '2026-10-14', lastUsed: undefined } : x)));
+    toast?.show({ intent: 'warning', title: words.rolled, description: words.rolledHelp });
     setRolling(null);
   }
 
@@ -91,7 +91,7 @@ export function ApiKeys() {
 
   return (
     <div>
-      <SettingGroup title="API keys" lede="They authenticate your server. A secret one is shown only when you ask.">
+      <SettingGroup title={words.keys} lede={words.keysLede}>
         {(titleId) => (
           <ItemList aria-labelledby={titleId} controlSize="xs">
             {keys.map((k) => {
@@ -102,25 +102,25 @@ export function ApiKeys() {
                   name={
                     <span className="flex flex-wrap items-center gap-3">
                       {k.name}
-                      <Badge status accent={k.kind === 'secret' ? 'warning' : 'quiet'}>{k.kind}</Badge>
+                      <Badge status accent={k.kind === 'secret' ? 'warning' : 'quiet'}>{words.kind[k.kind]}</Badge>
                     </span>
                   }
                   description={
-                    <code data-private={k.kind !== 'publishable' || undefined} className="type-code break-all text-content-primary" aria-label={shown ? `${k.name} key value` : `${k.name} key, hidden`}>
-                      {shown ? k.value : mask(k.value)}
+                    <code data-private={k.kind !== 'publishable' || undefined} className="type-code break-all text-content-primary" aria-label={shown ? words.keyShown(k.name) : words.keyHidden(k.name)}>
+                      <bdi dir="ltr">{shown ? k.value : mask(k.value)}</bdi>
                     </code>
                   }
-                  facts={[`Created ${k.created}`, `Last used ${k.lastUsed}`]}
+                  facts={[words.keyCreated(words.date(k.created)), words.keyUsed(k.lastUsed ? words.ago(...k.lastUsed) : words.never)]}
                   actions={
-                    <ButtonGroup aria-label={`${k.name} key actions`} className="gap-2">
+                    <ButtonGroup aria-label={words.keyActions(k.name)} className="gap-2">
                       {k.kind !== 'publishable' ? (
-                        <Button type="button" aria-label={`Reveal ${k.name} key`} aria-pressed={shown} onClick={() => toggle(k.id)}>
-                          {shown ? 'Hide' : 'Reveal'}
+                        <Button type="button" aria-label={words.revealKey(k.name)} aria-pressed={shown} onClick={() => toggle(k.id)}>
+                          {shown ? words.hide : words.reveal}
                         </Button>
                       ) : null}
-                      <CopyButton value={k.value} label={`${k.name} key`} secret={k.kind !== 'publishable'} />
-                      <Button type="button" onClick={() => setRolling(k)} aria-label={`Roll ${k.name}`}>
-                        Roll
+                      <CopyButton value={k.value} label={words.copyKey(k.name)} secret={k.kind !== 'publishable'} />
+                      <Button type="button" onClick={() => setRolling(k)} aria-label={words.rollKey(k.name)}>
+                        {words.roll}
                       </Button>
                     </ButtonGroup>
                   }
@@ -130,30 +130,30 @@ export function ApiKeys() {
           </ItemList>
         )}
       </SettingGroup>
-      <SettingGroup title="Create a key" lede="One for each thing that calls the API, so it can be rolled alone.">
+      <SettingGroup title={words.create} lede={words.createLede}>
         {(titleId) => (
           <form noValidate onSubmit={create} aria-labelledby={titleId} className="flex flex-col gap-6">
             <ErrorSummary key={attempt} errors={errors} />
-            <Input id={NAME_ID} name="name" label="Name" placeholder="Nightly export" error={errorFor(NAME_ID)} helperText="Shown in the key list and in audit logs" />
-            <Select id={KIND_ID} name="kind" label="Access" placeholder="Choose access" options={KINDS} error={errorFor(KIND_ID)} />
+            <Input id={NAME_ID} name="name" label={words.keyName} placeholder={words.keyNameExample} error={errorFor(NAME_ID)} helperText={words.keyNameHelp} />
+            <Select id={KIND_ID} name="kind" label={words.access} placeholder={words.accessChoose} options={kinds} error={errorFor(KIND_ID)} />
             <div>
               <Button type="submit" variant="primary">
-                Create key
+                {words.createButton}
               </Button>
             </div>
           </form>
         )}
       </SettingGroup>
-      <SettingGroup title="Webhooks" lede="They tell your server what happened.">
+      <SettingGroup title={words.webhooks} lede={words.webhooksLede}>
         {(titleId) => (
           <ItemList aria-labelledby={titleId}>
             {HOOKS.map((h) => (
               <ItemListItem
                 key={h.id}
-                name={<code className="type-code break-all">{h.url}</code>}
+                name={<code className="type-code break-all"><bdi dir="ltr">{h.url}</bdi></code>}
                 intent={h.status === 'enabled' ? 'success' : undefined}
-                status={h.status === 'enabled' ? 'Enabled' : 'Disabled'}
-                description={h.events}
+                status={words.hook[h.status]}
+                description={<bdi dir="ltr">{h.events}</bdi>}
               />
             ))}
           </ItemList>
@@ -164,11 +164,11 @@ export function ApiKeys() {
         open={rolling !== null}
         onOpenChange={(next) => { if (!next) setRolling(null); }}
         onConfirm={roll}
-        title={`Roll ${rolling?.name ?? 'key'}?`}
-        confirmLabel="Roll key"
-        cancelLabel="Keep key"
+        title={rolling ? words.rollTitle(rolling.name) : ''}
+        confirmLabel={words.rollConfirm}
+        cancelLabel={words.rollCancel}
       >
-        A new value is issued now. The old one keeps working for 24 hours, then every request using it fails.
+        {words.rollBody}
       </AlertDialog>
     </div>
   );

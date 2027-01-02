@@ -105,7 +105,7 @@ function unseen(span: TraceSpan, messages: Words): string {
     service: span.service,
     start: formatTraceDuration(span.offset),
     running: span.inFlight,
-    tokens: tokens ? formatTraceTokens(tokens) : undefined,
+    tokenCount: tokens ? { count: tokens, written: formatTraceTokens(tokens) } : undefined,
     error: span.status === 'error',
     critical: span.critical,
   });
