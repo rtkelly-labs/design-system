@@ -2,6 +2,7 @@
 
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentPropsWithoutRef, KeyboardEvent, RefAttributes } from 'react';
+import { OFF_BUTTON } from '../constants/drawing';
 import { ChevronLeftIcon, ChevronRightIcon } from '../icons';
 import { addDays, addMonths, clampDate, dayOfMonth, formatDate, monthWeeks, startOfWeek } from '../lib/calendarDate';
 import { focusFromKey } from '../lib/focusFromKey';
@@ -9,7 +10,6 @@ import { recipe } from '../lib/recipe';
 import { Button } from './Button';
 import { floatingSurface } from './floatingSurface';
 import { useLocale, useMessages } from './LocaleProvider';
-import { OFF } from './ResetButton';
 import { calendar as calendarMessages } from '../messages/en/controls';
 import type { Labels } from '../messages/messages';
 
@@ -162,7 +162,7 @@ export function Calendar(
   const turn = (count: -1 | 1) => {
     const day = clampDate(addMonths(cursor, count), min, max);
     const off = day.slice(0, 7) === month;
-    return { 'aria-disabled': off || undefined, onClick: off ? undefined : () => setCursor(day), className: OFF };
+    return { 'aria-disabled': off || undefined, onClick: off ? undefined : () => setCursor(day), className: OFF_BUTTON };
   };
 
   return (
