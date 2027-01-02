@@ -114,6 +114,46 @@ describe('the panel', () => {
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Look' })));
   });
 
+  const Before = ({ gone = false }) => (
+    <>
+      {gone ? null : <button type="button" ref={(node) => node?.focus()}>Before</button>}
+      <DisplayPanel defaultOpen trigger={<button type="button">Look</button>} labels={{ close: 'Shut' }} />
+    </>
+  );
+  it.each([['a popover', () => {}], ['a phone\'s dialog', onPhone]])('gives focus back to what had it before %s that was open from the start', async (_, setUp) => {
+    setUp();
+    render(<Before />);
+    await waitFor(() => expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true));
+    fireEvent.click(screen.getByRole('button', { name: 'Shut' }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Before' })));
+  });
+
+  it('gives focus to the button there is now when it was replaced while a phone\'s dialog was open', async () => {
+    onPhone();
+    const panel = (key: string) => <DisplayPanel defaultOpen trigger={<button key={key} type="button">Look</button>} labels={{ close: 'Shut' }} />;
+    const { rerender } = render(panel('one'));
+    await waitFor(() => expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true));
+    rerender(panel('two'));
+    fireEvent.click(screen.getByRole('button', { name: 'Shut' }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Look' })));
+  });
+
+  it('gives focus to its button when what had it is gone, and the next time it is opened', async () => {
+    onPhone();
+    const { rerender } = render(<Before />);
+    await waitFor(() => expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true));
+    rerender(<Before gone />);
+    fireEvent.click(screen.getByRole('button', { name: 'Shut' }));
+    const look = await screen.findByRole('button', { name: 'Look' });
+    await waitFor(() => expect(document.activeElement).toBe(look));
+    // Safari does not focus a button that is pressed.
+    look.blur();
+    fireEvent.click(look);
+    await waitFor(() => expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true));
+    fireEvent.click(screen.getByRole('button', { name: 'Shut' }));
+    await waitFor(() => expect(document.activeElement).toBe(look));
+  });
+
   const pick = (group: string, choice: string) => fireEvent.click(within(screen.getByRole('radiogroup', { name: group })).getByRole('radio', { name: choice }));
   const look = () => [
     document.querySelector('[data-slot="theme-provider"]')!.getAttribute('data-theme'),
