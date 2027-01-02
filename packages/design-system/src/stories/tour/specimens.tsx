@@ -703,7 +703,7 @@ export function MotionSpecimen() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3">
         {MOTION_STEPS.map(([step, duration]) => (
-          <div key={step} className="flex items-center gap-4">
+          <div key={step} className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span className="w-28 flex-none text-caption font-bold text-content-secondary">
               {step}
             </span>

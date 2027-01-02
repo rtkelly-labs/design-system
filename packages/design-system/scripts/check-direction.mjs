@@ -56,12 +56,14 @@ const PINNED = /\bdir(?:ection)?="ltr"/;
 const ISLANDS = {
   // Charts: an axis runs left to right in every language.
   'src/components/BarChart.tsx': true,
+  'src/components/BoxPlot.tsx': true,
   'src/components/BulletChart.tsx': true,
   'src/components/ChartTooltip.tsx': true,
   'src/components/DependencyCircle.tsx': true,
   'src/components/Gauge.tsx': true,
   'src/components/LatencyHeatmap.tsx': true,
   'src/components/LatencyHistogram.tsx': true,
+  'src/components/RankChart.tsx': true,
   'src/components/ScatterChart.tsx': true,
   'src/components/ServiceMap.tsx': true,
   'src/components/Sparkline.tsx': true,

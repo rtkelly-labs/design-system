@@ -59,7 +59,8 @@ const pl: SettingsWords = {
   kind: { publishable: 'publiczny', secret: 'tajny', restricted: 'ograniczony' },
   keyShown: (name) => `Wartość klucza ${name}`,
   keyHidden: (name) => `Klucz ${name}, ukryty`,
-  keyAge: (created, used) => `Utworzono ${created}, ostatnie użycie: ${used}`,
+  keyCreated: (date) => `Utworzono ${date}`,
+  keyUsed: (when) => `Ostatnie użycie: ${when}`,
   date: dateIn('pl'),
   ago: agoIn('pl'),
   never: 'nigdy',
@@ -96,7 +97,7 @@ const pl: SettingsWords = {
   created: 'Klucz utworzony',
   webhooks: 'Webhooki',
   webhooksLede: 'Informują Twój serwer o tym, co się stało.',
-  hook: { enabled: 'włączony', disabled: 'wyłączony' },
+  hook: { enabled: 'Włączony', disabled: 'Wyłączony' },
 
   archive: { title: 'Zarchiwizuj to repozytorium', ask: 'Zarchiwizować to repozytorium?', body: 'Będzie tylko do odczytu. Zgłoszenia, pull requesty i wypychanie zmian będą odrzucane do czasu przywrócenia.', label: 'Archiwizuj', confirm: (name) => `Archiwizuj ${name}`, done: 'Repozytorium zarchiwizowane' },
   transfer: { title: 'Przekaż własność', ask: 'Przekazać własność?', body: 'Przenosi je na inne konto lub do innej organizacji razem z webhookami i kluczami wdrożeniowymi.', label: 'Przekaż', confirm: (name) => `Przekaż ${name}`, done: 'Rozpoczęto przekazywanie' },

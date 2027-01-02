@@ -509,6 +509,8 @@
   text-transform: var(--ds-role-heading-1-case, uppercase);
   font-variant-numeric: var(--ds-role-heading-1-figures, normal);
   overflow-wrap: anywhere;
+  hyphens: var(--ds-heading-hyphens, manual);
+  hyphenate-limit-chars: 12 4 4;
 }
 
 @utility type-heading-2 {
@@ -521,6 +523,8 @@
   text-transform: var(--ds-role-heading-2-case, none);
   font-variant-numeric: var(--ds-role-heading-2-figures, normal);
   overflow-wrap: anywhere;
+  hyphens: var(--ds-heading-hyphens, manual);
+  hyphenate-limit-chars: 12 4 4;
 }
 
 @utility type-heading-3 {
@@ -533,6 +537,8 @@
   text-transform: var(--ds-role-heading-3-case, none);
   font-variant-numeric: var(--ds-role-heading-3-figures, normal);
   overflow-wrap: anywhere;
+  hyphens: var(--ds-heading-hyphens, manual);
+  hyphenate-limit-chars: 12 4 4;
 }
 
 @utility type-heading-4 {
@@ -545,6 +551,8 @@
   text-transform: var(--ds-role-heading-4-case, none);
   font-variant-numeric: var(--ds-role-heading-4-figures, normal);
   overflow-wrap: anywhere;
+  hyphens: var(--ds-heading-hyphens, manual);
+  hyphenate-limit-chars: 12 4 4;
 }
 
 @utility type-body {
@@ -641,6 +649,10 @@
 
 @utility type-strong {
   font-weight: var(--ds-weight-bold);
+}
+
+@layer base {
+  code, kbd, samp, pre { hyphens: manual; }
 }
 
 /* Looping animations — `animate-ds-step`, `-step-slow`, `-march`, `-march-slow`, `-blink`, `-spin`, `-spin-slow`, `-pulse`, `-track`.

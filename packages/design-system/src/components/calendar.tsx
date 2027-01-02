@@ -4,6 +4,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentPropsWithoutRef, KeyboardEvent, RefAttributes } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon } from '../icons';
 import { addDays, addMonths, clampDate, dayOfMonth, formatDate, monthWeeks, startOfWeek } from '../lib/calendarDate';
+import { focusFromKey } from '../lib/focusFromKey';
 import { recipe } from '../lib/recipe';
 import { Button } from './Button';
 import { floatingSurface } from './floatingSurface';
@@ -103,7 +104,7 @@ export function Calendar(
   // The day the pointer or the keyboard was last on, which a half-chosen range is drawn to.
   const [point, setPoint] = useState(cursor);
   const grid = useRef<HTMLTableElement>(null);
-  const moved = useRef(false);
+  const moved = useRef<'key' | 'press' | null>(null);
   const monthId = useId();
   const styles = calendar();
   const weeks = monthWeeks(cursor, weekStartsOn);
@@ -124,14 +125,16 @@ export function Calendar(
   // The day moved to can be in a month that was not drawn until now.
   useLayoutEffect(() => {
     if (!moved.current) return;
-    moved.current = false;
-    grid.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
+    const day = grid.current?.querySelector<HTMLElement>('[tabindex="0"]');
+    if (moved.current === 'key') focusFromKey(day);
+    else day?.focus();
+    moved.current = null;
   }, [cursor]);
 
-  const moveTo = (day: string) => {
+  const moveTo = (day: string, by: 'key' | 'press') => {
     setPoint(day);
     if (day === cursor) return;
-    moved.current = true;
+    moved.current = by;
     setCursor(day);
   };
 
@@ -149,7 +152,7 @@ export function Calendar(
     const next = steps[inlineKey(event)]?.();
     if (!next) return;
     event.preventDefault();
-    moveTo(clampDate(next, min, max));
+    moveTo(clampDate(next, min, max), 'key');
   };
 
   /** A month's button: the same date there. Off once no day of that month can be chosen. */
@@ -200,7 +203,7 @@ export function Calendar(
                     onKeyDown={onKeyDown}
                     onClick={() => {
                       // A press puts focus on a day that is taken, so the arrows go on from it.
-                      moveTo(clampDate(day, min, max));
+                      moveTo(clampDate(day, min, max), 'press');
                       if (!cannot(day)) onChoose(day);
                     }}
                   >

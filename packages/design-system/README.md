@@ -175,6 +175,15 @@ widgets, which cannot read it:
 
 Charts, code, logs and diffs stay left to right.
 
+A long word in a heading breaks where its line ends. To break it at a syllable, with a hyphen, set the page's `lang` and
+turn hyphens on. The browser does the splitting, and leaves a language it has no word list for as it was:
+
+```css
+:root:lang(de) {
+  --ds-heading-hyphens: auto;
+}
+```
+
 ## Screenshots, PDFs and video
 
 To draw the same thing twice, use `<ThemeProvider defaultLevel="slate" scoped>`, wait for `document.fonts.ready`, and turn

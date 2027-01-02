@@ -25,7 +25,11 @@ export const MANIFEST = {
   },
   'tailwind-merge': {
     kind: 'runtime',
-    why: 'Knows which Tailwind utilities conflict, so that a caller\u2019s class wins. Confined to src/lib/recipe.ts, which has its own slot and variant builder, and deliberately absent from the published .d.ts, so it can be replaced without a breaking change. The builder is ours because the libraries that have one cost more, on the path of every component: with tailwind-variants the file is 14.1 KB on version 3 and 28.7 KB on 4, and it is 10.5 KB with this.',
+    why: 'Knows which Tailwind utilities conflict, so that a caller\u2019s class wins. Confined to src/lib/recipe.ts and deliberately absent from the published .d.ts, so it can be replaced without a breaking change.',
+  },
+  'tailwind-variants': {
+    kind: 'runtime',
+    why: 'Builds the style recipes in src/lib/recipe.ts: slots, variants and defaults. Confined to that file and absent from the published .d.ts, like tailwind-merge. Import it from /lite only, with our merger passed in: /config, the entry that takes a merge config, ships the conflict table twice. It costs more than a builder of our own would, and is code we do not maintain.',
   },
   '@tanstack/react-hotkeys': {
     kind: 'runtime',

@@ -49,6 +49,58 @@ describe('MobileNav', () => {
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
   });
 
+  it('gives focus to its trigger when a drawer that was open from the start closes', async () => {
+    render(
+      <MobileNav label="Primary" defaultOpen>
+        <Items />
+      </MobileNav>,
+    );
+    fireEvent.keyDown(await screen.findByRole('dialog'), { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Menu' })));
+  });
+
+  it('gives focus back to another button that opened it', async () => {
+    function Page() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>Browse</button>
+          <MobileNav label="Primary" open={open} onOpenChange={setOpen}>
+            <Items />
+          </MobileNav>
+        </>
+      );
+    }
+    render(<Page />);
+    const browse = screen.getByRole('button', { name: 'Browse' });
+    browse.focus();
+    fireEvent.click(browse);
+    fireEvent.keyDown(await screen.findByRole('dialog'), { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(browse));
+  });
+
+  it('leaves focus where the page that was followed to put it', async () => {
+    function Page() {
+      const [open, setOpen] = useState(true);
+      return (
+        <>
+          <MobileNav label="Primary" open={open} onOpenChange={setOpen}>
+            <Items />
+          </MobileNav>
+          {/* eslint-disable-next-line jsx-a11y/no-autofocus -- the case under test */}
+          {open ? null : <input aria-label="Search" autoFocus />}
+        </>
+      );
+    }
+    render(<Page />);
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('link', { name: 'Writing' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Search' }));
+  });
+
   it('closes when an item is followed, because a routed page does not unload', async () => {
     const onOpenChange = vi.fn();
     render(

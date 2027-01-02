@@ -73,7 +73,8 @@ const en = {
   kind: { publishable: 'publishable', secret: 'secret', restricted: 'restricted' },
   keyShown: (name: string) => `${name} key value`,
   keyHidden: (name: string) => `${name} key, hidden`,
-  keyAge: (created: string, used: string) => `Created ${created}, last used ${used}`,
+  keyCreated: (date: string) => `Created ${date}`,
+  keyUsed: (when: string) => `Last used ${when}`,
   date: dateIn('en-GB'),
   ago: agoIn('en'),
   never: 'never',
@@ -110,7 +111,7 @@ const en = {
   created: 'Key created',
   webhooks: 'Webhooks',
   webhooksLede: 'They tell your server what happened.',
-  hook: { enabled: 'enabled', disabled: 'disabled' },
+  hook: { enabled: 'Enabled', disabled: 'Disabled' },
 
   archive: { title: 'Archive this repository', ask: 'Archive this repository?', body: 'Mark it read-only. Issues, pull requests and pushes are refused until it is unarchived.', label: 'Archive', confirm: (name: string) => `Archive ${name}`, done: 'Repository archived' },
   transfer: { title: 'Transfer ownership', ask: 'Transfer ownership?', body: 'Move it to another account or organisation. Webhooks and deploy keys come with it.', label: 'Transfer', confirm: (name: string) => `Transfer ${name}`, done: 'Transfer started' },

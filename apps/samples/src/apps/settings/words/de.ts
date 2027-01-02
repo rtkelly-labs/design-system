@@ -59,7 +59,8 @@ const de: SettingsWords = {
   kind: { publishable: 'veröffentlichbar', secret: 'geheim', restricted: 'eingeschränkt' },
   keyShown: (name) => `Wert des Schlüssels ${name}`,
   keyHidden: (name) => `Schlüssel ${name}, ausgeblendet`,
-  keyAge: (created, used) => `Erstellt am ${created}, zuletzt verwendet: ${used}`,
+  keyCreated: (date) => `Erstellt am ${date}`,
+  keyUsed: (when) => `Zuletzt verwendet: ${when}`,
   date: dateIn('de'),
   ago: agoIn('de'),
   never: 'nie',
@@ -96,7 +97,7 @@ const de: SettingsWords = {
   created: 'Schlüssel erstellt',
   webhooks: 'Webhooks',
   webhooksLede: 'Sie teilen Ihrem Server mit, was geschehen ist.',
-  hook: { enabled: 'aktiviert', disabled: 'deaktiviert' },
+  hook: { enabled: 'Aktiviert', disabled: 'Deaktiviert' },
 
   archive: { title: 'Dieses Repository archivieren', ask: 'Dieses Repository archivieren?', body: 'Macht es schreibgeschützt. Aufgaben, Pull-Requests und Übertragungen werden abgelehnt, bis die Archivierung aufgehoben wird.', label: 'Archivieren', confirm: (name) => `${name} archivieren`, done: 'Repository archiviert' },
   transfer: { title: 'Eigentümerschaft übertragen', ask: 'Eigentümerschaft übertragen?', body: 'Verschiebt es in ein anderes Konto oder eine andere Organisation. Webhooks und Bereitstellungsschlüssel werden mitgenommen.', label: 'Übertragen', confirm: (name) => `${name} übertragen`, done: 'Übertragung gestartet' },

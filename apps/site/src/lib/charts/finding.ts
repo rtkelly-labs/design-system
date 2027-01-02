@@ -42,11 +42,16 @@ export function finding({ rows, facts, unit, partial }: Arranged, says: Says): s
     // A step with a few readings in it says little.
     const [top] = steps.filter((step) => step.size >= rows.length / steps.length / 2).sort((a, b) => b.middle - a.middle || a.at.localeCompare(b.at, 'en'));
     const usual = median(values);
-    return top && usual > 0 && top.middle > usual * 1.2 ? `${every === 'day' || every === 'month' || every === 'year' ? writeTime(top.at) : `The ${every} from ${writeTime(top.at)}`} was highest: half were ${near(top.middle)} or more` : undefined;
+    const when = (at: string) => writeTime(at, steps.map((step) => step.at));
+    return top && usual > 0 && top.middle > usual * 1.2 ? `${every === 'day' || every === 'month' || every === 'year' ? when(top.at) : `The ${every} from ${when(top.at)}`} was highest: half were ${near(top.middle)} or more` : undefined;
+  }
+  if (facts.shape === 'repeats') {
+    const [top, next] = [...groupBy(rows, (row) => String(row[names[0]!]))].map(([name, list]) => ({ name, middle: median(list.map((row) => Number(row[measure]))) })).sort((a, b) => b.middle - a.middle);
+    return top && next && next.middle > 0 && top.middle > next.middle * 1.1 ? `${top.name} is usually highest: half are ${near(top.middle)} or more` : undefined;
   }
   if (says === 'distribution') {
     const [middle, high] = [near(median(values)), near(quantile(values, 0.9))];
-    return facts.shape === 'repeats' || rows.length < 10 || middle === high ? undefined : `Half are ${middle} or less, and one in ten is ${high} or more`;
+    return rows.length < 10 || middle === high ? undefined : `Half are ${middle} or less, and one in ten is ${high} or more`;
   }
   if (facts.shape === 'figure') {
     const gap = says === 'deviation' && numbers[1] ? values[0]! - Number(rows[0]![numbers[1]]) : 0;
@@ -77,7 +82,7 @@ export function finding({ rows, facts, unit, partial }: Arranged, says: Says): s
     }
     const [most, second] = [...ends].sort((a, b) => Math.abs(b.last - b.first) - Math.abs(a.last - a.first));
     if (!most || most.points.length < 2) return undefined;
-    const called = (name: string) => (names[0] ? name : name.startsWith('How many') ? 'The count' : name.startsWith('Failed') ? 'The share that failed' : plain(name));
+    const called = (name: string) => (names[0] ? name : /^How many( \(2\))*$/.test(name) ? 'The count' : unit === '%' && /^Failed( \(2\))*$/.test(name) ? 'The share that failed' : plain(name));
     const moved = Math.abs(most.last - most.first);
     // A spike that is over by the end would be missed by looking at the ends.
     const [spike] = ends.map(({ name, points }) => ({ name, usual: median(points.map((point) => point.value)), peak: points.reduce((high, point) => (point.value > high.value ? point : high)) })).sort((a, b) => b.peak.value - b.usual - (a.peak.value - a.usual));
@@ -89,6 +94,10 @@ export function finding({ rows, facts, unit, partial }: Arranged, says: Says): s
     return lines.length > 1 && names[0] ? `${most.name} changed most, from ${from} to ${to}` : `${called(most.name)} ${most.last > most.first ? 'rose' : 'fell'} from ${from} to ${to}`;
   }
 
+  if (facts.shape === 'grid' && says === 'part') {
+    const [top, next] = groupBy(rows, (row) => String(row[names[0]!])).map(([name, list]) => ({ name, all: sum(list.map((row) => Number(row[measure]))) })).sort((a, b) => b.all - a.all);
+    return top && next && top.all > next.all ? `${top.name} has the most, ${say(top.all)}` : undefined;
+  }
   const sizes = rows.map((row) => ({ name: names.slice(0, facts.shape === 'grid' ? 2 : 1).map((name) => row[name]).join(', '), value: Number(row[measure]) })).sort((a, b) => b.value - a.value);
   const [top, next] = sizes;
   if (!top || !next) return undefined;

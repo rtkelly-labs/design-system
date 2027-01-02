@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef } from 'react';
 import type { KeyboardEvent, MouseEvent, RefObject } from 'react';
+import { focusFromKey } from '../lib/focusFromKey';
 
 /**
  * Hides the browser's own calendar button: there is one calendar, not two.
@@ -45,6 +46,11 @@ export function useFocusBack(open: boolean, field: RefObject<HTMLElement | null>
     if (!focused) return;
     if (open) opener.current = field.current!.contains(focused) ? focused : null;
     // Safari does not focus a button that is clicked, so nothing in the field may have had it.
-    else if (popup.current?.contains(focused)) (opener.current ?? field.current!.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true });
+    else if (popup.current?.contains(focused)) {
+      const back = opener.current ?? field.current!.querySelector<HTMLElement>('button');
+      // The ring goes back with it. Without one it is left to the browser, which can know of a key this does not.
+      if (focused.matches(':focus-visible')) focusFromKey(back, { preventScroll: true });
+      else back?.focus({ preventScroll: true });
+    }
   }, [open, field, popup]);
 }

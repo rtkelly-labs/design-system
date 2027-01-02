@@ -9,6 +9,8 @@ import {
   ButtonGroup,
   ErrorSummary,
   Input,
+  ItemList,
+  ItemListItem,
   Select,
   useOptionalToast,
 } from '@umbound/design-system';
@@ -38,10 +40,6 @@ const HOOKS = [
   { id: 'w1', url: 'https://api.example.test/hooks/billing', events: 'invoice.paid, invoice.failed', status: 'enabled' as const },
   { id: 'w2', url: 'https://api.example.test/hooks/disputes', events: 'charge.dispute.created', status: 'disabled' as const },
 ];
-
-/** A row reads down, not across, so on a phone nothing is off the side. */
-const LIST = 'm-0 list-none border-t border-edge-subtle p-0 lg:border-t-0';
-const ROW = 'grid items-center gap-x-6 gap-y-3 border-b border-edge-subtle py-5 last:border-b-0 lg:first:pt-0 sm:grid-cols-[minmax(0,1fr)_auto]';
 
 const mask = (v: string) => `${v.slice(0, 8)}${'•'.repeat(14)}${v.slice(-4)}`;
 const NAME_ID = 'key-name';
@@ -95,36 +93,41 @@ export function ApiKeys() {
     <div>
       <SettingGroup title={words.keys} lede={words.keysLede}>
         {(titleId) => (
-          <ul aria-labelledby={titleId} className={LIST}>
+          <ItemList aria-labelledby={titleId} controlSize="xs">
             {keys.map((k) => {
               const shown = k.kind === 'publishable' || revealed.includes(k.id);
               return (
-                <li key={k.id} className={ROW}>
-                  <div className="flex min-w-0 flex-col gap-2">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <span className="font-sans font-bold text-content-primary">{k.name}</span>
+                <ItemListItem
+                  key={k.id}
+                  name={
+                    <span className="flex flex-wrap items-center gap-3">
+                      {k.name}
                       <Badge status accent={k.kind === 'secret' ? 'warning' : 'quiet'}>{words.kind[k.kind]}</Badge>
-                    </div>
-                    <code data-private={k.kind !== 'publishable' || undefined} className="font-mono text-sm break-all text-content-primary" aria-label={shown ? words.keyShown(k.name) : words.keyHidden(k.name)}>
+                    </span>
+                  }
+                  description={
+                    <code data-private={k.kind !== 'publishable' || undefined} className="type-code break-all text-content-primary" aria-label={shown ? words.keyShown(k.name) : words.keyHidden(k.name)}>
                       <bdi dir="ltr">{shown ? k.value : mask(k.value)}</bdi>
                     </code>
-                    <p className="m-0 font-sans text-sm text-content-secondary">{words.keyAge(words.date(k.created), k.lastUsed ? words.ago(...k.lastUsed) : words.never)}</p>
-                  </div>
-                  <ButtonGroup aria-label={words.keyActions(k.name)} className="gap-2">
-                    {k.kind !== 'publishable' ? (
-                      <Button type="button" size="xs" aria-label={words.revealKey(k.name)} aria-pressed={shown} onClick={() => toggle(k.id)}>
-                        {shown ? words.hide : words.reveal}
+                  }
+                  facts={[words.keyCreated(words.date(k.created)), words.keyUsed(k.lastUsed ? words.ago(...k.lastUsed) : words.never)]}
+                  actions={
+                    <ButtonGroup aria-label={words.keyActions(k.name)} className="gap-2">
+                      {k.kind !== 'publishable' ? (
+                        <Button type="button" aria-label={words.revealKey(k.name)} aria-pressed={shown} onClick={() => toggle(k.id)}>
+                          {shown ? words.hide : words.reveal}
+                        </Button>
+                      ) : null}
+                      <CopyButton value={k.value} label={words.copyKey(k.name)} secret={k.kind !== 'publishable'} />
+                      <Button type="button" onClick={() => setRolling(k)} aria-label={words.rollKey(k.name)}>
+                        {words.roll}
                       </Button>
-                    ) : null}
-                    <CopyButton value={k.value} label={words.copyKey(k.name)} secret={k.kind !== 'publishable'} />
-                    <Button type="button" size="xs" onClick={() => setRolling(k)} aria-label={words.rollKey(k.name)}>
-                      {words.roll}
-                    </Button>
-                  </ButtonGroup>
-                </li>
+                    </ButtonGroup>
+                  }
+                />
               );
             })}
-          </ul>
+          </ItemList>
         )}
       </SettingGroup>
       <SettingGroup title={words.create} lede={words.createLede}>
@@ -143,17 +146,17 @@ export function ApiKeys() {
       </SettingGroup>
       <SettingGroup title={words.webhooks} lede={words.webhooksLede}>
         {(titleId) => (
-          <ul aria-labelledby={titleId} className={LIST}>
+          <ItemList aria-labelledby={titleId}>
             {HOOKS.map((h) => (
-              <li key={h.id} className={ROW}>
-                <div className="flex min-w-0 flex-col gap-2">
-                  <code className="font-mono text-sm break-all text-content-primary"><bdi dir="ltr">{h.url}</bdi></code>
-                  <p className="m-0 font-sans text-sm text-content-secondary"><bdi dir="ltr">{h.events}</bdi></p>
-                </div>
-                <Badge status accent={h.status === 'enabled' ? 'success' : 'quiet'} className="justify-self-start">{words.hook[h.status]}</Badge>
-              </li>
+              <ItemListItem
+                key={h.id}
+                name={<code className="type-code break-all"><bdi dir="ltr">{h.url}</bdi></code>}
+                intent={h.status === 'enabled' ? 'success' : undefined}
+                status={words.hook[h.status]}
+                description={<bdi dir="ltr">{h.events}</bdi>}
+              />
             ))}
-          </ul>
+          </ItemList>
         )}
       </SettingGroup>
 
