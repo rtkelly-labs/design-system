@@ -6,13 +6,16 @@ import { CHART_TEXT, chartFrame, useChartRoom } from '../hooks/useChartZoom';
 import { useTextWidth } from '../hooks/useTextWidth';
 import { ChartEmpty, ChartFigure } from '../lib/ChartFigure';
 import { chartParts } from '../lib/chartParts';
-import { cutName, HALO, inFull, LINE, SPACE, valueNumbers, widest } from '../lib/chartText';
+import { cutName, HALO, LINE, SPACE, valueNumbers, widest } from '../lib/chartText';
 import { type Pair, readPairs } from '../lib/pairs';
 import { cn, recipe } from '../lib/recipe';
 import { nudgeLabels } from '../lib/timeSeries';
 import { slopeChart as slopeChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
 import { useLocale, useMessages } from './LocaleProvider';
+
+/** How a number is written on the line of its row. */
+type Say = (row: number, value: number) => string;
 
 /** Over the lines, for the names of the two sides. */
 const TOP = 28;
@@ -78,8 +81,7 @@ export function SlopeChart({ ref, label, rows, fromLabel, toLabel, emphasis, for
   const measure = useTextWidth();
   const { ref: frameRef, width, zoom } = useChartRoom();
   const styles = slopeChart();
-  const write = inFull(locale, formatValue);
-  const { pairs, describe, most, finding, domain, empty } = readPairs(rows, [fromLabel, toLabel], write, messages);
+  const { pairs, write, describe, most, finding, domain, empty } = readPairs(rows, [fromLabel, toLabel], { locale, formatValue }, messages);
 
   if (empty) {
     return <ChartEmpty ref={ref} data-slot="slope-chart" {...props} className={styles.root({ className })} styles={styles}>{messages.empty}</ChartEmpty>;
@@ -96,13 +98,16 @@ export function SlopeChart({ ref, label, rows, fromLabel, toLabel, emphasis, for
   // With little room the names are at the right only, where a reader looks for how things are now, but for a row that is not there.
   const few = [Math.min(widest(measure, pairs.filter(({ to }) => to === undefined).map(({ name }) => name), true), width * 0.3), Math.max(40, Math.min(names, width * 0.4))] as const;
   /** What is left for the lines. */
-  const between = (say: typeof write, beside: number) => width - values.reduce((sum, side) => sum + widest(measure, side.map(say), true) + around, beside);
-  // Numbers lose digits before names lose their place.
-  const ways = formatValue ? [write] : [write, ...valueNumbers(values.flat(), locale)];
+  const between = (say: Say, beside: number) => width - sides.reduce((sum, side, end) => sum + widest(measure, side.map((row, i) => say(row, values[end]![i]!)), true) + around, beside);
+  // Numbers lose digits before names lose their place, but not the ones that tell the two ends of a line apart.
+  const ways = (formatValue ? [write] : [write, ...valueNumbers(values.flat(), locale)]).map((way): Say => (row, value) => {
+    const { from, to, by } = pairs[row]!;
+    return (by && way(from!) === way(to!) ? write : way)(value);
+  });
   const say = ways.find((way) => between(way, 2 * names) >= ROOMY) ?? ways.find((way) => between(way, few[0] + few[1]) >= TIGHT) ?? ways.at(-1)!;
   const both = between(say, 2 * names) >= ROOMY;
   const rooms = both ? [names, names] as const : few;
-  const left = widest(measure, values[0].map(say), true) + around + rooms[0];
+  const left = widest(measure, sides[0].map((row, i) => say(row, values[0][i]!)), true) + around + rooms[0];
   const across = Math.max(TIGHT, between(say, rooms[0] + rooms[1]));
 
   const placed = sides.map((_, end) => nudgeLabels(values[end]!.map(y), LINE, 0, deep));
@@ -169,7 +174,7 @@ export function SlopeChart({ ref, label, rows, fromLabel, toLabel, emphasis, for
                 {ends.map((end, i) => {
                   if (!end) return null;
                   const [x, way] = i === 0 ? [0, -1] as const : [across, 1] as const;
-                  const number = <tspan className="type-strong">{say(end.value)}</tspan>;
+                  const number = <tspan className="type-strong">{say(row, end.value)}</tspan>;
                   const named = cutName(measure, name, rooms[i]!, strong);
                   return (
                     <g key={i}>

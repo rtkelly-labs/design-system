@@ -67,7 +67,7 @@ export function DumbbellChart({ ref, label, rows, fromLabel, toLabel, valueLabel
   const messages = useMessages('dumbbellChart', dumbbellChartMessages, labels);
   const locale = useLocale();
   const styles = dumbbellChart();
-  const { pairs, describe, finding, domain, empty } = readPairs(rows, [fromLabel, toLabel], inFull(locale, formatValue), messages);
+  const { pairs, describe, finding, domain, empty } = readPairs(rows, [fromLabel, toLabel], { locale, formatValue }, messages);
 
   if (empty) {
     return <ChartEmpty ref={ref} data-slot="dumbbell-chart" {...props} className={styles.root({ className })} styles={styles}>{messages.empty}</ChartEmpty>;

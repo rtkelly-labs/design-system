@@ -7,6 +7,7 @@ import { change, inFull } from '../lib/chartText';
 import { MarkKey } from '../lib/MarkKey';
 import { recipe } from '../lib/recipe';
 import { RowChart, type RowPlot } from '../lib/RowChart';
+import { runningTotals } from '../lib/runningTotals';
 import { waterfallChart as waterfallChartMessages } from '../messages/en/observability';
 import type { Labels } from '../messages/messages';
 import { useLocale, useMessages } from './LocaleProvider';
@@ -75,15 +76,13 @@ export function WaterfallChart({ ref, label, steps, valueLabel, formatValue, lab
   const locale = useLocale();
   const styles = waterfallChart();
 
-  const drawn = steps.reduce<{ name: string; by: number; from: number; to: number; kind: keyof typeof FILLS }[]>((before, step) => {
-    const by = Number.isFinite(step.change) ? step.change! : 0;
-    const start = before.at(-1)?.to ?? 0;
-    const sum = start + by;
-    // 0.1 and 0.2 less 0.3 is nothing, and not 0.00000000000000006.
-    const dust = Number.EPSILON * steps.length * Math.max(Math.abs(start), Math.abs(by));
-    const to = !Number.isInteger(sum) && Math.abs(sum) <= dust ? 0 : sum;
-    return [...before, { name: step.label, by, from: step.total ? 0 : start, to, kind: step.total ? 'total' : by < 0 ? 'less' : 'more' }];
-  }, []);
+  const changes = steps.map((step) => (Number.isFinite(step.change) ? step.change! : 0));
+  const totals = runningTotals(changes);
+  const drawn = steps.map((step, i) => {
+    const by = changes[i]!;
+    const kind: keyof typeof FILLS = step.total ? 'total' : by < 0 ? 'less' : 'more';
+    return { name: step.label, by, from: step.total ? 0 : (totals[i - 1] ?? 0), to: totals[i]!, kind };
+  });
 
   if (drawn.length === 0) {
     return <ChartEmpty ref={ref} data-slot="waterfall-chart" {...props} className={styles.root({ className })} styles={styles}>{messages.empty}</ChartEmpty>;

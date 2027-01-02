@@ -48,6 +48,18 @@ describe('SlopeChart', () => {
     expect(screen.getAllByText(/G$/).map((number) => number.parentElement!.textContent)).toEqual(['Requests to the service  123G', '235G  Requests to the service']);
     screen.getByRole('gridcell', { name: /2025 123,456,789,012/ });
   });
+  it('keeps the digits that tell the two ends of a line apart', () => {
+    const number = (text: string) => screen.getByText(text, { selector: 'tspan' });
+    // The names and all the digits do not fit, so the other line has fewer.
+    const { rerender } = render(<SlopeChart {...ends} rows={[{ label: 'Requests to the service', from: 123_456_789_012, to: 234_567_890_123 }, { label: 'Ratio', from: 1.00001, to: 1.00002 }]} />);
+    for (const text of ['123G', '235G', '1.00001', '1.00002']) number(text);
+    rerender(<SlopeChart {...ends} rows={[{ label: 'Rate', from: 1234.001, to: 1234.002 }]} />);
+    for (const text of ['1,234.001', '1,234.002']) number(text);
+    screen.getByRole('gridcell', { name: 'Rate: 2025 1,234.001, 2026 1,234.002 (+0.001)' });
+    // Digits that a computer made up tell nothing apart.
+    rerender(<SlopeChart {...ends} rows={[{ label: 'Same', from: 0.3, to: 0.1 + 0.2 }]} />);
+    expect(screen.getAllByText('0.3')).toHaveLength(2);
+  });
   it('says when there is nothing to show', () => {
     render(<SlopeChart {...ends} rows={[]} />);
     screen.getByText('No data to show.');
