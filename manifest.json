@@ -1,0 +1,25 @@
+{
+  "pr": "939",
+  "head": "4db1bc5ac3d200a2369297898e42f5e1e0b28dc6",
+  "base": "ba762f7f17cd6ec82e79754ff7d7e4ff56ac20ee",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 511,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "boxplot-each-number",
+    "boxplot-ridges",
+    "boxplot-violins",
+    "dumbbellchart-default",
+    "dumbbellchart-one-missing",
+    "dumbbellchart-with-little-room",
+    "funnelchart-default",
+    "funnelchart-with-little-room",
+    "waterfallchart-default",
+    "waterfallchart-under-zero",
+    "waterfallchart-with-little-room"
+  ],
+  "unavailable": [],
+  "failures": []
+}
