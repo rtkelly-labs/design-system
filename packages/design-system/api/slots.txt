@@ -142,6 +142,7 @@ drawing-sheet	DrawingSheet
 drawing-sheet-body	DrawingSheet
 drawing-sheet-columns	DrawingSheet
 drawing-sheet-rows	DrawingSheet
+dumbbell-chart	DumbbellChart
 empty-state	EmptyState
 empty-state-action	EmptyState
 empty-state-description	EmptyState
@@ -203,6 +204,7 @@ filter-bar-summary	FilterBar
 flow-diagram	FlowDiagram
 freshness-indicator	FreshnessIndicator
 freshness-indicator-dot	FreshnessIndicator
+funnel-chart	FunnelChart
 gantt-chart	GanttChart
 gauge	Gauge
 gauge-bar	Gauge
@@ -525,6 +527,7 @@ verdict-band	VerdictBand
 verdict-band-context	VerdictBand
 verdict-band-outcome	VerdictBand
 verdict-band-title	VerdictBand
+waterfall-chart	WaterfallChart
 wizard	Wizard
 working-line	WorkingLine
 working-line-elapsed	WorkingLine
