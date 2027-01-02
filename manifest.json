@@ -1,0 +1,20 @@
+{
+  "pr": "941",
+  "head": "f731a8f3d82c1a4ebba8a2d38f489de8bc5e8438",
+  "base": "e3d3c4360ebfe226493c1e466adef998e7ac355e",
+  "baseRef": "main",
+  "status": "rendered",
+  "total": 517,
+  "baseStatus": "rendered",
+  "changed": [],
+  "added": [
+    "sankeychart-default",
+    "sankeychart-following",
+    "sankeychart-with-little-room",
+    "treemap-default",
+    "treemap-many-small",
+    "treemap-with-little-room"
+  ],
+  "unavailable": [],
+  "failures": []
+}
