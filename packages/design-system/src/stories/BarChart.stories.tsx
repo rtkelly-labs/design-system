@@ -158,7 +158,7 @@ export const EmptyState: Story = {
  */
 export const Responsive: Story = {
   render: (args) => (
-    <div className="w-[420px] border border-dashed border-edge-subtle p-2">
+    <div className="max-w-[420px] border border-dashed border-edge-subtle p-2">
       <BarChart {...args} />
     </div>
   ),
