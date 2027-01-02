@@ -49,6 +49,7 @@ bullet-chart	BulletChart
 button	Button
 button-group	ButtonGroup
 button-status	Button
+calendar-grid	CalendarGrid
 card	Card
 change-bar	ChangeBar
 change-bar-added	ChangeBar
@@ -396,6 +397,7 @@ slider-fill	Slider
 slider-thumb	Slider
 slider-track	Slider
 slider-value	Slider
+slope-chart	SlopeChart
 social-icon	SocialIcon
 sparkline	Sparkline
 spinner	Spinner

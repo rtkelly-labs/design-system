@@ -61,6 +61,18 @@ const WHY = {
   given: 'wie angefordert',
 };
 
+/** Two numbers for each name, which two charts draw and say the same of. */
+const pairs: Messages['dumbbellChart'] = {
+  empty: 'Keine Daten vorhanden.',
+  row: (name, fromLabel, from, toLabel, to, by) => `${name}: ${fromLabel} ${from}, ${toLabel} ${to} (${by})`,
+  half: (name, label, value) => `${name}: ${label} ${value}, kein zweiter Wert`,
+  none: (name) => `${name}: keine Daten`,
+  most: (row) => `Größte Änderung: ${row}`,
+  still: 'Nichts hat sich geändert.',
+  unknown: 'Keine Zeile hat beide Zahlen.',
+  summary: (rows, finding) => `${counted(rows, { one: 'Zeile', other: 'Zeilen' })}. ${finding}`,
+};
+
 export const de: Messages = {
   avatar: { image: 'Profilbild' },
   rangeSlider: { minimum: 'Mindestwert', maximum: 'Höchstwert' },
@@ -565,10 +577,12 @@ export const de: Messages = {
     cell: (row, column, value) => `${row}, ${column}: ${value}`,
     missing: 'keine Daten',
     highest: (cell) => `Höchster Wert: ${cell}`,
+    furthest: (cell) => `Am weitesten von null entfernt: ${cell}`,
     summary: (rows, columns, highest) =>
       `${counted(rows, { one: 'Zeile', other: 'Zeilen' })} mal ${counted(columns, { one: 'Spalte', other: 'Spalten' })}. ${highest}.`,
     range: (from, to) => `${from} bis ${to}`,
     over: (from) => `${from} und mehr`,
+    under: 'Unter null',
   },
   boxPlot: {
     empty: 'Keine Daten vorhanden.',
@@ -584,15 +598,8 @@ export const de: Messages = {
     pastLow: (count, least) => `+${number(count)}, bis hinab zu ${least}`,
     summary: (rows) => `${counted(rows, { one: 'Zeile', other: 'Zeilen' })}.`,
   },
-  dumbbellChart: {
-    empty: 'Keine Daten vorhanden.',
-    row: (name, fromLabel, from, toLabel, to, by) => `${name}: ${fromLabel} ${from}, ${toLabel} ${to} (${by})`,
-    half: (name, label, value) => `${name}: ${label} ${value}, kein zweiter Wert`,
-    none: (name) => `${name}: keine Daten`,
-    most: (row) => `Größte Änderung: ${row}`,
-    still: 'Nichts hat sich geändert.',
-    summary: (rows, finding) => `${counted(rows, { one: 'Zeile', other: 'Zeilen' })}. ${finding}`,
-  },
+  dumbbellChart: pairs,
+  slopeChart: pairs,
   waterfallChart: {
     empty: 'Keine Daten vorhanden.',
     step: (name, by, total) => `${name}: ${by}, ergibt ${total}`,
@@ -645,6 +652,8 @@ export const de: Messages = {
     empty: (noun) => `Keine ${nounForm(noun ?? ['Punkt', 'Punkte'], 0, 'de')} vorhanden.`,
     count: (count, noun) => nouned(count, noun ?? ['Punkt', 'Punkte']),
     point: (name, xLabel, x, yLabel, y) => `${name}. ${xLabel}: ${x}. ${yLabel}: ${y}`,
+    sized: (point, sizeLabel, size) => `${point}. ${sizeLabel}: ${size}`,
+    size: 'Größe',
     square: (count, xLabel, x, yLabel, y) => `${count}. ${xLabel}: ${x[0]} bis ${x[1]}. ${yLabel}: ${y[0]} bis ${y[1]}`,
     range: (from, to) => `${from} bis ${to}`,
     over: (from) => `${from} und mehr`,

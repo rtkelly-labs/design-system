@@ -89,6 +89,17 @@ describe('HeatGrid', () => {
     expect(written[0]).toBe(true);
     expect(written.at(-1)).toBe(false);
   });
+  it('goes both ways from zero, and has a minus on every cell under it, with room for its number or not', () => {
+    const { rerender } = render(<HeatGrid label="Change" scale="diverging" columns={columns} rows={[{ name: 'checkout', values: [-0.9, 0.9, 0.2] }]} />);
+    const classes = () => screen.getAllByRole('gridcell').map((cell) => cell.className);
+    // As far from zero, and not the same.
+    expect(classes()[0]).not.toBe(classes()[1]);
+    screen.getByRole('grid', { description: /Furthest from zero: checkout, .*: 0.9/ });
+    screen.getByText('Below zero');
+    const hours = Array.from({ length: 90 }, (_, i) => `${i}:00`);
+    rerender(<HeatGrid label="Change" scale="diverging" columns={hours} rows={[{ name: 'checkout', values: hours.map((_, i) => (i % 2 ? 1 : -1) * (i + 0.5)) }]} />);
+    expect(screen.getAllByRole('gridcell').map((cell) => cell.querySelector('[aria-hidden]')?.textContent)).toEqual(hours.map((_, i) => (i % 2 ? undefined : '−')));
+  });
   it('says when there is nothing to show', () => {
     render(<HeatGrid label="Errors" columns={columns} rows={[{ name: 'checkout', values: [null, null, Number.NaN] }]} />);
     screen.getByText('No data to show.');

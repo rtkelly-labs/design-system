@@ -10,7 +10,7 @@ export interface Box {
 /** A box for each value, the largest first, as near to square as they can be. */
 export function squarify(values: readonly number[], space: Box): Box[] {
   const total = values.reduce((sum, value) => sum + value, 0);
-  const areas = values.map((value) => (value * space.width * space.height) / total);
+  const areas = values.map((value) => (value / total) * space.width * space.height);
   const boxes: Box[] = [];
   let left = space;
   for (let start = 0; start < areas.length;) {

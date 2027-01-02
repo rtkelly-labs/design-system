@@ -92,6 +92,18 @@ const changes: Messages['changeCount']['spoken'] = (added, removed, moved, noun)
 };
 const changedLines = (added: number, removed: number): string => changes(added, removed, undefined, LINE);
 
+/** Two numbers for each name, which two charts draw and say the same of. */
+const pairs: Messages['dumbbellChart'] = {
+  empty: 'Brak danych do wyświetlenia.',
+  row: (name, fromLabel, from, toLabel, to, by) => `${name}: ${fromLabel} ${from}, ${toLabel} ${to} (${by})`,
+  half: (name, label, value) => `${name}: ${label} ${value}, bez drugiej wartości`,
+  none: (name) => `${name}: brak danych`,
+  most: (row) => `Największa zmiana: ${row}`,
+  still: 'Nic się nie zmieniło.',
+  unknown: 'Żaden wiersz nie ma obu liczb.',
+  summary: (rows, finding) => `${counted(rows, { one: 'wiersz', few: 'wiersze', many: 'wierszy', other: 'wiersza' })}. ${finding}`,
+};
+
 export const pl: Messages = {
   // Controls and surfaces
   avatar: { image: 'Awatar' },
@@ -605,10 +617,12 @@ export const pl: Messages = {
     cell: (row, column, value) => `${row}, ${column}: ${value}`,
     missing: 'brak danych',
     highest: (cell) => `Najwyższa wartość: ${cell}`,
+    furthest: (cell) => `Najdalej od zera: ${cell}`,
     summary: (rows, columns, highest) =>
       `${counted(rows, { one: 'wiersz', few: 'wiersze', many: 'wierszy', other: 'wiersza' })} na ${counted(columns, { one: 'kolumnę', few: 'kolumny', many: 'kolumn', other: 'kolumny' })}. ${highest}.`,
     range: (from, to) => `od ${from} do ${to}`,
     over: (from) => `${from} i więcej`,
+    under: 'Poniżej zera',
   },
   boxPlot: {
     empty: 'Brak danych do wyświetlenia.',
@@ -624,15 +638,8 @@ export const pl: Messages = {
     pastLow: (count, least) => `+${number(count)}, w dół do ${least}`,
     summary: (rows) => `${counted(rows, { one: 'wiersz', few: 'wiersze', many: 'wierszy', other: 'wiersza' })}.`,
   },
-  dumbbellChart: {
-    empty: 'Brak danych do wyświetlenia.',
-    row: (name, fromLabel, from, toLabel, to, by) => `${name}: ${fromLabel} ${from}, ${toLabel} ${to} (${by})`,
-    half: (name, label, value) => `${name}: ${label} ${value}, bez drugiej wartości`,
-    none: (name) => `${name}: brak danych`,
-    most: (row) => `Największa zmiana: ${row}`,
-    still: 'Nic się nie zmieniło.',
-    summary: (rows, finding) => `${counted(rows, { one: 'wiersz', few: 'wiersze', many: 'wierszy', other: 'wiersza' })}. ${finding}`,
-  },
+  dumbbellChart: pairs,
+  slopeChart: pairs,
   waterfallChart: {
     empty: 'Brak danych do wyświetlenia.',
     step: (name, by, total) => `${name}: ${by}, co daje ${total}`,
@@ -686,6 +693,8 @@ export const pl: Messages = {
     empty: (noun) => `Brak ${nounForm(noun ?? POINT, 0, 'pl')} do narysowania.`,
     count: (count, noun) => `${number(count)} ${nounForm(noun ?? POINT, count, 'pl')}`,
     point: (name, xLabel, x, yLabel, y) => `${name}. ${xLabel}: ${x}. ${yLabel}: ${y}`,
+    sized: (point, sizeLabel, size) => `${point}. ${sizeLabel}: ${size}`,
+    size: 'Wielkość',
     square: (count, xLabel, x, yLabel, y) => `${count}. ${xLabel}: od ${x[0]} do ${x[1]}. ${yLabel}: od ${y[0]} do ${y[1]}`,
     range: (from, to) => `od ${from} do ${to}`,
     over: (from) => `${from} i więcej`,

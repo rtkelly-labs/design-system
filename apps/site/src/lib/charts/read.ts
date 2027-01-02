@@ -82,6 +82,7 @@ export function describe(rows: readonly Row[], kinds: Kinds, shape: Shape): Fact
     groups: time ? Math.max(names[0]?.distinct ?? 1, numbers) : Math.min(...names.slice(0, 2).map((field) => field.distinct), Infinity),
     most: Math.max(...names.slice(0, 2).map((field) => field.distinct), 0),
     moments: time?.distinct ?? 0,
+    days: time ? new Set(given(rows, time.name).map((at) => String(at).slice(0, 10))).size : 0,
     numbers,
     cycle: names.length === 0 && numbers === 1 ? cycleOf(rows, time?.name) : undefined,
     least: rows.reduce((least, row) => fields.reduce((low, field) => (field.kind === 'number' ? Math.min(low, Number(row[field.name])) : low), least), Infinity),

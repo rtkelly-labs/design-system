@@ -166,6 +166,8 @@ import * as WaterfallChartStories from '../../design-system/src/stories/Waterfal
 import * as FunnelChartStories from '../../design-system/src/stories/FunnelChart.stories';
 import * as SankeyChartStories from '../../design-system/src/stories/SankeyChart.stories';
 import * as TreemapStories from '../../design-system/src/stories/Treemap.stories';
+import * as SlopeChartStories from '../../design-system/src/stories/SlopeChart.stories';
+import * as CalendarGridStories from '../../design-system/src/stories/CalendarGrid.stories';
 import * as ScatterChartStories from '../../design-system/src/stories/ScatterChart.stories';
 import * as SplitPaneStories from '../../design-system/src/stories/SplitPane.stories';
 import * as TreeViewStories from '../../design-system/src/stories/TreeView.stories';
@@ -570,6 +572,8 @@ export const PLATES: readonly PlateSpec[] = [
   { component: 'FunnelChart', group: 'Data display', height: 58, layout: 'side', states: fromStories(FunnelChartStories, ['Default']) },
   { component: 'SankeyChart', group: 'Data display', height: 58, layout: 'side', states: fromStories(SankeyChartStories, ['Default']) },
   { component: 'Treemap', group: 'Data display', height: 84, layout: 'side', states: fromStories(TreemapStories, ['Default']) },
+  { component: 'SlopeChart', group: 'Data display', height: 70, layout: 'side', states: fromStories(SlopeChartStories, ['Default']) },
+  { component: 'CalendarGrid', group: 'Data display', height: 62, layout: 'side', states: fromStories(CalendarGridStories, ['Default']) },
   { component: 'HeatGrid', group: 'Data display', height: 52, layout: 'side', states: fromStories(HeatGridStories, ['Default']) },
   { component: 'ScatterChart', rungs: ['sketch'], group: 'Data display', height: 90, layout: 'stack', states: fromStories(ScatterChartStories, ['Hotspots']) },
   { component: 'SplitPane', rungs: ['sketch'], group: 'Layout', height: 64, layout: 'stack', states: fromStories(SplitPaneStories, ['Horizontal']) },

@@ -2,9 +2,10 @@
 
 import { Fragment, type ReactNode } from 'react';
 import {
-  Avatar, Badge, BoxPlot, Button, Card, Checkbox, DataTable, DeltaValue, DumbbellChart, EmptyState, FieldAction, Fieldset, FilterBar, FreshnessIndicator, FunnelChart, HeatGrid, IdChip,
-  Inline, Input, ItemList, ItemListGroup, ItemListItem, MetadataGrid, NoteBlock, PageState, Pagination, Progress, Radio, RadioGroup, RankChart, ResourceState, SankeyChart, SegmentedControl, Select, SettingsIcon,
-  Sparkline, Spinner, Stack, StatCard, StatusMark, Switch, Tabs, TabsList, TabsTab, Tag, TimeRangePicker, TimeRangeProvider, Toolbar, Treemap, WaterfallChart,
+  Avatar, Badge, BoxPlot, Button, CalendarGrid, Card, Checkbox, DataTable, DeltaValue, DumbbellChart, EmptyState, FieldAction, Fieldset, FilterBar, FreshnessIndicator,
+  FunnelChart, HeatGrid, IdChip, Inline, Input, ItemList, ItemListGroup, ItemListItem, MetadataGrid, NoteBlock, PageState, Pagination, Progress, Radio, RadioGroup, RankChart,
+  ResourceState, SankeyChart, SegmentedControl, Select, SettingsIcon, SlopeChart, Sparkline, Spinner, Stack, StatCard, StatusMark, Switch, Tabs, TabsList, TabsTab, Tag,
+  TimeRangePicker, TimeRangeProvider, Toolbar, Treemap, WaterfallChart,
 } from '../../../src/index';
 import type { AccentToken, CompositionGap, ControlSize, InlineAlign, InlineJustify } from '../../../src/index';
 import { valueOf, type PartName, type SceneNode, type Words } from '../vocabulary';
@@ -146,6 +147,8 @@ const DRAW: Record<PartName, (props: Props) => ReactNode> = {
   'funnel-chart': () => <FunnelChart label="From a visit to a paid plan" steps={[{ label: 'Visited', value: 18400 }, { label: 'Signed up', value: 3120 }, { label: 'Paid', value: 410 }]} />,
   'sankey-chart': () => <SankeyChart label="Where visitors went" flows={[{ from: 'Search', to: 'Docs', value: 420 }, { from: 'Search', to: 'Pricing', value: 180 }, { from: 'Docs', to: 'Pricing', value: 95 }]} />,
   treemap: () => <Treemap label="Cloud bill by service" items={[{ label: 'Postgres', value: 4200, group: 'Data' }, { label: 'Warehouse', value: 2900, group: 'Data' }, { label: 'Web servers', value: 3100, group: 'Compute' }]} />,
+  'slope-chart': () => <SlopeChart label="Services by language" fromLabel="2025" toLabel="2026" rows={[{ label: 'TypeScript', from: 48, to: 57 }, { label: 'Python', from: 18, to: 44 }]} />,
+  'calendar-grid': () => <CalendarGrid label="Deploys each day" days={[{ date: '2026-05-11', value: 4 }, { date: '2026-05-12', value: 9 }, { date: '2026-05-19', value: 6 }]} />,
   'box-plot': () => <BoxPlot label="Time to review, by team" rows={[{ label: 'Platform', summary: { low: 2, q1: 6, median: 9, q3: 13, high: 20 } }, { label: 'Web', values: [1, 3, 4, 9, 22] }]} />,
   'heat-grid': () => <HeatGrid label="Runs by team and day" columns={['Mon', 'Tue', 'Wed', 'Thu', 'Fri']} rows={[{ name: 'Platform', values: [4, 6, 5, 9, 12] }, { name: 'Web', values: [8, 14, 11, 16, 3] }]} />,
   resource: ({ get }) => {

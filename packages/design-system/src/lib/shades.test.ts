@@ -3,13 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { contrastRatio, oklab, parseColor, simulateVision } from '../theme/contrast';
 import { LEVELS, type LevelDefinition } from '../theme/levels';
 import { readerLadder } from '../theme/preferences';
-import { SHADE_FILLS, SHADES, shadeOf, shadeStarts } from './shades';
+import { SHADE_FILLS, SHADES, SHADES_UNDER, shadeOf, shadeStarts } from './shades';
 
 const themes = [LEVELS, readerLadder(LEVELS, { contrast: 'high' })].flatMap((ladder) => Object.values(ladder));
 /** The fill as it is on the page, as hex. */
 function drawn(shade: string, level: LevelDefinition): string {
-  const share = Number(/accent-primary\/(\d+)/.exec(shade)?.[1] ?? 100) / 100;
-  const [ink, page] = [parseColor(level.accent.primary), parseColor(level.surface.base)];
+  const [, role, percent] = /accent-(primary|secondary)(?:\/(\d+))?/.exec(shade)!;
+  const share = Number(percent ?? 100) / 100;
+  const [ink, page] = [parseColor(level.accent[role as 'primary' | 'secondary']), parseColor(level.surface.base)];
   return `#${(['r', 'g', 'b'] as const).map((part) => Math.round(ink[part] * share + page[part] * (1 - share)).toString(16).padStart(2, '0')).join('')}`;
 }
 
@@ -18,14 +19,14 @@ describe('SHADES', () => {
     expect(SHADE_FILLS.map((fill) => fill.replace('fill-', 'bg-'))).toEqual(SHADES.map((shade) => shade.split(' ')[0]));
   });
   it('has a number on every one that can be read, in every theme', () => {
-    for (const level of themes) for (const shade of SHADES) {
+    for (const level of themes) for (const shade of [...SHADES, ...SHADES_UNDER]) {
       expect(contrastRatio(shade.endsWith('inverse') ? level.text.inverse : level.text.primary, drawn(shade, level))).toBeGreaterThanOrEqual(4.5);
     }
   });
   it('can be told apart next to each other by every reader, with no colour at all', () => {
     // 0.08 is the floor for the colours of code: READER_DISTANCE in theme/contrast.ts.
-    for (const level of themes) for (const vision of [undefined, 'protanopia', 'deuteranopia', 'tritanopia', 'none'] as const) {
-      const seen = SHADES.map((shade) => {
+    for (const shades of [SHADES, SHADES_UNDER]) for (const level of themes) for (const vision of [undefined, 'protanopia', 'deuteranopia', 'tritanopia', 'none'] as const) {
+      const seen = shades.map((shade) => {
         const [light, a, b] = oklab(vision && vision !== 'none' ? simulateVision(drawn(shade, level), vision) : drawn(shade, level));
         return vision === 'none' ? [light, 0, 0] as const : [light, a, b] as const;
       });

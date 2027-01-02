@@ -1,7 +1,8 @@
+import { correlations } from '@umbound/design-system';
 import { groupBy, mean, median, quantile, sum } from './maths.ts';
 import { everies, startOf, type Arranged } from './questions.ts';
 import type { Says } from './tree.ts';
-import { plain, write, writeTime } from './words.ts';
+import { plain, plainAll, write, writeTime } from './words.ts';
 
 /** How closely two lists go together, from -1 to 1. Nothing when either never changes. */
 function together(xs: readonly number[], ys: readonly number[]): number | undefined {
@@ -27,6 +28,18 @@ export function finding({ rows, facts, unit, partial }: Arranged, says: Says): s
   if (!measure) return undefined;
   const values = rows.map((row) => Number(row[measure]));
 
+  if (facts.shape === 'measures') {
+    const called = plainAll(numbers);
+    const pairs = correlations(numbers.map((name, i) => ({ name: called[i]!, values: rows.map((row) => Number(row[name])) }))).flatMap(({ name, values: row }, i, all) => row.slice(0, i).map((link, j) => ({ one: all[j]!.name, other: name, link: link ?? 0 }))).sort((a, b) => Math.abs(b.link) - Math.abs(a.link));
+    const [top, next] = pairs;
+    if (!top || rows.length < 5 || Math.abs(top.link) === Math.abs(next?.link ?? 0)) return undefined;
+    return Math.abs(top.link) < 0.3 ? 'None of them clearly go together' : `${top.one} and ${top.other.replace(/^[A-Z](?=[a-z ])/, (letter) => letter.toLowerCase())} are the closest: they ${top.link > 0 ? 'rise together' : 'go opposite ways'}`;
+  }
+  if (facts.shape === 'pairs' && numbers[1]) {
+    const gaps = rows.map((row) => ({ name: row[names[0]!], from: Number(row[measure]), to: Number(row[numbers[1]!]) })).sort((a, b) => Math.abs(b.to - b.from) - Math.abs(a.to - a.from));
+    const [top, next] = gaps;
+    return !top || top.to === top.from || (next && Math.abs(next.to - next.from) === Math.abs(top.to - top.from)) ? undefined : `${top.name} has the widest gap, from ${say(top.from)} to ${say(top.to)}`;
+  }
   if (says === 'correlation' && numbers[1]) {
     const link = rows.length < 5 ? undefined : together(values, rows.map((row) => Number(row[numbers[1]!])));
     if (link === undefined) return undefined;
@@ -101,6 +114,10 @@ export function finding({ rows, facts, unit, partial }: Arranged, says: Says): s
   const sizes = rows.map((row) => ({ name: names.slice(0, facts.shape === 'grid' ? 2 : 1).map((name) => row[name]).join(', '), value: Number(row[measure]) })).sort((a, b) => b.value - a.value);
   const [top, next] = sizes;
   if (!top || !next) return undefined;
+  if (facts.shape === 'names' && says === 'flow') {
+    const lost = sizes.slice(1).map((step, i) => ({ after: sizes[i]!.name, many: sizes[i]!.value - step.value, of: sizes[i]!.value })).sort((a, b) => b.many - a.many);
+    return lost[0]!.many === (lost[1]?.many ?? 0) ? undefined : `Most drop out after ${lost[0]!.after}: ${say(lost[0]!.many)} of ${say(lost[0]!.of)}`;
+  }
   if (facts.shape === 'links') return top.value > next.value ? `The most goes from ${names.slice(0, 2).map((name) => rows.find((row) => Number(row[measure]) === top.value)![name]).join(' to ')}` : undefined;
   if (says === 'deviation') {
     const below = sizes.filter((one) => one.value < 0).length;
