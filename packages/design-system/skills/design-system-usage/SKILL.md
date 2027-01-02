@@ -43,7 +43,13 @@ Pick by what the rows hold, then by what the chart should say. The guide
 | A value and its target | `BulletChart`, or `Gauge` inside a line of text |
 
 - Series with an order of their own, such as `Low` to `High`, take
-  `colorStrategy="ordered"` on `BarChart`. Give them in that order.
+  `colorStrategy="ordered"` on `BarChart`. Give them in that order, or in
+  `seriesOrder` where a name does not have them all.
+- `trend` on `ScatterChart` draws the line that most points are near, and says so
+  when there is none. It does not say that one is the reason for the other.
+- `usual` on a series of `TimeSeriesChart` is a band for what is usual.
+  `usualRange(points)` works it out from the days before, and
+  `usualRange(points, { every })` from the weeks.
 - Where a few values are far above the rest, `HeatGrid` takes `scale="quantile"`.
 - Past four series, colours cannot all be told apart. Use `emphasis`, or another chart.
 

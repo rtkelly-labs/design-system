@@ -1,0 +1,71 @@
+/**
+ * What is usual for a series at each moment, from its own samples at the same time on earlier days. Busy mornings are
+ * then usual in the morning, and only there. Pure, so it is tested on samples nobody picked.
+ */
+import { percentiles } from './latency';
+import { cleanPoints, lowerBound, type TimeSeriesPoint, type TimeSeriesUsual } from './timeSeries';
+
+const DAY = 86_400_000;
+/** Fewer earlier days than this do not say what is usual. */
+const FEWEST = 4;
+/** A few days never show all that is usual, so the fewer there are, the wider the range. At 8, about one ordinary sample in 20 is outside it after five days, and one in 50 after ten. */
+const FEW = 8;
+/** What was usual long ago may not be now. */
+const MOST = 10;
+/** The times near it count as well, this part of a day to each side: a quarter of an hour, for a day. With more, a steep rise would make everything from its foot to its top usual. */
+const NEAR = 1 / 96;
+
+/**
+ * The range that a series is usually in at each of its samples, for its `usual`. It is worked out from the samples within
+ * a quarter of an hour of the same time on the ten days before. It goes by the middle half of them, so a bad day does not
+ * make the next one usual. The fewer days there are, the wider it is, and it is not known until there are four.
+ *
+ * @param every After how long it repeats, in milliseconds. Default a day. Give a week where weekends differ, or for one
+ * sample a day.
+ *
+ * @example
+ * ```tsx
+ * const points = lastTwoWeeks;
+ * <TimeSeriesChart range={today} series={[{ id: 'p95', label: 'p95', points, usual: usualRange(points) }]} />
+ * ```
+ */
+export function usualRange(points: readonly TimeSeriesPoint[], { every = DAY }: { every?: number } = {}): TimeSeriesUsual[] {
+  const known = cleanPoints(points).filter((point): point is readonly [number, number] => point[1] !== null);
+  const least = known.reduce((low, [, value]) => Math.min(low, value), Infinity);
+  return cleanPoints(points).map(([time]) => {
+    const earlier = Array.from({ length: every > 0 ? MOST : 0 }, (_, i) => time - (i + 1) * every)
+      .map((at) => known.slice(lowerBound(known, at - every * NEAR), lowerBound(known, at + every * NEAR + 1)).map(([, value]) => value))
+      .filter((values) => values.length > 0);
+    if (earlier.length < FEWEST) return [time, null, null];
+    const [q1, q3] = percentiles(earlier.flat(), [25, 75]) as [number, number];
+    const reach = 1.5 * (1 + FEW / earlier.length) * (q3 - q1);
+    // What was never below zero is not usually below zero.
+    return [time, least >= 0 ? Math.max(0, q1 - reach) : q1 - reach, q3 + reach];
+  });
+}
+
+/** In order, with the lower one first, and not known where either is not a number. */
+export function cleanUsual(usual: readonly TimeSeriesUsual[]): TimeSeriesUsual[] {
+  return usual
+    .filter(([time]) => Number.isFinite(time))
+    .map(([time, low, high]): TimeSeriesUsual => (Number.isFinite(low) && Number.isFinite(high) ? [time, Math.min(low!, high!), Math.max(low!, high!)] : [time, null, null]))
+    .sort((a, b) => a[0] - b[0]);
+}
+
+/** What is usual at any moment, on the straight lines between the ones that are given. Takes what `cleanUsual` returns. */
+export function usualAt(usual: readonly TimeSeriesUsual[], time: number): readonly [low: number, high: number] | undefined {
+  const next = lowerBound(usual, time);
+  const [before, after] = [usual[usual[next]?.[0] === time ? next : next - 1], usual[next]];
+  if (!before || !after || before[1] === null || after[1] === null) return undefined;
+  const part = after[0] === before[0] ? 0 : (time - before[0]) / (after[0] - before[0]);
+  const between = (i: 1 | 2) => before[i]! + (after[i]! - before[i]!) * part;
+  return [between(1), between(2)];
+}
+
+/** Where a value is beside what is usual at that moment. Nothing where that is not known. */
+export function besideUsual(usual: readonly TimeSeriesUsual[], time: number, value: number) {
+  const range = usualAt(usual, time);
+  if (!range) return undefined;
+  const [low, high] = range;
+  return { low, high, where: value < low ? 'below' : value > high ? 'above' : 'inside' } as const;
+}

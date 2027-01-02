@@ -84,9 +84,38 @@ const requests = Array.from({ length: 3000 }, (_, i) => {
   return { id: `request ${i}`, x: size, y: Math.max(2, Math.round(i % 29 === 0 ? 330 + 40 * bell : 20 + 1.1 * size + 24 * bell)) };
 });
 
-/** Three thousand requests. Heaps of them are squares, the stronger the more there are, and the ones on their own are still points. */
+/** Three thousand requests. Heaps of them are squares, the stronger the more there are, and the ones on their own are still points. The trend is that of the many, and not of the few slow ones. */
 export const ManyPoints: Story = {
-  args: { points: requests, grouped: true, xLabel: 'Kilobytes', yLabel: 'Milliseconds', noun: ['request', 'requests'] },
+  args: { points: requests, grouped: true, trend: true, xLabel: 'Kilobytes', yLabel: 'Milliseconds', noun: ['request', 'requests'] },
+  parameters: { layout: 'padded' },
+};
+
+/** What a page weighs against how long it takes to load. Most are near the line, and the two that are not hardly move it. */
+export const Trend: Story = {
+  args: {
+    title: 'Load time by page weight',
+    trend: true,
+    xLabel: 'Kilobytes',
+    yLabel: 'Seconds to load',
+    noun: ['page', 'pages'],
+    named: ['/search', '/embed'],
+    points: [
+      ...[120, 180, 210, 260, 320, 340, 410, 450, 520, 560, 640, 700, 760, 830, 880, 960, 1040, 1120, 1210, 1300].map((x, i) => ({ id: `/page-${i + 1}`, x, y: Math.round(6 + x / 30 + ((i * 7) % 11) - 5) / 10 })),
+      { id: '/search', x: 300, y: 4.9 }, { id: '/embed', x: 1180, y: 0.7 },
+    ],
+  },
+  parameters: { layout: 'padded' },
+};
+
+/** The trend is asked for and there is none, so no line is drawn and the words say so. */
+export const NoTrend: Story = {
+  args: {
+    trend: true,
+    xLabel: 'Team size',
+    yLabel: 'Days to fix',
+    noun: ['team', 'teams'],
+    points: [3, 9, 5, 12, 7, 4, 11, 6, 10, 8, 5, 9, 3, 12, 7, 10].map((x, i) => ({ id: `Team ${i + 1}`, x, y: [6, 7, 2, 5, 9, 3, 3, 7, 8, 4, 8, 2, 5, 6, 3, 5][i]! })),
+  },
   parameters: { layout: 'padded' },
 };
 

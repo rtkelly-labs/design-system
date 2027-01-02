@@ -2,6 +2,7 @@
  * The chart itself, as data: a component's name and its props. `ChartPreview` draws it and `code.ts` prints it, so the
  * code somebody copies is the chart they were looking at.
  */
+import { usualRange } from '@umbound/design-system';
 import { groupBy as group, median, quantile, rollingMean, sum } from './maths.ts';
 import type { Arranged } from './questions.ts';
 import { fewestFirst, moment } from './read.ts';
@@ -14,6 +15,12 @@ const fn = <Args extends never[], Out>(code: string, run: (...args: Args) => Out
 export const isWritten = (value: unknown): value is Written => typeof value === 'function' && 'code' in value;
 
 export interface Spec { el: string; props: Readonly<Record<string, unknown>>; children?: readonly (Spec | string)[] }
+/** What is worked out from the rows, and how to write that in code: `code` is given the name that the rows have there. */
+export interface Made { from: unknown; code: (name: string) => string; uses: string }
+const MADE = new WeakMap<object, Made>();
+export const madeFrom = (value: unknown) => (typeof value === 'object' && value !== null ? MADE.get(value) : undefined);
+const made = <T extends object>(value: T, how: Made): T => { MADE.set(value, how); return value; };
+
 export const isSpec = (value: unknown): value is Spec => typeof value === 'object' && value !== null && 'el' in value && 'props' in value;
 const el = (name: string, props: Spec['props'], ...children: (Spec | string)[]): Spec => ({ el: name, props: Object.fromEntries(Object.entries(props).filter(([, value]) => value !== undefined)), ...(children.length > 0 ? { children } : {}) });
 
@@ -21,6 +28,7 @@ const el = (name: string, props: Spec['props'], ...children: (Spec | string)[]):
 export interface Added { pick?: string; limit?: number; change?: string; event?: { time: string; label: string } }
 export interface Plan { arranged: Arranged; says: Says; option: Option; on: ReadonlySet<string>; added: Added; /** What is measured, in words: `95th percentile of ms`. */ measure: string }
 
+const DAY = 86_400_000;
 /** To four figures, or to a whole number where that is more. */
 const count = (value: number) => (Math.abs(value) >= 1000 ? Math.round(value) : Number(value.toPrecision(4)));
 /** Written out for code: `12%` or `120 ms`. */
@@ -80,8 +88,14 @@ export function specOf({ arranged, says, option, on, added, measure: about }: Pl
     }
     const picked = option.name.startsWith('One line') || trend.length > 0;
     const stacked = option.name.startsWith('Stacked');
+    const lines = [...trend, ...series];
+    const { cycle } = facts;
+    const usual = on.has('band') && cycle !== undefined;
     return el('TimeSeriesChart', {
-      title: about, showTitle: false, series: [...trend, ...series], height: 320, legend: series.length + trend.length > 1 ? 'top' : 'none',
+      title: about, showTitle: false, height: 320, legend: lines.length > 1 || usual ? 'top' : 'none',
+      series: usual ? made(lines.map((one) => (one.id === 'Trend' ? one : { ...one, usual: usualRange(one.points, { every: cycle }) })), {
+        from: lines, uses: 'usualRange', code: (name) => `${name}.map((line) => (${trend.length > 0 ? "line.id === 'Trend' ? line : " : ''}{ ...line, usual: usualRange(line.points${cycle === DAY ? '' : `, { every: ${cycle / DAY} * 86_400_000 }`}) }))`,
+      }) : lines,
       variant: stacked ? 'stacked' : undefined, colorStrategy: picked ? 'emphasis' : undefined, emphasisSeriesId: picked ? (trend.length > 0 ? 'Trend' : series.find((one) => one.id === added.pick)?.id ?? loudest(series.map((one) => ({ id: one.id, most: Math.max(...one.points.map((point) => point[1])) })))) : undefined,
       // A line may start above zero, and does where its changes would be too small to see.
       yDomain: !stacked && least > most * 0.6 ? 'data' : undefined, ...shared,
@@ -99,7 +113,7 @@ export function specOf({ arranged, says, option, on, added, measure: about }: Pl
   }
   if (option.chart === 'HeatGrid' || option.name === 'Bars side by side' || option.name === 'Stacked bars') {
     // The fewer are the colours, or the columns. Names with an order of their own keep it, and the rest go from the most.
-    const [few, many] = fewestFirst(rows, names);
+    const [few, many] = fewestFirst(facts);
     const order = (by: string) => { const all = groupBy(rows, by).map(([name, list]) => ({ name, size: sum(list.map((row) => number(row))) })); return inSteps(all.map((one) => one.name)) ?? all.sort((a, b) => b.size - a.size).map((one) => one.name); };
     const at = new Map(rows.map((row) => [JSON.stringify([String(row[many]), String(row[few])]), number(row)]));
     const value = (row: string, column: string) => at.get(JSON.stringify([row, column]));
@@ -115,7 +129,7 @@ export function specOf({ arranged, says, option, on, added, measure: about }: Pl
     }
     const series = order(few);
     const data = order(many).flatMap((label) => series.flatMap((name) => { const size = value(label, name); return size === undefined ? [] : [{ label, series: name, value: count(size) }]; }));
-    return el('BarChart', { data, responsive: true, height: 300, stacked: option.name === 'Stacked bars' || undefined, colorStrategy: inSteps(series) ? 'ordered' : undefined, formatValue: written(unit), ariaLabel: about });
+    return el('BarChart', { data, responsive: true, height: 300, stacked: option.name === 'Stacked bars' || undefined, colorStrategy: inSteps(series) ? 'ordered' : undefined, seriesOrder: series, formatValue: written(unit), ariaLabel: about });
   }
   if (option.name === 'One stacked bar') {
     const total = sum(values) || 1;
@@ -129,7 +143,7 @@ export function specOf({ arranged, says, option, on, added, measure: about }: Pl
     const bars = (list: readonly Row[], by: string) => list.map((row) => ({ label: String(row[by]), value: count(number(row)) }));
     const accent = (data: readonly { label: string; value: number }[]) => (on.has('pick') ? data.map((bar) => ({ ...bar, accent: bar.label === (added.pick ?? data[0]?.label) ? 'primary' : 'quiet' })) : data);
     if (facts.shape === 'grid') {
-      const [group, by] = fewestFirst(rows, names);
+      const [group, by] = fewestFirst(facts);
       return small(groupBy(rows, group).map(([title, list]) => headed(title, el('BarChart', { data: accent(bars(list, by)), responsive: true, height: 190, valueDomain: [Math.min(0, ...values), Math.max(...values, 0) || 1], formatValue: written(unit), ariaLabel: `${about}, ${title}` }))));
     }
     let data = bars(time ? inOrder(rows) : rows, names[0] ?? time);
@@ -160,7 +174,7 @@ export function specOf({ arranged, says, option, on, added, measure: about }: Pl
     const [across, up] = numbers as [string, string];
     const points = rows.map((row, i) => ({ id: names[0] ? String(row[names[0]]) : `Row ${i + 1}`, x: number(row, across), y: number(row, up) }));
     const top = [...points].sort((a, b) => b.x * b.y - a.x * a.y).map((point) => point.id);
-    return el('ScatterChart', { points: [...new Map(points.map((point) => [point.id, point])).values()], xLabel: across, yLabel: up, height: 320, grouped: option.name.startsWith('Squares') || undefined, named: on.has('pick') ? [...new Set([...(added.pick ? [added.pick] : []), ...top])].slice(0, 3) : undefined });
+    return el('ScatterChart', { points: [...new Map(points.map((point) => [point.id, point])).values()], xLabel: across, yLabel: up, height: 320, trend: on.has('trend') || undefined, grouped: option.name.startsWith('Squares') || undefined, named: on.has('pick') ? [...new Set([...(added.pick ? [added.pick] : []), ...top])].slice(0, 3) : undefined });
   }
   if (option.chart === 'LatencyHistogram') {
     // Each step is ten times the last where the slowest are far from the rest, so that both can be seen.

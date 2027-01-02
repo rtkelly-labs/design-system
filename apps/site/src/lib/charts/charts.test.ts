@@ -336,6 +336,50 @@ test('what stacked bars are said to be is what they are', () => {
   assert.equal(marks(question, arranged, way, how, 'Stacked bars'), 'A bar for each priority, made of a part for each team');
 });
 
+test('the steps of a thing keep their order where the first bars do not have them all', () => {
+  const from = read(['A,High,100', 'B,Low,30', 'B,High,20', 'C,Low,10', 'C,High,5'].map((line) => { const [team, priority, tickets] = line.split(','); return { team: team!, priority: priority!, tickets: Number(tickets) }; }));
+  const { question, arranged } = answers(from).find((one) => one.arranged.facts.shape === 'grid')!;
+  const option = { ...shortlist(arranged.facts, question.says).options[0]!, name: 'Bars side by side', chart: 'BarChart' };
+  const { data, seriesOrder, colorStrategy } = specOf({ arranged, says: question.says, option, on: new Set(), added: {}, measure: '' }).props as { data: { label: string }[]; seriesOrder: string[]; colorStrategy: string };
+  assert.deepEqual([[...new Set(data.map((bar) => bar.label))], seriesOrder, colorStrategy], [['A', 'B', 'C'], ['Low', 'High'], 'ordered']);
+});
+
+test('what stacked bars are said to be is so for names of any kind and number', async () => {
+  const name = fc.constantFrom('1', '2', 'b', 'a');
+  await fc.assert(fc.property(fc.uniqueArray(name, { minLength: 2, maxLength: 2 }), fc.integer({ min: 2, max: 4 }), fc.integer({ min: 2, max: 4 }), ([one, other], ones, others) => {
+    const rows = Array.from({ length: ones * others }, (_, i) => ({ [one!]: `x${i % ones}`, [other!]: `y${Math.floor(i / ones)}`, tickets: i + 1 }));
+    for (const { question, arranged, way, how } of answers(read(rows, { [one!]: 'name', [other!]: 'name' })).filter((each) => each.question.says === 'part' && each.arranged.facts.shape === 'grid')) {
+      const { data } = specOf({ arranged, says: 'part', option: { name: 'Stacked bars', chart: 'BarChart', good: '', catch: '' }, on: new Set(), added: {}, measure: '' }).props as { data: { label: string; series: string }[] };
+      const [, bar, part] = /^A bar for each (.+), made of a part for each (.+)$/.exec(marks(question, arranged, way, how, 'Stacked bars'))!;
+      const isIn = (column: string, value: string) => rows.some((row) => String((row as Record<string, unknown>)[column]) === value);
+      assert.ok(isIn(bar!, data[0]!.label) && isIn(part!, data[0]!.series));
+    }
+  }));
+});
+
+/** One line over time, with a sample after every `step` hours. */
+const overTime = (step: number, count: number) => read(Array.from({ length: count }, (_, i) => ({ time: new Date(Date.UTC(2026, 0, 1) + i * step * 3_600_000).toISOString().slice(0, 16), load: 50 + (i % 5) })));
+test('what is usual is offered where there is enough to say so, and is then on the chart and in its code', () => {
+  const offered = (from: Reading) => answers(from).flatMap(({ question, arranged }) => {
+    if (!extras(arranged.facts, question.says, 'TimeSeriesChart').some((extra) => extra.id === 'band')) return [];
+    const option = shortlist(arranged.facts, question.says).options.find((one) => one.chart === 'TimeSeriesChart');
+    return option ? [specOf({ arranged, says: question.says, option, on: new Set(['band', 'trend']), added: {}, measure: 'load' })] : [];
+  });
+  for (const [from, every] of [[overTime(1, 24 * 8), undefined], [overTime(24, 70), '7 * 86_400_000']] as const) {
+    const specs = offered(from);
+    assert.ok(specs.length > 0);
+    for (const spec of specs) {
+      const [trend, line] = spec.props.series as { usual?: [number, number | null][] }[];
+      assert.equal(trend!.usual, undefined);
+      assert.ok(line!.usual!.filter(([, low]) => low !== null).length >= line!.usual!.length / 2);
+      const code = codeOf(spec, '');
+      assert.match(code, /usual: usualRange\(line\.points/);
+      assert.equal(/every: (.+?) \}/.exec(code)?.[1], every);
+    }
+  }
+  assert.equal(offered(overTime(1, 24 * 4)).length + offered(overTime(24, 20)).length + offered(overTime(24 * 31, 60)).length, 0);
+});
+
 test('the order of the rows changes nothing', async () => {
   await fc.assert(fc.property(table.chain((rows) => fc.tuple(fc.constant(rows), fc.shuffledSubarray(rows, { minLength: rows.length }))), ([rows, mixed]) => {
     const list = (from: Reading) => questions(from, columnsOf(from)).map((question) => question.id);

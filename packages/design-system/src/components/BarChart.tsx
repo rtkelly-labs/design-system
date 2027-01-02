@@ -62,11 +62,13 @@ export interface BarChartProps extends Omit<SVGProps<SVGSVGElement>, 'data' | 't
   stacked?: boolean;
   /**
    * What the colours of the series say. `categorical` (default) is for different things. `ordered` is for steps of one
-   * thing, such as low to high: one hue, from light to strong, in the order the series first come. `emphasis` puts one
+   * thing, such as low to high: one hue, from light to strong, in the order of the series. `emphasis` puts one
    * series in colour and the rest in greys. Every set can be told apart without its hues. A series that is good or bad
    * says so with an intent as its `accent`.
    */
   colorStrategy?: SeriesColorStrategy;
+  /** The series in their order, for the key, the colours and the bars. Default: as they first come in `data`, which is another order where the first label does not have them all. */
+  seriesOrder?: readonly string[];
   /** The series `emphasis` is about. Default: the first. */
   emphasisSeries?: string;
   /** A line across every bar, named in the key. It is always on the axis, unless `valueDomain` leaves it out. */
@@ -214,6 +216,7 @@ function BarChartCanvas({
   orientation = 'vertical',
   stacked = false,
   colorStrategy = 'categorical',
+  seriesOrder,
   emphasisSeries,
   target,
   accent = 'primary',
@@ -271,7 +274,7 @@ function BarChartCanvas({
     );
   }
 
-  const { categories, series, slots, places, ends } = placeBars(data, stacked);
+  const { categories, series, slots, places, ends } = placeBars(data, stacked, seriesOrder);
   const write = (value: number) => (formatValue ? formatValue(value) : exact(value, locale));
   const said = (d: BarChartDatum) => `${d.label}${d.series ? `, ${d.series}` : ''}: ${write(d.value)}`;
   const aimed = target && `${target.label}: ${write(target.value)}`;
