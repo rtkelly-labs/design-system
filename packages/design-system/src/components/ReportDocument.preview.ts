@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'fa4047088ecd',
+  reviewed: 'd4a470bfc98f',
   entries: {
     ReportDocument: {
       summary: 'The page frame for a generated report: a title, its details and a body.',

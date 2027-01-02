@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { contrastRatio, oklab, parseColor, simulateVision } from '../theme/contrast';
 import { LEVELS, type LevelDefinition } from '../theme/levels';
 import { readerLadder } from '../theme/preferences';
-import { SHADES, shadeOf, shadeStarts } from './shades';
+import { SHADE_FILLS, SHADES, shadeOf, shadeStarts } from './shades';
 
 const themes = [LEVELS, readerLadder(LEVELS, { contrast: 'high' })].flatMap((ladder) => Object.values(ladder));
 /** The fill as it is on the page, as hex. */
@@ -14,6 +14,9 @@ function drawn(shade: string, level: LevelDefinition): string {
 }
 
 describe('SHADES', () => {
+  it('are the same in a drawing', () => {
+    expect(SHADE_FILLS.map((fill) => fill.replace('fill-', 'bg-'))).toEqual(SHADES.map((shade) => shade.split(' ')[0]));
+  });
   it('has a number on every one that can be read, in every theme', () => {
     for (const level of themes) for (const shade of SHADES) {
       expect(contrastRatio(shade.endsWith('inverse') ? level.text.inverse : level.text.primary, drawn(shade, level))).toBeGreaterThanOrEqual(4.5);
@@ -55,7 +58,7 @@ describe('shadeStarts', () => {
   });
   it('has the lightest and the strongest for the least and the most, whatever they are', async () => {
     expect([shadeStarts([0, Number.MIN_VALUE]), shadeStarts([-1e308, 1e308])]).toEqual([[0, Number.MIN_VALUE], [-1e308, 1e308]]);
-    const often = fc.oneof({ weight: 4, arbitrary: fc.constant(0) }, { weight: 1, arbitrary: fc.integer({ min: 1, max: 900 }) });
+    const often = fc.oneof({ weight: 4, arbitrary: fc.constant(0) }, { weight: 4, arbitrary: fc.constant(900) }, { weight: 1, arbitrary: fc.integer({ min: 1, max: 900 }) });
     await fc.assert(fc.property(fc.array(often, { minLength: 2, maxLength: 60 }), (list) => {
       const starts = shadeStarts(list, 'quantile');
       const different = new Set(list).size;
@@ -69,6 +72,8 @@ describe('shadeStarts', () => {
     // Most of the cells are zero.
     expect(shadeStarts([0, 0, 0, 0, 0, 9], 'quantile')).toEqual([0, 9]);
     expect(shadeStarts([0, 0, 0, 0, 0, 0, 0, 5, 40, 900], 'quantile')).toEqual([0, 5, 40, 900]);
+    // Most are the highest.
+    expect(shadeStarts([0, 1, 2, 2, 2, 2, 2, 2], 'quantile')).toEqual([0, 1, 2]);
   });
   it('goes up, covers every value, and uses the lightest and the strongest', async () => {
     await fc.assert(fc.property(values, scale, (list, how) => {
