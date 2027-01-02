@@ -280,6 +280,8 @@ export * from './components/RankChart';
 export * from './components/DumbbellChart';
 export * from './components/WaterfallChart';
 export * from './components/FunnelChart';
+export * from './components/SankeyChart';
+export * from './components/Treemap';
 export * from './components/SplitPane';
 export * from './components/AlertList';
 export * from './components/IncidentTimeline';

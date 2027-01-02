@@ -87,6 +87,9 @@ describe('useChartCursor', () => {
     expect(read()).toBe('trials');
     rerender(<Flow names={['paid']} />);
     expect(read()).toBe('paid');
+    // It has settled there, so neither a new start nor the old mark moves it.
+    rerender(<Flow names={['trials', 'paid']} />);
+    expect(read()).toBe('paid');
   });
   it('stays where focus put it when something else comes to matter most', () => {
     const { rerender } = render(<Flow names={['visits', 'trials']} />);
