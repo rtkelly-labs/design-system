@@ -60,6 +60,8 @@ export function useChartCursor<Key, Mark = Key>() {
     /** Where the keyboard is, or will start. */
     const at = held(active) ?? find(rest)!;
     const reached = focused ? at : undefined;
+    // Its mark has gone. It stays with the one it goes to, as it would if it had been moved there.
+    if (focused && active !== undefined && held(active) === undefined && find(rest) !== undefined) setActive(() => rest);
     return {
       at,
       /** Where the keyboard is, while it is in the chart. */
@@ -81,11 +83,11 @@ export function useChartCursor<Key, Mark = Key>() {
         onKeyDown: (event: KeyboardEvent) => {
           // The next mark is at the left where a chart follows a right-to-left page.
           const to = go(inlineKey(event), at);
-          if (to !== undefined) {
-            setHover(undefined);
-            setActive(() => to);
-          } else if (select && (event.key === 'Enter' || event.key === ' ')) select(at);
+          if (to !== undefined) setActive(() => to);
+          else if (select && (event.key === 'Enter' || event.key === ' ')) select(at);
           else return;
+          // The keyboard was used last, so it is what is read out.
+          setHover(undefined);
           event.preventDefault();
         },
       },

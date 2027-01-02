@@ -297,6 +297,36 @@ export const funnelChart = {
   summary: ({ steps, finding }: { steps: number; finding: string }) => `${number(steps)} ${plural(steps, 'step', 'steps')}. ${finding}`,
 };
 
+export const sankeyChart = {
+  /** In place of the chart, when nothing flows. */
+  empty: 'No data to show.',
+  /** One name, read out and written under the chart. `to` and `from` are lists of `end`, and empty at an end of the chart. */
+  node: ({ name, value, from, to }: { name: string; value: string; from: string; to: string }) => `${name}: ${value}.${from ? ` From ${from}.` : ''}${to ? ` To ${to}.` : ''}`,
+  /** One of the names something comes from or goes to. */
+  end: ({ name, value }: { name: string; value: string }) => `${name} ${value}`,
+  /** One flow. `share` is how much of what leaves `from` it is. */
+  flow: ({ from, to, value, share }: { from: string; to: string; value: string; share: string }) => `${from} to ${to}: ${value}, which is ${share} of ${from}`,
+  /** Under the chart, when nothing is pointed at. `flow` is the largest, as `flow` writes it. */
+  most: ({ flow }: { flow: string }) => `The largest: ${flow}`,
+  /** After that, when some go back to where they came from. There is no place to draw them. */
+  loops: ({ count }: { count: number }) => `${number(count)} ${plural(count, 'goes', 'go')} back to an earlier step and ${plural(count, 'is', 'are')} not drawn.`,
+  /** The chart's description. `finding` is written by `most`. */
+  summary: ({ names, flows, finding }: { names: number; flows: number; finding: string }) => `${number(names)} ${plural(names, 'name', 'names')} and ${number(flows)} ${plural(flows, 'flow', 'flows')}. ${finding}`,
+};
+
+export const treemap = {
+  /** In place of the chart, when nothing is over zero. */
+  empty: 'No data to show.',
+  /** One box, read out and written under the chart. `share` is how much of everything it is. */
+  box: ({ name, group, value, share }: { name: string; group: string | undefined; value: string; share: string }) => `${name}${group ? `, ${group}` : ''}: ${value}, ${share} of all`,
+  /** The name of a box that stands for the ones too small to draw. */
+  others: ({ count }: { count: number }) => `${number(count)} others`,
+  /** Under the chart, when no box is pointed at. `box` is the largest, as `box` writes it. */
+  most: ({ box }: { box: string }) => `The largest: ${box}`,
+  /** The chart's description. `finding` is written by `most`. */
+  summary: ({ boxes, finding }: { boxes: number; finding: string }) => `${number(boxes)} ${plural(boxes, 'box', 'boxes')}. ${finding}`,
+};
+
 export const rankChart = {
   /** In place of the chart, when there is no number. */
   empty: 'No data to show.',

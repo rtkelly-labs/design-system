@@ -118,6 +118,8 @@ const parts = {
   'dumbbell-chart': { kind: 'block', props: {} },
   'waterfall-chart': { kind: 'block', props: {} },
   'funnel-chart': { kind: 'block', props: {} },
+  'sankey-chart': { kind: 'block', props: {} },
+  treemap: { kind: 'block', props: {} },
   resource: { kind: 'block', props: { state: ['ready', 'loading', 'failed', 'stale'] }, live: { state: 'grows' } },
   'page-state': { kind: 'block', props: { words: WORDS, intent: ['none', 'danger', 'success'] }, live: { intent: 'grows' } },
   prose: { kind: 'block', props: { words: WORDS } },

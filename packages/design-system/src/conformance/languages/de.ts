@@ -614,6 +614,22 @@ export const de: Messages = {
     still: 'Nichts geht verloren.',
     summary: ({ steps, finding }) => `${counted(steps, { one: 'Schritt', other: 'Schritte' })}. ${finding}`,
   },
+  sankeyChart: {
+    empty: 'Keine Daten vorhanden.',
+    node: ({ name, value, from, to }) => `${name}: ${value}.${from ? ` Von: ${from}.` : ''}${to ? ` Nach: ${to}.` : ''}`,
+    end: ({ name, value }) => `${name} ${value}`,
+    flow: ({ from, to, value, share }) => `${from} nach ${to}: ${value}, das sind ${share} von ${from}`,
+    most: ({ flow }) => `Der größte Fluss: ${flow}`,
+    loops: ({ count }) => `${number(count)} ${plural(count, { one: 'Fluss führt zu einem früheren Schritt zurück und ist', other: 'Flüsse führen zu einem früheren Schritt zurück und sind' })} nicht gezeichnet.`,
+    summary: ({ names, flows, finding }) => `${counted(names, { one: 'Name', other: 'Namen' })} und ${counted(flows, { one: 'Fluss', other: 'Flüsse' })}. ${finding}`,
+  },
+  treemap: {
+    empty: 'Keine Daten vorhanden.',
+    box: ({ name, group, value, share }) => `${name}${group ? `, ${group}` : ''}: ${value}, ${share} von allem`,
+    others: ({ count }) => `${number(count)} weitere`,
+    most: ({ box }) => `Das größte Feld: ${box}`,
+    summary: ({ boxes, finding }) => `${counted(boxes, { one: 'Feld', other: 'Felder' })}. ${finding}`,
+  },
   rankChart: {
     empty: 'Keine Daten vorhanden.',
     point: ({ name, moment, place, value }) => `${name}, ${moment}: Platz ${number(place)}, mit ${value}`,
