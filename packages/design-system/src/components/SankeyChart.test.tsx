@@ -67,6 +67,10 @@ describe('SankeyChart', () => {
     const { container } = render(<SankeyChart label="Visits" flows={[...flows, { from: 'Left', to: 'Search', value: 3 }]} />);
     expect(readout(container)).toContain('1 goes back to an earlier step and is not drawn.');
   });
+  it('says why there is nothing when all of it goes back', () => {
+    render(<SankeyChart label="Visits" flows={[{ from: 'Search', to: 'Search', value: 10 }]} />);
+    screen.getByText('No data to show. 1 goes back to an earlier step and is not drawn.');
+  });
   it('says when nothing flows', () => {
     render(<SankeyChart label="Visits" flows={[{ from: 'Search', to: 'Docs', value: 0 }]} />);
     screen.getByText('No data to show.');

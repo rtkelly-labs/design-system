@@ -69,6 +69,7 @@ const ISLANDS = {
   'src/components/SankeyChart.tsx': true,
   'src/components/ScatterChart.tsx': true,
   'src/components/ServiceMap.tsx': true,
+  'src/components/SlopeChart.tsx': true,
   'src/components/Sparkline.tsx': true,
   'src/components/TelemetryGauge.tsx': true,
   'src/components/TimeSeriesChart.tsx': true,

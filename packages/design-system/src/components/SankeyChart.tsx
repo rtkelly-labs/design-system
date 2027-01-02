@@ -91,7 +91,7 @@ export function SankeyChart({ ref, label, flows, emphasis, formatValue, labels, 
   }, [flows]);
 
   if (bands.length === 0) {
-    return <ChartEmpty ref={ref} data-slot="sankey-chart" {...props} dir="ltr" className={styles.root({ className })} styles={styles}>{messages.empty}</ChartEmpty>;
+    return <ChartEmpty ref={ref} data-slot="sankey-chart" {...props} dir="ltr" className={styles.root({ className })} styles={styles}>{loops > 0 ? `${messages.empty} ${messages.loops({ count: loops })}` : messages.empty}</ChartEmpty>;
   }
 
   const nodes = columns.flat();
@@ -153,7 +153,7 @@ export function SankeyChart({ ref, label, flows, emphasis, formatValue, labels, 
         <g aria-hidden="true">
           {[...bands].sort((a, b) => Number(followed(a)) - Number(followed(b))).map((band) => (
             <path
-              key={`${band.from.name}\n${band.to.name}`}
+              key={JSON.stringify([band.from.name, band.to.name])}
               data-part="band"
               d={bandPath(band, xOf(band.from) + BAR, xOf(band.to))}
               opacity={joined(band) ? 1 : DIMMED}

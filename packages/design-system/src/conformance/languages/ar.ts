@@ -135,6 +135,18 @@ const changes = ({ added, removed, moved, noun }: { added: number; removed: numb
 };
 const changedLines = ({ added, removed }: { added: number; removed: number }): string => `أُضيف ${counted(added, LINE)}، وحُذف ${counted(removed, LINE)}`;
 
+/** Two numbers for each name, which two charts draw and say the same of. */
+const pairs: Messages['dumbbellChart'] = {
+  empty: 'لا توجد بيانات للعرض.',
+  row: ({ name, fromLabel, from, toLabel, to, by }) => `${name}: ${fromLabel} ${from}، ${toLabel} ${to} (${by})`,
+  half: ({ name, label, value }) => `${name}: ${label} ${value}، ولا قيمة أخرى`,
+  none: ({ name }) => `${name}: لا توجد بيانات`,
+  most: ({ row }) => `الأكثر تغيّرًا: ${row}`,
+  still: 'لم يتغيّر أي صف.',
+  unknown: 'لا يوجد صف يضم الرقمين معًا.',
+  summary: ({ rows, finding }) => `${counted(rows, ROW)}. ${finding}`,
+};
+
 export const ar: Messages = {
   // controls
   avatar: { image: 'صورة رمزية' },
@@ -630,10 +642,12 @@ export const ar: Messages = {
     cell: ({ row, column, value }) => `${row}، ${column}: ${value}`,
     missing: 'لا توجد بيانات',
     highest: ({ cell }) => `الأعلى: ${cell}`,
+    furthest: ({ cell }) => `الأبعد عن الصفر: ${cell}`,
     // The noun first, so that it need not agree with a number on each side of it.
     summary: ({ rows, columns, highest }) => `الصفوف: ${number(rows)}، الأعمدة: ${number(columns)}. ${highest}.`,
     range: ({ from, to }) => `من ${from} إلى ${to}`,
     over: ({ from }) => `${from} فأكثر`,
+    under: 'أقل من الصفر',
   },
   boxPlot: {
     empty: 'لا توجد بيانات للعرض.',
@@ -649,15 +663,8 @@ export const ar: Messages = {
     pastLow: ({ count, least }) => `+${number(count)}، نزولًا إلى ${least}`,
     summary: ({ rows }) => `${counted(rows, ROW)}.`,
   },
-  dumbbellChart: {
-    empty: 'لا توجد بيانات للعرض.',
-    row: ({ name, fromLabel, from, toLabel, to, by }) => `${name}: ${fromLabel} ${from}، ${toLabel} ${to} (${by})`,
-    half: ({ name, label, value }) => `${name}: ${label} ${value}، ولا قيمة أخرى`,
-    none: ({ name }) => `${name}: لا توجد بيانات`,
-    most: ({ row }) => `الأكثر تغيّرًا: ${row}`,
-    still: 'لم يتغيّر أي صف.',
-    summary: ({ rows, finding }) => `${counted(rows, ROW)}. ${finding}`,
-  },
+  dumbbellChart: pairs,
+  slopeChart: pairs,
   waterfallChart: {
     empty: 'لا توجد بيانات للعرض.',
     step: ({ name, by, total }) => `${name}: ${by}، فيصبح المجموع ${total}`,
@@ -710,6 +717,8 @@ export const ar: Messages = {
     empty: ({ noun }) => `لا توجد ${noun ? nounForm(noun, 0, 'ar') : POINT.zero} لرسمها.`,
     count: ({ count, noun }) => nouned(count, noun, POINT),
     point: ({ name, xLabel, x, yLabel, y }) => `${name}. ${xLabel}: ${x}. ${yLabel}: ${y}`,
+    sized: ({ point, sizeLabel, size }) => `${point}. ${sizeLabel}: ${size}`,
+    size: 'الحجم',
     square: ({ count, xLabel, x, yLabel, y }) => `${count}. ${xLabel}: من ${x[0]} إلى ${x[1]}. ${yLabel}: من ${y[0]} إلى ${y[1]}`,
     range: ({ from, to }) => `من ${from} إلى ${to}`,
     over: ({ from }) => `${from} فأكثر`,

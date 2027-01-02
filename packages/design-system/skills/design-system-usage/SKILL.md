@@ -34,15 +34,17 @@ Pick by what the rows hold, then by what the chart should say. The guide
 | One number for each name | `BarChart`, longest first |
 | A number for each pair of names, four or fewer of one | `BarChart` with `series`, and `stacked` when they add up |
 | A number for each pair of names, more of both | `HeatGrid` |
-| Many numbers for each name | `BoxPlot` |
-| Two numbers for each name, such as before and after | `DumbbellChart` |
+| Many numbers for each name | `BoxPlot`, with `shape` for two middles or a dot for each |
+| Two numbers for each name, such as before and after | `DumbbellChart` for how far apart, `SlopeChart` for who crossed whom |
 | Steps that add up to a total | `WaterfallChart` |
 | How many are left after each step | `FunnelChart` |
 | How much goes from each name to another | `SankeyChart`, up to about thirty flows |
 | Parts of a whole, more than twenty or in groups | `Treemap` |
 | Many numbers and no names | `LatencyHistogram` |
-| Two numbers each | `ScatterChart`, with `grouped` from a few hundred |
+| Two numbers each | `ScatterChart`, with `grouped` from a few hundred, and `size` for a third number |
+| Three or more numbers each | `HeatGrid` with `correlations(measures)` and `scale="diverging"` |
 | A number for each moment | `TimeSeriesChart`, or `Sparkline` inside a card or a row |
+| A number for each day, over weeks | `CalendarGrid` |
 | Who is ahead at each moment | `RankChart` |
 | Many numbers for each moment | `LatencyHeatmap` |
 | A value and its target | `BulletChart`, or `Gauge` inside a line of text |

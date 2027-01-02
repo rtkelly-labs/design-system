@@ -105,6 +105,18 @@ const changes: Messages['changeCount']['spoken'] = ({ added, removed, moved, nou
 };
 const changedLines = ({ added, removed }: { added: number; removed: number }): string => changes({ added, removed, noun: { other: '行' } });
 
+/** Two numbers for each name, which two charts draw and say the same of. */
+const pairs: Messages['dumbbellChart'] = {
+  empty: '表示するデータがありません。',
+  row: ({ name, fromLabel, from, toLabel, to, by }) => `${name}：${fromLabel}${from}、${toLabel}${to}（${by}）`,
+  half: ({ name, label, value }) => `${name}：${label}${value}、もう一方の値はなし`,
+  none: ({ name }) => `${name}：データなし`,
+  most: ({ row }) => `最も大きな変化：${row}`,
+  still: '変化した行はありません。',
+  unknown: '両方の値がある行はありません。',
+  summary: ({ rows, finding }) => `${number(rows)}行。${finding}`,
+};
+
 export const ja: Messages = {
   avatar: { image: 'アバター' },
   rangeSlider: { minimum: '最小', maximum: '最大' },
@@ -576,9 +588,11 @@ export const ja: Messages = {
     cell: ({ row, column, value }) => `${row}、${column}：${value}`,
     missing: 'データなし',
     highest: ({ cell }) => `最大：${cell}`,
+    furthest: ({ cell }) => `ゼロから最も遠い値：${cell}`,
     summary: ({ rows, columns, highest }) => `${rows}行${columns}列。${highest}。`,
     range: ({ from, to }) => `${from}～${to}`,
     over: ({ from }) => `${from}以上`,
+    under: 'ゼロ未満',
   },
   boxPlot: {
     empty: '表示するデータがありません。',
@@ -594,15 +608,8 @@ export const ja: Messages = {
     pastLow: ({ count, least }) => `+${number(count)}、最小${least}`,
     summary: ({ rows }) => `${number(rows)}行。`,
   },
-  dumbbellChart: {
-    empty: '表示するデータがありません。',
-    row: ({ name, fromLabel, from, toLabel, to, by }) => `${name}：${fromLabel}${from}、${toLabel}${to}（${by}）`,
-    half: ({ name, label, value }) => `${name}：${label}${value}、もう一方の値はなし`,
-    none: ({ name }) => `${name}：データなし`,
-    most: ({ row }) => `最も大きな変化：${row}`,
-    still: '変化した行はありません。',
-    summary: ({ rows, finding }) => `${number(rows)}行。${finding}`,
-  },
+  dumbbellChart: pairs,
+  slopeChart: pairs,
   waterfallChart: {
     empty: '表示するデータがありません。',
     step: ({ name, by, total }) => `${name}：${by}、合計${total}`,
@@ -654,6 +661,8 @@ export const ja: Messages = {
     empty: ({ noun }) => `描画する${nounForm(noun ?? { other: '点' }, 0, 'ja')}がありません。`,
     count: ({ count, noun }) => nouned(count, noun, '点'),
     point: ({ name, xLabel, x, yLabel, y }) => `${name}。${xLabel}: ${x}。${yLabel}: ${y}`,
+    sized: ({ point, sizeLabel, size }) => `${point}。${sizeLabel}: ${size}`,
+    size: '大きさ',
     square: ({ count, xLabel, x, yLabel, y }) => `${count}。${xLabel}：${x[0]}～${x[1]}。${yLabel}：${y[0]}～${y[1]}`,
     range: ({ from, to }) => `${from}～${to}`,
     over: ({ from }) => `${from}以上`,

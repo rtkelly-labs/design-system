@@ -92,6 +92,18 @@ const changedLines = ({ added, removed }: { added: number; removed: number }): s
 
 const two = (value: number): string => String(value).padStart(2, '0');
 
+/** Two numbers for each name, which two charts draw and say the same of. */
+const pairs: Messages['dumbbellChart'] = {
+  empty: 'ไม่มีข้อมูลที่จะแสดง',
+  row: ({ name, fromLabel, from, toLabel, to, by }) => `${name}: ${fromLabel} ${from}, ${toLabel} ${to} (${by})`,
+  half: ({ name, label, value }) => `${name}: ${label} ${value} ไม่มีอีกค่าหนึ่ง`,
+  none: ({ name }) => `${name}: ไม่มีข้อมูล`,
+  most: ({ row }) => `เปลี่ยนมากที่สุด: ${row}`,
+  still: 'ไม่มีแถวใดเปลี่ยน',
+  unknown: 'ไม่มีแถวใดมีทั้งสองค่า',
+  summary: ({ rows, finding }) => `${number(rows)} แถว ${finding}`,
+};
+
 export const th: Messages = {
   avatar: { image: 'รูปประจำตัว' },
   rangeSlider: { minimum: 'ต่ำสุด', maximum: 'สูงสุด' },
@@ -578,9 +590,11 @@ export const th: Messages = {
     cell: ({ row, column, value }) => `${row}, ${column}: ${value}`,
     missing: 'ไม่มีข้อมูล',
     highest: ({ cell }) => `สูงสุด: ${cell}`,
+    furthest: ({ cell }) => `ห่างจากศูนย์มากที่สุด: ${cell}`,
     summary: ({ rows, columns, highest }) => `${rows} แถว ${columns} คอลัมน์ ${highest}`,
     range: ({ from, to }) => `${from} ถึง ${to}`,
     over: ({ from }) => `${from} ขึ้นไป`,
+    under: 'ต่ำกว่าศูนย์',
   },
   boxPlot: {
     empty: 'ไม่มีข้อมูลที่จะแสดง',
@@ -596,15 +610,8 @@ export const th: Messages = {
     pastLow: ({ count, least }) => `+${number(count)} ลงไปถึง ${least}`,
     summary: ({ rows }) => `${number(rows)} แถว`,
   },
-  dumbbellChart: {
-    empty: 'ไม่มีข้อมูลที่จะแสดง',
-    row: ({ name, fromLabel, from, toLabel, to, by }) => `${name}: ${fromLabel} ${from}, ${toLabel} ${to} (${by})`,
-    half: ({ name, label, value }) => `${name}: ${label} ${value} ไม่มีอีกค่าหนึ่ง`,
-    none: ({ name }) => `${name}: ไม่มีข้อมูล`,
-    most: ({ row }) => `เปลี่ยนมากที่สุด: ${row}`,
-    still: 'ไม่มีแถวใดเปลี่ยน',
-    summary: ({ rows, finding }) => `${number(rows)} แถว ${finding}`,
-  },
+  dumbbellChart: pairs,
+  slopeChart: pairs,
   waterfallChart: {
     empty: 'ไม่มีข้อมูลที่จะแสดง',
     step: ({ name, by, total }) => `${name}: ${by} รวมเป็น ${total}`,
@@ -656,6 +663,8 @@ export const th: Messages = {
     empty: ({ noun }) => `ไม่มี${noun ? ` ${nounForm(noun, 0, 'th')} ` : 'จุด'}ให้วาด`,
     count: ({ count, noun }) => nouned(count, noun, 'จุด'),
     point: ({ name, xLabel, x, yLabel, y }) => `${name} ${xLabel}: ${x} ${yLabel}: ${y}`,
+    sized: ({ point, sizeLabel, size }) => `${point} ${sizeLabel}: ${size}`,
+    size: 'ขนาด',
     square: ({ count, xLabel, x, yLabel, y }) => `${count} ${xLabel}: ${x[0]} ถึง ${x[1]} ${yLabel}: ${y[0]} ถึง ${y[1]}`,
     range: ({ from, to }) => `${from} ถึง ${to}`,
     over: ({ from }) => `${from} ขึ้นไป`,

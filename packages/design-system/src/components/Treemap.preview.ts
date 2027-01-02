@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: '553a864cd1f4',
+  reviewed: '469af337eb89',
   entries: {
     Treemap: {
       summary: 'The parts of a whole as boxes, each as large as its share, when there are too many for bars.',

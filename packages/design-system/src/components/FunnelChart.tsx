@@ -90,7 +90,7 @@ export function FunnelChart({ ref, label, steps, formatValue, labels, className,
       describe={(at) => {
         const [name, value] = [steps[at]!.label, write(values[at]!)];
         if (at === 0) return messages.first({ name, value });
-        return at === 1 ? messages.second({ name, value, ofFirst: share(values[at]!, first) }) : messages.step({ name, value, ofLast: share(values[at]!, values[at - 1]!), ofFirst: share(values[at]!, first) });
+        return at === 1 || values[at - 1] === 0 ? messages.second({ name, value, ofFirst: share(values[at]!, first) }) : messages.step({ name, value, ofLast: share(values[at]!, values[at - 1]!), ofFirst: share(values[at]!, first) });
       }}
       resting={finding}
       named={most > 0 ? [most - 1, most] : []}

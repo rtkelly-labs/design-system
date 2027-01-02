@@ -57,6 +57,16 @@ interface Group extends Box {
 
 const total = (items: readonly { value: number }[]) => items.reduce((sum, { value }) => sum + value, 0);
 
+/** Two may have the same name in the same group, and each is still gone to and read out. */
+function withOwnKeys(tiles: readonly Tile[]): Tile[] {
+  const seen = new Map<string, number>();
+  return tiles.map((tile) => {
+    const before = seen.get(tile.key) ?? 0;
+    seen.set(tile.key, before + 1);
+    return { ...tile, key: `${tile.key} ${before}` };
+  });
+}
+
 /** The boxes of a space, with the ones too small to draw as one. */
 function tilesOf(items: readonly TreemapItem[], space: Box, others: (values: { count: number }) => string, group?: string): Tile[] {
   const each = (space.width * space.height) / total(items);
@@ -65,7 +75,11 @@ function tilesOf(items: readonly TreemapItem[], space: Box, others: (values: { c
   const rest = small.length > 1 ? [...sorted.slice(0, sorted.length - small.length), { label: others({ count: small.length }), value: total(small), many: true }] : sorted;
   const drawn = [...rest].sort((a, b) => b.value - a.value);
   const boxes = squarify(drawn.map(({ value }) => value), space);
-  return drawn.map((item, i) => ({ ...boxes[i]!, key: `${group ?? ''}\n${'many' in item ? '' : item.label}`, name: item.label, group, value: item.value }));
+  return drawn.map((item, i) => {
+    const many = 'many' in item;
+    const of = many ? group : item.group;
+    return { ...boxes[i]!, key: JSON.stringify([of ?? null, many, many ? '' : item.label]), name: item.label, group: of, value: item.value };
+  });
 }
 
 /** What is written in a box: its name on one line or two, or cut, and its value under that where there is room. */
@@ -117,13 +131,17 @@ export function Treemap({ ref, label, items, formatValue, labels, className, ...
     const some = items.filter(({ value }) => value > 0 && Number.isFinite(value));
     const space = { x: 0, y: 0, width, height };
     const names = [...new Set(some.map(({ group }) => group))];
-    const parts = names.map((name) => ({ name, of: some.filter(({ group }) => group === name) })).sort((a, b) => total(b.of) - total(a.of));
-    if (names.length < 2) return { tiles: some.length > 0 ? tilesOf(some, space, messages.others, names[0]) : [], groups: [] };
+    if (names.length < 2) return { tiles: some.length > 0 ? withOwnKeys(tilesOf(some, space, messages.others, names[0])) : [], groups: [] };
+    const all = names.map((name) => ({ name, of: some.filter(({ group }) => group === name) }));
+    // Groups too small to draw share a space, as the boxes of a group do.
+    const isSmall = ({ of }: typeof all[number]) => (total(of) / total(some)) * width * height < LEAST;
+    const small = all.filter(isSmall);
+    const parts = (small.length > 1 ? [...all.filter((part) => !isSmall(part)), { name: undefined, of: small.flatMap(({ of }) => of) }] : all).sort((a, b) => total(b.of) - total(a.of));
     const boxes = squarify(parts.map(({ of }) => total(of)), space);
-    const headed = parts.map(({ name }, i): Group => ({ ...boxes[i]!, name: name ?? '', headed: name !== undefined && boxes[i]!.height >= 2.5 * HEAD && boxes[i]!.width >= 40 }));
+    const headed = parts.map(({ name }, i): Group => ({ ...boxes[i]!, name: name ?? '', headed: Boolean(name) && boxes[i]!.height >= 2.5 * HEAD && boxes[i]!.width >= 40 }));
     return {
       groups: headed,
-      tiles: headed.flatMap((box, i) => tilesOf(parts[i]!.of, box.headed ? { ...box, y: box.y + HEAD, height: box.height - HEAD } : box, messages.others, parts[i]!.name)).sort((a, b) => b.value - a.value),
+      tiles: withOwnKeys(headed.flatMap((box, i) => tilesOf(parts[i]!.of, box.headed ? { ...box, y: box.y + HEAD, height: box.height - HEAD } : box, messages.others, parts[i]!.name)).sort((a, b) => b.value - a.value)),
     };
   }, [items, width, height, messages]);
 
@@ -174,7 +192,7 @@ export function Treemap({ ref, label, items, formatValue, labels, className, ...
             const over = tile === shown;
             return (
               <g key={tile.key} onMouseEnter={() => cursor.point(tile.key)} className={cn(shade === SHADE_FILLS.length - 1 ? 'fill-content-inverse' : 'fill-content-primary')}>
-                <rect id={`${id}-${i}`} data-part="box" role="gridcell" aria-label={describe(tile)} x={tile.x + 1} y={tile.y + 1} width={Math.max(1, tile.width - 2)} height={Math.max(1, tile.height - 2)} strokeWidth={2} className={cn(SHADE_FILLS[shade], over && 'stroke-content-primary')} />
+                <rect id={`${id}-${i}`} data-part="box" role="gridcell" aria-label={describe(tile)} x={Math.min(tile.x + 1, width - 1)} y={Math.min(tile.y + 1, height - 1)} width={Math.max(1, tile.width - 2)} height={Math.max(1, tile.height - 2)} strokeWidth={2} className={cn(SHADE_FILLS[shade], over && 'stroke-content-primary')} />
                 <text aria-hidden="true" x={tile.x + 6} y={tile.y + 4 + LINE / 2} dominantBaseline="central" pointerEvents="none">
                   {words.lines.map((line, at) => <tspan key={at} x={tile.x + 6} dy={at > 0 ? LINE : 0}>{line}</tspan>)}
                   {words.value ? <tspan x={tile.x + 6} dy={LINE}>{words.value}</tspan> : null}

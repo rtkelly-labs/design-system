@@ -1,7 +1,7 @@
 import { boxes, type Preview } from '../lib/preview.ts';
 
 export const preview: Preview = {
-  reviewed: 'd07fd61b5dc3',
+  reviewed: 'ed5189a75849',
   entries: {
     FunnelChart: {
       summary: 'How many are left after each step of one way through, and where the most give up.',

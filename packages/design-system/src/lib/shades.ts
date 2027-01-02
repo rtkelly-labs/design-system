@@ -24,6 +24,17 @@ const NICE = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 15, 20];
 /** Without what floating point leaves behind: 0.1 * 3 is 0.3. */
 const tidy = (value: number) => Number(value.toPrecision(15));
 
+/**
+ * The same four for values under zero, where zero is in the middle. Not every reader can tell the two colours apart, so
+ * a cell under zero has its sign on it as well.
+ */
+export const SHADES_UNDER = [
+  'bg-accent-secondary/10 text-content-primary',
+  'bg-accent-secondary/27 text-content-primary',
+  'bg-accent-secondary/45 text-content-primary',
+  'bg-accent-secondary text-content-inverse',
+] as const;
+
 /** The same shades in a drawing. */
 export const SHADE_FILLS = ['fill-accent-primary/10', 'fill-accent-primary/27', 'fill-accent-primary/45', 'fill-accent-primary'] as const;
 
